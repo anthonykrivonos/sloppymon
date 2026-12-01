@@ -36,14 +36,15 @@ test('the stage turns away from an obstacle, as little as it can', () => {
   const wall = (stage) => {
     const [bx, bz] = stage.at(spots.b),
       at = heading([0, 0], [bx, bz]);
-    return turn(at, 0) < 0.3 || turn(at, -Math.PI / 6) < 0.3 ? 5 : 6;
+    return turn(at, 0) < 0.3 || turn(at, Math.PI / 9) < 0.3 ? 5 : 6;
   };
+  // Straight ahead and the first turn (20° one way) are walled; the next try is 20° the other way.
   const stage = chooseStage(0, 0, 0, wall, 6);
   expect(stage.score).toBe(6);
-  expect(turn(heading([0, 0], stage.at(spots.b)), Math.PI / 6)).toBeLessThan(1e-9);
+  expect(turn(heading([0, 0], stage.at(spots.b)), -Math.PI / 9)).toBeLessThan(1e-9);
   // Hemmed in on every side, it keeps the best it found rather than none.
   let calls = 0;
   const boxed = chooseStage(0, 0, 0, () => (calls++ === 4 ? 4 : 3), 6);
-  expect(calls).toBe(12);
+  expect(calls).toBe(18);
   expect(boxed.score).toBe(4);
 });

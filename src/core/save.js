@@ -7,6 +7,7 @@ import {
   LEGEND_BY_SPECIES,
   legendaryUnlocked,
   SPECIES,
+  TRAINER_ID,
   trainerFor,
 } from './content.js';
 import {
@@ -131,6 +132,7 @@ function restoreBattle(raw, state, rawParty) {
   } else {
     const t = trainerFor(id, state.flags);
     if (!t || (!state.flags.dex && id !== 'blue') || (t.flag && state.flags[t.flag])) return null;
+    if (t.challenger && state.beaten.includes(id)) return null;
     if (t.badge && GYMS.find((g) => !state.badges.includes(g.badge))?.id !== id) return null;
     const step = LEAGUE.findIndex((entry) => entry.id === id);
     if (step >= 0 && (state.badges.length !== BADGES.length || step !== state.flags.leagueStep))
@@ -255,6 +257,13 @@ export function deserialize(raw) {
   if (state.badges.length) state.flags.dex = true;
   if (state.flags.dex) state.flags.parcel = false;
   if (state.flags.jessie) state.flags.flute = true;
+  // Wins over ordinary trainers. Their ids are kept even when a place that named one is gone.
+  state.beaten = Array.isArray(data.beaten)
+    ? [...new Set(data.beaten.filter((id) => typeof id === 'string' && TRAINER_ID.test(id)))].slice(
+        0,
+        1000,
+      )
+    : [];
   const names = (list) =>
     Array.isArray(list) ? [...new Set(list.slice(0, 500).filter(known))] : [];
   state.dex = { seen: names(data.dex?.seen), caught: names(data.dex?.caught) };

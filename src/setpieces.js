@@ -54,11 +54,13 @@ function rod(g, a, b, r, color) {
 const paint = () =>
   new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, side: T.DoubleSide });
 const bakedMat = paint();
-// Trees and boulders use this paint: a crown or rock that comes between the camera and the
-// player dissolves, right at the lens and all along the line of sight, instead of hiding them.
+// Trees, rocks and undergrowth use this paint: a crown, a boulder or a bush that comes between
+// the camera and the player, or the fighters of a battle, dissolves right at the lens and all
+// along the line of sight, instead of hiding them.
 // Buildings stay solid; the camera stays out.
 const softMat = nearFade(paint(), 1.4, 4.2, true);
-const melts = /^p:(oak|pine|birch|forest|sakura|palm|deadTree|boulder)|^arch$/;
+const melts = /^p:(oak|pine|birch|forest|sakura|palm|deadTree|boulder|rock|bush|fern)|^arch$/,
+  trees = /^(oak|pine|birch|forest|sakura|palm|deadTree)$/;
 // Fuse each art prototype to a single indexed, vertex-coloured mesh before instancing.
 // This preserves the shape and per-face paint without paying one draw per shingle or leaf.
 export function bake(group) {
@@ -422,12 +424,12 @@ export function createSets(scene, low) {
             tomb: [0.42, 0.2, 1],
             fountain: [1.7, 1.7, 1.6],
             pond: [2, 2, 0.4],
-          }[p.kind] || (melts.test('p:' + p.kind) ? [0.48, 0.48, 4] : null);
+          }[p.kind] || (trees.test(p.kind) ? [0.48, 0.48, 4] : null);
       if (solid) {
         const [rx, rz, tall] = solid.map((v) => v * size),
           cos = Math.abs(Math.cos(p.rot)),
           sin = Math.abs(Math.sin(p.rot));
-        obs(p.x, p.z, cos * rx + sin * rz, sin * rx + cos * rz, tall, !melts.test('p:' + p.kind));
+        obs(p.x, p.z, cos * rx + sin * rz, sin * rx + cos * rz, tall, !trees.test(p.kind));
       }
     }
   }

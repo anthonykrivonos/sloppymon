@@ -304,6 +304,7 @@ function victory(state, b, lines) {
       lines.push(next ? `Next up: ${next.city} Gym.` : 'Eight badges! The Indigo League is open.');
     }
     if (t.flag) state.flags[t.flag] = true;
+    if (t.challenger && !state.beaten.includes(t.id)) state.beaten.push(t.id);
     if (t.id === 'jessie') {
       state.flags.flute = true;
       lines.push('The Rockets dropped a Poké Flute! Look for the sleeping Snorlax.');

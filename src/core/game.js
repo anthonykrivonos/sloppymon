@@ -7,7 +7,17 @@
  * Monster types are lowercase, xp is progress toward xpNext, status is null, 'sleep', 'paralysis', or 'poison'.
  * Badges include the suffix ' Badge'. flags.leagueStep counts League victories; flags.champion marks the ending.
  */
-import { BADGES, GYMS, LEAGUE, LEGENDARIES, SHOP, speciesNames, TRAINERS } from './content.js';
+import {
+  BADGES,
+  GYMS,
+  LEAGUE,
+  LEGENDARIES,
+  SHOP,
+  speciesNames,
+  TRAINERS,
+  isChallenger,
+  trainerFor,
+} from './content.js';
 import { POTION_HEAL, SPAWN, createMonster, joinParty, message, rest } from './state.js';
 import { startBattle, startLegendary, startTrainer } from './battle.js';
 export {
@@ -22,6 +32,9 @@ export {
   SPECIES,
   speciesNames,
   TRAINERS,
+  registerTrainer,
+  isChallenger,
+  trainerFor,
 } from './content.js';
 export {
   VERSION,
@@ -289,6 +302,14 @@ export function interact(state, id) {
           : `${t.name} tips their cap. Your match is already in the journal.`,
       );
     if (id !== 'blue' && !state.flags.dex)
+      return message(`Bring a Pokédex before this challenge. ${objective(state)}`);
+    return startTrainer(state, id);
+  }
+  if (isChallenger(id)) {
+    const t = trainerFor(id);
+    if (state.beaten.includes(id))
+      return message(`${t.name} nods. That match is already yours.`, { beaten: true });
+    if (!state.flags.dex)
       return message(`Bring a Pokédex before this challenge. ${objective(state)}`);
     return startTrainer(state, id);
   }

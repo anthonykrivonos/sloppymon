@@ -123,6 +123,7 @@ export function createGame() {
     badges: [],
     dex: { seen: ['Pikachu'], caught: ['Pikachu'] },
     flags: { ...STORY_FLAGS },
+    beaten: [], // ids of the ordinary trainers already defeated
     battle: null,
   };
 }

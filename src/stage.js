@@ -27,14 +27,14 @@ export function stageAt(x, z, yaw) {
 }
 /** Chooses how to turn the stage for a fight where the player stands at x, z. The opponent's
  * Pokémon should appear in the direction `heading` (radians, 0 is south, as a facing). `judge`
- * scores a stage from 0 to `full`; the stage is turned in steps of 30° to either side until one
- * scores `full`, and the best one found is returned otherwise. */
+ * scores a stage from 0 to `full`; the stage is turned in steps of 20° to either side, all the
+ * way round, until one scores `full`, and the best one found is returned otherwise. */
 export function chooseStage(x, z, heading, judge, full) {
   // On the stage the opponent stands this way from Red.
   const onStage = Math.atan2(spots.b[0] - spots.red[0], spots.b[1] - spots.red[1]);
   let best = null;
-  for (let k = 0; k < 12 && (!best || best.score < full); k++) {
-    const turn = ((k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI) / 6,
+  for (let k = 0; k < 18 && (!best || best.score < full); k++) {
+    const turn = ((k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI) / 9,
       stage = stageAt(x, z, heading - onStage + turn),
       score = judge(stage);
     if (!best || score > best.score) best = { ...stage, score };

@@ -792,7 +792,36 @@ export const SHOP = {
   potions: { name: 'Potion', price: 80 },
 };
 // How Blue raised Eevee depends on the optional rivalry. His roster keeps three elements.
+// Trainers who are not part of the story: a gym's own trainers, the people of the trails. The
+// places that have them name them when the game starts; beating one is kept in `state.beaten`.
+const CHALLENGERS = {};
+export const TRAINER_ID = /^[a-z0-9][a-z0-9:_-]{1,63}$/;
+/** Adds an ordinary trainer: { id, name, team: [[species, level], …], payout, role }. `role` is
+ * the model that stands opposite in the fight. Naming the same id again replaces the entry. */
+export function registerTrainer({ id, name, team, payout, role } = {}) {
+  if (typeof id !== 'string' || !TRAINER_ID.test(id)) throw new Error(`Bad trainer id "${id}"`);
+  if (Object.hasOwn(TRAINERS, id)) throw new Error(`"${id}" is a trainer of the story`);
+  if (!Array.isArray(team) || !team.length || team.length > 6)
+    throw new Error(`${id} needs a team of one to six`);
+  for (const [species, level] of team) {
+    if (!Object.hasOwn(SPECIES, species)) throw new Error(`${id} has an unknown ${species}`);
+    if (!Number.isInteger(level) || level < 2 || level > 70)
+      throw new Error(`${id}: ${species} at level ${level}`);
+  }
+  const top = Math.max(...team.map(([, level]) => level));
+  CHALLENGERS[id] = {
+    id,
+    name: String(name || 'Trainer'),
+    payout: Number.isInteger(payout) && payout >= 0 ? payout : top * 24,
+    team: team.map(([species, level]) => [species, level]),
+    role: role || null,
+    challenger: true,
+  };
+  return CHALLENGERS[id];
+}
+export const isChallenger = (id) => Object.hasOwn(CHALLENGERS, id);
 export function trainerFor(id, flags = {}) {
+  if (Object.hasOwn(CHALLENGERS, id)) return CHALLENGERS[id];
   if (!Object.hasOwn(TRAINERS, id)) return null;
   const t = TRAINERS[id];
   if (id !== 'league-champion') return t;

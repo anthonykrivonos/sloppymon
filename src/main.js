@@ -15,6 +15,7 @@ import { World } from './world.js';
 import { FieldSound } from './sound.js';
 import { shownSize } from './scale.js';
 import { padAt } from './roomwalk.js';
+import * as rooms from './interiors.js';
 import {
   atlas,
   towns,
@@ -44,6 +45,7 @@ import {
   usePotion,
   objective,
   GYMS,
+  registerTrainer,
 } from './core/game.js';
 const $ = (s) => document.querySelector(s),
   canvas = $('#world'),
@@ -398,7 +400,21 @@ function enterBattle(text, toward) {
   save();
   sync();
 }
+// Ordinary trainers: the people of the trails and towns who carry a team, and those the rooms
+// name for their buildings. Each can be challenged once; the game's rules keep the score.
+for (const p of people)
+  if (p.team)
+    registerTrainer({ id: p.id, name: p.name, team: p.team, payout: p.payout, role: p.role });
+for (const b of buildings) for (const t of rooms.trainersIn?.(b) || []) registerTrainer(t);
+/** Talks to someone who carries a team: a challenge the first time, a word once it is won. */
+function challenge(who) {
+  if (game.beaten.includes(who.id)) return dialog(who.name, who.after || who.text || '…');
+  const r = interact(game, who.id);
+  if (game.battle) return enterBattle([who.text, r.text].filter(Boolean).join(' '), who);
+  dialog(who.name, r.text);
+}
 function service(id, name, fallback, toward) {
+  if (toward?.team) return challenge(toward);
   if (fallback) {
     dialog(name, fallback);
     return;
@@ -433,7 +449,7 @@ function talk() {
   if (kind === 'building') return enterRoom(v);
   if (kind === 'exit') return leaveRoom();
   if (kind === 'person') return service(v.id, v.name, v.text, v);
-  if (kind === 'company') return dialog(v.name, v.text);
+  if (kind === 'company') return v.team ? challenge(v) : dialog(v.name, v.text);
   if (kind === 'spot') {
     // A Pokémon Center's computer opens the storage boxes; anything else is read.
     if (v.action === 'storage') return dispatch('storage-pc');

@@ -7,6 +7,7 @@ import { rand32, clamp } from './atlas.js';
 import { fitCreature } from './scale.js';
 import { spots, lens } from './stage.js';
 import { lightHall } from './render/light.js';
+import { trainerFor } from './core/game.js';
 const pallet = {
   electric: 0xffd551,
   fire: 0xff8951,
@@ -263,7 +264,10 @@ export class BattleView {
     };
     const id = state.battle.opponentId,
       who = state.battle.trainer,
+      // An ordinary trainer brings the model they have in the world; the story's trainers
+      // are known by name.
       role =
+        trainerFor(id)?.role ||
         {
           brock: 'brock',
           misty: 'misty',

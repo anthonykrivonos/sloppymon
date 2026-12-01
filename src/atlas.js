@@ -1,5 +1,7 @@
 // Kanto is one continuous metric space: north is -Z, east is +X.
-import { plans } from './towns.js';
+import * as townPlans from './towns.js';
+const { plans } = townPlans,
+  wayfarers = townPlans.wayfarers || [];
 export const bounds = { minX: -128, maxX: 251, minZ: -134, maxZ: 248 };
 export const towns = [
   ['pallet', 'Pallet Town', 0, 96, '#e9b87a', 'A sea breeze and a beginning.', 2.8],
@@ -604,11 +606,21 @@ function build(
       width: 1.1,
     });
 }
-function npc(id, name, role, x, z, rot = 0, text = null, species) {
+function npc(id, name, role, x, z, rot = 0, text = null, species, fight) {
   // With `species`, the townsperson is a Pokémon: it stands at its canon size and keeps still.
-  people.push(
-    species ? { id, name, role, x, z, rot, text, species } : { id, name, role, x, z, rot, text },
-  );
+  // With `fight` = { team, payout, after }, the person is a trainer who can be challenged once:
+  // `text` is said before the fight and `after` once it is won.
+  people.push({
+    id,
+    name,
+    role,
+    x,
+    z,
+    rot,
+    text,
+    ...(species ? { species } : {}),
+    ...(fight?.team ? { team: fight.team, payout: fight.payout, after: fight.after } : {}),
+  });
 }
 function prop(kind, x, z, scale = 1, rot = 0, label, text) {
   // `label` is what a sign shows; `text` is what reading it says.
@@ -638,8 +650,10 @@ for (const t of towns) {
   for (const p of plan.props || [])
     prop(p.kind, t.x + p.dx, t.z + p.dz, p.scale, p.rot, p.label, p.text);
   for (const n of plan.people || [])
-    npc(n.id, n.name, n.role, t.x + n.dx, t.z + n.dz, n.rot, n.text, n.species);
+    npc(n.id, n.name, n.role, t.x + n.dx, t.z + n.dz, n.rot, n.text, n.species, n);
 }
+// People met on the trails between towns, in world metres.
+for (const n of wayfarers) npc(n.id, n.name, n.role, n.x, n.z, n.rot, n.text, n.species, n);
 npc('gift-charmander', 'Hillside trainer', 'hiker', 143, -115, 1.8);
 npc('jessie', 'Jessie', 'jessie', 56, -85, 2.8);
 npc(

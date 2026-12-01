@@ -352,33 +352,33 @@ export class World {
       ({ at }) => {
         // The camera stands a little further back for large Pokémon; judge it from there.
         const [cx, cz] = at([lens[0] * 1.15, lens[2] * 1.15]),
-          [mx, mz] = at([0.1, -0.2]),
-          middle = vec(mx, ground(mx, mz) + 0.8, mz),
-          reach = Math.hypot(cx - mx, cz - mz),
-          rise = lens[1] * 1.15 - 0.8,
-          sx = (cx - mx) / reach,
-          sz = (cz - mz) / reach,
-          walls = clearView(middle, sx, sz, reach, rise, (tx, ty, tz) =>
-            this.sets.blocked(tx, tz, 0.18, ty),
-          ),
-          hills = clearView(
-            middle,
-            sx,
-            sz,
-            reach,
-            rise,
-            (tx, ty, tz) => height(tx, tz) > ty - 0.18,
-          );
+          cy = ground(cx, cz) + lens[1] * 1.15,
+          solid = (tx, ty, tz) => this.sets.blocked(tx, tz, 0.3, ty),
+          hill = (tx, ty, tz) => height(tx, tz) > ty - 0.18,
+          // How much of the way from a point on the field to the camera is clear.
+          seen = ([lx, lz], up, wall) => {
+            const [px, pz] = at([lx, lz]),
+              from = vec(px, ground(px, pz) + up, pz),
+              reach = Math.hypot(cx - px, cz - pz);
+            return (
+              clearView(from, (cx - px) / reach, (cz - pz) / reach, reach, cy - from.y, wall) /
+              reach
+            );
+          };
+        // A camera inside a rock or behind a wall spoils the fight; a fighter on a flower bed
+        // does not. So the view counts for most, then the ground under the fighters.
         return (
-          free(...at(spots.a)) +
-          free(...at(spots.b)) +
-          (!trainer || free(...at(spots.trainer))) +
-          !insideBuilding(cx, cz, 0.6) +
-          (walls > reach * 0.92) +
-          (hills > reach * 0.8)
+          4 * (!insideBuilding(cx, cz, 0.6) && !this.sets.blocked(cx, cz, 0.7, cy)) +
+          3 * (seen([0.1, -0.2], 0.8, solid) > 0.92) +
+          2 * (seen(spots.a, 0.4, solid) > 0.92) +
+          2 * (seen(spots.b, 0.4, solid) > 0.92) +
+          2 * (seen([0.1, -0.2], 0.8, hill) > 0.8) +
+          2 * free(...at(spots.a)) +
+          2 * free(...at(spots.b)) +
+          (!trainer || free(...at(spots.trainer)))
         );
       },
-      6,
+      18,
     );
     const [bx, bz] = stage.at(spots.b);
     return {
