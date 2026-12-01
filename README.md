@@ -64,7 +64,7 @@ bun run check       # simulation, progression, saves, geography, camera, models,
 bun run qa:browser  # review pages on http://127.0.0.1:4174/
 ```
 
-The review pages use their own port and save. `/` plays the game with real key presses: the opening walk is walked, and the gym and fossil checks start from staged saves instead of pretending to replay hours of travel. `/tour` photographs 115 places, rooms and battles for review by eye, and `/models` draws every species and trainer on one sheet. The campaign test separately plays through every badge and the League with ordinary battle XP. See [TESTING.md](TESTING.md) for the checks and their limits.
+The review pages use their own port and save. `/` plays the game with real key presses: the opening walk is walked, and the gym and fossil checks start from staged saves instead of pretending to replay hours of travel. `/tour` photographs 128 places, rooms and battles for review by eye, and `/models` draws every species and trainer on one sheet. The campaign test separately plays through every badge and the League with ordinary battle XP. See [TESTING.md](TESTING.md) for the checks and their limits.
 
 | Area | Files |
 | --- | --- |

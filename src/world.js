@@ -298,7 +298,10 @@ export class World {
         room.ps.position.set(room.npc.x, 0.084, room.npc.z);
         // A room may have more company: other people, or Pokémon at their canon size.
         for (const c of room.cast || []) {
-          c.obj = c.species ? makeCreature(c.species) : makePerson(c.role);
+          // Rooms hold up to eight others; they get the thinner models of the townspeople.
+          c.obj = c.species
+            ? makeCreature(c.species, { detail: 0.6 })
+            : makePerson(c.role, { detail: 0.6 });
           const body = c.species ? fitCreature(c.obj, c.species) : null;
           if (body) c.reach = Math.max(0.45, body.radius + 0.2);
           c.obj.position.set(c.x, 0, c.z);

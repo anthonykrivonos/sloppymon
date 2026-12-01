@@ -65,11 +65,12 @@ function stageEnv(biome, indoor, town, bout) {
     sea = biome === 'coast' || biome === 'island',
     grass = biome === 'forest' ? '#98b573' : cave ? '#acaa8b' : sea ? '#d7c69a' : '#b5c783';
   const disc = (color, x, y, z, r, h, s = 1) => piece(g, cyl, color, x, y, z, r, h, r * s);
+  let glow = null; // what glows in a hall: lamps, flames, lightning, pads and screens
   if (indoor) {
     const court = new T.Group();
     // The hall also learns which room the fight is in and who the opponent is, so the League
     // can give each of its five trainers a chamber and Silph its own floor.
-    gymSet(court, town, bout);
+    glow = gymSet(court, town, bout);
     court.position.y = -0.058;
     g.add(court);
   } else {
@@ -128,6 +129,9 @@ function stageEnv(biome, indoor, town, bout) {
     disc(cave ? '#c0b39b' : sea ? '#dfcf9e' : '#c2c888', 1.74, -0.013, -0.7, 1.48, 0.04, 0.7);
   }
   const result = made(g);
+  // The glow is kept apart from the baked hall, unlit, so the finishing pass makes it bloom.
+  // It is already placed for the baked hall's lowered floor.
+  if (glow) result.add(glow);
   return result;
 }
 function ballModel() {
@@ -239,6 +243,7 @@ export class BattleView {
       if (this.env) {
         this.scene.remove(this.env);
         this.env.geometry.dispose();
+        this.env.children[0]?.geometry.dispose();
       }
       this.key = k;
       this.env = stageEnv(biome, !!room, room?.town, bout);

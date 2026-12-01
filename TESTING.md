@@ -14,7 +14,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | Page | What it does |
 | --- | --- |
 | `/` | Plays the game in a frame with real key presses and clicks: choose **Run playtest**. |
-| `/tour` | Stages a save at each of 115 places, rooms and battles and photographs what the game draws. |
+| `/tour` | Stages a save at each of 128 places, rooms and battles and photographs what the game draws. |
 | `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game. |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
