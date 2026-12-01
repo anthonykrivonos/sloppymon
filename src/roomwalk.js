@@ -14,3 +14,8 @@ export function roomFree(room, x, z) {
   for (const c of room.cast || []) if (Math.hypot(x - c.x, z - c.z) < reachOf(c)) return false;
   return true;
 }
+/** The warp pad under x, z, or null. A room lists its pads as { x, z, to: { x, z }, r }: stepping
+ * onto one carries the player to `to`, as in Saffron Gym. */
+export function padAt(room, x, z) {
+  return (room.warps || []).find((w) => Math.hypot(x - w.x, z - w.z) < (w.r || 0.42)) || null;
+}

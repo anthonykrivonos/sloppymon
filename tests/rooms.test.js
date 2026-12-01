@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import { interiorFor } from '../src/interiors.js';
 import { buildings } from '../src/atlas.js';
-import { roomFree } from '../src/roomwalk.js';
+import { roomFree, padAt } from '../src/roomwalk.js';
 
-// Walks a room on a 10 cm grid from where the player comes in, by the game's own rule.
+// Walks a room on a 10 cm grid from where the player comes in, by the game's own rule,
+// stepping through its warp pads as the player would.
 function walk(room) {
   const step = 0.1,
     seen = new Set(['0,30']),
@@ -16,6 +17,14 @@ function walk(room) {
       z = j * step;
     nearest = Math.min(nearest, Math.hypot(x - room.npc.x, z - room.npc.z));
     if (Math.hypot(x, z - 4.74) < 0.3) mat = true;
+    const pad = padAt(room, x, z);
+    if (pad) {
+      const to = [Math.round(pad.to.x / step), Math.round(pad.to.z / step)];
+      if (!seen.has(to.join(','))) {
+        seen.add(to.join(','));
+        queue.push(to);
+      }
+    }
     for (const [di, dj] of [
       [1, 0],
       [-1, 0],
@@ -87,4 +96,15 @@ test('rooms are sound geometry at a cost the game can draw', () => {
   }
   // The Centers share a room and so do the Marts; everything else is its own design.
   expect(designs.size).toBeGreaterThanOrEqual(20);
+});
+test('warp pads lead somewhere the player can stand', () => {
+  const room = { npc: { x: 0, z: -3 }, warps: [{ x: 2, z: 1, to: { x: -2, z: 1 } }] };
+  expect(padAt(room, 2.2, 1.1)).toBe(room.warps[0]);
+  expect(padAt(room, 3, 1)).toBeNull();
+  expect(padAt({ npc: room.npc }, 2, 1)).toBeNull();
+  for (const [b, built] of rooms)
+    for (const w of built.warps || []) {
+      expect(roomFree(built, w.x, w.z), `${b.id} pad`).toBe(true);
+      expect(roomFree(built, w.to.x, w.to.z), `${b.id} pad target`).toBe(true);
+    }
 });

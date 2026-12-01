@@ -14,6 +14,7 @@ import { createUI } from './interface.js';
 import { World } from './world.js';
 import { FieldSound } from './sound.js';
 import { shownSize } from './scale.js';
+import { padAt } from './roomwalk.js';
 import {
   atlas,
   towns,
@@ -51,6 +52,7 @@ const $ = (s) => document.querySelector(s),
 const SAVE = 'kanto.field.journey.v1',
   SETTINGS = 'kanto.field.preferences.v1';
 let world, ui, specimens, bearing, opening, lastView;
+let onPad = false;
 const sound = new FieldSound();
 let game = createGame(),
   field = fieldBook(),
@@ -715,6 +717,17 @@ function movement(dt) {
     facing += Math.atan2(Math.sin(want - facing), Math.cos(want - facing)) * Math.min(1, dt * 16);
     speedMotion = run ? 1.52 : 0.9;
     game.player.facing = facing;
+    if (room) {
+      // A warp pad carries the player to its partner. It works again only after they have
+      // stepped off, so arriving on a pad does not send them straight back.
+      const pad = padAt(world.room, surface.x, surface.z);
+      if (pad && !onPad && world.canMove(pad.to.x, pad.to.z)) {
+        surface.x = pad.to.x;
+        surface.z = pad.to.z;
+        sound.fx('travel');
+      }
+      onPad = !!pad;
+    }
     if (!room) {
       const biome = placeAt(surface.x, surface.z).biome,
         p = pathInfo(surface.x, surface.z);
