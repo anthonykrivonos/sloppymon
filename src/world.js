@@ -11,6 +11,7 @@ import { roomFree } from './roomwalk.js';
 import { fitCreature } from './scale.js';
 import { setupPicture, createDaylight } from './render/light.js';
 import { BattleView, shadow } from './encounter-scene.js';
+import { spots, lens, chooseStage } from './stage.js';
 import { interiorFor } from './interiors.js';
 import {
   people,
@@ -329,6 +330,70 @@ export class World {
       !this.npcs.some((n) => n.obj?.visible && Math.hypot(x - n.x, z - n.z) < (n.reach || 0.37))
     );
   }
+  /** Chooses where an outdoor fight is staged. Red stays where he stands; the opponent appears
+   * towards `toward` (a point, or straight ahead when there is none); and the stage is turned
+   * until both Pokémon and the other trainer stand on free ground and the camera sees them.
+   * `trainer` is true when a trainer stands on the far side. */
+  battleSpot(x, z, face, toward, trainer = false) {
+    const afloat = shore(x, z) < -0.7,
+      ground = (px, pz) => (shore(px, pz) < -0.7 ? 0.14 : walkHeight(px, pz)),
+      far = toward && Math.hypot(toward.x - x, toward.z - z) > 0.3,
+      heading = far ? Math.atan2(toward.x - x, toward.z - z) : face,
+      // Free ground: dry (unless the fight is on the water), clear of buildings, trees and rocks,
+      // and not where a bystander or a shrine stands. The one who started the fight makes room.
+      crowd = [...this.npcs, ...sites].filter((o) => o.id !== toward?.id),
+      free = (px, pz) =>
+        (afloat || shore(px, pz) > 0.3) &&
+        !insideBuilding(px, pz, 0.7) &&
+        !this.sets.blocked(px, pz, 0.5) &&
+        !crowd.some((o) => Math.hypot(o.x - px, o.z - pz) < 1.5);
+    const stage = chooseStage(
+      x,
+      z,
+      heading,
+      ({ at }) => {
+        // The camera stands a little further back for large Pokémon; judge it from there.
+        const [cx, cz] = at([lens[0] * 1.15, lens[2] * 1.15]),
+          [mx, mz] = at([0.1, -0.2]),
+          middle = vec(mx, ground(mx, mz) + 0.8, mz),
+          reach = Math.hypot(cx - mx, cz - mz),
+          rise = lens[1] * 1.15 - 0.8,
+          sx = (cx - mx) / reach,
+          sz = (cz - mz) / reach,
+          walls = clearView(middle, sx, sz, reach, rise, (tx, ty, tz) =>
+            this.sets.blocked(tx, tz, 0.18, ty),
+          ),
+          hills = clearView(
+            middle,
+            sx,
+            sz,
+            reach,
+            rise,
+            (tx, ty, tz) => height(tx, tz) > ty - 0.18,
+          );
+        return (
+          free(...at(spots.a)) +
+          free(...at(spots.b)) +
+          (!trainer || free(...at(spots.trainer))) +
+          !insideBuilding(cx, cz, 0.6) +
+          (walls > reach * 0.92) +
+          (hills > reach * 0.8)
+        );
+      },
+      6,
+    );
+    const [bx, bz] = stage.at(spots.b);
+    return {
+      scene: this.scene,
+      x: stage.x,
+      y: ground(stage.x, stage.z),
+      z: stage.z,
+      yaw: stage.yaw,
+      ground,
+      redYaw: Math.atan2(bx - x, bz - z), // Red turns to face the opponent's Pokémon
+      rival: toward?.id, // whoever started the fight has stepped onto the field
+    };
+  }
   actor(group, kind, isPerson = false) {
     group.obj = isPerson ? makePerson(kind) : makeCreature(kind);
     this.scene.add(group.obj);
@@ -359,11 +424,14 @@ export class World {
       obj.visible = true;
     }
   }
-  wilds(x, z, t, flags) {
+  wilds(x, z, t, flags, fight) {
     this.nearWild = [];
+    // While a fight is on, wild Pokémon keep off the field, and the trainer who is fighting
+    // has stepped onto it.
+    const field = fight ? this.battle.aim : null;
     for (const e of this.wild) {
       let d = Math.hypot(e.baseX - x, e.baseZ - z);
-      if (d > 23 || e.hidden > t) {
+      if (d > 23 || e.hidden > t || (field && Math.hypot(e.x - field.x, e.z - field.z) < 9)) {
         if (e.obj) e.obj.visible = e.shadow.visible = false;
         continue;
       }
@@ -389,7 +457,7 @@ export class World {
     }
     for (const n of this.npcs) {
       const d = Math.hypot(n.x - x, n.z - z);
-      if (d > 32 || (n.id === 'snorlax' && flags?.snorlax)) {
+      if (d > 32 || (n.id === 'snorlax' && flags?.snorlax) || (fight && fight.rival === n.id)) {
         if (n.obj) n.obj.visible = n.shadow.visible = false;
         continue;
       }
@@ -468,7 +536,10 @@ export class World {
     const inRoom = !!this.room;
     let x = local.x,
       z = local.z;
-    if (this.battle.active) {
+    // A fight indoors is drawn in its own hall. A fight outdoors is staged in this scene, where
+    // the player stands, so everything below keeps running and only the camera changes.
+    const fight = this.battle.active && this.battle.field;
+    if (this.battle.active && !fight) {
       const c = this.battle.update(t, dt, this.cam.aspect, reduced);
       this.finish.render(this.battle.scene, c);
       this.tickPerf(rawDt);
@@ -480,12 +551,15 @@ export class World {
     }
     let h = inRoom ? 0.065 : walkHeight(x, z);
     this.red.position.set(x, h, z);
-    this.red.rotation.y = title ? -0.72 : face;
+    this.red.rotation.y = title ? -0.72 : fight ? fight.redYaw : face;
     this.sh.position.set(x, h + 0.04, z);
-    animateActor(this.red, t, move, 'idle');
-    this.buddyAt(x, z, h, dt, move, face, inRoom, title, t);
+    animateActor(this.red, t, fight ? 0 : move, fight ? 'battle' : 'idle');
+    this.buddyAt(x, z, h, dt, fight ? 0 : move, face, inRoom, title, t);
+    // Pikachu walks behind Red, except while it is the one out on the field fighting.
+    const fighting =
+      fight && state.battle && state.party[state.battle.active]?.species === 'Pikachu';
     this.buddy.visible = this.psh.visible =
-      title || state.party.some((p) => p.species === 'Pikachu' && p.hp > 0);
+      (title || state.party.some((p) => p.species === 'Pikachu' && p.hp > 0)) && !fighting;
     const board =
       (!title && !inRoom && shore(x, z) < -0.7 && pathInfo(x, z).d > 2.12) ||
       (!title && !inRoom && shore(x, z) < -0.7 && pathInfo(x, z).route?.water);
@@ -520,7 +594,12 @@ export class World {
       target = this.target,
       desired = vec();
     let solid = Infinity; // how far behind the player the nearest wall is, outdoors
-    if (title) {
+    if (fight) {
+      const c = this.battle.update(t, dt, this.cam.aspect, reduced);
+      desired.copy(c.position);
+      target.copy(this.battle.aim);
+      this.cam.fov = c.fov;
+    } else if (title) {
       const phase = reduced ? 0 : Math.sin(t * 0.062),
         aspect = this.cam.aspect,
         portrait = aspect < 0.89;
@@ -573,13 +652,19 @@ export class World {
     const reach = (p) => Math.hypot(p.x - target.x, p.z - target.z);
     // Ease around, outward and over hills. But when the camera would be on the far side of a
     // wall, bring it in at once: easing there would drag the view through the wall.
-    if (!this.cameraInit || title !== this.wasTitle || solid < reach(this.cameraPoint) - 0.3) {
+    if (
+      !this.cameraInit ||
+      title !== this.wasTitle ||
+      (fight && reduced) ||
+      solid < reach(this.cameraPoint) - 0.3
+    ) {
       this.cameraPoint.copy(desired);
       this.cameraInit = true;
     } else this.cameraPoint.lerp(desired, 1 - Math.exp(-dt * (title ? 2.4 : 11)));
     this.wasTitle = title;
     // With a wall at the player's back the camera is at their shoulder; show the view, not a head.
-    this.red.visible = this.sh.visible = title || inRoom || reach(this.cameraPoint) > 1.05;
+    this.red.visible = this.sh.visible =
+      title || inRoom || !!fight || reach(this.cameraPoint) > 1.05;
     this.cam.position.copy(this.cameraPoint);
     this.cam.lookAt(target);
     this.cam.updateProjectionMatrix();
@@ -588,7 +673,10 @@ export class World {
     if (inRoom || title || photo) sightFocus.value.set(0, 0, 0);
     else {
       this.cam.updateMatrixWorld();
-      sightFocus.value.set(x, h + 1, z).applyMatrix4(this.cam.matrixWorldInverse);
+      // In a fight the view is kept clear to the middle of the field, not to the player.
+      if (fight) sightFocus.value.copy(this.battle.aim);
+      else sightFocus.value.set(x, h + 1, z);
+      sightFocus.value.applyMatrix4(this.cam.matrixWorldInverse);
     }
     if (!inRoom) {
       const { day, dusk } = this.daylight.update(title ? 0 : daySeconds, x, h, z);
@@ -603,7 +691,7 @@ export class World {
         this.fog.color,
       );
       this.sets.update(x, z, t, reduced, 1 - day);
-      this.wilds(x, z, t, state.flags);
+      this.wilds(x, z, t, state.flags, fight);
       this.relicsAt(x, z, state, data.field);
       this.dust(x, z, t, day);
       this.air(x, z, t);

@@ -5,6 +5,7 @@ import { gymSet } from './arena.js';
 import { piece, cube, made } from './setpieces.js';
 import { rand32, clamp } from './atlas.js';
 import { fitCreature } from './scale.js';
+import { spots, lens } from './stage.js';
 const pallet = {
   electric: 0xffd551,
   fire: 0xff8951,
@@ -155,11 +156,19 @@ export class BattleView {
     this.a = null;
     this.b = null;
     this.shadows = [shadow(1.05), shadow(1.1)];
-    this.shadows.forEach((s) => this.scene.add(s));
+    // Everything that takes part in a fight hangs on one group. Indoors it stands in the hall
+    // of this view's own scene; outdoors the world lends its scene and the group is set down
+    // where the player met the Pokémon, so the fight happens in the place itself.
+    this.cast = new T.Group();
+    this.scene.add(this.cast);
+    this.field = null;
+    this.lift = { a: 0, b: 0, trainer: 0 };
+    this.aim = new T.Vector3();
+    this.shadows.forEach((s) => this.cast.add(s));
     this.fxGroup = new T.Group();
-    this.scene.add(this.fxGroup);
+    this.cast.add(this.fxGroup);
     this.ball = ballModel();
-    this.scene.add(this.ball);
+    this.cast.add(this.ball);
     this.ball.visible = false;
     this.hemi = new T.HemisphereLight('#e1edf0', '#9ba990', 1.68);
     this.scene.add(this.hemi);
@@ -185,11 +194,11 @@ export class BattleView {
     this.red = makePerson('red');
     this.red.position.set(-3.1, 0.005, -1.64);
     this.red.rotation.y = 1.09;
-    this.scene.add(this.red);
+    this.cast.add(this.red);
     this.trainerShadow = shadow(0.66);
     this.redShadow = shadow(0.67);
     this.redShadow.position.set(-3.1, 0.035, -1.64);
-    this.scene.add(this.redShadow, this.trainerShadow);
+    this.cast.add(this.redShadow, this.trainerShadow);
     this.bits = Array.from({ length: 25 }, (_, i) => {
       const mesh = new T.Mesh(i < 2 ? ring : i % 3 ? rock : sphere, lmat(0xffd886));
       this.fxGroup.add(mesh);
@@ -207,7 +216,7 @@ export class BattleView {
   }
   setActor(which, name) {
     if (this[which]?.userData.fieldName === name) return;
-    if (this[which]) this.scene.remove(this[which]);
+    if (this[which]) this.cast.remove(this[which]);
     const m = makeCreature(name);
     m.userData.fieldName = name;
     // Sizes follow the Pokédex, drawn closer together than in the field so both fit the stage.
@@ -215,9 +224,29 @@ export class BattleView {
     m.userData.battleHeight = fit.height;
     this.shadows[which === 'a' ? 0 : 1].scale.setScalar(clamp(fit.radius / 0.62, 0.42, 2.3));
     this[which] = m;
-    this.scene.add(m);
+    this.cast.add(m);
   }
-  enter(state, biome, room) {
+  /** `field` is null for a fight indoors. Outdoors the world passes the spot it chose:
+   * { scene, x, y, z, yaw, ground(x, z) } — its own scene, where this view's origin goes, how it
+   * is turned, and the height of the ground (or the water) at any point. */
+  enter(state, biome, room, field = null) {
+    if (field !== this.field) {
+      (this.field ? this.field.scene : this.scene).remove(this.cast);
+      (field ? field.scene : this.scene).add(this.cast);
+      this.field = field;
+      this.cast.position.set(field?.x || 0, field?.y || 0, field?.z || 0);
+      this.cast.rotation.y = field?.yaw || 0;
+      this.cast.updateMatrixWorld(true);
+      // Outdoors each fighter stands on the ground under it, and the world's own Red is there.
+      const rise = ([x, z]) => {
+        if (!field) return 0;
+        const p = this.cast.localToWorld(new T.Vector3(x, 0, z));
+        return field.ground(p.x, p.z) - field.y;
+      };
+      this.lift = { a: rise(spots.a), b: rise(spots.b), trainer: rise(spots.trainer) };
+      this.red.visible = this.redShadow.visible = !field;
+    }
+    if (field) return this.join(state);
     const bout = room
       ? { room: room.id, trainer: String(state.battle.trainer || '').toLowerCase() }
       : null;
@@ -233,6 +262,10 @@ export class BattleView {
       this.scene.background.set(room ? '#b7baa8' : '#b8d3ce');
       this.scene.fog.color.copy(this.scene.background);
     }
+    this.join(state);
+  }
+  /** Puts the two Pokémon and the opposing trainer on the stage. */
+  join(state) {
     if (!this.active) this.encounterAge = 0;
     const id = state.battle.opponentId,
       who = state.battle.trainer,
@@ -259,16 +292,18 @@ export class BattleView {
               ? 'bugcatcher'
               : 'hiker');
     if (who && this.trainerRole !== role) {
-      if (this.trainerActor) this.scene.remove(this.trainerActor);
+      if (this.trainerActor) this.cast.remove(this.trainerActor);
       this.trainerActor = makePerson(role);
-      this.trainerActor.position.set(3.78, 0.005, -2.45);
       this.trainerActor.rotation.y = -1.0;
-      this.scene.add(this.trainerActor);
+      this.cast.add(this.trainerActor);
       this.trainerRole = role;
     }
-    if (this.trainerActor) this.trainerActor.visible = !!who;
+    if (this.trainerActor) {
+      this.trainerActor.visible = !!who;
+      this.trainerActor.position.set(spots.trainer[0], 0.005 + this.lift.trainer, spots.trainer[1]);
+    }
     this.trainerShadow.visible = !!who;
-    this.trainerShadow.position.set(3.78, 0.035, -2.45);
+    this.trainerShadow.position.set(spots.trainer[0], 0.035 + this.lift.trainer, spots.trainer[1]);
     this.setActor('a', state.party[state.battle.active].species);
     this.setActor('b', state.battle.enemy.species);
     this.active = true;
@@ -278,6 +313,15 @@ export class BattleView {
   }
   leave() {
     this.active = false;
+    if (this.field) {
+      this.field.scene.remove(this.cast);
+      this.scene.add(this.cast);
+      this.cast.position.set(0, 0, 0);
+      this.cast.rotation.y = 0;
+      this.field = null;
+      this.lift = { a: 0, b: 0, trainer: 0 };
+      this.red.visible = this.redShadow.visible = true;
+    }
     this.fx = null;
     this.fxGroup.visible = false;
     this.ball.visible = false;
@@ -294,8 +338,8 @@ export class BattleView {
       phase = act ? Math.sin(tm * Math.PI) : 0,
       lunge = reduced ? 0 : phase * 0.45,
       type = f ? (swap ? f.enemyType : f.type) : 'normal';
-    const A = new T.Vector3(-1.54, 0, 0.66),
-      B = new T.Vector3(1.68, 0, -0.67),
+    const A = new T.Vector3(spots.a[0], this.lift.a, spots.a[1]),
+      B = new T.Vector3(spots.b[0], this.lift.b, spots.b[1]),
       from = swap ? B : A,
       to = swap ? A : B;
     this.a.position.copy(A);
@@ -304,10 +348,10 @@ export class BattleView {
     this.b.rotation.y = this.a.rotation.y + Math.PI;
     if (act) {
       (swap ? this.b : this.a).position.lerp(to, lunge * 0.36);
-      (swap ? this.a : this.b).position.y = tm > 0.55 ? Math.abs(Math.sin(tm * 27)) * 0.095 : 0;
+      (swap ? this.a : this.b).position.y += tm > 0.55 ? Math.abs(Math.sin(tm * 27)) * 0.095 : 0;
     }
-    this.shadows[0].position.set(this.a.position.x, 0.031, this.a.position.z);
-    this.shadows[1].position.set(this.b.position.x, 0.031, this.b.position.z);
+    this.shadows[0].position.set(this.a.position.x, 0.031 + this.lift.a, this.a.position.z);
+    this.shadows[1].position.set(this.b.position.x, 0.031 + this.lift.b, this.b.position.z);
     animateActor(this.a, t, 0, act && !swap ? 'attack' : 'idle');
     animateActor(this.b, t + 1.4, 0, act && swap ? 'attack' : 'idle');
     this.fxGroup.visible = !!act;
@@ -380,11 +424,26 @@ export class BattleView {
       (reduced ? 0 : 0.13 * Math.exp(-this.encounterAge * 3));
     const shake = reduced || !act ? 0 : Math.sin(tm * 48) * 0.033 * phase;
     this.cam.position.set(
-      (-0.8 + Math.sin(t * 0.18) * 0.15) * distance + shake,
-      1.56 * distance,
-      5.75 * distance,
+      (lens[0] + Math.sin(t * 0.18) * 0.15) * distance + shake,
+      lens[1] * distance,
+      lens[2] * distance,
     );
-    this.cam.lookAt(0.1, (aspect < 0.85 ? 0.48 : 0.33) + scaleRoom * 0.36 - small * 0.08, -0.2);
+    this.aim.set(0.1, (aspect < 0.85 ? 0.48 : 0.33) + scaleRoom * 0.36 - small * 0.08, -0.2);
+    if (this.field) {
+      // Outdoors the same framing is set down in the world, level with the two fighters and
+      // never below the ground it stands over.
+      const level = (this.lift.a + this.lift.b) / 2;
+      this.cam.position.y += level;
+      this.aim.y += level;
+      this.cast.updateMatrixWorld(true);
+      this.cast.localToWorld(this.cam.position);
+      this.cast.localToWorld(this.aim);
+      this.cam.position.y = Math.max(
+        this.cam.position.y,
+        this.field.ground(this.cam.position.x, this.cam.position.z) + 0.55,
+      );
+    }
+    this.cam.lookAt(this.aim);
     return this.cam;
   }
 }

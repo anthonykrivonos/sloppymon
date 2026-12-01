@@ -52,7 +52,8 @@ const $ = (s) => document.querySelector(s),
 const SAVE = 'kanto.field.journey.v1',
   SETTINGS = 'kanto.field.preferences.v1';
 let world, ui, specimens, bearing, opening, lastView;
-let onPad = false;
+let onPad = false,
+  battleField = null; // where the current outdoor fight is staged
 const sound = new FieldSound();
 let game = createGame(),
   field = fieldBook(),
@@ -365,7 +366,9 @@ const ferries = [
   { x: -5, z: 219, to: 'pallet' },
   { x: 70, z: 140, to: 'cinnabar' },
 ];
-function enterBattle(text) {
+// `toward` is where the opponent was met: a wild Pokémon, a trainer or a shrine. Outdoors the
+// fight is staged on that side of the player, in the world itself.
+function enterBattle(text, toward) {
   if (!game.battle) return;
   keys.clear();
   stick = { x: 0, z: 0 };
@@ -373,24 +376,34 @@ function enterBattle(text) {
   ui.close();
   currentModal = '';
   setPrompt(null);
+  // After a reload in the middle of a fight, the opponent is still the person or shrine nearby
+  // that started it.
+  const here = (p) => Math.hypot(p.x - game.player.x, p.z - game.player.z) < 14;
+  toward ??=
+    people.find((p) => p.id === game.battle.opponentId && here(p)) ||
+    sites.find((s) => s.id === game.battle.opponentId && here(s));
+  battleField = room
+    ? null
+    : world.battleSpot(game.player.x, game.player.z, facing, toward, !!game.battle.trainer);
   world.battle.enter(
     game,
     game.battle.biome || placeAt(game.player.x, game.player.z).biome || 'route1',
     room,
+    battleField,
   );
   ui.battle(game, text);
   sound.fx('battle');
   save();
   sync();
 }
-function service(id, name, fallback) {
+function service(id, name, fallback, toward) {
   if (fallback) {
     dialog(name, fallback);
     return;
   }
   const r = interact(game, id);
   if (game.battle) {
-    enterBattle(r.text);
+    enterBattle(r.text, toward);
     return;
   }
   if (r.shop) {
@@ -417,7 +430,7 @@ function talk() {
   const { kind, v } = near;
   if (kind === 'building') return enterRoom(v);
   if (kind === 'exit') return leaveRoom();
-  if (kind === 'person') return service(v.id, v.name, v.text);
+  if (kind === 'person') return service(v.id, v.name, v.text, v);
   if (kind === 'company') return dialog(v.name, v.text);
   if (kind === 'spot') {
     // A Pokémon Center's computer opens the storage boxes; anything else is read.
@@ -434,7 +447,7 @@ function talk() {
     const r = encounter(game, v.biome, Math.random, v.species);
     if (game.battle) {
       v.hidden = world.time + 38;
-      enterBattle(r.text);
+      enterBattle(r.text, v);
     }
     return;
   }
@@ -443,7 +456,7 @@ function talk() {
     if (r.encounter) {
       const start = interact(game, r.interactionId || v.id);
       if (game.battle) {
-        enterBattle(`${r.text} ${start.text}`);
+        enterBattle(`${r.text} ${start.text}`, v);
         return;
       }
       dialog(v.name, start.text);
@@ -541,6 +554,7 @@ function fight(cmd) {
         game,
         game.battle.biome || placeAt(game.player.x, game.player.z).biome || 'route1',
         room,
+        battleField,
       );
       ui.battle(game, result.text);
     } else {
