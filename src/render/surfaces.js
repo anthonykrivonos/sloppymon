@@ -4,10 +4,12 @@
 // and `flow` attributes, see docs/ART-DIRECTION.md), and the materials here draw it: fur with
 // length and lay, skin with blood under it, scales, feathers, horn, stone, metal, wet eyes, cloth,
 // timber, plaster, tile, glass. No model picks a material of its own.
-//
-// This first version only fixes the names and the numbers, so that the models can be given their
-// surfaces while the shading is written: every kind is still drawn as satin paint.
-import * as T from 'three';
+import { fieldMaterial } from './surfaces/shader.js';
+import { makeCoat } from './surfaces/coat.js';
+// Call with {low: world.low, reducedMotion: reduced}. Optional maxLayers, near/far (metres)
+// and extraTriangles cap the expense of every coat together. Values not supplied are retained.
+export { getSurfaceQuality, setSurfaceQuality } from './surfaces/quality.js';
+export { warmSurfaces } from './surfaces/patterns.js';
 
 /** The kinds of surface: the first number of a vertex's `surf`. Names stay; numbers may grow. */
 export const SURF = Object.freeze({
@@ -52,20 +54,19 @@ export const SURF = Object.freeze({
  */
 export function surface(kind = 'clay', { size = 0, finish = 0.5, thin = 0 } = {}) {
   const id = SURF[kind];
-  if (id === undefined) throw new Error(`Unknown surface "${kind}".`);
+  if (typeof id !== 'number') throw new Error(`Unknown surface "${kind}".`);
   const unit = (v) => Math.min(1, Math.max(0, v));
   return [id, Math.max(0, size), unit(finish), 1 - unit(thin)];
 }
 
-const satin = (name, roughness) =>
-  new T.MeshStandardMaterial({ name, vertexColors: true, roughness, metalness: 0 });
 let actors = null,
-  rooms = null;
+  rooms = null,
+  shells = null;
 const scenery = new Map();
 
 /** The one material of creatures and people. */
 export function actorMaterial() {
-  return (actors ||= satin('Surfaces · actors', 0.88));
+  return (actors ||= fieldMaterial('actors', SURF));
 }
 /**
  * The material of buildings and props. With `sight`, whatever comes between the camera and the
@@ -73,20 +74,28 @@ export function actorMaterial() {
  */
 export function sceneryMaterial({ sight = false } = {}) {
   const key = sight ? 'sight' : 'plain';
-  if (!scenery.has(key)) scenery.set(key, satin(`Surfaces · scenery · ${key}`, 0.9));
+  if (!scenery.has(key))
+    scenery.set(key, fieldMaterial(`scenery · ${key}`, SURF, { sight, double: true }));
   return scenery.get(key);
 }
-/** The material of rooms and battle halls. */
+/** The material of rooms and battle halls. Actual scene lamps light it; an indoor rig can set
+ * `scene.userData.look.lampLevel` (0–1) to switch authored emissive fixtures independently of dusk. */
 export function roomMaterial() {
-  return (rooms ||= satin('Surfaces · rooms', 0.86));
+  return (rooms ||= fieldMaterial('rooms', SURF, { double: true, room: true }));
 }
 /**
  * Shells of fur, hair or feathers over a mesh: `layers` copies of its coated parts, each a
  * little further out along the strand. Returns the mesh that draws them, already added as a
- * child of `mesh`, or null when the mesh has nothing to coat or `layers` is 0.
+ * child of `mesh`, or null on the low path, when the mesh has nothing to coat, or for zero layers.
+ * Set the child's `count` to cap one coat, `visible=false` to skip it entirely. Its draw count
+ * also follows distance, projected fibre size, device and this render's remaining triangle budget.
+ * A scene can set userData.coatBudget = {triangles, calls, extraTriangles} for tighter limits.
  */
 export function coat(mesh, layers = 12) {
-  void mesh;
-  void layers;
-  return null;
+  return makeCoat(
+    mesh,
+    layers,
+    SURF,
+    () => (shells ||= fieldMaterial('coat', SURF, { shell: true })),
+  );
 }
