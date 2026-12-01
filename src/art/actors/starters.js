@@ -55,6 +55,7 @@ import {
   webbed,
   aim,
   rounded,
+  aside,
 } from './kit.js';
 function flower(g, x, y, z, rad, c, light, mottled = false) {
   const p = frame(g, x, y, z);
@@ -140,16 +141,20 @@ function bulb(g, n) {
     for (const f of sides) {
       const w = 0.088 * q,
         j = joint(g, 'leg' + (f > 0 ? 'F' : 'B') + S(s), s * 0.185 * q, 0.19, B[2] + f * 0.19 * q);
+      // a round shoulder or haunch that narrows to a short thick shank, in one surface
       tube(
         j,
         [
-          [-s * 0.04, 0.12, 0, w * 0.4],
-          [0, 0.03, 0, w * 1.25],
-          [s * 0.025, -0.06, f * 0.012, w * 1.08],
-          [s * 0.035, -0.13, 0.015, w * 0.96],
+          [0, 0.03 + w * 1.47, -f * 0.012, w * 0.22, w * 0.25],
+          [0, 0.03 + w * 1.22, -f * 0.012, w * 0.8, w * 0.92],
+          [s * 0.002, 0.03 + w * 0.66, -f * 0.012, w * 1.18, w * 1.38],
+          [s * 0.004, 0.03, -f * 0.012, w * 1.28, w * 1.5],
+          [s * 0.012, 0.03 - w * 0.62, -f * 0.006, w * 1.2, w * 1.34],
+          [s * 0.025, -0.072, f * 0.01, w * 1.08, w * 1.1],
+          [s * 0.035, -0.13, 0.015, w * 0.98, w * 0.98],
         ],
         c,
-        14,
+        16,
       );
       ell(j, s * 0.035, -0.145, 0.035, w * 1.1, w * 0.5, w * 1.3, c);
       for (let k = -1; k < 2; k++)
@@ -371,11 +376,11 @@ function char(g, n) {
     r = skull(
       h,
       mel ? 'charmeleon skull' : 'charmander skull',
-      mel ? [0.168, 0.158, 0.175] : [0.205, 0.19, 0.195],
+      mel ? [0.168, 0.158, 0.175] : [0.214, 0.186, 0.198],
       muzzle(
         mel
           ? { fwd: 0.62, drop: 0.2, wide: 0.72, top: 0.3, from: 0.2, pinch: 0.3 }
-          : { fwd: 0.3, drop: 0.14, wide: 0.75, top: 0.2, from: 0.3, pinch: 0.12 },
+          : { fwd: 0.4, drop: 0.1, wide: 0.86, top: 0.28, from: 0.18, pinch: 0.08 },
       ),
       c,
     );
@@ -460,14 +465,14 @@ function char(g, n) {
   return { h: mel ? 1.27 : 1.01 };
 }
 function turtle(g, n) {
+  if (n === 'blastoise') return blastoise(g);
   const war = n === 'wartortle',
-    bla = n === 'blastoise',
-    q = bla ? 1.22 : 1,
-    c = bla ? '#5d8fd0' : war ? '#7f9fe2' : '#72c3e6',
-    shellC = bla ? '#9c6c42' : '#b77a40',
+    q = 1,
+    c = war ? '#7f9fe2' : '#72c3e6',
+    shellC = '#b77a40',
     rim = '#f4eed8',
-    plas = bla ? '#f1dfa6' : '#f6da80',
-    seam = bla ? '#c3aa72' : '#cfa650',
+    plas = '#f6da80',
+    seam = '#cfa650',
     K = [0, 0.43, -0.09],
     kr = [0.245 * q, 0.275 * q, 0.2 * q],
     P = [0, 0.43, 0.0],
@@ -505,7 +510,7 @@ function turtle(g, n) {
       seam,
     );
   // scutes on the carapace: a ring of plates round a central one
-  const dark = bla ? '#7f5536' : '#96602f',
+  const dark = '#96602f',
     ring = [0, 1, 2, 3, 4, 5, 6].map((i) => [
       PI + 0.52 * Math.cos((i * TAU) / 6),
       0.5 * Math.sin((i * TAU) / 6),
@@ -525,15 +530,15 @@ function turtle(g, n) {
     ell(l, s * 0.01, -0.02, 0.02, 0.085 * q, 0.1 * q, 0.1 * q, c);
     ell(l, s * 0.025, -0.14, 0.075, 0.075 * q, 0.05 * q, 0.125 * q, c);
     for (let i = -1; i < 2; i++)
-      (bla ? fang : stem)(
+      stem(
         l,
         [s * 0.025 + i * 0.042 * q, -0.15, 0.16 * q],
         [s * 0.025 + i * 0.052 * q, -0.165, 0.215 * q - Math.abs(i) * 0.012],
-        bla ? 0.024 : 0.024,
-        bla ? ivory : 0.012,
-        bla ? undefined : c,
+        0.024,
+        0.012,
+        c,
       );
-    const a = joint(g, 'arm' + S(s), s * 0.205 * q, 0.58 * (bla ? 1.12 : 1), 0.03, 0, 0, s * 0.12);
+    const a = joint(g, 'arm' + S(s), s * 0.205 * q, 0.58, 0.03, 0, 0, s * 0.12);
     tube(
       a,
       [
@@ -548,49 +553,33 @@ function turtle(g, n) {
     );
     ell(a, s * 0.07, -0.185, 0.118, 0.05 * q, 0.046 * q, 0.05 * q, c);
     for (let i = -1; i < 2; i++)
-      (bla ? fang : stem)(
+      stem(
         a,
         [s * 0.07 + i * 0.026 * q, -0.195, 0.145],
-        [s * 0.07 + i * 0.036 * q, -0.22, 0.19 * (bla ? 1.1 : 1)],
-        bla ? 0.018 : 0.017,
-        bla ? ivory : 0.009,
-        bla ? undefined : c,
+        [s * 0.07 + i * 0.036 * q, -0.22, 0.19],
+        0.017,
+        0.009,
+        c,
       );
   }
-  const h = joint(g, 'head', 0, bla ? 0.99 : 0.83, bla ? 0.07 : 0.045),
+  const h = joint(g, 'head', 0, 0.83, 0.045),
     r = skull(
       h,
-      bla ? 'blastoise skull' : 'squirtle skull',
-      bla ? [0.185, 0.165, 0.185] : war ? [0.2, 0.185, 0.195] : [0.215, 0.2, 0.205],
-      muzzle(
-        bla
-          ? { fwd: 0.34, drop: 0.12, wide: 0.8, top: 0.25, from: 0.3, pinch: 0.15 }
-          : { fwd: 0.12, drop: 0.06, wide: 0.8, top: 0.1, from: 0.4, pinch: 0.05 },
-      ),
+      'squirtle skull',
+      war ? [0.2, 0.185, 0.195] : [0.215, 0.2, 0.205],
+      muzzle({ fwd: 0.12, drop: 0.06, wide: 0.8, top: 0.1, from: 0.4, pinch: 0.05 }),
       c,
     );
-  if (bla)
-    for (const s of sides)
-      keenEye(h, O, r, s, {
-        lon: 0.66,
-        lat: 0.2,
-        w: 0.042,
-        h: 0.03,
-        sclera: '#f6f1e2',
-        iris: '#8a4636',
-        angle: 0.26,
-      });
-  else
-    eyes(h, O, r, {
-      lon: 0.62,
-      lat: 0.17,
-      w: 0.05,
-      h: war ? 0.056 : 0.068,
-      style: 'white',
-      iris: war ? '#7b4a3c' : '#9a4a37',
-      fill: 0.6,
-      angle: war ? 0.12 : 0.02,
-    });
+  eyes(h, O, r, {
+    lon: 0.62,
+    lat: 0.17,
+    w: 0.05,
+    h: war ? 0.056 : 0.068,
+    style: 'white',
+    iris: war ? '#7b4a3c' : '#9a4a37',
+    fill: 0.6,
+    angle: war ? 0.12 : 0.02,
+  });
   trace(
     h,
     O,
@@ -603,11 +592,11 @@ function turtle(g, n) {
       [0.55, -0.3],
     ],
     0.0055,
-    bla ? '#3b5f8f' : '#3f86a8',
+    '#3f86a8',
   );
   for (const s of sides) {
     const nz = surf(h, O, r, s * 0.1, -0.12, 0.001);
-    ell(nz, 0, 0, 0, 0.007, 0.005, 0.004, bla ? '#3b5f8f' : '#3f86a8', 0, 0, 0, 0);
+    ell(nz, 0, 0, 0, 0.007, 0.005, 0.004, '#3f86a8', 0, 0, 0, 0);
     if (war) {
       const e = joint(h, 'ear' + S(s), s * 0.14, 0.12, -0.05, 0, 0, -s * 0.5);
       for (const [a, len, w] of [
@@ -627,34 +616,6 @@ function turtle(g, n) {
         );
       const t = surf(h, O, r, s * 0.5, -0.36, 0);
       fang(t, [0, 0.006, 0.002], [0, -0.022, 0.008], 0.009, ivory);
-    }
-    if (bla) {
-      tube(
-        h,
-        [
-          [s * 0.11, 0.09, -0.03, 0.04, 0.03],
-          [s * 0.135, 0.14, -0.05, 0.03, 0.022],
-          [s * 0.15, 0.185, -0.075, 0.004, 0.004],
-        ],
-        c,
-        10,
-      );
-      const f = frame(g, s * 0.2, 0.86, -0.13, -0.42, s * 0.2);
-      pipe(
-        f,
-        [
-          [0, 0, -0.09, 0.02],
-          [0, 0, -0.07, 0.098],
-          [0, 0, 0.04, 0.1],
-          [0, 0, 0.06, 0.076],
-          [0, 0, 0.3, 0.07],
-          [0, 0, 0.315, 0.085],
-          [0, 0, 0.37, 0.085],
-        ],
-        '#b8bec6',
-        20,
-      );
-      ell(f, 0, 0, 0.371, 0.064, 0.064, 0.008, '#39424c');
     }
   }
   const t = joint(g, 'tail', 0, 0.23, -0.25 * q);
@@ -679,19 +640,7 @@ function turtle(g, n) {
         col,
         { n: 14 },
       );
-  } else if (bla)
-    tube(
-      t,
-      [
-        [0, 0.04, 0.08, 0.1],
-        [0, 0, -0.04, 0.1, 0.09],
-        [0, -0.03, -0.16, 0.06, 0.055],
-        [0, -0.03, -0.25, 0.004, 0.004],
-      ],
-      c,
-      14,
-    );
-  else
+  } else
     loft(
       t,
       [
@@ -708,7 +657,7 @@ function turtle(g, n) {
       c,
       { n: 14 },
     );
-  return { h: bla ? 1.65 : war ? 1.19 : 0.92 };
+  return { h: war ? 1.19 : 0.92 };
 }
 // Oddish, Gloom and Vileplume.
 function flowerMon(g, n) {
@@ -1128,98 +1077,125 @@ function frond(f, a, len, wide, c, rib) {
     rib,
   );
 }
+// Charizard: a heavy dragon that stands upright on thick legs, with a long thick neck, a broad
+// blunt snout, two horns swept back, and wings longer than it is tall.
 function charizard(g) {
   const c = '#f08c3a',
     bel = '#f8e39a',
-    web = '#2a8f8e';
+    web = '#1f8f8c',
+    deep = '#c96f2a';
+  // the trunk: widest at the belly; the cream front closes in a round below the neck
   loft(
     g,
     [
-      [0, 0.28, -0.07, 0.09, 0.09],
-      [0, 0.38, -0.05, 0.26, 0.24],
-      [0, 0.6, -0.01, 0.295, 0.265],
-      [0, 0.84, 0.03, 0.25, 0.22],
-      [0, 1.0, 0.06, 0.17, 0.155],
-      [0, 1.1, 0.085, 0.125, 0.12],
+      [0, 0.25, -0.1, 0.12, 0.12],
+      [0, 0.35, -0.075, 0.33, 0.3],
+      [0, 0.56, -0.035, 0.405, 0.375],
+      [0, 0.78, 0.005, 0.375, 0.335],
+      [0, 0.97, 0.045, 0.3, 0.27],
+      [0, 1.1, 0.085, 0.225, 0.205],
+      [0, 1.19, 0.12, 0.175, 0.165],
     ],
     c,
-    { n: 26, belly: { col: bel, half: (t) => 1.05 - 0.3 * t } },
+    {
+      n: 28,
+      belly: {
+        col: bel,
+        half: (t) =>
+          t < 0.7 ? 1.08 - 0.28 * t : 0.884 * Math.sqrt(Math.max(0, 1 - ((t - 0.7) / 0.22) ** 2)),
+      },
+    },
   );
+  // the neck: thick, and bowed forward to carry the head before the chest
   loft(
     g,
     [
-      [0, 1.03, 0.07, 0.15, 0.14],
-      [0, 1.18, 0.115, 0.125, 0.118],
-      [0, 1.33, 0.16, 0.108, 0.104],
-      [0, 1.45, 0.195, 0.1, 0.1],
+      [0, 1.1, 0.085, 0.19, 0.18],
+      [0, 1.24, 0.13, 0.165, 0.158],
+      [0, 1.4, 0.2, 0.146, 0.142],
+      [0, 1.54, 0.285, 0.136, 0.134],
+      [0, 1.63, 0.35, 0.13, 0.13],
     ],
     c,
-    { n: 18, belly: { col: bel, half: 0.8 } },
+    { n: 20 },
   );
-  const h = joint(g, 'head', 0, 1.56, 0.24),
+  // the head: a deep, blunt snout drawn out of the skull in one piece, its end as round as the
+  // skull's own front
+  const h = joint(g, 'head', 0, 1.7, 0.39),
     r = skull(
       h,
-      'charizard skull',
-      [0.172, 0.158, 0.18],
-      muzzle({ fwd: 0.86, drop: 0.2, wide: 0.75, top: 0.32, from: 0.15, pinch: 0.3 }),
+      'charizard head',
+      [0.2, 0.178, 0.19],
+      (x, y, z) => {
+        // the whole front goes forward together, so the end stays round; it narrows and lowers
+        // as it goes, from under the brow
+        const f = ease(z / 0.5);
+        return [x * (1 - 0.47 * f), (y - 0.5) * (1 - 0.42 * f) + 0.5 - 0.22 * f, z + 0.98 * f];
+      },
       c,
     );
   for (const s of sides) {
+    // horns
     tube(
       h,
       [
-        [s * 0.06, 0.06, -0.07, 0.05, 0.045],
-        [s * 0.085, 0.12, -0.16, 0.042, 0.036],
-        [s * 0.105, 0.175, -0.26, 0.026, 0.022],
-        [s * 0.115, 0.205, -0.33, 0.003, 0.003],
-      ],
-      c,
-      12,
-    );
-    keenEye(h, O, r, s, {
-      lon: 0.74,
-      lat: 0.22,
-      w: 0.036,
-      h: 0.024,
-      sclera: '#f6f1e2',
-      iris: '#2f7d86',
-      angle: 0.3,
-    });
-    const nz = surf(h, O, r, s * 0.08, -0.03, 0.001);
-    ell(nz, 0, 0, 0, 0.008, 0.006, 0.004, '#a85a2c', 0, 0, 0, 0);
-    const tk = surf(h, O, r, s * 0.3, -0.36, 0);
-    fang(tk, [0, 0.008, 0.002], [0, -0.034, 0.012], 0.012, ivory);
-    const a = joint(g, 'arm' + S(s), s * 0.25, 0.93, 0.06, 0, 0, s * 0.08);
-    tube(
-      a,
-      [
-        [-s * 0.07, 0.03, -0.01, 0.03],
-        [0, 0, 0, 0.078],
-        [s * 0.05, -0.12, 0.02, 0.066],
-        [s * 0.065, -0.22, 0.09, 0.055],
-        [s * 0.05, -0.27, 0.18, 0.05],
+        [s * 0.075, 0.085, -0.07, 0.056, 0.052],
+        [s * 0.09, 0.135, -0.17, 0.05, 0.045],
+        [s * 0.102, 0.18, -0.28, 0.036, 0.032],
+        [s * 0.11, 0.215, -0.39, 0.004, 0.004],
       ],
       c,
       14,
     );
-    ell(a, s * 0.045, -0.275, 0.2, 0.052, 0.048, 0.055, c);
+    // a heavy brow over a small keen eye
+    const br = surf(h, O, r, s * 1.28, 0.52, -0.014);
+    ell(br, 0, 0, 0, 0.07, 0.03, 0.032, c, 0, 0, s * 0.3);
+    keenEye(h, O, r, s, {
+      lon: 1.32,
+      lat: 0.3,
+      w: 0.043,
+      h: 0.028,
+      sclera: '#f6f1e2',
+      iris: '#1f6f7c',
+      angle: 0.3,
+    });
+    const nz = surf(h, O, r, s * 0.3, 0.42, 0.001);
+    ell(nz, 0, 0, 0, 0.012, 0.007, 0.004, '#9a4f25', 0, 0, s * 0.5, 0);
+    const tk = surf(h, O, r, s * 0.62, -0.26, -0.004);
+    fang(tk, [0, 0.008, 0.002], [0, -0.055, 0.008], 0.017, ivory);
+    // arms: short, with three claws
+    const a = joint(g, 'arm' + S(s), s * 0.31, 0.99, 0.075, 0, 0, s * 0.1);
+    tube(
+      a,
+      [
+        [-s * 0.09, 0.035, -0.015, 0.04],
+        [0, 0, 0, 0.098],
+        [s * 0.055, -0.13, 0.025, 0.084],
+        [s * 0.075, -0.25, 0.1, 0.068],
+        [s * 0.06, -0.305, 0.2, 0.06],
+      ],
+      c,
+      14,
+    );
+    ell(a, s * 0.055, -0.31, 0.225, 0.063, 0.057, 0.066, c);
     for (let i = -1; i < 2; i++)
       fang(
         a,
-        [s * 0.045 + i * 0.03, -0.285, 0.235],
-        [s * 0.045 + i * 0.042, -0.325, 0.3 - Math.abs(i) * 0.012],
-        0.019,
+        [s * 0.055 + i * 0.036, -0.322, 0.265],
+        [s * 0.055 + i * 0.052, -0.37, 0.345 - Math.abs(i) * 0.014],
+        0.023,
         ivory,
       );
-    const l = joint(g, 'leg' + S(s), s * 0.185, 0.42, -0.01);
-    ell(l, s * 0.03, -0.04, 0.02, 0.15, 0.2, 0.19, c, -0.15);
+    // legs: a great thigh, a short shank and a broad foot with three claws
+    const l = joint(g, 'leg' + S(s), s * 0.235, 0.43, -0.03);
+    ell(l, s * 0.04, -0.035, 0.03, 0.19, 0.245, 0.24, c, -0.18);
     tube(
       l,
       [
-        [s * 0.04, -0.17, 0.07, 0.1, 0.1],
-        [s * 0.045, -0.28, 0.07, 0.085, 0.07],
-        [s * 0.05, -0.345, 0.16, 0.09, 0.05],
-        [s * 0.05, -0.355, 0.25, 0.085, 0.04],
+        [s * 0.055, -0.18, 0.09, 0.125, 0.125],
+        [s * 0.06, -0.3, 0.085, 0.105, 0.09],
+        [s * 0.065, -0.375, 0.18, 0.112, 0.062],
+        [s * 0.065, -0.39, 0.29, 0.105, 0.048],
       ],
       c,
       14,
@@ -1227,45 +1203,61 @@ function charizard(g) {
     for (let i = -1; i < 2; i++)
       fang(
         l,
-        [s * 0.05 + i * 0.05, -0.36, 0.27 - Math.abs(i) * 0.015],
-        [s * 0.05 + i * 0.062, -0.39, 0.36 - Math.abs(i) * 0.03],
-        0.028,
+        [s * 0.065 + i * 0.062, -0.395, 0.315 - Math.abs(i) * 0.018],
+        [s * 0.065 + i * 0.078, -0.428, 0.425 - Math.abs(i) * 0.035],
+        0.034,
         ivory,
       );
-    const w = joint(g, 'wing' + S(s), s * 0.13, 0.98, -0.14, -0.3, s * 0.5, s * 0.36),
-      f = frame(w, 0, 0, 0, 0, 0, 0, s, 1, 1),
+    // wings: an arm up to a clawed joint, a long finger out to the tip, and a membrane that
+    // hangs from them in three scallops; orange behind, blue-green before
+    const w = joint(g, 'wing' + S(s), s * 0.14, 1.0, -0.19, -0.26, s * 0.42, s * 0.3),
+      f = frame(w, 0, 0, 0, 0, 0, 0, s * 1.5, 1.5, 1.5),
+      A = [0, 0.06],
+      J = [0.36, 0.56],
+      T = [1.04, 0.3],
+      P2 = [0.8, -0.2],
+      P3 = [0.48, -0.38],
+      B = [0.03, -0.17],
+      // a hanging edge from one point to the next, drawn in toward the joint
+      sag = (p, q, k) => {
+        const mx = (p[0] + q[0]) / 2,
+          my = (p[1] + q[1]) / 2,
+          cx = mx + (J[0] - mx) * k,
+          cy = my + (J[1] - my) * k,
+          out = [];
+        for (let i = 1; i < 6; i++) {
+          const t = i / 6;
+          out.push([
+            (1 - t) * (1 - t) * p[0] + 2 * t * (1 - t) * cx + t * t * q[0],
+            (1 - t) * (1 - t) * p[1] + 2 * t * (1 - t) * cy + t * t * q[1],
+          ]);
+        }
+        return out;
+      },
       out = [
-        [0, 0.02],
-        [0.2, 0.36],
-        [0.42, 0.62],
-        [0.6, 0.57],
-        [0.82, 0.45],
-        [1.02, 0.28],
-        [0.95, 0.14],
-        [0.88, -0.06],
-        [0.76, 0.06],
-        [0.66, -0.2],
-        [0.54, -0.05],
-        [0.44, -0.32],
-        [0.32, -0.12],
-        [0.2, -0.36],
-        [0.08, -0.16],
-      ];
-    cut(f, out, 0, 0.02, c, 0.005);
-    cut(
-      f,
-      out.map(([x, y]) => [0.47 + (x - 0.47) * 0.9, 0.12 + (y - 0.12) * 0.9]),
-      0.014,
-      0.012,
-      web,
-      0.003,
-    );
+        A,
+        [0.16, 0.33],
+        J,
+        [0.6, 0.555],
+        [0.84, 0.46],
+        T,
+        ...sag(T, P2, 0.34),
+        P2,
+        ...sag(P2, P3, 0.36),
+        P3,
+        ...sag(P3, B, 0.42),
+        B,
+      ],
+      inner = (k) => out.map(([x, y]) => [0.46 + (x - 0.46) * k, 0.1 + (y - 0.1) * k]);
+    cut(f, out, -0.008, 0.016, c, 0.004);
+    cut(f, inner(0.93), 0.008, 0.008, web, 0.002);
+    // the arm and the long finger
     tube(
       f,
       [
-        [0, 0.0, 0, 0.06, 0.055],
-        [0.21, 0.33, 0, 0.05, 0.045],
-        [0.42, 0.6, 0, 0.04, 0.036],
+        [A[0] - 0.02, A[1] - 0.03, 0, 0.062, 0.056],
+        [0.17, 0.31, 0, 0.052, 0.046],
+        [J[0], J[1] - 0.012, 0, 0.042, 0.038],
       ],
       c,
       12,
@@ -1273,63 +1265,75 @@ function charizard(g) {
     tube(
       f,
       [
-        [0.42, 0.6, 0, 0.038, 0.034],
-        [0.62, 0.55, 0, 0.03, 0.027],
-        [0.83, 0.43, 0, 0.02, 0.02],
-        [1.01, 0.28, 0, 0.006, 0.006],
+        [J[0], J[1] - 0.012, 0, 0.04, 0.036],
+        [0.6, 0.54, 0, 0.032, 0.029],
+        [0.84, 0.445, 0, 0.022, 0.021],
+        [T[0] - 0.005, T[1] + 0.004, 0, 0.006, 0.006],
       ],
       c,
       10,
     );
-    for (const [x, y] of [
-      [0.88, -0.05],
-      [0.66, -0.19],
-      [0.44, -0.31],
-      [0.2, -0.35],
-    ])
+    // the fingers that spread the membrane
+    for (const p of [P2, P3])
       line(
         f,
         [
-          [0.42, 0.58, 0.016],
-          [(0.42 + x) / 2 + 0.03, (0.58 + y) / 2 + 0.03, 0.022],
-          [x, y, 0.016],
+          [J[0] + 0.01, J[1] - 0.03, 0.014],
+          [(J[0] + p[0]) / 2 + 0.035, (J[1] + p[1]) / 2 + 0.03, 0.02],
+          [p[0], p[1], 0.014],
         ],
-        0.012,
+        0.011,
         c,
       );
-    fang(f, [0.42, 0.61, 0.0], [0.44, 0.71, 0.01], 0.022, ivory);
+    line(
+      f,
+      [
+        [J[0] - 0.01, J[1] - 0.04, 0.014],
+        [0.2, 0.2, 0.019],
+        [B[0] + 0.03, B[1] + 0.04, 0.014],
+      ],
+      0.009,
+      deep,
+    );
+    // the claw on the joint
+    fang(f, [J[0] - 0.005, J[1] + 0.01, 0], [J[0] + 0.02, J[1] + 0.13, 0.008], 0.026, ivory);
   }
   trace(
     h,
     O,
     r,
     [
-      [-0.5, -0.3],
-      [-0.25, -0.4],
-      [0, -0.44],
-      [0.25, -0.4],
-      [0.5, -0.3],
+      [-1.3, -0.12],
+      [-1.05, -0.2],
+      [-0.75, -0.24],
+      [-0.4, -0.26],
+      [0, -0.27],
+      [0.4, -0.26],
+      [0.75, -0.24],
+      [1.05, -0.2],
+      [1.3, -0.12],
     ],
     0.006,
     '#8f4a25',
   );
-  const t = joint(g, 'tail', 0, 0.36, -0.2);
+  // the tail: thick where it leaves the body, cream beneath, with the flame at its tip
+  const t = joint(g, 'tail', 0, 0.37, -0.22);
   loft(
     t,
     [
-      [0, 0.06, 0.1, 0.15, 0.14],
-      [0, -0.04, -0.1, 0.15, 0.14],
-      [0.03, -0.14, -0.36, 0.125, 0.115],
-      [0.1, -0.16, -0.62, 0.095, 0.09],
-      [0.19, -0.05, -0.82, 0.07, 0.068],
-      [0.25, 0.14, -0.92, 0.05, 0.05],
-      [0.27, 0.3, -0.93, 0.036, 0.036],
+      [0, 0.09, 0.14, 0.2, 0.19],
+      [0, -0.02, -0.08, 0.2, 0.185],
+      [0.03, -0.14, -0.36, 0.165, 0.15],
+      [0.1, -0.2, -0.66, 0.125, 0.115],
+      [0.2, -0.13, -0.92, 0.09, 0.086],
+      [0.28, 0.06, -1.07, 0.064, 0.062],
+      [0.31, 0.25, -1.1, 0.046, 0.046],
     ],
     c,
-    { n: 18, belly: { col: bel, half: 0.95, at: -PI / 2 } },
+    { n: 20, belly: { col: bel, half: 0.95, at: -PI / 2 } },
   );
-  fire(t, 0.27, 0.29, -0.93, 0.13, 0.5);
-  return { h: 2.02 };
+  fire(t, 0.31, 0.24, -1.1, 0.15, 0.56);
+  return { h: 2.3 };
 }
 function exeggutor(g) {
   const bark = '#c9a25c',
@@ -1422,6 +1426,207 @@ function exeggutor(g) {
   for (let i = 0; i < 10; i++)
     frond(top, (i * TAU) / 10 + 0.2, 0.52, 0.11, i % 2 ? '#5aa64e' : '#6fba5c', '#3f8a44');
   return { h: 1.93 };
+}
+// Blastoise: a great tortoise that stands upright. A barrel of a shell, thick arms and legs with
+// three claws, a broad head with a cream jaw and small ears, and a water cannon over each
+// shoulder that comes out of the top of the shell.
+function blastoise(g) {
+  const c = '#5d8fd0',
+    shellC = '#9c6c42',
+    dark = '#7f5536',
+    rim = '#f4eed8',
+    plas = '#f1dfa6',
+    seam = '#c3aa72',
+    line2 = '#3b5f8f',
+    steel = '#b8bec6',
+    K = [0, 0.66, -0.13],
+    kr = [0.41, 0.46, 0.33],
+    P = [0, 0.64, 0.02],
+    pr = [0.35, 0.4, 0.255];
+  // the shell: carapace, the pale rim between, and the plastron in six plates
+  ell(g, 0, 0.66, -0.045, kr[0] * 1.045, kr[1] * 1.035, kr[2] * 0.72, rim, 0, 0, 0, 2);
+  ell(g, ...K, ...kr, shellC, 0, 0, 0, 2);
+  ell(g, ...P, ...pr, plas, 0, 0, 0, 2);
+  trace(
+    g,
+    P,
+    pr,
+    [
+      [0, 0.95],
+      [0, 0.45],
+      [0, 0],
+      [0, -0.45],
+      [0, -0.95],
+    ],
+    0.008,
+    seam,
+  );
+  for (const lat of [0.36, -0.32])
+    trace(
+      g,
+      P,
+      pr,
+      [
+        [-1.15, lat * 0.75],
+        [-0.6, lat],
+        [0, lat * 1.1],
+        [0.6, lat],
+        [1.15, lat * 0.75],
+      ],
+      0.008,
+      seam,
+    );
+  // scutes on the carapace: a ring of plates round a central one
+  const ring = [0, 1, 2, 3, 4, 5, 6].map((i) => [
+    PI + 0.52 * Math.cos((i * TAU) / 6),
+    0.5 * Math.sin((i * TAU) / 6),
+  ]);
+  trace(g, K, kr, ring, 0.008, dark);
+  for (let i = 0; i < 6; i++)
+    trace(
+      g,
+      K,
+      kr,
+      [ring[i], [PI + 1.25 * Math.cos((i * TAU) / 6), 1.05 * Math.sin((i * TAU) / 6)]],
+      0.008,
+      dark,
+    );
+  // the neck, short and thick
+  tube(
+    g,
+    [
+      [0, 0.98, 0.03, 0.21, 0.2],
+      [0, 1.07, 0.07, 0.18, 0.175],
+      [0, 1.15, 0.1, 0.165, 0.16],
+    ],
+    c,
+    16,
+  );
+  const h = joint(g, 'head', 0, 1.21, 0.13),
+    r = skull(
+      h,
+      'blastoise head',
+      [0.215, 0.185, 0.2],
+      (x, y, z) => {
+        // a broad, blunt snout: the whole front goes forward and lowers a little
+        const f = ease(z / 0.62);
+        return [x * (1 - 0.16 * f), (y - 0.45) * (1 - 0.24 * f) + 0.45 - 0.1 * f, z + 0.5 * f];
+      },
+      c,
+    );
+  // the cream of the lower jaw and throat
+  patch(h, O, r, 0, -1.02, 1.5, 0.72, plas, 0, null, 0.004);
+  trace(
+    h,
+    O,
+    r,
+    [
+      [-1.2, -0.2],
+      [-0.9, -0.29],
+      [-0.5, -0.33],
+      [0, -0.34],
+      [0.5, -0.33],
+      [0.9, -0.29],
+      [1.2, -0.2],
+    ],
+    0.007,
+    line2,
+  );
+  for (const s of sides) {
+    // small ears, a heavy brow, a fierce eye
+    tube(
+      h,
+      [
+        [s * 0.14, 0.1, -0.05, 0.052, 0.04],
+        [s * 0.175, 0.165, -0.075, 0.04, 0.03],
+        [s * 0.2, 0.235, -0.105, 0.004, 0.004],
+      ],
+      c,
+      12,
+    );
+    const br = surf(h, O, r, s * 1.0, 0.5, -0.016);
+    ell(br, 0, 0, 0, 0.075, 0.032, 0.034, c, 0, 0, s * 0.34);
+    keenEye(h, O, r, s, {
+      lon: 1.02,
+      lat: 0.27,
+      w: 0.05,
+      h: 0.034,
+      sclera: '#f6f1e2',
+      iris: '#8a4636',
+      angle: 0.3,
+    });
+    const nz = surf(h, O, r, s * 0.2, 0.3, 0.001);
+    ell(nz, 0, 0, 0, 0.011, 0.007, 0.004, line2, 0, 0, s * 0.4, 0);
+    // arms: thick, held out from the shell, three claws
+    const a = joint(g, 'arm' + S(s), s * 0.385, 0.88, 0.07, 0, 0, s * 0.2);
+    tube(
+      a,
+      [
+        [-s * 0.1, 0.03, -0.02, 0.05],
+        [0, 0, 0, 0.125],
+        [s * 0.06, -0.14, 0.04, 0.118],
+        [s * 0.085, -0.28, 0.12, 0.104],
+        [s * 0.08, -0.35, 0.2, 0.098],
+      ],
+      c,
+      16,
+    );
+    ell(a, s * 0.078, -0.36, 0.225, 0.103, 0.095, 0.105, c);
+    for (let i = -1; i < 2; i++)
+      fang(
+        a,
+        [s * 0.078 + i * 0.058, -0.385, 0.29],
+        [s * 0.078 + i * 0.078, -0.44, 0.385 - Math.abs(i) * 0.018],
+        0.036,
+        ivory,
+      );
+    // legs: short and stout
+    const l = joint(g, 'leg' + S(s), s * 0.23, 0.3, 0.0);
+    ell(l, s * 0.01, -0.03, 0.03, 0.165, 0.185, 0.185, c);
+    ell(l, s * 0.03, -0.21, 0.12, 0.14, 0.085, 0.215, c);
+    for (let i = -1; i < 2; i++)
+      fang(
+        l,
+        [s * 0.03 + i * 0.078, -0.225, 0.285],
+        [s * 0.03 + i * 0.098, -0.255, 0.39 - Math.abs(i) * 0.022],
+        0.042,
+        ivory,
+      );
+    // the cannon: a steel barrel out of a port in the top of the shell, aimed forward and a
+    // little up and out, its mouth beside the face
+    const f = frame(g, s * 0.27, 1.03, -0.14, -0.3, s * 0.16);
+    ell(f, 0, 0, -0.02, 0.125, 0.125, 0.06, rim);
+    pipe(
+      f,
+      [
+        [0, 0, -0.07, 0.03],
+        [0, 0, -0.05, 0.102],
+        [0, 0, 0.03, 0.105],
+        [0, 0, 0.05, 0.086],
+        [0, 0, 0.36, 0.08],
+        [0, 0, 0.375, 0.1],
+        [0, 0, 0.44, 0.1],
+        [0, 0, 0.452, 0.09],
+      ],
+      steel,
+      22,
+    );
+    ell(f, 0, 0, 0.447, 0.078, 0.078, 0.012, '#39424c');
+  }
+  // the tail: short and blunt
+  const t = joint(g, 'tail', 0, 0.3, -0.36);
+  tube(
+    t,
+    [
+      [0, 0.06, 0.12, 0.13],
+      [0, 0.01, -0.04, 0.125, 0.115],
+      [0, -0.04, -0.2, 0.08, 0.072],
+      [0, -0.045, -0.33, 0.005, 0.005],
+    ],
+    c,
+    14,
+  );
+  return { h: 1.65 };
 }
 export const starterModels = {};
 for (const [names, fn] of [

@@ -55,6 +55,7 @@ import {
   webbed,
   aim,
   rounded,
+  aside,
 } from './kit.js';
 function bill(g, o, l, w, h, c, low = c, open = 0) {
   const [x, y, z] = o;
@@ -694,7 +695,7 @@ function farfetchd(g) {
       7,
     );
   // the leek, carried under the right wing
-  const lk = frame(g, 0.2, 0.36, 0.1, 0.2, 0, -0.5);
+  const lk = aside(frame(g, 0.2, 0.36, 0.1, 0.2, 0, -0.5));
   tube(
     lk,
     [

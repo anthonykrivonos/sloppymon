@@ -55,6 +55,7 @@ import {
   webbed,
   aim,
   rounded,
+  aside,
 } from './kit.js';
 function slime(g, n) {
   const dit = n === 'ditto',

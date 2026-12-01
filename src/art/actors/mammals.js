@@ -55,6 +55,7 @@ import {
   webbed,
   aim,
   rounded,
+  aside,
 } from './kit.js';
 const side = S;
 // Pikachu and Raichu.
@@ -329,7 +330,7 @@ function pika(g, n) {
     cut(f, bolt, 0, 0.036, '#f8c93e', 0.013);
     cut(f, root, 0, 0.042, brown, 0.013);
   }
-  return { h: rai ? 1.35 : 1.05 };
+  return { h: rai ? 1.35 : 1.05, gait: 'scamper' };
 }
 function foxEar(h, s, x, y, z, w, l, fur, inner, tip = null, spread = 0.32) {
   const e = joint(h, 'ear' + side(s), s * x, y, z, 0.025, 0, -s * spread);
@@ -354,8 +355,169 @@ function foxEar(h, s, x, y, z, w, l, fur, inner, tip = null, spread = 0.32) {
   if (tip) leaf(e, [s * 0.017, l * 0.67, -0.014], [0, l * 1.004, -0.034], w * 0.49, w * 0.27, tip);
   return e;
 }
-// Eevee, Vaporeon, Jolteon and Flareon.
+// Eevee: a small fox cub. A large head with long ears on a compact body and short legs, a thick
+// cream ruff round the neck and down the chest, and a bushy tail with a cream tip.
+function eeveeCub(g) {
+  const c = '#c4915a',
+    cr = '#f7e8bc',
+    inner = '#5c3a2c';
+  // the body: short, round in the haunch, a little higher at the shoulder
+  loft(
+    g,
+    [
+      [0, 0.235, -0.215, 0.035, 0.04],
+      [0, 0.25, -0.17, 0.105, 0.11],
+      [0, 0.262, -0.07, 0.125, 0.13],
+      [0, 0.275, 0.04, 0.118, 0.124],
+      [0, 0.29, 0.13, 0.105, 0.112],
+      [0, 0.3, 0.19, 0.045, 0.05],
+    ],
+    c,
+    { n: 20 },
+  );
+  // short legs with small paws; the hind ones under a round thigh
+  for (const s of sides)
+    for (const f of sides) {
+      const j = joint(
+        g,
+        'leg' + (f > 0 ? 'F' : 'B') + S(s),
+        s * 0.078,
+        0.2,
+        f > 0 ? 0.115 : -0.125,
+      );
+      if (f < 0) ell(j, s * 0.012, 0.035, 0.005, 0.058, 0.082, 0.084, c, 0.2);
+      tube(
+        j,
+        [
+          [0, 0.07, 0, 0.02, 0.022],
+          [0, 0.03, 0, 0.047, 0.05],
+          [s * 0.004, -0.05, f > 0 ? 0.004 : 0.014, 0.043, 0.046],
+          [s * 0.006, -0.12, f > 0 ? 0.002 : -0.006, 0.036, 0.038],
+          [s * 0.007, -0.172, 0.012, 0.037, 0.04],
+        ],
+        c,
+        12,
+      );
+      ell(j, s * 0.008, -0.178, 0.03, 0.043, 0.024, 0.056, c, -0.05);
+      // three toes
+      for (const i of [-1, 0, 1])
+        ell(j, s * 0.008 + i * 0.024, -0.181, 0.07 - Math.abs(i) * 0.008, 0.015, 0.015, 0.02, c);
+    }
+  // the neck
+  tube(
+    g,
+    [
+      [0, 0.3, 0.1, 0.1, 0.105],
+      [0, 0.38, 0.165, 0.09, 0.095],
+      [0, 0.45, 0.2, 0.085, 0.085],
+    ],
+    c,
+    14,
+  );
+  const h = joint(g, 'head', 0, 0.535, 0.225),
+    r = skull(
+      h,
+      'eevee cub skull',
+      [0.2, 0.172, 0.172],
+      (x, y, z) => {
+        // full cheeks low on the face and a small short muzzle
+        const cheek = Math.max(0, 1 - ((Math.abs(x) - 0.62) / 0.5) ** 2) * ease(0.35 - y) * 0.07,
+          m =
+            Math.max(0, 1 - (x / 0.46) ** 2) ** 2 * ease((0.12 - y) / 0.5) * ease((z - 0.4) / 0.6);
+        return [x * (1 + cheek) * (1 - 0.25 * m), y - 0.1 * m, z + 0.26 * m];
+      },
+      c,
+    );
+  eyes(h, O, r, { lon: 0.6, lat: 0.1, w: 0.046, h: 0.062, style: 'dark', iris: '#5a3424' });
+  const tip = surf(h, O, r, 0, -0.1, 0.003);
+  ell(tip, 0, 0.002, 0, 0.018, 0.012, 0.01, '#2e2626');
+  trace(
+    h,
+    O,
+    r,
+    [
+      [-0.26, -0.42],
+      [-0.13, -0.5],
+      [0, -0.4],
+      [0.13, -0.5],
+      [0.26, -0.42],
+    ],
+    0.0042,
+    '#5a3a2a',
+  );
+  for (const s of sides)
+    foxEar(h, s, r[0] * 0.62, r[1] * 0.7, -0.04, 0.092, 0.37, c, inner, null, 0.4);
+  // three small tufts on the brow
+  const top = joint(h, 'crest', 0, r[1] * 0.82, 0.05);
+  for (const i of [-1, 0, 1])
+    tuft(
+      top,
+      [i * 0.034, -0.03, 0.02],
+      [i * 0.075, 0.07 + (i ? 0 : 0.035), -0.02],
+      0.046,
+      0.036,
+      c,
+    );
+  // the ruff: a cream breast, and two rows of tufts round the neck that hang over it
+  ell(g, 0, 0.3, 0.165, 0.12, 0.105, 0.085, cr, 0.25);
+  const nk = [0, 0.4, 0.165];
+  for (let row = 0; row < 2; row++)
+    for (let i = 0; i < 13; i++) {
+      const a = ((i + row * 0.5) / 13) * TAU,
+        // longer and lower in front, short behind
+        front = 0.5 + 0.5 * Math.cos(a),
+        R = 0.15 + 0.045 * front - row * 0.02,
+        drop = 0.085 + 0.085 * front + row * 0.05 + (i % 2) * 0.018;
+      tuft(
+        g,
+        [nk[0] + Math.sin(a) * 0.07, nk[1] + 0.045 - row * 0.03, nk[2] + Math.cos(a) * 0.065],
+        [nk[0] + Math.sin(a) * R, nk[1] - drop, nk[2] + Math.cos(a) * R * 0.92 - 0.015],
+        0.07,
+        0.046,
+        cr,
+      );
+    }
+  // the tail: bushy, carried up, brown with a cream tip that the fur overlaps in points
+  const t = joint(g, 'tail', 0, 0.3, -0.19);
+  loft(
+    t,
+    [
+      [0, -0.01, 0.04, 0.035, 0.035],
+      [0.01, 0.05, -0.06, 0.085, 0.082],
+      [0.03, 0.17, -0.15, 0.142, 0.132],
+      [0.045, 0.31, -0.19, 0.158, 0.146],
+      [0.055, 0.42, -0.185, 0.135, 0.124],
+    ],
+    c,
+    { n: 18 },
+  );
+  loft(
+    t,
+    [
+      [0.053, 0.4, -0.187, 0.139, 0.128],
+      [0.058, 0.5, -0.172, 0.108, 0.1],
+      [0.058, 0.59, -0.145, 0.06, 0.056],
+      [0.056, 0.645, -0.122, 0.004, 0.004],
+    ],
+    cr,
+    { n: 18 },
+  );
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU;
+    tuft(
+      t,
+      [0.05 + Math.sin(a) * 0.1, 0.34, -0.19 + Math.cos(a) * 0.092],
+      [0.055 + Math.sin(a) * 0.142, 0.47 + (i % 2) * 0.02, -0.185 + Math.cos(a) * 0.13],
+      0.05,
+      0.03,
+      c,
+    );
+  }
+  return { h: 0.86, gait: 'quad' };
+}
+// Vaporeon, Jolteon and Flareon (and Eevee, which has its own build).
 function eevee(g, n) {
+  if (n === 'eevee') return eeveeCub(g);
   const jol = n === 'jolteon',
     vap = n === 'vaporeon',
     fla = n === 'flareon',
@@ -1311,8 +1473,9 @@ function snorlax(g) {
   const c = '#537e82',
     be = '#efdcac',
     r = [0.334, 0.258, 0.297];
-  ell(g, 0, 0.645, -0.027, 0.527, 0.603, 0.443, c, 0, 0, 0, 2);
-  patch(g, [0, 0.645, -0.027], [0.527, 0.603, 0.443], 0, -0.015, 1.17, 1.13, be);
+  // as wide as it is tall
+  ell(g, 0, 0.645, -0.027, 0.605, 0.603, 0.5, c, 0, 0, 0, 2);
+  patch(g, [0, 0.645, -0.027], [0.605, 0.603, 0.5], 0, -0.015, 1.17, 1.13, be);
   const h = joint(g, 'head', 0, 1.121, 0.057);
   ell(h, ...O, ...r, c, 0, 0, 0, 2);
   // the pale face: the dark fur comes down to a point between the brows
@@ -1337,7 +1500,7 @@ function snorlax(g) {
     fang(h, [s * 0.208, 0.154, -0.028], [s * 0.264, 0.335, -0.065], 0.098, c);
     eye(h, O, r, s, { lon: 0.48, lat: 0.116, style: 'slit', w: 0.071, h: 0.047 });
     // short heavy arms that end in five pale claws
-    const a = arm(g, s, 0.404, 0.854, 0.014, 0.371, 0.153, c, { out: 0.103, front: 0.119 });
+    const a = arm(g, s, 0.475, 0.86, 0.02, 0.371, 0.16, c, { out: 0.103, front: 0.119 });
     for (let k = 0; k < 5; k++) {
       const u = (k - 2) / 2;
       fang(
@@ -1348,9 +1511,9 @@ function snorlax(g) {
         ivory,
       );
     }
-    const j = joint(g, 'leg' + side(s), s * 0.292, 0.177, 0.154);
-    foot(j, 0, -0.035, 0.118, 0.186, 0.145, 0.208, be, ivory, 3);
-    ell(j, 0, -0.035, 0.278, 0.112, 0.081, 0.057, '#ae926e');
+    const j = joint(g, 'leg' + side(s), s * 0.335, 0.177, 0.2);
+    foot(j, 0, -0.035, 0.118, 0.195, 0.145, 0.215, be, ivory, 3);
+    ell(j, 0, -0.035, 0.285, 0.118, 0.085, 0.057, '#ae926e');
   }
   line(
     h,

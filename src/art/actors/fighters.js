@@ -55,6 +55,7 @@ import {
   webbed,
   aim,
   rounded,
+  aside,
 } from './kit.js';
 import { fire } from './starters.js';
 // A clenched fist in a frame whose +Z points the way the knuckles face: four curled fingers and a
@@ -826,14 +827,14 @@ function pony(g, n) {
     );
   // the mane: a crest of fire from the forelock down the neck to the withers, and on along the back
   flame(
-    h,
+    aside(h),
     [0, 0.07 * hq, -0.02],
     W(0, 0.26 * q, -0.02).map((v, i) => v + [0, 0.07 * hq, -0.02][i]),
     0.034 * q,
     0.07 * q,
     W(0, 0, 0.05),
   );
-  const mane = joint(g, 'crest', 0, by + 0.3 * q, 0.2 * q),
+  const mane = aside(joint(g, 'crest', 0, by + 0.3 * q, 0.2 * q)),
     ridge = [];
   for (let i = 4; i >= 1; i--) {
     const [y, z, , d] = neck[i],
@@ -938,7 +939,7 @@ function electabuzz(g) {
     );
     const t = surf(h, O, r, s * 0.34, -0.42, 0);
     fang(t, [0, 0.006, 0.002], [0, -0.03, 0.01], 0.011, ivory);
-    const an = joint(h, 'ear' + S(s), s * 0.08, r[1] * 0.85, 0.0);
+    const an = aside(joint(h, 'ear' + S(s), s * 0.08, r[1] * 0.85, 0.0));
     tube(
       an,
       [
@@ -1113,7 +1114,7 @@ function magmar(g) {
     });
     const b = joint(h, 'crest' + S(s), s * 0.065, 0.1, 0.0);
     ell(b, 0, 0, 0, 0.085, 0.075, 0.075, c);
-    fire(b, 0, 0.03, -0.01, 0.055, 0.19);
+    fire(aside(b), 0, 0.03, -0.01, 0.055, 0.19);
     const a = joint(g, 'arm' + S(s), s * 0.19, 0.74, 0.03, 0, 0, s * 0.15);
     tube(
       a,

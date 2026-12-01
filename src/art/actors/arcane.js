@@ -55,6 +55,7 @@ import {
   webbed,
   aim,
   rounded,
+  aside,
 } from './kit.js';
 function spoon(g, x, y, z, sc = 1) {
   const f = frame(g, x, y, z, -0.08, 0, -0.23, sc, sc, sc);

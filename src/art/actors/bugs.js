@@ -55,6 +55,7 @@ import {
   webbed,
   aim,
   rounded,
+  aside,
 } from './kit.js';
 // The wing outlines and all the enclosed windows are drawn here, not textures.
 function butterflyWing(g, s, moth) {
@@ -230,7 +231,7 @@ function butterfly(g, n) {
     ])
       ell(f, x, y, 0.039, 0.007, 0.008, 0.003, moth ? '#dfe8f6' : '#f39a98', 0, 0, 0, 0);
     tube(
-      h,
+      aside(h),
       [
         [s * 0.049, 0.115, 0, 0.014],
         [s * 0.081, 0.195, -0.003, 0.013],
@@ -302,7 +303,7 @@ function bee(g) {
     ell(e, 0, 0, 0, 0.07, 0.085, 0.026, '#b02f38', 0, 0, s * 0.25);
     ell(e, -0.012, 0.028, 0.022, 0.016, 0.024, 0.008, '#f28c8c', 0, 0, 0, 0);
     tube(
-      h,
+      aside(h),
       [
         [s * 0.06, 0.12, 0.02, 0.014],
         [s * 0.09, 0.22, 0.04, 0.012],
@@ -408,7 +409,7 @@ function venom(g) {
           0,
         );
     tube(
-      h,
+      aside(h),
       [
         [s * 0.047, 0.229, -0.024, 0.016],
         [s * 0.082, 0.33, -0.039, 0.014],
@@ -554,7 +555,8 @@ function caterpie(g) {
     0.004,
     '#3f7f2f',
   );
-  const a = joint(h, 'crest', 0, r[1] * 0.86, 0.06);
+  // the red feeler is an antenna: it stands aside from the stature
+  const a = aside(joint(h, 'crest', 0, r[1] * 0.86, 0.06));
   for (const s of sides)
     tube(
       a,

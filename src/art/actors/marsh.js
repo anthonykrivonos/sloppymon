@@ -55,6 +55,7 @@ import {
   webbed,
   aim,
   rounded,
+  aside,
 } from './kit.js';
 // Poliwag, Poliwhirl and Poliwrath: a round blue body whose white belly carries a black spiral,
 // with eyes that stand up on top. Poliwag has a finned tail and no arms; the others wear white mitts.
@@ -195,9 +196,10 @@ function duck(g, n) {
     ell(f, 0, 0, 0.006, 0.046, 0.05, 0.012, ivory);
     ell(f, -s * 0.007, -0.002, 0.014, 0.0105, 0.0115, 0.006, ink);
   }
+  // three stray hairs: they stand aside from the stature
   for (const i of [-1, 0, 1])
     line(
-      h,
+      aside(h),
       [
         [i * 0.02, r[1] * 0.97, 0],
         [i * 0.04, r[1] + 0.075, -0.012],

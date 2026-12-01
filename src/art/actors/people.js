@@ -52,7 +52,9 @@ import {
   trunk,
   swirl,
   lumpy,
+  warp,
 } from './kit.js';
+import { DEG, clamp, mix, smooth, rigOf, humanRig, poseHuman, standing } from './human.js';
 const roles = {
   // hair, outerwear, undershirt, trousers, shoes, hairstyle
   red: ['#473d3e', '#be5044', '#33394b', '#627f9b', '#a9483d', 'cap'],
@@ -75,13 +77,13 @@ const roles = {
   james: ['#8483af', '#e6dfd5', '#4c495b', '#e7e2d8', '#585260', 'part'],
   lance: ['#a45751', '#4f5266', '#52546c', '#515469', '#625467', 'spikes'],
   lorelei: ['#95545d', '#985865', '#59546b', '#63617c', '#6b4e5d', 'bun'],
-  bruno: ['#50423f', '#ba8666', '#ba8666', '#e1d6b9', '#9b7657', 'top'],
+  bruno: ['#50423f', '#c69570', '#c69570', '#e1d6b9', '#9b7657', 'top'],
   agatha: ['#b2afa7', '#9e89a2', '#b5a4b4', '#a991aa', '#776574', 'elder'],
   youngster: ['#735844', '#8aa7bd', '#99b6be', '#9a9171', '#917254', 'yellowcap'],
   fisher: ['#797466', '#a39a72', '#c4b48c', '#8b927d', '#6c715d', 'safari'],
   sailor: ['#615044', '#e4dccc', '#e4dccc', '#708697', '#596776', 'sailor'],
   swimmer: ['#7a5b46', '#d5a485', '#d5a485', '#739eae', '#a78367', 'part'],
-  beauty: ['#a87756', '#b56974', '#edc3af', '#bc7480', '#9b6465', 'long'],
+  beauty: ['#a87756', '#b56974', '#d98b95', '#bc7480', '#9b6465', 'long'],
   gentleman: ['#a19c90', '#8f806c', '#e0d7c3', '#756d63', '#66594c', 'bowler'],
   scientist: ['#756c66', '#e8e5d9', '#96a8af', '#879398', '#5e6162', 'part'],
   blackbelt: ['#544745', '#e6ddc5', '#e7dcc8', '#e4d9c0', '#a18a71', 'band'],
@@ -149,6 +151,239 @@ const alias = {
   tamer: 'ace',
   juggler: 'psychic',
   fightingdojo: 'blackbelt',
+};
+// Builds. `tall` grows the legs and trunk of the plain adult, who stands 1.65 (the head stays as
+// it is, so a tall man is not a scaled-up one); `h` is the height with hair and hat. `wide` and
+// `deep` scale the trunk, `sh` and `wa` are half the shoulders and the waist, `legs` and `arms`
+// the thickness of the limbs. `belly`, `chest`, `lats`, `taper`, `hips` and `stoop` reshape the
+// trunk. `stance` is how the body is held (see STANCE in human.js).
+const plain = {
+    tall: 1,
+    head: 1,
+    wide: 1,
+    deep: 1.04,
+    sh: 0.166,
+    wa: 0.138,
+    hip: 0.08,
+    legs: 1,
+    arms: 1,
+    neck: 1,
+    hands: 1,
+    belly: 0,
+    chest: 0,
+    lats: 0,
+    taper: 0,
+    hips: 0,
+    stoop: 0,
+  },
+  womanly = {
+    wide: 0.93,
+    legs: 0.95,
+    arms: 0.9,
+    neck: 0.88,
+    hands: 0.92,
+    chest: 0.008,
+    taper: 0.05,
+    hips: 0.07,
+    stance: { arms: 1.5, toe: 6, wide: 1 },
+  },
+  // Red's age: a big head on a short trunk
+  young = {
+    legS: 1.3,
+    torS: 1.22,
+    head: 1.28,
+    hands: 0.9,
+    chest: 0,
+    hips: 0,
+    taper: 0,
+    h: 1.61,
+    stance: { toe: 6, elbow: 10 },
+  },
+  // a few years younger: smaller all over, the head larger still, narrow in the shoulder
+  child = {
+    legS: 1.18,
+    torS: 1.107,
+    head: 1.26,
+    hands: 0.82,
+    sh: 0.146,
+    wa: 0.133,
+    neck: 0.9,
+    chest: 0,
+    hips: 0,
+    taper: 0,
+    stance: { toe: 5, elbow: 9, wide: 1.5, arms: 2 },
+  },
+  brawn = { arms: 9, elbow: 17, wide: 3.2, toe: 12, reach: 3 },
+  builds = {
+    red: young,
+    blue: { ...young, h: 1.68 },
+    misty: { ...young, taper: 0.03, hips: 0.03 },
+    lass: { ...child, h: 1.45 },
+    youngster: { ...child, legS: 1.135, torS: 1.065, h: 1.46 },
+    bugcatcher: { ...child, legS: 1.09, torS: 1.024, h: 1.41 },
+    oak: { tall: 1.06, h: 1.75, belly: 0.016, stance: { lean: 1.5 } },
+    mom: { h: 1.65 },
+    brock: { tall: 1.03, h: 1.75 },
+    // a towering soldier: long in the leg and trunk, very broad, thick in the neck and arm
+    surge: {
+      tall: 1.2,
+      h: 1.96,
+      head: 1.04,
+      wide: 1.14,
+      deep: 1.2,
+      sh: 0.188,
+      wa: 0.152,
+      hip: 0.088,
+      legs: 1.26,
+      arms: 1.5,
+      neck: 1.35,
+      hands: 1.15,
+      chest: 0.022,
+      lats: 0.045,
+      taper: 0.04,
+      muscle: 0.8,
+      stance: brawn,
+    },
+    erika: { tall: 0.985, h: 1.62 },
+    koga: { tall: 1.03, h: 1.72, taper: 0.03 },
+    sabrina: { tall: 1.03, h: 1.7 },
+    blaine: { tall: 0.99, h: 1.64, stoop: 0.1, stance: { knees: 0.009, elbow: 15 } },
+    giovanni: { tall: 1.1, h: 1.82, wide: 1.08, sh: 0.176, arms: 1.1, legs: 1.06, neck: 1.1 },
+    lorelei: { tall: 1.04, h: 1.72 },
+    // heavily muscled: the widest shoulders on a narrow waist, arms half as thick again
+    bruno: {
+      tall: 1.16,
+      h: 1.92,
+      head: 1.03,
+      wide: 1.13,
+      deep: 1.17,
+      sh: 0.192,
+      wa: 0.14,
+      hip: 0.086,
+      legs: 1.26,
+      arms: 1.62,
+      neck: 1.42,
+      hands: 1.15,
+      chest: 0.046,
+      lats: 0.07,
+      taper: 0.09,
+      muscle: 1,
+      stance: { ...brawn, arms: 10, elbow: 19 },
+    },
+    // old and bent over her cane
+    agatha: {
+      tall: 0.93,
+      h: 1.42,
+      wide: 1.04,
+      deep: 1.1,
+      wa: 0.15,
+      belly: 0.02,
+      stoop: 0.62,
+      chest: 0,
+      taper: 0,
+      stance: { lean: 4, knees: 0.009, elbow: 20, toe: 9, wide: 1.5, side: 1 },
+    },
+    lance: { tall: 1.1, h: 1.86, sh: 0.172, lats: 0.03, taper: 0.04 },
+    jessie: { tall: 1.04, h: 1.74 },
+    james: { tall: 1.06, h: 1.75 },
+    nurse: { tall: 0.99, h: 1.63 },
+    clerk: { tall: 1.04, h: 1.72 },
+    // stout: a round belly, a thick neck and thick limbs
+    hiker: {
+      tall: 1.05,
+      h: 1.75,
+      wide: 1.18,
+      deep: 1.2,
+      sh: 0.184,
+      wa: 0.176,
+      hip: 0.09,
+      legs: 1.25,
+      arms: 1.28,
+      neck: 1.3,
+      hands: 1.1,
+      belly: 0.085,
+      stance: { arms: 8, wide: 3, toe: 12, elbow: 15 },
+    },
+    rocket: { tall: 1.05, h: 1.74 },
+    fisher: { tall: 1.04, h: 1.73, wide: 1.06, wa: 0.15, belly: 0.034, legs: 1.06, arms: 1.06 },
+    sailor: {
+      tall: 1.08,
+      h: 1.8,
+      wide: 1.1,
+      sh: 0.176,
+      legs: 1.1,
+      arms: 1.26,
+      neck: 1.2,
+      chest: 0.012,
+      lats: 0.03,
+      muscle: 0.4,
+      stance: { arms: 6, wide: 2.6, elbow: 15 },
+    },
+    swimmer: { tall: 1.06, h: 1.75, sh: 0.174, arms: 1.1, chest: 0.01, lats: 0.05, taper: 0.07 },
+    beauty: { tall: 1.02, h: 1.69 },
+    gentleman: { tall: 1.03, h: 1.71, wa: 0.15, belly: 0.03, stance: { lean: 0, side: 1 } },
+    scientist: { tall: 1.04, h: 1.72, wide: 0.96, legs: 0.95, arms: 0.92 },
+    blackbelt: {
+      tall: 1.07,
+      h: 1.78,
+      wide: 1.1,
+      sh: 0.182,
+      legs: 1.12,
+      arms: 1.3,
+      neck: 1.22,
+      chest: 0.018,
+      lats: 0.05,
+      taper: 0.06,
+      muscle: 0.6,
+      stance: { arms: 7, elbow: 16, wide: 3, toe: 11 },
+    },
+    psychic: { tall: 1.03, h: 1.7, wide: 0.97, arms: 0.94 },
+    channeler: { tall: 0.97, h: 1.6 },
+    ace: { tall: 1.05, h: 1.74, lats: 0.02, taper: 0.03 },
+    guard: { tall: 1.07, h: 1.78, wide: 1.06, arms: 1.1, legs: 1.06, neck: 1.1 },
+    fuji: { tall: 0.93, h: 1.5, stoop: 0.24, stance: { lean: 2, knees: 0.012, elbow: 16 } },
+  };
+function buildOf(key, female) {
+  const own = builds[key] || {},
+    b = { ...plain, ...(female ? womanly : null), ...own },
+    // the legs and the trunk grow; the head does not
+    grow = (1.702 * b.tall - 0.158) / 1.544;
+  b.legS ??= 1.42 * grow;
+  b.torS ??= 1.35 * grow;
+  b.h ??= 1.65;
+  // the weight rests on one leg or the other, by the name
+  b.stance = { side: key.length % 2 ? 1 : -1, ...(female ? womanly.stance : null), ...own.stance };
+  return b;
+}
+// The line of a back that rounds forward above the waist and a neck that comes up again: where
+// the spine is at each height of the upright trunk, and which way it points.
+function spineOf(bend, from = 0.74, to = 1.0) {
+  if (!bend) return null;
+  const n = 96,
+    lo = 0.3,
+    hi = 1.5,
+    step = (hi - lo) / n,
+    angle = (y) => bend * smooth((y - from) / (to - from)) - 0.45 * bend * smooth((y - to) / 0.14),
+    Y = [lo],
+    Z = [0],
+    A = [0];
+  for (let i = 1; i <= n; i++) {
+    const y = lo + i * step,
+      a = angle(y - step / 2);
+    Y.push(Y[i - 1] + Math.cos(a) * step);
+    Z.push(Z[i - 1] + Math.sin(a) * step);
+    A.push(angle(y));
+  }
+  return (y) => {
+    const t = clamp((y - lo) / step, 0, n - 1e-6),
+      i = Math.floor(t),
+      f = t - i;
+    return [mix(Y[i], Y[i + 1], f), mix(Z[i], Z[i + 1], f), mix(A[i], A[i + 1], f)];
+  };
+}
+const swell = (y, at, half) => {
+  const d = Math.abs(y - at);
+  return d < half ? 0.5 + 0.5 * Math.cos((PI * d) / half) : 0;
 };
 export function personKey(n) {
   return Object.hasOwn(roles, n)
@@ -690,7 +925,7 @@ export function buildPerson(g, key) {
       'mom',
     ),
     kid = is('red', 'youngster', 'bugcatcher', 'lass', 'misty', 'blue'),
-    stout = is('hiker', 'agatha'),
+    B = buildOf(rkey, female),
     brown = is('brock', 'surge', 'bruno', 'hiker', 'fisher', 'sailor', 'swimmer', 'blackbelt'),
     skin = brown
       ? '#c69570'
@@ -699,8 +934,8 @@ export function buildPerson(g, key) {
         : female
           ? '#ebc2a4'
           : '#e6bd9c',
-    sh = 0.166 + (stout ? 0.034 : 0) + (is('bruno', 'surge') ? 0.031 : 0),
-    wa = 0.138 + (stout ? 0.035 : 0),
+    sh = B.sh,
+    wa = B.wa,
     rr = [kid ? 0.176 : 0.166, kid ? 0.194 : 0.184, kid ? 0.157 : 0.148],
     short = is('misty', 'bugcatcher', 'youngster', 'swimmer'),
     skirt = is(
@@ -720,36 +955,93 @@ export function buildPerson(g, key) {
     uniform = is('jessie', 'james', 'rocket');
   // A realistic build: legs half the height, arms that reach mid-thigh, and a head an eighth of it.
   const limb = (j, x, y, z) => (j.scale.set(x, y, z), j),
-    legS = kid ? 1.3 : 1.42,
-    torS = kid ? 1.22 : 1.35,
+    legS = B.legS,
+    torS = B.torS,
     hipY = 0.093 + 0.568 * legS,
     torY = hipY - 0.656 * torS,
-    wide = female ? 0.93 : stout ? 1.1 : 1.0,
-    tor = limb(joint(g, 'torso', 0, torY, 0), wide, torS, stout ? 1.12 : 1.04);
+    wide = B.wide,
+    tor = limb(joint(g, 'torso', 0, torY, 0), wide, torS, B.deep),
+    spine = spineOf(B.stoop),
+    // where a point of the upright trunk is once the back is bent: [y, z, the slope of the spine]
+    along = (y, z) => {
+      if (!spine) return [y, z, 0];
+      const [Y, Z, a] = spine(y);
+      return [Y - z * Math.sin(a), Z + z * Math.cos(a), a];
+    };
+  // The trunk is drawn as the plain adult's and then reshaped as a whole, so that what is painted
+  // on it (a belt, a tie, an emblem) rides with the belly or the bent back.
+  warp(tor, (x, y, z) => {
+    const front = clamp((z + 0.03) / 0.12, 0, 1);
+    if (B.belly) {
+      const k = swell(y, 0.75, 0.21);
+      z += B.belly * k * front * Math.max(0, 1 - (x / 0.24) ** 2);
+      x *= 1 + B.belly * 1.1 * k;
+    }
+    // the chest: two low mounds
+    if (B.chest)
+      z +=
+        B.chest *
+        swell(y, 0.925, 0.085) *
+        front *
+        Math.max(0, 1 - ((Math.abs(x) - 0.072) / 0.09) ** 2);
+    x *=
+      (1 + B.lats * swell(y, 0.9, 0.17)) *
+      (1 - B.taper * swell(y, 0.73, 0.15)) *
+      (1 + B.hips * swell(y, 0.62, 0.11));
+    if (spine) [y, z] = along(y, z);
+    return [x, y, z];
+  });
+  // Each leg has a hip, a knee and an ankle. The joints carry no stretch (a stretched joint would
+  // shear what turns under it); the proportions are set by the frames the parts are built in.
+  const LEG = [0.9 * B.legs, legS, 0.95 * B.legs],
+    kneeY = -0.272,
+    ankleY = -0.52;
   for (const s of sides) {
-    const j = limb(
-      joint(g, 'leg' + S(s), s * (stout ? 0.09 : 0.08) * wide, hipY, -0.003),
-      0.9,
-      legS,
-      0.95,
-    );
-    const boot = is('jessie', 'james', 'rocket', 'koga', 'sabrina', 'lance');
+    const x = s * 0.013,
+      knee = [s * 0.012 * 0.9, kneeY * legS, 0.002 * 0.95],
+      ankle = [x * 0.9, ankleY * legS, -0.002 * 0.95],
+      hip = joint(g, 'leg' + S(s), s * B.hip * wide, hipY, -0.003),
+      shin = joint(hip, 'shin' + S(s), ...knee),
+      foot = joint(shin, 'foot' + S(s), ankle[0] - knee[0], ankle[1] - knee[1], ankle[2] - knee[2]),
+      T = frame(hip, 0, 0, 0, 0, 0, 0, ...LEG),
+      K = frame(shin, -knee[0], -knee[1], -knee[2], 0, 0, 0, ...LEG),
+      F = frame(foot, -ankle[0], -ankle[1], -ankle[2], 0, 0, 0, ...LEG),
+      boot = is('jessie', 'james', 'rocket', 'koga', 'sabrina', 'lance'),
+      legC = short || skirt ? skin : pants,
+      slim = coat || skirt ? 0.72 : 1,
+      ankleC = boot ? shoe : short || skirt ? ivory : legC,
+      // a round joint fills the bend; it is drawn in both parts that meet there, and coarsely,
+      // because only a sliver of it ever shows
+      ball = (f, bx, y, z, r, c) =>
+        ell(f, bx, y, z, r / 0.9, (r * B.legs) / legS, r / 0.95, c, 0, 0, 0, 0);
     tube(
-      j,
+      T,
       [
-        [0, 0.032, 0, 0.088, 0.093],
-        [s * 0.009, -0.075, 0, 0.091, 0.09],
+        // (under a coat or a skirt the top of the thigh is drawn slim, so that it stays inside)
+        [0, 0.032, 0, 0.088 * slim, 0.093 * slim],
+        [s * 0.009, -0.075, 0, 0.091 * slim, 0.09 * slim],
         [s * 0.012, -0.22, 0.003, 0.073, 0.068],
+        [s * 0.012, kneeY, 0.002, 0.071, 0.068],
+      ],
+      legC,
+      12,
+    );
+    ball(T, s * 0.012, kneeY, 0.002, 0.063, legC);
+    ball(K, s * 0.012, kneeY, 0.002, 0.063, legC);
+    tube(
+      K,
+      [
+        [s * 0.012, kneeY, 0.002, 0.07, 0.067],
         [s * 0.01, -0.305, 0.001, 0.071, 0.069],
         [s * 0.014, -0.45, -0.007, 0.061, 0.062],
         [s * 0.013, -0.514, 0, 0.055, 0.052],
       ],
-      short || skirt ? skin : pants,
+      legC,
       12,
     );
     if (short)
       tube(
-        j,
+        T,
         [
           [0, 0.031, 0, 0.093, 0.096],
           [s * 0.008, -0.075, 0, 0.095, 0.096],
@@ -760,7 +1052,7 @@ export function buildPerson(g, key) {
       );
     if (short || skirt || boot)
       tube(
-        j,
+        K,
         [
           [s * 0.013, -(boot ? 0.285 : 0.399), -0.003, 0.078, 0.076],
           [s * 0.013, -0.435, -0.006, 0.067, 0.069],
@@ -769,9 +1061,10 @@ export function buildPerson(g, key) {
         boot ? shoe : ivory,
         12,
       );
-    const x = s * 0.013;
+    ball(K, x, ankleY, -0.002, 0.05, ankleC);
+    ball(F, x, ankleY, -0.002, 0.05, ankleC);
     ell(
-      j,
+      F,
       x,
       -0.557,
       0.05,
@@ -780,12 +1073,12 @@ export function buildPerson(g, key) {
       0.152,
       is('giovanni', 'gentleman') ? '#504a47' : '#d9d1bd',
     );
-    ell(j, x, -0.54, 0.045, 0.076, 0.03, 0.148, shoe, -0.04);
-    ell(j, x, -0.529, 0.118, 0.062, 0.019, 0.062, red ? '#f0e5ce' : shoe);
+    ell(F, x, -0.54, 0.045, 0.076, 0.03, 0.148, shoe, -0.04);
+    ell(F, x, -0.529, 0.118, 0.062, 0.019, 0.062, red ? '#f0e5ce' : shoe);
     if (red || kid)
       for (let i = 0; i < 2; i++)
         line(
-          j,
+          F,
           [
             [x - 0.038, -0.521, 0.085 + i * 0.022],
             [x, -0.511, 0.088 + i * 0.02],
@@ -794,6 +1087,12 @@ export function buildPerson(g, key) {
           0.0055,
           ivory,
         );
+    // where the sole meets the ground, seen from the ankle: its drop, and the heel and toe along Z
+    foot.userData.sole = [
+      (-0.568 - ankleY) * legS,
+      (0.05 - 0.152) * LEG[2] - ankle[2],
+      (0.05 + 0.152) * LEG[2] - ankle[2],
+    ];
   }
   garment(tor, pants, [
     [0.584, wa * 0.91, 0.09],
@@ -808,7 +1107,7 @@ export function buildPerson(g, key) {
     [1.024, sh * 0.87, 0.098],
     [1.052, 0.073, 0.071],
   ]);
-  stem(tor, [0, 0.993, 0.003], [0, 1.133, 0.008], 0.047, 0.044, skin, 12);
+  stem(tor, [0, 0.993, 0.003], [0, 1.133, 0.008], 0.047 * B.neck, 0.044 * B.neck, skin, 12);
   if (skirt) {
     const long = is('erika', 'agatha', 'channeler', 'mom'),
       len = long ? 0.335 : 0.533;
@@ -826,7 +1125,7 @@ export function buildPerson(g, key) {
   ) {
     const length = coat ? 0.49 : is('giovanni', 'gentleman') ? 0.61 : 0.702;
     garment(tor, outer, [
-      [length, wa * (coat ? 1.38 : 1.3), 0.126],
+      [length, wa * (coat ? 1.46 : 1.3), 0.126 + (coat ? 0.006 : 0)],
       [0.735, wa * 1.24, 0.126],
       [0.881, sh * 1.055, 0.134],
       [0.979, sh * 1.13, 0.124],
@@ -897,7 +1196,7 @@ export function buildPerson(g, key) {
     emblemR(tor, 0, 0.895, 0.134, is('rocket') ? 0.82 : 1, '#bf515b');
   }
   if (is('giovanni')) emblemR(tor, -0.081, 0.916, 0.127, 0.34, '#c67861');
-  if (is('erika', 'channeler', 'blackbelt', 'bruno')) {
+  if (is('erika', 'channeler', 'blackbelt')) {
     const f = frame(tor, 0, 0, 0.128);
     cut(
       f,
@@ -909,7 +1208,7 @@ export function buildPerson(g, key) {
       ],
       0,
       0.009,
-      is('erika') ? '#e7cfa3' : is('bruno') ? skin : '#b9aaa2',
+      is('erika') ? '#e7cfa3' : '#b9aaa2',
       0.003,
     );
   }
@@ -970,6 +1269,65 @@ export function buildPerson(g, key) {
         '#ad6552',
         7,
       );
+  if (is('bruno')) {
+    // a bare chest: the lines of the breast, the ribs' arch and the belly, drawn where the
+    // plain trunk's surface is and carried out with it as the chest is swelled
+    const dark = '#aa7a5b',
+      rows = [
+        [0.669, wa * 1.02, 0.106],
+        [0.765, wa * 1.04, 0.113],
+        [0.886, sh * 1.03, 0.13],
+        [0.979, sh * 1.1, 0.121],
+        [1.024, sh * 0.87, 0.098],
+      ],
+      on = (x, y) => {
+        let i = 1;
+        while (i < rows.length - 1 && y > rows[i][0]) i++;
+        const [y0, w0, d0] = rows[i - 1],
+          [y1, w1, d1] = rows[i],
+          t = clamp((y - y0) / (y1 - y0), 0, 1),
+          w = mix(w0, w1, t),
+          d = mix(d0, d1, t);
+        return [x, y, d * Math.sqrt(Math.max(0.04, 1 - (x / w) ** 2)) + 0.001];
+      },
+      stroke = (pts, r = 0.0038) =>
+        line(
+          tor,
+          pts.map(([x, y]) => on(x, y)),
+          r,
+          dark,
+        );
+    stroke([
+      [0, 0.985],
+      [0, 0.93],
+      [0, 0.872],
+    ]);
+    for (const s of sides) {
+      stroke([
+        [s * 0.012, 0.868],
+        [s * 0.06, 0.857],
+        [s * 0.112, 0.868],
+        [s * 0.15, 0.9],
+      ]);
+      for (const y of [0.822, 0.778, 0.736])
+        stroke(
+          [
+            [s * 0.008, y],
+            [s * 0.035, y - 0.004],
+            [s * 0.062, y + 0.003],
+          ],
+          0.003,
+        );
+    }
+    stroke(
+      [
+        [0, 0.852],
+        [0, 0.78],
+        [0, 0.71],
+      ],
+      0.003,
+    );
+  }
   if (is('surge')) {
     for (let i = 0; i < 8; i++) {
       const x = ((i % 3) - 1) * 0.073,
@@ -1053,9 +1411,11 @@ export function buildPerson(g, key) {
   }
   if (red || is('hiker', 'ace', 'bugcatcher')) straps(tor, red ? '#bd955d' : '#a2946a', red);
   // The head is sculpted with a jaw that narrows to the chin, a nose, lips and ears.
-  const hk = kid ? 1.28 : 1,
+  const hk = B.head,
     hr = [0.09 * hk, 0.113 * hk, 0.1 * hk],
-    h = joint(g, 'head', 0, 1.133 * torS + torY + (kid ? 0.07 : 0.045) * hk, 0.022),
+    // it sits on the neck wherever a bent back has carried that, and hangs a little with it
+    [headY, headZ, headA] = along(1.133 + ((kid ? 0.07 : 0.045) * hk) / torS, 0.022 / B.deep),
+    h = joint(g, 'head', 0, headY * torS + torY, headZ * B.deep),
     lip = female ? '#d9838a' : '#b98274';
   skull(
     h,
@@ -1161,33 +1521,47 @@ export function buildPerson(g, key) {
     for (const s of sides) leaf(f, [0, 0, 0], [s * 0.061, 0.032, 0.006], 0.023, 0.013, '#a85c66');
     ell(f, 0, 0.006, 0.009, 0.017, 0.016, 0.012, '#d0aa75');
   }
-  // The arm joint is stretched, so anything that must keep its shape is built against the stretch.
-  // The top of the arm runs straight down, which keeps its rings level, and closes as a low dome
-  // just above the shoulder line: a rounded shoulder in one seamless surface.
-  const armS = kid ? 1.72 : 1.95,
-    dome = (rx, rz, rise) =>
-      [
-        [1, 0.1],
-        [0.93, 0.37],
-        [0.75, 0.66],
-        [0.45, 0.89],
-      ].map(([t, k]) => [0, 0.004 + (t * rise) / armS, 0, rx * k, rz * k]);
+  // Each arm has a shoulder and an elbow. As with the legs, the joints carry no stretch; the
+  // frames do. The top of the arm closes over the joint as half a ball of the arm's own girth,
+  // in one surface with the arm: so the arm may turn any way and its top never stands up from
+  // the shoulder line.
+  const hs = B.hands,
+    [shY, shZ] = along(0.975, 0.002 / B.deep),
+    shoulderY = shY * torS + torY,
+    // the arms are as long as it takes for the fingertips to reach the middle of the thigh
+    armS = ((shoulderY - (hipY - 0.136 * legS) + 0.056 - 0.164 * hs) / 0.268) * (kid ? 0.955 : 1),
+    ARM = [0.86 * B.arms, armS, 0.9 * B.arms],
+    elbowY = -0.134,
+    brawny = B.muscle || 0,
+    crown = (rx, rz) => {
+      const r = (rx * ARM[0] + rz * ARM[2]) / 2;
+      return [80, 62, 44, 26, 9].map((deg) => [
+        0,
+        (r * Math.sin(deg * DEG)) / armS,
+        0,
+        rx * Math.cos(deg * DEG),
+        rz * Math.cos(deg * DEG),
+      ]);
+    };
   for (const s of sides) {
-    const j = limb(
-        joint(
-          g,
-          'arm' + S(s),
-          s * (sh * 0.97 * wide + 0.006),
-          0.981 * torS + torY,
-          0.002,
-          0,
-          0,
-          s * 0.07,
-        ),
-        0.86,
-        armS,
-        0.9,
+    const elbow = [s * 0.025 * ARM[0], elbowY * armS, -0.006 * ARM[2]],
+      j = joint(
+        g,
+        'arm' + S(s),
+        s * (sh * 0.97 * wide + 0.006),
+        shoulderY,
+        shZ * B.deep,
+        0,
+        0,
+        s * 0.07,
       ),
+      fore = joint(j, 'forearm' + S(s), ...elbow),
+      U = frame(j, 0, 0, 0, 0, 0, 0, ...ARM),
+      W = frame(fore, -elbow[0], -elbow[1], -elbow[2], 0, 0, 0, ...ARM),
+      // the round of the elbow, drawn in both parts that meet there, coarsely: a ball of the
+      // arm's own girth, whatever the stretch of the frame it is drawn in
+      bend = (f, r, c) =>
+        ell(f, s * 0.025, elbowY, -0.006, r / 0.86, (r * B.arms) / armS, r / 0.9, c, 0, 0, 0, 0),
       long =
         coat ||
         uniform ||
@@ -1221,43 +1595,82 @@ export function buildPerson(g, key) {
           ? outer
           : shirt;
     tube(
-      j,
+      U,
       [
-        ...dome(0.058, 0.065, 0.032),
-        [0, 0.004, 0, 0.058, 0.065],
-        [0, -0.016, 0, 0.0595, 0.064],
-        [s * 0.008, -0.061, -0.002, 0.061, 0.062],
-        [s * 0.024, -0.131, -0.006, 0.052, 0.053],
+        ...crown(0.058 + 0.01 * brawny, 0.065 + 0.012 * brawny),
+        [0, -0.016, 0, 0.0595 + 0.01 * brawny, 0.064 + 0.012 * brawny],
+        // the upper arm of a strong man swells in front
+        [s * 0.008, -0.061, -0.002 + 0.008 * brawny, 0.061 + 0.006 * brawny, 0.062 + 0.02 * brawny],
+        [
+          s * 0.018,
+          -0.105,
+          -0.004 + 0.004 * brawny,
+          0.056 + 0.003 * brawny,
+          0.0575 + 0.008 * brawny,
+        ],
+        [s * 0.025, elbowY, -0.006, 0.052, 0.053],
+      ],
+      skin,
+      12,
+    );
+    bend(U, 0.046, skin);
+    bend(W, 0.046, skin);
+    tube(
+      W,
+      [
+        [s * 0.025, elbowY, -0.006, 0.051, 0.052],
         [s * 0.038, -0.206, -0.002, 0.045, 0.047],
         [s * 0.046, -0.269, 0.015, 0.038, 0.04],
       ],
       skin,
       12,
     );
-    if (!tank)
+    if (!tank) {
       tube(
-        j,
+        U,
         [
-          ...dome(0.07, 0.069, 0.036),
-          [0, 0.004, 0, 0.07, 0.069],
-          [0, -0.018, -0.001, 0.0715, 0.0685],
-          [s * 0.008, -0.06, -0.002, 0.07, 0.067],
-          ...(long
-            ? [
-                [s * 0.023, -0.125, -0.005, 0.063, 0.062],
-                [s * 0.037, -0.2, -0.002, 0.054, 0.055],
-                [s * 0.043, -0.246, 0.01, 0.049, 0.05],
-              ]
-            : [[s * 0.021, -0.118, -0.003, 0.066, 0.062]]),
+          ...crown(0.07 + 0.008 * brawny, 0.069 + 0.01 * brawny),
+          [0, -0.018, -0.001, 0.0715 + 0.008 * brawny, 0.0685 + 0.01 * brawny],
+          [
+            s * 0.008,
+            -0.06,
+            -0.002 + 0.008 * brawny,
+            0.07 + 0.006 * brawny,
+            0.067 + 0.022 * brawny,
+          ],
+          long
+            ? [s * 0.025, elbowY, -0.005, 0.063, 0.062]
+            : [
+                s * 0.021,
+                -0.118,
+                -0.003 + 0.003 * brawny,
+                0.066 + 0.002 * brawny,
+                0.062 + 0.008 * brawny,
+              ],
         ],
         sc,
         12,
       );
+      if (long) {
+        bend(U, 0.056, sc);
+        bend(W, 0.056, sc);
+        tube(
+          W,
+          [
+            [s * 0.025, elbowY, -0.005, 0.062, 0.061],
+            [s * 0.037, -0.2, -0.002, 0.054, 0.055],
+            [s * 0.043, -0.246, 0.01, 0.049, 0.05],
+          ],
+          sc,
+          12,
+        );
+      }
+    }
     const gl = uniform || is('koga', 'lance'),
       hc = gl ? '#5f5665' : skin;
     if (gl || red)
       stem(
-        j,
+        W,
         [s * 0.045, -0.243, 0.014],
         [s * 0.047, -0.283, 0.021],
         0.046,
@@ -1266,53 +1679,112 @@ export function buildPerson(g, key) {
         10,
       );
     // The hand is built against the arm's stretch, so it keeps a hand's proportions: a flat palm
-    // that faces the thigh, four fingers that curl a little, and a thumb to the front.
-    const hs = kid ? 0.9 : 1,
-      H = frame(j, s * 0.046, -0.268, 0.017, 0, 0, 0, hs / 0.86, hs / armS, hs / 0.9);
+    // that faces the thigh, four fingers that curl a little, and a thumb to the front. A hand
+    // that leans on a cane is closed round its handle.
+    const grip = s < 0 && is('agatha', 'gentleman'),
+      H = frame(W, s * 0.046, -0.268, 0.017, 0, 0, 0, hs / ARM[0], hs / ARM[1], hs / ARM[2]);
     ell(H, 0, -0.05, 0.004, 0.018, 0.052, 0.041, hc);
     for (let k = 0; k < 4; k++) {
       const z = (k - 1.5) * 0.0185,
         l = k === 0 ? 0.062 : k === 3 ? 0.052 : 0.07;
       tube(
         H,
-        [
-          [0, -0.082, z + 0.004, 0.0118],
-          [-s * 0.003, -0.094 - l * 0.38, z * 1.02 + 0.004, 0.0112],
-          [-s * 0.014, -0.094 - l * 0.8, z * 1.02 + 0.004, 0.0102],
-          [-s * 0.022, -0.094 - l, z * 1.0 + 0.004, 0.006],
-        ],
+        grip
+          ? [
+              [0, -0.082, z + 0.004, 0.0118],
+              [-s * 0.01, -0.108, z + 0.004, 0.0115],
+              [-s * 0.032, -0.113, z + 0.004, 0.0108],
+              [-s * 0.043, -0.096, z + 0.004, 0.0098],
+              [-s * 0.036, -0.082, z + 0.004, 0.006],
+            ]
+          : [
+              [0, -0.082, z + 0.004, 0.0118],
+              [-s * 0.003, -0.094 - l * 0.38, z * 1.02 + 0.004, 0.0112],
+              [-s * 0.014, -0.094 - l * 0.8, z * 1.02 + 0.004, 0.0102],
+              [-s * 0.022, -0.094 - l, z * 1.0 + 0.004, 0.006],
+            ],
         hc,
         8,
       );
     }
     tube(
       H,
-      [
-        [0, -0.028, 0.034, 0.0145],
-        [-s * 0.006, -0.058, 0.054, 0.0135],
-        [-s * 0.014, -0.086, 0.06, 0.011],
-        [-s * 0.018, -0.1, 0.06, 0.006],
-      ],
+      grip
+        ? [
+            [0, -0.028, 0.034, 0.0145],
+            [-s * 0.01, -0.056, 0.05, 0.0135],
+            [-s * 0.03, -0.074, 0.046, 0.0115],
+            [-s * 0.042, -0.084, 0.034, 0.006],
+          ]
+        : [
+            [0, -0.028, 0.034, 0.0145],
+            [-s * 0.006, -0.058, 0.054, 0.0135],
+            [-s * 0.014, -0.086, 0.06, 0.011],
+            [-s * 0.018, -0.1, 0.06, 0.006],
+          ],
       hc,
       8,
     );
-    if (s < 0 && is('agatha', 'gentleman')) {
+    if (grip) {
+      // The cane stands upright when the elbow is bent by `crook`, and is as long as the hand is
+      // then high. Its tip, seen from the elbow, is what the stance sets on the ground.
+      const crook = is('agatha') ? 0.62 : 0.4,
+        top = [-s * 0.022, -0.097, 0.006],
+        c = Math.cos(crook),
+        sn = Math.sin(crook),
+        // the grip, seen from the elbow, along the forearm and before it
+        gy = -0.134 * armS + top[1] * hs,
+        gz = 0.023 * ARM[2] + top[2] * hs,
+        // the floor is where the soles are: 0.093 in the body's measure
+        long = shoulderY - 0.134 * armS + gy * c + gz * sn - 0.093,
+        wood = is('agatha') ? '#8a6a4e' : '#4f4640';
       tube(
-        j,
+        H,
         [
-          [s * 0.051, -0.22, 0.081, 0.021],
-          [s * 0.051, -0.214, 0.117, 0.023],
-          [s * 0.051, -0.247, 0.137, 0.021],
-          [s * 0.051, -0.636, 0.152, 0.015],
+          [top[0], top[1] + 0.004, -0.062, 0.011],
+          [top[0], top[1] + 0.006, -0.03, 0.0135],
+          [top[0], top[1] + 0.004, 0.03, 0.0135],
+          [top[0], top[1] - 0.004, 0.066, 0.0125],
+          [top[0], top[1] - 0.024, 0.082, 0.008],
         ],
-        '#92775c',
-        9,
+        is('agatha') ? wood : '#c9c2b4',
+        8,
       );
+      stem(
+        H,
+        top,
+        [top[0], top[1] - (long * c) / hs, top[2] - (long * sn) / hs],
+        0.0115,
+        0.0085,
+        wood,
+        8,
+      );
+      ell(
+        H,
+        top[0],
+        top[1] - (long * c) / hs,
+        top[2] - (long * sn) / hs,
+        0.011,
+        0.011,
+        0.011,
+        '#3f3a38',
+        0,
+        0,
+        0,
+        0,
+      );
+      g.userData.cane = {
+        tip: [gy - long * c, gz - long * sn],
+        // (its ferrule is a ball of this size)
+        foot: 0.011 * hs,
+        // set down ahead of the hips: under the hand, or further for one who leans on it
+        at: shZ * B.deep - 0.006 * ARM[2] - gy * sn + gz * c + (is('agatha') ? 0.1 : 0.02),
+      };
     }
     if (s > 0 && is('bugcatcher')) {
-      stem(j, [s * 0.04, -0.367, 0.041], [s * 0.112, 0.2, -0.072], 0.011, 0.011, '#a48b65');
+      stem(W, [s * 0.04, -0.367, 0.041], [s * 0.112, 0.2, -0.072], 0.011, 0.011, '#a48b65');
       const f = frame(
-        frame(j, s * 0.127, 0.257, -0.076, 0, 0, 0, 1 / 0.86, 1 / armS, 1 / 0.9),
+        frame(W, s * 0.127, 0.257, -0.076, 0, 0, 0, 1 / ARM[0], 1 / ARM[1], 1 / ARM[2]),
         0,
         0,
         0,
@@ -1347,20 +1819,21 @@ export function buildPerson(g, key) {
       }
     }
     if (s < 0 && is('james')) {
-      stem(j, [s * 0.04, -0.356, 0.07], [s * 0.037, -0.203, 0.075], 0.006, 0.006, '#758d71');
-      ell(j, s * 0.037, -0.187, 0.078, 0.027, 0.033, 0.024, '#bd6c77');
+      stem(W, [s * 0.04, -0.356, 0.07], [s * 0.037, -0.203, 0.075], 0.006, 0.006, '#758d71');
+      ell(W, s * 0.037, -0.187, 0.078, 0.027, 0.033, 0.024, '#bd6c77');
     }
   }
-  return {
-    h: is('surge', 'bruno', 'lance', 'giovanni')
-      ? 1.79
-      : is('oak', 'blaine', 'hiker')
-        ? 1.7
-        : is('agatha', 'fuji')
-          ? 1.5
-          : kid
-            ? 1.61
-            : 1.65,
-    gait: 'human',
-  };
+  // What the walk needs to know: a long skirt allows only short steps, a short one a little less
+  // than trousers; and the hand that holds a cane or a net does not swing with the stride.
+  g.userData.stride = is('erika', 'agatha', 'channeler', 'mom') ? 0.42 : skirt ? 0.8 : 1;
+  g.userData.carry = is('agatha', 'gentleman') ? -1 : is('bugcatcher') ? 1 : 0;
+  g.userData.drape = coat || is('erika', 'agatha', 'channeler', 'mom') ? 1 : skirt ? 0.7 : 0;
+  g.userData.stance = { ...B.stance, head: (headA / DEG) * 0.35 };
+  // The neutral skeleton, which the animation measures and turns, is kept. Then the person is
+  // stood naturally: that is the pose the model rests in.
+  const rig = rigOf(g);
+  g.userData.skeleton = Object.fromEntries(rig.map((e) => [e[1], e.slice(2)]));
+  rig.rig = humanRig(rig);
+  poseHuman(rig, standing(rig.rig));
+  return { h: B.h, gait: 'human' };
 }

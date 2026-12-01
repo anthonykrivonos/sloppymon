@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
 import * as THREE from 'three';
-import { makeCreature, makePerson, animateActor } from '../actors.js';
+import { makeCreature, makePerson, animateActor, gaitSpeed, gaitFor } from '../actors.js';
 
 const dex =
   `Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr.Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew`.split(
@@ -179,6 +179,8 @@ test('signature species keep their canon colours', () => {
     ['Magikarp', 5, 28],
     ['Tangela', 210, 240],
     ['Machamp', 200, 230],
+    ['Charizard', 15, 40],
+    ['Mewtwo', 255, 295],
   ]) {
     const h = hue(name);
     expect(h).toBeGreaterThan(lo);
@@ -222,4 +224,568 @@ test('canon builds: Machamp shows four arms, the fire horses are longer than tal
     for (const j of ['legFL', 'legFR', 'legBL', 'legBR', 'crest', 'tail', 'earL', 'earR'])
       expect(g.getObjectByName(j)).toBeTruthy();
   }
+});
+test('every actor reports a stature: its height without raised limbs, wings, flames or feelers', () => {
+  const ratio = (name) => {
+    const { stature, height } = makeCreature(name).userData;
+    expect(Number.isFinite(stature)).toBe(true);
+    expect(stature).toBeLessThanOrEqual(height);
+    expect(stature).toBeGreaterThanOrEqual(0.4 * height);
+    return stature / height;
+  };
+  for (const name of dex) ratio(name);
+  // the head of a body that stands under wings, flames, claws or feelers is lower than its box
+  for (const name of [
+    'Butterfree',
+    'Kingler',
+    'Ponyta',
+    'Rapidash',
+    'Psyduck',
+    'Moltres',
+    'Zapdos',
+  ])
+    expect(ratio(name)).toBeLessThan(0.96);
+  // and nothing is taken off a body whose head, ears, horn or crest is its top
+  for (const name of ['Pikachu', 'Machamp', 'Onix', 'Snorlax', 'Rhydon', 'Pidgeot', 'Exeggutor'])
+    expect(ratio(name)).toBeGreaterThan(0.999);
+  for (const role of ['red', 'oak', 'bugcatcher', 'lance']) {
+    const { stature, height } = makePerson(role).userData;
+    expect(stature).toBeLessThanOrEqual(height);
+    expect(stature).toBeGreaterThan(0.85 * height);
+  }
+  // the bug catcher's net is held, so it does not count
+  expect(makePerson('bugcatcher').userData.stature).toBeLessThan(1.55);
+});
+test('the detail option thins the mesh and leaves the shape, joints and userData alone', () => {
+  const tris = (g) => meshes(g).reduce((n, m) => n + m.geometry.index.count / 3, 0),
+    rig = (g) => {
+      const out = [];
+      g.traverse((o) => {
+        if (o.userData.rigJoint || o.name === 'model')
+          out.push([
+            o.name,
+            ...o.position.toArray(),
+            ...o.quaternion.toArray(),
+            ...o.scale.toArray(),
+          ]);
+      });
+      return out;
+    },
+    data = (g) => ({ ...g.userData, phase: 0 }),
+    make = (name, options) =>
+      name.startsWith('@') ? makePerson(name.slice(1), options) : makeCreature(name, options);
+  for (const name of [...dex, ...roles.map((r) => '@' + r)]) {
+    const full = make(name),
+      low = make(name, { detail: 0.35 }),
+      a = box(full),
+      b = box(low),
+      h = a.max.y - a.min.y;
+    expect(rig(low)).toEqual(rig(full));
+    expect(data(low)).toEqual(data(full));
+    expect(tris(low)).toBeLessThan(tris(full) * 0.7);
+    // the outline and the ground contact stay within a few hundredths of the height
+    for (const k of ['x', 'y', 'z']) {
+      expect(Math.abs(b.max[k] - a.max[k])).toBeLessThan(h * 0.04);
+      expect(Math.abs(b.min[k] - a.min[k])).toBeLessThan(h * 0.04);
+    }
+    expect(Math.abs(b.min.y)).toBeLessThan(h * 0.02);
+    animateActor(low, 1.3, 1.5, 'attack');
+    expect(Number.isFinite(box(low).max.y)).toBe(true);
+  }
+  // the four that are on screen most
+  for (const name of ['@red', 'Pikachu', '@oak', 'Pidgey']) {
+    const n = [1, 0.6, 0.35].map((detail) => tris(make(name, { detail })));
+    expect(n[1]).toBeLessThan(n[0] * 0.5);
+    expect(n[2]).toBeLessThan(n[0] * 0.25);
+    expect(n[2]).toBeGreaterThan(1000);
+  }
+  // a call without the option, or with full detail or nonsense, gives the full model
+  const first = (g) => meshes(g)[0].geometry;
+  for (const options of [undefined, null, {}, { detail: 1 }, { detail: 5 }, { detail: 'x' }])
+    expect(first(makeCreature('Pikachu', options))).toBe(first(makeCreature('Pikachu')));
+  // instances at one level share their geometry, and levels are rounded to steps
+  expect(first(makeCreature('Pikachu', { detail: 0.6 }))).toBe(
+    first(makeCreature('Pikachu', { detail: 0.62 })),
+  );
+  expect(first(makeCreature('Pikachu', { detail: 0.6 }))).not.toBe(first(makeCreature('Pikachu')));
+  expect(tris(makeCreature('Pikachu', { detail: 0.01 }))).toBe(
+    tris(makeCreature('Pikachu', { detail: 0.3 })),
+  );
+  // an unknown species keeps its fallback at every level
+  expect(makeCreature('missingno', { detail: 0.5 }).userData.fallback).toBe(true);
+});
+test('a person walks on planted feet with bending knees, and runs with a lean and a flight', () => {
+  const red = makePerson('red'),
+    floor = () => {
+      red.updateMatrixWorld(true);
+      return ['footL', 'footR'].map((n) => box(red.getObjectByName(n)).min.y);
+    },
+    part = (n) => red.getObjectByName(n);
+  let knee = 0,
+    elbowWalk = 0,
+    elbowRun = 0,
+    flight = 0,
+    lift = 0;
+  for (let i = 0; i < 48; i++) {
+    const t = 10 + (i * 0.805) / 48;
+    animateActor(red, t, 1, 'idle');
+    // at every moment of a walk one foot is on the floor, and neither is under it
+    const [a, b] = floor();
+    expect(Math.min(a, b)).toBeGreaterThan(-0.012);
+    expect(Math.min(a, b)).toBeLessThan(0.02);
+    lift = Math.max(lift, a, b);
+    knee = Math.max(knee, part('shinL').rotation.x);
+    elbowWalk = Math.max(elbowWalk, -part('forearmL').rotation.x);
+  }
+  expect(knee).toBeGreaterThan(0.75);
+  expect(lift).toBeGreaterThan(0.04);
+  expect(elbowWalk).toBeGreaterThan(0.2);
+  const leanWalk = part('torso').rotation.x;
+  for (let i = 0; i < 48; i++) {
+    animateActor(red, 10 + (i * 0.556) / 48, 2, 'idle');
+    const [a, b] = floor();
+    expect(Math.min(a, b)).toBeGreaterThan(-0.012);
+    flight = Math.max(flight, Math.min(a, b));
+    elbowRun = Math.max(elbowRun, -part('forearmL').rotation.x);
+  }
+  // a run leaves the ground, bends the elbows and leans into it
+  expect(flight).toBeGreaterThan(0.03);
+  expect(elbowRun).toBeGreaterThan(1.1);
+  expect(part('torso').rotation.x).toBeGreaterThan(leanWalk + 0.1);
+  // standing, both feet stay down while the weight shifts from one leg to the other
+  const sway = [];
+  for (let i = 0; i < 40; i++) {
+    animateActor(red, 20 + i * 0.5, 0, 'idle');
+    const [a, b] = floor();
+    expect(Math.abs(a)).toBeLessThan(0.03);
+    expect(Math.abs(b)).toBeLessThan(0.03);
+    sway.push(part('body').position.x);
+  }
+  expect(Math.max(...sway) - Math.min(...sway)).toBeGreaterThan(0.04);
+  expect(gaitSpeed(red, 2)).toBeGreaterThan(gaitSpeed(red, 1) * 3);
+  expect(gaitSpeed(red, 1)).toBeGreaterThan(1);
+  expect(gaitSpeed(makeCreature('Pikachu'), 1)).toBe(0);
+});
+test('moods run from their start: a strike winds up and lunges, a blow knocks back, a faint stays down', () => {
+  const at = (g, mood, since) => {
+      // idle first, so that the mood begins at 100
+      animateActor(g, 99, 0, 'idle');
+      animateActor(g, 100, 0, mood);
+      animateActor(g, 100 + since, 0, mood);
+      g.updateMatrixWorld(true);
+      return g.getObjectByName('body');
+    },
+    cast = {
+      '@red': 'human',
+      Charmander: 'walk',
+      Pikachu: 'scamper',
+      Rattata: 'quad',
+      Pidgey: 'bird',
+      Zubat: 'hover',
+      Articuno: 'fly',
+      Gyarados: 'crawl',
+      Grimer: 'crawl',
+      Voltorb: 'still',
+      Diglett: 'still',
+    };
+  for (const [name, gait] of Object.entries(cast)) {
+    const g = name[0] === '@' ? makePerson(name.slice(1)) : makeCreature(name),
+      h = g.userData.height,
+      rest = g.getObjectByName('body').position.clone();
+    expect(g.userData.gait).toBe(gait);
+    if (gait !== 'human') {
+      // the wind-up draws the body back, the strike throws it forward of where it stood
+      expect(at(g, 'attack', 0.09).position.z).toBeLessThan(rest.z - 0.03 * h);
+      expect(at(g, 'attack', 0.2).position.z).toBeGreaterThan(rest.z + 0.1 * h);
+      // and it is over within the four tenths of a second a battle gives it
+      expect(Math.abs(at(g, 'attack', 0.4).position.z - rest.z)).toBeLessThan(0.01 * h);
+    }
+    // a blow tells at once and is over within a second and a half
+    const struck = at(g, 'hurt', 0.03);
+    expect(gait === 'human' ? struck.position.z : struck.position.z).toBeLessThan(
+      rest.z - 0.02 * h,
+    );
+    expect(Math.abs(at(g, 'hurt', 1.5).position.z - rest.z)).toBeLessThan(0.01 * h);
+    // joy leaves the ground
+    expect(at(g, 'happy', 0.27).position.y).toBeGreaterThan(rest.y + 0.05 * h);
+    // a faint turns the body over or slumps it, lays it on the floor and keeps it there
+    const tops = [];
+    for (const since of [1.5, 6]) {
+      const body = at(g, 'faint', since),
+        b = box(g);
+      expect(
+        Math.abs(body.rotation.z) > 1.3 || Math.abs(body.rotation.x) > 1.3 || body.scale.y < 0.7,
+      ).toBe(true);
+      expect(b.min.y).toBeGreaterThan(-0.06 * h);
+      expect(b.min.y).toBeLessThan(0.08 * h);
+      tops.push(b.max.y);
+      // what stood upright is now low
+      if (['human', 'walk', 'bird', 'scamper', 'fly'].includes(gait))
+        expect(b.max.y).toBeLessThan(h * 0.72);
+    }
+    expect(Math.abs(tops[0] - tops[1])).toBeLessThan(0.02 * h);
+    // and it gets up again when the mood passes
+    animateActor(g, 110, 0, 'idle');
+    g.updateMatrixWorld(true);
+    expect(box(g).max.y).toBeGreaterThan(h * 0.93);
+    expect(g.position.lengthSq() + g.rotation.x ** 2 + g.rotation.y ** 2 + g.rotation.z ** 2).toBe(
+      0,
+    );
+  }
+  // Pikachu runs on all fours
+  const pika = makeCreature('Pikachu');
+  const headY = () => {
+    pika.updateMatrixWorld(true);
+    return pika.getObjectByName('head').getWorldPosition(new THREE.Vector3()).y;
+  };
+  animateActor(pika, 3, 0, 'idle');
+  expect(pika.getObjectByName('body').rotation.x).toBeLessThan(0.1);
+  const upright = headY();
+  animateActor(pika, 3, 1, 'idle');
+  expect(pika.getObjectByName('body').rotation.x).toBeGreaterThan(0.8);
+  expect(headY()).toBeLessThan(upright * 0.82);
+});
+test('creatures walk, strike and reel with their feet on the floor', () => {
+  const low = (g) => {
+    g.updateMatrixWorld(true);
+    return box(g).min.y / g.userData.height;
+  };
+  // gait, whether a foot is on the ground at every moment of a walk
+  const cast = {
+    Charmander: ['walk', true],
+    Snorlax: ['walk', true],
+    Machop: ['walk', true],
+    Bulbasaur: ['quad', true],
+    Rattata: ['quad', true],
+    Ponyta: ['quad', true],
+    Pidgey: ['bird', true],
+    Dodrio: ['bird', true],
+    Caterpie: ['crawl', true],
+    Ekans: ['crawl', true],
+    Jynx: ['walk', false],
+    Pikachu: ['scamper', false],
+  };
+  for (const [name, [gait, planted]] of Object.entries(cast)) {
+    const g = makeCreature(name);
+    expect(g.userData.gait).toBe(gait);
+    for (const motion of [0.34, 1, 1.52]) {
+      let deepest = Infinity,
+        highest = -Infinity;
+      for (let i = 0; i < 32; i++) {
+        animateActor(g, 7 + i / 40, motion, 'walk');
+        const y = low(g);
+        deepest = Math.min(deepest, y);
+        highest = Math.max(highest, y);
+      }
+      // never under the floor, and on it at some moment of every stride
+      expect(deepest).toBeGreaterThan(-0.012);
+      expect(deepest).toBeLessThan(0.012);
+      // a body without legs hops and Pikachu bounds; the others never leave the ground
+      if (planted) expect(highest).toBeLessThan(0.012);
+      else expect(highest).toBeGreaterThan(0.008);
+    }
+    // the lean of a strike and the tilt of a blow do not push the feet through the floor
+    for (const mood of ['attack', 'hurt', 'battle']) {
+      animateActor(g, 20, 0, 'idle');
+      for (let i = 0; i <= 20; i++) {
+        animateActor(g, 21 + i * 0.025, 0, mood);
+        expect(low(g)).toBeGreaterThan(-0.02);
+      }
+    }
+    // standing, nothing moves the feet
+    for (let i = 0; i < 12; i++) {
+      animateActor(g, 40 + i * 0.37, 0, 'idle');
+      expect(Math.abs(low(g))).toBeLessThan(0.004);
+    }
+  }
+});
+test('a pace is matched to a speed over the ground and may change without a jump', () => {
+  const red = makePerson('red'),
+    erika = makePerson('erika');
+  // walk, run and sprint cover more and more ground, and a long skirt less
+  const speeds = [0.34, 1, 2, 3].map((m) => gaitSpeed(red, m));
+  for (let i = 1; i < speeds.length; i++) expect(speeds[i]).toBeGreaterThan(speeds[i - 1] * 1.5);
+  expect(speeds[1]).toBeGreaterThan(1);
+  expect(speeds[3]).toBeGreaterThan(7);
+  expect(gaitSpeed(erika, 1)).toBeLessThan(speeds[1] * 0.6);
+  // the pace for a speed is the inverse
+  for (const m of [0.3, 0.9, 1.52, 2.4]) expect(gaitFor(red, gaitSpeed(red, m))).toBeCloseTo(m, 3);
+  expect(gaitFor(red, 0)).toBe(0);
+  expect(gaitFor(red, 99)).toBe(3);
+  expect(gaitFor(erika, speeds[1])).toBeGreaterThan(1);
+  // the speed is measured in the space the actor stands in
+  red.scale.setScalar(2);
+  expect(gaitSpeed(red, 1)).toBeCloseTo(speeds[1] * 2, 6);
+  red.scale.setScalar(1);
+  // at that speed the planted foot stays where it was put: it moves back under the body as fast
+  // as the body moves forward
+  for (const m of [1, 2, 3]) {
+    const v = gaitSpeed(red, m),
+      foot = red.getObjectByName('footL'),
+      at = new THREE.Vector3(),
+      seen = [];
+    for (let i = 0; i < 240; i++) {
+      const t = 30 + i / 240;
+      animateActor(red, t, m, 'idle');
+      red.updateMatrixWorld(true);
+      foot.getWorldPosition(at);
+      seen.push([at.y, at.z + v * t]);
+    }
+    // each time the ankle is down, it stands still over the ground until it lifts
+    const floor = Math.min(...seen.map((e) => e[0]));
+    let run = [],
+      plants = 0;
+    for (const [y, z] of [...seen, [Infinity, 0]]) {
+      if (y < floor + 0.004) run.push(z);
+      else {
+        if (run.length > 5) {
+          plants++;
+          expect(Math.max(...run) - Math.min(...run)).toBeLessThan(0.03 * v + 0.02);
+        }
+        run = [];
+      }
+    }
+    expect(plants).toBeGreaterThan(0);
+  }
+  // quickening from a walk to a run carries the step on: no joint moves further from one frame
+  // to the next than it does in a steady run
+  const hip = red.getObjectByName('legL'),
+    quickest = (pace, from) => {
+      let last = null,
+        worst = 0;
+      for (let i = 0; i < 120; i++) {
+        animateActor(red, from + i / 60, pace(i), 'idle');
+        if (last !== null) worst = Math.max(worst, Math.abs(hip.rotation.x - last));
+        last = hip.rotation.x;
+      }
+      return worst;
+    };
+  expect(
+    quickest((i) => (i < 20 ? 0.9 : i < 50 ? 0.9 + ((i - 20) / 30) * 0.62 : 1.52), 50),
+  ).toBeLessThan(quickest(() => 1.52, 60) * 1.2);
+});
+test('trainers have builds that fit their roles', () => {
+  const measure = (role) => {
+    const g = makePerson(role);
+    g.updateMatrixWorld(true);
+    const span = (o, k) => {
+        const b = box(o);
+        return b.max[k] - b.min[k];
+      },
+      joint = (n) => g.getObjectByName(n),
+      at = (n) => joint(n).getWorldPosition(new THREE.Vector3()),
+      // the mesh of a joint itself, without the joints that hang from it
+      own = (n) => joint(n).children.find((o) => o.isMesh);
+    return {
+      g,
+      tall: g.userData.stature,
+      // the skull, without the hair or a hat
+      head: span(own('head'), 'y') / g.userData.stature,
+      // from shoulder to shoulder, and the trunk from back to front
+      wide: at('armR').x - at('armL').x,
+      deep: span(own('torso'), 'z'),
+      arm: span(own('armL'), 'z'),
+      leg: span(own('legL'), 'z'),
+      forward: at('head').z - at('legL').z,
+    };
+  };
+  const clerk = measure('clerk'),
+    red = measure('red'),
+    surge = measure('surge'),
+    bruno = measure('bruno'),
+    hiker = measure('hiker'),
+    agatha = measure('agatha');
+  expect(red.g.userData.height).toBe(1.61);
+  // Lt. Surge towers and Bruno is heavily muscled: taller, far broader, with much thicker arms
+  for (const big of [surge, bruno]) {
+    expect(big.tall).toBeGreaterThan(clerk.tall + 0.15);
+    expect(big.wide).toBeGreaterThan(clerk.wide * 1.2);
+    expect(big.arm).toBeGreaterThan(clerk.arm * 1.45);
+    expect(big.leg).toBeGreaterThan(clerk.leg * 1.15);
+    // a big man is not a scaled-up one: his head is smaller against his height
+    expect(big.head).toBeLessThan(clerk.head * 0.97);
+  }
+  expect(bruno.arm).toBeGreaterThan(surge.arm);
+  // the hiker is stout: deep in the belly and thick in the limb
+  expect(hiker.deep).toBeGreaterThan(clerk.deep * 1.35);
+  expect(hiker.wide).toBeGreaterThan(clerk.wide * 1.15);
+  expect(hiker.arm).toBeGreaterThan(clerk.arm * 1.2);
+  // Agatha is small and bent: her head is carried well before her hips
+  expect(agatha.tall).toBeLessThan(1.5);
+  expect(agatha.forward).toBeGreaterThan(0.15);
+  expect(agatha.forward).toBeGreaterThan(clerk.forward + 0.12);
+  // the youngster, the lass and the bug catcher are children: smaller than Red, with a child's
+  // large head
+  for (const role of ['youngster', 'lass', 'bugcatcher']) {
+    const child = measure(role);
+    expect(child.tall).toBeLessThan(red.tall - 0.12);
+    expect(child.tall).toBeGreaterThan(1.25);
+    expect(child.head).toBeGreaterThan(clerk.head * 1.35);
+    expect(child.head).toBeGreaterThan(red.head);
+    expect(child.wide).toBeLessThan(clerk.wide * 0.95);
+  }
+  // every adult is taller than Red, and none is a giant
+  for (const role of roles) {
+    const { tall } = measure(role);
+    expect(tall).toBeGreaterThan(1.3);
+    expect(tall).toBeLessThan(2);
+  }
+});
+test('trainers stand naturally: weight on one leg, a give in the knee, the arms hanging bent', () => {
+  for (const role of roles) {
+    const g = makePerson(role),
+      joint = (n) => g.getObjectByName(n),
+      stance = joint('body').userData.stance,
+      draped = joint('body').userData.drape;
+    g.updateMatrixWorld(true);
+    // both feet are on the floor: the one that bears the weight flat on it
+    const feet = ['footL', 'footR'].map((n) => box(joint(n)).min.y),
+      bearing = stance.side > 0 ? feet[1] : feet[0],
+      resting = stance.side > 0 ? feet[0] : feet[1];
+    expect(Math.abs(bearing)).toBeLessThan(0.004);
+    expect(resting).toBeGreaterThan(-0.004);
+    expect(resting).toBeLessThan(0.02);
+    // the hips are over the leg that bears the weight
+    expect(joint('body').position.x * stance.side).toBeGreaterThan(0.01);
+    // the knees give, and the resting leg more than the other unless a coat or a skirt covers it
+    const knees = ['shinL', 'shinR'].map((n) => joint(n).rotation.x);
+    expect(Math.min(...knees)).toBeGreaterThan(0.02);
+    expect(Math.max(...knees)).toBeLessThan(0.9);
+    if (!draped) expect(Math.abs(knees[0] - knees[1])).toBeGreaterThan(0.1);
+    // the elbows are bent and the arms hang a little away from the sides
+    for (const side of ['L', 'R']) {
+      expect(joint('forearm' + side).rotation.x).toBeLessThan(-0.1);
+      expect(Math.abs(joint('arm' + side).rotation.z)).toBeGreaterThan(0.06);
+    }
+    // the feet turn out
+    expect(joint('footR').rotation.y).toBeGreaterThan(0.05);
+    expect(joint('footL').rotation.y).toBeLessThan(-0.05);
+    // the skeleton under the stance is kept, and animating does not change it
+    const kept = JSON.stringify(joint('body').userData.skeleton);
+    expect(joint('body').userData.skeleton.legL.slice(3, 6)).toEqual([0, 0, 0]);
+    animateActor(g, 3.1, 1, 'idle');
+    animateActor(g, 3.2, 0, 'faint');
+    expect(JSON.stringify(joint('body').userData.skeleton)).toBe(kept);
+    // standing again, it comes back to a stance on both feet
+    animateActor(g, 9, 0, 'idle');
+    g.updateMatrixWorld(true);
+    for (const n of ['footL', 'footR']) expect(Math.abs(box(joint(n)).min.y)).toBeLessThan(0.03);
+  }
+  // a cane stands on the ground, before the feet of one who leans on it, and stays there
+  for (const role of ['agatha', 'gentleman']) {
+    const g = makePerson(role),
+      tip = () => {
+        g.updateMatrixWorld(true);
+        const hand = g.getObjectByName('forearmL').children.find((o) => o.isMesh),
+          pos = hand.geometry.attributes.position,
+          v = new THREE.Vector3(),
+          low = new THREE.Vector3(0, Infinity, 0);
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(hand.matrixWorld);
+          if (v.y < low.y) low.copy(v);
+        }
+        return low;
+      };
+    const set = tip();
+    expect(Math.abs(set.y)).toBeLessThan(0.012);
+    // (to the left, and for Agatha, who leans on it, a hand's breadth before her toes)
+    expect(set.x).toBeLessThan(-0.2);
+    if (role === 'agatha')
+      expect(set.z).toBeGreaterThan(box(g.getObjectByName('footL')).max.z + 0.1);
+    for (let i = 0; i < 12; i++) {
+      animateActor(g, 4 + i * 0.83, 0, 'idle');
+      expect(Math.abs(tip().y)).toBeLessThan(0.02);
+    }
+    // on a walk it is lifted and set down again, and never goes under
+    let lifted = 0;
+    for (let i = 0; i < 32; i++) {
+      animateActor(g, 20 + i / 40, 1, 'idle');
+      const y = tip().y;
+      expect(y).toBeGreaterThan(-0.02);
+      lifted = Math.max(lifted, y);
+    }
+    expect(lifted).toBeGreaterThan(0.01);
+  }
+});
+test('a shoulder is round about its joint, so a raised or swung arm does not lift its top', () => {
+  for (const role of ['clerk', 'misty', 'lass', 'bruno', 'oak']) {
+    const arm = makePerson(role)
+        .getObjectByName('armR')
+        .children.find((o) => o.isMesh),
+      pos = arm.geometry.attributes.position,
+      // how high the arm's own surface stands over the joint when the arm is turned by `a`
+      top = (a) => {
+        let high = -Infinity;
+        for (let i = 0; i < pos.count; i++)
+          high = Math.max(high, pos.getY(i) * Math.cos(a) - pos.getZ(i) * Math.sin(a));
+        return high;
+      },
+      tops = [-1.2, -0.8, -0.4, 0, 0.4, 0.8].map(top);
+    expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(0.012);
+    expect(tops[3]).toBeGreaterThan(0.045);
+  }
+});
+test('the icons keep their canon builds', () => {
+  const measure = (name) => {
+    const g = makeCreature(name);
+    g.updateMatrixWorld(true);
+    const size = box(g).getSize(new THREE.Vector3()),
+      part = (n) => box(g.getObjectByName(n)),
+      own = (n) => box(g.getObjectByName(n).children.find((o) => o.isMesh));
+    return { g, size, part, own, tall: g.userData.stature };
+  };
+  // Charizard: a heavy body under wings longer than it is tall, which rise over its head
+  const zard = measure('Charizard'),
+    mander = measure('Charmander');
+  expect(zard.size.x).toBeGreaterThan(zard.tall * 1.25);
+  expect(zard.tall).toBeLessThan(zard.g.userData.height * 0.95);
+  for (const s of ['L', 'R']) {
+    const wing = zard.part('wing' + s).getSize(new THREE.Vector3());
+    expect(Math.hypot(wing.x, wing.y, wing.z)).toBeGreaterThan(zard.tall * 0.9);
+  }
+  const trunk = zard.own('body').getSize(new THREE.Vector3());
+  expect(trunk.x).toBeGreaterThan(zard.tall * 0.38);
+  expect(zard.part('tail').min.z).toBeLessThan(-zard.tall * 0.5);
+  // its head is a long snout: deeper from back to front than the hatchling's round one
+  const snout = (m) => m.own('head').getSize(new THREE.Vector3());
+  expect(snout(zard).z / snout(zard).y).toBeGreaterThan(1.45);
+  expect(snout(mander).z / snout(mander).y).toBeLessThan(1.4);
+  // Blastoise: a barrel with thick arms, its cannons out over the shoulders beside the head
+  const blast = measure('Blastoise'),
+    squirt = measure('Squirtle'),
+    shell = blast.own('body');
+  expect(shell.max.x - shell.min.x).toBeGreaterThan(blast.tall * 0.55);
+  expect(shell.max.z).toBeGreaterThan(blast.part('head').getCenter(new THREE.Vector3()).z);
+  expect(shell.max.y).toBeGreaterThan(blast.tall * 0.68);
+  const armOf = (m) => m.own('armL').getSize(new THREE.Vector3()).z / m.tall;
+  expect(armOf(blast)).toBeGreaterThan(armOf(squirt) * 1.15);
+  // Snorlax is as wide as it is tall; Dragonite is a pear with small wings
+  const lax = measure('Snorlax');
+  expect(lax.size.x).toBeGreaterThan(lax.tall * 0.95);
+  const nite = measure('Dragonite'),
+    belly = nite.own('body').getSize(new THREE.Vector3());
+  expect(belly.x).toBeGreaterThan(nite.tall * 0.42);
+  const small = nite.part('wingL').getSize(new THREE.Vector3());
+  expect(Math.hypot(small.x, small.y, small.z)).toBeLessThan(nite.tall * 0.6);
+  // Eevee: a large head on a compact body with short legs and a tail as big as the body
+  const eevee = measure('Eevee'),
+    head = eevee.own('head').getSize(new THREE.Vector3()),
+    leg = eevee.own('legFL').getSize(new THREE.Vector3()),
+    tail = eevee.part('tail').getSize(new THREE.Vector3()),
+    body = eevee.own('body').getSize(new THREE.Vector3());
+  expect(head.y).toBeGreaterThan(eevee.tall * 0.3);
+  expect(leg.y).toBeLessThan(eevee.tall * 0.34);
+  expect(tail.y).toBeGreaterThan(body.y * 0.9);
+  // Mewtwo: the chest is a breastplate far wider than the waist, on great thighs; the tail
+  // thins and ends in a bulb
+  const two = measure('Mewtwo'),
+    thigh = two.own('legL').getSize(new THREE.Vector3()),
+    chest = two.own('body');
+  expect(chest.max.x - chest.min.x).toBeGreaterThan(two.tall * 0.22);
+  expect(thigh.z).toBeGreaterThan(two.tall * 0.2);
+  // Bulbasaur and Venusaur stand on four thick legs, wider than tall with the flower
+  expect(measure('Venusaur').size.x).toBeGreaterThan(measure('Venusaur').tall);
+  for (const name of ['Bulbasaur', 'Venusaur'])
+    for (const j of ['legFL', 'legFR', 'legBL', 'legBR', 'crest'])
+      expect(measure(name).g.getObjectByName(j)).toBeTruthy();
 });

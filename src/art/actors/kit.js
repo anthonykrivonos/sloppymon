@@ -47,6 +47,14 @@ function rgb(c) {
   }
   return colors.get(c);
 }
+// The mesh density of the model being built: 1 is full detail. A lower value thins the rings and
+// segments of every primitive. `fit` then widens a thinned ring a little, so that its outline
+// keeps the mean width of the full one and the silhouette does not shrink.
+let quality = 1;
+const thin = (n, min = 4) => (quality >= 1 ? n : Math.max(min, Math.round(n * quality))),
+  fit = (full, now) => (now >= full ? 1 : (1 + Math.cos(PI / full)) / (1 + Math.cos(PI / now))),
+  widen = (rings, k) =>
+    k === 1 ? rings : rings.map((p) => [p[0], p[1], p[2], p[3] * k, (p[4] ?? p[3]) * k]);
 function unitGeo(key, gen) {
   if (!unit.has(key)) unit.set(key, gen());
   return unit.get(key);
@@ -62,13 +70,55 @@ function meshGeo(vertices, indices, normals) {
 export function frame(g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
   const m = xform(x, y, z, rx, ry, rz, sx, sy, sz);
   if (g.base) m.premultiply(g.m);
-  return { base: g.base || g, m };
+  return { base: g.base || g, m, aside: !!g.aside };
+}
+/** A frame on `g` (a joint or another frame) for what stands aside from the body: flames,
+ * antennae, stray hairs, things held. It is drawn as usual but does not count toward
+ * `userData.stature`. */
+export function aside(g) {
+  const f = frame(g);
+  f.aside = true;
+  return f;
 }
 function add(g, geo, c, m = ident) {
   const base = g.base || g;
   let q = pending.get(base);
   if (!q) pending.set(base, (q = []));
-  q.push([geo, c, g.base ? new THREE.Matrix4().multiplyMatrices(g.m, m) : m]);
+  q.push([geo, c, g.base ? new THREE.Matrix4().multiplyMatrices(g.m, m) : m, !!g.aside]);
+}
+/**
+ * Reshapes all that is painted on a joint as it is fused: `bend(x, y, z)` gives where a point of
+ * the joint's own space goes. It bulges a belly, rounds a back or tapers a waist, and whatever is
+ * painted on that surface rides with it. Normals follow the surface.
+ */
+export function warp(g, bend) {
+  warps.set(g.base || g, bend);
+}
+const warps = new WeakMap();
+function reshape(bend, pt, no) {
+  const e = 1e-3,
+    a = bend(pt.x, pt.y, pt.z),
+    dx = bend(pt.x + e, pt.y, pt.z),
+    dy = bend(pt.x, pt.y + e, pt.z),
+    dz = bend(pt.x, pt.y, pt.z + e),
+    // the columns of the local stretch
+    c0 = [dx[0] - a[0], dx[1] - a[1], dx[2] - a[2]],
+    c1 = [dy[0] - a[0], dy[1] - a[1], dy[2] - a[2]],
+    c2 = [dz[0] - a[0], dz[1] - a[1], dz[2] - a[2]],
+    cross = (u, w) => [
+      u[1] * w[2] - u[2] * w[1],
+      u[2] * w[0] - u[0] * w[2],
+      u[0] * w[1] - u[1] * w[0],
+    ],
+    k0 = cross(c1, c2),
+    k1 = cross(c2, c0),
+    k2 = cross(c0, c1);
+  pt.set(a[0], a[1], a[2]);
+  no.set(
+    no.x * k0[0] + no.y * k1[0] + no.z * k2[0],
+    no.x * k0[1] + no.y * k1[1] + no.z * k2[1],
+    no.x * k0[2] + no.y * k1[2] + no.z * k2[2],
+  ).normalize();
 }
 export function joint(p, name, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   const j = new THREE.Group();
@@ -82,9 +132,11 @@ export function joint(p, name, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
 export function ell(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, d = 1) {
   // Large forms get a finer mesh so that their outlines stay round in a battle close-up.
   const m = Math.max(a, b, c),
-    w = d === 0 ? 10 : d === 2 || m > 0.19 ? 32 : m > 0.09 ? 24 : m > 0.035 ? 16 : 12,
-    geo = unitGeo('s' + w, () => new THREE.SphereGeometry(1, w, Math.round(w * 0.62)));
-  add(g, geo, col, xform(x, y, z, rx, ry, rz, a, b, c));
+    full = d === 0 ? 10 : d === 2 || m > 0.19 ? 32 : m > 0.09 ? 24 : m > 0.035 ? 16 : 12,
+    w = thin(full, 6),
+    k = fit(full, w),
+    geo = unitGeo('s' + w, () => new THREE.SphereGeometry(1, w, Math.max(4, Math.round(w * 0.62))));
+  add(g, geo, col, xform(x, y, z, rx, ry, rz, a * k, b * k, c * k));
 }
 export function pear(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0) {
   sculpt(
@@ -108,8 +160,9 @@ export function pear(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0) {
 // the number of segments around the ball: the default keeps a head or a body round in a battle
 // close-up; pass fewer only for small pieces that come in numbers, such as crags and plates.
 export function sculpt(g, key, shape, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, res = 30) {
-  const W = res,
-    H = Math.round(W * 0.66);
+  const W = thin(res, 8),
+    H = Math.max(5, Math.round(W * 0.66)),
+    k = fit(res, W);
   const geo = unitGeo('sculpt ' + key + '/' + W, () => {
     const pos = [],
       ix = [],
@@ -132,7 +185,7 @@ export function sculpt(g, key, shape, x, y, z, a, b, c, col, rx = 0, ry = 0, rz 
     }
     return meshGeo(pos, ix);
   });
-  add(g, geo, col, xform(x, y, z, rx, ry, rz, a, b, c));
+  add(g, geo, col, xform(x, y, z, rx, ry, rz, a * k, b * k, c * k));
 }
 export function rock(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, round = 0) {
   const geo = unitGeo('rock' + round, () => {
@@ -282,12 +335,44 @@ const girth = (pts, n) => {
 };
 /** A smooth limb, tail, body or stroke through rings [x, y, z, across, depth]. */
 export function tube(g, pts, col, n = 9) {
-  const r = Math.max(...pts.map((p) => Math.max(p[3], p[4] ?? p[3])));
-  skin(g, spline(pts, r < 0.014 ? 2 : 4), col, girth(pts, n));
+  const r = Math.max(...pts.map((p) => Math.max(p[3], p[4] ?? p[3]))),
+    full = girth(pts, n),
+    sides = thin(full);
+  skin(g, widen(spline(pts, thin(r < 0.014 ? 2 : 4, 1)), fit(full, sides)), col, sides);
 }
 /** The rings exactly as given: for ribbed, stepped and machined shapes. */
 export function pipe(g, pts, col, n = 9) {
-  skin(g, pts, col, n);
+  const sides = thin(n),
+    rings = quality < 1 && pts.length >= 8 ? fewer(pts) : pts;
+  skin(g, widen(rings, fit(n, sides)), col, sides);
+}
+// At low detail a long run of rings keeps those where the run turns, swells or narrows: a curve
+// by its bends, a profile by its steps.
+function fewer(pts) {
+  const turn = 0.17 / quality,
+    grow = 0.1 / quality,
+    girthOf = (p) => Math.max(p[3], p[4] ?? p[3]),
+    out = [pts[0]];
+  let bent = 0,
+    last = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = vec(pts[i]).sub(vec(pts[i - 1])),
+      b = vec(pts[i + 1]).sub(vec(pts[i])),
+      r = girthOf(pts[i]),
+      was = girthOf(pts[last]),
+      big = Math.max(r, was),
+      // the widest or the narrowest ring of a swelling is kept, or the swelling is lost
+      peak =
+        (r - girthOf(pts[i - 1])) * (girthOf(pts[i + 1]) - r) < 0 && Math.abs(r - was) > 0.12 * big;
+    if (a.lengthSq() > 1e-12 && b.lengthSq() > 1e-12) bent += a.angleTo(b);
+    if (bent >= turn || Math.abs(r - was) >= grow * big || peak) {
+      out.push(pts[i]);
+      bent = 0;
+      last = i;
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
 }
 /**
  * A fully smooth skin for the large forms. Options: n sides, detail rings per span, and
@@ -296,19 +381,22 @@ export function pipe(g, pts, col, n = 9) {
  * upright torso; −π/2 is the underside of a spine that runs along Z.
  */
 export function loft(g, pts, col, { n = 0, detail = 4, belly = null } = {}) {
-  const sides = girth(pts, n || 12),
+  const full = girth(pts, n || 12),
+    sides = thin(full, 6),
+    div = thin(detail, 1),
     b = belly && {
       col: belly.col,
       at: belly.at ?? PI / 2,
       half: typeof belly.half === 'function' ? belly.half : () => belly.half,
-      n: Math.max(4, Math.round(sides * 0.42)),
+      n: Math.max(quality >= 1 ? 4 : 2, Math.round(sides * 0.42)),
     };
-  skin(g, spline(pts, detail, detail), col, sides, b);
+  skin(g, widen(spline(pts, div, div), fit(full, sides)), col, sides, b);
 }
 // Long continuous hide, with orientation and pigment specified along a curved spine.
 export function paintedSpine(g, pts, facing, paint, ribs = 0.041) {
-  const sides = 28,
-    detail = 5,
+  const sides = thin(28, 8),
+    detail = thin(5, 2),
+    wide = fit(28, sides),
     len = pts.length - 1,
     count = len * detail,
     curve = new THREE.CatmullRomCurve3(pts.map(vec), false, 'catmullrom', 0.43),
@@ -323,7 +411,8 @@ export function paintedSpine(g, pts, facing, paint, ribs = 0.041) {
       front = vec(facing(t * len));
     front.addScaledVector(axis, -axis.dot(front)).normalize();
     const across = new THREE.Vector3().crossVectors(axis, front).normalize(),
-      radius = (pts[k][3] + (pts[k + 1][3] - pts[k][3]) * f) * (1 + ribs * Math.cos(TAU * f));
+      radius =
+        (pts[k][3] + (pts[k + 1][3] - pts[k][3]) * f) * (1 + ribs * Math.cos(TAU * f)) * wide;
     const ring = [];
     for (let j = 0; j < sides; j++) {
       const a = (j * TAU) / sides,
@@ -429,7 +518,9 @@ export function cut(g, outline, z, depth, col, bevel = 0) {
   add(g, geo, col, xform(0, 0, z - depth / 2, 0, 0, 0));
 }
 export function torus(g, x, y, z, r, t, c, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
-  const geo = unitGeo('ring' + r + '/' + t, () => new THREE.TorusGeometry(r, t, 6, 26));
+  const a = thin(6, 4),
+    b = thin(26, 8),
+    geo = unitGeo('ring' + r + '/' + t + '/' + b, () => new THREE.TorusGeometry(r, t, a, b));
   add(g, geo, c, xform(x, y, z, rx, ry, rz, sx, sy, sz));
 }
 // Surface coordinates: longitude 0 faces +Z; latitude 0 is the equator.
@@ -458,6 +549,12 @@ function spot(o, r, lon, lat, lift = 0) {
       Math.sin(lat) / r[1],
       (Math.cos(lat) * Math.cos(lon)) / r[2],
     ).normalize();
+  // a thinned body is widened a little (see `fit`); what lies on it is lifted by as much
+  if (quality < 1) {
+    const m = Math.max(r[0], r[1], r[2]),
+      full = r.shape ? 30 : m > 0.19 ? 32 : m > 0.09 ? 24 : m > 0.035 ? 16 : 12;
+    lift += (fit(full, thin(full, r.shape ? 8 : 6)) - 1) * m;
+  }
   return [p.addScaledVector(n, lift), n];
 }
 export function surf(g, center, r, lon, lat, lift = 0) {
@@ -475,8 +572,8 @@ export function hood(g, o, r, hem, col) {
   const pos = [],
     norm = [],
     ix = [],
-    n = 32,
-    k = 9;
+    n = thin(32, 10),
+    k = thin(9, 3);
   for (let j = 0; j <= k; j++)
     for (let i = 0; i < n; i++) {
       const a = (i * TAU) / n,
@@ -502,8 +599,16 @@ export function patch(g, o, r, lon, lat, sw, sh, col, tilt = 0, edge = null, lif
     vertices = [],
     idx = [],
     normals = [],
-    n = span > 0.72 ? 36 : 22,
-    rings = span > 0.72 ? 8 : 3;
+    fullN = span > 0.72 ? 36 : 22,
+    fullRings = span > 0.72 ? 8 : 3,
+    n = thin(fullN, 12),
+    rings = thin(fullRings, 2);
+  // A coarser patch sags further between its points; it is lifted by that much, so that the
+  // body under it does not show through.
+  if (quality < 1) {
+    const sag = (k, q) => 1 - Math.cos(Math.max(span / q, (TAU / k) * span) / 2);
+    lift += Math.max(r[0], r[1], r[2]) * (sag(n, rings) - sag(fullN, fullRings));
+  }
   for (let k = 0; k <= rings; k++)
     for (let j = 0; j < n; j++) {
       const t = (TAU * j) / n,
@@ -1138,6 +1243,8 @@ export function slitEye(g, o, r, s, { lon, lat, w, h, sclera = '#ead47c', angle 
 
 // Catmull-Rom through rings [x, y, z, across, depth], so that limbs, necks and tails are smooth rather than jointed.
 export function rawLoft(g, pts, col, n = 12, detail = 4) {
+  // (a long run is drawn in full and then thinned where it is straight; see `pipe`)
+  if ((pts.length - 1) * detail + 1 < 8) detail = thin(detail, 1);
   const P = pts.map((p) => [p[0], p[1], p[2], p[3], p[4] ?? p[3]]),
     at = (i) => P[Math.max(0, Math.min(P.length - 1, i))],
     out = [];
@@ -1298,14 +1405,18 @@ function bake(g, q) {
   const pt = v(),
     no = v(),
     nm = new THREE.Matrix3();
-  for (const [geo, col, m] of q) {
+  const asides = [],
+    bend = warps.get(g);
+  for (const [geo, col, m, off] of q) {
     const src = geo.attributes.position,
       sn = geo.attributes.normal,
       clr = rgb(col);
+    if (off) asides.push([base, base + src.count]);
     nm.getNormalMatrix(m);
     for (let i = 0; i < src.count; i++) {
       pt.fromBufferAttribute(src, i).applyMatrix4(m);
       no.fromBufferAttribute(sn, i).applyMatrix3(nm).normalize();
+      if (bend) reshape(bend, pt, no);
       const j = (base + i) * 3;
       p[j] = pt.x;
       p[j + 1] = pt.y;
@@ -1339,16 +1450,28 @@ function bake(g, q) {
   mesh.name = g.name + ' paint';
   mesh.castShadow = true;
   mesh.receiveShadow = false;
+  if (asides.length) mesh.userData.aside = asides;
   g.add(mesh);
 }
-export function buildActor(kind, name, build) {
+/**
+ * Builds one model. `detail` below 1 thins its mesh; `like` is then the full-detail model, whose
+ * scale, ground offset and userData the thinned one takes over, so that both stand and measure
+ * the same.
+ */
+export function buildActor(kind, name, build, detail = 1, like = null) {
   const root = new THREE.Group();
   root.name = name;
   const scale = new THREE.Group();
   scale.name = 'model';
   root.add(scale);
   const body = joint(scale, 'body');
-  const result = build(body) || {};
+  let result;
+  quality = detail;
+  try {
+    result = build(body) || {};
+  } finally {
+    quality = 1;
+  }
   const groups = [];
   root.traverse((p) => {
     if (pending.has(p)) groups.push(p);
@@ -1357,9 +1480,75 @@ export function buildActor(kind, name, build) {
     bake(p, pending.get(p));
     pending.delete(p);
   }
+  if (like) {
+    root.traverse((o) => {
+      if (o.isMesh) delete o.userData.aside;
+    });
+    scale.scale.copy(like.children[0].scale);
+    scale.position.copy(like.children[0].position);
+    body.userData.rest = like.children[0].children[0].userData.rest.slice();
+    body.userData.lying = like.children[0].children[0].userData.lying.slice();
+    root.userData = JSON.parse(JSON.stringify(like.userData));
+    return root;
+  }
   const box = new THREE.Box3().setFromObject(root, true),
     height = result.h || 1,
     s = height / Math.max(0.01, box.max.y - box.min.y);
+  // The stature is the height of the body standing naturally, as a Pokédex measures it: up to
+  // the top of the head, ears, horn or crest, but without raised arms or claws, wings, tails,
+  // or anything marked `aside`.
+  let top = -Infinity;
+  const pt = v();
+  (function walk(o, out) {
+    if (o.isMesh) {
+      const pos = o.geometry.attributes.position,
+        ranges = o.userData.aside || [];
+      delete o.userData.aside;
+      if (out) return;
+      for (let i = 0, r = 0; i < pos.count; i++) {
+        while (r < ranges.length && i >= ranges[r][1]) r++;
+        if (r < ranges.length && i >= ranges[r][0]) continue;
+        pt.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (pt.y > top) top = pt.y;
+      }
+      return;
+    }
+    const off = out || (o.userData.rigJoint && LIMB.test(o.name));
+    for (const child of o.children) walk(child, off);
+  })(root, false);
+  if (Number.isFinite(result.top)) top = result.top;
+  if (!Number.isFinite(top)) top = box.max.y;
+  // The box of the rest pose in the body's own measure, and how high the body would lie once it
+  // has fallen onto its side or onto its front (see FALL): the lower way is how it falls.
+  body.userData.rest = [...box.min.toArray(), ...box.max.toArray()];
+  let side = 0,
+    front = 0,
+    sideTop = 0,
+    frontTop = 0;
+  const cs = Math.cos(FALL[0]),
+    ss = Math.sin(FALL[0]),
+    cf = Math.cos(FALL[1]),
+    sf = Math.sin(FALL[1]);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position,
+      // a winged body falls on its front with its wings laid out flat above it, so they do not
+      // hold it off the floor (a bird's are folded against it and fall with it onto its side)
+      wing = result.gait !== 'bird' && /^wing/.test(o.parent.name);
+    for (let i = 0; i < pos.count; i++) {
+      pt.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      const a = pt.x * ss + pt.y * cs,
+        b = pt.y * cf - pt.z * sf;
+      side = Math.min(side, a);
+      sideTop = Math.max(sideTop, a);
+      if (!wing) {
+        front = Math.min(front, b);
+        // (its tail will trail along the floor, so it does not count toward how high it lies)
+        if (o.parent.name !== 'tail') frontTop = Math.max(frontTop, b);
+      }
+    }
+  });
+  body.userData.lying = [sideTop - side, frontTop - front];
   scale.scale.setScalar(s);
   scale.position.y = -box.min.y * s;
   root.userData = {
@@ -1368,10 +1557,16 @@ export function buildActor(kind, name, build) {
     species: kind === 'creature' ? name : undefined,
     role: kind === 'person' ? name : undefined,
     height,
+    stature: Math.round(Math.min(height, Math.max(0, (top - box.min.y) * s)) * 1e4) / 1e4,
     gait: result.gait || 'walk',
   };
   return root;
 }
+// Joints that do not count toward the stature.
+const LIMB = /^(arm|wing|tail|cape)/;
+/** How far a body turns when it falls: onto its side (about Z), onto its front (about X), and,
+ * for a person, onto its back. */
+export const FALL = [1.5, 1.45, 1.5];
 export const norm = (s) =>
   String(s ?? '')
     .toLowerCase()
