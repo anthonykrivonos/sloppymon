@@ -75,7 +75,7 @@ const sets = {
     stop('Cinnabar Gym from the east', at(16.5, 197), { yaw: west, distance: 10 }),
     stop('Pokémon Tower from the north', at(225, -38.5), { yaw: south, ...wide }),
     stop('Fuchsia · Poké Mart on the south-east lot', at(88.2, 132), { distance: 10 }),
-    stop('Fuchsia · Safari lodge at the north gate', at(62, 104.4), { distance: 10 }),
+    stop('Fuchsia · Safari lodge at the north gate', at(62, 102.4), { distance: 10 }),
     stop('Pallet · Blue’s front door', at(8.4, 95), { distance: 9 }),
     stop('Wall at the player’s back (Lavender)', at(226, -11.45)),
   ],

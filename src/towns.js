@@ -17,8 +17,11 @@
 //   lane     where the paved lane from the door ends, as [dx, dz]; left out, it runs level to
 //            the north-south main street; false for no lane
 // A street: [ax, az, bx, bz, halfWidth]; a short wide one makes a square.
-// A prop: { kind, dx, dz, scale, rot, label }. Kinds in use: sign (its label is the town's name),
-// lamp, bench, fence, flowerbed, well, tomb, statue and the trees oak, pine, birch, sakura, palm.
+// A prop: { kind, dx, dz, scale, rot, label, text }. Kinds in use: sign, lamp, bench, fence,
+// flowerbed, fountain, well, tomb, statue and the trees oak, pine, birch, sakura, palm. Fences,
+// trees, statues, tombs and fountains are solid, so every door, lane and street is left open.
+// Each kind of prop costs the renderer a draw per map cell, and each sign four: a town uses few
+// kinds, and no more signs than its views can carry.
 // A person outdoors: { id, name, role, dx, dz, rot, text }. With `species: 'Chansey'` it is a
 // Pokémon instead: it stands there at its canon size, and `text` is what looking at it says.
 // A turn of 0 faces south, towards the usual camera; half a turn (3.14) faces north.
@@ -104,7 +107,18 @@ const garden = (dx, dz, cols, rows, step = 2.1, scale = 1) =>
     scale,
     rot: round((i * 2.4) % 6.28),
   }));
-const sign = (label, dx, dz, rot = 0) => ({ kind: 'sign', dx, dz, rot, label });
+// A sign: `label` is lettered on the board; `text` is what reading it says. A town's own sign
+// has its name as the label and needs no text.
+const sign = (label, dx, dz, rot = 0, text) => ({
+  kind: 'sign',
+  dx,
+  dz,
+  rot,
+  label,
+  ...(text && { text }),
+});
+// A round paved place, `r` metres across its half.
+const plaza = (dx, dz, r) => [dx, dz, dx, dz, r];
 const person = (id, name, role, dx, dz, rot, text) => ({ id, name, role, dx, dz, rot, text });
 
 export const plans = {
@@ -139,6 +153,13 @@ export const plans = {
     streets: [[0, -15, 0, 16, 1.8]],
     props: [
       sign('Pallet Town', -2.9, 12, -0.15),
+      sign(
+        'Route 21',
+        3.6,
+        17.6,
+        0.2,
+        'South across the water: Route 21 to Cinnabar Island. The ferry sails for trainers who hold the Soul Badge.',
+      ),
       { kind: 'bench', dx: 5, dz: 0.2, rot: -0.2 },
       { kind: 'lamp', dx: 3, dz: -6.4, scale: 0.95 },
       { kind: 'lamp', dx: -3, dz: 5.8, scale: 0.95 },
@@ -209,56 +230,66 @@ export const plans = {
     streets: [
       [0, -16.5, 0, 0, 2.3],
       [0, 0, -1, 19.5, 2.3],
-      [0, 6, 21.5, 6, 1.6],
+      [0, 6, 21.5, 6, 2],
+      // The small square before the Pokémon Center, the first thing seen from Route 1.
+      [3.4, 17.4, 14.6, 17.4, 2.2],
     ],
     props: [
       sign('Viridian City', -3.6, -3.5, 0.3),
-      // The long fence between the house and the school, and the school's flower garden.
-      ...fence(10.2, -11, 24.4, -11),
-      ...fence(3.8, -1.5, 10.6, -1.5),
-      ...garden(5, -0.2, 3, 2, 2.2),
+      sign(
+        'Leader: ?',
+        14.9,
+        -12.3,
+        -0.02,
+        'Viridian City Pokémon Gym. The Leader’s name has been painted over. Nobody in town can say whose it was.',
+      ),
+      sign('Route 1', -3.9, 17.8, 0.15, 'South: Route 1 to Pallet Town.'),
+      sign(
+        'Route 22',
+        -19.6,
+        -2.6,
+        0.3,
+        'West: Route 22 and Victory Road, to the Indigo Plateau. Eight badges open the last gate.',
+      ),
+      // The long fence between the house and the school, open before the Gym door, and the
+      // school's flower garden behind its own fence, with a gap for the garden gate.
+      ...fence(10.4, -11, 15.4, -11),
+      ...fence(21.6, -11, 24.4, -11),
+      ...fence(3.3, -0.2, 5.4, -0.2),
+      ...fence(7.2, -0.2, 11, -0.2),
+      ...garden(5, 1.1, 3, 2, 2),
       // The wood north-west of the crossing, fenced along the road as in the game.
       ...fence(-4.9, -4.4, -4.9, -15.4),
       ...fence(-5.2, -15.8, -7.4, -18.4),
-      ...fence(-7.6, -18.6, -18.6, -18.6),
-      ...fence(-18.8, -18.2, -18.8, -4.6),
       ...each('pine', [
         [-8, -7.2, 0.95, 0.4],
         [-16.6, -7, 0.9, 4.4],
         [-12.2, -11.2, 1, 3.3],
         [-8.6, -15.2, 0.9, 5.2],
         [-12.6, -16, 1.05, 0.9],
-      ]),
-      ...each('oak', [
         [-12.4, -6.6, 1, 2.1],
         [-8.4, -11.4, 0.95, 1.2],
         [-16.4, -16.2, 0.95, 2.7],
       ]),
       // The south gate: a fence on either side of the road from Pallet.
       ...fence(-16, 20, -3.6, 20),
-      ...fence(3.8, 20, 11.4, 20),
+      ...fence(3.8, 20, 7.8, 20),
       // The pond lot in the south-west, behind its row of trees.
-      ...each('oak', [
+      ...each('pine', [
         [-20, 6.6, 0.9, 1.1],
-        [-18.2, 9.6, 0.8, 5.6],
+        [-18.2, 8.6, 0.8, 5.6],
       ]),
       { kind: 'bench', dx: -9.6, dz: 10.6, rot: -1.2 },
       ...each('flowerbed', [
         [-8.6, 7.6, 1, 0.3],
         [-11, 7.9, 1, 1.9],
-        [-3.8, 8.8, 1, 4],
-        [16.7, 10.7, 1, 0.8],
-        [12.4, 18.4, 1, 1.5],
-        [14.4, 18.2, 1, 3.6],
-        [-14.6, 18.4, 1, 2.2],
+        [-3.8, 8.6, 1, 4],
       ]),
-      { kind: 'bench', dx: 16.6, dz: 8.3, rot: 3.14 },
       ...each('lamp', [
         [3.1, 8.6, 0.95],
         [-3.2, 3.6, 0.95],
         [10.9, 3.6, 0.95],
         [11.1, -14, 0.95],
-        [3.6, 18.4, 0.95],
       ]),
     ],
     people: [
@@ -292,9 +323,9 @@ export const plans = {
       person(
         'viridian-gym-guide',
         'Man at the Gym',
-        'gentleman',
-        14.3,
-        -13,
+        'clerk',
+        12.9,
+        -12.9,
         -2.4,
         'This Gym is always locked. They say its leader has business all over Kanto, and that nobody in town has ever seen his face.',
       ),
@@ -308,9 +339,9 @@ export const plans = {
         'I nodded off in the shade and dreamed that a Drowzee was eating my dream. So whose dream was I in?',
       ),
       person(
-        'viridian-boy',
-        'Boy',
-        'youngster',
+        'viridian-townsman',
+        'Townsman',
+        'clerk',
         16.6,
         13.2,
         -1.2,
@@ -372,6 +403,22 @@ export const plans = {
       // around it, flower beds inside.
       ...fence(4.6, 7.2, 14.4, 7.2),
       sign('Pewter City', 9.6, 6.4, 0),
+      sign(
+        'Leader: Brock',
+        -11,
+        -2.15,
+        -0.02,
+        'Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as bedrock.',
+      ),
+      sign(
+        'Museum of Science',
+        -10.8,
+        -17.45,
+        0,
+        'Pewter Museum of Science. The fossils of Mt. Moon, and a stone that fell from the moon itself. Open every day.',
+      ),
+      sign('Route 2', 3.7, 19.8, -0.15, 'South: Viridian Forest and Route 2, to Viridian City.'),
+      sign('Route 3', 23.4, 1.6, -0.3, 'East: Route 3 to Mt. Moon, and beyond it Cerulean City.'),
       ...garden(6.6, 9.6, 5, 3, 2.1),
       ...each('oak', [
         [4.4, 10.4, 0.8, 0.5],
@@ -392,10 +439,7 @@ export const plans = {
       ...fence(-2.9, 6.4, -2.9, 2.8),
       // Flower beds behind the Gym and beside the Museum.
       ...garden(-12.6, -13.6, 6, 1, 2.1),
-      ...each('flowerbed', [
-        [-11.4, -18.1, 1, 0.4],
-        [-3.2, -18.1, 1, 2.9],
-      ]),
+      { kind: 'flowerbed', dx: -3.2, dz: -18.1, rot: 2.9 },
       // The trees east of the Museum.
       ...each('pine', [
         [9.6, -24.6, 0.9, 0.7],
@@ -470,7 +514,7 @@ export const plans = {
       ),
     ],
   },
-  // Cerulean City. Four roads meet at the fountain: Nugget Bridge to the north, Mt. Moon to the
+  // Cerulean City. Four roads meet at the crossing: Nugget Bridge to the north, Mt. Moon to the
   // west, Saffron to the south, Rock Tunnel to the east. North-west of it stand the Pokémon
   // Center and the plant keeper's house; north-east the Gym and the house Team Rocket broke
   // into; along the south the Bike Shop, a house and the Mart in a row, with the long row of
@@ -532,16 +576,27 @@ export const plans = {
     streets: [
       [0, -17, 0, 0, 2.3],
       [0, 0, 1, 18, 2.3],
-      // The square around the fountain, and the street along the southern row of doors.
-      [1.5, 0.4, 6.5, 0.4, 3.6],
+      // The fountain's round place beside the crossing, and the street along the southern row.
+      plaza(-6.4, 4.4, 2.9),
       [-24, 16.3, 14, 16.3, 1.4],
     ],
     props: [
       sign('Cerulean City', 10, 4.4, 0),
-      { kind: 'bench', dx: 4, dz: 4, rot: 3.14 },
-      { kind: 'bench', dx: -4.6, dz: 3.2, rot: 2.6 },
+      sign(
+        'Leader: Misty',
+        5,
+        -3.4,
+        -0.02,
+        'Cerulean City Pokémon Gym. Leader: Misty, the mermaid who never backs down.',
+      ),
+      sign('Route 24', 3.3, -15.3, 0.1, 'North: Nugget Bridge and Route 25, out to the cape.'),
+      sign('Route 4', -24.6, -8.6, 0.3, 'West: Route 4 and Mt. Moon, to Pewter City.'),
+      sign('Route 5', 4.8, 21.8, -0.15, 'South: Route 5 to Saffron City.'),
+      sign('Route 9', 24.6, -0.6, -0.3, 'East: Route 9 to Rock Tunnel and the Power Plant.'),
+      { kind: 'fountain', dx: -6.4, dz: 4.4 },
+      { kind: 'bench', dx: -10.2, dz: 4.4, rot: 1.57 },
       // Lawns with flower beds between the roads and the southern row.
-      ...garden(-17, 3.6, 6, 1, 2.2),
+      ...garden(-17.4, 3.6, 3, 1, 2.2),
       ...garden(12.4, 4.6, 4, 1, 2.2),
       // The long row of trees along the south side, open where the road to Saffron leaves.
       ...each('birch', [
@@ -562,7 +617,6 @@ export const plans = {
         [25.8, -9.2, 1, 2.2],
       ]),
       ...each('lamp', [
-        [-2.8, -3.7, 0.95],
         [2.9, -3.9, 0.95],
         [-3.2, 4.6, 0.95],
         [11.6, -2.6, 0.95],
@@ -651,42 +705,42 @@ export const plans = {
   // Pokémon Center and the fishing guru's house; in the middle row the Fan Club and the trade
   // house west of the street and the Mart east of it; by the water the Gym in the south-west
   // behind its small tree and the Pidgey house in the south-east. North-east, the fenced lot
-  // where a Machop stamps the ground flat.
+  // where a Machop stamps the ground flat. The streets and the quay are bare, trodden ground.
   vermilion: {
     r: 28,
     buildings: [
-      gym('vermilion', 'Vermilion Gym', 'surge', -11, 2.55),
-      centre('vermilion', -12.1, -20.55, { lane: [-12.1, -14] }),
+      gym('vermilion', 'Vermilion Gym', 'surge', -11, 3.05),
+      centre('vermilion', -12.1, -21.55, { lane: [-12.1, -15] }),
       mart('vermilion', 8.6, -10, { lane: [8.6, -2.6] }),
       {
         id: 'fan-club',
         kind: 'cottage',
         dx: -17.7,
-        dz: -8.95,
+        dz: -9.95,
         label: 'Pokémon Fan Club',
         role: 'hiker',
         w: 8,
         d: 6,
         text: 'Welcome to the Pokémon Fan Club! I am the chairman. Have I told you about my Rapidash? No? Then sit down, sit down. This will take a while.',
-        lane: [-17.7, -3.4],
+        lane: [-17.7, -3.5],
       },
       house(
         'vermilion-trade-house',
         -8.2,
-        -8.95,
+        -9.95,
         'The trader’s house',
         'youngster',
         'I am looking for somebody with a Spearow to trade. My Farfetch’d and I have nothing left to say to each other.',
-        { lane: [-8.2, -3.4] },
+        { lane: [-8.2, -3.5] },
       ),
       house(
         'vermilion-rod-house',
         -21.9,
-        -19.95,
+        -20.95,
         'The fishing guru’s house',
         'fisher',
         'I simply love fishing! Every pond in Kanto has something on the end of a line for the patient. Even a Magikarp is a catch.',
-        { lane: [-21.9, -14] },
+        { lane: [-21.9, -15] },
       ),
       house(
         'vermilion-pidgey-house',
@@ -698,34 +752,53 @@ export const plans = {
       ),
     ],
     streets: [
-      [0, 0, 0.8, 10.4, 2.2],
-      [-23, -14, -2.4, -14, 1.3],
-      [-22, -3.4, -0.6, -3.4, 1.2],
+      [0, 0, 0.8, 10.4, 2.4],
+      // The whole heart of the town is bare ground, as in the game: one block from the north
+      // row down to the Gym, one from there to the quay.
+      [-17.5, -10.4, 9, -10.4, 7.6],
+      [-15.5, 4.6, 9.5, 4.6, 7.8],
     ],
     props: [
       sign('Vermilion City', 1.4, -15.6, 0.2),
+      sign(
+        'Leader: Lt. Surge',
+        -14.6,
+        9.1,
+        -0.02,
+        'Vermilion City Pokémon Gym. Leader: Lt. Surge, the lightning lieutenant.',
+      ),
+      sign(
+        'Vermilion Harbour',
+        -2.8,
+        10.8,
+        0.2,
+        'Vermilion Harbour. Berth of the S.S. Anne. Beyond the rope, ticket holders only.',
+      ),
+      sign('Route 6', 0.2, -22.6, 0.2, 'North: Route 6 to Saffron City.'),
+      sign(
+        'Route 11',
+        23,
+        -3,
+        -0.3,
+        'East: Route 11 to the coast road. Lavender Town lies north along it, Fuchsia City south.',
+      ),
       // The lot in the north-east where somebody means to build.
       ...pen(14.5, -18.5, 21.5, -11.5),
       // The small tree beside the Gym, and palms along the waterfront.
-      { kind: 'birch', dx: -2.9, dz: 3.4, scale: 0.6, rot: 0.7 },
       ...each('palm', [
-        [-19.6, 9.4, 0.95, 0.4],
-        [15.6, 9, 1, 2.1],
+        [-2.9, 3.4, 0.6, 0.7],
+        [-15.2, 10.6, 0.95, 0.4],
+        [16.4, 6.6, 1, 2.1],
         [2.2, -19.2, 0.9, 4.2],
       ]),
-      ...garden(-20, -0.4, 1, 3, 2.1),
-      ...each('flowerbed', [
-        [3.6, -6.2, 1, 0.6],
-        [14.4, -8.6, 1, 2.4],
-      ]),
-      { kind: 'bench', dx: 5.2, dz: 10.6, rot: 3.14 },
+      { kind: 'flowerbed', dx: 14.4, dz: -8.6, rot: 2.4 },
+      { kind: 'bench', dx: 8.2, dz: 12.9, rot: 0 },
       ...each('lamp', [
-        [-2.9, -1.4, 0.95],
+        [-3, 0.7, 0.95],
         [3, 3.4, 0.95],
-        [-2.2, 11.4, 0.95],
-        [-5.2, -15.6, 0.95],
-        [3.4, -3.6, 0.95],
-        [-17.6, -16.4, 0.95],
+        [-5.6, -17.6, 0.95],
+        [3.2, -12.6, 0.95],
+        [-14.4, -13.6, 0.95],
       ]),
     ],
     people: [
@@ -733,16 +806,16 @@ export const plans = {
       person(
         'vermilion-harbour-fan',
         'Man',
-        'gentleman',
+        'fisher',
         -8.8,
-        -13.2,
+        -13.7,
         0.4,
         'Have you seen the S.S. Anne? She ties up here once a year. They say you can hear her horn all the way to Saffron.',
       ),
       person(
         'vermilion-clean-girl',
         'Girl',
-        'ace',
+        'lass',
         1.6,
         -9.6,
         -0.9,
@@ -761,8 +834,8 @@ export const plans = {
         id: 'vermilion-machop',
         name: 'Machop',
         species: 'Machop',
-        dx: 18,
-        dz: -15,
+        dx: 17.6,
+        dz: -13.4,
         rot: 0.4,
         text: 'Machop is stamping the ground flat, one square metre at a time. Stamp! Stamp! Stamp!',
       },
@@ -879,6 +952,11 @@ export const plans = {
       [-24, -1.6, 0, 0, 2.5],
       [0, 0, 27, 0, 2.5],
       [-3, 0, 10, 0, 3.4],
+      // The pavement along the northern row, the fountain court between the Department Store
+      // and the Mansion, and the paved block of the Game Corner.
+      [-22, -5, 24, -5, 2.8],
+      plaza(-9.3, -8.6, 3),
+      [1.5, 8.6, 27, 8.6, 5.2],
       [-8.2, 14.6, 27, 14.6, 1.3],
       [-8.2, 14.6, -8.2, 21.2, 1.1],
       [-15, 21.2, -8.2, 21.2, 1.1],
@@ -886,6 +964,23 @@ export const plans = {
     ],
     props: [
       sign('Celadon City', -9, 3.4, 0.2),
+      sign(
+        'Leader: Erika',
+        -18.6,
+        19.55,
+        -0.02,
+        'Celadon City Pokémon Gym. Leader: Erika, the princess of everything that grows.',
+      ),
+      sign(
+        'Game Corner',
+        1.9,
+        11.6,
+        0.1,
+        'Rocket Game Corner. The playground for grown-ups. Prizes are exchanged next door.',
+      ),
+      sign('Route 7', 26.6, -3.4, -0.3, 'East: Route 7 to Saffron City.'),
+      sign('Route 16', -25.6, -4.6, 0.3, 'West: Route 16 and Cycling Road, to Fuchsia City.'),
+      { kind: 'fountain', dx: -9.3, dz: -8.6 },
       // The pond lot, railed on both sides as in the game, with a bench on its south bank.
       ...fence(-7.6, 9, -7.6, 4.6),
       ...fence(-0.4, 4.6, -0.4, 9),
@@ -893,26 +988,19 @@ export const plans = {
       // The small tree in front of the Gym.
       { kind: 'sakura', dx: -10.4, dz: 19.6, scale: 0.6, rot: 0.8 },
       ...each('sakura', [
-        [-10, -9.6, 0.9, 0.3],
         [13.2, -12.6, 0.9, 2.2],
         [-22.6, 4.4, 0.85, 4.3],
-        [21.4, 19.6, 0.9, 1.2],
-        [-12.4, 4.6, 0.8, 5.4],
       ]),
       // A city in bloom: beds along the avenue and round the Gym.
-      ...garden(-11.2, -5.4, 3, 1, 2.1),
       ...garden(2.4, -5.2, 2, 1, 2.2),
       ...garden(12.2, -5.4, 2, 1, 2.2),
       ...garden(-21.6, 20.4, 2, 1, 2.2),
       ...each('flowerbed', [
         [-5.2, 3.6, 1, 0.4],
         [-3.2, 4.5, 1, 2],
-        [25.6, 3.4, 1, 3.9],
         [-22.8, 8.6, 1, 5.1],
-        [19.6, 23.2, 1, 1.6],
         [-9, 25, 1, 3.1],
       ]),
-      { kind: 'bench', dx: 9.4, dz: 3.6, rot: 3.14 },
       ...each('lamp', [
         [-6.4, -3.6, 0.95],
         [4.6, -3.9, 0.95],
@@ -920,7 +1008,7 @@ export const plans = {
         [-12.6, 2.4, 0.95],
         [11.6, 3.6, 0.95],
         [0.6, 13, 0.95],
-        [18.2, 13, 0.95],
+        [17.4, 13, 0.95],
         [-8.4, 23.4, 0.95],
       ]),
     ],
@@ -947,15 +1035,15 @@ export const plans = {
         'celadon-gym-admirer',
         'Old man',
         'fuji',
-        -19.6,
-        19.5,
+        -20.3,
+        18.8,
         3.14,
         'Hush! I am admiring the flower arrangements. Erika’s Gym has the finest in Kanto. Through this window. Every day.',
       ),
       person(
         'celadon-pond-sitter',
         'Old man',
-        'gentleman',
+        'fuji',
         -4.2,
         2.9,
         0,
@@ -964,7 +1052,7 @@ export const plans = {
       person(
         'celadon-gambler',
         'Gambler',
-        'gentleman',
+        'clerk',
         -1.6,
         12.2,
         0.5,
@@ -1011,11 +1099,11 @@ export const plans = {
   // Fuchsia City stands on a point of land with the sea on three sides. Route 18 comes down from
   // the north-west, Route 15 in from the east, and the Safari Zone road leaves north past the
   // warden's gate. The zoo pens line the east side of that road, each with its Pokémon on show,
-  // with the fossil Pokémon beside the gate and Lapras by the ferry landing. The Gym is
+  // and Lapras and the fossil Pokémon out on the western shore. The Gym is
   // north-west of the crossing, where Route 18 arrives; the Pokémon Center faces the landing on
   // the southern point; the Mart has the dry lot on the eastern shore, because the west is beach.
   fuchsia: {
-    r: 29,
+    r: 31,
     buildings: [
       gym('fuchsia', 'Fuchsia Gym', 'koga', -8.5, -13.7, { lane: [-8.5, -3.4] }),
       centre('fuchsia', 8.2, 7.2),
@@ -1024,60 +1112,78 @@ export const plans = {
         id: 'safari',
         kind: 'gate',
         dx: -7,
-        dz: -26.8,
+        dz: -29,
         label: 'Safari Warden’s Lodge',
         role: 'hiker',
         w: 9,
         d: 7,
         text: 'Welcome to the Safari Zone. I am the warden. Mind the marsh beyond the gate, and mind my teeth if you find them: I dropped them somewhere by the pond.',
-        lane: [2.2, -19.4],
+        lane: [1.6, -18.4],
       },
     ],
     streets: [
-      [0, 0, 1, 16, 2.2],
+      [0, 0, 1, 16, 2.6],
       [0, -16.5, 0, 0, 2.3],
-      // The visitors' path along the zoo.
-      [0, -8.8, 20, -8.8, 1],
-      // The alley between the Pokémon Center and the Mart.
+      // The visitors' walk along the zoo, and the alley between the Pokémon Center and the Mart.
+      [0, -8.1, 20.5, -8.1, 1.9],
       [13.8, 5.55, 13.8, -3.4, 0.9],
     ],
     props: [
       sign('Fuchsia City', 3.6, 2.2, 0.2),
-      // The zoo: Kangaskhan, Voltorb, Chansey and Slowpoke in a row beside the Safari road, the
-      // fossil Pokémon beside the warden's gate, and Lapras within sight of the sea.
+      sign(
+        'Leader: Koga',
+        -12.1,
+        -7.65,
+        -0.02,
+        'Fuchsia City Pokémon Gym. Leader: Koga, the ninja master of poisons.',
+      ),
+      sign(
+        'Safari Zone',
+        -3.4,
+        -23.9,
+        0.1,
+        'Safari Zone. Thirty Safari Balls and one walk through the marsh. Ask the warden inside.',
+      ),
+      sign('Route 18', -20.6, -6, 0.3, 'North-west: Route 18 and Cycling Road, to Celadon City.'),
+      sign(
+        'Route 15',
+        24.4,
+        -5.8,
+        -0.3,
+        'East: Route 15 and the coast road, to Lavender Town and Vermilion City.',
+      ),
+      sign(
+        'Route 19',
+        3.7,
+        14.4,
+        -0.2,
+        'South across the water: Route 19 to the Seafoam Islands and Cinnabar Island.',
+      ),
+      sign(
+        'Fuchsia Zoo',
+        3,
+        -5.2,
+        0.2,
+        'Fuchsia City Zoo. In the pens, from west to east: Kangaskhan, Voltorb, Chansey and Slowpoke. Lapras and Kabuto live on the western shore, past Route 18.',
+      ),
+      // The zoo: Kangaskhan, Voltorb, Chansey and Slowpoke in a row beside the Safari road;
+      // Lapras and the fossil Pokémon by the western shore, past Route 18.
       ...pen(3.6, -14.4, 7, -10.2),
       ...pen(7.8, -14.4, 11.2, -10.2),
       ...pen(12, -14.4, 15.4, -10.2),
       ...pen(16.2, -14.4, 19.6, -10.2),
-      ...pen(-1.6, -26.4, 2.2, -22.6),
-      ...pen(-8.6, 2.6, -3, 7.6),
+      ...pen(-32.6, -16.8, -29.2, -13.4),
+      ...pen(-33, -11.8, -28.2, -7),
       ...each('sakura', [
-        [-17, -18.6, 0.85, 0.5],
-        [-13.6, -22.4, 0.9, 2.2],
-        [26, -4.4, 0.8, 3.2],
-        [-12.6, -31.4, 0.9, 1.1],
+        [-18.6, -17.4, 0.85, 0.5],
+        [-13.4, -34, 0.9, 1.1],
+        [-8.4, 1, 0.9, 0.7],
+        [-18.4, -1.6, 0.85, 5],
       ]),
-      ...each('palm', [
-        [-11.6, 3.4, 0.9, 0.7],
-        [14.8, 8.4, 0.95, 2.9],
-        [-18.4, -1.6, 0.9, 5],
-      ]),
-      ...each('flowerbed', [
-        [-12.6, -6.9, 1, 2],
-        [-4.4, -5.4, 1, 3.3],
-        [-12.8, -20.6, 1, 4.6],
-        [12.6, 12.4, 1, 1.2],
-      ]),
-      { kind: 'bench', dx: 9.6, dz: -7, rot: 3.14 },
-      { kind: 'bench', dx: 5.4, dz: 14.2, rot: -1.57 },
       ...each('lamp', [
         [-3.2, -4.6, 0.95],
-        [2.9, -5.4, 0.95],
         [2.9, -15.6, 0.95],
-        [3.1, 13.8, 0.95],
-        [-2.6, 11.4, 0.95],
-        [-11.8, -21.6, 0.95],
-        [14, 7.4, 0.95],
+        [-4.6, -20.6, 0.95],
       ]),
     ],
     people: [
@@ -1121,8 +1227,8 @@ export const plans = {
         id: 'fuchsia-kabuto',
         name: 'Kabuto',
         species: 'Kabuto',
-        dx: 0.3,
-        dz: -24.5,
+        dx: -30.9,
+        dz: -15.1,
         rot: 0.6,
         text: 'The plaque reads: KABUTO. A Pokémon brought back to life from a fossil. It hides under its shell and watches the visitors.',
       },
@@ -1130,18 +1236,18 @@ export const plans = {
         id: 'fuchsia-lapras',
         name: 'Lapras',
         species: 'Lapras',
-        dx: -5.8,
-        dz: 5.2,
-        rot: 2.6,
-        text: 'The plaque reads: LAPRAS, the king of the seas. It is looking out over the water and humming.',
+        dx: -30.6,
+        dz: -9.4,
+        rot: 1.2,
+        text: 'The plaque reads: LAPRAS, the king of the seas. It hums a slow tune and looks towards the water.',
       },
       person(
         'fuchsia-zoo-fan',
         'Visitor',
-        'gentleman',
-        13.6,
-        -7.2,
-        3.14,
+        'clerk',
+        -31.2,
+        -5.4,
+        2.9,
         'The zoo out front is free. The real thing is behind the warden’s gate: thirty Safari Balls and no battling. You throw and you hope.',
       ),
       person(
@@ -1149,7 +1255,7 @@ export const plans = {
         'Boy',
         'youngster',
         8.8,
-        -9.6,
+        -9.2,
         3,
         'I thought somebody had dropped an item in that pen. Then it looked at me.',
       ),
@@ -1158,18 +1264,18 @@ export const plans = {
         'Fisherman',
         'fisher',
         17.2,
-        -9.6,
+        -9.2,
         3.14,
         'I have been watching that Slowpoke since noon. It has not noticed me yet. I think it is about to.',
       ),
       person(
-        'fuchsia-safari-boy',
-        'Boy',
-        'youngster',
-        -13.4,
-        0.4,
-        0.6,
-        'Some Pokémon live nowhere but the Safari Zone. I have walked the whole of Kanto to make sure of it.',
+        'fuchsia-safari-swimmer',
+        'Swimmer',
+        'swimmer',
+        -28.6,
+        -18.4,
+        -0.6,
+        'Some Pokémon live nowhere but the Safari Zone. I have swum round the whole of Kanto to make sure of it.',
       ),
     ],
   },
@@ -1177,7 +1283,8 @@ export const plans = {
   // south, Route 7 from the west, Route 8 from the east, each through a gap in the city rail
   // with a guard beside it. Silph Co. and the Mart face the avenue at the crossing; the Fighting
   // Dojo and the Gym stand side by side in the north-east; Copycat's house is in the north-west;
-  // the Pokémon Center is south-west and Mr. Psychic's house south-east.
+  // the Pokémon Center is south-west and Mr. Psychic's house south-east. The heart of the city is
+  // paved from wall to wall, as in the game, with a fountain beside the crossing.
   saffron: {
     r: 27,
     buildings: [
@@ -1234,16 +1341,37 @@ export const plans = {
       ),
     ],
     streets: [
-      // The two avenues, the square at the crossing, and the back streets north and south.
+      // The two avenues, the paved blocks either side of the east-west one, and the back
+      // streets north and south.
       [0, -25, 0, 21, 2.6],
       [-27, 0.9, 0, 0, 2.6],
       [0, 0, 26, -1, 2.6],
-      [-3, 0, 8, 0, 3.6],
+      [-19, -6.3, 20.5, -6.3, 6.6],
+      [-19, 6.4, 20.5, 6.4, 6.6],
+      [-19.5, 14.8, 21, 14.8, 4.2],
       [-23, -12.7, 26, -12.7, 1.2],
-      [-22, 15.8, 22, 15.8, 1.2],
     ],
     props: [
       sign('Saffron City', -3.6, -15.4, 0.2),
+      sign(
+        'Leader: Sabrina',
+        16.4,
+        -13.45,
+        -0.02,
+        'Saffron City Pokémon Gym. Leader: Sabrina, the mistress of psychic Pokémon.',
+      ),
+      sign(
+        'Silph Co.',
+        -5.2,
+        -2.05,
+        0.05,
+        'Silph Co. head office. Makers of the Poké Ball, and of nearly everything else in a trainer’s bag.',
+      ),
+      sign('Route 5', -3.9, -24.3, 0.2, 'North: Route 5 to Cerulean City.'),
+      sign('Route 6', 3.7, 17.6, -0.2, 'South: Route 6 to Vermilion City and its harbour.'),
+      sign('Route 7', -24.4, -2.5, 0.3, 'West: Route 7 to Celadon City.'),
+      sign('Route 8', 25.2, -4.3, -0.3, 'East: Route 8 to Lavender Town.'),
+      { kind: 'fountain', dx: 5.6, dz: 5.4 },
       // The city rail, open where the four roads pass.
       ...fence(-3.4, -25.8, -25.6, -25.8),
       ...fence(27.6, -25.8, 3.4, -25.8),
@@ -1253,24 +1381,15 @@ export const plans = {
       ...fence(-25.6, 4.4, -25.6, 18.8),
       ...fence(27.6, -4.6, 27.6, -25.6),
       ...fence(27.6, 18.8, 27.6, 2.4),
-      ...each('oak', [
-        [-22.6, -22.6, 0.8, 0.6],
-        [-23.4, 12.4, 0.8, 2.4],
-        [23.4, 15.4, 0.8, 4.6],
-        [-13.2, -17.6, 0.75, 1.3],
-        [20.6, 6.4, 0.85, 3.5],
-      ]),
-      ...garden(4.4, 6, 1, 3, 2.2),
+      // Planters along the avenues.
       ...each('flowerbed', [
-        [-5, 6.2, 1, 0.4],
-        [-5.2, 9.4, 1, 2.3],
         [15.6, -5.4, 1, 4.1],
         [17.8, -5.6, 1, 5.5],
         [-12.6, -15, 1, 1.9],
+        [11, 3.4, 1, 3.6],
+        [-9.4, 3.6, 1, 5],
       ]),
-      { kind: 'bench', dx: 5.2, dz: 4, rot: 3.14 },
-      { kind: 'bench', dx: 18, dz: 4.2, rot: 3.14 },
-      { kind: 'bench', dx: -19.8, dz: 5.6, rot: 3.14 },
+      { kind: 'bench', dx: 8.9, dz: 4.4, rot: -1.57 },
       ...each('lamp', [
         [3.2, -14.6, 0.95],
         [3.4, 4, 0.95],
@@ -1278,7 +1397,7 @@ export const plans = {
         [3.6, 13.6, 0.95],
         [-3.6, 14, 0.95],
         [13.6, -11, 0.95],
-        [-15.3, -3, 0.95],
+        [-13.4, -2.9, 0.95],
         [14.6, 2.6, 0.95],
       ]),
     ],
@@ -1287,8 +1406,8 @@ export const plans = {
         'saffron-guard-north',
         'Gate guard',
         'guard',
-        -3.6,
-        -23.6,
+        -3.5,
+        -20.8,
         0.5,
         'The road to Cerulean is open. I am on duty until dusk, and so thirsty I could drink the fountain dry.',
       ),
@@ -1341,8 +1460,8 @@ export const plans = {
         'saffron-scientist',
         'Scientist',
         'scientist',
-        -15.4,
-        4.6,
+        -13.2,
+        -17.6,
         0.8,
         'Do you know why Team Rocket wants Silph? The Master Ball. One ball that never misses. Imagine that in the wrong hands.',
       ),
@@ -1350,9 +1469,9 @@ export const plans = {
         'saffron-silph-worker',
         'Silph worker',
         'clerk',
-        5.2,
-        11.4,
-        -0.9,
+        -8.2,
+        -13.6,
+        0.3,
         'I slipped out of Silph by the back stairs. The president is still up on the eleventh floor, and so are they.',
       ),
       person(
@@ -1380,10 +1499,10 @@ export const plans = {
   // bell before the door; the Pokémon Center is north-west; Mr. Fuji's house stands in the
   // middle with the Mart south of it; the Name Rater and the Cubone house are in the south-west.
   lavender: {
-    r: 26,
+    r: 27,
     buildings: [
       centre('lavender', -10, -8),
-      mart('lavender', 10, 18.15),
+      mart('lavender', 10, 19.15),
       {
         id: 'tower',
         kind: 'tower',
@@ -1432,6 +1551,16 @@ export const plans = {
     ],
     props: [
       sign('Lavender Town', -3.5, 3.2, 0.2),
+      sign(
+        'Pokémon Tower',
+        5.6,
+        -2.6,
+        0.1,
+        'Pokémon Tower. Here rest the Pokémon that walked beside us. Tread softly.',
+      ),
+      sign('Route 10', -1.2, -19.6, 0.2, 'North: Route 10 to Rock Tunnel and Cerulean City.'),
+      sign('Route 8', -19.4, -3.4, 0.3, 'West: Route 8 to Saffron City.'),
+      sign('Route 12', -4.4, 22.4, 0.15, 'South: Route 12 and Silence Bridge, to the coast road.'),
       // Graves in the shadow of the tower.
       ...each('tomb', [
         [5.4, -15, 1, 0.1],
@@ -1542,6 +1671,20 @@ export const plans = {
     ],
     props: [
       sign('Cinnabar Island', 3.6, 13.2, -0.2),
+      sign(
+        'Leader: Blaine',
+        6.4,
+        -3.95,
+        -0.02,
+        'Cinnabar Island Pokémon Gym. Leader: Blaine, the hot-headed master of riddles.',
+      ),
+      sign(
+        'Sea routes',
+        2.9,
+        -16.6,
+        0.2,
+        'North across the water: Route 21 to Pallet Town. East: Route 20, past the Seafoam Islands to Fuchsia City.',
+      ),
       ...each('palm', [
         [-18.6, -2.4, 0.9, 0.5],
         [17.6, -2.6, 0.95, 2.2],
@@ -1553,14 +1696,33 @@ export const plans = {
         [4.4, -3.2, 1, 2.2],
         [15.2, -3.4, 1, 4.1],
       ]),
-      { kind: 'bench', dx: 6, dz: -2.4, rot: 0 },
       { kind: 'bench', dx: -14.2, dz: -3.6, rot: 0 },
       ...each('lamp', [
-        [3, -3.4, 0.95],
+        [3.2, -2.3, 0.95],
         [-3.2, -6.4, 0.95],
         [3.4, 15.4, 0.95],
         [-12.6, 13.1, 0.95],
       ]),
+    ],
+    people: [
+      person(
+        'cinnabar-girl',
+        'Girl',
+        'lass',
+        2.6,
+        0.3,
+        -0.8,
+        'Blaine has lived on this island longer than anybody. He hides the key to his own Gym in the burned mansion, and then forgets where.',
+      ),
+      person(
+        'cinnabar-islander',
+        'Islander',
+        'gentleman',
+        8.6,
+        1.6,
+        -0.4,
+        'They did their research up in the mansion, before the fire. To this day nobody will say what they were making in there.',
+      ),
     ],
   },
   // Indigo Plateau. Victory Road climbs to the foot of one long approach, lined with statues and
@@ -1590,6 +1752,7 @@ export const plans = {
         role: 'nurse',
         w: 9,
         d: 7,
+        lane: [-3.2, 9.2],
       },
     ],
     streets: [
@@ -1598,6 +1761,13 @@ export const plans = {
     ],
     props: [
       sign('Indigo Plateau', 1.2, 12.6, -0.2),
+      sign(
+        'Victory Road',
+        -8.6,
+        17.6,
+        0.25,
+        'Down the mountain: Victory Road and Route 23, to Viridian City.',
+      ),
       // Statues in pairs up the approach, and the terrace rails on either side of it.
       ...each('statue', [
         [-4.2, 3.2, 1, 0.5],
@@ -1611,7 +1781,7 @@ export const plans = {
       ]),
       ...fence(4.6, 5.2, 13.2, 5.2),
       ...fence(3.2, 9.2, 11.8, 9.2),
-      ...fence(-16.8, 13.2, -9.4, 13.2),
+      ...fence(1.8, 13.2, 10.4, 13.2),
       ...each('lamp', [
         [-8.2, -3.6, 0.95],
         [8.2, -3.6, 0.95],
