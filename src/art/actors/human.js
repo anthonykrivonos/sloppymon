@@ -72,9 +72,15 @@ export function humanRig(p) {
   const thigh = Math.hypot(knee[3], knee[4]),
     shin = Math.hypot(ankle[3], ankle[4]),
     data = by.body[0].userData,
-    held = data.carry ?? 0;
+    held = data.carry ?? 0,
+    shape = (entry, key) =>
+      entry?.[0].children.find((o) => o.isMesh && o.morphTargetDictionary?.[key] !== undefined);
   return {
     by,
+    face: shape(by.head, 'blink'),
+    hands: [shape(by.forearmL, 'grasp'), shape(by.forearmR, 'grasp')],
+    chest: [by.torso[0].scale.x, by.torso[0].scale.z],
+    manner: data.manner || 'plain',
     thigh,
     shin,
     leg: thigh + shin,
@@ -214,6 +220,51 @@ function caneIK(R, sy, sz, ty, tz) {
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
   return [turn, bend];
 }
+// Directed cues use seconds from entry, independent of the wall clock. Leave a cue and enter it
+// again for a second take. A throw releases at .30 s, a command points at .27 s.
+export const HUMAN_CUES = Object.freeze({ throw: 0.94, command: 1.06, win: 1.18, lose: 0.86 });
+const syllables = [
+  [0, 0],
+  [0.1, 0.48],
+  [0.17, 0.05],
+  [0.25, 0.78],
+  [0.36, 0.25],
+  [0.42, 0],
+  [0.54, 0.56],
+  [0.67, 0.12],
+  [0.78, 0.89],
+  [0.95, 0.18],
+  [1.03, 0],
+  [1.22, 0],
+  [1.31, 0.62],
+  [1.4, 0.12],
+  [1.49, 0.84],
+  [1.61, 0],
+  [1.71, 0.46],
+  [1.87, 0.22],
+  [1.98, 0.65],
+  [2.1, 0],
+  [2.46, 0],
+];
+function blinkAt(t, phase) {
+  const interval = 3.61,
+    slot = Math.floor(t / interval),
+    hash = wrap(Math.sin(slot * 13.17 + phase * 7.9) * 857.73),
+    dt = wrap(t / interval) * interval - 0.3 - 2.37 * hash;
+  const lid = (d) =>
+    d < 0 || d > 0.178
+      ? 0
+      : d < 0.054
+        ? smooth(d / 0.054)
+        : d < 0.069
+          ? 1
+          : 1 - smooth((d - 0.069) / 0.109);
+  return Math.max(lid(dt), hash > 0.81 ? lid(dt - 0.26) : 0);
+}
+function weight(mesh, name, x) {
+  const k = mesh?.morphTargetDictionary?.[name];
+  if (k !== undefined) mesh.morphTargetInfluences[k] = clamp(x, 0, 1);
+}
 /** What a person does when they simply stand: the state for `poseHuman` that the builder uses
  * for the rest pose. The weight is on one leg. */
 export const standing = (R) => ({
@@ -238,14 +289,17 @@ export function poseHuman(p, state) {
     S = R.stance,
     G = state.G,
     tt = state.tt,
-    key = state.key,
-    since = state.since,
+    key = state.key === 'hurt' ? 'hit' : state.key === 'attack' ? 'atk' : state.key,
+    since = Math.max(0, state.since || 0),
+    phase = state.phase || 0,
+    domin = R.carry === 1 ? 0 : 1,
+    handSign = domin ? 1 : -1,
     amp = G.amp * R.stride,
     run = G.run,
     dash = G.dash,
     still = 1 - smooth(amp * 2.5),
     cycle = wrap(state.turn / TURN),
-    breath = state.breath ?? Math.sin(tt * 1.75),
+    breath = state.breath ?? 0.8 * Math.sin(tt * 1.59) + 0.2 * Math.sin(tt * 1.98 + phase * 0.31),
     // an idle shifts its weight from one leg to the other and rests there a while
     shift = still * (state.shift ?? Math.tanh(2.6 * Math.sin(tt * 0.66 + (state.phase || 0)))),
     set = (e, x, y, z, rx, ry, rz) => {
@@ -262,6 +316,14 @@ export function poseHuman(p, state) {
     fall = 0,
     crouch = 0,
     nod = 0,
+    look = 0,
+    wrist = 0,
+    armYaw = 0,
+    point = 0,
+    grasp = 0,
+    mouth = 0,
+    smile = 0,
+    squint = 0,
     // how firmly a cane is kept on the ground
     hold = R.cane ? 1 : 0;
   // [flexion of the shoulder forward, lift to the side, flexion of the elbow] for the left and right arm
@@ -280,12 +342,127 @@ export function poseHuman(p, state) {
   if (key === 'battle') {
     // ready: knees just unlocked, a little forward, the free hands half raised
     crouch = 0.012;
+    grasp = 0.3;
+    squint = 0.095;
     lean += 3 * DEG;
     arms.forEach((a, i) => {
       if ((i ? 1 : -1) === R.carry) return;
       a[0] += i ? 14 : 4;
       a[2] += i ? 48 : 22;
     });
+  } else if (key === 'talk') {
+    const age = R.manner === 'elder' ? 0.89 : 1,
+      beat = since * age,
+      stress = Math.sin(beat * 5.08 + 0.3);
+    mouth = through(beat % 2.46, syllables) * smooth(since / 0.065);
+    nod = DEG * (1.9 * stress + 1.4 * mouth) * smooth(since / 0.16);
+    look = DEG * 2.8 * Math.sin(beat * 2.15) * smooth(since / 0.26);
+    arms[domin][2] += 7 * (0.5 + 0.5 * stress) * smooth(since / 0.28);
+    smile = 0.11;
+  } else if (key === 'throw') {
+    const t = since,
+      draw = through(t, [
+        [0, 0],
+        [0.08, 0.35],
+        [0.19, 1],
+        [0.3, 0],
+        [0.94, 0],
+      ]),
+      drive = through(t, [
+        [0, 0],
+        [0.17, 0],
+        [0.3, 1],
+        [0.44, 0.92],
+        [0.66, 0.44],
+        [0.94, 0],
+      ]),
+      cross = through(t, [
+        [0, 0],
+        [0.27, 0],
+        [0.44, 1],
+        [0.7, 0.46],
+        [0.94, 0],
+      ]);
+    lean += (-5 * draw + 8 * drive) * DEG;
+    twist += handSign * (21 * draw - 19 * drive) * DEG;
+    roll += handSign * (-3 * draw + 3 * cross) * DEG;
+    crouch = 0.024 * draw + 0.011 * drive;
+    nod = -3 * drive * DEG;
+    arms[domin][0] += 43 * draw + 92 * drive;
+    arms[domin][1] += 75 * draw + 8 * drive;
+    arms[domin][2] += 93 * draw - 8 * drive + 15 * cross;
+    arms[1 - domin][0] += 20 * draw - 14 * drive;
+    arms[1 - domin][2] += 18 * (draw + drive);
+    armYaw = handSign * (48 * draw - 22 * cross) * DEG;
+    wrist = handSign * (-34 * draw + 25 * cross) * DEG;
+    grasp = 1 - smooth((t - 0.263) / 0.04);
+    squint = 0.15 * draw;
+    mouth = 0.18 * drive;
+  } else if (key === 'command') {
+    const k = through(since, [
+      [0, 0],
+      [0.09, 0.12],
+      [0.27, 1],
+      [0.6, 0.96],
+      [0.79, 0.83],
+      [1.06, 0],
+    ]);
+    lean += 3.5 * k * DEG;
+    twist -= handSign * 7 * k * DEG;
+    nod = -2 * k * DEG;
+    look = -handSign * 3 * k * DEG;
+    arms[domin][0] += 83 * k;
+    arms[domin][1] += 5 * k;
+    arms[domin][2] = mix(arms[domin][2], 4, k);
+    arms[1 - domin][2] += 12 * k;
+    armYaw = -handSign * 9 * k * DEG;
+    wrist = -handSign * 36 * k * DEG;
+    point = k;
+    squint = 0.2 * k;
+    mouth = through(since, [
+      [0, 0],
+      [0.11, 0.52],
+      [0.21, 0.09],
+      [0.31, 0.81],
+      [0.47, 0.12],
+      [0.53, 0.41],
+      [0.63, 0],
+    ]);
+  } else if (key === 'win') {
+    const k = through(since, [
+        [0, 0],
+        [0.18, 0.3],
+        [0.38, 1],
+        [0.58, 0.85],
+        [0.81, 0.63],
+        [1.18, 0],
+      ]),
+      pump = R.manner === 'kid' ? 1 : R.manner === 'elder' ? 0.32 : 0.72;
+    lean -= 3 * k * DEG;
+    twist -= handSign * 6 * k * DEG;
+    nod = -6 * k * DEG;
+    roll -= handSign * 2 * k * DEG;
+    arms[domin][0] += 39 * pump * k;
+    arms[domin][1] += 10 * pump * k;
+    arms[domin][2] += 81 * pump * k;
+    grasp = 0.91 * k;
+    smile = 0.82 * smooth(since / 0.24);
+    squint = 0.17 * smile;
+    mouth = 0.23 * k;
+  } else if (key === 'lose') {
+    const k = smooth(since / 0.6),
+      settle = smooth((since - 0.49) / 0.37);
+    lean += (6 * k - 1.6 * settle) * DEG;
+    crouch = 0.012 * k;
+    nod = (15 * k - 3 * settle) * DEG;
+    look = handSign * 5 * k * DEG;
+    for (const a of arms) {
+      a[0] -= 3 * k;
+      a[1] *= 1 - 0.34 * k;
+      a[2] *= 1 - 0.46 * k;
+    }
+    squint = 0.36 * k;
+    mouth = 0.16 * k * (1 - settle);
   } else if (key === 'atk') {
     // wind the right arm back, then throw it forward and follow through: the hand lets go three
     // tenths of a second after the mood begins; once every 1.4 s
@@ -304,6 +481,9 @@ export function poseHuman(p, state) {
         [0.85, 0],
         [1.4, 0],
       ]);
+    grasp = wind;
+    squint = 0.18 * wind;
+    mouth = 0.22 * thrown;
     twist += (20 * wind - 16 * thrown) * DEG;
     lean += (-4 * wind + 9 * thrown) * DEG;
     crouch = 0.02 + 0.03 * wind;
@@ -317,6 +497,8 @@ export function poseHuman(p, state) {
       tremor = Math.sin(since * 38) * k;
     lean += (-15 * k + 1.5 * tremor) * DEG;
     back = -0.07 * R.leg * k;
+    mouth = 0.56 * k;
+    squint = 0.75 * k;
     crouch = 0.05 * k;
     nod = -10 * DEG * k;
     hold *= 1 - k;
@@ -329,6 +511,9 @@ export function poseHuman(p, state) {
     // two jumps with the arms thrown up, then a bounce on the toes
     const jump = since < 1.1 ? Math.abs(Math.sin((Math.PI * since) / 0.55)) : 0,
       up = smooth(since / 0.18);
+    smile = 0.9 * up;
+    squint = 0.2 * up;
+    mouth = 0.38 * jump;
     hop = 0.16 * R.leg * jump + (since >= 1.1 ? 0.012 * (1 + Math.sin(since * 9)) : 0);
     crouch = 0.04 * (1 - jump) * (since < 1.1 ? 1 : 0.3);
     lean -= 3 * DEG * up;
@@ -384,6 +569,8 @@ export function poseHuman(p, state) {
   });
   hy += hop;
   const body = by.body;
+  // Breathing belongs to the ribs. Never grow the feet away from their contact patch.
+  body[0].scale.y = body[8];
   // a body that has fallen lies on its back: it turns about the heels and is lifted to rest on the floor
   set(
     body,
@@ -449,7 +636,12 @@ export function poseHuman(p, state) {
     torso = by.torso,
     head = by.head;
   set(torso, ...carry(torso), lean, twist, roll);
-  torso[0].scale.y = torso[8] * (1 + 0.006 * breath * (0.4 + 0.6 * still));
+  const inhale = breath * (1 - 0.85 * fall) * (0.44 + 0.56 * still);
+  torso[0].scale.set(
+    R.chest[0] * (1 + 0.0038 * inhale),
+    torso[8] * (1 + 0.0019 * inhale),
+    R.chest[1] * (1 + 0.01 * inhale),
+  );
   set(
     head,
     ...carry(head),
@@ -458,7 +650,7 @@ export function poseHuman(p, state) {
       nod +
       0.012 * breath -
       0.03 * amp * Math.cos(2 * TURN * cycle),
-    twist * 0.25 + still * 0.05 * Math.sin(tt * 0.41 + 1.3),
+    twist * 0.25 + look + still * 0.046 * Math.sin(tt * 0.41 + 1.3) * (1 - fall),
     roll * -0.6,
   );
   [-1, 1].forEach((s, i) => {
@@ -486,7 +678,23 @@ export function poseHuman(p, state) {
       turn = mix(turn, a, hold);
       bend = mix(bend, b, hold);
     }
-    set(arm, at[0], at[1] + 0.004 * breath * still, at[2], turn, twist, aside);
-    set(fore, fore[2], fore[3], fore[4], -bend, 0, 0);
+    set(
+      arm,
+      at[0],
+      at[1] + 0.0026 * inhale,
+      at[2],
+      turn,
+      twist + (i === domin ? armYaw : 0),
+      aside,
+    );
+    set(fore, fore[2], fore[3], fore[4], -bend, i === domin ? wrist : 0, 0);
+    weight(R.hands[i], 'point', i === domin ? point : 0);
+    weight(R.hands[i], 'grasp', i === domin ? grasp : 0);
   });
+  const close =
+    key === 'faint' ? smooth(since / 0.45) : Math.max(squint, blinkAt(tt + phase * 2.17, phase));
+  weight(R.face, 'blink', close);
+  weight(R.face, 'blinkArc', 4 * close * (1 - close));
+  weight(R.face, 'speech', mouth);
+  weight(R.face, 'smile', smile);
 }
