@@ -89,6 +89,7 @@ function stagedSave(q) {
     day: num('day', 0),
     room: room || null,
     roomPos: room ? { x: num('rx', 0), z: num('rz', 2.2) } : null,
+    floor: num('floor', 1),
     facing: num('facing', Math.PI),
   };
 }

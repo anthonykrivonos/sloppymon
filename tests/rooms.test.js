@@ -5,17 +5,18 @@ import { roomFree, padAt } from '../src/roomwalk.js';
 
 // Walks a room on a 10 cm grid from where the player comes in, by the game's own rule,
 // stepping through its warp pads as the player would.
-function walk(room) {
+function walk(room, from = { x: 0, z: 3 }) {
   const step = 0.1,
-    seen = new Set(['0,30']),
-    queue = [[0, 30]];
+    start = [Math.round(from.x / step), Math.round(from.z / step)],
+    seen = new Set([start.join(',')]),
+    queue = [start];
   let nearest = Infinity,
     mat = false;
   while (queue.length) {
     const [i, j] = queue.pop(),
       x = i * step,
       z = j * step;
-    nearest = Math.min(nearest, Math.hypot(x - room.npc.x, z - room.npc.z));
+    if (room.npc) nearest = Math.min(nearest, Math.hypot(x - room.npc.x, z - room.npc.z));
     if (Math.hypot(x, z - 4.74) < 0.3) mat = true;
     const pad = padAt(room, x, z);
     if (pad) {
@@ -107,4 +108,59 @@ test('warp pads lead somewhere the player can stand', () => {
       expect(roomFree(built, w.x, w.z), `${b.id} pad`).toBe(true);
       expect(roomFree(built, w.to.x, w.to.z), `${b.id} pad target`).toBe(true);
     }
+});
+test('every floor of a building can be reached, walked and left again', () => {
+  for (const b of buildings) {
+    const floors = new Map([[1, { room: interiorFor(b, 1), arrive: { x: 0, z: 3 } }]]),
+      down = new Map(); // floor → the floors its stairs lead to
+    for (const [n, { room, arrive }] of floors) {
+      expect(roomFree(room, arrive.x, arrive.z), `${b.id} floor ${n} arrival`).toBe(true);
+      // Only the ground floor has the doormat.
+      if (n === 1) expect(room.exit, b.id).toEqual({ x: 0, z: 4.74 });
+      else expect(room.exit ?? null, `${b.id} floor ${n}`).toBeNull();
+      const stairs = (room.spots || []).filter((s) => s.action === 'floor');
+      down.set(
+        n,
+        stairs.map((s) => s.floor),
+      );
+      for (const s of stairs) {
+        expect(Number.isInteger(s.floor) && s.floor >= 1 && s.floor < 20, `${b.id} ${n}`).toBe(
+          true,
+        );
+        expect(s.floor, `${b.id} floor ${n} stair`).not.toBe(n);
+        if (!floors.has(s.floor))
+          floors.set(s.floor, {
+            room: interiorFor(b, s.floor),
+            arrive: s.arrive || { x: 0, z: 3 },
+          });
+      }
+      expect(floors.size, b.id).toBeLessThan(13);
+    }
+    // The person of the house stands on one of its floors, within reach of where the player
+    // can walk, and each stair can be walked up to from where the player arrives.
+    expect([...floors.values()].filter((f) => f.room.npc).length, `${b.id} person`).toBeGreaterThan(
+      0,
+    );
+    for (const [n, { room, arrive }] of floors) {
+      const { seen, nearest } = walk(room, arrive);
+      if (room.npc) expect(nearest, `${b.id} floor ${n} person`).toBeLessThan(2);
+      for (const s of (room.spots || []).filter((s) => s.action === 'floor'))
+        expect(
+          [...seen].some((key) => {
+            const [i, j] = key.split(',').map(Number);
+            return Math.hypot(i * 0.1 - s.x, j * 0.1 - s.z) < (s.reach || 1.6) - 0.2;
+          }),
+          `${b.id} floor ${n} stair to ${s.floor}`,
+        ).toBe(true);
+    }
+    // From every floor some chain of stairs leads back to the door.
+    for (const n of floors.keys()) {
+      const seen = new Set([n]),
+        queue = [n];
+      while (queue.length)
+        for (const next of down.get(queue.pop()) || [])
+          if (!seen.has(next)) (seen.add(next), queue.push(next));
+      expect(seen.has(1), `${b.id}: no way down from floor ${n}`).toBe(true);
+    }
+  }
 });

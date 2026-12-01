@@ -283,19 +283,25 @@ export class World {
     this.yaw = 0;
     this.pitch = 0.34;
   }
-  roomSet(b) {
+  /** Shows the room of building `b` on the given floor, or the outdoors for null. */
+  roomSet(b, floor = 1) {
     if (this.room) {
       this.indoor.remove(this.room.obj, this.room.patron, this.room.ps);
       for (const c of this.room.cast || []) this.indoor.remove(c.obj, c.shadow);
       this.room = null;
     }
     if (b) {
-      if (!this.roomCache.has(b.id)) {
-        const room = interiorFor(b);
+      const key = `${b.id}:${floor}`;
+      if (!this.roomCache.has(key)) {
+        const room = interiorFor(b, floor);
+        // The person of the house stands on the floor that names a place for them.
         room.patron = makePerson(b.role);
-        room.patron.position.set(room.npc.x, 0, room.npc.z);
         room.ps = shadow(0.64);
-        room.ps.position.set(room.npc.x, 0.084, room.npc.z);
+        room.patron.visible = room.ps.visible = !!room.npc;
+        if (room.npc) {
+          room.patron.position.set(room.npc.x, 0, room.npc.z);
+          room.ps.position.set(room.npc.x, 0.084, room.npc.z);
+        }
         // A room may have more company: other people, or Pokémon at their canon size.
         for (const c of room.cast || []) {
           // Rooms hold up to eight others; they get the thinner models of the townspeople.
@@ -309,9 +315,9 @@ export class World {
           c.shadow = shadow(body ? clamp(body.radius * 1.5, 0.2, 1.9) : 0.64);
           c.shadow.position.set(c.x, 0.084, c.z);
         }
-        this.roomCache.set(b.id, room);
+        this.roomCache.set(key, room);
       }
-      this.room = this.roomCache.get(b.id);
+      this.room = this.roomCache.get(key);
       this.indoor.add(this.room.obj, this.room.patron, this.room.ps);
       for (const c of this.room.cast || []) this.indoor.add(c.obj, c.shadow);
     }

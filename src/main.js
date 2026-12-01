@@ -54,7 +54,8 @@ const $ = (s) => document.querySelector(s),
 const SAVE = 'kanto.field.journey.v1',
   SETTINGS = 'kanto.field.preferences.v1';
 let world, ui, specimens, bearing, opening, lastView;
-let groundSpeed = 0,
+let roomFloor = 1, // which floor of the building the player is on
+  groundSpeed = 0,
   onPad = false,
   battleField = null; // where the current outdoor fight is staged
 const sound = new FieldSound();
@@ -139,6 +140,7 @@ function save() {
         day: daySeconds,
         room: room?.id || null,
         roomPos: room ? roomPos : null,
+        floor: room ? roomFloor : 1,
         facing,
       }),
     );
@@ -229,6 +231,15 @@ function start(mode) {
     const b = buildings.find((b) => b.id === s.room);
     if (b) {
       enterRoom(b, true);
+      // Back on the floor the save was made on, when the building still has it.
+      if (Number.isInteger(s.floor) && s.floor > 1 && s.floor < 20) {
+        try {
+          world.roomSet(b, s.floor);
+          roomFloor = s.floor;
+        } catch {
+          world.roomSet(b, 1);
+        }
+      }
       if (
         s.roomPos &&
         Number.isFinite(s.roomPos.x) &&
@@ -270,6 +281,7 @@ function updatePlace(force = false) {
 }
 function enterRoom(b, quiet = false) {
   room = b;
+  roomFloor = 1;
   roomPos = { x: 0, z: 3 };
   world.roomKind = b.kind;
   world.roomSet(b);
@@ -282,10 +294,23 @@ function enterRoom(b, quiet = false) {
     sync();
   }
 }
+// A stair or a lift carries the player to another floor of the same building.
+function changeFloor(spot) {
+  roomFloor = spot.floor;
+  world.roomSet(room, roomFloor);
+  const at = spot.arrive || { x: 0, z: 3 };
+  roomPos = { x: at.x, z: at.z };
+  onPad = true;
+  setPrompt(null);
+  sound.fx('enter');
+  save();
+  sync();
+}
 function leaveRoom(blackout = false) {
   if (!room) return;
   const b = room;
   room = null;
+  roomFloor = 1;
   world.roomSet(null);
   if (!blackout) {
     game.player.x = b.door.x;
@@ -308,9 +333,11 @@ function nearest() {
     if (d < rad) candidates.push({ kind, v, x, z, h, prompt, d: d + penalty });
   };
   if (room) {
-    let n = world.room.npc;
-    add('service', room, n.x, n.z, 2.6, `Talk to ${sourceName(room)}`, 2.05);
-    add('exit', room, 0, 4.74, 1.32, 'Step outside', 0.66);
+    // The person of the house and the doormat are on the floor that has them.
+    const n = world.room.npc,
+      mat = world.room.exit;
+    if (n) add('service', room, n.x, n.z, 2.6, `Talk to ${sourceName(room)}`, 2.05);
+    if (mat) add('exit', room, mat.x, mat.z, 1.32, 'Step outside', 0.66);
     // Others in the room, and things in it that can be used or read.
     for (const c of world.room.cast || [])
       add(
@@ -453,6 +480,7 @@ function talk() {
   if (kind === 'spot') {
     // A Pokémon Center's computer opens the storage boxes; anything else is read.
     if (v.action === 'storage') return dispatch('storage-pc');
+    if (v.action === 'floor') return changeFloor(v);
     return dialog(v.name || room.label, v.text);
   }
   if (kind === 'service')
@@ -995,6 +1023,7 @@ function diagnostics() {
     localZ: +(room ? roomPos.z : game.player.z).toFixed(2),
     near: near?.v?.id || near?.v?.species || near?.kind,
     room: room?.id || null,
+    floor: room ? roomFloor : null,
     // The floor plan of the room the player is in, for the playtest to find its way.
     roomPlan:
       room && world?.room
