@@ -179,7 +179,7 @@ test('no building stands on a trail', () => {
   // A trail is 2 m to each side of its line; a building keeps clear of that and of a walker.
   // These four were built before this rule and clip a trail with a corner: the canon town
   // plans must clear them, and nothing may be added to the list.
-  const known = new Set(['gym-fuchsia', 'center-fuchsia', 'gym-vermilion', 'museum']);
+  const known = new Set([]);
   const onTrail = [];
   for (const b of buildings) {
     let nearest = Infinity;
