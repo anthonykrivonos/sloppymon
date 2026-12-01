@@ -73,7 +73,7 @@ const sets = {
     stop('Viridian Gym from the east', at(23, 17), { yaw: west, distance: 10 }),
     stop('Pewter Gym from the east', at(-4.5, -76.5), { yaw: west, distance: 10 }),
     stop('Cinnabar Gym from the east', at(16.5, 197), { yaw: west, distance: 10 }),
-    stop('Pokémon Tower from the north', at(225, -32), { yaw: south, ...wide }),
+    stop('Pokémon Tower from the north', at(225, -38.5), { yaw: south, ...wide }),
     stop('Fuchsia · Poké Mart on the south-east lot', at(88.2, 132), { distance: 10 }),
     stop('Fuchsia · Safari lodge at the north gate', at(62, 104.4), { distance: 10 }),
     stop('Pallet · Blue’s front door', at(8.4, 95), { distance: 9 }),
