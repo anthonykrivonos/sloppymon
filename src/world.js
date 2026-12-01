@@ -7,6 +7,7 @@ import { Finish } from './finish.js';
 import { createPacer } from './pacing.js';
 import { clearView } from './camera.js';
 import { fitCreature } from './scale.js';
+import { setupPicture, createDaylight } from './render/light.js';
 import { BattleView, shadow } from './encounter-scene.js';
 import { interiorFor } from './interiors.js';
 import {
@@ -200,35 +201,13 @@ export class World {
     this.cap = this.low ? 1 : Math.min(devicePixelRatio || 1, 1.65);
     this.pacer = createPacer(this.cap);
     this.renderer.setPixelRatio(this.cap);
-    this.renderer.outputColorSpace = T.SRGBColorSpace;
-    this.renderer.toneMapping = T.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = T.PCFShadowMap;
+    setupPicture(this.renderer);
     this.finish = new Finish(this.renderer, !this.low);
     this.scene = new T.Scene();
-    this.fog = new T.FogExp2('#bed1c2', 0.0058);
-    this.scene.fog = this.fog;
-    this.scene.background = this.fog.color;
+    this.daylight = createDaylight(this.scene, this.low);
+    this.fog = this.daylight.fog;
+    this.sun = this.daylight.sun;
     this.cam = new T.PerspectiveCamera(50, 1, 0.12, 1000);
-    this.light = new T.DirectionalLight('#fff0d2', 2.15);
-    this.light.castShadow = true;
-    this.light.shadow.mapSize.setScalar(this.low ? 1024 : 2048);
-    Object.assign(this.light.shadow.camera, {
-      left: -23,
-      right: 23,
-      top: 23,
-      bottom: -23,
-      near: 1,
-      far: 125,
-    });
-    this.light.shadow.camera.updateProjectionMatrix();
-    this.light.shadow.normalBias = 0.038;
-    this.light.shadow.bias = -0.00038;
-    this.light.shadow.radius = 2;
-    this.hemi = new T.HemisphereLight('#d1ebf1', '#a2a27d', 1.73);
-    this.scene.add(this.hemi, this.light, this.light.target);
-    this.sun = vec();
     this.land = createLandscape(this.scene, this.low);
     this.sets = createSets(this.scene, this.low);
     this.dust = particles(this.scene);
@@ -609,21 +588,7 @@ export class World {
     this.cam.lookAt(target);
     this.cam.updateProjectionMatrix();
     if (!inRoom) {
-      const ph = (title ? 0 : daySeconds) * 0.00215 + 0.89,
-        el = 0.1 + 0.75 * Math.sin(ph),
-        day = clamp((el + 0.14) / 0.55, 0.085, 1),
-        dusk = 1 - clamp(Math.abs(el - 0.19) / 0.34);
-      this.sun
-        .set(-0.78 * Math.cos(ph * 0.54), Math.max(0.13, el), -0.6 + 0.5 * Math.sin(ph * 0.83))
-        .normalize();
-      this.light.position.set(x + this.sun.x * 49, h + this.sun.y * 49, z + this.sun.z * 49);
-      this.light.target.position.set(x, h, z);
-      this.light.intensity = 0.34 + day * 1.75;
-      this.light.color.set('#fff0d1').lerp(new T.Color('#ffc78b'), dusk * 0.61);
-      this.hemi.intensity = 0.61 + day * 1.05;
-      this.hemi.color.set('#cfe8ee').lerp(new T.Color('#7b9fbf'), 1 - day);
-      this.fog.color.set('#c1d2c5').lerp(new T.Color('#53728a'), 1 - day);
-      this.fog.density = 0.0061;
+      const { day, dusk } = this.daylight.update(title ? 0 : daySeconds, x, h, z);
       this.land.update(
         x,
         z,
