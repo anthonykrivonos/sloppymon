@@ -11,11 +11,11 @@ bun run qa:browser   # serves the review pages on http://127.0.0.1:4174/
 The review pages run on their own port, so they keep a separate save from the game on port 4173.
 `QA_PORT=4180 bun run qa:browser` moves them, for a second checkout on the same computer.
 
-| Page | What it does |
-| --- | --- |
-| `/` | Plays the game in a frame with real key presses and clicks: choose **Run playtest**. |
-| `/tour` | Stages a save at each of 128 places, rooms and battles and photographs what the game draws. |
-| `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game. |
+| Page      | What it does                                                                                |
+| --------- | ------------------------------------------------------------------------------------------- |
+| `/`       | Plays the game in a frame with real key presses and clicks: choose **Run playtest**.        |
+| `/tour`   | Stages a save at each of 128 places, rooms and battles and photographs what the game draws. |
+| `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game.                 |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
 while a page runs: a browser draws about one frame a second for a covered window or locked screen.
@@ -25,6 +25,9 @@ In the game's own console, `kantoDiagnostics()` reports the place, party, triang
 and `kantoBench()` returns what the current view costs to draw in milliseconds a frame. It reads a
 pixel back after each frame, which waits for the graphics card, so it also works while the browser
 rations frames.
+`kantoStep(seconds)` moves the picture on by that much, a sixtieth at a time, and leaves the last
+frame on the canvas: animation, effects and camera advance, the game itself does not. It is how
+motion is judged where a covered window draws one frame a second: start a move, step 0.1 s, look.
 
 ## Automated tests
 
