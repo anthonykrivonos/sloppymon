@@ -6,6 +6,7 @@ import { bake, walkableGround, walkHeight } from '../src/setpieces.js';
 import { interiorFor } from '../src/interiors.js';
 import { buildings, people, routes, shore, insideBuilding } from '../src/atlas.js';
 import { BIOMES, GYMS, SPECIES } from '../src/core/game.js';
+import { registerNumber } from '../src/specimen.js';
 const bounds = (g) => new T.Box3().setFromObject(g);
 test('every battle species constructs a finite, nonempty, animated 3D actor; Pikachu has its own articulated model', () => {
   for (const s of Object.keys(SPECIES)) {
@@ -62,4 +63,15 @@ test('every non-sea trail centerline remains traversable before Surf, southern s
   expect(walkableGround(-3, 153, false)).toBe(false);
   expect(walkableGround(-3, 153, true)).toBe(true);
   expect(walkableGround(999, 999, true)).toBe(false);
+});
+test('the specimen viewer gives every species its own Pokédex number, 1 to 151', () => {
+  const numbers = Object.keys(SPECIES).map(registerNumber);
+  expect(new Set(numbers).size).toBe(151);
+  expect(Math.min(...numbers)).toBe(1);
+  expect(Math.max(...numbers)).toBe(151);
+  expect(registerNumber('Bulbasaur')).toBe(1);
+  expect(registerNumber('Pikachu')).toBe(25);
+  expect(registerNumber('Nidoran♂')).toBe(32);
+  expect(registerNumber('Mew')).toBe(151);
+  expect(registerNumber('MissingNo.')).toBe(0);
 });

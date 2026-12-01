@@ -4,36 +4,92 @@
 
 ```sh
 bun install --frozen-lockfile
-bun run check
-bun run qa:browser
+bun run check        # every automated test, then the production build
+bun run qa:browser   # serves the review pages on http://127.0.0.1:4174/
 ```
 
-Open `http://127.0.0.1:4174/`, select **Run playtest**, and keep that tab visible until it reports its result. Keyboard and pointer actions are sent to the actual game in a same-origin frame. The harness replaces only its dedicated QA save. The normal game runs on port 4173 and uses a different browser storage origin.
+The review pages run on their own port, so they keep a separate save from the game on port 4173.
 
-## Automated checks
+| Page | What it does |
+| --- | --- |
+| `/` | Plays the game in a frame with real key presses and clicks: choose **Run playtest**. |
+| `/tour` | Stages a save at each of 99 places and battles and photographs what the game draws. |
+| `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game. |
 
-The release passed **60 tests across nine files** and built the production bundle and single-file edition. Relevant coverage:
+`/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
+while a page runs: a browser draws about one frame a second for a covered window or locked screen.
+The pages allow for that, but they cannot make it faster.
 
-- `core-campaign.test.js` starts with a level-five Pikachu and uses the public controls of the battle simulation: win ordinary battles for experience, catch party members, switch, heal and shop. It beats the rival, eight gyms, Elite Four and Champion using repeatable random seeds, checks badge order and payouts, and serializes/reloads the game before every major fight. It does not modify team statistics, award itself items, or force battle results. This is a simulation playthrough, not an end-to-end recording of somebody walking the whole region.
-- Core rules tests exercise turn order, PP, immunity, status, blackout, storage, one-time gifts, legendary outcomes, transformed Ditto saves, and broken/incompatible saves. The Kanto data tests cover all 151 species and generation-specific details such as Normal-type Bite, Gust and Karate Chop.
-- Atlas and traversal tests flood-fill a one-metre grid against the **real** collision shapes and shoreline. Every mainland service is reachable on foot, crossing bridges does not require Surf, Cinnabar is separated by water, and every expedition can be reached once Surf is available.
-- Expedition tests exercise fossil exclusivity, Cinnabar revival, Old Amber, the S.S. Anne / Cut chain, the Silph Scope and Lavender memorial, one-time rewards and legendary retries.
-- Character-art tests instantiate all 151 species and the trainer cast, reject missing-model fallbacks, check finite grounded geometry, and verify that animations use independent joints without changing world transforms. Building and interior tests verify renderable geometry and door positions.
+## Automated tests
 
-## Browser checks
+`bun run check` runs the tests below and then builds the game and the single-file edition.
 
-The WebGL 2 browser playtest exercised these nine checkpoints in the production game:
+- **Campaign.** A scripted player starts with a level 5 Pikachu and uses only the game's own commands:
+  fight, catch, switch, heal, shop. It beats the rival, all eight gyms, the Elite Four and the
+  Champion on two fixed random seeds, and saves and reloads before every major fight. It never edits
+  stats, items or results. This is a simulation of the rules, not a recording of somebody walking
+  the map.
+- **Battle rules and saves.** Turn order, PP, immunities, status, blackout, storage, one-time gifts,
+  legendary encounters, Ditto, and broken or incompatible saves. Generation I details such as
+  Normal-type Bite, Gust and Karate Chop.
+- **Geography.**
+  - Every town is connected, and every service a badge needs is behind a reachable door.
+  - A flood fill over the real collision shapes reaches every mainland door on foot and every
+    expedition site once Surf is available. Cinnabar is cut off by water without it.
+  - Every building and its doorstep stand on level, dry ground.
+  - No trail is steeper than 24°, and the ground has no sudden step inside a bend, at a junction or
+    beside a building.
+  - Over water the walking surface is a deck clear of the surface.
+- **Expeditions.** Fossil choice and revival, the S.S. Anne and Cut, the Silph Scope and Lavender,
+  one-time rewards, legendary retries, and the journal's count of legendary encounters.
+- **Camera, picture and pacing.**
+  - The follow camera always stops in front of the first wall, however close.
+  - The near-camera fade fits the shaders three.js ships for trees, rocks and grass.
+  - The resolution scaler gives up detail only for a device that is really slow, wins it back after
+    a smooth stretch, and ignores a browser that is rationing frames.
+- **Models.** Every species and trainer builds with finite, grounded geometry and animates without
+  moving its root. Every species has its own Pokédex number.
 
-1. Render the live 3D title, then start a new journey.
-2. Find Pikachu and speak to Oak at the Pallet spawn.
-3. **Walk** Route 1 using movement keys, enter the Viridian Mart, collect the parcel, and leave through its door mat.
-4. Reject travel to an unvisited town; return to Pallet through the map and obtain the Pokédex.
-5. Open the party, inspect Pikachu’s 3D model and register number, enter/exit photo mode, reload and continue.
-6. Approach a visible wild Pokémon, enter battle, reload into that same fight and escape.
-7. Catch a wild Pokémon through the battle UI, deposit it in the box, and withdraw it. A fixed random roll makes capture deterministic.
-8. Start from an explicitly staged Pewter-door checkpoint, walk into the gym, fight both of Brock’s Pokémon, and collect the Boulder Badge. Trainer capture and flee controls stay disabled.
-9. Start from an explicitly staged Mt. Moon checkpoint, pick the physical Helix Fossil, reload, travel to a previously visited Cinnabar, approach the revival machine, and restore Omanyte.
+## Browser playtest
 
-Additional manual browser checks: all five prologue shots and skip/return; continuing a mid-Onix battle; the single-file edition running without external resource requests; and a 390 × 844 viewport with a working touch joystick, no horizontal overflow, and a closable 3D specimen viewer. The pictures in `docs/` are game screenshots, not concept art.
+The `/` page plays these nine checkpoints in the production build, with WebGL 2:
 
-**Limits:** this is one desktop browser/GPU environment and mobile viewport emulation. No claim is made about a physical phone, every browser or graphics driver, or a fixed frame rate. Browser-local saves are not cloud backups. This adaptation deliberately does not reproduce every original tile, trainer, puzzle or cartridge quirk.
+1. Draw the live 3D title and start a new journey.
+2. Find Pikachu and speak to Oak.
+3. Walk Route 1 on the movement keys, enter the Viridian Mart, collect the parcel, leave by the mat.
+4. Be refused travel to an unvisited town; return to Pallet by the map and receive the Pokédex.
+5. Open the party, inspect Pikachu's 3D model, enter and leave photo mode, reload and continue.
+6. Walk up to a visible wild Pokémon, enter battle, reload into the same fight, and escape.
+7. Catch a wild Pokémon through the battle interface, deposit it and withdraw it. The catch uses a
+   fixed lucky roll so that it always succeeds.
+8. From a save staged at Pewter Gym's door: walk in, beat both of Brock's Pokémon, receive the badge.
+9. From a save staged in Mt. Moon: take the Helix Fossil, reload, travel to Cinnabar, revive Omanyte.
+
+Checkpoints 8 and 9 start from staged saves; nobody walks there from Pallet. Gyms two to eight and
+the League are covered by the campaign simulation above, not by the browser.
+
+## What was looked at
+
+The tour sheets were reviewed by eye while this build was made:
+
+- all 11 towns from two sides, 38 trail and landmark views, dusk and night;
+- nine interiors;
+- wild battles in four settings, all eight gym arenas, the five League fights, and four legendary
+  encounters;
+- the five scenes of the opening.
+
+The first pass found defects that the tests above now guard against: a museum hanging over a slope,
+a Mart doorstep in the sea, a 50° ramp at Nugget Bridge, a fence across a front door, mirrored
+lettering on the backs of signs, shadows that glowed at night, and a camera that could end up
+inside a house or a rock arch.
+
+## Limits
+
+- One desktop browser and GPU. Touch controls were tried in a phone-sized window, not on a phone.
+- For most of this review the test browser was drawing about one frame a second, because its window
+  was covered. Pictures and logic are unaffected. Smoothness, camera feel and animation timing were
+  not judged, and no frame rate is claimed.
+- The tour photographs the 3D canvas only. Menus and the battle interface are covered by the
+  playtest, not by the tour.
+- Saves live in the browser, not in the cloud.
+- This is an adaptation. It does not reproduce every tile, trainer, puzzle or cartridge quirk.

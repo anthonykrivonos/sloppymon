@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { fadeNearCamera } from './dissolve.js';
 import {
   height,
   shore,
@@ -302,6 +303,8 @@ function groundCover(scene, low) {
       emissiveIntensity: 0.3,
     });
   mat.onBeforeCompile = (s) => {
+    // Blades against the lens would cover the view when the camera is low.
+    fadeNearCamera(s, 0.6, 1.5);
     s.fragmentShader = s.fragmentShader.replace(
       '#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\n normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);',

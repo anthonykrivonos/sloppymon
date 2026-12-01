@@ -279,13 +279,18 @@ export function noise(x, z) {
 }
 const segmentBins = new Map(),
   allSegments = [];
-for (const route of routes)
+for (const route of routes) {
+  route.length = 0;
+  route.segments = [];
   for (let i = 1; i < route.points.length; i++) {
     const [ax, az] = route.points[i - 1],
       [bx, bz] = route.points[i],
       dx = bx - ax,
       dz = bz - az,
-      seg = { ax, az, dx, dz, den: dx * dx + dz * dz, route };
+      // `from` is how far along the route this stretch begins, in metres.
+      seg = { ax, az, dx, dz, den: dx * dx + dz * dz, route, from: route.length };
+    route.length += Math.sqrt(seg.den);
+    route.segments.push(seg);
     allSegments.push(seg);
     for (
       let ix = Math.floor((Math.min(ax, bx) - 24) / 24);
@@ -302,9 +307,12 @@ for (const route of routes)
         segmentBins.get(k).push(seg);
       }
   }
+}
+/** Nearest trail: `d` metres away, at `along` metres from the start of `route`. */
 export function pathInfo(x, z, far = false) {
   let min = Infinity,
-    route = null;
+    route = null,
+    along = 0;
   for (const s of segmentBins.get(Math.floor(x / 24) + ',' + Math.floor(z / 24)) ||
     (far ? allSegments : [])) {
     let t = clamp(((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.den),
@@ -314,9 +322,10 @@ export function pathInfo(x, z, far = false) {
     if (d < min) {
       min = d;
       route = s.route;
+      along = s.from + t * Math.sqrt(s.den);
     }
   }
-  return { d: Math.sqrt(min), route };
+  return { d: Math.sqrt(min), route, along };
 }
 export function townInfo(x, z) {
   let d = 1e9,
@@ -359,12 +368,22 @@ export function shore(x, z) {
   return Math.min(Math.max(mainland, ci, sf, bird), northRiver, eastLake, safariPond);
 }
 export const isWater = (x, z) => shore(x, z) < -0.8;
+// Level ground for each building and its doorstep, by town. Filled in once the buildings are listed.
+const pads = {};
+// Level ground for a building and its doorstep: a hillside or beach is cut level under it, then
+// eased back into the slope over 5 m, so no wall hangs in the air and no doorstep is under water.
+function onPads(y, x, z, ti) {
+  if (ti.d < ti.town.r + 20)
+    for (const pad of pads[ti.town.id] || []) {
+      const dx = Math.max(0, Math.abs(x - pad.x) - pad.hw),
+        dz = Math.max(0, Math.abs(z - pad.z) - pad.hd);
+      if (dx < 5 && dz < 5) y += (ti.town.elevation - y) * (1 - smooth(0, 5, Math.hypot(dx, dz)));
+    }
+  return y;
+}
+// The land as it lies, before any trail is graded through it or any building levels it.
 // Elevation bands cut the trail gently through the mountains instead of laying roads on spikes.
-export function height(x, z, pi = null, ti = null) {
-  const sh = shore(x, z);
-  if (sh < -9) return -3.4;
-  pi ??= pathInfo(x, z);
-  ti ??= townInfo(x, z);
+function landHeight(x, z, sh, pi, ti) {
   const n = noise(x * 0.041, z * 0.041),
     n2 = noise(x * 0.113 + 16, z * 0.113 - 5);
   let h = 3.5 + 2.2 * Math.sin(z * 0.029 + x * 0.019) + 4.2 * (n - 0.5) + 1.4 * (n2 - 0.5);
@@ -383,6 +402,151 @@ export function height(x, z, pi = null, ti = null) {
   const flat = 1 - smooth(ti.town.r * 0.65, ti.town.r + 6, ti.d);
   h += (ti.town.elevation - h) * flat;
   return -3.4 + (Math.max(1.35, h) + 3.4) * smooth(-8, 8, sh);
+}
+// A trail is graded like a road. Its level never drops more than 1 m in 3.7 from the nearest
+// high ground along it, so a town on a plateau, a building beside the path or a river bank is
+// reached by a ramp of fill instead of a cliff. Over water the level is carried by a plank deck.
+const gradient = Math.tan((15 * Math.PI) / 180),
+  deckTop = 1.25;
+let graded = false;
+function pointAlong(route, along) {
+  let seg = route.segments[0];
+  for (const next of route.segments) {
+    if (next.from > along) break;
+    seg = next;
+  }
+  const t = clamp((along - seg.from) / Math.sqrt(seg.den));
+  return [seg.ax + seg.dx * t, seg.az + seg.dz * t];
+}
+function besidePad(x, z, ti, margin) {
+  for (const pad of pads[ti.town.id] || []) {
+    const dx = Math.max(0, Math.abs(x - pad.x) - pad.hw),
+      dz = Math.max(0, Math.abs(z - pad.z) - pad.hd);
+    if (Math.hypot(dx, dz) < margin) return true;
+  }
+  return false;
+}
+// The lowest profile that stays above the land and is nowhere steeper than the gradient, then
+// cut down wherever it must meet a fixed level (the ground beside a building) at that gradient.
+function ramps(land, fixed, step) {
+  const level = Float32Array.from(land),
+    cap = new Float32Array(land.length).fill(Infinity),
+    rise = gradient * step;
+  for (let k = 1; k < level.length; k++) level[k] = Math.max(level[k], level[k - 1] - rise);
+  for (let k = level.length - 2; k >= 0; k--) level[k] = Math.max(level[k], level[k + 1] - rise);
+  for (let k = 0; k < cap.length; k++) {
+    if (fixed[k]) cap[k] = land[k];
+    else if (k) cap[k] = cap[k - 1] + rise;
+  }
+  for (let k = cap.length - 2; k >= 0; k--) cap[k] = Math.min(cap[k], cap[k + 1] + rise);
+  for (let k = 0; k < level.length; k++) level[k] = Math.min(level[k], cap[k]);
+  return level;
+}
+function grade() {
+  graded = true; // the sampling below reads the land itself, never a half-built grade
+  const land = new Map(),
+    meets = new Map(); // "x,z" of a trail's corner or end -> [[route, sample], ...]
+  for (const route of routes) {
+    if (route.water) continue;
+    const count = Math.ceil(route.length) + 1,
+      heights = new Float32Array(count),
+      fixed = new Uint8Array(count);
+    for (let k = 0; k < count; k++) {
+      const [x, z] = pointAlong(route, (k * route.length) / (count - 1)),
+        ti = townInfo(x, z);
+      // Beside a building the trail is held at the building's level, so neither undercuts the
+      // other; everywhere else it starts from the land, or from deck height over water.
+      fixed[k] = besidePad(x, z, ti, 7.5) ? 1 : 0;
+      heights[k] = fixed[k]
+        ? ti.town.elevation
+        : Math.max(deckTop, onPads(landHeight(x, z, shore(x, z), { d: 0 }, ti), x, z, ti));
+    }
+    land.set(route, heights);
+    route.fixed = fixed;
+    route.segments.forEach((seg, i) => {
+      const mark = (x, z, along) => {
+        const key = x + ',' + z;
+        if (!meets.has(key)) meets.set(key, []);
+        meets.get(key).push([route, Math.round((along / route.length) * (count - 1))]);
+      };
+      if (i === 0) mark(seg.ax, seg.az, 0);
+      mark(seg.ax + seg.dx, seg.az + seg.dz, seg.from + Math.sqrt(seg.den));
+    });
+  }
+  // Trails that meet must agree on the level where they meet. Each pass can only raise a
+  // level, so a few passes settle it.
+  for (let pass = 0; pass < 4; pass++) {
+    for (const [route, heights] of land)
+      route.level = ramps(heights, route.fixed, route.length / (heights.length - 1));
+    for (const joined of meets.values()) {
+      if (joined.length < 2) continue;
+      // ...and stay at it for 3 m either way, so the junction itself is a small level place.
+      const top = Math.max(...joined.map(([route, k]) => route.level[k]));
+      for (const [route, k] of joined) {
+        const heights = land.get(route);
+        for (let j = Math.max(0, k - 3); j <= Math.min(heights.length - 1, k + 3); j++)
+          if (!route.fixed[j]) heights[j] = Math.max(heights[j], top);
+      }
+    }
+  }
+  for (const [route, heights] of land)
+    route.level = ramps(heights, route.fixed, route.length / (heights.length - 1));
+}
+/** The graded level of a land trail, `along` metres from its start. */
+export function trailLevel(route, along) {
+  if (!graded) grade();
+  const level = route.level,
+    at = clamp((along / route.length) * (level.length - 1), 0, level.length - 1),
+    k = Math.min(level.length - 2, Math.floor(at));
+  return level[k] + (level[k + 1] - level[k]) * (at - k);
+}
+// The trail bed at a point: how firmly the ground is held to the trail's level (1 on the path,
+// easing to 0 at 7.5 m), and that level. Every stretch of trail within reach has a say in the
+// level, by nearness, so the ground has no step inside a bend or where trails meet. A stretch
+// loses its say within 2 m beyond its own end, so it does not pin the next stretch to the level
+// of the corner or junction between them.
+function bedAt(x, z) {
+  let weight = 0,
+    sum = 0,
+    shares = 0;
+  for (const s of segmentBins.get(Math.floor(x / 24) + ',' + Math.floor(z / 24)) || []) {
+    if (s.route.water) continue;
+    const length = Math.sqrt(s.den),
+      raw = ((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.den,
+      t = clamp(raw),
+      d = Math.hypot(x - (s.ax + t * s.dx), z - (s.az + t * s.dz));
+    if (d >= 7.5) continue;
+    const hold = 1 - smooth(2.5, 7.5, d),
+      beyond = (raw < 0 ? -raw : raw > 1 ? raw - 1 : 0) * length,
+      share = hold * hold * (1 - smooth(0, 2, beyond)) + 1e-6;
+    sum += share * trailLevel(s.route, s.from + t * length);
+    shares += share;
+    weight = Math.max(weight, hold);
+  }
+  return shares ? { weight, level: sum / shares } : null;
+}
+/** Where a trail runs beside or over water it is carried on planks. This is the height of their
+ * top surface at a point within `halfWidth` metres of the trail; null away from a deck. */
+export function deckHeight(x, z, halfWidth = 2) {
+  if (shore(x, z) >= 4.2) return null;
+  const pi = pathInfo(x, z);
+  if (!pi.route || pi.route.water || pi.d > halfWidth) return null;
+  return Math.max(deckTop, bedAt(x, z).level + 0.03);
+}
+export function height(x, z, pi = null, ti = null) {
+  const sh = shore(x, z);
+  if (sh < -9) return -3.4;
+  pi ??= pathInfo(x, z);
+  ti ??= townInfo(x, z);
+  let y = landHeight(x, z, sh, pi, ti);
+  // Cut and fill: the trail bed is level across and eases into the land over the next 5 m.
+  // It stops short of the waterline, where the deck takes over.
+  if (pi.route && pi.d < 7.5 && sh > 0.5) {
+    const bed = bedAt(x, z);
+    if (bed) y += (bed.level - y) * bed.weight * smooth(0.5, 4, sh);
+  }
+  // Buildings have the last word, so their floors stay level whatever passes beside them.
+  return onPads(y, x, z, ti);
 }
 export function placeAt(x, z) {
   const { town, d } = townInfo(x, z);
@@ -474,7 +638,9 @@ for (const [id, leader] of [
 }
 for (const t of towns.filter((t) => t.id !== 'pallet' && t.id !== 'indigo')) {
   build('center-' + t.id, 'center', t.id, -10, -8, 'Pokémon Center', 'center', 'nurse', 9.6, 7.2);
-  build('mart-' + t.id, 'mart', t.id, -10, 7, 'Poké Mart', 'mart', 'clerk', 9.2, 7.1);
+  // Fuchsia's south-west corner is beach, so its Mart takes the dry lot across the street.
+  const martX = t.id === 'fuchsia' ? 10 : -10;
+  build('mart-' + t.id, 'mart', t.id, martX, 7, 'Poké Mart', 'mart', 'clerk', 9.2, 7.1);
 }
 build('museum', 'museum', 'pewter', 9, 8, 'Pewter Museum of Science', 'museum', 'hiker', 11, 8);
 build(
@@ -502,7 +668,8 @@ build(
   10,
   8,
 );
-build('safari', 'gate', 'fuchsia', 10, 7, 'Safari Warden’s Lodge', null, 'hiker', 9, 7);
+// The warden's lodge stands at Fuchsia's north gate, where the Safari Zone trail leaves town.
+build('safari', 'gate', 'fuchsia', -10, -21.5, 'Safari Warden’s Lodge', null, 'hiker', 9, 7);
 build('silph', 'silph', 'saffron', 11, 8, 'Silph Company', 'jessie', 'rocket', 11, 8);
 build('tower', 'tower', 'lavender', 9, -8, 'Pokémon Tower', null, 'lass', 10, 8);
 build('lavender-home', 'cottage', 'lavender', 10, 8, 'House of Memories', null, 'lass', 7, 6);
@@ -599,6 +766,8 @@ prop('boat', 5, 122, 1.2, -0.5);
 prop('boat', 150, 78, 1.3, 0.24);
 prop('crate', 145, 75);
 prop('barrel', 147, 75.8);
+for (const b of buildings)
+  (pads[b.town] ??= []).push({ x: b.x, z: b.z + 0.9, hw: b.w / 2 + 1.7, hd: b.d / 2 + 2.3 });
 export const townPavings = {};
 for (const t of towns)
   townPavings[t.id] = localStreets.filter(

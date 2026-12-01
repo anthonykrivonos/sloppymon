@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kanto • visual tour</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #182a2d;
+        color: #f9efcf;
+        font: 14px system-ui;
+      }
+      header {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 8px 14px;
+      }
+      header a {
+        color: #e8c86c;
+      }
+      iframe {
+        display: block;
+        width: 960px;
+        height: 540px;
+        border: 0;
+        background: #000;
+      }
+      #sheets canvas {
+        display: block;
+        width: 100%;
+        max-width: 1920px;
+        margin: 10px 0;
+      }
+      #log {
+        margin: 0;
+        padding: 6px 14px;
+        color: #bad0b4;
+        font-size: 12px;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Kanto • visual tour</b>
+      <span id="status" role="status">Starting…</span>
+      <span id="sets"></span>
+    </header>
+    <iframe id="game" title="Game being photographed"></iframe>
+    <pre id="log"></pre>
+    <div id="sheets"></div>
+    <script type="module" src="./tour.js"></script>
+  </body>
+</html>

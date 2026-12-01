@@ -9,7 +9,7 @@ const w = () => frame.contentWindow,
   doc = () => frame.contentDocument,
   diag = () => w().kantoDiagnostics?.(),
   now = () => performance.now(),
-  raf = () => new Promise((r) => requestAnimationFrame(r));
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const assert = (ok, what) => {
   if (!ok) throw Error(what);
 };
@@ -21,12 +21,18 @@ function pass(s) {
   log.textContent = steps.join('  •  ');
   show(s);
 }
-async function until(test, msg, ms = 15000) {
+// A browser may draw one frame a second while its window is covered or the screen is locked.
+// So waits poll on a timer, and progress is measured in the game's own frames, not in seconds.
+async function until(test, msg, ms = 90000) {
   const start = now();
   while (!test()) {
     if (now() - start > ms) throw Error(msg + '; ' + JSON.stringify(diag()));
-    await raf();
+    await sleep(20);
   }
+}
+async function nextFrame() {
+  const drawn = diag().frames;
+  await until(() => diag().frames !== drawn, 'The game stopped drawing frames');
 }
 const down = (code, type = 'keydown') =>
   w().dispatchEvent(
@@ -57,19 +63,20 @@ async function openGame() {
   await until(
     () => diag()?.mode === 'title' && diag().frames > 1,
     'WebGL title did not render',
-    45000,
+    120000,
   );
 }
 async function walk(x, z) {
   const held = new Set(),
     start = now(),
     firstFrame = diag().frames;
+  // The game lets go of every key when its window loses focus, as it should. So a held key is
+  // pressed again on every frame, the way a real key repeats, instead of only once.
   const set = (key, on) => {
-    if (on && !held.has(key)) {
+    if (on) {
       held.add(key);
       down(key);
-    }
-    if (!on && held.has(key)) {
+    } else if (held.has(key)) {
       held.delete(key);
       down(key, 'keyup');
     }
@@ -81,14 +88,15 @@ async function walk(x, z) {
       const dx = x - d.localX,
         dz = z - d.localZ;
       if (Math.hypot(dx, dz) < 0.43) return;
-      if ((now() - start > 29000 && d.frames - firstFrame > 250) || now() - start > 110000)
+      // 1,500 frames is twenty seconds of sprinting at full speed: far longer than any leg here.
+      if (d.frames - firstFrame > 1500 || now() - start > 900000)
         throw Error(`Could not walk to (${x}, ${z}); at (${d.localX}, ${d.localZ})`);
       set('ShiftLeft', true);
       set('KeyW', dz < -0.22);
       set('KeyS', dz > 0.22);
       set('KeyA', dx < -0.22);
       set('KeyD', dx > 0.22);
-      await raf();
+      await nextFrame();
     }
   } finally {
     held.forEach((k) => down(k, 'keyup'));
@@ -96,7 +104,7 @@ async function walk(x, z) {
 }
 async function e() {
   tap('KeyE');
-  await raf();
+  await nextFrame();
 }
 const speech = () => doc().querySelector('#fu-speech')?.textContent || '';
 const close = () => tap('Escape');
@@ -229,7 +237,7 @@ async function test() {
   await e();
   await until(() => diag().mode === 'battle', 'Brock challenge');
   assert(find('ball').disabled && find('run').disabled, 'No catching trainers or running');
-  const start = now();
+  let turns = 0;
   while (diag().mode === 'battle') {
     const el =
       [...doc().querySelectorAll('button[data-fu="move"]')].find(
@@ -237,9 +245,10 @@ async function test() {
       ) || find('move', 0);
     assert(el, 'Move button');
     el.click();
-    let f = diag().frames;
-    await until(() => diag().frames > f + 10 || diag().mode !== 'battle', 'Drawing turn');
-    if (now() - start > 27000) throw Error('Brock fight timed out');
+    // The game takes input again a moment after each turn (180 ms with reduced motion).
+    await sleep(260);
+    await nextFrame();
+    if (++turns > 40) throw Error('Brock fight did not end in 40 turns');
   }
   assert(diag().badges.includes('Boulder Badge'), 'Brock awards Boulder Badge');
   pass('Staged gym entrance, multi-Pokémon trainer battle and badge');

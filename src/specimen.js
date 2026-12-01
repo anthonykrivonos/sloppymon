@@ -26,7 +26,8 @@ const notes = {
   Mewtwo:
     'The cave is unusually still. Its long tail makes precise corrections while the rest of its body appears weightless.',
 };
-const canonIndex = (s) =>
+/** National Pokédex number, 1–151; 0 for a name outside the Kanto register. */
+export const registerNumber = (s) =>
   ordered.findIndex(
     (k) =>
       k.toLowerCase().replace(/[^a-z0-9♀♂]/g, '') ===
@@ -164,7 +165,7 @@ export class Specimens {
     const sel = (s) => d.querySelector(s);
     sel('h2').textContent = name;
     sel('.sp-number').textContent =
-      'KANTO REGISTER    /    Nº ' + String(canonIndex(name)).padStart(3, '0');
+      'KANTO REGISTER    /    Nº ' + String(registerNumber(name)).padStart(3, '0');
     sel('.sp-types').textContent = spec.types.join('  ·  ');
     const habitat = Object.values(BIOMES)
       .filter((b) => b.pool.some(([n, w]) => n === name && w > 0))

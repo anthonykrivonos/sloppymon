@@ -199,7 +199,9 @@ export class Opening {
     } else {
       const pos = (k, on, x, z, y, rot, move = 0, mood) =>
         this.place(k, on, sc, x, z, y, rot, move, mood);
-      pos('oak', true, -1.3, -1.85, 0.06, 0.55);
+      // Oak stands beside the table with Blue, then steps clear of Red for the last two scenes.
+      if (phase === 2) pos('oak', true, -1.3, -1.85, 0.06, 0.55);
+      else pos('oak', true, -2.3, -1.2, 0.06, 0.95);
       pos('blue', phase === 2, 1.2, -1.6, 0.06, -0.32, 0.06);
       pos('Eevee', phase === 2, 0.75, -2.68, 1.22, 0.28);
       pos('red', true, phase === 2 ? -0.52 : -0.65, 0.35, 0.06, phase === 2 ? 2.86 : 1.15);

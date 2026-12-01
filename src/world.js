@@ -4,6 +4,8 @@ import { createLandscape } from './landscape.js';
 import { sites, querySite, makeRelic } from './expeditions.js';
 import { createSets, walkHeight, walkableGround, made } from './setpieces.js';
 import { Finish } from './finish.js';
+import { createPacer } from './pacing.js';
+import { clearView } from './camera.js';
 import { BattleView, shadow } from './encounter-scene.js';
 import { interiorFor } from './interiors.js';
 import {
@@ -195,6 +197,7 @@ export class World {
     this.low = narrow || /swiftshader|llvmpipe|software/i.test(gpu);
     this.gpu = gpu;
     this.cap = this.low ? 1 : Math.min(devicePixelRatio || 1, 1.65);
+    this.pacer = createPacer(this.cap);
     this.renderer.setPixelRatio(this.cap);
     this.renderer.outputColorSpace = T.SRGBColorSpace;
     this.renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -245,7 +248,6 @@ export class World {
     this.time = 0;
     this.frames = 0;
     this.fps = 60;
-    this.slow = 0;
     this.fpsTime = 0;
     this.fpsFrames = 0;
     this.mode = 'title';
@@ -524,6 +526,7 @@ export class World {
     const fit = 1 - Math.exp(-dt * 8),
       target = this.target,
       desired = vec();
+    let solid = Infinity; // how far behind the player the nearest wall is, outdoors
     if (title) {
       const phase = reduced ? 0 : Math.sin(t * 0.062),
         aspect = this.cam.aspect,
@@ -556,29 +559,33 @@ export class World {
       target.copy(this.aim);
       let horiz = Math.cos(pitch) * dist,
         v = Math.sin(pitch) * dist + 0.32;
-      let sx = Math.sin(yaw),
+      const sx = Math.sin(yaw),
         sz = Math.cos(yaw),
-        seg = 0.44;
-      for (let d = 0.78; d < horiz; d += seg) {
-        let tx = target.x + sx * d,
-          tz = target.z + sz * d,
-          ty = target.y + (v * d) / horiz;
-        if (this.sets.blocked(tx, tz, 0.18, ty) || height(tx, tz) > ty - 0.18) {
-          let frac = Math.max(0.22, (d - 0.35) / horiz);
-          horiz *= frac;
-          v *= frac;
-          break;
-        }
-      }
+        // A building, tree or rock stops the camera short of itself, however close that is.
+        wall = clearView(target, sx, sz, horiz, v, (tx, ty, tz) =>
+          this.sets.blocked(tx, tz, 0.18, ty),
+        ),
+        // A hill behind the player only draws the camera part of the way in; it then rides
+        // above the slope (see the height floor below) and looks down at the player.
+        hill = clearView(target, sx, sz, horiz, v, (tx, ty, tz) => height(tx, tz) > ty - 0.18),
+        free = Math.min(wall, Math.max(0.22 * horiz, hill));
+      solid = wall;
+      v *= free / horiz;
+      horiz = free;
       desired.set(target.x + sx * horiz, target.y + v, target.z + sz * horiz);
       desired.y = Math.max(desired.y, height(desired.x, desired.z) + 0.47);
       this.cam.fov = photo ? 44 : 51;
     }
-    if (!this.cameraInit || title !== this.wasTitle) {
+    const reach = (p) => Math.hypot(p.x - target.x, p.z - target.z);
+    // Ease around, outward and over hills. But when the camera would be on the far side of a
+    // wall, bring it in at once: easing there would drag the view through the wall.
+    if (!this.cameraInit || title !== this.wasTitle || solid < reach(this.cameraPoint) - 0.3) {
       this.cameraPoint.copy(desired);
       this.cameraInit = true;
     } else this.cameraPoint.lerp(desired, 1 - Math.exp(-dt * (title ? 2.4 : 11)));
     this.wasTitle = title;
+    // With a wall at the player's back the camera is at their shoulder; show the view, not a head.
+    this.red.visible = this.sh.visible = title || inRoom || reach(this.cameraPoint) > 1.05;
     this.cam.position.copy(this.cameraPoint);
     this.cam.lookAt(target);
     this.cam.updateProjectionMatrix();
@@ -608,7 +615,7 @@ export class World {
         dusk,
         this.fog.color,
       );
-      this.sets.update(x, z, t, reduced);
+      this.sets.update(x, z, t, reduced, 1 - day);
       this.wilds(x, z, t, state.flags);
       this.relicsAt(x, z, state, data.field);
       this.dust(x, z, t, day);
@@ -623,12 +630,11 @@ export class World {
     if (this.fpsTime < 1.3) return;
     this.fps = this.fpsFrames / this.fpsTime;
     if (this.frames > 35) {
-      this.slow = this.fps < 30 ? this.slow + 1 : Math.max(0, this.slow - 1);
-      if (this.slow >= 3 && this.cap > 0.68) {
-        this.cap = Math.max(0.66, this.cap * 0.85);
-        this.renderer.setPixelRatio(this.cap);
+      const scale = this.pacer.sample(this.fps);
+      if (scale !== null) {
+        this.cap = scale;
+        this.renderer.setPixelRatio(scale);
         this.resize();
-        this.slow = 0;
       }
     }
     this.fpsTime = 0;

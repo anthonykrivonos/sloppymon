@@ -27,11 +27,11 @@ Open **http://127.0.0.1:4173/**. The default server binds to the local computer 
 
 ## What’s in Kanto
 
-- **One connected exterior:** 11 settlements and destinations, 31 named trail sections, 41 enterable buildings, 11 encounter habitats. Viridian Forest, Mt. Moon, Nugget Bridge, Rock Tunnel, the S.S. Anne harbour, Seafoam, Victory Road and the Indigo Plateau all have physical places on the map.
+- **One connected exterior:** 11 settlements and destinations, 31 named trail sections, 41 enterable buildings, 11 encounter habitats. Viridian Forest, Mt. Moon, Nugget Bridge, Rock Tunnel, the S.S. Anne harbour, Seafoam, Victory Road and the Indigo Plateau all have physical places on the map. Trails are graded like roads: none is steeper than 24°, bridges ramp gently from bank to bank, and every building stands on level ground.
 - **The original 151:** each has its own articulated 3D design, battle data, moves and types. Inspect a discovered species up close in the Pokédex or party panel. Matchups include Ground’s Electric immunity. Party members earn XP, learn moves and evolve; the storage box handles a full party.
 - **Yellow’s cast and campaign:** following Pikachu, Blue and Eevee, Jessie and James, the three gift starters, sleeping Snorlax, all eight leaders, Lorelei, Bruno, Agatha, Lance, and Champion Blue. Pikachu reacts to the trip and stays in its ball when fainted or boxed.
 - **Field expeditions:** choose a fossil in Mt. Moon; restore it at Cinnabar. Follow Bill’s passenger ledger to the S.S. Anne, learn Cut, and find Old Amber. Carry the Silph Scope from Celadon to Lavender. Seek the legendary birds, then Cerulean Cave after the League. The journal gives clues, and discovered sites appear on the map.
-- **Field presentation:** hand-built town architecture, painted vertex colours, wind-bent grass, animated water and surf, ambient birdsong, original synthesized music, a day/night cycle, a free-orbit photo view and an illustrated field atlas. A depth-based lighting pass adds contact shadows on capable desktop GPUs; lighter devices use a cheaper rendering path.
+- **Field presentation:** hand-built town architecture, painted vertex colours, wind-bent grass, animated water and surf, ambient birdsong, original synthesized music, a day/night cycle with lamplit streets after dark, a free-orbit photo view and an illustrated field atlas. The follow camera stops short of walls and rock, and a tree crown that comes between it and you dissolves instead of filling the screen. A depth-based lighting pass adds contact shadows on capable desktop GPUs; lighter devices use a cheaper rendering path.
 
 ![Mankey facing Brock’s Onix in the Pewter Gym arena](docs/pewter.jpg)
 
@@ -53,25 +53,25 @@ Map travel only works for already-visited towns. Surf and the southern ferry ope
 
 ## Faithfulness and scope
 
-This is a **stylized reinterpretation**, not a 1:1 commercial remake. Geography preserves Kanto’s main relationships but compresses distances and dungeons. Gym themes and signature opponents follow Yellow; levels, some team sizes, puzzles, story sequencing, evolution rules, and encounter tables are adapted for a shorter solo campaign. Trade and version-exclusive species can be obtained without a second player. There is no multiplayer, official soundtrack, original game script, ripped asset pack, or claim of commercial AAA production scale.
+This is a **stylized, low-poly reinterpretation**, not a 1:1 commercial remake, and it does not look like a AAA production. Geography preserves Kanto’s main relationships but compresses distances and dungeons: Mt. Moon, Rock Tunnel and Victory Road are open-air passes under rock arches, not caves. The ten towns share one street plan, told apart by their gym, landmark building, trees and setting. Every interior is a single furnished room with one person to talk to. Gym themes and signature opponents follow Yellow; levels, some team sizes, puzzles, story sequencing, evolution rules, and encounter tables are adapted for a shorter solo campaign. Trade and version-exclusive species can be obtained without a second player. There is no multiplayer, official soundtrack, original game script, ripped asset pack, or claim of commercial AAA production scale.
 
 ## Verify or extend
 
 ```sh
-bun run check       # simulation, progression, saves, geography, expeditions, actor geometry, production bundle
-bun run qa:browser  # open http://127.0.0.1:4174/ and choose Run playtest
+bun run check       # simulation, progression, saves, geography, camera, models, production bundle
+bun run qa:browser  # review pages on http://127.0.0.1:4174/
 ```
 
-The QA page uses a separate origin and save. Its opening walk uses real browser movement and UI. Later focused checks use explicit fixtures for the gym and fossil lab instead of pretending to replay hours of travel. The campaign test separately plays through every badge and the League with ordinary battle XP. See [TESTING.md](TESTING.md) for the checks and their limits.
+The review pages use their own port and save. `/` plays the game with real key presses: the opening walk is walked, and the gym and fossil checks start from staged saves instead of pretending to replay hours of travel. `/tour` photographs 99 places and battles for review by eye, and `/models` draws every species and trainer on one sheet. The campaign test separately plays through every badge and the League with ordinary battle XP. See [TESTING.md](TESTING.md) for the checks and their limits.
 
 | Area | Files |
 | --- | --- |
 | Canon data, battle turns, progression and save validation | `src/core/` |
-| Region layout, elevation, paths, collision and landmarks | `src/atlas.js`, `src/landscape.js`, `src/setpieces.js` |
+| Region layout, elevation, trail grading, collision and landmarks | `src/atlas.js`, `src/landscape.js`, `src/setpieces.js` |
 | Character models, trainer rigs and town architecture | `src/art/` |
-| Scene, camera, battle staging, interiors and lighting | `src/world.js`, `src/encounter-scene.js`, `src/interiors.js`, `src/finish.js` |
+| Scene, camera, battle staging, interiors and lighting | `src/world.js`, `src/camera.js`, `src/dissolve.js`, `src/pacing.js`, `src/encounter-scene.js`, `src/interiors.js`, `src/finish.js` |
 | Field stories, fossils, shrines, prologue | `src/expeditions.js`, `src/fieldbook.js`, `src/opening.js` |
 | Input, UI, atlas, 3D specimen viewer, audio | `src/main.js`, `src/interface.*`, `src/ui/`, `src/specimen.js`, `src/sound.js` |
-| Portable build and reproducible browser checks | `tools/` |
+| Portable build, browser playtest, visual tour and model sheet | `tools/` |
 
 Unofficial, non-commercial fan project; not affiliated with the Pokémon rights holders. See [notices](public/NOTICE.txt), including the Three.js MIT license.

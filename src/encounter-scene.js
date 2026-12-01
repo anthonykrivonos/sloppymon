@@ -31,9 +31,10 @@ function shadowTexture() {
   c.width = c.height = 64;
   const ctx = c.getContext('2d'),
     r = ctx.createRadialGradient(32, 32, 1, 32, 32, 32);
-  r.addColorStop(0, 'rgba(25,39,32,.57)');
-  r.addColorStop(0.48, 'rgba(25,39,32,.33)');
-  r.addColorStop(1, 'rgba(25,39,32,0)');
+  // Near-black, so the patch is darker than the ground at night too, not a pale halo.
+  r.addColorStop(0, 'rgba(6,10,8,.5)');
+  r.addColorStop(0.48, 'rgba(6,10,8,.28)');
+  r.addColorStop(1, 'rgba(6,10,8,0)');
   ctx.fillStyle = r;
   ctx.fillRect(0, 0, 64, 64);
   return new T.CanvasTexture(c);
@@ -362,8 +363,10 @@ export class BattleView {
       0,
       Math.max(this.a.userData.battleHeight, this.b.userData.battleHeight) - 1.6,
     );
+    // A tall, narrow screen sees less to either side, so the camera stands further back until
+    // both Pokémon are in frame.
     let distance =
-      (aspect < 0.9 ? 1.27 : 1) +
+      (aspect < 0.9 ? Math.max(1.27, 0.79 / aspect) : 1) +
       scaleRoom * 0.17 +
       (reduced ? 0 : 0.13 * Math.exp(-this.encounterAge * 3));
     const shake = reduced || !act ? 0 : Math.sin(tm * 48) * 0.033 * phase;

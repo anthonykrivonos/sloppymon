@@ -24,7 +24,7 @@ export function fieldBook(raw) {
 }
 export function studyList(g, f) {
   const legend = sites.filter((s) => s.species),
-    marked = legend.filter((s) => g.flags[s.id] || g.dex.caught.includes(s.species)).length;
+    marked = legend.filter((s) => g.flags[s.flag] || g.dex.caught.includes(s.species)).length;
   return [
     [
       'Fossil restoration',

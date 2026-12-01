@@ -7,6 +7,7 @@ import {
   towns,
   routes,
   height,
+  deckHeight,
   shore,
   pathInfo,
   townInfo,
@@ -17,6 +18,7 @@ import {
   clamp,
 } from './atlas.js';
 import { sites } from './expeditions.js';
+import { nearFade } from './dissolve.js';
 import { makeBuilding, makeProp } from './art/scenery.js';
 const box = new T.BoxGeometry(1, 1, 1),
   ball = new T.SphereGeometry(1, 12, 8),
@@ -49,11 +51,13 @@ function rod(g, a, b, r, color) {
   m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), end.sub(start).normalize());
   return m;
 }
-const bakedMat = new T.MeshStandardMaterial({
-  vertexColors: true,
-  roughness: 0.91,
-  side: T.DoubleSide,
-});
+const paint = () =>
+  new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, side: T.DoubleSide });
+const bakedMat = paint();
+// Trees and boulders use this paint: a crown or rock that comes between the camera and the
+// player dissolves instead of filling the screen. Buildings stay solid; the camera stays out.
+const softMat = nearFade(paint(), 1.4, 4.2);
+const melts = /^p:(oak|pine|birch|sakura|palm|deadTree|boulder)|^arch$/;
 // Fuse each art prototype to a single indexed, vertex-coloured mesh before instancing.
 // This preserves the shape and per-face paint without paying one draw per shingle or leaf.
 export function bake(group) {
@@ -290,44 +294,50 @@ function trailPost(name) {
   const tex = new T.CanvasTexture(canvas);
   tex.colorSpace = T.SRGBColorSpace;
   const g = new T.Group();
-  let m = new T.Mesh(
-    new T.PlaneGeometry(2.5, 0.51),
-    new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide }),
-  );
+  let m = new T.Mesh(new T.PlaneGeometry(2.5, 0.51), new T.MeshBasicMaterial({ map: tex }));
   m.position.y = 1.6;
   g.add(m);
+  // A plain board behind the lettering, so the back of a sign does not show mirrored writing.
+  cube(g, '#3b5548', 0, 1.6, -0.03, 2.5, 0.51, 0.05);
   for (let x of [-0.83, 0.83]) cube(g, '#8c7255', x, 0.82, -0.1, 0.14, 1.64, 0.14);
   return g;
 }
+// Planks wherever a trail runs beside or over water. Each rides at the graded level of the
+// trail, so a bridge is a gentle ramp from bank to bank instead of steps down a river bank.
 export const crossings = [];
 for (const r of routes.filter((r) => !r.water))
   for (let i = 1; i < r.points.length; i++) {
     const a = r.points[i - 1],
       b = r.points[i],
       l = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      n = Math.ceil(l / 1.05);
+      n = Math.ceil(l / 1.05),
+      at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
+      // Centre of a plank 0.22 m thick: its top is the deck surface, and never below the ground.
+      deck = (t) => {
+        const [x, z] = at(t);
+        return Math.max((deckHeight(x, z, 0.5) ?? 1.25) - 0.11, height(x, z) - 0.06);
+      };
     for (let j = 0; j < n; j++) {
       const t = (j + 0.5) / n,
-        x = a[0] + (b[0] - a[0]) * t,
-        z = a[1] + (b[1] - a[1]) * t;
+        [x, z] = at(t);
       if (shore(x, z) < 4.2)
         crossings.push({
           x,
           z,
           rot: Math.atan2(b[0] - a[0], b[1] - a[1]),
           len: l / n + 0.02,
-          y: Math.max(1.12, height(x, z) + 0.05),
+          y: deck(t),
+          // The plank leans with the ramp: its rise per metre toward the far end of the stretch.
+          lean: (deck(t + 0.5 / n) - deck(t - 0.5 / n)) / (l / n),
           post: j % 3 === 0,
         });
     }
   }
+/** The height a character stands at: the ground, or the top of the planks on a deck. */
 export function walkHeight(x, z) {
-  const h = height(x, z);
-  if (h < 1.28) {
-    const pi = pathInfo(x, z);
-    if (pi.route && !pi.route.water && pi.d < 2.22) return Math.max(h, 1.24);
-  }
-  return Math.max(0.2, h);
+  const h = height(x, z),
+    deck = deckHeight(x, z, 2.2);
+  return deck === null ? Math.max(0.2, h) : Math.max(h, deck);
 }
 export function walkableGround(x, z, surf = false) {
   if (x < -123 || x > 246 || z < -129 || z > 242) return false;
@@ -342,8 +352,20 @@ export function createSets(scene, low) {
     obstacles = new Map();
   const dummy = new T.Object3D();
   const fixed = [];
-  function obs(x, z, rx, rz, high, rect = false) {
-    let o = { x, z, rx, rz, high, rect };
+  // A solid shape from `low` to `high` metres above `ground`. One with low > 0 is overhead:
+  // it stops the camera's line of sight but nobody walking underneath. A shape that stands on
+  // the ground is solid all the way down, whatever the slope around it.
+  function obs(x, z, rx, rz, high, rect = false, low = 0, ground = height(x, z)) {
+    const o = {
+      x,
+      z,
+      rx,
+      rz,
+      rect,
+      overhead: low > 0,
+      bottom: low > 0 ? ground + low : -Infinity,
+      top: ground + high,
+    };
     for (let a = Math.floor((x - rx - 1) / 10); a <= Math.floor((x + rx + 1) / 10); a++)
       for (let b = Math.floor((z - rz - 1) / 10); b <= Math.floor((z + rz + 1) / 10); b++) {
         let k = a + ',' + b;
@@ -557,8 +579,32 @@ export function createSets(scene, low) {
     [204, -81, 1.08],
     [216, -56, -0.2],
     [-92, -32, 0.67],
-  ])
+  ]) {
     place('arch', caveArch, x, z, 1, rot, height(x, z) - 0.42, 132);
+    // The arch is a tunnel of boulders, each about 2.3 m across and 7 m deep. Those standing on
+    // the ground are walls; the ones overhead only stop the camera from ending up inside rock.
+    // Heights are measured from the floor of the passage, not from the slope each rock sits on.
+    const floor = height(x, z),
+      rock = (lx, lz, low, high) =>
+        obs(
+          x + lx * Math.cos(rot) + lz * Math.sin(rot),
+          z - lx * Math.sin(rot) + lz * Math.cos(rot),
+          2.3,
+          2.3,
+          high,
+          false,
+          low,
+          floor,
+        );
+    for (let i = 0; i <= 10; i++) {
+      const turn = (i * Math.PI) / 10,
+        lx = 5.75 * Math.cos(turn),
+        ly = 5.5 * Math.sin(turn);
+      for (const lz of [-2.6, 0, 2.6]) rock(lx, lz, ly < 2 ? 0 : Math.max(1.9, ly - 2.7), ly + 2.4);
+    }
+    for (const side of [-1, 1])
+      for (let j = 0; j < 4; j++) rock(side * (6 + j * 0.7), -2 + j * 0.8, 0, 4);
+  }
   const millX = -24,
     millZ = 75;
   place('windmill', mill, millX, millZ, 1, 0.38, height(millX, millZ), 167);
@@ -573,8 +619,13 @@ export function createSets(scene, low) {
   scene.add(sails);
   obs(millX, millZ, 2.7, 2.7, 8);
   place('lighthouse', lighthouse, -20, 119, 1, 0.14, height(-20, 119), 180);
+  obs(-20, 119, 2.1, 2.1, 11);
   place('lighthouse', lighthouse, 160, 76, 0.82, 0, height(160, 76), 180);
+  obs(160, 76, 1.75, 1.75, 9);
   place('liner', liner, 149, 86, 1.1, 1.18, -0.15, 180);
+  // The hull, as a row of overlapping circles along its keel, so nobody surfs through the ship.
+  for (let along = -9; along <= 9.5; along += 3.7)
+    obs(149 + along * 1.1 * Math.sin(1.18), 86 + along * 1.1 * Math.cos(1.18), 3.7, 3.7, 9);
   for (const [x, z, len] of [
     [-0.7, 118, 14],
     [143, 74, 17],
@@ -584,12 +635,26 @@ export function createSets(scene, low) {
     place('dock' + len, () => pier(len), x, z, 1, 0, 1.02);
   const walkway = new T.Group();
   for (const b of crossings) {
-    cube(walkway, '#bca580', b.x, b.y, b.z, 3.85, 0.22, b.len).rotation.y = b.rot;
+    const plank = cube(
+      walkway,
+      '#bca580',
+      b.x,
+      b.y,
+      b.z,
+      3.85,
+      0.22,
+      b.len / Math.cos(Math.atan(b.lean)),
+    );
+    plank.rotation.order = 'YXZ';
+    plank.rotation.set(-Math.atan(b.lean), b.rot, 0);
     if (b.post)
       for (const s of [-1, 1]) {
         const x = b.x + s * 1.8 * Math.cos(b.rot),
           z = b.z - s * 1.8 * Math.sin(b.rot);
-        cylinder(walkway, '#887b63', x, b.y - 0.17, z, 0.12, 2.05);
+        // Posts run from the rail down into the bank or the water.
+        const foot = Math.min(height(x, z), 0) - 0.25,
+          head = b.y + 0.86;
+        cylinder(walkway, '#887b63', x, (head + foot) / 2, z, 0.12, head - foot);
         cube(walkway, '#ded0a2', x, b.y + 0.87, z, 0.29, 0.12, 0.29);
       }
   }
@@ -597,7 +662,8 @@ export function createSets(scene, low) {
   // Short white garden fences frame the opening, without obstructing the through road.
   for (const [x, z, n] of [
     [-15.4, 94, 3],
-    [6.5, 91, 3],
+    [4.6, 91, 1],
+    [10.4, 91, 2],
     [-13, 108.8, 3],
     [-13.2, 82, 3],
     [4.8, 81, 3],
@@ -605,7 +671,11 @@ export function createSets(scene, low) {
     for (let j = 0; j < n; j++) pp('fence', x + j * 2.08, z, 0.83, 0);
   for (const cell of cells.values()) {
     const { matrices, key, ix, iz, range } = cell,
-      m = new T.InstancedMesh(cache.get(key), bakedMat, matrices.length);
+      m = new T.InstancedMesh(
+        cache.get(key),
+        melts.test(key) ? softMat : bakedMat,
+        matrices.length,
+      );
     for (let i = 0; i < matrices.length; i++) m.setMatrixAt(i, matrices[i]);
     m.computeBoundingSphere();
     m.receiveShadow = true;
@@ -619,7 +689,7 @@ export function createSets(scene, low) {
     const near = obstacles.get(Math.floor(x / 10) + ',' + Math.floor(z / 10));
     if (!near) return false;
     for (const o of near) {
-      if (y !== null && y > height(o.x, o.z) + o.high) continue;
+      if (y === null ? o.overhead : y > o.top || y < o.bottom) continue;
       let dx = x - o.x,
         dz = z - o.z;
       if (
@@ -631,10 +701,51 @@ export function createSets(scene, low) {
     }
     return false;
   }
+  // After dark each street lamp gets a warm halo and a pool of light on the ground. They are
+  // additive pictures, not real lights: twenty lamps would otherwise cost twenty light sources.
+  const glow = document.createElement('canvas');
+  glow.width = glow.height = 64;
+  const ink = glow.getContext('2d'),
+    fade = ink.createRadialGradient(32, 32, 0, 32, 32, 32);
+  fade.addColorStop(0, 'rgba(255,226,160,1)');
+  fade.addColorStop(0.22, 'rgba(255,200,120,.62)');
+  fade.addColorStop(0.6, 'rgba(255,176,96,.16)');
+  fade.addColorStop(1, 'rgba(255,170,90,0)');
+  ink.fillStyle = fade;
+  ink.fillRect(0, 0, 64, 64);
+  const glowMap = new T.CanvasTexture(glow),
+    lit = {
+      map: glowMap,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      fog: false,
+    },
+    haloPaint = new T.SpriteMaterial({ ...lit, opacity: 0 }),
+    poolPaint = new T.MeshBasicMaterial({ ...lit, opacity: 0 }),
+    poolShape = new T.CircleGeometry(4.2, 28).rotateX(-Math.PI / 2),
+    lamplight = new T.Group();
+  lamplight.visible = false;
+  scene.add(lamplight);
+  for (const lamp of props.filter((p) => p.kind === 'lamp')) {
+    const ground = height(lamp.x, lamp.z),
+      halo = new T.Sprite(haloPaint),
+      pool = new T.Mesh(poolShape, poolPaint);
+    halo.position.set(lamp.x, ground + 3 * lamp.scale, lamp.z);
+    halo.scale.setScalar(2.1);
+    pool.position.set(lamp.x, ground + 0.07, lamp.z);
+    pool.renderOrder = 2;
+    lamplight.add(halo, pool);
+  }
   let lastX = Infinity,
     lastZ = Infinity;
-  function update(x, z, t, reduced) {
+  function update(x, z, t, reduced, night = 0) {
     sails.rotation.z = reduced ? 0.5 : 0.5 + t * 0.19;
+    // Lamps come on at dusk and are fully lit at night.
+    const glowing = Math.min(1, Math.max(0, (night - 0.25) / 0.45));
+    lamplight.visible = glowing > 0.01;
+    haloPaint.opacity = glowing * 0.7;
+    poolPaint.opacity = glowing * 0.42;
     if (Math.hypot(x - lastX, z - lastZ) < 3) return;
     lastX = x;
     lastZ = z;

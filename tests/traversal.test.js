@@ -8,7 +8,12 @@ import { createGame } from '../src/core/game.js';
 // Use actual collision geometry and a tiny lettering-surface stub. No GPU or fake paths are used here.
 function obstacles() {
   const old = globalThis.document;
-  const ink = { fillRect() {}, strokeRect() {}, fillText() {} };
+  const ink = {
+    fillRect() {},
+    strokeRect() {},
+    fillText() {},
+    createRadialGradient: () => ({ addColorStop() {} }),
+  };
   try {
     globalThis.document = { createElement: () => ({ getContext: () => ink }) };
     return createSets(new T.Scene(), false);
@@ -84,4 +89,16 @@ test('optional fieldwork, partner bond and chart discoveries survive save normal
   expect(fieldBook(JSON.parse(JSON.stringify(f)))).toEqual(f);
   expect(studyList(g, f)).toHaveLength(4);
   expect(fieldBook().bond).toBe(90);
+});
+test('the journal counts a legendary as recorded whether it was caught or knocked out, using the engine’s own flags', () => {
+  const g = createGame(),
+    f = fieldBook(),
+    perches = () => studyList(g, f).at(-1);
+  expect(perches()[1]).toContain('0 of 4');
+  g.flags.zapdos = true; // knocked out, never caught
+  expect(perches()[1]).toContain('1 of 4');
+  g.dex.caught.push('Articuno');
+  expect(perches()[1]).toContain('2 of 4');
+  for (const site of sites.filter((s) => s.species)) g.flags[site.flag] = true;
+  expect(perches()[2]).toBe(true);
 });

@@ -65,9 +65,12 @@ function decorated(symbol, groups) {
     )
     .join('');
 }
-const mapBase = `<defs><pattern id="fu-at-grid" width="47" height="47" patternUnits="userSpaceOnUse"><path d="M47 0H0v47" fill="none" stroke="#527c70" opacity=".19" stroke-width=".7"/></pattern><pattern id="fu-at-dots" width="12" height="11" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".65" fill="#46737a" opacity=".26"/></pattern><pattern id="fu-at-waves" width="39" height="28" patternUnits="userSpaceOnUse"><path d="M7 16q3 1.7 6 0t6 0" fill="none" stroke="#619b9f" opacity=".42" stroke-width=".8"/></pattern><path id="fu-at-peak" d="m-6 5.4 5.8-8 6.4 8m-7.5-6L.4 2l1-1" fill="#c6c9a7" stroke="#879478" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/><path id="fu-at-tree" d="m0-3-3.1 5.4h2.4v2.3H.7V2.4h2.4Z" fill="#779679" opacity=".75"/><clipPath id="fu-at-land"><path d="${coast} ${islands}"/></clipPath></defs>
- <rect width="620" height="454" fill="#b7d6d1"/><rect width="620" height="454" fill="url(#fu-at-waves)"/><path d="${coast} ${islands}" fill="none" stroke="#d7e3d4" stroke-width="13"/><path d="${coast} ${islands}" fill="#e2e2c3" stroke="#88ad9a" stroke-width="2"/>
- <g clip-path="url(#fu-at-land)"><path d="M29 49Q147 20 181 13l191-27 143 32 48 37-4 48-37-22-52-9-37-24-63 4-32 16-57-8-37 30-47 8-24 30-41 2-33 34-14-26-10-26-29 6Z" fill="#c6d1ac" opacity=".72"/><path d="M56 160q46-34 62-14 23 12 44-18l42-22 37 21 18 33-39 30-10 40-42 6-25 22-21-24-50 6Z" fill="#cbd7ac"/><path d="M280 228q20-23 44-19t45-27l26 3 10 32-33 17-22 30-33 24-29-17Z" fill="#c8d5ac"/><path d="M360 63q20-8 45-5t53-1q10 0 17 5-21-2-34 1t-29 0q-29-2-48 3Z" fill="#8ab9b6"/><path d="M522 165q16-4 16 13t-10 21q-11-10-10-19t4-15Z" fill="#95bfba"/><g fill="none" stroke="#a5af8d" opacity=".65" stroke-width="1">${lines.map((d) => `<path d="${d}"/>`).join('')}</g>${decorated('peak', ranges)}${decorated('tree', woods)}<rect width="620" height="454" fill="url(#fu-at-dots)"/></g>
+const plate = (
+  land,
+  surveyed,
+) => `<defs><pattern id="fu-at-grid" width="47" height="47" patternUnits="userSpaceOnUse"><path d="M47 0H0v47" fill="none" stroke="#527c70" opacity=".19" stroke-width=".7"/></pattern><pattern id="fu-at-dots" width="12" height="11" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".65" fill="#46737a" opacity=".26"/></pattern><pattern id="fu-at-waves" width="39" height="28" patternUnits="userSpaceOnUse"><path d="M7 16q3 1.7 6 0t6 0" fill="none" stroke="#619b9f" opacity=".42" stroke-width=".8"/></pattern><path id="fu-at-peak" d="m-6 5.4 5.8-8 6.4 8m-7.5-6L.4 2l1-1" fill="#c6c9a7" stroke="#879478" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/><path id="fu-at-tree" d="m0-3-3.1 5.4h2.4v2.3H.7V2.4h2.4Z" fill="#779679" opacity=".75"/><clipPath id="fu-at-land"><path d="${land}"/></clipPath></defs>
+ <rect width="620" height="454" fill="#b7d6d1"/><rect width="620" height="454" fill="url(#fu-at-waves)"/><path d="${land}" fill="none" stroke="#d7e3d4" stroke-width="13" stroke-linejoin="round"/><path d="${land}" fill="none" stroke="#88ad9a" stroke-width="3.6" stroke-linejoin="round"/><path d="${land}" fill="#e2e2c3"${surveyed ? ' shape-rendering="crispEdges"' : ''}/>
+ <g clip-path="url(#fu-at-land)"><path d="M29 49Q147 20 181 13l191-27 143 32 48 37-4 48-37-22-52-9-37-24-63 4-32 16-57-8-37 30-47 8-24 30-41 2-33 34-14-26-10-26-29 6Z" fill="#c6d1ac" opacity=".72"/><path d="M56 160q46-34 62-14 23 12 44-18l42-22 37 21 18 33-39 30-10 40-42 6-25 22-21-24-50 6Z" fill="#cbd7ac"/><path d="M280 228q20-23 44-19t45-27l26 3 10 32-33 17-22 30-33 24-29-17Z" fill="#c8d5ac"/>${surveyed ? '' : '<path d="M360 63q20-8 45-5t53-1q10 0 17 5-21-2-34 1t-29 0q-29-2-48 3Z" fill="#8ab9b6"/><path d="M522 165q16-4 16 13t-10 21q-11-10-10-19t4-15Z" fill="#95bfba"/>'}<g fill="none" stroke="#a5af8d" opacity=".65" stroke-width="1">${lines.map((d) => `<path d="${d}"/>`).join('')}</g>${decorated('peak', ranges)}${decorated('tree', woods)}<rect width="620" height="454" fill="url(#fu-at-dots)"/></g>
  <rect width="620" height="454" fill="url(#fu-at-grid)"/><g fill="#57888d" opacity=".85" font-size="10" font-style="italic" letter-spacing="2.4" font-family="Georgia,serif"><text x="366" y="340">SOUTHERN SEA</text><text x="65" y="355" transform="rotate(-75 65 355)">KANTO STRAIT</text></g>
  <g transform="translate(574 365)" fill="#436a68" aria-hidden="true"><text y="-19" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="750" font-size="9">N</text><path d="m0-13 5 13-5-3-5 3Z"/><path d="m0 12 5-12-5 3-5-3Z" opacity=".35"/></g>`;
 const labelPosition = {
@@ -83,6 +86,29 @@ const labelPosition = {
   viridian: [-10, -5, 'end'],
   cinnabar: [7, 20, 'start'],
 };
+// The land as the game's own shoreline has it, as one path of thin east-west strips. Drawn with a
+// wide stroke first and filled on top, it gives the same outlined coast as the hand-drawn plate,
+// and every trail, bridge and island sits where the player will find it.
+export function survey(shore, mapXY, bounds) {
+  const step = 1.5,
+    margin = 14,
+    strips = [],
+    at = (x, z) => mapXY(x, z).map((v) => v.toFixed(1));
+  for (let z = bounds.minZ - margin; z < bounds.maxZ + margin; z += step) {
+    let from = null;
+    for (let x = bounds.minX - margin; x <= bounds.maxX + margin + step; x += step) {
+      const land = x <= bounds.maxX + margin && shore(x + step / 2, z + step / 2) > 0;
+      if (land && from === null) from = x;
+      else if (!land && from !== null) {
+        const [x0, y0] = at(from, z),
+          [x1, y1] = at(x, z + step);
+        if (x1 !== x0 && y1 !== y0) strips.push(`M${x0} ${y0}H${x1}V${y1}H${x0}Z`);
+        from = null;
+      }
+    }
+  }
+  return strips.join('');
+}
 export function createAtlasArt(atlas = {}) {
   const towns = atlas.towns || [],
     bounds = atlas.bounds || { minX: 0, maxX: 1, minZ: 0, maxZ: 1 };
@@ -91,6 +117,11 @@ export function createAtlasArt(atlas = {}) {
     21 + clamp((z - bounds.minZ) / Math.max(1, bounds.maxZ - bounds.minZ), 0, 1) * 397,
   ];
   const coord = (x, z) => mapXY(x, z).map((v) => v.toFixed(1));
+  const surveyed = typeof atlas.shore === 'function',
+    mapBase = plate(
+      surveyed ? survey(atlas.shore, mapXY, bounds) : `${coast} ${islands}`,
+      surveyed,
+    );
   const paths = (atlas.routes || [])
     .map((r) => {
       const points = (r.points || []).map((pt) => coord(pt[0], pt[1]).join(',')).join(' ');

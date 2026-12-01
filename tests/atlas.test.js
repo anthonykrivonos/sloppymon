@@ -17,6 +17,7 @@ import {
   grassHabitat,
 } from '../src/atlas.js';
 import { GYMS, INTERACTION_IDS, BIOMES } from '../src/core/game.js';
+import { walkHeight } from '../src/setpieces.js';
 test('every settlement has an overland or maritime connection and a dry, clear travel arrival', () => {
   const coord = (x, z) => x + ':' + z,
     graph = new Map();
@@ -103,4 +104,74 @@ test('seeded geography is finite, continuous and repeats; central trails are saf
   for (let z = 56; z <= 76; z += 1)
     for (let x = -10; x < 14; x += 1) if (grassHabitat(x, z)) squares++;
   expect(squares).toBeGreaterThan(50);
+});
+test('every building stands on level, dry ground, and so does its doorstep', () => {
+  for (const b of buildings) {
+    const floor = height(b.x, b.z),
+      spots = [];
+    for (let i = 0; i <= 6; i++)
+      for (let j = 0; j <= 6; j++)
+        spots.push([b.x - b.w / 2 + (b.w * i) / 6, b.z - b.d / 2 + (b.d * j) / 6]);
+    // The doorstep, and the two metres a visitor crosses to reach it.
+    for (const dx of [-1.5, 0, 1.5])
+      for (const dz of [0, 1, 2]) spots.push([b.door.x + dx, b.door.z + dz]);
+    for (const [x, z] of spots) {
+      expect(Math.abs(height(x, z) - floor), `${b.id} is not level at ${x}, ${z}`).toBeLessThan(
+        0.12,
+      );
+      expect(shore(x, z), `${b.id} is at the waterline at ${x}, ${z}`).toBeGreaterThan(2.5);
+    }
+    expect(floor, `${b.id} floor`).toBeCloseTo(townById[b.town].elevation, 5);
+  }
+});
+test('no trail is steeper than a comfortable walk, including the ramps onto its bridges', () => {
+  const limit = Math.tan((24 * Math.PI) / 180);
+  for (const r of routes.filter((r) => !r.water))
+    for (let i = 1; i < r.points.length; i++) {
+      const [ax, az] = r.points[i - 1],
+        [bx, bz] = r.points[i],
+        len = Math.hypot(bx - ax, bz - az),
+        n = Math.ceil(len / 0.5);
+      let last = walkHeight(ax, az);
+      for (let k = 1; k <= n; k++) {
+        const x = ax + ((bx - ax) * k) / n,
+          z = az + ((bz - az) * k) / n,
+          here = walkHeight(x, z);
+        expect(
+          Math.abs(here - last) / (len / n),
+          `${r.name} is too steep at ${x.toFixed(1)}, ${z.toFixed(1)}`,
+        ).toBeLessThan(limit);
+        // Over water the walking surface is a deck, well clear of the surface.
+        if (shore(x, z) < 0) expect(here, `${r.name} deck at ${x}, ${z}`).toBeGreaterThan(1.2);
+        last = here;
+      }
+    }
+});
+test('the ground has no sudden step inside a bend, at a junction or beside a building', () => {
+  // A graded trail, a building pad and the open land all meet smoothly: across 5 cm the ground
+  // never differs by more than a steep bank would (0.2 m is a 76° slope; a cliff is far more).
+  const seen = new Set();
+  let worst = 0,
+    where = '';
+  for (const r of routes.filter((r) => !r.water))
+    for (const [vx, vz] of r.points) {
+      const key = vx + ',' + vz;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      for (let x = vx - 9; x <= vx + 9; x += 0.75)
+        for (let z = vz - 9; z <= vz + 9; z += 0.75) {
+          if (shore(x, z) < 1) continue;
+          const here = height(x, z),
+            jump = Math.max(
+              Math.abs(height(x + 0.05, z) - here),
+              Math.abs(height(x, z + 0.05) - here),
+            );
+          if (jump > worst) {
+            worst = jump;
+            where = `${x.toFixed(2)}, ${z.toFixed(2)}`;
+          }
+        }
+    }
+  expect(seen.size).toBeGreaterThan(90);
+  expect(worst, `step at ${where}`).toBeLessThan(0.2);
 });

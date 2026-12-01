@@ -8,6 +8,7 @@ import { navigatorHUD } from './navigation.js';
 import { sites, querySite, useSite } from './expeditions.js';
 import { fieldBook, studyList, noteDiscovery, pikaNote } from './fieldbook.js';
 atlas.sites = sites;
+atlas.shore = shore; // the map panel draws its coast from the real shoreline
 import './interface.css';
 import { createUI } from './interface.js';
 import { World } from './world.js';
@@ -796,7 +797,11 @@ function controls() {
   canvas.addEventListener('pointerdown', (e) => {
     if (!playing || game.battle || ui.isModal()) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    canvas.setPointerCapture(e.pointerId);
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* A pointer that is already gone is released by pointerup or pointercancel. */
+    }
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!drag || drag.id !== e.pointerId) return;
