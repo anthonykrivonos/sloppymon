@@ -18,9 +18,8 @@ import {
   clamp,
 } from './atlas.js';
 import { sites } from './expeditions.js';
-import { nearFade } from './dissolve.js';
 import { makeBuilding, makeProp } from './art/scenery.js';
-import { surface } from './render/surfaces.js';
+import { surface, sceneryMaterial } from './render/surfaces.js';
 const box = new T.BoxGeometry(1, 1, 1);
 const materials = new Map();
 function pigment(color) {
@@ -39,14 +38,10 @@ export function piece(g, geo, color, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0, ry
 export function cube(g, c, x, y, z, w, h, d) {
   return piece(g, box, c, x, y, z, w, h, d);
 }
-const paint = () =>
-  new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, side: T.DoubleSide });
-const bakedMat = paint();
-// Trees, rocks and undergrowth use this paint: a crown, a boulder or a bush that comes between
-// the camera and the player, or the fighters of a battle, dissolves right at the lens and all
-// along the line of sight, instead of hiding them.
-// Buildings stay solid; the camera stays out.
-const softMat = nearFade(paint(), 1.4, 4.2, true);
+// Both materials read the baked surface tags and the light level of the scene. Only foliage
+// and rocks fade when they come between the camera and the player; buildings remain solid.
+const bakedMat = sceneryMaterial(),
+  softMat = sceneryMaterial({ sight: true });
 const melts = /^p:(oak|pine|birch|forest|sakura|palm|deadTree|boulder|rock|bush|fern)|^arch$/,
   trees = /^(oak|pine|birch|forest|sakura|palm|deadTree)$/;
 // Fuse each art prototype to a single indexed, vertex-coloured mesh before instancing.
@@ -155,8 +150,8 @@ export function bake(group) {
   geo.computeBoundingSphere();
   return geo;
 }
-export function made(group) {
-  const mesh = new T.Mesh(bake(group), bakedMat);
+export function made(group, material = bakedMat) {
+  const mesh = new T.Mesh(bake(group), material);
   mesh.receiveShadow = mesh.castShadow = true;
   return mesh;
 }

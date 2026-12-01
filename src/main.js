@@ -12,6 +12,7 @@ atlas.shore = shore; // the map panel draws its coast from the real shoreline
 import './interface.css';
 import { createUI } from './interface.js';
 import { World } from './world.js';
+import { getSurfaceQuality, setSurfaceQuality } from './render/surfaces.js';
 import { FieldSound } from './sound.js';
 import { shownSize } from './scale.js';
 import { padAt } from './roomwalk.js';
@@ -101,6 +102,7 @@ function prefs() {
       reduced = typeof d.reduced === 'boolean' ? d.reduced : reduced;
     }
   } catch {}
+  setSurfaceQuality({ reducedMotion: reduced });
   sound.setMute(mute);
 }
 function prefsSave() {
@@ -691,6 +693,7 @@ function dispatch(action, payload) {
   }
   if (action === 'reduced') {
     reduced = typeof payload === 'boolean' ? payload : !reduced;
+    setSurfaceQuality({ reducedMotion: reduced });
     prefsSave();
     sync();
     return;
@@ -1079,6 +1082,7 @@ function diagnostics() {
     photo,
     fps: Math.round(world?.fps || 0),
     resolutionScale: world?.cap,
+    surfaceQuality: getSurfaceQuality(),
     triangles: (world?.finish.stats || world?.renderer.info.render)?.triangles,
     calls: (world?.finish.stats || world?.renderer.info.render)?.calls,
     webgl2: world?.renderer.capabilities.isWebGL2 || false,

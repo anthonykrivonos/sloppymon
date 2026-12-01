@@ -48,9 +48,10 @@ Not a cartoon, not a toy, not clay, not low-poly.
 
 ## Surfaces: how a model says what it is made of
 
-Every vertex of a character, a building, a prop or a room carries what its surface is, and one
-family of physically based materials in `src/render/surfaces.js` draws it. No model picks its own
-material any more.
+The model identifies each surface; the renderer does not guess from colour. Characters, buildings,
+props and rooms can share the physically based materials in `src/render/surfaces.js` by supplying
+the attributes below. A preview with temporary tags is not a finished model: verify the authored
+geometry both up close and in the game.
 
 Per-vertex attributes (all `Float32`):
 
@@ -89,6 +90,11 @@ roomMaterial(); // rooms and battle halls
 coat(mesh, 16); // shells of fur, hair or feathers over a mesh; null when it has none
 ```
 
+`warmSurfaces(renderer)` generates the shared texture data once and uploads it for that WebGL
+context. `setSurfaceQuality({ low, reducedMotion })` controls the optional coat layers without
+changing the base surface. The renderer thins layers with distance and screen size, up to the
+remaining triangle and draw budgets for the scene.
+
 ## Budgets
 
 Measured at 1920×1080 on the machine the game is built on; the game must hold 60 frames a second
@@ -97,5 +103,5 @@ there with room to spare, so a whole frame stays under 11 ms.
 - A field view: up to 900,000 triangles and 320 draw calls.
 - A battle: up to 1,200,000 triangles (fur shells included) and 200 draw calls.
 - A room: up to 300,000 triangles and 120 draw calls with its company.
-- Small screens and slow devices keep the existing low path (`World.low`): fewer shells, no
-  second passes.
+- Small screens and software rendering use the low path (`World.low`): no fur shells. Reduced
+  motion also disables shells; the base material still draws the fur, feathers or hair.

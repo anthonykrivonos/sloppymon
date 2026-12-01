@@ -54,6 +54,9 @@ motion is judged where a covered window draws one frame a second: start a move, 
 - **Camera, picture and pacing.**
   - The follow camera always stops in front of the first wall, however close.
   - The near-camera fade fits the shaders three.js ships for trees, rocks and grass.
+  - Surface tests check the material tags, the direction of grain after baking and the night-glow
+    mask. Coat tests exercise fur-only triangle selection, clone independence, distance and scene
+    budgets, and the low-device and reduced-motion settings.
   - The resolution scaler gives up detail only for a device that is really slow, wins it back after
     a smooth stretch, and ignores a browser that is rationing frames.
 - **Rooms.** Each of the 41 buildings has a room; a walk over its floor by the game's own rule

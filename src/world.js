@@ -10,6 +10,7 @@ import { sightFocus } from './dissolve.js';
 import { roomFree } from './roomwalk.js';
 import { fitCreature } from './scale.js';
 import { setupPicture, createDaylight, lightRoom } from './render/light.js';
+import { setSurfaceQuality, warmSurfaces } from './render/surfaces.js';
 import { BattleView, shadow } from './encounter-scene.js';
 import { spots, lens, chooseStage } from './stage.js';
 import { interiorFor } from './interiors.js';
@@ -28,6 +29,9 @@ import {
 import { BIOMES } from './core/game.js';
 const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   mix = T.MathUtils.lerp;
+// Leave headroom for effects and transparent objects drawn after the fur and feather layers.
+const fieldCoatBudget = { triangles: 880000, calls: 308 },
+  battleCoatBudget = { triangles: 1180000, calls: 188 };
 function dirLerp(a, b, t) {
   return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 }
@@ -200,11 +204,13 @@ export class World {
       dbg = gl.getExtension('WEBGL_debug_renderer_info'),
       gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
     this.low = narrow || /swiftshader|llvmpipe|software/i.test(gpu);
+    setSurfaceQuality({ low: this.low }); // before constructing any actors
     this.gpu = gpu;
     this.cap = this.low ? 1 : Math.min(devicePixelRatio || 1, 1.65);
     this.pacer = createPacer(this.cap);
     this.renderer.setPixelRatio(this.cap);
     setupPicture(this.renderer);
+    warmSurfaces(this.renderer); // upload the procedural textures behind the loading screen
     this.finish = new Finish(this.renderer, !this.low);
     this.scene = new T.Scene();
     this.daylight = createDaylight(this.scene, this.low);
@@ -238,11 +244,13 @@ export class World {
     this.mode = 'title';
     this.room = null;
     this.indoor = new T.Scene();
+    this.indoor.userData.coatBudget = { triangles: 286000, calls: 112 };
     lightRoom(this.indoor);
     this.roomCache = new Map();
     this.relics = new Map();
     this.happyUntil = 0;
     this.battle = new BattleView();
+    this.battle.scene.userData.coatBudget = battleCoatBudget;
     this.wild = wildlife();
     this.nearWild = [];
     this.npcs = people.map((p) => ({ ...p }));
@@ -549,6 +557,7 @@ export class World {
     // A fight indoors is drawn in its own hall. A fight outdoors is staged in this scene, where
     // the player stands, so everything below keeps running and only the camera changes.
     const fight = this.battle.active && this.battle.field;
+    this.scene.userData.coatBudget = fight ? battleCoatBudget : fieldCoatBudget;
     if (this.battle.active && !fight) {
       const c = this.battle.update(t, dt, this.cam.aspect, reduced);
       this.finish.render(this.battle.scene, c);

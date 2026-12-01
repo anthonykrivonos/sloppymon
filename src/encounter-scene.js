@@ -7,6 +7,7 @@ import { rand32, clamp } from './atlas.js';
 import { fitCreature } from './scale.js';
 import { spots, lens } from './stage.js';
 import { lightHall } from './render/light.js';
+import { roomMaterial } from './render/surfaces.js';
 import { trainerFor } from './core/game.js';
 import { createEffects } from './render/effects.js';
 import { BALL, STRIKE, breakout } from './turn.js';
@@ -111,7 +112,7 @@ function stageEnv(biome, indoor, town, bout) {
     disc(cave ? '#c0b39b' : sea ? '#dfcf9e' : '#c2c888', -1.67, -0.013, 0.66, 1.5, 0.038, 0.71);
     disc(cave ? '#c0b39b' : sea ? '#dfcf9e' : '#c2c888', 1.74, -0.013, -0.7, 1.48, 0.04, 0.7);
   }
-  const result = made(g);
+  const result = made(g, indoor ? roomMaterial() : undefined);
   // The glow is kept apart from the baked hall, unlit, so the finishing pass makes it bloom.
   // It is already placed for the baked hall's lowered floor.
   if (glow) result.add(glow);

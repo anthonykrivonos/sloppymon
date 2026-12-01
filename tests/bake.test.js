@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import * as T from 'three';
-import { bake } from '../src/setpieces.js';
-import { surface, SURF } from '../src/render/surfaces.js';
+import { bake, made } from '../src/setpieces.js';
+import { makeBuilding } from '../src/art/scenery.js';
+import { roomMaterial, sceneryMaterial, surface, SURF } from '../src/render/surfaces.js';
 
 const plank = () => {
   const g = new T.BoxGeometry(1, 0.1, 0.2),
@@ -56,6 +57,18 @@ test('baking keeps what every vertex is made of, and turns its grain with the pa
     expect([flow.getX(i), flow.getY(i), flow.getZ(i)]).toEqual([0, 0, 0]);
     expect(glow.getX(i)).toBe(0);
   }
+});
+
+test('the Pokémon Center draws its window mask, and the abandoned Mansion stays dark', () => {
+  const center = made(makeBuilding('center', { town: 'viridian' }));
+  expect(center.material).toBe(sceneryMaterial());
+  const mask = center.geometry.getAttribute('glow');
+  expect(mask.count).toBe(center.geometry.getAttribute('position').count);
+  expect(mask.array.some((x) => x === 0)).toBe(true);
+  expect(mask.array.some((x) => x > 0)).toBe(true);
+  const mansion = made(makeBuilding('mansion', { town: 'cinnabar' }));
+  expect(mansion.geometry.getAttribute('glow')?.array.some((x) => x > 0) ?? false).toBe(false);
+  expect(made(new T.Group(), roomMaterial()).material).toBe(roomMaterial());
 });
 
 test('a prototype that says nothing about its surface is baked as before', () => {

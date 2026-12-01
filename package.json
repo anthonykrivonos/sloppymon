@@ -8,7 +8,7 @@
     "dev": "bun tools/serve.js --dev",
     "start": "bun tools/serve.js",
     "build": "bun tools/build.js",
-    "test": "bun test tests src/art/actors/actors.test.js",
+    "test": "bun test tests src/art/actors/actors.test.js src/render/surfaces/coat.test.js",
     "qa:browser": "bun tools/qa-server.js",
     "check": "bun run test && bun tools/build.js"
   },
