@@ -585,6 +585,88 @@ export function museum() {
   pool(r, 0, -3.0, 3.2, '#fff3d6', 0.1, 2.0);
   pool(r, -4.4, -3.4, 1.8, '#fff3d6', 0.09);
   pool(r, 4.5, -3.6, 1.8, '#fff3d6', 0.09);
+  // company and things to use
+  r.company(
+    'Boy',
+    'youngster',
+    -2.9,
+    -1.9,
+    PI,
+    'Aerodactyl had teeth like saw blades. I asked if I could touch one. I could not.',
+  );
+  r.company(
+    'Researcher',
+    'scientist',
+    3.3,
+    -1.9,
+    PI,
+    'We brought the shuttle in through the roof, piece by piece. The Moon Stone came in my pocket.',
+  );
+  r.use(
+    'Read the plate',
+    0,
+    -2.45,
+    'Aerodactyl',
+    'A hunter of the ancient skies, raised from a drop of amber. Its wings were wider than this plinth by a good deal.',
+    { h: 3.6 },
+  );
+  r.use(
+    'Read the plate',
+    -4.3,
+    -2.75,
+    'Kabutops',
+    'It swam with its sickles folded and cut down its prey in a single pass. Found in rock that was once a sea floor.',
+    { h: 2.8 },
+  );
+  r.use(
+    'Read the plate',
+    4.5,
+    -2.85,
+    'Space shuttle',
+    'A model at one-tenth size. It flew to where the Moon Stones fall from, or so the label hopes.',
+    { h: 3.5 },
+  );
+  r.use(
+    'Look in the case',
+    2.5,
+    -4.6,
+    'Moon Stone',
+    'A meteorite found on Mt. Moon. Some Pokémon change at its touch. Nobody yet knows why.',
+    { h: 2.0 },
+  );
+  r.use(
+    'Look in the case',
+    -6.25,
+    -0.9,
+    'Helix Fossil',
+    'The coiled shell of Omanyte. Mt. Moon gives one up in a lucky year.',
+    { h: 2.0 },
+  );
+  r.use(
+    'Look in the case',
+    -6.25,
+    0.9,
+    'Dome Fossil',
+    'The shield of Kabuto, plated like armour. Its twin from Mt. Moon is promised to this museum.',
+    { h: 2.0 },
+  );
+  r.use(
+    'Look in the case',
+    6.25,
+    0.2,
+    'Old Amber',
+    'Ancient resin, warm in colour. Something is caught inside it, folded small.',
+    { h: 2.0 },
+  );
+  r.use(
+    'Look at the desk',
+    -4.9,
+    2.8,
+    'Front desk',
+    '“Admission ₽50. Children and Pikachu free.” The till is open and the attendant has gone to lunch.',
+    { h: 1.5 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 1.7, z: -1.4 },

@@ -10,7 +10,7 @@ const LEAF = '#4fae5f',
   SOIL = '#8a6a4c',
   BLOOMS = ['#ff6f7a', '#ffd84a', '#ff9fc4', '#ffffff', '#b98cf0', '#ff9a4a'];
 
-function flower(r, x, z, col, s = 1, y = 0.12) {
+export function flower(r, x, z, col, s = 1, y = 0.12) {
   const h = (0.3 + ((((x * 7.3 + z * 3.1) % 1) + 1) % 1) * 0.14) * s;
   r.rod(ink('#3f9a52'), [x, y, z], [x, y + h, z], 0.014 * s, { seg: 4, cap: false });
   r.ball(ink(col), x, y + h, z, 0.085 * s, 0.07 * s, 0.085 * s, { seg: 6, rings: 4 });
@@ -21,7 +21,7 @@ function flower(r, x, z, col, s = 1, y = 0.12) {
   });
 }
 // A bed with a stone kerb, full of flowers in rows.
-function bed(r, x, z, w, d, seed) {
+export function bed(r, x, z, w, d, seed) {
   const rnd = dice(seed);
   r.prism(ink('#fbf5e6'), roundRect(w, d, 0.3, 4, x, z), 0, 0.16, { r: 0.04 });
   r.floor(
@@ -47,7 +47,7 @@ function bed(r, x, z, w, d, seed) {
   r.solid(x, z, w, d);
 }
 // A small tree clipped to a ball, as the ones that need Cut.
-function tree(r, x, z, s = 1) {
+export function tree(r, x, z, s = 1) {
   r.cyl(ink('#9a6e45'), x, 0, z, 0.09 * s, 0.75 * s, { rt: 0.06 * s, seg: 8, b: 0 });
   r.ball(ink(LEAF), x, 1.08 * s, z, 0.5 * s, 0.46 * s, 0.5 * s, { seg: 14, rings: 8 });
   r.ball(ink('#63c06c'), x + 0.2 * s, 1.32 * s, z + 0.12 * s, 0.3 * s, 0.27 * s, 0.3 * s, {
@@ -61,7 +61,7 @@ function tree(r, x, z, s = 1) {
   r.blot(x, z, 0.5 * s, { a: 0.3 });
   r.solid(x, z, 0.5 * s, 0.5 * s);
 }
-function hedge(r, x, z, w, d) {
+export function hedge(r, x, z, w, d) {
   r.slab(ink('#439a55'), x, 0, z, w, 0.7, d, { cr: 0.22, r: 0.12 });
   const n = Math.round(Math.max(w, d) / 0.55);
   for (let i = 0; i < n; i++) {
@@ -80,7 +80,7 @@ function hedge(r, x, z, w, d) {
   r.shadow(x, z, w, d, { a: 0.28 });
   r.solid(x, z, w, d);
 }
-function bench(r, x, z, ry) {
+export function bench(r, x, z, ry) {
   r.at(x, 0, z, ry, () => {
     for (const s of [-1, 1]) {
       r.box(ink(WHITE), s * 0.6, 0, 0.12, 0.07, 0.42, 0.07, { r: 0.015 });
@@ -120,7 +120,14 @@ export function gymCeladon() {
     });
   tiles(r, { x0: -hw, x1: hw, z0: north, z1: 6.6, size: 1, gap: 0, cols: ['#86d473', '#7ccb69'] });
   doormat(r, '#4fae5f', { edge: '#fff6dc' });
-  statues(r, { stone: '#d9e6d2', pale: '#eef6ea', base: '#8fbf86' });
+  statues(r, {
+    stone: '#d9e6d2',
+    pale: '#eef6ea',
+    base: '#8fbf86',
+    gym: 'Celadon Gym',
+    plate:
+      'Celadon City Pokémon Gym. Leader: Erika, the princess who loves all that grows. Winners so far: Blue.',
+  });
 
   // the stone path: up from the door, round the middle bed, on to the terrace
   const path = ink(STONE, 'up'),
@@ -217,6 +224,48 @@ export function gymCeladon() {
     }
   badge(r, 'rainbow', 0, 3.7, north, 0.78, { rim: WHITE, field: '#f7fff2', glow: '#f4ffd8' });
   pool(r, 0, 0.35, 3.4, '#fffad8', 0.07);
+  // company and things to use
+  r.company(
+    'Lass',
+    'lass',
+    -2.6,
+    2.0,
+    0.6,
+    'Only girls train here, mostly. Erika let you in because your Pikachu was polite to the flowers.',
+  );
+  r.company(
+    'Beauty',
+    'beauty',
+    2.4,
+    -1.2,
+    -0.9,
+    'Tangela, Weepinbell, Gloom: powders and spores in the air. Bring something that burns, or something that flies.',
+  );
+  r.company(
+    'Cooltrainer',
+    'ace',
+    -1.9,
+    -2.6,
+    0.5,
+    'Do not step in the beds. Erika forgives a lost match sooner than a crushed tulip.',
+  );
+  r.use(
+    'Smell the flowers',
+    0,
+    0.35,
+    'Round bed',
+    'Tulips in rings of red, yellow and pink round a clipped tree. Not a petal out of place.',
+    { reach: 1.9, h: 2.3 },
+  );
+  r.use(
+    'Look at the flower bed',
+    5.1,
+    1.7,
+    'Flower bed',
+    'Each row is one colour, and each colour has a brass label: “For calm.” “For courage.” “For Gloom, who likes the smell.”',
+    { h: 1.1 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -3.75 },

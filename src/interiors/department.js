@@ -1,6 +1,6 @@
 // The Celadon Department Store: the square counter in the middle with the clerk inside it, the
 // directory of the five floors, the lift, the escalator, a wall of televisions, drink machines.
-import { Room, TAU, arc, outline, roundRect, sheer } from './kit.js';
+import { Room, PI, TAU, arc, outline, roundRect, sheer } from './kit.js';
 import { shell, tiles, ink, FLOOR } from './shell.js';
 import { plant, sofa, doormat, pool, pokeball, potion, wallBall, WHITE, DARK } from './props.js';
 import { gondola } from './mart.js';
@@ -356,6 +356,88 @@ export function department() {
   plant(r, -6.3, 4.4, { kind: 'broad', s: 1.0, pot: WHITE });
   plant(r, -6.35, -2.2, { kind: 'broad', s: 0.95, pot: WHITE, seed: 3 });
   pool(r, 0, 1.2, 3.0, '#fff6dc', 0.08, 1.8);
+  // company and things to use
+  r.company(
+    'Shopper',
+    'beauty',
+    -2.9,
+    1.9,
+    0.4,
+    'Five floors and a roof. I start at the top and let the escalator do the choosing.',
+  );
+  r.company(
+    'Boy',
+    'youngster',
+    3.45,
+    -3.75,
+    PI,
+    'The machine ate my coin and gave me nothing. I am telling the clerk. After one more try.',
+  );
+  r.company(
+    'Old man',
+    'gentleman',
+    -3.3,
+    -4.0,
+    PI,
+    'In my day one television was a marvel. Now a whole wall of them, and every one shows a game.',
+  );
+  r.use(
+    'Read the directory',
+    0,
+    north,
+    'Directory',
+    '1F Service counter · 2F Trainer’s market · 3F Games · 4F Gifts and stones · 5F Medicines · Roof: drinks. The upper floors are being refitted; the clerk here sells the essentials.',
+    { h: 4.2 },
+  );
+  r.use(
+    'Use the drink machine',
+    2.6,
+    north + 0.38,
+    'Drink machines',
+    'Fresh Water, Soda Pop, Lemonade. A SOLD OUT lamp glows on all three.',
+    { reach: 1.5, h: 2.4 },
+  );
+  r.use(
+    'Watch the screens',
+    -2.5,
+    north + 0.3,
+    'Televisions',
+    'Five screens, five games. On one a tiny trainer walks into tall grass, and the picture flashes.',
+    { reach: 1.5, h: 2.3 },
+  );
+  r.use(
+    'Call the lift',
+    -5.85,
+    north,
+    'Lift',
+    'Stuck between floors. A note: “Please take the escalator. Sorry. — The management.”',
+    { h: 2.9 },
+  );
+  r.use(
+    'Look up the escalator',
+    5.4,
+    -4.0,
+    'Escalator',
+    'It climbs to the second floor. A rope, and a sign: REFIT IN PROGRESS.',
+    { reach: 1.4, h: 2.8 },
+  );
+  r.use(
+    'Look at the dolls',
+    -4.6,
+    2.9,
+    'Poké Dolls',
+    'Pikachu and Clefairy, stitched smiles and all. The tag says they are good for distracting wild Pokémon.',
+    { h: 1.5 },
+  );
+  r.use(
+    'Look at the stones',
+    -1.72,
+    cz,
+    'Stones',
+    'Fire, Water, Thunder, Leaf and Moon: five stones under glass, each waiting for the one Pokémon it was meant for.',
+    { reach: 1.5, h: 1.6 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -2.25 },

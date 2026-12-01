@@ -11,7 +11,7 @@ const TEAL = '#35a89c',
   IRON = '#5b6f86';
 
 // The Silph mark: a ring with an S-curve through it. put(colour, points).
-function logo(put, x, y, R, col = TEAL, bg = WHITE) {
+export function logo(put, x, y, R, col = TEAL, bg = WHITE) {
   put(col, arc(x, y, R, 0, TAU, 28), 0);
   put(bg, arc(x, y, R * 0.8, 0, TAU, 24), 1);
   put(
@@ -32,7 +32,7 @@ function logo(put, x, y, R, col = TEAL, bg = WHITE) {
   );
 }
 // Team Rocket's R, on a black banner.
-function rocketBanner(r, x, y0, y1, z, w) {
+export function rocketBanner(r, x, y0, y1, z, w) {
   r.wall(
     ink('#2a2c36', 'south'),
     [
@@ -73,7 +73,7 @@ function rocketBanner(r, x, y0, y1, z, w) {
   });
 }
 // A lift: two steel doors, a call button, the floor lamps above.
-function lift(r, x, z) {
+export function lift(r, x, z) {
   r.box(ink(IRON, 'south'), x, 0, z + 0.04, 1.7, 2.5, 0.08, { r: 0.02 });
   for (const s of [-1, 1])
     r.box(ink(STEEL, 'south'), x + s * 0.37, 0.04, z + 0.07, 0.7, 2.2, 0.06, {
@@ -102,7 +102,7 @@ function lift(r, x, z) {
   r.rect(ink(IRON, 'up'), x, z + 0.5, 1.6, 0.7, FLOOR + 0.003);
 }
 // The security door, shut: it wants a Card Key.
-function vaultDoor(r, x, z) {
+export function vaultDoor(r, x, z) {
   r.box(ink(IRON, 'south'), x, 0, z + 0.04, 1.5, 2.4, 0.08, { r: 0.02 });
   r.box(ink('#7d8fa6', 'south'), x, 0.04, z + 0.08, 1.2, 2.2, 0.06, { r: 0.015, m: 'gloss' });
   for (let i = 0; i < 6; i++)
@@ -130,7 +130,7 @@ function vaultDoor(r, x, z) {
   r.panel(ink('#3d4a5c', 'south'), x + 0.95, 1.14, 0.12, 0.16, z + 0.057);
 }
 // A warp tile: squares of light, one inside the other.
-function warp(r, x, z) {
+export function warp(r, x, z) {
   r.floor(
     ink(IRON, 'up'),
     roundRect(1.0, 1.0, 0.1, 3, x, z).map((p) => [p[0], p[1]]),
@@ -358,6 +358,68 @@ export function silph() {
     pulse.color.setScalar(0.55 + 0.45 * (Math.sin(t * 4) > 0 ? 1 : 0.3));
     warpGlow.color.setScalar(0.65 + 0.35 * Math.sin(t * 2.6));
   });
+  // company and things to use; the two warp tiles carry the player from wall to wall
+  r.company(
+    'Silph researcher',
+    'scientist',
+    -2.9,
+    -1.5,
+    0.5,
+    'They marched the president up to his office and took the lift keys. Those two at his desk are not staff, whatever their badges say.',
+  );
+  r.company(
+    'Receptionist',
+    'beauty',
+    -4.2,
+    2.05,
+    0,
+    'Welcome to Silph Co. All appointments are cancelled today. And tomorrow. Please do not ask me why.',
+  );
+  r.company(
+    'Rocket grunt',
+    'rocket',
+    4.4,
+    -4.1,
+    -0.3,
+    'This door stays shut. Boss’s orders. No Card Key, no entry. And no, I have not lost mine.',
+  );
+  r.warp(-5.9, 0.7, 5.9, 0.7, 0.45);
+  r.use(
+    'Look at the Master Ball',
+    0.9,
+    dz,
+    'Master Ball',
+    'A purple ball marked with an M: Silph’s prototype, said never to miss. It is chained to the desk.',
+    { h: 1.7 },
+  );
+  r.use(
+    'Call the lift',
+    -5.75,
+    north,
+    'Lift',
+    'The lift is held on the eleventh floor. Someone has taped a red R over the call button.',
+    { h: 2.9 },
+  );
+  r.use('Try the door', 5.6, north, 'Security door', 'The reader blinks red: CARD KEY REQUIRED.', {
+    h: 2.9,
+  });
+  r.use(
+    'Read the visitors’ book',
+    -4.2,
+    2.9,
+    'Front desk',
+    'The last signatures in the book: “Jessie”, “James”, and a paw print.',
+    { reach: 1.5, h: 1.5 },
+  );
+  r.use(
+    'Look at the screen',
+    4.6,
+    -1.6,
+    'Staff computer',
+    'A report, left open: “Porygon project, trial 12. It ate the spreadsheet again.”',
+    { reach: 1.9, h: 2.0 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -2.5 },

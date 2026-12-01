@@ -12,7 +12,7 @@ const OLIVE = '#6f8a5c',
 const DIRS = { N: 0, E: -PI / 2, S: PI, W: PI / 2 };
 
 // A spinner plate: a dark tile with two bright chevrons that point the way it sends you.
-function arrow(r, x, z, dir) {
+export function arrow(r, x, z, dir) {
   r.at(x, 0, z, DIRS[dir], () => {
     r.floor(
       ink(SLATE, 'up'),
@@ -41,7 +41,7 @@ function arrow(r, x, z, dir) {
   });
 }
 // A stop plate, where a track of arrows ends.
-function stop(r, x, z) {
+export function stop(r, x, z) {
   r.floor(
     ink(SLATE, 'up'),
     roundRect(0.92, 0.92, 0.1, 3, x, z).map((p) => [p[0], p[1]]),
@@ -53,7 +53,7 @@ function stop(r, x, z) {
   r.floor(ink(SLATE, 'up'), arc(x, z, 0.15, 0, TAU, 12), FLOOR + 0.0075);
 }
 // Persian in gold, seated on a plinth, a red jewel on its brow.
-function persian(r, x, z, ry) {
+export function persian(r, x, z, ry) {
   r.at(x, 0, z, ry, () => {
     const gold = ink('#f2c14e'),
       dark = ink('#c9952b');
@@ -101,7 +101,7 @@ function persian(r, x, z, ry) {
   });
 }
 // A banner on the far wall.
-function banner(r, x, y0, y1, z, w, col) {
+export function banner(r, x, y0, y1, z, w, col) {
   r.wall(
     ink(col, 'south'),
     [
@@ -130,7 +130,7 @@ function banner(r, x, y0, y1, z, w, col) {
   r.box(ink(GOLD, 'south'), x, y1 - 0.03, z + 0.04, w + 0.2, 0.07, 0.07, { r: 0.02, m: 'gloss' });
 }
 // A pillar of rough rock bound with a gold ring.
-function pillar(r, x, z, h, seed) {
+export function pillar(r, x, z, h, seed) {
   const rnd = dice(seed),
     prof = [[0, 0]];
   for (let i = 0; i <= 7; i++)
@@ -180,7 +180,14 @@ export function gymViridian() {
     grout: '#c4b084',
   });
   doormat(r, OLIVE, { edge: '#f6e9b8' });
-  statues(r, { stone: '#d6cdb6', pale: '#ebe4d2', base: '#8f9a7a' });
+  statues(r, {
+    stone: '#d6cdb6',
+    pale: '#ebe4d2',
+    base: '#8f9a7a',
+    gym: 'Viridian Gym',
+    plate:
+      'Viridian City Pokémon Gym. Leader: the name has been filed off the brass. Winners so far: Blue.',
+  });
   r.box(ink(GOLD, 'south'), 0, 4.2, north + 0.012, hw * 2, 0.1, 0.024, { r: 0, m: 'gloss' });
 
   // the red carpet from the door to Giovanni, widening before him
@@ -278,6 +285,64 @@ export function gymViridian() {
 
   const arrows = r.own('glow:arrows');
   r.tick((t) => arrows.color.setScalar(0.7 + 0.3 * Math.sin(t * 3.2)));
+  // company and things to use
+  r.company(
+    'Cooltrainer',
+    'ace',
+    -4.2,
+    3.2,
+    0.8,
+    'The plates flung you wherever their arrows pointed… until the motors were switched off for cleaning.',
+  );
+  r.company(
+    'Black Belt',
+    'blackbelt',
+    3.5,
+    -2.7,
+    -0.7,
+    'The leader here was away for years. Now he is back, and nobody asks where he has been.',
+  );
+  r.company(
+    'Tamer',
+    'tamer',
+    -3.5,
+    -2.9,
+    0.7,
+    'Dugtrio, Persian, the Nido pair, Rhydon. Water and Grass for the big one. That is all the help you get.',
+  );
+  r.use(
+    'Look at the arrow plate',
+    -2.5,
+    1.5,
+    'Arrow plate',
+    'Two bright chevrons on a dark plate. In the old days one step sent you spinning down the hall like a top.',
+    { reach: 1.2, h: 0.8 },
+  );
+  r.use(
+    'Look at the statue',
+    -2.3,
+    -4.35,
+    'Golden Persian',
+    'Persian in gold, a ruby at its brow. The plinth reads: “To the Boss, from his loyal staff.”',
+    { reach: 1.5, h: 2.1 },
+  );
+  r.use(
+    'Look at the statue',
+    2.3,
+    -4.35,
+    'Golden Persian',
+    'The twin of the other, down to the whiskers. Its ruby follows you across the room.',
+    { reach: 1.5, h: 2.1 },
+  );
+  r.use(
+    'Look at the desk',
+    0.95,
+    north + 0.4,
+    'The leader’s desk',
+    'A globe, a cactus, and a ledger locked with a little brass R.',
+    { h: 1.5 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -3.85 },

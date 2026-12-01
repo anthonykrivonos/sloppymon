@@ -12,7 +12,7 @@ const INDIGO = '#5a5fb4',
   CRIMSON = '#c4343c';
 
 // Dragonair in blue stone, rearing on a plinth: the horn, the little wings at its head, the orbs.
-function dragonair(r, x, z, ry) {
+export function dragonair(r, x, z, ry) {
   r.at(x, 0, z, ry, () => {
     const blue = ink('#5c8fe6'),
       white = ink('#f4f8ff');
@@ -98,7 +98,9 @@ function dragonair(r, x, z, ry) {
   });
 }
 // A brazier on a stand, burning blue.
-function brazier(r, x, z) {
+export function brazier(r, x, z, o = {}) {
+  const fire = o.fire || ['#3f7bff', '#7fc0ff', '#eaf6ff'],
+    halo = ink(o.halo || '#6fb0ff', 'raw');
   r.puck(ink(DEEP), x, 0, z, 0.3, 0.08, { r: 0.03, seg: 14 });
   r.lathe(
     ink(GOLD),
@@ -117,15 +119,15 @@ function brazier(r, x, z) {
     { seg: 14, m: 'gloss' },
   );
   [
-    ['#3f7bff', 1, 1.1],
-    ['#7fc0ff', 0.68, 1.4],
-    ['#eaf6ff', 0.36, 1.8],
-  ].forEach(([c, s, k], i) =>
+    [fire[0], 1, 1.1],
+    [fire[1], 0.68, 1.4],
+    [fire[2], 0.36, 1.8],
+  ].forEach(([c, s, k]) =>
     r.lathe(
       ink(c, 'raw', k),
       x,
       1.22,
-      z + i * 0.02,
+      z + 0.24 * (1 - s) + (s < 1 ? 0.06 : 0),
       [
         [0, 0],
         [0.24 * s, 0.14 * s, 's'],
@@ -136,16 +138,16 @@ function brazier(r, x, z) {
       { seg: 8, m: 'glow:flame' },
     ),
   );
-  r.glow(ink('#6fb0ff', 'raw'), x, 1.6, z + 0.2, 1.3, { k: 0.3, m: 'halo:flame' });
-  r.glow(ink('#6fb0ff', 'raw'), x, FLOOR + 0.06, z, 1.5, { face: 'up', k: 0.18, m: 'halo:flame' });
+  r.glow(halo, x, 1.6, z + 0.2, 1.3, { k: 0.3, m: 'halo:flame' });
+  r.glow(halo, x, FLOOR + 0.06, z, 1.5, { face: 'up', k: 0.18, m: 'halo:flame' });
   r.blot(x, z, 0.36, { a: 0.3 });
   r.solid(x, z, 0.6, 0.6);
 }
 // A banner of one of the Four, with their sign: ice, a fist, a ghost's eye, a dragon's claw.
-function banner(r, x, z, col, sign) {
-  const y0 = 1.7,
-    y1 = 4.3,
-    w = 1.1;
+export function banner(r, x, z, col, sign, o = {}) {
+  const y0 = o.y0 ?? 1.7,
+    y1 = o.y1 ?? 4.3,
+    w = o.w ?? 1.1;
   r.wall(
     ink(col, 'south'),
     [
@@ -172,7 +174,7 @@ function banner(r, x, z, col, sign) {
     { concave: true },
   );
   r.box(ink(GOLD, 'south'), x, y1 - 0.03, z + 0.04, w + 0.2, 0.07, 0.07, { r: 0.02, m: 'gloss' });
-  const cy = 3.25,
+  const cy = o.cy ?? 3.25,
     q = (c, pts, f) => r.wall(ink(c, 'south'), pts, z + 0.01, f);
   q(WHITE, arc(x, cy, 0.4, 0, TAU, 24));
   if (sign === 'ice')
@@ -205,15 +207,71 @@ function banner(r, x, z, col, sign) {
   }
   if (sign === 'dragon')
     for (let i = -1; i <= 1; i++)
-      r.wall(
-        ink(col, 'south'),
-        [
-          [x + i * 0.17 - 0.07, cy + 0.26],
-          [x + i * 0.17 + 0.07, cy + 0.26],
-          [x + i * 0.2, cy - 0.3],
-        ],
-        z + 0.012,
+      r.wall(ink(col, 'south'), claw(x + i * 0.19, cy, 1), z + 0.012, { concave: true });
+}
+/** One stroke of a claw mark, as a flat shape about x, y: broad at the top, a point below. */
+export function claw(x, y, s = 1) {
+  return [
+    [-0.14, 0.27],
+    [0.0, 0.27],
+    [0.07, 0.02],
+    [0.13, -0.29],
+    [-0.01, -0.03],
+  ].map(([u, v]) => [x + u * s, y + v * s]);
+}
+
+/** The great door of the Hall of Fame, in the far wall at `north`. dw, dh: its width and height. */
+export function fameDoor(r, north, dw = 2.6, dh = 3.1) {
+  r.box(ink(GOLD, 'south'), 0, 0, north + 0.06, dw + 0.5, dh + 0.1, 0.12, { r: 0.03, m: 'gloss' });
+  r.cyl(ink(GOLD, 'south'), 0, dh, north, dw / 2 + 0.25, 0.12, {
+    rx: PI / 2,
+    seg: 32,
+    b: 0.03,
+    m: 'gloss',
+  });
+  for (const s of [-1, 1]) {
+    r.box(ink(DEEP, 'south'), s * (dw / 4), 0.02, north + 0.1, dw / 2 - 0.03, dh, 0.1, {
+      r: 0.02,
+      m: 'gloss',
+    });
+    for (let j = 0; j < 3; j++)
+      r.panel(
+        ink('#4c52a6', 'south'),
+        s * (dw / 4),
+        dh * (0.177 + j * 0.306),
+        dw / 2 - 0.4,
+        dh * 0.226,
+        north + 0.152,
+        { m: 'gloss' },
       );
+    r.ball(ink(GOLD), s * 0.14, dh * 0.47, north + 0.17, 0.07, 0.07, 0.05, {
+      seg: 8,
+      rings: 5,
+      m: 'gloss',
+    });
+    for (let j = 0; j < 4; j++)
+      r.ball(
+        ink(GOLD),
+        s * (dw / 2 - 0.16),
+        dh * (0.13 + j * 0.258),
+        north + 0.16,
+        0.035,
+        0.035,
+        0.025,
+        {
+          seg: 6,
+          rings: 4,
+          m: 'gloss',
+        },
+      );
+  }
+  r.wall(ink(DEEP, 'south'), arc(0, dh, dw / 2, 0, PI, 20), north + 0.122, { m: 'gloss' });
+  wallBall(r, 0, dh + 0.42, north + 0.124, 0.5, { m: 'gloss' });
+  r.glow(ink('#fff0c4', 'raw'), 0, dh + 0.4, north + 0.2, 1.8, { k: 0.2 });
+  r.panel(ink('#fff3c9', 'raw', 1.6), 0, dh / 2 + 0.02, 0.035, dh, north + 0.152, {
+    m: 'glow:orb',
+  });
+  r.glow(ink('#fff0c4', 'raw'), 0, FLOOR + 0.06, north + 0.9, 1.6, { face: 'up', k: 0.2, rz: 0.8 });
 }
 
 /** The Indigo League. */
@@ -266,48 +324,7 @@ export function league() {
     );
   doormat(r, DEEP, { edge: '#f3e2a8' });
 
-  // the great door of the Hall of Fame
-  const dw = 2.6,
-    dh = 3.1;
-  r.box(ink(GOLD, 'south'), 0, 0, north + 0.06, dw + 0.5, dh + 0.1, 0.12, { r: 0.03, m: 'gloss' });
-  r.cyl(ink(GOLD, 'south'), 0, dh, north, dw / 2 + 0.25, 0.12, {
-    rx: PI / 2,
-    seg: 32,
-    b: 0.03,
-    m: 'gloss',
-  });
-  for (const s of [-1, 1]) {
-    r.box(ink(DEEP, 'south'), s * (dw / 4), 0.02, north + 0.1, dw / 2 - 0.03, dh, 0.1, {
-      r: 0.02,
-      m: 'gloss',
-    });
-    for (let j = 0; j < 3; j++)
-      r.panel(
-        ink('#4c52a6', 'south'),
-        s * (dw / 4),
-        0.55 + j * 0.95,
-        dw / 2 - 0.4,
-        0.7,
-        north + 0.152,
-        { m: 'gloss' },
-      );
-    r.ball(ink(GOLD), s * 0.14, 1.45, north + 0.17, 0.07, 0.07, 0.05, {
-      seg: 8,
-      rings: 5,
-      m: 'gloss',
-    });
-    for (let j = 0; j < 4; j++)
-      r.ball(ink(GOLD), s * (dw / 2 - 0.16), 0.4 + j * 0.8, north + 0.16, 0.035, 0.035, 0.025, {
-        seg: 6,
-        rings: 4,
-        m: 'gloss',
-      });
-  }
-  r.wall(ink(DEEP, 'south'), arc(0, dh, dw / 2, 0, PI, 20), north + 0.122, { m: 'gloss' });
-  wallBall(r, 0, dh + 0.42, north + 0.124, 0.5, { m: 'gloss' });
-  r.glow(ink('#fff0c4', 'raw'), 0, dh + 0.4, north + 0.2, 1.8, { k: 0.2 });
-  r.panel(ink('#fff3c9', 'raw', 1.6), 0, 1.57, 0.035, dh, north + 0.152, { m: 'glow:orb' });
-  r.glow(ink('#fff0c4', 'raw'), 0, FLOOR + 0.06, north + 0.9, 1.6, { face: 'up', k: 0.2, rz: 0.8 });
+  fameDoor(r, north);
 
   dragonair(r, -2.6, -4.3, 0.3);
   dragonair(r, 2.6, -4.3, -0.3);
@@ -348,6 +365,72 @@ export function league() {
     parts['glow:flame'].updateMatrix();
     orb.color.setScalar(0.7 + 0.3 * Math.sin(t * 1.9));
   });
+  // company and things to use: three of the Four wait by their banners
+  r.company(
+    'Lorelei',
+    'lorelei',
+    -5.3,
+    -2.5,
+    0.7,
+    'Ice is patient. It waits in every drop of water for its moment. So do I.',
+  );
+  r.company(
+    'Bruno',
+    'bruno',
+    -4.3,
+    -3.8,
+    0.5,
+    'Hrmph. Words are for afterwards. Train until your shadow is tired.',
+  );
+  r.company(
+    'Agatha',
+    'agatha',
+    4.4,
+    -3.7,
+    -0.5,
+    'Oak’s youngster, are you? He was a fine trainer once. Now he keeps a book. Show me you are more than a page in it.',
+  );
+  r.use(
+    'Look at the statue',
+    -2.6,
+    -4.3,
+    'Dragonair',
+    'Dragonair in blue stone, rising out of its own coil. Its orbs are said to change the weather on the plateau.',
+    { h: 3.4 },
+  );
+  r.use(
+    'Look at the statue',
+    2.6,
+    -4.3,
+    'Dragonair',
+    'The second Dragonair looks the other way, towards the sea. Lance set them so himself.',
+    { h: 3.4 },
+  );
+  r.use(
+    'Look at the door',
+    0.9,
+    north,
+    'Hall of Fame',
+    'The great door of the Hall of Fame. It opens for one trainer at a time, and only after five victories.',
+    { h: 4.0 },
+  );
+  r.use(
+    'Look at the portrait',
+    -hw,
+    -1.6,
+    'Portrait',
+    'A champion of long ago, cape thrown back. The plate reads only: “He asked for a harder league.”',
+    { reach: 1.5, h: 3.7 },
+  );
+  r.use(
+    'Look at the portrait',
+    hw,
+    0.9,
+    'Portrait',
+    'The newest frame holds a face you do not know yet. The brass plate under it is blank, and freshly polished.',
+    { reach: 1.5, h: 3.7 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -3.5 },

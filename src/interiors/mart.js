@@ -2,6 +2,7 @@
 // goods, a drinks cooler and two aisles of shelves.
 import { Room, PI, TAU, arc, outline, dice, sheer } from './kit.js';
 import { shell, tiles, ink } from './shell.js';
+import { martGuests } from './people.js';
 import {
   plant,
   bookcase,
@@ -56,6 +57,7 @@ export function wallShelves(r, x, z, w, h, seed, o = {}) {
     back: o.back || '#cfe6f7',
     kick: o.kick || BLUE,
     d: 0.46,
+    ry: o.ry,
     shelves: 4,
     seed,
     fill: (q, xa, xb, y, d, row, rnd) => {
@@ -364,10 +366,44 @@ export function mart() {
   plant(r, 5.4, -3.0, { kind: 'palm', s: 0.9, pot: BLUE, solid: false });
 
   pool(r, -1.2, -0.3, 3.0, '#f2fbff', 0.08, 2.2);
+  // things to look at
+  r.use(
+    'Look at the shelves',
+    0.55,
+    north + 0.25,
+    'Shelves',
+    'Potions in purple, Antidotes in yellow, Repel in green cans. The clerk sells Poké Balls and Potions over the counter; the rest is on order.',
+    { h: 2.4 },
+  );
+  r.use(
+    'Look in the cooler',
+    4.55,
+    north + 0.33,
+    'Cooler',
+    'Fresh Water, Soda Pop and Lemonade, all beaded with cold. A note on the door: “Display only. Thirsty trainers, try the roof of Celadon’s store.”',
+    { h: 2.4 },
+  );
+  r.use(
+    'Look at the offer',
+    -2.6,
+    1.6,
+    'This week’s offer',
+    'A pyramid of Poké Balls with a golden one on top. A small card says: “Not for sale. The clerk built it and is proud of it.”',
+    { h: 1.7 },
+  );
+  r.use(
+    'Look at the boxes',
+    -5.3,
+    0.75,
+    'Boxes',
+    'New stock from the wholesaler in Celadon, still taped shut.',
+    { h: 1.4 },
+  );
   return {
     obj: r.build(),
     npc: { x: -3.85, z: -3.2 },
     solids: [{ x: -3.6, z: (north - 1.69) / 2, w: 4.34, d: -1.69 - north }, ...r.solids],
+    guests: (b) => martGuests(b.town),
     bounds: { minX: -5.5, maxX: 5.5, minZ: north + 0.45, maxZ: 5.28 },
   };
 }

@@ -684,6 +684,48 @@ export function home() {
   plant(r, -4.4, 3.9, { kind: 'broad', s: 0.95, pot: '#e8a86b' });
   plant(r, 4.4, 3.9, { kind: 'palm', s: 0.95, pot: '#e8a86b' });
   pool(r, -0.95, -2.3, 1.5, '#fff1c9', 0.12, 1.0);
+  // things to use
+  r.use(
+    'Watch television',
+    0.95,
+    north + 0.3,
+    'Television',
+    'A film is on: four boys walking along a railway line into the hills. …Time you were on your way, too.',
+    { h: 1.9 },
+  );
+  r.use(
+    'Look at the console',
+    0.95,
+    -2.5,
+    'Game console',
+    'Your console. The cartridge is still in it, saved just before the last castle.',
+    { reach: 1.2, h: 0.8 },
+  );
+  r.use(
+    'Look at the bookshelf',
+    2.52,
+    north + 0.23,
+    'Bookshelf',
+    'Mom’s cookbooks, and your old picture books about the Pokémon of far-off lands.',
+    { h: 2.2 },
+  );
+  r.use(
+    'Look at the kitchen',
+    -2.9,
+    north + 0.35,
+    'Kitchen',
+    'Something is simmering. Mom slaps your hand away without looking round.',
+    { h: 1.6 },
+  );
+  r.use(
+    'Look up the stairs',
+    4.2,
+    -1.3,
+    'Stairs',
+    'Your room is upstairs. The bed is made: Mom has been in again.',
+    { reach: 1.3, h: 2.5 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: -0.75, z: 0.95 },

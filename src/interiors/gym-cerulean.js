@@ -121,14 +121,14 @@ function basin(r, x0, x1, z0, z1) {
   }
   r.solid(xc, zc, x1 - x0 + 0.2, z1 - z0 + 0.2);
 }
-function startBlock(r, x, z, n) {
+export function startBlock(r, x, z, n) {
   r.box(ink(WHITE), x, 0.02, z, 0.6, 0.34, 0.6, { r: 0.04, m: 'gloss' });
   r.box(ink(BLUE), x, 0.34, z - 0.02, 0.62, 0.07, 0.62, { r: 0.025, rx: -0.12, m: 'gloss' });
   for (let i = 0; i < n; i++)
     r.wall(ink(DEEP, 'south'), arc(x - (n - 1) * 0.06 + i * 0.12, 0.2, 0.04, 0, TAU, 8), z + 0.302);
   r.shadow(x, z, 0.6, 0.6, { a: 0.26, soft: 0.2 });
 }
-function ladder(r, x, z, dir) {
+export function ladder(r, x, z, dir) {
   for (const s of [-1, 1]) {
     r.pipe(
       ink('#d5dde4'),
@@ -153,7 +153,7 @@ function ladder(r, x, z, dir) {
     );
 }
 // The lifeguard's high chair.
-function highChair(r, x, z) {
+export function highChair(r, x, z) {
   const k = ink(WHITE);
   for (const sx of [-1, 1])
     for (const sz of [-1, 1])
@@ -180,7 +180,7 @@ function highChair(r, x, z) {
   r.solid(x, z, 0.9, 0.86);
 }
 // Staryu's shape, for the wall.
-function star(r, x, y, z, R, col, gem) {
+export function star(r, x, y, z, R, col, gem) {
   const pts = [];
   for (let i = 0; i < 10; i++) {
     const a = (i / 10) * TAU,
@@ -229,7 +229,14 @@ export function gymCerulean() {
     gap: 0.016,
   });
   doormat(r, BLUE);
-  statues(r, { stone: '#cfe3ee', pale: '#eaf6fb', base: '#7fb6cf' });
+  statues(r, {
+    stone: '#cfe3ee',
+    pale: '#eaf6fb',
+    base: '#7fb6cf',
+    gym: 'Cerulean Gym',
+    plate:
+      'Cerulean City Pokémon Gym. Leader: Misty, the mermaid with a temper like the tide. Winners so far: Blue.',
+  });
 
   basin(r, -6.35, -pier, zN, zS);
   basin(r, pier, 6.35, zN, zS);
@@ -341,6 +348,40 @@ export function gymCerulean() {
     w0.opacity = 0.75 + 0.25 * Math.sin(t * 1.3);
     w1.opacity = 0.75 + 0.25 * Math.cos(t * 1.1);
   });
+  // company and things to use
+  r.company(
+    'Swimmer',
+    'swimmer',
+    -0.5,
+    -0.2,
+    PI / 2,
+    'The water keeps Misty’s Staryu fast. Electricity is the one thing this pool fears.',
+  );
+  r.company(
+    'Picnicker',
+    'lass',
+    3.2,
+    -3.5,
+    -0.6,
+    'I came for a swim and stayed to train. Starmie hits back with more than water, so finish it quickly.',
+  );
+  r.use(
+    'Look at the pool',
+    -3.8,
+    2.0,
+    'Pool',
+    'The water is so clear that the lane lines look painted on the surface. A red ring drifts where a class has just finished.',
+    { h: 0.9 },
+  );
+  r.use(
+    'Look at the high chair',
+    4.4,
+    -4.1,
+    'Lifeguard’s chair',
+    'Carved into the arm: “No running. No diving. No Magikarp jokes.”',
+    { h: 2.6 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -3.9 },

@@ -237,6 +237,9 @@ export class Room {
     this.stack = [];
     this.solids = [];
     this.ticks = [];
+    this.cast = [];
+    this.spots = [];
+    this.warps = [];
     this.triangles = 0;
   }
   layer(kind) {
@@ -288,6 +291,43 @@ export class Room {
     }
     const r = (v) => Math.round(v * 1000) / 1000;
     this.solids.push({ x: r((x0 + x1) / 2), z: r((z0 + z1) / 2), w: r(x1 - x0), d: r(z1 - z0) });
+    return this;
+  }
+  // A place in the room, through whatever at() is in force: [x, z, turn].
+  spotAt(x, z, rot = 0) {
+    _v.set(x, 0, z).applyMatrix4(this.m);
+    const e = this.m.elements,
+      r = (v) => Math.round(v * 1000) / 1000;
+    return [r(_v.x), r(_v.z), r(rot + Math.atan2(e[8], e[10]))];
+  }
+  /**
+   * Someone else in the room. who: a trainer role ('lass', 'sailor' …) or, with a capital, a
+   * species ('Chansey'). They face south unless turned; text is what they say, or what looking
+   * at the Pokémon tells.
+   */
+  company(name, who, x, z, rot, text) {
+    const [px, pz, turn] = this.spotAt(x, z, rot || 0),
+      kind = /^[A-Z]/.test(who) ? { species: who } : { role: who };
+    this.cast.push({ name, ...kind, x: px, z: pz, rot: turn, text });
+    return this;
+  }
+  /**
+   * Something to read or use. prompt: what the player is offered ('Read the notice board');
+   * name and text: what is then shown. o: reach in metres, h height of the marker, action.
+   */
+  use(prompt, x, z, name, text, o = {}) {
+    const [px, pz] = this.spotAt(x, z);
+    this.spots.push({ prompt, x: px, z: pz, name, text, ...o });
+    return this;
+  }
+  /** A pair of warp pads: stepping on one carries the player to the other. */
+  warp(ax, az, bx, bz, r) {
+    const [x0, z0] = this.spotAt(ax, az),
+      [x1, z1] = this.spotAt(bx, bz);
+    this.warps.push(
+      { x: x0, z: z0, to: { x: x1, z: z1 }, r },
+      { x: x1, z: z1, to: { x: x0, z: z0 }, r },
+    );
     return this;
   }
   /** Called every frame the room is on screen, with the time in seconds. */
@@ -722,6 +762,39 @@ export class Room {
   side(col, pts, x, dir, o) {
     return this.flat(col, pts, (u, v) => [x, v, u], [dir, 0, 0], o);
   }
+  /** A flat band on the floor between two loops of as many points [x, z]: a border, a kerb. */
+  band(col, outer, inner, y, o = {}) {
+    const n = outer.length,
+      P = [],
+      N = [],
+      I = [];
+    for (let i = 0; i < n; i++) {
+      const j = ((i + 1) % n) * 2;
+      P.push(outer[i][0], y, outer[i][1], inner[i][0], y, inner[i][1]);
+      N.push(0, 1, 0, 0, 1, 0);
+      I.push(i * 2, i * 2 + 1, j + 1, i * 2, j + 1, j);
+    }
+    return this.put(o.m, P, N, col, I);
+  }
+  /** A flat ring on the floor round x, z, from radius r0 out to r1. o: rz0, rz1 (an ellipse), seg, m. */
+  annulus(col, x, z, r0, r1, y, o = {}) {
+    const seg = o.seg || 26,
+      z0 = o.rz0 ?? r0,
+      z1 = o.rz1 ?? r1,
+      P = [],
+      N = [],
+      I = [];
+    for (let i = 0; i < seg; i++) {
+      const a = (i / seg) * TAU,
+        c = Math.cos(a),
+        s = Math.sin(a),
+        j = ((i + 1) % seg) * 2;
+      P.push(x + c * r0, y, z + s * z0, x + c * r1, y, z + s * z1);
+      N.push(0, 1, 0, 0, 1, 0);
+      I.push(i * 2, i * 2 + 1, j + 1, i * 2, j + 1, j);
+    }
+    return this.put(o.m, P, N, col, I);
+  }
   /** A rectangle on the floor, centred. */
   rect(col, x, z, w, d, y, o) {
     return this.floor(
@@ -885,22 +958,41 @@ export class Room {
       if (!root) root = mesh;
       else root.add(mesh);
     }
-    if (this.ticks.length) {
-      const ticks = this.ticks;
-      let still = false;
-      root.onBeforeRender = () => {
-        // With reduced motion the room holds one quiet moment: no flicker, no drift.
-        if (calm()) {
-          if (still) return;
-          still = true;
-          for (const f of ticks) f(0.4, parts);
-          return;
-        }
-        still = false;
-        const t = performance.now() / 1000;
-        for (const f of ticks) f(t, parts);
-      };
+    // On a slow device the game draws straight to the screen, without its finishing pass. Light
+    // and shadow are then blended after the film curve, not before, and come out several times
+    // as strong: a halo that is gentle in the finished picture floods the room. So the room
+    // watches where it is being drawn and turns its halos and shadows down for the screen.
+    const ticks = this.ticks,
+      halos = [],
+      shades = [];
+    for (const l of this.layers.values()) {
+      if (l.base === 'halo') halos.push(parts[l.kind].material);
+      if (l.base === 'shade') shades.push(parts[l.kind].material);
     }
+    let direct = null,
+      still = false;
+    root.onBeforeRender = (renderer) => {
+      const toScreen = renderer?.getRenderTarget?.() === null;
+      if (toScreen !== direct) {
+        direct = toScreen;
+        for (const m of halos) m.color.setScalar(toScreen ? 0.12 : 1);
+        for (const m of shades) m.opacity = toScreen ? 0.55 : 1;
+      }
+      if (!ticks.length) return;
+      // With reduced motion the room holds one quiet moment: no flicker, no drift.
+      if (calm()) {
+        if (still) return;
+        still = true;
+        for (const f of ticks) f(0.4, parts);
+        return;
+      }
+      still = false;
+      const t = performance.now() / 1000;
+      for (const f of ticks) f(t, parts);
+    };
+    root.userData.cast = this.cast;
+    root.userData.spots = this.spots;
+    root.userData.warps = this.warps;
     root.userData.triangles = this.triangles;
     root.userData.draws = this.layers.size;
     return root;

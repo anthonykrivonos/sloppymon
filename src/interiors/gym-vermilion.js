@@ -16,7 +16,7 @@ export function bolt(x, y, s) {
   for (let i = 0; i < BOLT.length; i += 2) pts.push([x + BOLT[i] * s, y + BOLT[i + 1] * s]);
   return pts;
 }
-function bin(r, x, z, open) {
+export function bin(r, x, z, open) {
   const k = ink(STEEL);
   r.cyl(k, x, 0, z, 0.29, 0.74, { rt: 0.33, seg: 12, b: 0.02, m: 'gloss' });
   for (const y of [0.2, 0.5])
@@ -51,7 +51,7 @@ function bin(r, x, z, open) {
   r.solid(x, z, 0.66, 0.66);
 }
 // A stripe of yellow and black on the floor, from a to b along x at depth z (or along z at x).
-function hazard(r, x0, x1, z0, z1, y) {
+export function hazard(r, x0, x1, z0, z1, y) {
   const alongX = x1 - x0 > z1 - z0,
     len = alongX ? x1 - x0 : z1 - z0,
     n = Math.max(2, Math.round(len / 0.3));
@@ -65,7 +65,7 @@ function hazard(r, x0, x1, z0, z1, y) {
   }
 }
 // One side of the gate: a steel fence from the wall to the pylon.
-function fence(r, x0, x1, z) {
+export function fence(r, x0, x1, z) {
   const xc = (x0 + x1) / 2,
     w = Math.abs(x1 - x0);
   r.box(ink(IRON), xc, 0, z, w, 0.16, 0.2, { r: 0.02 });
@@ -94,7 +94,7 @@ function fence(r, x0, x1, z) {
   r.shadow(xc, z, w, 0.2, { a: 0.24, soft: 0.2 });
   r.solid(xc, z, w, 0.2);
 }
-function pylon(r, x, z) {
+export function pylon(r, x, z) {
   r.slab(ink(IRON), x, 0, z, 0.74, 0.5, 0.74, { cr: 0.08, r: 0.03 });
   for (let i = 0; i < 4; i++)
     r.wall(
@@ -136,7 +136,7 @@ function pylon(r, x, z) {
   r.solid(x, z, 0.74, 0.74);
 }
 // Lightning from one pylon head to the other; two shapes take turns.
-function lightning(r, x0, x1, y, z, layer, seed) {
+export function lightning(r, x0, x1, y, z, layer, seed) {
   const rnd = dice(seed),
     n = 9,
     col = ink('#fffbd0', 'raw', 2.2);
@@ -163,7 +163,7 @@ function lightning(r, x0, x1, y, z, layer, seed) {
     p = q;
   }
 }
-function generator(r, x, z) {
+export function generator(r, x, z) {
   r.puck(ink(IRON), x, 0, z, 0.86, 0.16, { r: 0.03, seg: 20 });
   r.lathe(
     ink(ARMY),
@@ -238,7 +238,14 @@ export function gymVermilion() {
     grout: '#cfc28a',
   });
   doormat(r, '#e3b92b', { edge: '#2c313b' });
-  statues(r, { stone: '#c9d1da', pale: '#e4e9ee', base: '#8e99a6' });
+  statues(r, {
+    stone: '#c9d1da',
+    pale: '#e4e9ee',
+    base: '#8e99a6',
+    gym: 'Vermilion Gym',
+    plate:
+      'Vermilion City Pokémon Gym. Leader: Lt. Surge, the lightning lieutenant. Winners so far: Blue.',
+  });
   r.box(ink(YELLOW, 'south'), 0, 4.15, north + 0.012, hw * 2, 0.12, 0.024, { r: 0 });
 
   // the bins, in three rows of five, inside a yellow frame
@@ -319,6 +326,64 @@ export function gymVermilion() {
     halo.opacity = 0.7 + 0.3 * Math.sin(t * 6.4);
     pulse.color.setScalar(0.7 + 0.3 * Math.sin(t * 3));
   });
+  // company and things to use
+  r.company(
+    'Sailor',
+    'sailor',
+    -3.3,
+    0.85,
+    PI / 2,
+    'The Lieutenant hid two switches under these bins to lock his gate. Today it stands open. He must be in a good mood.',
+  );
+  r.company(
+    'Gentleman',
+    'gentleman',
+    3.3,
+    -0.55,
+    -PI / 2,
+    'A Ground Pokémon does not feel a thunderbolt at all. Lt. Surge calls that cheating. I call it preparation.',
+  );
+  r.company(
+    'Rocker',
+    'ace',
+    5.9,
+    3.3,
+    -0.8,
+    'Hear that hum? That is Raichu warming up. One Pokémon, and it hits like six.',
+  );
+  r.use(
+    'Look in the bin',
+    2.2,
+    0.15,
+    'Bin',
+    'Under the lid a switch glows green. Somebody has found it already today.',
+    { reach: 1.3, h: 1.3 },
+  );
+  r.use(
+    'Look in the bin',
+    -2.2,
+    1.55,
+    'Bin',
+    'Nothing but crumpled notes. One says: “The second switch is always beside the first.”',
+    { reach: 1.3, h: 1.3 },
+  );
+  r.use(
+    'Look at the gate',
+    0,
+    gate,
+    'Electric gate',
+    'Two pylons hum either side of the way through. The lightning arcs overhead, well clear of your cap. Just.',
+    { reach: 1.3, h: 3.3 },
+  );
+  r.use(
+    'Look at the generator',
+    -5.1,
+    -4.15,
+    'Generator',
+    'It thrums through the soles of your shoes. A brass plate: “Property of the Lieutenant. Hands off, soldier.”',
+    { reach: 1.7, h: 3.1 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -4.1 },

@@ -12,7 +12,7 @@ const PLASTER = '#e9dfd0',
   CARPET = '#b0564e';
 
 // A patch where the plaster has fallen and the brick shows, with a crack running from it.
-function scar(r, x, y, z, s, seed) {
+export function scar(r, x, y, z, s, seed) {
   const rnd = dice(seed),
     pts = [];
   for (let i = 0; i < 9; i++) {
@@ -45,7 +45,7 @@ function scar(r, x, y, z, s, seed) {
   }
 }
 // A crack across the floor.
-function crack(r, x, z, len, a, seed) {
+export function crack(r, x, z, len, a, seed) {
   const rnd = dice(seed);
   let px = x,
     pz = z;
@@ -105,7 +105,7 @@ function drum(r, x, z, len, ry, rad = 0.3) {
   r.solid(cx, cz, w, d);
 }
 // Ivy creeping up a wall from the floor.
-function ivy(r, x, z, h, seed, face) {
+export function ivy(r, x, z, h, seed, face) {
   const rnd = dice(seed);
   for (let i = 0; i < 22; i++) {
     const t = rnd(),
@@ -425,6 +425,77 @@ export function mansion() {
     pulse.color.setScalar(0.6 + 0.4 * Math.sin(t * 1.7));
     flame.opacity = 0.75 + 0.25 * Math.sin(t * 8) * Math.sin(t * 5.1);
   });
+  // company and things to use
+  r.company(
+    'Researcher',
+    'scientist',
+    3.9,
+    3.5,
+    -PI / 2,
+    'I am copying out what is left of the diaries. Whoever lived here made something, and then ran from it.',
+  );
+  r.company(
+    'Rattata',
+    'Rattata',
+    -5.2,
+    1.1,
+    0.8,
+    'A Rattata sits where the floor has fallen in, washing its whiskers. It has plainly lived here longer than you have been alive.',
+  );
+  r.use(
+    'Read the journal',
+    -5.4,
+    -1.6,
+    'Journal',
+    'Midsummer. Deep in a far jungle we met a Pokémon that no register holds: small, quick, the colour of dawn. We have named it Mew.',
+    { reach: 1.5, h: 1.4 },
+  );
+  r.use(
+    'Read the journal',
+    2.3,
+    3.4,
+    'Journal',
+    'Late winter. Mew has had a child. We call the newborn Mewtwo. It does not blink when we come into the room.',
+    { reach: 1.5, h: 1.4 },
+  );
+  r.use(
+    'Read the torn pages',
+    5.0,
+    north + 0.25,
+    'Journal',
+    'Autumn. It is too strong. It has stopped pretending to obey us. — The rest of the page is burnt.',
+    { h: 2.4 },
+  );
+  for (const [x, z] of [
+    [-5.9, -3.9],
+    [5.9, -3.9],
+    [-1.75, 3.9],
+  ])
+    r.use(
+      'Examine the statue',
+      x,
+      z,
+      'Statue',
+      'A stone Pokémon with ruby eyes. Its tongue is a switch. You press it: far off something heavy slides, and stops.',
+      { reach: 1.5, h: 1.8 },
+    );
+  r.use(
+    'Look up the stairs',
+    0,
+    -2.4,
+    'The great stair',
+    'Half the steps have fallen through. From the dark above comes a slow dripping.',
+    { reach: 1.5, h: 2.4 },
+  );
+  r.use(
+    'Look at the chandelier',
+    0.7,
+    1.5,
+    'Chandelier',
+    'Down from the ceiling since the fire. Candle stubs still stand in three of its cups.',
+    { reach: 1.5, h: 0.9 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: -1.6, z: -1.3 },

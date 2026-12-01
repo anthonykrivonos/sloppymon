@@ -7,29 +7,59 @@ import { tone, lit, dice, FILL } from './kit.js';
 /** Height of the top of the floor. Characters stand a little above it. */
 export const FLOOR = 0.04;
 
-// What the lamps give a surface, by the way it faces: the sky and ground fill and the key lamp
-// of the indoor scene in src/world.js, plus the fill lamp of the room materials. Linear RGB,
-// already divided by pi. If the indoor lights change, change SKY, GROUND and KEY to match.
-const SKY = tone('#fff4df').map((v) => (v * 2.0) / Math.PI),
-  GROUND = tone('#a9a88f').map((v) => (v * 2.0) / Math.PI),
-  KEY = tone('#ffe8bf').map((v) => (v * 2.02) / Math.PI),
-  KEY_DIR = [-4, 8, 6].map((v) => v / Math.hypot(4, 8, 6)),
-  FILL_DIR = FILL.dir.map((v) => v / Math.hypot(...FILL.dir));
-function lightOn(n) {
-  const sky = 0.5 + 0.5 * n[1],
-    key = Math.max(0, n[0] * KEY_DIR[0] + n[1] * KEY_DIR[1] + n[2] * KEY_DIR[2]),
-    fill = Math.max(0, n[0] * FILL_DIR[0] + n[1] * FILL_DIR[1] + n[2] * FILL_DIR[2]);
-  return [0, 1, 2].map(
-    (i) => GROUND[i] + (SKY[i] - GROUND[i]) * sky + KEY[i] * key + FILL.col[i] * fill,
-  );
+const cut = (c, k) => tone(c).map((v) => (v * k) / Math.PI),
+  unit = (v) => v.map((x) => x / Math.hypot(...v)),
+  between = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+/**
+ * A set of lamps: what they give a surface, by the way it faces. sky and ground are the
+ * [colour, strength] of the hemisphere light, key that of the lamp that stands at `from`, and
+ * fill { dir, col } a lamp that the materials add; hue: paint keeps its hue where these lamps
+ * cannot make it bright enough (see ink). Linear RGB, already divided by pi.
+ * Returns { id, on(normal), light }: light holds the facings that ink() knows.
+ */
+export function lamps(id, o) {
+  const sky = cut(...o.sky),
+    ground = cut(...o.ground),
+    key = cut(...o.key),
+    dir = unit(o.from),
+    fdir = o.fill ? unit(o.fill.dir) : null,
+    on = (n) => {
+      const up = 0.5 + 0.5 * n[1],
+        k = Math.max(0, n[0] * dir[0] + n[1] * dir[1] + n[2] * dir[2]),
+        f = fdir ? Math.max(0, n[0] * fdir[0] + n[1] * fdir[1] + n[2] * fdir[2]) : 0;
+      return [0, 1, 2].map(
+        (i) => ground[i] + (sky[i] - ground[i]) * up + key[i] * k + (fdir ? o.fill.col[i] * f : 0),
+      );
+    },
+    light = { up: on([0, 1, 0]), south: on([0, 0, 1]) };
+  light.mid = between(light.up, light.south);
+  // The side walls are painted for a light half-way to that of the far wall, so that they stay
+  // a little apart from it without going dull. west and east name the wall, not the way it faces.
+  light.west = between(on([1, 0, 0]), light.south);
+  light.east = between(on([-1, 0, 0]), light.south);
+  return { id, on, light, hue: !!o.hue };
 }
-const between = (a, b) => a.map((v, i) => (v + b[i]) / 2);
-const LIGHT = { up: lightOn([0, 1, 0]), south: lightOn([0, 0, 1]) };
-LIGHT.mid = between(LIGHT.up, LIGHT.south);
-// The side walls are painted for a light half-way to that of the far wall, so that they stay a
-// little apart from it without going dull. west and east name the wall, not the way it faces.
-LIGHT.west = between(lightOn([1, 0, 0]), LIGHT.south);
-LIGHT.east = between(lightOn([-1, 0, 0]), LIGHT.south);
+// The lamps of a room: the sky and ground fill and the key lamp of the indoor scene (lightRoom
+// in src/render/light.js), plus the fill lamp of the room materials. If the indoor lights change
+// there, change them here to match.
+const ROOM = lamps('', {
+  sky: ['#fff4df', 2.0],
+  ground: ['#a9a88f', 2.0],
+  key: ['#ffe8bf', 2.02],
+  from: [-4, 8, 6],
+  fill: FILL,
+});
+let NOW = ROOM;
+/** Runs fn with ink() and shown() working for another set of lamps, such as a battle hall's. */
+export function under(set, fn) {
+  const was = NOW;
+  NOW = set;
+  try {
+    return fn();
+  } finally {
+    NOW = was;
+  }
+}
 // How much of the lamps' warmth the rooms keep: 0 paints it out, 1 leaves it in.
 const WARMTH = 0.45;
 
@@ -58,9 +88,11 @@ function kantoGrade(src) {
   const [gain, toe] = read(/c = ([\d.]+) \* c \* c \/ \( c \+ ([\d.]+) \)/, [1.2, 0.02]),
     [from, to] = read(/smoothstep\( ([\d.]+), ([\d.]+), hi \)/, [0.25, 1]),
     [sat, vib, wash] = read(
-      /chroma = ([\d.]+) \+ \( 1\.0 - purity \* purity \) \* mix\( ([\d.]+), (-?[\d.]+), bright \)/,
+      /chroma = ([\d.]+) \+ \( 1\.0 - purity \* purity \) \* mix\( ([\d.]+), (-?[\d.]+)(?: \* warm)?, bright \)/,
       [1.05, 0.2, -0.5],
     ),
+    // only warm pale colours are washed in full light: how warm, from red against blue
+    warmth = read(/warm = smoothstep\( ([\d.]+), ([\d.]+), \( c\.r - c\.b \)/, null),
     [shoulder] = read(/if \( peak > ([\d.]+) \)/, [0.5]),
     [whiten] = read(/1\.0 \/ \( ([\d.]+) \* \( peak - mapped \) \+ 1\.0 \)/, [0.18]);
   return (c) => {
@@ -74,7 +106,14 @@ function kantoGrade(src) {
       purity = (hi - lo) / Math.max(hi, 1e-4),
       t = Math.min(1, Math.max(0, (hi - from) / (to - from))),
       bright = t * t * (3 - 2 * t),
-      chroma = sat + (1 - purity * purity) * (vib + (wash - vib) * bright);
+      w = warmth
+        ? Math.min(
+            1,
+            Math.max(0, ((v[0] - v[2]) / Math.max(hi, 1e-4) - warmth[0]) / (warmth[1] - warmth[0])),
+          )
+        : 1,
+      warm = w * w * (3 - 2 * w),
+      chroma = sat + (1 - purity * purity) * (vib + (wash * warm - vib) * bright);
     v = v.map((x) => Math.max(0, grey + (x - grey) * chroma));
     const peak = Math.max(...v);
     if (peak > shoulder) {
@@ -103,21 +142,48 @@ const inks = new Map();
  * lamps cannot reach comes out as near to it as they allow.
  */
 export function ink(seen, facing = 'mid', k = 1) {
-  const key = seen + facing + k;
+  const key = NOW.id + seen + facing + k;
   let p = inks.get(key);
   if (p) return p;
   const t = tone(seen).map((v) => Math.min(0.93, Math.max(0, v))),
-    L = LIGHT[facing],
+    L = NOW.light[facing],
     grey = L ? (L[0] + L[1] + L[2]) / 3 : 1,
     light = [0, 1, 2].map((i) => (L ? L[i] * WARMTH + grey * (1 - WARMTH) : 1));
-  p = t.slice();
-  for (let n = 0; n < 60; n++) {
-    const y = screen(p.map((v, i) => v * light[i]));
-    p = p.map((v, i) => {
-      const next =
-        Math.max(1e-5, v) * Math.min(4, (t[i] + 1e-4) / (Math.max(0, y[i]) + 1e-4)) ** 0.7;
-      return L ? Math.min(1, next) : next;
-    });
+  const solve = (want, cap) => {
+    let q = want.slice();
+    for (let n = 0; n < 60; n++) {
+      const y = screen(q.map((v, i) => v * light[i]));
+      q = q.map((v, i) =>
+        Math.min(
+          cap,
+          Math.max(1e-5, v) * Math.min(4, (want[i] + 1e-4) / (Math.max(0, y[i]) + 1e-4)) ** 0.7,
+        ),
+      );
+    }
+    return q;
+  };
+  p = solve(t, L ? 1 : Infinity);
+  // Lamps that keep the hue: a colour they cannot reach gives up brightness, not its hue.
+  if (L && NOW.hue && Math.max(...solve(t, 4)) > 1.001) {
+    let lo = 0,
+      hi = 1;
+    for (let n = 0; n < 9; n++) {
+      const mid = (lo + hi) / 2;
+      if (
+        Math.max(
+          ...solve(
+            t.map((v) => v * mid),
+            4,
+          ),
+        ) > 1
+      )
+        hi = mid;
+      else lo = mid;
+    }
+    p = solve(
+      t.map((v) => v * lo),
+      1,
+    );
   }
   // an unlit colour may pass white, to glow, but not without limit
   p = p.map((v) => Math.min(4, v * k));
@@ -126,7 +192,7 @@ export function ink(seen, facing = 'mid', k = 1) {
 }
 /** What a paint looks like on screen under the lamps: the check of ink(). Linear RGB. */
 export function shown(paint, facing = 'mid') {
-  const L = LIGHT[facing] || [1, 1, 1];
+  const L = NOW.light[facing] || [1, 1, 1];
   return screen(paint.map((v, i) => v * L[i]));
 }
 

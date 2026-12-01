@@ -480,6 +480,72 @@ export function lab() {
   pool(r, -4.45, -3.2, 1.8, '#dff6ff', 0.1, 1.2);
   const pulse = r.own('glow:pulse');
   r.tick((t) => pulse.color.setScalar(0.7 + 0.3 * Math.sin(t * 2.1)));
+  // company and things to use
+  r.company(
+    'Aide',
+    'scientist',
+    -2.7,
+    -1.5,
+    0.9,
+    'The professor forgets lunch whenever a new Pokédex entry comes in. So we eat his.',
+  );
+  r.company(
+    'Aide',
+    'scientist',
+    4.5,
+    2.7,
+    -0.5,
+    'Every Pokémon you catch tells the Pokédex a little more. Weaken them first: a tired Pokémon holds still for the ball.',
+  );
+  r.use(
+    'Look at the computer',
+    -4.45,
+    north + 0.6,
+    'Professor Oak’s computer',
+    'A letter, half written: “…and my grandson has gone off again without his map.”',
+    { h: 2.0 },
+  );
+  r.use(
+    'Look at the machine',
+    -1.55,
+    north + 0.52,
+    'Research machine',
+    'A Poké Ball turns slowly in the capsule, lit from below. The dials say that whatever is inside is asleep, and dreaming.',
+    { h: 2.6 },
+  );
+  r.use(
+    'Look at the Poké Balls',
+    2.9,
+    -2.35,
+    'The professor’s table',
+    'Three Poké Balls on their stands, all empty. The professor says their Pokémon have gone out into Kanto to choose trainers of their own.',
+    { h: 1.5 },
+  );
+  r.use(
+    'Look at the books',
+    3.6,
+    north + 0.24,
+    'Bookcases',
+    'Shelf after shelf of field journals. One spine reads: “Pikachu: on the refusal to stay in a ball.”',
+    { h: 2.5 },
+  );
+  r.use(
+    'Look at the tank',
+    -5.3,
+    -2.2,
+    'Specimen tank',
+    'Something green drifts in the tank. A label says DO NOT TAP. Underneath, in pencil: it taps back.',
+    { h: 1.8 },
+  );
+  r.use(
+    'Read the chart',
+    0.55,
+    north,
+    'Chart',
+    'How a Pokémon grows: three shapes joined by arrows. Beside the last arrow the professor has pencilled a question mark.',
+    { h: 3.7 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0.3, z: -2.9 },

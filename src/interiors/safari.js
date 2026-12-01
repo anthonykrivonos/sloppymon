@@ -380,6 +380,68 @@ export function safari() {
   plant(r, -0.6, north + 0.5, { kind: 'palm', s: 1.0, pot: '#b9814b' });
   sideHeads(r, -hw);
   pool(r, 1.6, -2.2, 2.4, '#fff8d8', 0.1, 1.6);
+  // company and things to use
+  r.company(
+    'Boy',
+    'youngster',
+    2.3,
+    -0.4,
+    PI,
+    'Thirty balls and a bag of bait is all they give you. I used mine up on one Rhyhorn. It yawned at me.',
+  );
+  r.company(
+    'Ranger',
+    'guard',
+    2.75,
+    -3.4,
+    -0.4,
+    'The gate is open for looking, not for walking. The herds have young; the zone opens again when the warden says so.',
+  );
+  r.use(
+    'Look through the gate',
+    1.6,
+    north,
+    'The Safari Zone',
+    'Beyond the gate the grass runs to the hills. Something large moves in it, unhurried.',
+    { h: 3.2 },
+  );
+  r.use(
+    'Read the map',
+    4.55,
+    north,
+    'The four areas',
+    'Centre: ponds and reeds. East: long grass. North: the hills. West: the quiet woods, and the hut at the far end where the warden keeps his prize.',
+    { reach: 2.2, h: 3.3 },
+  );
+  r.use(
+    'Read the notice',
+    -hw,
+    -0.4,
+    'Tracks',
+    'Learn the prints before you follow them. Three toes, pressed deep: Rhyhorn. One long slide to the water: Dratini has crossed.',
+    { reach: 1.9, h: 3.1 },
+  );
+  r.use(
+    'Read the notice',
+    -hw,
+    2.2,
+    'Rules of the zone',
+    'No battling. Bait calms, a stone angers. Walk softly.',
+    { reach: 2.0, h: 3.1 },
+  );
+  r.use(
+    'Look at the Safari Balls',
+    -4.3,
+    cz,
+    'Safari Balls',
+    'Painted like leaf shade. They only work inside the zone.',
+    { reach: 1.5, h: 1.7 },
+  );
+  r.use('Look at the crates', 4.95, -3.6, 'Crates', 'Crates of bait. The smell is… convincing.', {
+    reach: 1.7,
+    h: 1.7,
+  });
+
   return {
     obj: r.build(),
     npc: { x: -3.75, z: -3.25 },

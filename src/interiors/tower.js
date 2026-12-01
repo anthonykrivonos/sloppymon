@@ -13,7 +13,7 @@ const STONE = '#bdb6d2',
 const WALL = { upper: '#d3c8ea', dado: '#a08cca', rail: '#6f5aa3', base: DEEP, cap: '#d3c8ea' };
 
 // A headstone with a rounded top on a base; some have flowers or a candle left at them.
-function grave(r, x, z, i) {
+export function grave(r, x, z, i) {
   const k = ink(i % 3 ? STONE : '#cbc5dc'),
     w = 0.62,
     h = 0.78 + (i % 3) * 0.08;
@@ -109,7 +109,8 @@ function mist(r, layer, seed, n) {
   }
 }
 // A purple flame in a bowl on the far wall.
-function wisp(r, x, y, z) {
+export function wisp(r, x, y, z, o = {}) {
+  const fire = o.fire || ['#8f5cff', '#c9a6ff', '#f3eaff'];
   r.lathe(
     ink('#54428a'),
     x,
@@ -125,15 +126,15 @@ function wisp(r, x, y, z) {
   );
   r.box(ink('#54428a'), x, y - 0.2, z + 0.1, 0.06, 0.06, 0.24, { r: 0.015 });
   [
-    ['#8f5cff', 1, 1.1],
-    ['#c9a6ff', 0.66, 1.4],
-    ['#f3eaff', 0.34, 1.8],
-  ].forEach(([c, s, k], i) =>
+    [fire[0], 1, 1.1],
+    [fire[1], 0.66, 1.4],
+    [fire[2], 0.34, 1.8],
+  ].forEach(([c, s, k]) =>
     r.lathe(
       ink(c, 'raw', k),
       x,
       y + 0.08,
-      z + 0.22 + i * 0.012,
+      z + 0.22 + 0.14 * (1 - s) + (s < 1 ? 0.04 : 0),
       [
         [0, 0],
         [0.14 * s, 0.1 * s, 's'],
@@ -349,6 +350,84 @@ export function tower() {
     parts['glow:wisp'].position.y = 2.98 * (1 - (0.94 + 0.08 * f));
     parts['glow:wisp'].updateMatrix();
   });
+  // company and things to use
+  r.company(
+    'Channeler',
+    'channeler',
+    -4.6,
+    -3.2,
+    0.6,
+    'Kyaaah! …Oh. A living one. Forgive me. The mist plays tricks.',
+  );
+  r.company(
+    'Gastly',
+    'Gastly',
+    -3.35,
+    -0.35,
+    0.4,
+    'Gastly hangs in the mist like a held breath. When you step closer it is somewhere else.',
+  );
+  r.company(
+    'Cubone',
+    'Cubone',
+    1.75,
+    -3.15,
+    PI,
+    'Cubone stands before the great stone and does not look round. Its club is held in both hands.',
+  );
+  r.use(
+    'Read the stone',
+    -2.6,
+    2.5,
+    'Gravestone',
+    'Here rests a Raticate that crossed the sea in a trainer’s arms. “Faster than the ferry.”',
+    { reach: 1.2, h: 1.6 },
+  );
+  r.use(
+    'Read the stone',
+    2.6,
+    0.6,
+    'Gravestone',
+    'A small stone for a Pidgey. Someone leaves a fresh feather here every week.',
+    { reach: 1.2, h: 1.6 },
+  );
+  r.use(
+    'Read the stone',
+    -4.1,
+    -1.3,
+    'Gravestone',
+    'For Growlithe, who waited at the gate each evening. “Good dog.”',
+    { reach: 1.2, h: 1.6 },
+  );
+  r.use('Read the stone', 4.1, 2.5, 'Gravestone', 'The name has worn away. The flowers are new.', {
+    reach: 1.2,
+    h: 1.6,
+  });
+  r.use(
+    'Read the stone',
+    5.6,
+    0.6,
+    'Gravestone',
+    'For a Marowak, guardian of this hill. “She never ran.”',
+    { reach: 1.2, h: 1.6 },
+  );
+  r.use(
+    'Read the memorial',
+    0.9,
+    -3.8,
+    'Memorial',
+    'In memory of every Pokémon that walked beside us. — The people of Lavender Town.',
+    { h: 2.8 },
+  );
+  r.use(
+    'Look up the stairs',
+    6.1,
+    -2.9,
+    'Stairs',
+    'A rope hangs across the stairs: UPPER FLOORS CLOSED FOR PRAYERS. Cold air rolls down the steps.',
+    { reach: 1.4, h: 2.5 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -2.6 },

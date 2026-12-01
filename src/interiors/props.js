@@ -995,4 +995,39 @@ export function showcase(r, x, z, o = {}, show) {
   r.shadow(x, z, w, d, { a: 0.3 });
   if (o.solid !== false) r.solid(x, z, w, d);
 }
+/** A bed, head to the north. o: wood, quilt colours, w. */
+export function bed(r, x, z, o = {}) {
+  r.at(x, 0, z, o.ry || 0, () => {
+    const w = o.w || 1.15,
+      wood = ink(o.wood || '#c58a52'),
+      quilt = ink(o.quilt || '#6fb8e8');
+    r.slab(wood, 0, 0, 0, w + 0.1, 0.3, 2.1, { cr: 0.06, r: 0.02 });
+    r.slab(wood, 0, 0, -1.02, w + 0.14, 0.95, 0.1, { cr: 0.04, r: 0.03 });
+    r.slab(ink(WHITE), 0, 0.28, 0, w, 0.2, 2.0, { cr: 0.1, r: 0.06 });
+    r.slab(quilt, 0, 0.3, 0.3, w + 0.04, 0.22, 1.42, { cr: 0.12, r: 0.07 });
+    r.slab(ink(o.fold || WHITE), 0, 0.32, -0.36, w + 0.04, 0.21, 0.2, { cr: 0.08, r: 0.06 });
+    r.slab(ink(WHITE), 0, 0.46, -0.72, w * 0.7, 0.12, 0.4, { cr: 0.12, r: 0.05 });
+    r.shadow(0, 0, w + 0.1, 2.1, { a: 0.3 });
+    r.solid(0, 0, w + 0.1, 2.1);
+  });
+}
+/** A wardrobe against the far wall. */
+export function wardrobe(r, x, z, o = {}) {
+  r.at(x, 0, z, o.ry || 0, () => {
+    const w = o.w || 1.3,
+      h = o.h || 2.05,
+      wood = ink(o.wood || '#c58a52');
+    r.slab(wood, 0, 0, 0, w, h, 0.56, { cr: 0.05, r: 0.03 });
+    for (const s of [-1, 1]) {
+      r.panel(ink(o.door || '#dba468', 'south'), s * w * 0.24, h * 0.52, w * 0.44, h * 0.84, 0.282);
+      r.ball(ink('#f6e2b5'), s * 0.06, h * 0.5, 0.29, 0.025, 0.05, 0.02, {
+        seg: 6,
+        rings: 4,
+        m: 'gloss',
+      });
+    }
+    r.shadow(0, 0.04, w, 0.56, { a: 0.3 });
+    r.solid(0, 0, w, 0.56);
+  });
+}
 export { WHITE, DARK, sheer, mix, lit };

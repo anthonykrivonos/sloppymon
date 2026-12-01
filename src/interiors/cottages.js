@@ -30,7 +30,7 @@ import { stairwell, clock, teaSet, cushion, FLOOR_BOARDS } from './homes.js';
 const WOOD = '#c98d55',
   WOOD_DARK = '#a9713f';
 
-function house(r, wall, o = {}) {
+export function house(r, wall, o = {}) {
   const north = o.north ?? -3.7,
     hw = o.hw ?? 5,
     h = o.h ?? 3.3;
@@ -45,14 +45,14 @@ function house(r, wall, o = {}) {
   });
   return { north, hw, h };
 }
-const done = (r, npc, m) => ({
+export const done = (r, npc, m) => ({
   obj: r.build(),
   npc,
   solids: r.solids,
   bounds: { minX: -m.hw + 0.45, maxX: m.hw - 0.45, minZ: m.north + 0.5, maxZ: 5.28 },
 });
 // A cabinet with glass doors and things on its shelves; put(i, x, y, z) fills place i.
-function cabinet(r, x, z, w, h, col, fill) {
+export function cabinet(r, x, z, w, h, col, fill) {
   r.slab(ink(col), x, 0, z, w, 0.5, 0.44, { cr: 0.04, r: 0.02 });
   r.box(ink(col), x, 0.5, z - 0.19, w, h - 0.5, 0.05, { r: 0 });
   for (const s of [-1, 1])
@@ -75,7 +75,7 @@ function cabinet(r, x, z, w, h, col, fill) {
   r.shadow(x, z + 0.03, w, 0.44, { a: 0.28 });
   r.solid(x, z, w, 0.44);
 }
-function trophy(r, x, y, z, s = 1, col = '#f2c14e') {
+export function trophy(r, x, y, z, s = 1, col = '#f2c14e') {
   r.cyl(ink('#6b4a35'), x, y, z, 0.06 * s, 0.035 * s, { seg: 8, b: 0 });
   r.lathe(
     ink(col),
@@ -226,6 +226,47 @@ export function rival() {
   r.ball(ink('#59b8f5'), -4.7, 1.2, 1.0, 0.17, 0.17, 0.17, { seg: 12, rings: 7, m: 'gloss' });
   r.cyl(ink(WOOD_DARK), -4.7, 0.95, 1.0, 0.1, 0.08, { seg: 10, b: 0.01 });
   pool(r, -0.45, -2.2, 1.5, '#eaf4ff', 0.12, 1.0);
+  // things to use
+  r.use(
+    'Look at the Town Map',
+    0.2,
+    0.35,
+    'Town Map',
+    'Kanto, spread flat under a teacup: Pallet at the bottom, the plateau at the top left, and every road between them inked in Daisy’s neat hand.',
+    { h: 1.4 },
+  );
+  r.use(
+    'Look at the trophies',
+    1.55,
+    north + 0.24,
+    'Blue’s trophies',
+    '“Pallet Junior Cup — Winner.” Three years running. A fourth space has been dusted in readiness.',
+    { h: 2.2 },
+  );
+  r.use(
+    'Look at the bookshelf',
+    -2.45,
+    north + 0.23,
+    'Bookshelf',
+    'Grooming guides, mostly, with pressed flowers for bookmarks.',
+    { h: 2.2 },
+  );
+  r.use(
+    'Check the clock',
+    3.05,
+    north + 0.2,
+    'Tall clock',
+    'It ticks slowly and runs four minutes fast. Blue set it so that he is never second.',
+    { h: 2.4 },
+  );
+  r.use(
+    'Look up the stairs',
+    -4.2,
+    -1.3,
+    'Stairs',
+    'Blue’s room is upstairs. A sign hangs on the banister: KEEP OUT. ESPECIALLY RED.',
+    { reach: 1.3, h: 2.5 },
+  );
   return done(r, { x: -1.35, z: 0.35 }, m);
 }
 
@@ -391,6 +432,87 @@ function school() {
   plant(r, 4.9, 3.9, { kind: 'broad', s: 0.9, pot: '#e8a86b' });
   plant(r, -4.9, 3.9, { kind: 'broad', s: 0.9, pot: '#e8a86b', seed: 3 });
   pool(r, 0, -2.4, 2.4, '#fff6dc', 0.08, 1.4);
+  // company and things to use
+  r.company(
+    'Pupil',
+    'youngster',
+    -2.6,
+    -1.75,
+    PI,
+    'I am learning the five conditions by heart. Sleep, poison… the one where you cannot move… lunch.',
+  );
+  r.company(
+    'Pupil',
+    'lass',
+    2.3,
+    -1.7,
+    PI,
+    'Teacher says a Pokémon you caught yourself listens better than one you were given. My Rattata does not listen at all.',
+  );
+  r.use(
+    'Read the blackboard',
+    -1.6,
+    north,
+    'Blackboard',
+    'The five conditions: sleep, poison, paralysis, burn, freeze. Under them, underlined twice: A Pokémon Center cures them all.',
+    { h: 3.0 },
+  );
+  r.use(
+    'Look at the drawing',
+    1.5,
+    north,
+    'Blackboard',
+    'A chalk Pikachu, rather good, and a Poké Ball with a note beside it: Weaken it first!',
+    { h: 3.0 },
+  );
+  r.use(
+    'Read the notebook',
+    -1.9,
+    -0.6,
+    'A pupil’s notebook',
+    '“Page 1. A trainer may carry six Pokémon. The rest wait in storage, at the PC of any Center.”',
+    { reach: 1.3, h: 1.1 },
+  );
+  r.use(
+    'Read the notebook',
+    1.9,
+    1.3,
+    'A pupil’s notebook',
+    '“Page 2. Every gym gives a badge. Eight badges open the road to Indigo Plateau.” A Meowth fills the margin.',
+    { reach: 1.3, h: 1.1 },
+  );
+  r.use(
+    'Look at the desk',
+    3.3,
+    north + 1.25,
+    'The teacher’s desk',
+    'An apple, a register, and a red pen worn to a stub.',
+    { h: 1.3 },
+  );
+  r.use(
+    'Look at the books',
+    -4.35,
+    north + 0.23,
+    'Bookcase',
+    'Textbooks: “Types and their Quarrels”, “The Tall Grass and You”.',
+    { h: 2.2 },
+  );
+  r.use(
+    'Look at the chart',
+    -m.hw,
+    0.6,
+    'Type chart',
+    'The fifteen types in coloured squares. Somebody has drawn lightning bolts all round the yellow one.',
+    { reach: 1.9, h: 3.0 },
+  );
+  r.use(
+    'Look at the map',
+    m.hw,
+    0.6,
+    'Map of Kanto',
+    'A red square for every town. A little paper flag is pinned to Viridian: WE ARE HERE.',
+    { reach: 1.9, h: 3.0 },
+  );
   return done(r, { x: 0, z: north + 1.3 }, m);
 }
 
@@ -575,11 +697,52 @@ function garden() {
   plant(r, 4.4, 3.7, { kind: 'broad', s: 1.05, pot: '#e8a86b' });
   plant(r, 4.4, -0.6, { kind: 'bush', s: 1.0, pot: WHITE });
   pool(r, 0, -1.9, 2.6, '#fffbd6', 0.14, 1.5);
+  // company and things to use
+  r.company(
+    'Oddish',
+    'Oddish',
+    -1.5,
+    2.5,
+    0.5,
+    'Oddish stands in the sunniest spot with its feet in a saucer of water, perfectly content.',
+  );
+  r.use(
+    'Look at the plants',
+    -3.3,
+    north + 0.47,
+    'Plant stand',
+    'Pots on every step: cactus, fern, something with spots. Each has its name on a stick. The cactus is “Colonel”.',
+    { h: 1.9 },
+  );
+  r.use(
+    'Look at the bench',
+    3.2,
+    north + 0.5,
+    'Potting bench',
+    'Swept clean, with the seed packets sorted by the month they like best.',
+    { h: 1.6 },
+  );
+  r.use(
+    'Look at the bulb',
+    -2.9,
+    1.1,
+    'Flower bed',
+    'A fat green bulb is coming up through the soil. It turns, very slightly, to follow you.',
+    { h: 1.3 },
+  );
+  r.use(
+    'Look at the window box',
+    0.9,
+    north,
+    'Window',
+    'Tulips on the sill, turned to the light. The glass is spotless.',
+    { h: 2.8 },
+  );
   return done(r, { x: 0, z: -1.3 }, m);
 }
 
 // A soft toy: a round head and body with ears; kind picks the Pokémon.
-function doll(r, x, y, z, kind, s = 1, ry = 0) {
+export function doll(r, x, y, z, kind, s = 1, ry = 0) {
   r.at(x, y, z, ry, () => {
     const col = { pikachu: '#f7d038', clefairy: '#ffb3c8', jigglypuff: '#ffb9d0', seel: '#eaf2fb' }[
         kind
@@ -644,7 +807,7 @@ function doll(r, x, y, z, kind, s = 1, ry = 0) {
   });
 }
 // A poster of a Pokémon's face on the far wall.
-function poster(r, x, y, z, kind) {
+export function poster(r, x, y, z, kind) {
   const bg = { pikachu: '#bfe6ff', clefairy: '#fff0c4', jigglypuff: '#d9f2d0', seel: '#ffd0d9' }[
       kind
     ],
@@ -745,8 +908,6 @@ function fanClub() {
   // toys everywhere
   doll(r, -2.9, 0.45, -1.1, 'pikachu', 1.15, PI / 2);
   doll(r, 2.9, 0.45, -0.2, 'clefairy', 1.15, -PI / 2);
-  doll(r, -1.5, 0.06, 1.5, 'jigglypuff', 1.5, 0.4);
-  doll(r, 1.7, 0.06, 1.3, 'seel', 1.4, -0.3);
   cabinet(r, -4.0, north + 0.24, 1.5, 1.2, WHITE, (i, x, y, z) =>
     doll(r, x, y, z, ['pikachu', 'seel', 'clefairy', 'jigglypuff'][i % 4], 0.62),
   );
@@ -770,11 +931,68 @@ function fanClub() {
     put(WHITE, arc(0, 0, 0.07, 0, TAU, 10));
   });
   pool(r, 0, -0.6, 2.6, '#fff0e0', 0.09);
+  // company and things to use
+  r.company(
+    'Clefairy',
+    'Clefairy',
+    -1.7,
+    1.4,
+    0.5,
+    'Clefairy wears a ribbon and the patience of a Pokémon that has been hugged all morning.',
+  );
+  r.company(
+    'Seel',
+    'Seel',
+    1.9,
+    1.3,
+    -0.5,
+    'Seel claps its flippers whenever anyone says “cute”. People here say it often.',
+  );
+  r.company(
+    'Fan',
+    'beauty',
+    -2.6,
+    2.3,
+    0.9,
+    'Isn’t my Clefairy the dearest thing? The chairman says so. The chairman says so about all of them.',
+  );
+  r.company(
+    'Fan',
+    'gentleman',
+    3.0,
+    2.2,
+    -0.9,
+    'My Seel has its own cushion, its own bowl and its own chair at meetings. I stand.',
+  );
+  r.use(
+    'Look at the portraits',
+    -3.2,
+    north,
+    'Portraits',
+    'Four portraits in white frames: this month’s favourites, chosen by a show of hands.',
+    { reach: 1.9, h: 2.9 },
+  );
+  r.use(
+    'Look at the dolls',
+    -4.0,
+    north + 0.24,
+    'Toy cabinet',
+    'A doll of every member’s partner, sewn by hand. The Pikachu is the most worn.',
+    { h: 1.7 },
+  );
+  r.use(
+    'Look at the cups',
+    4.0,
+    north + 0.24,
+    'Cabinet',
+    'Cups for “Glossiest Coat” and “Best Behaved at a Meeting”. The second has never been awarded.',
+    { h: 1.7 },
+  );
   return done(r, { x: 0, z: -1.75 }, m);
 }
 
 // A basket bed with a cushion, a bowl beside it.
-function petBed(r, x, z, col, s = 1) {
+export function petBed(r, x, z, col, s = 1) {
   r.lathe(
     ink('#d9a25f'),
     x,
@@ -885,11 +1103,7 @@ function memories() {
       { r: 0, ry: i * 0.2 - 0.2 },
     );
   r.slab(ink('#e8607a'), 2.6, 0.7, 0.9, 0.5, 0.06, 0.3, { cr: 0.08, r: 0.03 });
-  r.cyl(ink('#fff3c9'), 2.42, 0.79, 0.9, 0.03, 0.36, { seg: 8, b: 0.008, rz: -PI / 2, m: 'gloss' });
-  r.cyl(ink('#e8483f'), 2.5, 0.79, 0.9, 0.034, 0.05, { seg: 8, b: 0, rz: -PI / 2, m: 'gloss' });
-  for (let i = 0; i < 4; i++)
-    r.floor(ink(DARK, 'up'), arc(2.56 + i * 0.055, 0.9, 0.01, 0, TAU, 6), 0.822);
-  r.glow(ink('#fff0b8', 'raw'), 2.6, 0.8, 0.9, 0.5, { face: 'up', k: 0.22 });
+  r.slab(ink('#c4435f'), 2.6, 0.75, 0.9, 0.36, 0.012, 0.1, { cr: 0.04, r: 0.004 });
   chair(r, 2.2, 1.75, { wood: WOOD_DARK, seat: '#9a7fc9', ry: PI });
   chair(r, 3.3, 0.9, { wood: WOOD_DARK, seat: '#9a7fc9', ry: -PI / 2 });
   sofa(r, 4.42, -1.6, 2.0, {
@@ -921,6 +1135,67 @@ function memories() {
   pool(r, 0, -2.6, 1.8, '#ffe6b8', 0.1, 0.9);
   const flame = r.own('halo:flame');
   r.tick((t) => (flame.opacity = 0.75 + 0.25 * Math.sin(t * 8) * Math.sin(t * 5.1)));
+  // company and things to use
+  r.company(
+    'Mr. Fuji',
+    'fuji',
+    1.75,
+    -2.45,
+    -0.4,
+    'Every Pokémon is somebody’s whole world. When that somebody is gone, they may come here.',
+  );
+  r.company(
+    'Cubone',
+    'Cubone',
+    -1.3,
+    0.3,
+    0.6,
+    'Cubone sits on the rug with its back against the basket. It lets you look, but not for long.',
+  );
+  r.company(
+    'Psyduck',
+    'Psyduck',
+    -3.75,
+    1.1,
+    0.9,
+    'Psyduck holds its head and stares at the wall. Mr. Fuji says the headaches are fewer here.',
+  );
+  r.company(
+    'Nidorino',
+    'Nidorino',
+    3.2,
+    -0.55,
+    -0.7,
+    'Nidorino keeps a careful distance from the sofa, as if it had been told about the cushions once.',
+  );
+  r.use(
+    'Look at the portraits',
+    0.95,
+    north + 0.28,
+    'Shelf of remembrance',
+    'Three small portraits, each with flowers and a candle. No names. Mr. Fuji says the Pokémon know who they are.',
+    { h: 2.0 },
+  );
+  r.use(
+    'Look at the cushion',
+    2.6,
+    0.9,
+    'Empty cushion',
+    'A cushion with a hollow the length of a flute. Mr. Fuji says its tune could wake anything that sleeps.',
+    { reach: 1.4, h: 1.2 },
+  );
+  r.use('Look at the basket', -2.9, -0.4, 'Basket', 'A basket bed, still warm.', {
+    reach: 1.4,
+    h: 0.9,
+  });
+  r.use(
+    'Look at the books',
+    3.2,
+    north + 0.23,
+    'Bookcase',
+    'Books on the care of Pokémon who have known hard days.',
+    { h: 2.2 },
+  );
   return done(r, { x: 0, z: -1.9 }, m);
 }
 

@@ -65,8 +65,14 @@ export function statue(r, x, z, o = {}) {
 }
 /** The two statues that stand either side of a gym's door. */
 export function statues(r, o = {}) {
-  statue(r, -(o.x ?? 2.55), o.z ?? 3.85, o);
-  statue(r, o.x ?? 2.55, o.z ?? 3.85, o);
+  const x = o.x ?? 2.55,
+    z = o.z ?? 3.85;
+  statue(r, -x, z, o);
+  statue(r, x, z, o);
+  // The brass plate names the gym, its leader and those who have won here.
+  if (o.gym)
+    for (const s of [-1, 1])
+      r.use('Read the statue', s * x, z, o.gym, o.plate, { reach: 1.5, h: 1.8 });
 }
 // The eight badges, as flat shapes of radius 1 around 0, 0: [colour, points, concave].
 const flame = (s) => [

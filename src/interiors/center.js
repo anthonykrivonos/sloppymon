@@ -2,6 +2,8 @@
 // a lounge on the left, a waiting bench on the right, and the Poké Ball in the floor.
 import { Room, PI, TAU, arc, roundRect, sheer } from './kit.js';
 import { shell, tiles, ink } from './shell.js';
+import { centerGuests } from './people.js';
+import { wallShelves } from './mart.js';
 import {
   plant,
   sofa,
@@ -211,10 +213,11 @@ function noticeBoard(r, x, z0, z1, y0, y1) {
 }
 
 /** The room of every Pokémon Center. */
-export function center() {
+export function center(b) {
   const r = new Room(),
     north = -4.6,
-    hw = 7;
+    hw = 7,
+    shop = b?.id === 'league-center'; // the League's Center has a shop counter as well
   shell(r, {
     w: hw * 2,
     north,
@@ -313,20 +316,105 @@ export function center() {
   sofa(r, -6.42, 1.3, 2.4, { ry: PI / 2, seats: 3 });
   sofa(r, -4.55, -0.35, 2.2, { seats: 2 });
   noticeBoard(r, -hw, -1.2, 0.9, 1.55, 2.75);
-  // the waiting bench on the right, under the Town Map
-  sofa(r, 6.42, 1.0, 2.6, { ry: -PI / 2, seats: 3 });
-  roundTable(r, 6.3, -1.05, 0.34, 0.6, { top: WHITE });
-  r.at(6.3, 0.6, -1.05, 0, () => plant(r, 0, 0, { kind: 'flower', s: 0.4, solid: false }));
-  sidePicture(r, hw, 1, 0, 2.35, 2.1, 1.8, { frame: '#c58a52' }, (put) => kantoMap(put, 2.0, 1.7));
+  if (shop) {
+    // the League's shop along the east wall: a blue counter, shelves behind the clerk
+    const cx = 5.55,
+      cz = 1.0;
+    r.prism(ink('#2467b8'), roundRect(0.78, 3.3, 0.3, 4, cx, cz), 0, 0.1, { r: 0 });
+    r.prism(ink('#3b8de0'), roundRect(0.86, 3.4, 0.34, 5, cx, cz), 0.08, 0.86, {
+      r: 0,
+      m: 'gloss',
+    });
+    r.prism(ink(WHITE), roundRect(0.89, 3.43, 0.355, 5, cx, cz), 0.58, 0.1, { r: 0.004 });
+    r.prism(ink(WHITE), roundRect(1.0, 3.54, 0.4, 5, cx, cz), 0.93, 0.08, {
+      r: 0.03,
+      bottom: true,
+      m: 'gloss',
+    });
+    [0, 1, 2].forEach((i) =>
+      pokeball(r, cx, 1.105, cz - 1.1 + i * 0.26, 0.09, {
+        seg: 10,
+        top: ['#e8483f', '#3f8fd6', '#f2c230'][i],
+        turn: -PI / 2,
+      }),
+    );
+    ['#a98cf0', '#ff9a4a', '#ffd84a'].forEach((c, i) => potion(r, cx, 1.01, cz + 0.6 + i * 0.2, c));
+    wallShelves(r, 6.75, cz, 3.2, 2.0, 61, { ry: -PI / 2 });
+    r.shadow(cx, cz, 0.9, 3.4, { a: 0.32 });
+    r.solid(6.03, cz, 1.95, 3.74);
+    r.company(
+      'Clerk',
+      'clerk',
+      6.25,
+      cz,
+      -PI / 2,
+      'The last shop before the League, and sold out since the last challenger came through. Stock up in Viridian before you climb. One thing is free: Lorelei’s ice cracks under a good spark.',
+    );
+  } else {
+    // the waiting bench on the right, under the Town Map
+    sofa(r, 6.42, 1.0, 2.6, { ry: -PI / 2, seats: 3 });
+    roundTable(r, 6.3, -1.05, 0.34, 0.6, { top: WHITE });
+    r.at(6.3, 0.6, -1.05, 0, () => plant(r, 0, 0, { kind: 'flower', s: 0.4, solid: false }));
+    sidePicture(r, hw, 1, 0, 2.35, 2.1, 1.8, { frame: '#c58a52' }, (put) =>
+      kantoMap(put, 2.0, 1.7),
+    );
+    r.use(
+      'Look at the Town Map',
+      6.9,
+      0,
+      'Town Map',
+      'Kanto, from Pallet in the south to the plateau in the north-west. A red square marks every town.',
+      { reach: 1.9, h: 3.4 },
+    );
+  }
 
   pool(r, 0, -0.6, 3.2, '#fff2d2', 0.09, 2.0);
   pool(r, -4.55, 1.3, 2.3, '#fff2d2', 0.07);
+  // company and things to use. Chansey stands at the end of the counter: behind it, only the
+  // top of her head would show.
+  r.company(
+    'Chansey',
+    'Chansey',
+    3.95,
+    -2.75,
+    -0.5,
+    'Chansey waits at the end of the counter with an egg-shaped smile, ready to carry the next tray of Poké Balls to the machine.',
+  );
+  r.use('Use the PC', 5.45, north + 0.36, 'Pokémon Storage System', null, {
+    action: 'storage',
+    h: 2.0,
+  });
+  r.use(
+    'Look at the healing machine',
+    -1.95,
+    -2.47,
+    'Healing machine',
+    'Six cradles under glass. The lamps pulse while a team rests; the little tune at the end has not changed in years.',
+    { h: 1.9 },
+  );
+  r.use(
+    'Read the notice board',
+    -6.9,
+    -0.4,
+    'Notice board',
+    '“Lost: one Slowpoke. Answers to anything, eventually.” — “Trainers: your team is healed free of charge, as often as you need.”',
+    { reach: 1.9, h: 3.0 },
+  );
+  r.use(
+    'Look at the magazines',
+    -5.6,
+    north + 0.23,
+    'Bookcase',
+    'Magazines for waiting trainers. This month: “Is your Pikachu getting enough walks?”',
+    { h: 2.2 },
+  );
   const pulse = r.own('glow:pulse');
   r.tick((t) => pulse.color.setScalar(0.72 + 0.28 * Math.sin(t * 2.6)));
   return {
     obj: r.build(),
     npc: { x: 0, z: -3.45 },
     solids: [{ x: 0, z: -3.25, w: 6.62, d: 2.7 }, ...r.solids],
+    guests: (b) => centerGuests(b.town, shop),
     bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.45, maxZ: 5.28 },
   };
 }

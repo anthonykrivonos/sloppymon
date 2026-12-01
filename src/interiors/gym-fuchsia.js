@@ -11,7 +11,7 @@ const PLUM = '#6f5488',
   PINK = '#ff7ad9';
 
 // A wall of glass from (x0, z0) to (x1, z1), along x or along z.
-function glass(r, x0, z0, x1, z1) {
+export function glass(r, x0, z0, x1, z1) {
   const xc = (x0 + x1) / 2,
     zc = (z0 + z1) / 2,
     w = Math.max(0.06, Math.abs(x1 - x0)),
@@ -43,7 +43,7 @@ function glass(r, x0, z0, x1, z1) {
   r.solid(xc, zc, w, d);
 }
 // A paper lantern on the far wall.
-function lantern(r, x, y, z) {
+export function lantern(r, x, y, z) {
   r.ball(ink('#ffb86b', 'raw', 1.3), x, y, z + 0.24, 0.2, 0.27, 0.2, {
     seg: 12,
     rings: 7,
@@ -55,7 +55,7 @@ function lantern(r, x, y, z) {
   r.glow(ink('#ffb86b', 'raw'), x, y, z + 0.05, 1.0, { k: 0.22 });
 }
 // A candle on a tall stand.
-function candle(r, x, z) {
+export function candle(r, x, z) {
   r.puck(ink(DEEP), x, 0, z, 0.2, 0.05, { r: 0.02, seg: 12 });
   r.cyl(ink(DEEP), x, 0.04, z, 0.03, 1.15, { seg: 6, b: 0 });
   r.puck(ink(DEEP), x, 1.18, z, 0.12, 0.03, { r: 0.01, seg: 10, bottom: true });
@@ -78,7 +78,7 @@ function candle(r, x, z) {
   r.solid(x, z, 0.36, 0.36);
 }
 // A straw training post with a target.
-function dummy(r, x, z) {
+export function dummy(r, x, z) {
   r.cyl(ink('#8a6a4c'), x, 0, z, 0.07, 1.5, { seg: 8, b: 0 });
   r.cyl(ink('#e0c887'), x, 0.55, z, 0.2, 0.8, { seg: 12, b: 0.03 });
   for (const y of [0.7, 0.95, 1.2])
@@ -137,7 +137,14 @@ export function gymFuchsia() {
     grout: '#5f7d52',
   });
   doormat(r, PLUM, { edge: '#f3d9ff' });
-  statues(r, { stone: '#d5c9e2', pale: '#ece4f3', base: '#8e7fa8' });
+  statues(r, {
+    stone: '#d5c9e2',
+    pale: '#ece4f3',
+    base: '#8e7fa8',
+    gym: 'Fuchsia Gym',
+    plate:
+      'Fuchsia City Pokémon Gym. Leader: Koga, the master of poison and of patience. Winners so far: Blue.',
+  });
 
   // the walls of glass: east past the first, back west along the passage, then north
   glass(r, -6.95, 1.4, 2.7, 1.4);
@@ -209,6 +216,56 @@ export function gymFuchsia() {
     edge.color.setScalar(0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.4)));
     flame.opacity = 0.75 + 0.25 * Math.sin(t * 9) * Math.sin(t * 5.3);
   });
+  // company and things to use
+  r.company(
+    'Juggler',
+    'juggler',
+    -4.5,
+    3.0,
+    0.7,
+    'Walls you cannot see! Watch for the thin line of light along the top. I juggled into three of them this morning.',
+  );
+  r.company(
+    'Tamer',
+    'tamer',
+    4.7,
+    -2.3,
+    -0.6,
+    'Koga’s Venonat scatter powder that puts a whole team to sleep. Wings and strong minds get through.',
+  );
+  r.company(
+    'Juggler',
+    'juggler',
+    -4.5,
+    -3.7,
+    0.8,
+    'East, back west, then north: I tell everyone. Master Koga says the walls test patience, not eyesight.',
+  );
+  r.use(
+    'Touch the glass',
+    0,
+    1.4,
+    'Wall of glass',
+    'Cold, and perfectly clean. Your breath clouds it, and for a moment you can see the whole wall.',
+    { reach: 1.0, h: 1.8 },
+  );
+  r.use(
+    'Look at the throwing stars',
+    -hw,
+    -2.7,
+    'Rack',
+    'Throwing stars, polished and counted. One peg is empty.',
+    { reach: 1.9, h: 3.1 },
+  );
+  r.use(
+    'Look at the training post',
+    4.4,
+    -3.9,
+    'Training post',
+    'Straw wound tight round a post. The target has been hit so often that the paint is gone from its middle.',
+    { reach: 1.3, h: 1.8 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -3.5 },

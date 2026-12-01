@@ -1,6 +1,6 @@
 // Pewter Gym, Brock: a rock garden. Raked gravel either side of a stone court, boulders,
 // stone lanterns, and Brock before a wall of standing stones.
-import { Room, TAU, arc, roundRect, dice } from './kit.js';
+import { Room, PI, TAU, arc, roundRect, dice } from './kit.js';
 import { shell, tiles, ink, FLOOR } from './shell.js';
 import { doormat, pool } from './props.js';
 import { statues, badge, mark, court, masonry, rock } from './gymkit.js';
@@ -9,7 +9,7 @@ const STONE = '#a39a8c',
   SAND = '#eadfc6';
 
 // A bed of raked gravel with a stone kerb; the rake has drawn rings around each rock.
-function gravel(r, x, z, w, d, rocks) {
+export function gravel(r, x, z, w, d, rocks) {
   r.prism(ink('#8f8474', 'up'), roundRect(w, d, 0.5, 5, x, z), FLOOR - 0.02, 0.05, { r: 0.02 });
   r.floor(
     ink(SAND, 'up'),
@@ -20,24 +20,21 @@ function gravel(r, x, z, w, d, rocks) {
   for (let i = 1; i < d / 0.34 - 1; i++)
     r.rect(ink('#d9ccae', 'up'), x, z - d / 2 + 0.2 + i * 0.34, w - 0.7, 0.05, FLOOR + 0.0335);
   rocks.forEach(([rx, rz, s], n) => {
-    const y = FLOOR + 0.035 + n * 0.007;
-    for (let k = 3; k >= 1; k--) {
-      r.floor(
-        ink('#d9ccae', 'up'),
-        arc(rx, rz, s * 0.62 + k * 0.26, 0, TAU, 26, s * 0.52 + k * 0.26),
-        y + (3 - k) * 0.002,
-      );
-      r.floor(
-        ink(SAND, 'up'),
-        arc(rx, rz, s * 0.62 + k * 0.26 - 0.06, 0, TAU, 26, s * 0.52 + k * 0.26 - 0.06),
-        y + 0.001 + (3 - k) * 0.002,
-      );
-    }
+    // a patch of smooth sand over the furrows and the rings of the rock before, then the rings
+    const y = FLOOR + 0.035 + n * 0.007,
+      a = s * 0.62,
+      b = s * 0.52;
+    r.floor(ink(SAND, 'up'), arc(rx, rz, a + 0.78, 0, TAU, 26, b + 0.78), y);
+    for (let k = 3; k >= 1; k--)
+      r.annulus(ink('#d9ccae', 'up'), rx, rz, a + k * 0.26 - 0.06, a + k * 0.26, y + 0.0015, {
+        rz0: b + k * 0.26 - 0.06,
+        rz1: b + k * 0.26,
+      });
     rock(r, rx, rz, s, STONE, { moss: s > 0.9 ? '#7fb56a' : null });
   });
 }
 // A stone lantern with a lit window.
-function lantern(r, x, z) {
+export function lantern(r, x, z) {
   const k = ink('#b9b0a2');
   r.puck(k, x, 0, z, 0.3, 0.12, { r: 0.03, seg: 12 });
   r.cyl(k, x, 0.1, z, 0.1, 0.6, { seg: 8, b: 0.01 });
@@ -74,7 +71,7 @@ function lantern(r, x, z) {
   r.solid(x, z, 0.6, 0.6);
 }
 // A standing stone: a tall, lumpy pillar of rock.
-function menhir(r, x, z, h, w, col, seed) {
+export function menhir(r, x, z, h, w, col, seed) {
   const rnd = dice(seed),
     prof = [[0, 0]];
   for (let i = 0; i <= 6; i++) {
@@ -109,7 +106,14 @@ export function gymPewter() {
     grout: '#b3a488',
   });
   doormat(r, '#8a7860', { edge: '#eadfc6' });
-  statues(r, { stone: '#c2b9aa', pale: '#ddd5c6', base: '#8f8474' });
+  statues(r, {
+    stone: '#c2b9aa',
+    pale: '#ddd5c6',
+    base: '#8f8474',
+    gym: 'Pewter Gym',
+    plate:
+      'Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.',
+  });
 
   // the court of packed earth in the middle, and the gravel beds either side
   r.floor(
@@ -160,6 +164,40 @@ export function gymPewter() {
   r.solid(4.1, north + 0.75, 4.6, 1.5);
   badge(r, 'boulder', 0, 3.55, north, 0.8, { rim: '#8a7860', field: '#f3ecdc' });
   pool(r, 0, -0.5, 3.4, '#fff1cf', 0.08, 3.0);
+  // company and things to use
+  r.company(
+    'Camper',
+    'ace',
+    -2.95,
+    0.3,
+    PI / 2,
+    'Stop right there! …is what I am supposed to shout. Brock is just up the court. Mind the raked gravel.',
+  );
+  r.company(
+    'Youngster',
+    'youngster',
+    2.95,
+    -1.3,
+    -PI / 2,
+    'Rock and Ground together! Your Pikachu’s sparks sink straight into the floor here. Think of something else.',
+  );
+  r.use(
+    'Look at the garden',
+    -4.5,
+    0.6,
+    'Rock garden',
+    'Rings raked round every stone, like ripples that have set. Brock does it himself, each morning.',
+    { h: 1.4 },
+  );
+  r.use(
+    'Look at the standing stones',
+    -4.6,
+    -3.8,
+    'Standing stones',
+    'Eight stones, taller than a Onix is thick. Each was carried down from Mt. Moon by a challenger who lost.',
+    { h: 3.2 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -3.9 },

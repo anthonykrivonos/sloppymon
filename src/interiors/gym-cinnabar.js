@@ -11,7 +11,7 @@ const RED = '#d9483a',
   IRON = '#4a4350';
 
 // A question mark as flat shapes: put(points, concave).
-function question(put, x, y, s) {
+export function question(put, x, y, s) {
   const hook = [
     ...arc(x, y + 0.42 * s, 0.34 * s, PI * 1.05, -PI * 0.42, 14),
     ...arc(x, y + 0.42 * s, 0.16 * s, -PI * 0.42, PI * 1.05, 10),
@@ -26,7 +26,7 @@ function question(put, x, y, s) {
   put(arc(x, y - 0.48 * s, 0.12 * s, 0, TAU, 12));
 }
 // A quiz machine: a console with a question on its screen and two answer buttons.
-function quiz(r, x, z, ry = 0) {
+export function quiz(r, x, z, ry = 0) {
   r.at(x, 0, z, ry, () => {
     r.slab(ink(IRON), 0, 0, 0, 0.98, 0.1, 0.62, { cr: 0.06, r: 0 });
     r.slab(ink('#e9e3df'), 0, 0.08, 0, 0.92, 0.82, 0.56, { cr: 0.07, r: 0.03, m: 'gloss' });
@@ -73,7 +73,7 @@ function quiz(r, x, z, ry = 0) {
   });
 }
 // A red wall across the room with a doorway from x = g0 to g1; its door has slid aside.
-function barrier(r, z, hw, g0, g1) {
+export function barrier(r, z, hw, g0, g1) {
   const part = (x0, x1) => {
     const xc = (x0 + x1) / 2,
       w = x1 - x0;
@@ -120,7 +120,7 @@ function barrier(r, z, hw, g0, g1) {
   r.rect(ink('#d9a585', 'up'), (g0 + g1) / 2, z, g1 - g0 - 0.2, 0.5, FLOOR + 0.004);
 }
 // Lava under a grate, in a channel along a side wall.
-function lava(r, x, z0, z1) {
+export function lava(r, x, z0, z1) {
   const zc = (z0 + z1) / 2;
   r.rect(ink(IRON, 'up'), x, zc, 0.9, z1 - z0 + 0.2, FLOOR + 0.003);
   const a = ink('#ff7a2e', 'raw', 1.3),
@@ -144,7 +144,8 @@ function lava(r, x, z0, z1) {
     r.glow(ink('#ff9a3d', 'raw'), x, FLOOR + 0.06, z, 1.25, { face: 'up', k: 0.2, m: 'halo:lava' });
 }
 // A torch on the far wall.
-function torch(r, x, y, z) {
+export function torch(r, x, y, z, o = {}) {
+  const fire = o.fire || ['#ff7a2e', '#ffb347', '#fff0a0'];
   r.lathe(
     ink(IRON),
     x,
@@ -160,15 +161,15 @@ function torch(r, x, y, z) {
   );
   r.box(ink(IRON), x, y - 0.2, z + 0.1, 0.06, 0.06, 0.24, { r: 0.015 });
   [
-    ['#ff7a2e', 1, 1.2],
-    ['#ffb347', 0.68, 1.5],
-    ['#fff0a0', 0.36, 1.9],
-  ].forEach(([c, s, k], i) =>
+    [fire[0], 1, 1.2],
+    [fire[1], 0.68, 1.5],
+    [fire[2], 0.36, 1.9],
+  ].forEach(([c, s, k]) =>
     r.lathe(
       ink(c, 'raw', k),
       x,
       y + 0.08,
-      z + 0.22 + i * 0.012,
+      z + 0.22 + 0.15 * (1 - s) + (s < 1 ? 0.04 : 0),
       [
         [0, 0],
         [0.15 * s, 0.1 * s, 's'],
@@ -222,7 +223,14 @@ export function gymCinnabar() {
     grout: '#d9a585',
   });
   doormat(r, RED, { edge: '#ffe0b0' });
-  statues(r, { stone: '#e6d2c6', pale: '#f6ebe3', base: '#c08a76' });
+  statues(r, {
+    stone: '#e6d2c6',
+    pale: '#f6ebe3',
+    base: '#c08a76',
+    gym: 'Cinnabar Gym',
+    plate:
+      'Cinnabar Island Pokémon Gym. Leader: Blaine, the quiz master with the fiery head. Winners so far: Blue.',
+  });
 
   barrier(r, 1.3, hw, 3.1, 4.7);
   barrier(r, -1.7, hw, -4.7, -3.1);
@@ -304,6 +312,88 @@ export function gymCinnabar() {
     parts['glow:flame'].position.y = 2.78 * (1 - (0.94 + 0.08 * f));
     parts['glow:flame'].updateMatrix();
   });
+  // company and things to use
+  r.company(
+    'Super Nerd',
+    'supernerd',
+    -5.4,
+    0.1,
+    PI / 2,
+    'Blaine asks, you answer, the door opens. Today every door stands open. He says the heat has warped the locks.',
+  );
+  r.company(
+    'Burglar',
+    'hiker',
+    5.4,
+    3.0,
+    -0.8,
+    'I came for the quiz prizes. There are no prizes. There is only fire. Bring water, or dig in.',
+  );
+  r.company(
+    'Super Nerd',
+    'supernerd',
+    3.4,
+    -3.3,
+    -0.5,
+    'Ninetales, Rapidash, Arcanine. Hot, hotter, hottest. Stand back from the grates.',
+  );
+  r.use(
+    'Answer the quiz',
+    2.3,
+    2.15,
+    'Quiz machine',
+    'QUESTION: Caterpie grows straight into Butterfree. — FALSE: Metapod comes between. The door beside you is open already. Blaine says it is the thought that counts.',
+    { reach: 1.3, h: 2.1 },
+  );
+  r.use(
+    'Answer the quiz',
+    -2.3,
+    -0.85,
+    'Quiz machine',
+    'QUESTION: A Poké Ball works better on a Pokémon that has been weakened. — TRUE. The lamp turns green, and a lock that was open anyway clicks.',
+    { reach: 1.3, h: 2.1 },
+  );
+  r.use(
+    'Answer the quiz',
+    -4.6,
+    2.15,
+    'Quiz machine',
+    'QUESTION: There are nine badges to win in Kanto. — FALSE: eight. The machine plays a sad little tune all the same.',
+    { reach: 1.3, h: 2.1 },
+  );
+  r.use(
+    'Answer the quiz',
+    4.6,
+    -0.85,
+    'Quiz machine',
+    'QUESTION: Water puts out Fire. — TRUE. In small letters underneath: Blaine would rather you had not noticed.',
+    { reach: 1.3, h: 2.1 },
+  );
+  r.use(
+    'Look at the model',
+    -4.9,
+    -4.4,
+    'Model volcano',
+    'Cinnabar’s volcano at one to a thousand. Blaine has added a tiny figure on the rim, arms raised.',
+    { h: 1.7 },
+  );
+  r.use(
+    'Look at the books',
+    4.9,
+    north + 0.24,
+    'Bookcase',
+    'Quiz books, hundreds of them. Every answer has been underlined in red.',
+    { h: 2.3 },
+  );
+  r.use(
+    'Look into the grate',
+    -6.35,
+    3.5,
+    'Grate',
+    'Lava crawls past under the bars, bright as a forge. The heat tightens your face.',
+    { reach: 1.2, h: 0.8 },
+  );
+
   return {
     obj: r.build(),
     npc: { x: 0, z: -3.9 },
