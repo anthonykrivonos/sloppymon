@@ -115,41 +115,52 @@ async function walkInRoom(to, within) {
     plan = d.roomPlan,
     step = 0.25,
     at = (i, j) => [i * step, j * step],
-    start = [Math.round(d.localX / step), Math.round(d.localZ / step)],
-    came = new Map([[start.join(','), null]]),
-    queue = [start];
-  let end = start,
+    start = [Math.round(d.localX / step), Math.round(d.localZ / step)];
+  // A held key walks straight at each corner and stops up to 0.43 m short of it, so the way
+  // keeps that far from the furniture where the room allows; it squeezes only where it must.
+  const clear = (x, z, margin) => {
+    if (!roomFree(plan, x, z)) return false;
+    for (let k = 0; margin && k < 8; k++)
+      if (!roomFree(plan, x + margin * Math.cos(k * 0.785), z + margin * Math.sin(k * 0.785)))
+        return false;
+    return true;
+  };
+  let way = null,
     best = Infinity;
-  while (queue.length) {
-    const [i, j] = queue.shift(),
-      [x, z] = at(i, j),
-      off = Math.hypot(x - to.x, z - to.z);
-    if (off < best) {
-      best = off;
-      end = [i, j];
-    }
-    for (const [di, dj] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]) {
-      const next = [i + di, j + dj];
-      if (!came.has(next.join(',')) && roomFree(plan, ...at(...next))) {
-        came.set(next.join(','), [i, j]);
-        queue.push(next);
+  for (const margin of [0.45, 0.25, 0]) {
+    const came = new Map([[start.join(','), null]]),
+      queue = [start];
+    let end = start;
+    best = Infinity;
+    while (queue.length) {
+      const [i, j] = queue.shift(),
+        [x, z] = at(i, j),
+        off = Math.hypot(x - to.x, z - to.z);
+      if (off < best) {
+        best = off;
+        end = [i, j];
+      }
+      for (const [di, dj] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const next = [i + di, j + dj];
+        if (!came.has(next.join(',')) && clear(...at(...next), margin)) {
+          came.set(next.join(','), [i, j]);
+          queue.push(next);
+        }
       }
     }
+    if (best >= within - 0.45) continue;
+    way = [];
+    for (let node = end; node; node = came.get(node.join(','))) way.unshift(node);
+    break;
   }
-  // The walk stops up to 0.43 m short of each corner.
-  assert(
-    best < within - 0.45,
-    `No way across ${d.room} to (${to.x}, ${to.z}): ${best.toFixed(2)} m`,
-  );
-  const way = [];
-  for (let node = end; node; node = came.get(node.join(','))) way.unshift(node);
+  assert(way, `No way across ${d.room} to (${to.x}, ${to.z}): ${best.toFixed(2)} m`);
   for (let k = 2; k < way.length - 1; k += 2) await walk(...at(...way[k]));
-  await walk(...at(...end));
+  await walk(...at(...way[way.length - 1]));
 }
 const speech = () => doc().querySelector('#fu-speech')?.textContent || '';
 const close = () => tap('Escape');
