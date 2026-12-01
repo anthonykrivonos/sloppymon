@@ -59,7 +59,7 @@ const bakedMat = paint();
 // player dissolves, right at the lens and all along the line of sight, instead of hiding them.
 // Buildings stay solid; the camera stays out.
 const softMat = nearFade(paint(), 1.4, 4.2, true);
-const melts = /^p:(oak|pine|birch|sakura|palm|deadTree|boulder)|^arch$/;
+const melts = /^p:(oak|pine|birch|forest|sakura|palm|deadTree|boulder)|^arch$/;
 // Fuse each art prototype to a single indexed, vertex-coloured mesh before instancing.
 // This preserves the shape and per-face paint without paying one draw per shingle or leaf.
 export function bake(group) {
@@ -230,33 +230,6 @@ function lighthouse() {
   piece(g, cone, '#ba654f', 0, 11.18, 0, 1.6, 1.38, 1.6);
   return g;
 }
-function caveArch() {
-  const g = new T.Group();
-  const rng = rand32(842);
-  const base = new T.DodecahedronGeometry(1, 0);
-  for (let i = 0; i < 11; i++) {
-    const a = (i * Math.PI) / 10,
-      x = 5.75 * Math.cos(a),
-      y = 5.5 * Math.sin(a);
-    const m = piece(
-      g,
-      base,
-      ['#988f79', '#ada78b', '#939580', '#82826b'][i % 4],
-      x,
-      y,
-      0,
-      1.7 + rng() * 0.8,
-      1.5 + rng() * 0.7,
-      3 + rng() * 1.2,
-    );
-    m.rotation.z = a * 0.4;
-    m.rotation.y = rng() * 0.8;
-  }
-  for (let side of [-1, 1])
-    for (let j = 0; j < 4; j++)
-      piece(g, base, '#8e917b', side * (6 + j * 0.7), 1.3, -2 + j * 0.8, 2.1, 2.2, 2.2);
-  return g;
-}
 function pier(len = 12, w = 3.0) {
   const g = new T.Group();
   for (let i = 0; i < len; i++) {
@@ -267,15 +240,6 @@ function pier(len = 12, w = 3.0) {
         cube(g, '#ead7a7', s * (w * 0.5 - 0.11), 0.7, i * 0.68, 0.28, 0.12, 0.28);
       }
   }
-  return g;
-}
-function cityDecor() {
-  const g = new T.Group();
-  cylinder(g, '#8f9990', 0, 0.11, 0, 1.77, 0.22);
-  cylinder(g, '#ccd0b2', 0, 0.33, 0, 1.4, 0.26);
-  cylinder(g, '#7db9b2', 0, 0.48, 0, 1.17, 0.12);
-  cylinder(g, '#8faaa0', 0, 0.96, 0, 0.25, 0.88);
-  piece(g, ball, '#b3d8bd', 0, 1.52, 0, 0.43, 0.5, 0.43);
   return g;
 }
 function trailPost(name) {
@@ -388,6 +352,10 @@ export function createSets(scene, low) {
     cells.get(id).matrices.push(dummy.matrix.clone());
   }
   function pp(kind, x, z, s = 1, rot = 0, v = 0) {
+    const ix = Math.floor(x / 42),
+      iz = Math.floor(z / 42);
+    if (/^(oak|birch|forest|pine|sakura|palm)$/.test(kind)) v = (v & 1) + 2 * ((ix + iz) & 1);
+    else if (kind === 'bush' || kind === 'fern') v = (ix + 2 * iz) & 3;
     place('p:' + kind + v, () => makeProp(kind, { variant: v }), x, z, s, rot);
   }
   const rng = rand32(1908);
@@ -486,7 +454,7 @@ export function createSets(scene, low) {
         if (!insideBuilding(t.x + dx, t.z + dz, 0.4))
           pp('flowerbed', t.x + dx, t.z + dz, 0.94, rng() * 0.15);
       if (['cerulean', 'celadon', 'saffron'].includes(t.id))
-        place('fountain', cityDecor, t.x + 4, t.z + 0.4, 1, 0);
+        place('fountain', () => makeProp('fountain'), t.x + 4, t.z + 0.4, 1, 0);
     }
   }
   const occupied = [];
@@ -509,24 +477,30 @@ export function createSets(scene, low) {
         thicket = noise(px * 0.045, pz * 0.045),
         p = pathInfo(px, pz);
       if (!canPlant(px, pz) || rng() > (forest ? 0.9 : 0.22 + thicket * 0.39)) continue;
+      const high = height(px, pz) > 13,
+        coast = shore(px, pz) < 8,
+        roll = forest || high || (!coast && thicket <= 0.6) ? rng() : 0,
+        ti = townInfo(px, pz),
+        alpine =
+          high ||
+          ti.town.id === 'indigo' ||
+          ['mountain', 'cave', 'plateau'].includes(p.route?.biome);
       let kind = forest
-        ? rng() < 0.67
-          ? 'oak'
-          : 'pine'
-        : height(px, pz) > 13
-          ? rng() < 0.85
+        ? 'forest'
+        : alpine
+          ? roll < 0.8
             ? 'pine'
             : 'birch'
-          : shore(px, pz) < 8
-            ? pz > 140
+          : coast
+            ? pz > 140 || (px > 40 && pz > 50)
               ? 'palm'
               : 'birch'
-            : thicket > 0.6
-              ? 'oak'
-              : rng() < 0.43
-                ? 'pine'
+            : ti.town.id === 'celadon' && ti.d < 46
+              ? 'sakura'
+              : thicket > 0.6 || roll < 0.5
+                ? 'oak'
                 : 'birch';
-      let scale = (forest ? 1.02 : 0.75) + rng() * 0.53;
+      let scale = (forest ? 0.95 : 0.75) + rng() * (forest ? 0.4 : 0.53);
       if (p.route?.biome === 'cave' && p.d < 12) {
         kind = 'boulder';
         scale = 0.8 + rng() * 1.9;
@@ -577,7 +551,9 @@ export function createSets(scene, low) {
             ? 'boulder'
             : 'rock'
           : rng() < 0.53
-            ? 'fern'
+            ? noise(x * 0.31 + 9, z * 0.31) > 0.55
+              ? 'bush'
+              : 'fern'
             : rng() < 0.45
               ? 'rock'
               : 'flowerbed';
@@ -590,7 +566,7 @@ export function createSets(scene, low) {
     [216, -56, -0.2],
     [-92, -32, 0.67],
   ]) {
-    place('arch', caveArch, x, z, 1, rot, height(x, z) - 0.42, 132);
+    place('arch', () => makeProp('arch'), x, z, 1, rot, height(x, z) - 0.42, 132);
     // The arch is a tunnel of boulders, each about 2.3 m across and 7 m deep. Those standing on
     // the ground are walls; the ones overhead only stop the camera from ending up inside rock.
     // Heights are measured from the floor of the passage, not from the slope each rock sits on.
