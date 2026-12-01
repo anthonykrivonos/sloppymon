@@ -68,7 +68,7 @@ const sets = {
     stop('Victory Road · ember brazier', at(-94.4, -40.2), { yaw: 2.9 }),
     stop('Indigo Plateau · League entrance', at(-91, -56), { distance: 10 }),
     stop('Celadon · Game Corner poster', at(81.4, -4.4), { yaw: -0.5 }),
-    stop('Pewter · museum grove', at(13, -57), { yaw: west }),
+    stop('Pewter · museum grove', at(-1.6, -86.4), { yaw: west }),
     // Buildings that used to hang over a slope or stand in the surf.
     stop('Viridian Gym from the east', at(23, 17), { yaw: west, distance: 10 }),
     stop('Pewter Gym from the east', at(-4.5, -76.5), { yaw: west, distance: 10 }),

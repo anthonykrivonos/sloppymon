@@ -610,8 +610,9 @@ function npc(id, name, role, x, z, rot = 0, text = null, species) {
     species ? { id, name, role, x, z, rot, text, species } : { id, name, role, x, z, rot, text },
   );
 }
-function prop(kind, x, z, scale = 1, rot = 0, label) {
-  props.push({ kind, x, z, scale, rot, label });
+function prop(kind, x, z, scale = 1, rot = 0, label, text) {
+  // `label` is what a sign shows; `text` is what reading it says.
+  props.push(text ? { kind, x, z, scale, rot, label, text } : { kind, x, z, scale, rot, label });
 }
 // Each town is built from its plan in src/towns.js.
 for (const t of towns) {
@@ -634,7 +635,8 @@ for (const t of towns) {
     );
   for (const [ax, az, bx, bz, width] of plan.streets || [])
     localStreets.push({ ax: t.x + ax, az: t.z + az, bx: t.x + bx, bz: t.z + bz, width });
-  for (const p of plan.props || []) prop(p.kind, t.x + p.dx, t.z + p.dz, p.scale, p.rot, p.label);
+  for (const p of plan.props || [])
+    prop(p.kind, t.x + p.dx, t.z + p.dz, p.scale, p.rot, p.label, p.text);
   for (const n of plan.people || [])
     npc(n.id, n.name, n.role, t.x + n.dx, t.z + n.dz, n.rot, n.text, n.species);
 }

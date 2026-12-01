@@ -330,7 +330,8 @@ function nearest() {
         n,
         n.x,
         n.z,
-        2.8,
+        // A Pokémon on show is looked at over the fence of its pen.
+        n.species && n.id !== 'snorlax' ? 4.2 : 2.8,
         n.id === 'snorlax'
           ? 'Inspect sleeping Snorlax'
           : n.species
@@ -481,13 +482,15 @@ function talk() {
     const t = towns.find((t) => t.name === v.label);
     return dialog(
       v.label || 'Trail sign',
-      t
-        ? townLore[t.id]
-        : v.label === 'ROUTE 1'
-          ? 'North: Viridian City and the Poké Mart. South: Pallet Town and Oak’s Laboratory.'
-          : v.label === 'MT. MOON'
-            ? 'Cross under the stone arches to reach Cerulean City.'
-            : 'The northern trail runs through Viridian Forest to Pewter City.',
+      v.text
+        ? v.text
+        : t
+          ? townLore[t.id]
+          : v.label === 'ROUTE 1'
+            ? 'North: Viridian City and the Poké Mart. South: Pallet Town and Oak’s Laboratory.'
+            : v.label === 'MT. MOON'
+              ? 'Cross under the stone arches to reach Cerulean City.'
+              : 'The northern trail runs through Viridian Forest to Pewter City.',
     );
   }
   if (kind === 'buddy') {

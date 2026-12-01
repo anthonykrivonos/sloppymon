@@ -4,7 +4,6 @@ import {
   people,
   props,
   townById,
-  towns,
   routes,
   height,
   deckHeight,
@@ -407,56 +406,32 @@ export function createSets(scene, low) {
       fixed.push(s);
     } else {
       pp(p.kind, p.x, p.z, p.scale, p.rot, 0);
-      if (['bench', 'well', 'lamp', 'mailbox', 'crate', 'barrel'].includes(p.kind)) {
-        const rx = p.kind === 'bench' ? 1.22 : p.kind === 'well' ? 1.0 : 0.22,
-          rz = p.kind === 'bench' ? 0.36 : rx;
-        obs(
-          p.x,
-          p.z,
-          Math.abs(Math.cos(p.rot)) * rx + Math.abs(Math.sin(p.rot)) * rz,
-          Math.abs(Math.sin(p.rot)) * rx + Math.abs(Math.cos(p.rot)) * rz,
-          p.kind === 'lamp' ? 2.65 : 1.1,
-          true,
-        );
+      // What a town plan sets down is solid: half-length, half-depth and height of each kind
+      // at scale 1. A planted tree blocks with its trunk, like the trees of the woods.
+      const size = p.scale || 1,
+        solid =
+          {
+            bench: [1.22, 0.36, 1.1],
+            well: [1, 1, 1.1],
+            lamp: [0.22, 0.22, 2.65],
+            mailbox: [0.22, 0.22, 1.1],
+            crate: [0.22, 0.22, 1.1],
+            barrel: [0.22, 0.22, 1.1],
+            fence: [1.31, 0.1, 1.2],
+            statue: [0.5, 0.5, 1.8],
+            tomb: [0.42, 0.2, 1],
+            fountain: [1.7, 1.7, 1.6],
+            pond: [2, 2, 0.4],
+          }[p.kind] || (melts.test('p:' + p.kind) ? [0.48, 0.48, 4] : null);
+      if (solid) {
+        const [rx, rz, tall] = solid.map((v) => v * size),
+          cos = Math.abs(Math.cos(p.rot)),
+          sin = Math.abs(Math.sin(p.rot));
+        obs(p.x, p.z, cos * rx + sin * rz, sin * rx + cos * rz, tall, !melts.test('p:' + p.kind));
       }
     }
   }
-  for (const t of towns) {
-    let city = t.id !== 'pallet' && t.id !== 'indigo';
-    for (const [dx, dz] of [
-      [-16, -12],
-      [-16, 1],
-      [17, 2],
-      [15, 12],
-      [-16, 15],
-      [5, -16],
-    ]) {
-      const x = t.x + dx,
-        z = t.z + dz;
-      if (insideBuilding(x, z, 0.7) || shore(x, z) < 3 || roadDistance(x, z) < 1.35) continue;
-      const kind =
-        t.id === 'cinnabar' || t.id === 'vermilion'
-          ? 'palm'
-          : t.id === 'celadon' || t.id === 'fuchsia' || t.id === 'lavender'
-            ? 'sakura'
-            : dx > 0
-              ? 'oak'
-              : 'birch';
-      pp(kind, x, z, 0.86 + rng() * 0.2, rng() * 6.28, dx > 0 ? 1 : 0);
-      obs(x, z, 0.56, 0.56, 4.2);
-    }
-    if (city) {
-      for (const [dx, dz] of [
-        [4, 4],
-        [-5, 1],
-        [3, 13],
-      ])
-        if (!insideBuilding(t.x + dx, t.z + dz, 0.4))
-          pp('flowerbed', t.x + dx, t.z + dz, 0.94, rng() * 0.15);
-      if (['cerulean', 'celadon', 'saffron'].includes(t.id))
-        place('fountain', () => makeProp('fountain'), t.x + 4, t.z + 0.4, 1, 0);
-    }
-  }
+  // Towns are planted by their plans in src/towns.js; only the country between them is seeded.
   const occupied = [];
   function canPlant(x, z) {
     if (
