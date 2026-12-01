@@ -604,8 +604,11 @@ function build(
       width: 1.1,
     });
 }
-function npc(id, name, role, x, z, rot = 0, text = null) {
-  people.push({ id, name, role, x, z, rot, text });
+function npc(id, name, role, x, z, rot = 0, text = null, species) {
+  // With `species`, the townsperson is a Pokémon: it stands at its canon size and keeps still.
+  people.push(
+    species ? { id, name, role, x, z, rot, text, species } : { id, name, role, x, z, rot, text },
+  );
 }
 function prop(kind, x, z, scale = 1, rot = 0, label) {
   props.push({ kind, x, z, scale, rot, label });
@@ -633,7 +636,7 @@ for (const t of towns) {
     localStreets.push({ ax: t.x + ax, az: t.z + az, bx: t.x + bx, bz: t.z + bz, width });
   for (const p of plan.props || []) prop(p.kind, t.x + p.dx, t.z + p.dz, p.scale, p.rot, p.label);
   for (const n of plan.people || [])
-    npc(n.id, n.name, n.role, t.x + n.dx, t.z + n.dz, n.rot, n.text);
+    npc(n.id, n.name, n.role, t.x + n.dx, t.z + n.dz, n.rot, n.text, n.species);
 }
 npc('gift-charmander', 'Hillside trainer', 'hiker', 143, -115, 1.8);
 npc('jessie', 'Jessie', 'jessie', 56, -85, 2.8);
@@ -646,7 +649,7 @@ npc(
   -1.8,
   'The boss wanted fossils. I had rather hoped for a picnic.',
 );
-npc('snorlax', 'Sleeping Snorlax', 'snorlax', 42, 1, 0.6);
+npc('snorlax', 'Sleeping Snorlax', 'snorlax', 42, 1, 0.6, null, 'Snorlax');
 npc(
   'forest-tip',
   'Bug catcher',

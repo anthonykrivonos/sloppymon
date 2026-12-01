@@ -15,7 +15,8 @@
 //   lane     where the paved lane from the door ends, as [dx, dz]; left out, it runs level to
 //            the north-south main street; false for no lane
 // A street: [ax, az, bx, bz, halfWidth].  A prop: { kind, dx, dz, scale, rot, label }.
-// A person outdoors: { id, name, role, dx, dz, rot, text }.
+// A person outdoors: { id, name, role, dx, dz, rot, text }. With `species: 'Chansey'` it is a
+// Pokémon instead: it stands there at its canon size, and `text` is what looking at it says.
 
 const centre = (town, dx = -10, dz = -8) => ({
   id: 'center-' + town,

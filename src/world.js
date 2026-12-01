@@ -330,18 +330,17 @@ export class World {
     return (
       walkableGround(x, z, surf) &&
       !this.sets.blocked(x, z) &&
-      !this.npcs.some(
-        (n) => n.obj?.visible && Math.hypot(x - n.x, z - n.z) < (n.id === 'snorlax' ? 1.08 : 0.37),
-      )
+      !this.npcs.some((n) => n.obj?.visible && Math.hypot(x - n.x, z - n.z) < (n.reach || 0.37))
     );
   }
   actor(group, kind, isPerson = false) {
     group.obj = isPerson ? makePerson(kind) : makeCreature(kind);
     this.scene.add(group.obj);
-    // Wild Pokémon stand at their Pokédex height beside the 1.6 m trainers.
-    group.shadow = shadow(
-      isPerson ? 0.6 : clamp(fitCreature(group.obj, kind).radius * 1.5, 0.2, 1.9),
-    );
+    // Pokémon stand at their Pokédex height beside the 1.6 m trainers. One that stands in the
+    // way, like the sleeping Snorlax, blocks as much ground as its body covers.
+    const body = isPerson ? null : fitCreature(group.obj, kind);
+    if (body) group.reach = Math.max(0.37, body.radius + 0.15);
+    group.shadow = shadow(body ? clamp(body.radius * 1.5, 0.2, 1.9) : 0.6);
     this.scene.add(group.shadow);
   }
   cheer() {
@@ -398,7 +397,7 @@ export class World {
         if (n.obj) n.obj.visible = n.shadow.visible = false;
         continue;
       }
-      if (!n.obj) this.actor(n, n.id === 'snorlax' ? 'Snorlax' : n.role, n.id !== 'snorlax');
+      if (!n.obj) this.actor(n, n.species || n.role, !n.species);
       n.obj.visible = n.shadow.visible = true;
       const h = walkHeight(n.x, n.z);
       n.obj.position.set(n.x, h, n.z);

@@ -13,6 +13,7 @@ import './interface.css';
 import { createUI } from './interface.js';
 import { World } from './world.js';
 import { FieldSound } from './sound.js';
+import { shownSize } from './scale.js';
 import {
   atlas,
   towns,
@@ -313,8 +314,12 @@ function nearest() {
         n.x,
         n.z,
         2.8,
-        n.id === 'snorlax' ? 'Inspect sleeping Snorlax' : `Talk to ${n.name}`,
-        n.id === 'snorlax' ? 2.7 : 2.0,
+        n.id === 'snorlax'
+          ? 'Inspect sleeping Snorlax'
+          : n.species
+            ? `Look at ${n.name}`
+            : `Talk to ${n.name}`,
+        n.species ? shownSize(n.species) + 0.6 : 2.0,
       );
     }
     for (const b of buildings)
