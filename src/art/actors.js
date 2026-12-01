@@ -431,7 +431,7 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
     faint = /faint|sleep|down/.test(moodKey),
     battle = /battle|ready/.test(moodKey),
     cry = /cry|call|roar/.test(moodKey),
-    key = hit
+    alias = hit
       ? 'hit'
       : atk
         ? 'atk'
@@ -444,6 +444,8 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
               : cry
                 ? 'cry'
                 : '',
+    // Direction for a human take must reach its own clock (especially win, not the happy jump).
+    key = human && /^(talk|throw|command|win|lose)$/.test(moodKey) ? moodKey : alias,
     since = moodTime(g, key, t);
   const tt = t + phase * 0.13,
     step = gaitTurn(g, tt, G.rate, kind === 'roll' && !walking),
