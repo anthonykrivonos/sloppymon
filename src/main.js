@@ -49,7 +49,7 @@ const $ = (s) => document.querySelector(s),
   boot = $('#boot');
 const SAVE = 'kanto.field.journey.v1',
   SETTINGS = 'kanto.field.preferences.v1';
-let world, ui, specimens, bearing, opening;
+let world, ui, specimens, bearing, opening, lastView;
 const sound = new FieldSound();
 let game = createGame(),
   field = fieldBook(),
@@ -869,22 +869,19 @@ function loop(ms) {
       if (clock - syncAt > 1.25) sync();
       if (clock - saveAt > 3.6) save();
     }
-    world.render(
-      {
-        state: game,
-        field,
-        title: !playing,
-        local: room ? roomPos : game.player,
-        move: speedMotion,
-        face: facing,
-        reduced,
-        photo,
-        marker: near && near.kind !== 'buddy' && !ui.isModal() ? near : null,
-        daySeconds,
-      },
-      dt,
-      raw,
-    );
+    lastView = {
+      state: game,
+      field,
+      title: !playing,
+      local: room ? roomPos : game.player,
+      move: speedMotion,
+      face: facing,
+      reduced,
+      photo,
+      marker: near && near.kind !== 'buddy' && !ui.isModal() ? near : null,
+      daySeconds,
+    };
+    world.render(lastView, dt, raw);
     if (playing)
       sound.tick(
         game.battle ? 'battle' : placeAt(game.player.x, game.player.z).biome || 'pallet',
@@ -945,6 +942,22 @@ function diagnostics() {
     sync();
     controls();
     Object.defineProperty(window, 'kantoDiagnostics', { value: diagnostics });
+    // Review tool: what the current view costs to draw, in milliseconds a frame. Reading a pixel
+    // back makes the browser wait until the graphics card has finished the frame (gl.finish does
+    // not), so the figure is real and also works while the browser rations frames.
+    Object.defineProperty(window, 'kantoBench', {
+      value(frames = 12) {
+        if (!lastView) return null;
+        const gl = world.renderer.getContext(),
+          pixel = new Uint8Array(4),
+          from = performance.now();
+        for (let i = 0; i < frames; i++) {
+          world.render(lastView, 0, 1 / 60);
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        }
+        return +((performance.now() - from) / frames).toFixed(2);
+      },
+    });
     boot.hidden = true;
     requestAnimationFrame(loop);
   } catch (e) {

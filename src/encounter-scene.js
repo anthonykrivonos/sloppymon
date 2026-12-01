@@ -4,6 +4,7 @@ import { makeProp } from './art/scenery.js';
 import { gymSet } from './arena.js';
 import { piece, cube, made } from './setpieces.js';
 import { rand32, clamp } from './atlas.js';
+import { fitCreature } from './scale.js';
 const pallet = {
   electric: 0xffd551,
   fire: 0xff8951,
@@ -207,11 +208,10 @@ export class BattleView {
     if (this[which]) this.scene.remove(this[which]);
     const m = makeCreature(name);
     m.userData.fieldName = name;
-    const h = m.userData.height || 1;
-    m.scale.setScalar(
-      name === 'Onix' ? 1.31 : /Gyarados|Dragonite|Snorlax/.test(name) ? 1.16 : h < 0.78 ? 1.13 : 1,
-    );
-    m.userData.battleHeight = h * m.scale.y;
+    // Sizes follow the Pokédex, drawn closer together than in the field so both fit the stage.
+    const fit = fitCreature(m, name, 'battle');
+    m.userData.battleHeight = fit.height;
+    this.shadows[which === 'a' ? 0 : 1].scale.setScalar(clamp(fit.radius / 0.62, 0.42, 2.3));
     this[which] = m;
     this.scene.add(m);
   }
@@ -309,8 +309,11 @@ export class BattleView {
     this.ball.visible = !!(act && type === 'ball');
     if (act) {
       const col = pallet[type] || pallet.normal,
-        hit = to.clone().add(new T.Vector3(0, 0.78, 0)),
-        origin = from.clone().add(new T.Vector3(0, 0.75, 0)),
+        // Moves leave from and land on the middle of each body, whatever its size.
+        target = swap ? this.a : this.b,
+        striker = swap ? this.b : this.a,
+        hit = to.clone().add(new T.Vector3(0, target.userData.battleHeight * 0.55, 0)),
+        origin = from.clone().add(new T.Vector3(0, striker.userData.battleHeight * 0.55, 0)),
         point = origin.clone().lerp(hit, clamp(tm * 1.6));
       if (this.ball.visible) {
         this.ball.position.copy(point);
@@ -359,15 +362,16 @@ export class BattleView {
     animateActor(this.red, t + 0.4, 0, 'battle');
     if (this.trainerActor?.visible) animateActor(this.trainerActor, t + 0.92, 0, 'battle');
     this.encounterAge += dt;
-    const scaleRoom = Math.max(
-      0,
-      Math.max(this.a.userData.battleHeight, this.b.userData.battleHeight) - 1.6,
-    );
+    const tallest = Math.max(this.a.userData.battleHeight, this.b.userData.battleHeight),
+      scaleRoom = Math.max(0, tallest - 1.6),
+      // Two small Pokémon are watched from a little closer.
+      small = clamp((1.2 - tallest) / 0.6);
     // A tall, narrow screen sees less to either side, so the camera stands further back until
     // both Pokémon are in frame.
     let distance =
       (aspect < 0.9 ? Math.max(1.27, 0.79 / aspect) : 1) +
-      scaleRoom * 0.17 +
+      scaleRoom * 0.17 -
+      small * 0.13 +
       (reduced ? 0 : 0.13 * Math.exp(-this.encounterAge * 3));
     const shake = reduced || !act ? 0 : Math.sin(tm * 48) * 0.033 * phase;
     this.cam.position.set(
@@ -375,7 +379,7 @@ export class BattleView {
       1.56 * distance,
       5.75 * distance,
     );
-    this.cam.lookAt(0.1, (aspect < 0.85 ? 0.48 : 0.33) + scaleRoom * 0.36, -0.2);
+    this.cam.lookAt(0.1, (aspect < 0.85 ? 0.48 : 0.33) + scaleRoom * 0.36 - small * 0.08, -0.2);
     return this.cam;
   }
 }

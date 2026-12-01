@@ -14,7 +14,11 @@ import {
 } from '../src/core/game.js';
 import { buildings, towns } from '../src/atlas.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
-await build();
+// QA_PORT moves the review server, so that two checkouts can be reviewed side by side.
+// QA_NO_BUILD=1 serves the dist/ that is there: the model sheet does not need a new one.
+const port = Number(process.env.QA_PORT) || 4174;
+if (port === 4173) throw new Error('Port 4173 is the game with the real save; use another.');
+if (!process.env.QA_NO_BUILD) await build();
 // The review pages import the game's own modules, so each gets a small bundle that stays in memory.
 async function bundle(file) {
   const result = await Bun.build({
@@ -91,7 +95,7 @@ function stagedSave(q) {
 }
 const server = Bun.serve({
   hostname: '127.0.0.1',
-  port: 4174,
+  port,
   async fetch(req) {
     const url = new URL(req.url);
     if (pages[url.pathname])

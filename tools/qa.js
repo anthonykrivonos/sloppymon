@@ -110,7 +110,7 @@ const speech = () => doc().querySelector('#fu-speech')?.textContent || '';
 const close = () => tap('Escape');
 async function test() {
   assert(
-    location.hostname === '127.0.0.1' && location.port === '4174',
+    location.hostname === '127.0.0.1' && location.port !== '4173',
     'Run with bun run qa:browser on its isolated origin.',
   );
   localStorage.removeItem(key);

@@ -3,6 +3,7 @@ import { makePerson, makeCreature, animateActor } from './art/actors.js';
 import { height, buildings } from './atlas.js';
 import { interiorFor } from './interiors.js';
 import { shadow } from './encounter-scene.js';
+import { fitCreature } from './scale.js';
 const cuts = [
   [
     'Route 1 · Pallet outskirts',
@@ -51,8 +52,9 @@ export class Opening {
     this.inside.add(interiorFor(buildings.find((b) => b.id === 'oak-lab')).obj);
     this.actors = Object.fromEntries(
       ['red', 'oak', 'blue', 'Pikachu', 'Eevee'].map((k) => {
-        const g = k[0] === k[0].toUpperCase() ? makeCreature(k) : makePerson(k);
-        return [k, { g, s: shadow(k === 'Pikachu' || k === 'Eevee' ? 0.5 : 0.66) }];
+        const creature = k[0] === k[0].toUpperCase(),
+          g = creature ? makeCreature(k) : makePerson(k);
+        return [k, { g, s: shadow(creature ? fitCreature(g, k).radius * 1.5 : 0.66) }];
       }),
     );
     this.ball = new T.Group();
@@ -71,6 +73,8 @@ export class Opening {
       new T.MeshStandardMaterial({ color: '#394748' }),
     );
     this.ball.add(m);
+    // A ball that sits in a hand, beside a Pikachu at its canon 0.4 m.
+    this.ball.scale.setScalar(0.62);
   }
   open(hasSave) {
     if (this.active) return;
@@ -219,7 +223,7 @@ export class Opening {
       this.ball.visible = true;
       this.ball.position.set(
         phase === 4 ? 0.69 : -0.41,
-        phase === 4 ? 0.19 : 1.29,
+        phase === 4 ? 0.143 : 1.243,
         phase === 4 ? 0.4 : -2.68,
       );
       this.cam.position.set(

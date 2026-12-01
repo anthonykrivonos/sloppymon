@@ -9,6 +9,7 @@ bun run qa:browser   # serves the review pages on http://127.0.0.1:4174/
 ```
 
 The review pages run on their own port, so they keep a separate save from the game on port 4173.
+`QA_PORT=4180 bun run qa:browser` moves them, for a second checkout on the same computer.
 
 | Page | What it does |
 | --- | --- |
@@ -19,6 +20,11 @@ The review pages run on their own port, so they keep a separate save from the ga
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
 while a page runs: a browser draws about one frame a second for a covered window or locked screen.
 The pages allow for that, but they cannot make it faster.
+
+In the game's own console, `kantoDiagnostics()` reports the place, party, triangles and draw calls,
+and `kantoBench()` returns what the current view costs to draw in milliseconds a frame. It reads a
+pixel back after each frame, which waits for the graphics card, so it also works while the browser
+rations frames.
 
 ## Automated tests
 
@@ -49,6 +55,9 @@ The pages allow for that, but they cannot make it faster.
     a smooth stretch, and ignores a browser that is rationing frames.
 - **Models.** Every species and trainer builds with finite, grounded geometry and animates without
   moving its root. Every species has its own Pokédex number.
+- **Canon sizes.** Every species has its Pokédex height, and in the field its model measures that
+  height to within 2% (its length or wingspan for fish, bats and crawlers). A battle keeps the order
+  of sizes and draws them closer together.
 
 ## Browser playtest
 

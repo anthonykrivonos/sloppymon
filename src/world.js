@@ -6,6 +6,7 @@ import { createSets, walkHeight, walkableGround, made } from './setpieces.js';
 import { Finish } from './finish.js';
 import { createPacer } from './pacing.js';
 import { clearView } from './camera.js';
+import { fitCreature } from './scale.js';
 import { BattleView, shadow } from './encounter-scene.js';
 import { interiorFor } from './interiors.js';
 import {
@@ -234,14 +235,16 @@ export class World {
     this.air = smokeAndBirds(this.scene);
     this.red = makePerson('red');
     this.buddy = makeCreature('Pikachu');
+    const buddySize = fitCreature(this.buddy, 'Pikachu');
     this.sh = shadow(0.62);
-    this.psh = shadow(0.5);
+    this.psh = shadow(buddySize.radius * 1.5);
     this.scene.add(this.red, this.buddy, this.sh, this.psh);
     this.buddyPos = vec();
     this.buddyInit = false;
     this.yaw = 0;
     this.pitch = 0.34;
-    this.distance = 6.75;
+    // Close enough that a 0.4 m Pikachu and the wild Pokémon read at their canon sizes.
+    this.distance = 5.6;
     this.aim = vec();
     this.cameraPoint = vec();
     this.cameraInit = false;
@@ -295,7 +298,7 @@ export class World {
     this.pitch = clamp(this.pitch + dy * 0.0047, 0.05, 1.06);
   }
   zoom(d) {
-    this.distance = clamp(this.distance + d * 0.008, 3.1, 12.6);
+    this.distance = clamp(this.distance + d * 0.008, 2.6, 12.6);
   }
   resetCamera() {
     this.cameraInit = false;
@@ -327,8 +330,15 @@ export class World {
   }
   canMove(x, z, surf) {
     if (this.room) {
-      if (Math.abs(x) > 6.42 || z < -4.32 || z > 5.28) return false;
-      if (Math.hypot(x - this.room.npc.x, z - this.room.npc.z) < 0.54) return false;
+      const room = this.room,
+        { minX = -6.42, maxX = 6.42, minZ = -4.32, maxZ = 5.28 } = room.bounds || {};
+      if (x < minX || x > maxX || z < minZ || z > maxZ) return false;
+      if (Math.hypot(x - room.npc.x, z - room.npc.z) < 0.54) return false;
+      // A room may list its own furniture as boxes on the floor: centre x,z and size w,d.
+      if (room.solids)
+        return !room.solids.some(
+          (s) => Math.abs(x - s.x) < s.w / 2 + 0.24 && Math.abs(z - s.z) < s.d / 2 + 0.24,
+        );
       if (
         Math.abs(x) < 2.45 &&
         z < -2.06 &&
@@ -349,7 +359,10 @@ export class World {
   actor(group, kind, isPerson = false) {
     group.obj = isPerson ? makePerson(kind) : makeCreature(kind);
     this.scene.add(group.obj);
-    group.shadow = shadow(isPerson ? 0.6 : 0.47);
+    // Wild Pokémon stand at their Pokédex height beside the 1.6 m trainers.
+    group.shadow = shadow(
+      isPerson ? 0.6 : clamp(fitCreature(group.obj, kind).radius * 1.5, 0.2, 1.9),
+    );
     this.scene.add(group.shadow);
   }
   cheer() {
@@ -423,9 +436,9 @@ export class World {
       this.buddyInit = false;
     } else {
       let target = vec(
-        x - Math.sin(face) * 1.12 + 0.61 * Math.cos(face),
+        x - Math.sin(face) * 0.86 + 0.52 * Math.cos(face),
         0,
-        z - Math.cos(face) * 1.12 - 0.61 * Math.sin(face),
+        z - Math.cos(face) * 0.86 - 0.52 * Math.sin(face),
       );
       if (!this.buddyInit || Math.hypot(p.x - x, p.z - z) > 7) {
         p.copy(target);
@@ -433,7 +446,7 @@ export class World {
       }
       const dist = Math.hypot(x - p.x, z - p.z),
         f = 1 - Math.exp(-dt * (dist > 2.6 ? 6.5 : 3.6));
-      if (dist > 1.4 || move > 0.2) {
+      if (dist > 1.15 || move > 0.2) {
         const dx = target.x - p.x,
           dz = target.z - p.z;
         if (Math.abs(dx) + Math.abs(dz) > 0.1)
@@ -454,7 +467,13 @@ export class World {
     }
     this.buddy.position.copy(p);
     this.psh.position.set(p.x, p.y + 0.038, p.z);
-    animateActor(this.buddy, t + 0.45, move, t < this.happyUntil ? 'happy' : 'idle');
+    // A small body takes quicker steps to keep up, so its clock runs faster while it moves.
+    animateActor(
+      this.buddy,
+      (t + 0.45) * (move > 0.2 ? 1.45 : 1),
+      move,
+      t < this.happyUntil ? 'happy' : 'idle',
+    );
   }
   render(data, dt, rawDt) {
     this.frames++;
