@@ -6,6 +6,7 @@ import { piece, cube, made } from './setpieces.js';
 import { rand32, clamp } from './atlas.js';
 import { fitCreature } from './scale.js';
 import { spots, lens } from './stage.js';
+import { lightHall } from './render/light.js';
 const pallet = {
   electric: 0xffd551,
   fire: 0xff8951,
@@ -170,24 +171,7 @@ export class BattleView {
     this.ball = ballModel();
     this.cast.add(this.ball);
     this.ball.visible = false;
-    this.hemi = new T.HemisphereLight('#e1edf0', '#9ba990', 1.68);
-    this.scene.add(this.hemi);
-    const light = new T.DirectionalLight('#fff1d7', 2.05);
-    light.position.set(-4.7, 7, 6);
-    light.castShadow = true;
-    light.shadow.mapSize.set(1024, 1024);
-    Object.assign(light.shadow.camera, {
-      left: -6.9,
-      right: 6.9,
-      top: 6.9,
-      bottom: -6.9,
-      near: 0.6,
-      far: 28,
-    });
-    light.shadow.camera.updateProjectionMatrix();
-    light.shadow.normalBias = 0.018;
-    light.shadow.bias = -0.00024;
-    this.scene.add(light);
+    lightHall(this.scene);
     this.fx = null;
     this.active = false;
     this.encounterAge = 0;
@@ -267,6 +251,11 @@ export class BattleView {
   /** Puts the two Pokémon and the opposing trainer on the stage. */
   join(state) {
     if (!this.active) this.encounterAge = 0;
+    // Whoever is still standing after the last turn starts the next one on its feet.
+    this.end = {
+      ownDown: state.party[state.battle.active].hp <= 0,
+      foeDown: state.battle.enemy.hp <= 0,
+    };
     const id = state.battle.opponentId,
       who = state.battle.trainer,
       role =
@@ -308,11 +297,14 @@ export class BattleView {
     this.setActor('b', state.battle.enemy.species);
     this.active = true;
   }
-  effect(type = 'normal', enemyType = 'normal') {
-    this.fx = { type, enemyType, age: 0 };
+  /** Plays a turn. `end` says how it came out: { foeDown, ownDown, won }. */
+  effect(type = 'normal', enemyType = 'normal', end = {}) {
+    this.fx = { type, enemyType, age: 0, end };
+    this.end = end;
   }
   leave() {
     this.active = false;
+    this.end = null;
     if (this.field) {
       this.field.scene.remove(this.cast);
       this.scene.add(this.cast);
@@ -332,7 +324,8 @@ export class BattleView {
     this.cam.updateProjectionMatrix();
     const f = this.fx;
     if (f) f.age += dt;
-    let swap = f?.age > 0.46 && f?.type !== 'ball',
+    // The opponent answers in the second half of the turn, unless the first half put it down.
+    let swap = f?.age > 0.46 && f?.type !== 'ball' && !f.end.foeDown,
       tm = f ? (f.age - (swap ? 0.46 : 0)) / 0.39 : 1,
       act = f && tm >= 0 && tm < 1,
       phase = act ? Math.sin(tm * Math.PI) : 0,
@@ -352,8 +345,32 @@ export class BattleView {
     }
     this.shadows[0].position.set(this.a.position.x, 0.031 + this.lift.a, this.a.position.z);
     this.shadows[1].position.set(this.b.position.x, 0.031 + this.lift.b, this.b.position.z);
-    animateActor(this.a, t, 0, act && !swap ? 'attack' : 'idle');
-    animateActor(this.b, t + 1.4, 0, act && swap ? 'attack' : 'idle');
+    // Each side strikes in its half of the turn and reels when it is struck. Whoever was put
+    // down stays down, and the player's Pokémon jumps for joy over a win.
+    const end = this.end || {},
+      struck = act && tm > 0.5,
+      landed = f ? f.age > 0.22 : true,
+      rest = (down, joy) => (down && landed ? 'faint' : joy && landed ? 'happy' : 'idle');
+    animateActor(
+      this.a,
+      t,
+      0,
+      act && !swap
+        ? 'attack'
+        : struck && swap
+          ? 'hurt'
+          : rest(end.ownDown && (!f || (swap && !act)), end.won),
+    );
+    animateActor(
+      this.b,
+      t + 1.4,
+      0,
+      act && swap
+        ? 'attack'
+        : struck && !swap && type !== 'ball' && !end.foeDown
+          ? 'hurt'
+          : rest(end.foeDown, false),
+    );
     this.fxGroup.visible = !!act;
     this.ball.visible = !!(act && type === 'ball');
     if (act) {

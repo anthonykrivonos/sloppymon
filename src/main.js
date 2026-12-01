@@ -52,7 +52,8 @@ const $ = (s) => document.querySelector(s),
 const SAVE = 'kanto.field.journey.v1',
   SETTINGS = 'kanto.field.preferences.v1';
 let world, ui, specimens, bearing, opening, lastView;
-let onPad = false,
+let groundSpeed = 0,
+  onPad = false,
   battleField = null; // where the current outdoor fight is staged
 const sound = new FieldSound();
 let game = createGame(),
@@ -539,7 +540,12 @@ function fight(cmd) {
   }
   save();
   locked = true;
-  world.battle.effect(type, foe.moves[0]?.type);
+  // The view learns how the turn ended, so the loser goes down and the winner celebrates.
+  world.battle.effect(type, foe.moves[0]?.type, {
+    foeDown: foe.hp <= 0,
+    ownDown: active.hp <= 0,
+    won: result.outcome === 'won' || result.outcome === 'caught',
+  });
   sound.fx(
     cmd.type === 'potion'
       ? 'heal'
@@ -688,6 +694,7 @@ function dispatch(action, payload) {
 }
 function movement(dt) {
   speedMotion = 0;
+  groundSpeed = 0;
   activeGamepad = false;
   let ax = stick.x,
     az = stick.z,
@@ -719,7 +726,9 @@ function movement(dt) {
   const surface = room ? roomPos : game.player,
     run =
       heldSprint || keys.has('ShiftLeft') || keys.has('ShiftRight') || gamepad?.buttons[1]?.pressed,
-    spd = (room ? (run ? 4.65 : 3.5) : run ? 8.9 : 5.3) * Math.min(1, len),
+    // A jog and a sprint outdoors, a walk and a jog indoors, in metres a second: paces at which
+    // Red's feet stay planted on the ground.
+    spd = (room ? (run ? 4 : 2.7) : run ? 7 : 4.4) * Math.min(1, len),
     yaw = room ? 0 : world.yaw;
   const dx = ((Math.cos(yaw) * ax + Math.sin(yaw) * az) / len) * dt * spd,
     dz = ((-Math.sin(yaw) * ax + Math.cos(yaw) * az) / len) * dt * spd,
@@ -733,6 +742,7 @@ function movement(dt) {
     const want = Math.atan2(surface.x - prevX, surface.z - prevZ);
     facing += Math.atan2(Math.sin(want - facing), Math.cos(want - facing)) * Math.min(1, dt * 16);
     speedMotion = run ? 1.52 : 0.9;
+    groundSpeed = dist / Math.max(dt, 1e-3);
     game.player.facing = facing;
     if (room) {
       // A warp pad carries the player to its partner. It works again only after they have
@@ -936,6 +946,7 @@ function loop(ms) {
       title: !playing,
       local: room ? roomPos : game.player,
       move: speedMotion,
+      speed: groundSpeed, // metres a second over the ground, for the walk and run cycles
       face: facing,
       reduced,
       photo,

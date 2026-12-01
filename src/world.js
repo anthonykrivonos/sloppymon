@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { makeCreature, makePerson, animateActor } from './art/actors.js';
+import { makeCreature, makePerson, animateActor, gaitFor } from './art/actors.js';
 import { createLandscape } from './landscape.js';
 import { sites, querySite, makeRelic } from './expeditions.js';
 import { createSets, walkHeight, walkableGround, made } from './setpieces.js';
@@ -9,7 +9,7 @@ import { clearView } from './camera.js';
 import { sightFocus } from './dissolve.js';
 import { roomFree } from './roomwalk.js';
 import { fitCreature } from './scale.js';
-import { setupPicture, createDaylight } from './render/light.js';
+import { setupPicture, createDaylight, lightRoom } from './render/light.js';
 import { BattleView, shadow } from './encounter-scene.js';
 import { spots, lens, chooseStage } from './stage.js';
 import { interiorFor } from './interiors.js';
@@ -238,12 +238,7 @@ export class World {
     this.mode = 'title';
     this.room = null;
     this.indoor = new T.Scene();
-    this.indoor.background = new T.Color('#a7b9ac');
-    this.indoor.fog = new T.Fog('#a7b9ac', 19, 45);
-    this.indoor.add(new T.HemisphereLight('#fff4df', '#a9a88f', 2.0));
-    const lamp = new T.DirectionalLight('#ffe8bf', 2.02);
-    lamp.position.set(-4, 8, 6);
-    this.indoor.add(lamp);
+    lightRoom(this.indoor);
     this.roomCache = new Map();
     this.relics = new Map();
     this.happyUntil = 0;
@@ -395,7 +390,9 @@ export class World {
     };
   }
   actor(group, kind, isPerson = false) {
-    group.obj = isPerson ? makePerson(kind) : makeCreature(kind);
+    // Townspeople and wild Pokémon are many and small on screen: they get thinner models. Red,
+    // Pikachu, the fighters of a battle and the specimen viewer keep the full ones.
+    group.obj = isPerson ? makePerson(kind, { detail: 0.6 }) : makeCreature(kind, { detail: 0.55 });
     this.scene.add(group.obj);
     // Pokémon stand at their Pokédex height beside the 1.6 m trainers. One that stands in the
     // way, like the sleeping Snorlax, blocks as much ground as its body covers.
@@ -507,13 +504,17 @@ export class World {
         );
       p.y = inRoom ? 0.06 : walkHeight(p.x, p.z);
     }
+    // Pikachu's pace follows how fast it really moves to keep up.
+    const was = this.buddy.position,
+      pace = title || dt <= 0 ? 0 : Math.hypot(p.x - was.x, p.z - was.z) / dt;
+    this.buddyPace =
+      (this.buddyPace || 0) + (Math.min(pace, 12) - (this.buddyPace || 0)) * Math.min(1, dt * 9);
     this.buddy.position.copy(p);
     this.psh.position.set(p.x, p.y + 0.038, p.z);
-    // A small body takes quicker steps to keep up, so its clock runs faster while it moves.
     animateActor(
       this.buddy,
-      (t + 0.45) * (move > 0.2 ? 1.45 : 1),
-      move,
+      t + 0.45,
+      this.buddyPace > 0.25 ? gaitFor(this.buddy, this.buddyPace) : 0,
       t < this.happyUntil ? 'happy' : 'idle',
     );
   }
@@ -553,7 +554,9 @@ export class World {
     this.red.position.set(x, h, z);
     this.red.rotation.y = title ? -0.72 : fight ? fight.redYaw : face;
     this.sh.position.set(x, h + 0.04, z);
-    animateActor(this.red, t, fight ? 0 : move, fight ? 'battle' : 'idle');
+    // Red's stride matches the ground he covers, so his feet stay planted at any pace.
+    const stride = fight || title ? 0 : gaitFor(this.red, data.speed || 0);
+    animateActor(this.red, t, stride, fight ? 'battle' : 'idle');
     this.buddyAt(x, z, h, dt, fight ? 0 : move, face, inRoom, title, t);
     // Pikachu walks behind Red, except while it is the one out on the field fighting.
     const fighting =
@@ -689,6 +692,7 @@ export class World {
         day,
         dusk,
         this.fog.color,
+        reduced,
       );
       this.sets.update(x, z, t, reduced, 1 - day);
       this.wilds(x, z, t, state.flags, fight);

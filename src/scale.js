@@ -1,5 +1,6 @@
 // Canon sizes. The models are drawn at a size that suits their sculpting; this fits each one to
 // the height the Pokédex gives the species, so that a Pikachu stands 0.4 m beside a 1.6 m Red.
+// What is fitted is the body: wings held high, flames and feelers rise above that height.
 import { Box3, Vector3 } from 'three';
 
 // Pokédex heights in metres, in Pokédex order.
@@ -73,14 +74,19 @@ export function fitCreature(actor, name, mode = 'field') {
     actor.scale.setScalar(1);
     actor.updateMatrixWorld(true);
     box.setFromObject(actor).getSize(dims);
+    // The Pokédex measures a body without its raised wings, arms, tail, flames or feelers. The
+    // models report that as their stature, in the units of their bounding height.
+    const model = actor.userData || {},
+      stature = model.stature && model.height ? dims.y * (model.stature / model.height) : dims.y;
     shape = {
+      stature,
       height: dims.y,
       longest: Math.max(dims.x, dims.y, dims.z),
       wide: Math.max(dims.x, dims.z),
     };
     shapes.set(id, shape);
   }
-  const k = shownSize(name, mode) / (byLength.has(id) ? shape.longest : shape.height);
+  const k = shownSize(name, mode) / (byLength.has(id) ? shape.longest : shape.stature);
   actor.scale.setScalar(k);
   return { scale: k, height: shape.height * k, radius: (shape.wide * k) / 2 };
 }

@@ -198,7 +198,7 @@ export class Opening {
         );
       } else this.ball.visible = false;
       w.sets.update(xx, zz, t, reduced);
-      w.land.update(xx, zz, t, this.cam, w.sun, 0.99, 0.06, w.fog.color);
+      w.land.update(xx, zz, t, this.cam, w.sun, 0.99, 0.06, w.fog.color, reduced);
       w.finish.render(w.scene, this.cam);
     } else {
       const pos = (k, on, x, z, y, rot, move = 0, mood) =>

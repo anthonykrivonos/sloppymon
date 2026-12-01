@@ -5,6 +5,7 @@ import * as T from 'three';
 import { makeCreature, makePerson, animateActor } from '../src/art/actors.js';
 import { speciesNames } from '../src/core/content.js';
 import { registerNumber } from '../src/specimen.js';
+import { setupPicture } from '../src/render/light.js';
 
 const cast =
   'red blue oak mom brock misty surge erika koga sabrina blaine giovanni lorelei bruno agatha lance jessie james nurse clerk hiker lass bugcatcher rocket youngster fisher sailor swimmer beauty gentleman scientist blackbelt psychic channeler ace guard fuji'.split(
@@ -28,8 +29,8 @@ const names = only.length ? only : people ? cast : dex.slice(first, first + perP
 const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
 renderer.setSize(size * 2, size * 2, false);
-renderer.outputColorSpace = T.SRGBColorSpace;
-renderer.toneMapping = T.ACESFilmicToneMapping;
+setupPicture(renderer); // the game's own colours
+renderer.shadowMap.enabled = false;
 renderer.setClearColor('#e9e6d2');
 const scene = new T.Scene();
 scene.add(new T.HemisphereLight('#fff3d6', '#c7d7c6', 1.9));

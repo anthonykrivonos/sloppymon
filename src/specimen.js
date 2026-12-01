@@ -2,6 +2,7 @@ import * as T from 'three';
 import { makeCreature, animateActor } from './art/actors.js';
 import { SPECIES, BIOMES } from './core/content.js';
 import { pokedexHeight } from './scale.js';
+import { setupPicture } from './render/light.js';
 const ordered =
   'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'
     .split(' ')
@@ -62,8 +63,9 @@ export class Specimens {
         powerPreference: 'low-power',
       });
       this.renderer.setClearColor(0, 0);
-      this.renderer.outputColorSpace = T.SRGBColorSpace;
-      this.renderer.toneMapping = T.ACESFilmicToneMapping;
+      // The same picture settings as the game, so a model has the colours it has in the field.
+      setupPicture(this.renderer);
+      this.renderer.shadowMap.enabled = false;
       this.scene = new T.Scene();
       this.scene.add(new T.HemisphereLight('#fff3d6', '#c7d7c6', 1.9));
       for (const [c, i, x, y, z] of [

@@ -223,3 +223,34 @@ export function createDaylight(scene, low = false) {
     },
   };
 }
+/** Lights the scene every room is shown in: an even warm lamp and a soft fill, with the backdrop
+ * that shows past the open side of the set. */
+export function lightRoom(scene) {
+  scene.background = new T.Color('#a7b9ac');
+  scene.fog = new T.Fog('#a7b9ac', 19, 45);
+  scene.add(new T.HemisphereLight('#fff4df', '#a9a88f', 2.0));
+  const lamp = new T.DirectionalLight('#ffe8bf', 2.02);
+  lamp.position.set(-4, 8, 6);
+  scene.add(lamp);
+}
+/** Lights the scene of an indoor battle hall: a fill and one lamp that casts the fighters'
+ * shadows over the field, which is about 14 m across around the origin. */
+export function lightHall(scene) {
+  scene.add(new T.HemisphereLight('#e1edf0', '#9ba990', 1.68));
+  const light = new T.DirectionalLight('#fff1d7', 2.05);
+  light.position.set(-4.7, 7, 6);
+  light.castShadow = true;
+  light.shadow.mapSize.set(1024, 1024);
+  Object.assign(light.shadow.camera, {
+    left: -6.9,
+    right: 6.9,
+    top: 6.9,
+    bottom: -6.9,
+    near: 0.6,
+    far: 28,
+  });
+  light.shadow.camera.updateProjectionMatrix();
+  light.shadow.normalBias = 0.018;
+  light.shadow.bias = -0.00024;
+  scene.add(light);
+}

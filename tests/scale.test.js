@@ -21,12 +21,16 @@ test('in the field every model stands at its canon size', () => {
   const red = measure(makePerson('red')).y;
   for (const name of speciesNames) {
     const actor = makeCreature(name),
+      { stature, height } = actor.userData,
       fit = fitCreature(actor, name),
       size = measure(actor),
       longest = Math.max(size.x, size.y, size.z),
-      canon = shownSize(name);
-    // Either the model is as tall as the figure, or its longest side is (fish, bats, crawlers).
-    const off = Math.min(Math.abs(size.y - canon), Math.abs(longest - canon)) / canon;
+      canon = shownSize(name),
+      // The body without raised wings, arms, tails, flames or feelers, as the Pokédex has it.
+      body = size.y * (stature / height);
+    // Either the body is as tall as the figure, or the model's longest side is (fish, bats,
+    // crawlers).
+    const off = Math.min(Math.abs(body - canon), Math.abs(longest - canon)) / canon;
     expect(off, name).toBeLessThan(0.02);
     expect(fit.height, name).toBeCloseTo(size.y, 5);
     expect(fit.radius * 2, name).toBeCloseTo(Math.max(size.x, size.z), 5);
@@ -34,10 +38,12 @@ test('in the field every model stands at its canon size', () => {
   const tall = (name) => fitCreature(makeCreature(name), name).height;
   expect(tall('Pikachu')).toBeCloseTo(0.4, 2);
   expect(tall('Pikachu') / red).toBeLessThan(0.3);
-  expect(tall('Charizard')).toBeGreaterThan(red);
   expect(tall('Onix')).toBeGreaterThan(2.5 * red);
   // A serpent rears a part of its length; it does not stand on its tail.
   expect(tall('Onix')).toBeLessThan(pokedexHeight('Onix') * 0.6);
+  // Charizard's body is its 1.7 m, and its wings rise above that.
+  expect(tall('Charizard')).toBeGreaterThan(1.75);
+  expect(tall('Charizard')).toBeGreaterThan(red);
 });
 test('a battle keeps the order of sizes but brings them closer together', () => {
   const sizes = speciesNames.map((name) => [shownSize(name), shownSize(name, 'battle')]);
