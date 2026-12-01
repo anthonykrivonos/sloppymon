@@ -20,11 +20,8 @@ import {
 import { sites } from './expeditions.js';
 import { nearFade } from './dissolve.js';
 import { makeBuilding, makeProp } from './art/scenery.js';
-const box = new T.BoxGeometry(1, 1, 1),
-  ball = new T.SphereGeometry(1, 12, 8),
-  cone = new T.ConeGeometry(1, 1, 12),
-  cyl = new T.CylinderGeometry(1, 1, 1, 14),
-  v3 = new T.Vector3();
+import { surface } from './render/surfaces.js';
+const box = new T.BoxGeometry(1, 1, 1);
 const materials = new Map();
 function pigment(color) {
   if (!materials.has(color))
@@ -42,15 +39,6 @@ export function piece(g, geo, color, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0, ry
 export function cube(g, c, x, y, z, w, h, d) {
   return piece(g, box, c, x, y, z, w, h, d);
 }
-const cylinder = (g, c, x, y, z, r, h) => piece(g, cyl, c, x, y, z, r, h, r);
-function rod(g, a, b, r, color) {
-  let start = new T.Vector3(...a),
-    end = new T.Vector3(...b),
-    m = piece(g, cyl, color, 0, 0, 0, r, start.distanceTo(end), r);
-  m.position.addVectors(start, end).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), end.sub(start).normalize());
-  return m;
-}
 const paint = () =>
   new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, side: T.DoubleSide });
 const bakedMat = paint();
@@ -63,12 +51,17 @@ const melts = /^p:(oak|pine|birch|forest|sakura|palm|deadTree|boulder|rock|bush|
   trees = /^(oak|pine|birch|forest|sakura|palm|deadTree)$/;
 // Fuse each art prototype to a single indexed, vertex-coloured mesh before instancing.
 // This preserves the shape and per-face paint without paying one draw per shingle or leaf.
+// What the kit says about each vertex rides along: what its surface is made of (`surf`), which
+// way its grain or its courses run (`flow`), and how it is lit from within after dark (`glow`).
+// A part that says nothing is plain paint, with no direction and no light of its own.
+const CLAY = surface('clay');
 export function bake(group) {
   group.updateMatrixWorld(true);
   const geo = new T.BufferGeometry(),
     parts = [];
   let verts = 0,
     faces = 0;
+  const told = { surf: false, flow: false, glow: false };
   group.traverse((o) => {
     if (!o.isMesh || !o.visible) return;
     const g = o.geometry,
@@ -76,6 +69,9 @@ export function bake(group) {
     if (!p) return;
     let mat = Array.isArray(o.material) ? o.material[0] : o.material;
     const push = (matrix, c) => {
+      told.surf ||= !!g.attributes.surf;
+      told.flow ||= !!g.attributes.flow;
+      told.glow ||= !!g.attributes.glow;
       parts.push({ g, p, mat, matrix, vc: c });
       verts += p.count;
       faces += g.index?.count ?? p.count;
@@ -93,7 +89,10 @@ export function bake(group) {
   const pos = new Float32Array(verts * 3),
     nor = new Float32Array(verts * 3),
     col = new Uint8Array(verts * 3),
-    indices = verts > 65535 ? new Uint32Array(faces) : new Uint16Array(faces);
+    indices = verts > 65535 ? new Uint32Array(faces) : new Uint16Array(faces),
+    surf = told.surf ? new Float32Array(verts * 4) : null,
+    flow = told.flow ? new Float32Array(verts * 3) : null,
+    glow = told.glow ? new Float32Array(verts) : null;
   const norm = new T.Matrix3(),
     tmp = new T.Vector3(),
     cn = new T.Color();
@@ -102,7 +101,10 @@ export function bake(group) {
   for (const { g, p, mat, matrix, vc } of parts) {
     if (!g.attributes.normal) g.computeVertexNormals();
     const n = g.attributes.normal,
-      c = g.attributes.color;
+      c = g.attributes.color,
+      su = g.attributes.surf,
+      fl = g.attributes.flow,
+      gl = g.attributes.glow;
     norm.getNormalMatrix(matrix);
     cn.copy(mat?.color || new T.Color(1, 1, 1)).multiply(vc);
     let c0 = cn.r,
@@ -121,6 +123,22 @@ export function bake(group) {
       col[l] = clamp(c0 * (c?.getX(i) ?? 1)) * 255;
       col[l + 1] = clamp(c1 * (c?.getY(i) ?? 1)) * 255;
       col[l + 2] = clamp(c2 * (c?.getZ(i) ?? 1)) * 255;
+      if (surf) {
+        const q = (k + i) * 4;
+        surf[q] = su ? su.getX(i) : CLAY[0];
+        surf[q + 1] = su ? su.getY(i) : CLAY[1];
+        surf[q + 2] = su ? su.getZ(i) : CLAY[2];
+        surf[q + 3] = su ? su.getW(i) : CLAY[3];
+      }
+      if (flow && fl) {
+        // A direction turns with the part it lies on, and stays a unit vector.
+        tmp.fromBufferAttribute(fl, i);
+        if (tmp.lengthSq() > 1e-12) tmp.transformDirection(matrix);
+        flow[l] = tmp.x;
+        flow[l + 1] = tmp.y;
+        flow[l + 2] = tmp.z;
+      }
+      if (glow) glow[k + i] = gl ? gl.getX(i) : 0;
     }
     for (let i = 0; i < (g.index?.count ?? p.count); i++)
       indices[j++] = k + (g.index?.getX(i) ?? i);
@@ -129,6 +147,9 @@ export function bake(group) {
   geo.setAttribute('position', new T.BufferAttribute(pos, 3));
   geo.setAttribute('normal', new T.BufferAttribute(nor, 3));
   geo.setAttribute('color', new T.BufferAttribute(col, 3, true));
+  if (surf) geo.setAttribute('surf', new T.BufferAttribute(surf, 4));
+  if (flow) geo.setAttribute('flow', new T.BufferAttribute(flow, 3));
+  if (glow) geo.setAttribute('glow', new T.BufferAttribute(glow, 1));
   geo.setIndex(new T.BufferAttribute(indices, 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
@@ -139,135 +160,71 @@ export function made(group) {
   mesh.receiveShadow = mesh.castShadow = true;
   return mesh;
 }
-function mill() {
-  const g = new T.Group();
-  piece(g, new T.CylinderGeometry(2, 3.0, 7, 14), '#e8cf9b', 0, 3.5, 0);
-  cylinder(g, '#80664d', 0, 0.5, 0, 3.05, 0.92);
-  piece(g, cone, '#557875', 0, 8.3, 0, 2.68, 2.8, 2.68);
-  for (let i = 0; i < 8; i++) {
-    const a = (i * Math.PI) / 4;
-    rod(
-      g,
-      [2.85 * Math.sin(a), 0.6, 2.85 * Math.cos(a)],
-      [1.98 * Math.sin(a), 6.9, 1.98 * Math.cos(a)],
-      0.075,
-      '#a78d65',
-    );
-  }
-  cube(g, '#705747', 0, 1.36, 2.76, 1.18, 2.4, 0.28);
-  return g;
-}
-function blades() {
-  const g = new T.Group();
-  for (let i = 0; i < 4; i++) {
-    const arm = new T.Group();
-    g.add(arm);
-    arm.rotation.z = (i * Math.PI) / 2;
-    cube(arm, '#745a42', 0, 2.05, 0, 0.13, 4.6, 0.16);
-    cube(arm, '#e8d5a8', 0.34, 2.62, 0.01, 0.63, 2.8, 0.09);
-    for (let j = 0; j < 6; j++) cube(arm, '#af9871', 0.35, 1.3 + j * 0.5, 0.09, 0.72, 0.048, 0.08);
-    cube(arm, '#917351', 0.68, 2.62, 0.09, 0.065, 2.85, 0.08);
-  }
-  piece(g, ball, '#91694b', 0, 0, 0.11, 0.28, 0.28, 0.21);
-  return g;
-}
-function liner() {
-  const g = new T.Group(),
-    hull = new T.Shape();
-  hull.moveTo(0, -11);
-  hull.bezierCurveTo(-2, -10, -3.5, -7, -3.5, -4);
-  hull.lineTo(-3.5, 7);
-  hull.quadraticCurveTo(-2.9, 10, 0, 11.8);
-  hull.quadraticCurveTo(2.9, 10, 3.5, 7);
-  hull.lineTo(3.5, -4);
-  hull.quadraticCurveTo(3.5, -9, 0, -11);
-  const hullGeo = new T.ExtrudeGeometry(hull, {
-    depth: 2.5,
-    bevelEnabled: true,
-    bevelThickness: 0.38,
-    bevelSize: 0.32,
-    bevelSegments: 2,
-    curveSegments: 8,
-  });
-  hullGeo.rotateX(-Math.PI / 2);
-  piece(g, hullGeo, '#254859', 0, 0, 0);
-  cube(g, '#cc7653', 0, 0.41, 0, 7.32, 0.35, 13.2);
-  cube(g, '#d5b28a', 0, 2.72, 0, 6.7, 0.36, 16.2);
-  cube(g, '#f0e7cf', 0, 3.66, 0, 5.35, 1.8, 11.8);
-  cube(g, '#75a6a1', 0, 4.67, 0, 5.8, 0.25, 12.5);
-  cube(g, '#f7ead1', 0, 5.3, -2, 4.25, 1.1, 5.5);
-  cube(g, '#e7cc82', 0, 5.97, -2, 4.75, 0.23, 6.2);
-  for (let side of [-1, 1])
-    for (let j = 0; j < 8; j++) {
-      cube(g, '#4a707b', side * 2.69, 3.8, -4.8 + j * 1.38, 0.08, 0.63, 0.84);
-      rod(g, [side * 3.17, 2.7, -7 + j * 2], [side * 3.17, 3.49, -7 + j * 2], 0.045, '#f4e6c8');
-    }
-  for (let side of [-1, 1])
-    rod(g, [side * 3.17, 3.45, -8], [side * 3.17, 3.45, 7.9], 0.055, '#e5d8bb');
-  for (let z of [1.1, 3.8]) {
-    cylinder(g, '#bb5c49', 0, 5.75, z, 0.63, 2.3);
-    cylinder(g, '#374f53', 0, 6.83, z, 0.65, 0.37);
-  }
-  rod(g, [0, 3, -8], [0, 10, -8], 0.09, '#846f51');
-  rod(g, [0, 9.6, -8], [0, 4, -2], 0.031, '#6c6c60');
-  const flag = cube(g, '#de6b4f', 0.52, 9.73, -8, 1.13, 0.52, 0.055);
-  flag.rotation.z = 0.1;
-  return g;
-}
-function lighthouse() {
-  const g = new T.Group();
-  piece(g, new T.CylinderGeometry(1.35, 2.05, 9, 16), '#f0e3c7', 0, 4.5, 0);
-  piece(g, new T.CylinderGeometry(1.56, 1.72, 2.1, 16), '#bd6253', 0, 5.1, 0);
-  cylinder(g, '#5c7878', 0, 9.15, 0, 1.78, 0.35);
-  cylinder(g, '#eec572', 0, 9.94, 0, 1.04, 1.3);
-  for (let i = 0; i < 8; i++)
-    rod(
-      g,
-      [Math.sin(i * 0.785) * 1.12, 9.2, Math.cos(i * 0.785) * 1.12],
-      [Math.sin(i * 0.785) * 1.12, 10.7, Math.cos(i * 0.785) * 1.12],
-      0.085,
-      '#50656a',
-    );
-  piece(g, cone, '#ba654f', 0, 11.18, 0, 1.6, 1.38, 1.6);
-  return g;
-}
-function pier(len = 12, w = 3.0) {
-  const g = new T.Group();
-  for (let i = 0; i < len; i++) {
-    cube(g, i % 3 === 0 ? '#cba475' : '#b7946e', 0, 0, i * 0.68, w, 0.23, 0.65);
-    if (i % 4 === 0)
-      for (let s of [-1, 1]) {
-        cylinder(g, '#876f54', s * (w * 0.5 - 0.11), -0.62, i * 0.68, 0.125, 2.6);
-        cube(g, '#ead7a7', s * (w * 0.5 - 0.11), 0.7, i * 0.68, 0.28, 0.12, 0.28);
-      }
-  }
-  return g;
-}
-function trailPost(name) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 104;
+// Every lettered board in the world is drawn into one sheet and all of them are one mesh; their
+// frames stand with the other props of their map cell. A sign then costs nothing more to draw.
+const BOARD = { w: 2.5, h: 0.51, y: 1.6, px: 512, py: 104, across: 4 };
+function letterBoards(signs) {
+  const labels = [...new Set(signs.map((s) => s.label))],
+    { w, h, y, px, py, across } = BOARD,
+    rows = Math.max(1, Math.ceil(labels.length / across)),
+    canvas = document.createElement('canvas');
+  canvas.width = px * across;
+  canvas.height = py * rows;
   const p = canvas.getContext('2d');
+  // One ground for the whole sheet: a board never picks up a neighbour's colour at its edge.
   p.fillStyle = '#344e43';
-  p.fillRect(0, 0, 512, 104);
-  p.strokeStyle = '#ccb57e';
+  p.fillRect(0, 0, canvas.width, canvas.height);
   p.lineWidth = 4;
-  p.strokeRect(5, 5, 502, 94);
-  p.fillStyle = '#f7e7ae';
   p.font = 'bold 41px system-ui';
   p.textAlign = 'center';
   p.textBaseline = 'middle';
-  p.fillText(name.toUpperCase(), 256, 54, 470);
-  const tex = new T.CanvasTexture(canvas);
-  tex.colorSpace = T.SRGBColorSpace;
-  const g = new T.Group();
-  let m = new T.Mesh(new T.PlaneGeometry(2.5, 0.51), new T.MeshBasicMaterial({ map: tex }));
-  m.position.y = 1.6;
-  g.add(m);
-  // A plain board behind the lettering, so the back of a sign does not show mirrored writing.
-  cube(g, '#3b5548', 0, 1.6, -0.03, 2.5, 0.51, 0.05);
-  for (let x of [-0.83, 0.83]) cube(g, '#8c7255', x, 0.82, -0.1, 0.14, 1.64, 0.14);
-  return g;
+  labels.forEach((label, i) => {
+    const x = (i % across) * px,
+      top = Math.floor(i / across) * py;
+    p.strokeStyle = '#ccb57e';
+    p.strokeRect(x + 5, top + 5, px - 10, py - 10);
+    p.fillStyle = '#f7e7ae';
+    p.fillText(label.toUpperCase(), x + px / 2, top + py / 2 + 2, px - 42);
+  });
+  const sheet = new T.CanvasTexture(canvas);
+  sheet.colorSpace = T.SRGBColorSpace;
+  sheet.anisotropy = 4;
+  const pos = [],
+    nor = [],
+    uv = [],
+    index = [];
+  signs.forEach((s, n) => {
+    const i = labels.indexOf(s.label),
+      u0 = (i % across) / across,
+      v1 = 1 - Math.floor(i / across) / rows,
+      u1 = u0 + 1 / across,
+      v0 = v1 - 1 / rows,
+      cos = Math.cos(s.rot),
+      sin = Math.sin(s.rot);
+    // The lettering lies a hair in front of the frame's own board.
+    for (const [lx, ly, u, v] of [
+      [-w / 2, -h / 2, u0, v0],
+      [w / 2, -h / 2, u1, v0],
+      [w / 2, h / 2, u1, v1],
+      [-w / 2, h / 2, u0, v1],
+    ]) {
+      pos.push(s.x + lx * cos + 0.008 * sin, s.y + y + ly, s.z - lx * sin + 0.008 * cos);
+      nor.push(sin, 0, cos);
+      uv.push(u, v);
+    }
+    index.push(n * 4, n * 4 + 1, n * 4 + 2, n * 4, n * 4 + 2, n * 4 + 3);
+  });
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  geo.setIndex(index);
+  const boards = new T.Mesh(geo, new T.MeshStandardMaterial({ map: sheet, roughness: 0.82 }));
+  // They are spread over the whole map: never worth testing against the view.
+  boards.frustumCulled = false;
+  boards.receiveShadow = true;
+  boards.name = 'Lettered signs';
+  return boards;
 }
 // Planks wherever a trail runs beside or over water. Each rides at the graded level of the
 // trail, so a bridge is a gentle ramp from bank to bank instead of steps down a river bank.
@@ -318,7 +275,13 @@ export function createSets(scene, low) {
     buckets = [],
     obstacles = new Map();
   const dummy = new T.Object3D();
-  const fixed = [];
+  const signs = [];
+  // A lettered sign: its frame is a prop of its cell, its board a patch of the one sheet.
+  function sign(label, x, z, rot = 0) {
+    const y = height(x, z);
+    place('signframe', () => makeProp('signframe'), x, z, 1, rot, y, 62);
+    signs.push({ label, x, y, z, rot });
+  }
   // A solid shape from `low` to `high` metres above `ground`. One with low > 0 is overhead:
   // it stops the camera's line of sight but nobody walking underneath. A shape that stands on
   // the ground is solid all the way down, whatever the slope around it.
@@ -383,7 +346,7 @@ export function createSets(scene, low) {
     );
     obs(b.x, b.z, b.w * 0.49, b.d * 0.49, 7.4, true);
     if (['gym', 'lab', 'center', 'mart', 'league'].includes(b.kind)) {
-      const sign = trailPost(
+      sign(
         b.kind === 'lab'
           ? 'Oak Laboratory'
           : b.kind === 'gym'
@@ -393,21 +356,15 @@ export function createSets(scene, low) {
               : b.kind === 'mart'
                 ? 'Poké Mart'
                 : 'Indigo League',
+        b.door.x + 0.3 * b.w,
+        b.door.z + 0.1,
+        0.02,
       );
-      sign.position.set(b.door.x + 0.3 * b.w, height(b.door.x, b.door.z), b.door.z + 0.1);
-      sign.rotation.y = 0.02;
-      scene.add(sign);
-      fixed.push(sign);
     }
   }
   for (const p of props) {
-    if (p.kind === 'sign') {
-      let s = trailPost(p.label || 'Kanto trail');
-      s.position.set(p.x, height(p.x, p.z), p.z);
-      s.rotation.y = p.rot;
-      scene.add(s);
-      fixed.push(s);
-    } else {
+    if (p.kind === 'sign') sign(p.label || 'Kanto trail', p.x, p.z, p.rot);
+    else {
       pp(p.kind, p.x, p.z, p.scale, p.rot, 0);
       // What a town plan sets down is solid: half-length, half-depth and height of each kind
       // at scale 1. A planted tree blocks with its trunk, like the trees of the woods.
@@ -439,6 +396,8 @@ export function createSets(scene, low) {
   function canPlant(x, z) {
     if (
       sites.some((s) => Math.hypot(s.x - x, s.z - z) < 2.6) ||
+      // Nobody stands in a tree, or behind one from where they are spoken to.
+      people.some((n) => Math.hypot(n.x - x, n.z - z) < 2.2) ||
       insideBuilding(x, z, 1.4) ||
       shore(x, z) < 2.9 ||
       roadDistance(x, z) < 2.4 ||
@@ -447,8 +406,13 @@ export function createSets(scene, low) {
       return false;
     return true;
   }
-  for (let z = -124; z < 236; z += 5.7)
-    for (let x = -119; x < 247; x += 5.7) {
+  // Each place in the woods draws its own numbers, from where it is on the map. A change to a
+  // town plan, a trail or a building then only adds or removes the trees it touches: the rest
+  // of the forest stands exactly where it stood.
+  let row = 0;
+  for (let z = -124; z < 236; z += 5.7, row++)
+    for (let x = -119, column = 0; x < 247; x += 5.7, column++) {
+      const rng = rand32(190801 + row * 7919 + column * 104729);
       let px = x + rng() * 4.8,
         pz = z + rng() * 4.8,
         forest = Math.hypot((px + 3) / 24, (pz + 20) / 39) < 1,
@@ -515,7 +479,9 @@ export function createSets(scene, low) {
     pp(k, x, z, sz, rng() * 6.28);
     if (['oak', 'birch'].includes(k)) obs(x, z, 0.55, 0.55, 4.8);
   }
+  // The undergrowth likewise: each of its 1300 places has numbers of its own.
   for (let i = 0; i < 1300; i++) {
+    const rng = rand32(5000011 + i * 9973);
     let x = -116 + rng() * 355,
       z = -125 + rng() * 365,
       sh = shore(x, z),
@@ -571,8 +537,8 @@ export function createSets(scene, low) {
   }
   const millX = -24,
     millZ = 75;
-  place('windmill', mill, millX, millZ, 1, 0.38, height(millX, millZ), 167);
-  let sails = made(blades());
+  place('windmill', () => makeProp('windmill'), millX, millZ, 1, 0.38, height(millX, millZ), 167);
+  let sails = made(makeProp('sails'));
   sails.position.set(
     millX + Math.sin(0.38) * 2.42,
     height(millX, millZ) + 6.4,
@@ -582,11 +548,11 @@ export function createSets(scene, low) {
   sails.rotation.y = 0.38;
   scene.add(sails);
   obs(millX, millZ, 2.7, 2.7, 8);
-  place('lighthouse', lighthouse, -20, 119, 1, 0.14, height(-20, 119), 180);
+  place('lighthouse', () => makeProp('lighthouse'), -20, 119, 1, 0.14, height(-20, 119), 180);
   obs(-20, 119, 2.1, 2.1, 11);
-  place('lighthouse', lighthouse, 160, 76, 0.82, 0, height(160, 76), 180);
+  place('lighthouse', () => makeProp('lighthouse'), 160, 76, 0.82, 0, height(160, 76), 180);
   obs(160, 76, 1.75, 1.75, 9);
-  place('liner', liner, 149, 86, 1.1, 1.18, -0.15, 180);
+  place('liner', () => makeProp('liner'), 149, 86, 1.1, 1.18, -0.15, 180);
   // The hull, as a row of overlapping circles along its keel, so nobody surfs through the ship.
   for (let along = -9; along <= 9.5; along += 3.7)
     obs(149 + along * 1.1 * Math.sin(1.18), 86 + along * 1.1 * Math.cos(1.18), 3.7, 3.7, 9);
@@ -596,19 +562,15 @@ export function createSets(scene, low) {
     [-5, 221, 13],
     [70, 144, 14],
   ])
-    place('dock' + len, () => pier(len), x, z, 1, 0, 1.02);
+    place('dock' + len, () => makeProp('pier', { length: len }), x, z, 1, 0, 1.02);
   const walkway = new T.Group();
   for (const b of crossings) {
-    const plank = cube(
-      walkway,
-      '#bca580',
-      b.x,
-      b.y,
-      b.z,
-      3.85,
-      0.22,
-      b.len / Math.cos(Math.atan(b.lean)),
-    );
+    const plank = makeProp('plank', {
+      length: b.len / Math.cos(Math.atan(b.lean)),
+      variant: walkway.children.length,
+    });
+    plank.position.set(b.x, b.y, b.z);
+    walkway.add(plank);
     plank.rotation.order = 'YXZ';
     plank.rotation.set(-Math.atan(b.lean), b.rot, 0);
     if (b.post)
@@ -618,11 +580,13 @@ export function createSets(scene, low) {
         // Posts run from the rail down into the bank or the water.
         const foot = Math.min(height(x, z), 0) - 0.25,
           head = b.y + 0.86;
-        cylinder(walkway, '#887b63', x, (head + foot) / 2, z, 0.12, head - foot);
-        cube(walkway, '#ded0a2', x, b.y + 0.87, z, 0.29, 0.12, 0.29);
+        const post = makeProp('bridgepost', { height: head - foot });
+        post.position.set(x, foot, z);
+        walkway.add(post);
       }
   }
   scene.add(made(walkway));
+  scene.add(letterBoards(signs));
   // Short white garden fences frame the opening, without obstructing the through road.
   for (const [x, z, n] of [
     [-15.4, 94, 3],
@@ -718,7 +682,6 @@ export function createSets(scene, low) {
       b.m.visible = d < b.range + (low ? -16 : 8);
       b.m.castShadow = d < 62;
     }
-    for (const s of fixed) s.visible = Math.hypot(x - s.position.x, z - s.position.z) < 38;
   }
   return { blocked, update };
 }
