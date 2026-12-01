@@ -25,6 +25,30 @@ import {
 } from './state.js';
 
 const LOG_LIMIT = 24;
+// A turn is reported as lines of text. For a view that acts the turn out, each line may also say
+// what happened (a move, a faint, a Pokémon sent out, a thrown ball) and how both sides stood
+// just after it. The rules never read these notes; they only write them.
+const notes = new WeakMap();
+const seen = (m) =>
+  m
+    ? { species: m.species, level: m.level, hp: m.hp, maxHp: m.maxHp, status: m.status || null }
+    : null;
+function report(state, b) {
+  const lines = [];
+  notes.set(lines, { state, b, at: new Map() });
+  return lines;
+}
+/** Says what the next line of the report is about. Call it after the rules have been applied. */
+function note(lines, beat) {
+  const n = notes.get(lines);
+  if (!n) return;
+  n.at.set(lines.length, {
+    ...beat,
+    own: seen(n.state.party[n.b.active]),
+    foe: seen(n.b.enemy),
+    active: n.b.active,
+  });
+}
 export const freshStages = () => ({ attack: 0, defense: 0, special: 0, speed: 0 });
 export function startBattle(state, opponentId, team, biome = null) {
   if (state.battle) return message('Finish the current battle first.');
@@ -195,65 +219,77 @@ function clearForm(mon) {
   mon.moves[0].pp = Math.min(pp, mon.moves[0].maxPp);
   delete mon.form;
 }
-function performMove(actor, target, slot, own, foe, rng, lines) {
-  const move = MOVES[slot?.name ?? 'Struggle'];
+function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
+  const move = MOVES[slot?.name ?? 'Struggle'],
+    did = (result, more) =>
+      note(lines, { kind: 'move', side, move: move.name, type: move.type, result, ...more });
   if (actor.status === 'sleep') {
     actor.sleepTurns = Math.max(0, actor.sleepTurns - 1);
     if (actor.sleepTurns === 0) {
       actor.status = null;
       lines.push(`${actor.species} woke up.`);
     } else {
+      note(lines, { kind: 'stuck', side, cause: 'sleep' });
       lines.push(`${actor.species} is asleep.`);
       return;
     }
   }
   if (actor.status === 'paralysis' && unit(rng) < 0.18) {
+    note(lines, { kind: 'stuck', side, cause: 'paralysis' });
     lines.push(`${actor.species} was too paralyzed to move.`);
     return;
   }
   if (slot) slot.pp--;
   const label = `${actor.species} used ${move.name}.`;
   if (move.accuracy < 100 && unit(rng) * 100 >= move.accuracy) {
+    did('miss');
     lines.push(`${label} It missed.`);
     return;
   }
   if (move.effect) {
     const effect = move.effect;
     if (effect === 'transform') {
-      if (actor.form || target.form || target.species === 'Ditto')
+      if (actor.form || target.form || target.species === 'Ditto') {
+        did('fail');
         lines.push(`${label} There was no new form to copy.`);
-      else {
+      } else {
         copyForm(actor, target);
         Object.assign(own, foe);
+        did('copy');
         lines.push(`${label} Ditto copied ${target.species}’s form and moves!`);
       }
     } else if (effect.includes(':')) {
-      const [side, stat, num] = effect.split(':'),
-        stages = side === 'self' ? own : foe,
-        mon = side === 'self' ? actor : target;
+      const [whose, stat, num] = effect.split(':'),
+        stages = whose === 'self' ? own : foe,
+        mon = whose === 'self' ? actor : target;
       const old = stages[stat];
       stages[stat] = clamp(old + Number(num), -6, 6);
       const change =
         old === stages[stat] ? 'could not change further' : Number(num) > 0 ? 'rose' : 'fell';
+      did('stat', { on: whose === 'self' ? 'self' : 'target', stat, change: stages[stat] - old });
       lines.push(`${label} ${mon.species}’s ${stat} ${change}.`);
     } else if (effect === 'heal') {
       const healed = Math.min(actor.maxHp - actor.hp, Math.ceil(actor.maxHp / 2));
       actor.hp += healed;
+      did('heal', { on: 'self' });
       lines.push(`${label} ${actor.species} restored ${healed} HP.`);
-    } else if (target.status || statusImmune(effect, move, target))
+    } else if (target.status || statusImmune(effect, move, target)) {
+      did('none');
       lines.push(`${label} It had no effect.`);
-    else {
+    } else {
       target.status = effect;
       target.sleepTurns = effect === 'sleep' ? 2 : 0;
       const phrase = { sleep: 'fell asleep', poison: 'was poisoned', paralysis: 'was paralyzed' }[
         effect
       ];
+      did('status', { status: effect });
       lines.push(`${label} ${target.species} ${phrase}.`);
     }
     return;
   }
   const mult = typeEffectiveness(move.type, target);
   if (!mult) {
+    did('none');
     lines.push(`${label} It had no effect on ${target.species}.`);
     return;
   }
@@ -263,6 +299,7 @@ function performMove(actor, target, slot, own, foe, rng, lines) {
     move.fixed ? base : Math.max(1, Math.floor(base * (0.9 + 0.1 * unit(rng)))),
   );
   target.hp -= dealt;
+  did('hit', { damage: dealt, effect: move.fixed ? 1 : mult });
   lines.push(
     `${label} ${target.species} lost ${dealt} HP.${!move.fixed && mult > 1 ? ' Super effective!' : !move.fixed && mult < 1 ? ' Not very effective.' : ''}`,
   );
@@ -270,12 +307,14 @@ function performMove(actor, target, slot, own, foe, rng, lines) {
     const healed = Math.min(actor.maxHp - actor.hp, Math.max(1, Math.floor(dealt / 2)));
     if (healed) {
       actor.hp += healed;
+      note(lines, { kind: 'heal', side });
       lines.push(`${actor.species} drained ${healed} HP.`);
     }
   }
   if (move.recoil) {
     const lost = Math.min(actor.hp, Math.max(1, Math.floor(dealt / 4)));
     actor.hp -= lost;
+    note(lines, { kind: 'hurt', side, cause: 'recoil' });
     lines.push(`${actor.species} took ${lost} recoil damage.`);
   }
 }
@@ -347,11 +386,13 @@ function settle(state, b, lines) {
   if (!playerDown && !enemyDown) return null;
   if (playerDown) {
     clearForm(hero);
+    note(lines, { kind: 'faint', side: 'own' });
     lines.push(`${hero.species} fainted.`);
   }
   if (enemyDown) {
     clearForm(hero);
     clearForm(b.enemy);
+    note(lines, { kind: 'faint', side: 'foe' });
     lines.push(`${b.enemy.species} fainted.`);
     awardXp(state, b, lines);
     b.defeated++;
@@ -369,6 +410,7 @@ function settle(state, b, lines) {
     b.active = next;
     b.playerStages = freshStages();
     if (!b.participants.includes(next)) b.participants.push(next);
+    note(lines, { kind: 'send', side: 'own' });
     lines.push(`Go, ${state.party[next].species}!`);
   }
   if (enemyDown) {
@@ -376,6 +418,7 @@ function settle(state, b, lines) {
     b.enemyStages = freshStages();
     b.participants = [b.active];
     record(state.dex, b.enemy.species);
+    note(lines, { kind: 'send', side: 'foe' });
     lines.push(`${b.trainer} sent out ${b.enemy.species} (Lv. ${b.enemy.level}).`);
   }
   return 'turn';
@@ -385,6 +428,7 @@ function residual(state, b, lines) {
     if (mon.hp && mon.status === 'poison') {
       const lost = Math.min(mon.hp, Math.max(1, Math.floor(mon.maxHp / 12)));
       mon.hp -= lost;
+      note(lines, { kind: 'hurt', side: mon === b.enemy ? 'foe' : 'own', cause: 'poison' });
       lines.push(`Poison cost ${mon.species} ${lost} HP.`);
     }
   }
@@ -410,9 +454,13 @@ export function catchChance(mon) {
 function outcome(b, lines, result = null) {
   b.log.push(...lines);
   if (b.log.length > LOG_LIMIT) b.log.splice(0, b.log.length - LOG_LIMIT);
+  const at = notes.get(lines)?.at;
   return message(lines.join(' '), {
     ok: true,
     events: lines,
+    // One beat a line, in order: { kind, text, … }. A line the rules said nothing about is
+    // plain text.
+    beats: lines.map((text, i) => ({ kind: 'text', ...at?.get(i), text })),
     ...(result && result !== 'turn' ? { outcome: result } : {}),
   });
 }
@@ -420,11 +468,20 @@ export function battleAction(state, command, rng = Math.random) {
   const b = state.battle;
   if (!b) return message('There is no battle in progress.');
   if (!command || typeof command !== 'object') return message('Choose a battle action.');
-  const lines = [],
+  const lines = report(state, b),
     hero = state.party[b.active];
   const enemyTurn = () => {
     const target = state.party[b.active];
-    performMove(b.enemy, target, aiSlot(b, target, rng), b.enemyStages, b.playerStages, rng, lines);
+    performMove(
+      b.enemy,
+      target,
+      aiSlot(b, target, rng),
+      b.enemyStages,
+      b.playerStages,
+      rng,
+      lines,
+      'foe',
+    );
     return outcome(b, lines, settle(state, b, lines) || residual(state, b, lines));
   };
   if (command.type === 'run') {
@@ -440,7 +497,11 @@ export function battleAction(state, command, rng = Math.random) {
     if (state.bag.balls < 1) return message('No Poké Balls left. Buy more at a Poké Mart.');
     state.bag.balls--;
     b.turn++;
-    if (unit(rng) < catchChance(b.enemy)) {
+    // One roll decides the catch. How near a failed roll came says how often the ball rocks
+    // before it opens again.
+    const chance = catchChance(b.enemy),
+      roll = unit(rng);
+    if (roll < chance) {
       clearForm(hero);
       clearForm(b.enemy);
       const where = joinParty(state, b.enemy);
@@ -448,14 +509,18 @@ export function battleAction(state, command, rng = Math.random) {
       if (b.opponentId === 'snorlax') state.flags.snorlax = true;
       const site = LEGENDARIES[b.opponentId];
       if (site) state.flags[site.flag] = true;
-      return outcome(
-        b,
-        [
-          `Caught ${b.enemy.species}! ${where === 'box' ? 'Your party is full; your new partner went to storage.' : 'Your new partner joined the party.'}`,
-        ],
-        'caught',
+      note(lines, { kind: 'ball', caught: true, shakes: 3 });
+      lines.push(
+        `Caught ${b.enemy.species}! ${where === 'box' ? 'Your party is full; your new partner went to storage.' : 'Your new partner joined the party.'}`,
       );
+      return outcome(b, lines, 'caught');
     }
+    const short = (roll - chance) / Math.max(1e-9, 1 - chance);
+    note(lines, {
+      kind: 'ball',
+      caught: false,
+      shakes: short < 0.2 ? 3 : short < 0.5 ? 2 : short < 0.8 ? 1 : 0,
+    });
     lines.push(
       `${b.enemy.species} broke free! Lower its HP or inflict a status to improve your odds.`,
     );
@@ -465,6 +530,7 @@ export function battleAction(state, command, rng = Math.random) {
     const result = applyPotion(state, command.index ?? b.active);
     if (!result.ok) return result;
     b.turn++;
+    note(lines, { kind: 'item', side: 'own', item: 'potion', index: command.index ?? b.active });
     lines.push(result.text);
     return enemyTurn();
   }
@@ -479,6 +545,7 @@ export function battleAction(state, command, rng = Math.random) {
     b.active = index;
     b.playerStages = freshStages();
     if (!b.participants.includes(index)) b.participants.push(index);
+    note(lines, { kind: 'switch', side: 'own' });
     lines.push(`Come back, ${hero.species}! Go, ${mon.species}!`);
     return enemyTurn();
   }
@@ -498,8 +565,8 @@ export function battleAction(state, command, rng = Math.random) {
       ? priority(slot) > priority(foeSlot)
       : speed(hero, b.playerStages) >= speed(b.enemy, b.enemyStages);
   for (const isHero of [heroFirst, !heroFirst]) {
-    if (isHero) performMove(hero, b.enemy, slot, b.playerStages, b.enemyStages, rng, lines);
-    else performMove(b.enemy, hero, foeSlot, b.enemyStages, b.playerStages, rng, lines);
+    if (isHero) performMove(hero, b.enemy, slot, b.playerStages, b.enemyStages, rng, lines, 'own');
+    else performMove(b.enemy, hero, foeSlot, b.enemyStages, b.playerStages, rng, lines, 'foe');
     const stopped = settle(state, b, lines);
     if (stopped) return outcome(b, lines, stopped);
   }
