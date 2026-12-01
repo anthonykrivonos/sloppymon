@@ -125,3 +125,37 @@ test('everyone in the world who carries a team is a trainer the rules accept', (
       ).toBe(true);
   }
 });
+test('a trainer may hand over a Pokémon to whoever beats them, once', () => {
+  const master = {
+    id: 'test-master',
+    name: 'Karate Master Koichi',
+    team: [['Hitmonlee', 22]],
+    gift: { species: 'Hitmonchan', level: 20 },
+  };
+  expect(registerTrainer(master).gift).toEqual({ species: 'Hitmonchan', level: 20 });
+  expect(() => registerTrainer({ ...master, gift: { species: 'Missingno', level: 5 } })).toThrow();
+  expect(() =>
+    registerTrainer({ ...master, gift: { species: 'Hitmonchan', level: 99 } }),
+  ).toThrow();
+  registerTrainer(master);
+  const game = ready();
+  interact(game, 'test-master');
+  let said = '';
+  for (let turn = 0; turn < 40 && game.battle; turn++)
+    said = battleAction(game, { type: 'move', index: 0 }, () => 0.5).text;
+  expect(game.battle).toBeNull();
+  expect(said).toMatch(/entrusted you with Hitmonchan/);
+  expect(game.party.map((m) => m.species)).toEqual(['Pikachu', 'Hitmonchan']);
+  expect(game.party[1].level).toBe(20);
+  expect(game.dex.caught).toContain('Hitmonchan');
+  // The match cannot be had again, and neither can the gift.
+  expect(interact(game, 'test-master').beaten).toBe(true);
+  expect(game.party.length).toBe(2);
+  // With a full party it goes to storage.
+  const full = ready();
+  while (full.party.length < 6) full.party.push(createMonster('Pidgey', 5));
+  interact(full, 'test-master');
+  win(full);
+  expect(full.party.length).toBe(6);
+  expect(full.box.map((m) => m.species)).toContain('Hitmonchan');
+});

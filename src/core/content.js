@@ -796,9 +796,11 @@ export const SHOP = {
 // places that have them name them when the game starts; beating one is kept in `state.beaten`.
 const CHALLENGERS = {};
 export const TRAINER_ID = /^[a-z0-9][a-z0-9:_-]{1,63}$/;
-/** Adds an ordinary trainer: { id, name, team: [[species, level], …], payout, role }. `role` is
- * the model that stands opposite in the fight. Naming the same id again replaces the entry. */
-export function registerTrainer({ id, name, team, payout, role } = {}) {
+/** Adds an ordinary trainer: { id, name, team: [[species, level], …], payout, role, gift }.
+ * `role` is the model that stands opposite in the fight. `gift` is { species, level }: a Pokémon
+ * handed over once, when that trainer is first beaten. Naming the same id again replaces the
+ * entry. */
+export function registerTrainer({ id, name, team, payout, role, gift } = {}) {
   if (typeof id !== 'string' || !TRAINER_ID.test(id)) throw new Error(`Bad trainer id "${id}"`);
   if (Object.hasOwn(TRAINERS, id)) throw new Error(`"${id}" is a trainer of the story`);
   if (!Array.isArray(team) || !team.length || team.length > 6)
@@ -808,6 +810,11 @@ export function registerTrainer({ id, name, team, payout, role } = {}) {
     if (!Number.isInteger(level) || level < 2 || level > 70)
       throw new Error(`${id}: ${species} at level ${level}`);
   }
+  if (gift != null) {
+    if (!Object.hasOwn(SPECIES, gift.species)) throw new Error(`${id} gives an unknown Pokémon`);
+    if (!Number.isInteger(gift.level) || gift.level < 2 || gift.level > 70)
+      throw new Error(`${id} gives ${gift.species} at level ${gift.level}`);
+  }
   const top = Math.max(...team.map(([, level]) => level));
   CHALLENGERS[id] = {
     id,
@@ -815,6 +822,7 @@ export function registerTrainer({ id, name, team, payout, role } = {}) {
     payout: Number.isInteger(payout) && payout >= 0 ? payout : top * 24,
     team: team.map(([species, level]) => [species, level]),
     role: role || null,
+    gift: gift ? { species: gift.species, level: gift.level } : null,
     challenger: true,
   };
   return CHALLENGERS[id];

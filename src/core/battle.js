@@ -343,7 +343,17 @@ function victory(state, b, lines) {
       lines.push(next ? `Next up: ${next.city} Gym.` : 'Eight badges! The Indigo League is open.');
     }
     if (t.flag) state.flags[t.flag] = true;
-    if (t.challenger && !state.beaten.includes(t.id)) state.beaten.push(t.id);
+    if (t.challenger && !state.beaten.includes(t.id)) {
+      state.beaten.push(t.id);
+      // Some hand over a Pokémon to whoever beats them, once.
+      if (t.gift) {
+        const mon = createMonster(t.gift.species, t.gift.level),
+          where = joinParty(state, mon);
+        lines.push(
+          `${t.name} entrusted you with ${mon.species}! ${where === 'box' ? 'Your party is full; it went to storage.' : 'It joined your party.'}`,
+        );
+      }
+    }
     if (t.id === 'jessie') {
       state.flags.flute = true;
       lines.push('The Rockets dropped a Poké Flute! Look for the sleeping Snorlax.');
