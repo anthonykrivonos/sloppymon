@@ -1,0 +1,199 @@
+// Saffron Gym, Sabrina: nine chambers divided by low walls, each with warp pads glowing in its
+// corners. Sabrina stands in the middle one.
+import { Room, PI, TAU, arc } from './kit.js';
+import { shell, tiles, ink, FLOOR } from './shell.js';
+import { doormat, pool } from './props.js';
+import { statues, badge, mark } from './gymkit.js';
+
+const VIOLET = '#8a68d6',
+  DEEP = '#5a3fa3',
+  GOLD = '#f2c14e',
+  PADS = ['#ff7ad9', '#6fe3ff', '#ffe066', '#8dffb5'];
+
+// A low wall of the chambers, from (x0, z0) to (x1, z1), with a gold top.
+function wall(r, x0, z0, x1, z1) {
+  const xc = (x0 + x1) / 2,
+    zc = (z0 + z1) / 2,
+    w = Math.max(0.24, Math.abs(x1 - x0)),
+    d = Math.max(0.24, Math.abs(z1 - z0));
+  r.slab(ink(DEEP), xc, 0, zc, w + 0.06, 0.14, d + 0.06, { cr: 0.1, r: 0.02, seg: 2 });
+  r.slab(ink(VIOLET), xc, 0.12, zc, w, 0.82, d, { cr: 0.1, r: 0.02, seg: 2 });
+  r.slab(ink(GOLD), xc, 0.94, zc, w + 0.07, 0.07, d + 0.07, {
+    cr: 0.12,
+    r: 0.025,
+    seg: 2,
+    bottom: true,
+    m: 'gloss',
+  });
+  r.shadow(xc, zc, w, d, { a: 0.26, soft: 0.22 });
+  r.solid(xc, zc, w, d);
+}
+// A line of wall along x at depth z, or along z at x, broken by gaps [from, to].
+function run(r, alongX, at, from, to, gaps) {
+  let a = from;
+  for (const [g0, g1] of [...gaps, [to, to]]) {
+    if (g0 - a > 0.3) alongX ? wall(r, a, at, g0, at) : wall(r, at, a, at, g0);
+    a = g1;
+  }
+}
+// A warp pad: a dark dish with a core of light and a soft column above it.
+function pad(r, x, z, col, layer) {
+  r.puck(ink('#43356e'), x, FLOOR - 0.02, z, 0.46, 0.045, { r: 0.015, seg: 20, m: 'gloss' });
+  r.floor(ink(GOLD, 'up'), arc(x, z, 0.4, 0, TAU, 20), FLOOR + 0.027, { m: 'gloss' });
+  r.floor(ink(col, 'raw', 1.5), arc(x, z, 0.33, 0, TAU, 20), FLOOR + 0.029, { m: layer });
+  r.floor(ink('#ffffff', 'raw', 1.8), arc(x, z, 0.14, 0, TAU, 14), FLOOR + 0.031, { m: layer });
+  r.glow(ink(col, 'raw'), x, FLOOR + 0.05, z, 0.85, { face: 'up', k: 0.34 });
+  r.glow(ink(col, 'raw'), x, 0.5, z, 0.5, { k: 0.18, rz: 0.95 });
+}
+// A crystal that floats above a stand.
+function crystal(r, x, z, col) {
+  r.puck(ink(DEEP), x, 0, z, 0.3, 0.1, { r: 0.03, seg: 14 });
+  r.lathe(
+    ink(GOLD),
+    x,
+    0.08,
+    z,
+    [
+      [0.2, 0],
+      [0.07, 0.3, 's'],
+      [0.12, 0.62, 's'],
+      [0.2, 0.7],
+    ],
+    { seg: 12, m: 'gloss' },
+  );
+  r.lathe(
+    ink(col, 'raw', 1.25),
+    x,
+    1.0,
+    z,
+    [
+      [0, 0],
+      [0.19, 0.3],
+      [0, 0.72],
+    ],
+    { seg: 6, m: 'glow:float' },
+  );
+  r.glow(ink(col, 'raw'), x, 1.35, z + 0.2, 0.75, { k: 0.26 });
+  r.blot(x, z, 0.34, { a: 0.28 });
+  r.solid(x, z, 0.6, 0.6);
+}
+
+/** Saffron Gym. */
+export function gymSaffron() {
+  const r = new Room(),
+    north = -5.3,
+    hw = 7,
+    X = 2.45,
+    ZS = 1.65,
+    ZN = -1.85;
+  shell(r, {
+    w: hw * 2,
+    north,
+    h: 5.0,
+    dadoH: 1.1,
+    wall: { upper: '#d6c4f2', dado: VIOLET, rail: GOLD, base: DEEP, cap: GOLD },
+    stripes: { col: '#c9b4ec', step: 1.0, width: 0.5, top: 0.9 },
+  });
+  tiles(r, {
+    x0: -hw,
+    x1: hw,
+    z0: north,
+    z1: 6.6,
+    size: 1,
+    cols: ['#f1e9ff', '#e2d5fb'],
+    grout: '#c7b3ee',
+  });
+  doormat(r, VIOLET, { edge: '#f6e9a8' });
+  statues(r, { stone: '#d9cdea', pale: '#efe8f8', base: '#9a86c9', x: 1.62, z: 4.05 });
+
+  // the chambers: two lines across and two lines up the room, each with doorways
+  run(r, true, ZS, -hw, hw, [
+    [-5.4, -4.1],
+    [-0.75, 0.75],
+    [4.1, 5.4],
+  ]);
+  run(r, true, ZN, -hw, hw, [
+    [-5.4, -4.1],
+    [-0.75, 0.75],
+    [4.1, 5.4],
+  ]);
+  for (const s of [-1, 1])
+    run(r, false, s * X, north, 5.35, [
+      [-4.3, -3.0],
+      [ZN - 0.12, ZN + 0.12],
+      [-0.75, 0.55],
+      [ZS - 0.12, ZS + 0.12],
+      [2.9, 4.2],
+    ]);
+  // pads in the corners of every chamber, in pairs of one colour
+  const cells = [
+    [-4.7, 3.5, 0],
+    [4.7, 3.5, 1],
+    [-4.7, -0.1, 2],
+    [4.7, -0.1, 3],
+    [-4.7, -3.6, 1],
+    [0, -3.6, 0],
+    [4.7, -3.6, 2],
+  ];
+  for (const [cx, cz, k] of cells) {
+    const dx = cx === 0 ? 1.55 : 1.5,
+      dz = cz > 3 ? 1.15 : 1.05;
+    pad(r, cx - dx, cz - dz, PADS[k], 'glow:pads');
+    pad(r, cx + dx, cz + dz, PADS[(k + 1) % 4], 'glow:pads');
+  }
+  // Sabrina's chamber: rings of gold in the floor, a white pad in each corner
+  mark(r, 0, -0.1, 1.7, [GOLD, '#f1e9ff', VIOLET, '#f6e9a8', DEEP]);
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) pad(r, sx * 1.75, -0.1 + sz * 1.18, '#f6efff', 'glow:pads');
+
+  // the far wall: heavy curtains, the Marsh Badge, and floating crystals in the corners
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 7; i++)
+      r.slab(
+        ink(i % 2 ? '#7a58c4' : VIOLET, 'south'),
+        s * (2.1 + i * 0.36),
+        1.19,
+        north + 0.1 + (i % 2) * 0.03,
+        0.4,
+        3.3,
+        0.12,
+        { cr: 0.05, r: 0.02, seg: 2 },
+      );
+    r.box(ink(GOLD, 'south'), s * 3.2, 4.45, north + 0.12, 2.9, 0.12, 0.16, {
+      r: 0.04,
+      m: 'gloss',
+    });
+    r.lathe(
+      ink(GOLD),
+      s * 2.0,
+      2.3,
+      north + 0.2,
+      [
+        [0.1, 0, 's'],
+        [0.2, 0.06, 's'],
+        [0.1, 0.12, 's'],
+      ],
+      { seg: 10, m: 'gloss', rx: PI / 2 },
+    );
+    crystal(r, s * 6.2, -4.6, s > 0 ? '#ff9ae6' : '#8fe9ff');
+    crystal(r, s * 6.2, 2.4, s > 0 ? '#ffe98a' : '#b6ffcf');
+  }
+  badge(r, 'marsh', 0, 3.4, north, 0.82, { rim: GOLD, field: '#fbf6ff', glow: '#fff0c4', k: 0.2 });
+  r.glow(ink('#d9c2ff', 'raw'), 0, 1.2, -0.1, 2.2, { face: 'up', k: 0.1 });
+  pool(r, 0, -0.1, 2.6, '#f3e6ff', 0.1);
+
+  const pads = r.own('glow:pads');
+  r.own('glow:float');
+  r.tick((t, parts) => {
+    pads.color.setScalar(0.62 + 0.38 * Math.sin(t * 2.3));
+    const f = parts['glow:float'];
+    f.position.y = Math.sin(t * 1.2) * 0.07;
+    f.updateMatrix();
+  });
+  return {
+    obj: r.build(),
+    npc: { x: 0, z: -0.1 },
+    solids: r.solids,
+    bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
+  };
+}
