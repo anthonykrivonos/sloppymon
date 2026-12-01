@@ -162,10 +162,10 @@ const SHAPES = {
 };
 // base: where the crown begins; girth: radius of the trunk; fork: where the boughs leave it.
 const BUILD = {
-  oak: { seed: 907, base: 3.2, girth: 0.36, sides: 8, fork: 0.56, boughs: 3 },
+  oak: { seed: 907, base: 3.2, girth: 0.36, sides: 7, fork: 0.56, boughs: 2 },
   birch: { seed: 613, base: 3.0, girth: 0.21, sides: 7, fork: 0.74, boughs: 2, tf: 3 },
-  sakura: { seed: 411, base: 2.6, girth: 0.32, sides: 8, fork: 0.5, boughs: 3 },
-  forest: { seed: 233, base: 3.4, girth: 0.46, sides: 9, fork: 0.55, boughs: 3 },
+  sakura: { seed: 411, base: 2.6, girth: 0.32, sides: 7, fork: 0.5, boughs: 2 },
+  forest: { seed: 233, base: 3.4, girth: 0.46, sides: 8, fork: 0.55, boughs: 2 },
 };
 function broadleaf(S, kind, v) {
   const b = BUILD[kind],
@@ -542,7 +542,7 @@ function bushGeo(kind, v) {
         });
     else {
       masses.push({ c: [0, 0.5, 0], r: [0.74, 0.56, 0.7], f: 3, flat: 0.9 });
-      const n = v === 1 || v === 2 ? 2 : 3 + (v === 3 ? 1 : 0),
+      const n = v === 3 ? 3 : 2,
         a0 = r() * TAU;
       for (let i = 0; i < n; i++) {
         const a = a0 + ((i + (r() - 0.5) * 0.4) * TAU) / n,

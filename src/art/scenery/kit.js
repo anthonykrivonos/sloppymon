@@ -49,6 +49,30 @@ export const cache = (key, fn) => {
   if (!shapes.has(key)) shapes.set(key, fn());
   return shapes.get(key);
 };
+/** Marks every mesh added to `parent` since it had `from` children as lit. */
+export function litFrom(parent, from, value = 1) {
+  for (let i = from; i < parent.children.length; i++)
+    parent.children[i].traverse((o) => o.isMesh && lit(o, value));
+}
+/** Marks a part as lit after dark: its geometry gets the per-vertex float attribute `glow`
+ * (one number per vertex, 0–1). Parts without the attribute do not glow. */
+export const lights = { on: true };
+export function lit(m, value = 1) {
+  if (!lights.on) return m;
+  const src = m.geometry;
+  m.geometry = cache(`lit:${src.uuid}:${value}`, () => {
+    const g = src.clone();
+    g.setAttribute(
+      'glow',
+      new THREE.Float32BufferAttribute(
+        new Float32Array(g.attributes.position.count).fill(value),
+        1,
+      ),
+    );
+    return g;
+  });
+  return m;
+}
 export function pigment(c, vc = false) {
   const key = `${c}:${vc}`;
   if (!paints.has(key))
@@ -359,11 +383,12 @@ export function glaze(f, x, y, z, w, h, c = glass) {
     o.quad([-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0], 0.78, 0.78, 1.18, 1.18);
     return o.done();
   });
-  mesh(f, sheet, c, x, y, z, w, h, 1);
+  lit(mesh(f, sheet, c, x, y, z, w, h, 1));
   gleams(f, x, y, z + 0.012, w, h);
 }
 /** The two slanted reflections of a pane `w` by `h` centred on (x, y). */
 export function gleams(f, x, y, z, w, h) {
+  const from = f.children.length;
   stamp(
     f,
     'gleam-wide',
@@ -396,6 +421,7 @@ export function gleams(f, x, y, z, w, h) {
     w,
     h,
   );
+  litFrom(f, from);
 }
 export function pane(
   f,
@@ -651,6 +677,65 @@ export function hip(g, x, y, z, w, d, h, c, curl = false, top = 0.3) {
   return mesh(g, geo, c, x, y, z, w, h, d);
 }
 const icons = {
+  fish: [
+    [0.48, 0],
+    [0.35, 0.18],
+    [0.15, 0.27],
+    [-0.05, 0.2],
+    [-0.2, 0.06],
+    [-0.48, 0.26],
+    [-0.4, 0],
+    [-0.48, -0.26],
+    [-0.2, -0.06],
+    [-0.05, -0.2],
+    [0.15, -0.27],
+    [0.35, -0.18],
+  ],
+  egg: Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * TAU;
+    return [Math.cos(a) * (0.37 - 0.07 * Math.sin(a)), 0.47 * Math.sin(a)];
+  }),
+  arrow: [
+    [-0.14, 0.5],
+    [-0.14, -0.02],
+    [-0.4, -0.02],
+    [0, -0.5],
+    [0.4, -0.02],
+    [0.14, -0.02],
+    [0.14, 0.5],
+  ],
+  flask: [
+    [-0.12, 0.5],
+    [-0.12, 0.12],
+    [-0.42, -0.4],
+    [-0.34, -0.5],
+    [0.34, -0.5],
+    [0.42, -0.4],
+    [0.12, 0.12],
+    [0.12, 0.5],
+  ],
+  bowl: [
+    [-0.5, 0.1],
+    [-0.44, -0.14],
+    [-0.28, -0.32],
+    [-0.12, -0.4],
+    [-0.12, -0.5],
+    [0.12, -0.5],
+    [0.12, -0.4],
+    [0.28, -0.32],
+    [0.44, -0.14],
+    [0.5, 0.1],
+  ],
+  moon: [
+    ...Array.from({ length: 9 }, (_, i) => {
+      const a = ((50 + i * 32.5) * PI) / 180;
+      return [0.5 * Math.cos(a), 0.5 * Math.sin(a)];
+    }),
+    ...Array.from({ length: 7 }, (_, i) => {
+      const a = ((292 - i * 37.3) * PI) / 180;
+      return [0.24 + 0.4 * Math.cos(a), 0.4 * Math.sin(a)];
+    }),
+  ],
   leaf: [
     [-0.48, -0.35],
     [-0.4, 0.04],
@@ -884,7 +969,7 @@ export function lantern(f, x, y, z = 0.13, s = 1) {
   box(g, ink, 0, 0, 0, 0.17, 0.49, 0.14);
   box(g, ink, 0, 0.2, 0.14, 0.11, 0.09, 0.36);
   cyl(g, ink, 0, 0.15, 0.31, 0.17, 0.12, 6, 0.72, 1);
-  cyl(g, '#f6cb72', 0, -0.02, 0.31, 0.14, 0.27, 6, 0.98, 0.76);
+  lit(cyl(g, '#f6cb72', 0, -0.02, 0.31, 0.14, 0.27, 6, 0.98, 0.76));
   cyl(g, ink, 0, -0.18, 0.31, 0.13, 0.06, 6);
 }
 export function stoneLines(f, w, y, z = 0.02, c = '#968672') {

@@ -4,6 +4,7 @@ import { cottage, lab, service } from './scenery/houses.js';
 import { gym } from './scenery/gyms.js';
 import { landmark } from './scenery/landmarks.js';
 import { prop } from './scenery/props.js';
+import { quarter, quarterKinds, FOOTPRINT } from './scenery/quarters.js';
 
 // The supplied root can be placed directly at a terrain sample. Front is local
 // +Z and up is +Y. Children are ordinary static meshes with shared geometry and
@@ -31,10 +32,31 @@ const buildingAliases = {
   departmentstore: 'department',
   memorialtower: 'tower',
   laboratory: 'lab',
+  bike: 'bikeshop',
+  prize: 'prizecorner',
+  prizehouse: 'prizecorner',
+  apartment: 'celadonmansion',
+  apartments: 'celadonmansion',
+  diner: 'restaurant',
+  cinnabarlab: 'pokemonlab',
+  psychic: 'mrpsychic',
+  safariwarden: 'warden',
+  fishingguru: 'fishinghut',
+  routegate: 'gatehouse',
+  undergroundpath: 'underground',
+  fightingdojo: 'dojo',
 };
+/** Footprint [w, d] in metres of the building kinds made for the town plans; the door is in the
+ * middle of the south side. The older kinds keep the sizes the plans already use. */
+export const footprints = { ...FOOTPRINT, dojo: [10, 8] };
 const propAliases = {
   tree: 'oak',
   cavearch: 'arch',
+  windmillsails: 'sails',
+  ssanne: 'liner',
+  ship: 'liner',
+  jetty: 'pier',
+  signposts: 'signframe',
   rockarch: 'arch',
   broadleaf: 'oak',
   foresttree: 'forest',
@@ -63,6 +85,7 @@ export function makeBuilding(kind, options = {}) {
   else if (k === 'center' || k === 'mart') service(g, k, o);
   else if (k === 'gym') gym(g, o);
   else if (landmarks.has(k)) landmark(g, k, o);
+  else if (quarterKinds.has(k)) quarter(g, k, o);
   else cottage(g, k || 'cottage', o);
   return g;
 }

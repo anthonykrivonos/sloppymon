@@ -9,7 +9,7 @@ import {
   group,
   mesh,
   box,
-  cyl,
+  cyl as facetedCyl,
   ball,
   beam,
   spar,
@@ -17,23 +17,43 @@ import {
   ring,
   stamp,
   icon,
+  pure,
+  lit,
 } from './scenery/kit.js';
+import { soft, clump, ramp } from './scenery/soft.js';
 
-const ink = '#35474c',
-  stone = '#8b9290',
-  slate = '#566a70',
-  ivory = '#f4e3bd',
-  brass = '#dba45c',
-  copper = '#b87950',
-  timber = '#765443',
-  navy = '#345367',
-  teal = '#579b99',
-  red = '#ba574a',
-  lilac = '#ad8fc1';
+// Anything round and wider than a hand's breadth gets enough sides to look round.
+const cyl = (g, c, x, y, z, r, h, n = 8, ...rest) =>
+  facetedCyl(g, c, x, y, z, r, h, n === 8 && r >= 0.2 ? 14 : n, ...rest);
+// The bright, clean palette of the scenery kit.
+const ink = pure('#3f4f66'),
+  stone = '#9ba1a8',
+  slate = '#5f6f82',
+  ivory = pure('#fff0cc'),
+  brass = pure('#f7bd3b'),
+  copper = '#d98a4e',
+  timber = pure('#8a5733'),
+  navy = '#2f5f9a',
+  teal = '#2ea096',
+  red = pure('#e2473a'),
+  lilac = '#b592ff';
+// A smooth, slightly lumpy stone that fits inside the unit sphere: paler on top, darker beneath.
 const rock = (g, c, x, y, z, w, h, d, yaw = 0) => {
   const m = mesh(
     g,
-    cache('relic:rock', () => new T.DodecahedronGeometry(1)),
+    cache('relic:rock', () => {
+      const S = soft(),
+        tone = ramp('#b0b0b0', '#e6e6e6', '#ffffff');
+      clump(S, [{ c: [0, 0, 0], r: [0.86, 0.86, 0.86], f: 2 }], {
+        paint: (l) => tone(l),
+        seed: 5,
+        lump: 0.07,
+        bend: 0,
+        seam: 0,
+        grain: 0,
+      });
+      return S.geometry();
+    }),
     c,
     x,
     y,
@@ -45,8 +65,9 @@ const rock = (g, c, x, y, z, w, h, d, yaw = 0) => {
   m.rotation.y = yaw;
   return m;
 };
-const gem = (g, c, x, y, z, w, h, d) =>
-  mesh(
+// A cut stone; `glow` (0–1) lets it shine after dark.
+const gem = (g, c, x, y, z, w, h, d, glow = 0) => {
+  const m = mesh(
     g,
     cache('relic:gem', () => new T.OctahedronGeometry(1)),
     c,
@@ -57,11 +78,13 @@ const gem = (g, c, x, y, z, w, h, d) =>
     h,
     d,
   );
+  return glow ? lit(m, glow) : m;
+};
 function cord(g, c, pts, r) {
   for (let i = 1; i < pts.length; i++) beam(g, c, pts[i - 1], pts[i], r, 1, 6);
 }
 function base(g, c, r, h, depth = r) {
-  cyl(g, c, 0, h / 2, 0, r, h, 8, 0.94, 1, depth);
+  cyl(g, c, 0, h / 2, 0, r, h, 16, 0.94, 1, depth);
 }
 function tablet(g) {
   base(g, '#80796a', 0.83, 0.17, 0.58);
@@ -123,7 +146,7 @@ function helix(g) {
       }
     for (let j = 1; j < sides - 1; j++)
       form.tri(vertex(n, 0), vertex(n, j), vertex(n, j + 1), 0.57);
-    return form.done();
+    return form.done(40);
   });
   mesh(bed, curl, '#f6d8a1', 0, 0.01, 0.33);
   rock(bed, '#aa8864', -0.39, -0.32, 0.19, 0.14, 0.1, 0.12);
@@ -186,7 +209,7 @@ function amberCase(g) {
     }
     return o.done();
   });
-  mesh(g, resin, '#efaf43', 0, 1.28, -0.03);
+  lit(mesh(g, resin, '#efaf43', 0, 1.28, -0.03), 0.4);
   stamp(
     g,
     'relic:wing-in-amber',
@@ -552,7 +575,7 @@ function conductor(g) {
   cyl(g, ink, 0, 0.57, -0.13, 0.252, 0.51, 8, 0.85, 1);
   for (let i = 0; i < 4; i++) cyl(g, copper, 0, 0.43 + i * 0.108, -0.13, 0.254, 0.049, 10);
   cyl(g, '#d4b86a', 0, 1.34, -0.13, 0.078, 1.09, 6, 0.65, 1);
-  gem(g, '#f1cc61', 0, 1.96, -0.13, 0.148, 0.245, 0.148);
+  gem(g, '#f1cc61', 0, 1.96, -0.13, 0.148, 0.245, 0.148, 0.6);
   const zig = stamp(
     g,
     'relic:struck-bolt',
@@ -633,6 +656,7 @@ function brazier(g) {
       0.18,
       0.11,
       0.17,
+      0.8,
     );
   }
   const flame = cache('relic:flame', () => {
@@ -654,7 +678,7 @@ function brazier(g) {
     o.tri(h, b, a, 0.65, 0.73, 0.68);
     o.tri(f, t, h, 0.77, 0.99, 0.68);
     o.tri(h, t, v, 0.67, 0.92, 0.74);
-    return o.done();
+    return o.done(50);
   });
   for (const [x, z, angle, h, c] of [
     [-0.3, -0.04, 0.5, 0.69, '#d56f49'],
@@ -662,7 +686,7 @@ function brazier(g) {
     [-0.03, -0.04, 0.12, 1.0, '#f5aa52'],
     [0.01, 0.19, -0.18, 0.57, '#f3cf71'],
   ]) {
-    const m = mesh(g, flame, c, x, 1.28, z, 1, h, 1);
+    const m = lit(mesh(g, flame, c, x, 1.28, z, 1, h, 1));
     m.rotation.z = angle;
   }
 }
@@ -705,12 +729,12 @@ function caveSeal(g) {
     m.rotation.z = a * 0.47;
   }
   for (let s of [-1, 1]) rock(g, shade[s + 1], s * 0.85, 0.37, 0.21, 0.48, 0.37, 0.41, s * 0.32);
-  gem(g, lilac, 0, 1.62, 0.315, 0.23, 0.32, 0.108);
-  gem(g, '#ddc8d8', 0, 1.68, 0.381, 0.11, 0.17, 0.055);
+  gem(g, lilac, 0, 1.62, 0.315, 0.23, 0.32, 0.108, 0.8);
+  gem(g, '#ddc8d8', 0, 1.68, 0.381, 0.11, 0.17, 0.055, 0.8);
   const disk = group(g, 0.008, 0.82, 0.035);
   ring(disk, '#ad98b8', 0, 0, 0, 0.29, 0.125);
   disk.rotation.y = -0.27;
-  gem(disk, '#be9cc7', 0, 0, 0, 0.11, 0.17, 0.079);
+  gem(disk, '#be9cc7', 0, 0, 0, 0.11, 0.17, 0.079, 0.6);
   box(g, '#c1afb9', -0.65, 0.66, 0.476, 0.2, 0.064, 0.039);
 }
 const makers = {

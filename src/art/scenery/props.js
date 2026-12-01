@@ -27,8 +27,19 @@ import {
   timber,
   brass,
   pure,
+  lit,
 } from './kit.js';
 import { soft, clump, ramp } from './soft.js';
+import {
+  windmill,
+  sails,
+  lighthouse,
+  liner,
+  pier,
+  plank,
+  bridgepost,
+  signframe,
+} from './structures.js';
 import { tree, shrub, blade, bloom, grass, fern, flowers, stump } from './plants.js';
 const wood = '#ae855e',
   woodLite = '#cbab7b',
@@ -217,6 +228,7 @@ function crystals(g, v) {
       i === 0 ? 0.24 : 0.17,
     );
     m.rotation.set(i === 0 ? 0.095 : 0.15 + r() * 0.24, b, 0, 'YXZ');
+    lit(m, 0.35);
   }
 }
 function sign(g, v, opts) {
@@ -251,27 +263,79 @@ function sign(g, v, opts) {
   for (const x of [-0.78, 0.78]) disc(g, brass, x, 1.57, 0.165, 0.04, 0.035, 7);
   box(g, '#947458', 0, 1.59, -0.13, 1.66, 0.083, 0.097);
 }
+// One run of picket fence as a single lean shape: five pickets with rounded shoulders and two
+// rails, about a hundred triangles, because the town plans plant them by the dozen.
+function fenceGeo() {
+  return cache('fence-run', () => {
+    const o = forge(),
+      R = Math.SQRT1_2,
+      slat = (x, H, w, d, z, tone) => {
+        const a = x - w / 2,
+          b = x + w / 2,
+          s = H - 0.09,
+          f = z + d / 2,
+          k = z - d / 2,
+          ring = [
+            [a, 0, -1, 0],
+            [a, s, -1, 0],
+            [a + w * 0.28, H, -R, R],
+            [b - w * 0.28, H, R, R],
+            [b, s, 1, 0],
+            [b, 0, 1, 0],
+          ];
+        for (let i = 0; i < 5; i++) {
+          const [px, py, pnx, pny] = ring[i],
+            [qx, qy, qnx, qny] = ring[i + 1],
+            flat = i === 2 ? [0, 1, 0] : null;
+          o.quad(
+            [px, py, f],
+            [px, py, k],
+            [qx, qy, k],
+            [qx, qy, f],
+            tone,
+            tone,
+            tone,
+            tone,
+            flat ?? [pnx, pny, 0],
+            flat ?? [pnx, pny, 0],
+            flat ?? [qnx, qny, 0],
+            flat ?? [qnx, qny, 0],
+          );
+        }
+        for (const [zz, n] of [
+          [f, 1],
+          [k, -1],
+        ]) {
+          const p = ring.map(([px, py]) => [px, py, zz]);
+          for (let i = 1; i < 5; i++)
+            if (n > 0) o.tri(p[0], p[i + 1], p[i], tone, tone, tone, [0, 0, 1]);
+            else o.tri(p[0], p[i], p[i + 1], tone * 0.85, tone * 0.85, tone * 0.85, [0, 0, -1]);
+        }
+      };
+    for (const y of [0.42, 0.81]) {
+      const a = [-1.31, y - 0.065],
+        b = [1.31, y + 0.065];
+      o.quad([a[0], a[1], 0], [b[0], a[1], 0], [b[0], b[1], 0], [a[0], b[1], 0], 0.84);
+      o.quad([b[0], a[1], -0.1], [a[0], a[1], -0.1], [a[0], b[1], -0.1], [b[0], b[1], -0.1], 0.7);
+      o.quad([a[0], b[1], 0], [b[0], b[1], 0], [b[0], b[1], -0.1], [a[0], b[1], -0.1], 0.9);
+    }
+    for (let i = 0; i < 5; i++)
+      slat((i - 2) * 0.54, i % 4 === 0 ? 1.26 : 1.1, 0.23, 0.11, 0.045, 1);
+    return o.done();
+  });
+}
 function fence(g, v) {
-  const c = v % 4 === 3 ? '#c9955a' : white,
-    rail = tint(c, '#8f9aa6', 0.22);
-  for (const y of [0.42, 0.81]) box(g, rail, 0, y, -0.05, 2.62, 0.13, 0.1);
-  // Pickets with rounded faces and a blunt, rounded tip.
-  for (let i = 0; i < 5; i++) {
-    const x = (i - 2) * 0.54,
-      H = i % 4 === 0 ? 1.22 : 1.04;
-    cyl(g, c, x, H / 2, 0, 0.115, H, 6, 1, 1, 0.07);
-    cyl(g, c, x, H + 0.07, 0, 0.115, 0.14, 6, 0.3, 1, 0.07);
-  }
+  return mesh(g, fenceGeo(), v % 4 === 3 ? '#d9a560' : white);
 }
 const GLOW = ramp('#ffc85e', '#ffe39a', '#fff7d6');
 function lamp(g, v) {
   const c = v % 3 === 2 ? '#5d6877' : '#2f6b5e';
-  cyl(g, '#bdb8ab', 0, 0.12, 0, 0.3, 0.24, 10);
-  cyl(g, c, 0, 0.44, 0, 0.2, 0.4, 10, 0.55, 1);
-  cyl(g, brass, 0, 0.67, 0, 0.125, 0.07, 10);
-  cyl(g, c, 0, 1.66, 0, 0.075, 1.95, 8, 0.82, 1);
-  cyl(g, brass, 0, 2.62, 0, 0.1, 0.06, 8);
-  cyl(g, c, 0, 2.7, 0, 0.21, 0.14, 10, 1, 0.42);
+  cyl(g, '#bdb8ab', 0, 0.12, 0, 0.3, 0.24, 8);
+  cyl(g, c, 0, 0.44, 0, 0.2, 0.4, 8, 0.55, 1);
+  cyl(g, brass, 0, 0.67, 0, 0.125, 0.07, 8);
+  cyl(g, c, 0, 1.66, 0, 0.075, 1.95, 6, 0.82, 1);
+  cyl(g, brass, 0, 2.62, 0, 0.1, 0.06, 6);
+  cyl(g, c, 0, 2.7, 0, 0.21, 0.14, 8, 1, 0.42);
   // A round globe of warm light: brightest on top, deeper gold underneath.
   mesh(
     g,
@@ -294,7 +358,8 @@ function lamp(g, v) {
     0.31,
     0.3,
   );
-  cyl(g, c, 0, 3.33, 0, 0.2, 0.1, 10, 0.35, 1);
+  lit(g.children[g.children.length - 1]);
+  cyl(g, c, 0, 3.33, 0, 0.2, 0.1, 8, 0.35, 1);
   cyl(g, brass, 0, 3.42, 0, 0.05, 0.1, 6, 0.4, 1);
 }
 function mailbox(g, v, opts) {
@@ -596,6 +661,30 @@ export function prop(g, kind, v, opts) {
       break;
     case 'arch':
       rockArch(g);
+      break;
+    case 'windmill':
+      windmill(g);
+      break;
+    case 'sails':
+      sails(g);
+      break;
+    case 'lighthouse':
+      lighthouse(g);
+      break;
+    case 'liner':
+      liner(g);
+      break;
+    case 'pier':
+      pier(g, v, opts);
+      break;
+    case 'plank':
+      plank(g, v, opts);
+      break;
+    case 'bridgepost':
+      bridgepost(g, v, opts);
+      break;
+    case 'signframe':
+      signframe(g);
       break;
     case 'fountain':
       fountain(g);

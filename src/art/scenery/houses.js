@@ -14,6 +14,8 @@ import {
   block,
   slab,
   pure,
+  lit,
+  litFrom,
   posts,
   steps,
   pane,
@@ -50,7 +52,7 @@ import { flowerBox, posy } from './plants.js';
 const CENTER_RED = pure('#e8402f'),
   MART_BLUE = pure('#2f86e0');
 
-function gableEnds(g, w, d, h, rise, paint, trim, framed) {
+export function gableEnds(g, w, d, h, rise, paint, trim, framed) {
   for (const [x, yaw] of [
     [w * 0.5, PI * 0.5],
     [-w * 0.5, -PI * 0.5],
@@ -64,7 +66,7 @@ function gableEnds(g, w, d, h, rise, paint, trim, framed) {
     } else louver(f, 0, 0.36, 0.55, 0.36, paint, 3);
   }
 }
-function dormer(g, x, y, z, col, trim) {
+export function dormer(g, x, y, z, col, trim) {
   const a = group(g, x, y, z),
     w = 1.53,
     d = 1.44,
@@ -143,7 +145,7 @@ export function cottage(g, kind, o) {
   // At night the two houses still read differently: a round medallion versus a trellis.
   if (blue) {
     disc(right, trim, 1.54, 2.49, 0.093, 0.34, 0.12);
-    disc(right, '#8fd6f2', 1.54, 2.49, 0.177, 0.236, 0.055, 12);
+    lit(disc(right, '#8fd6f2', 1.54, 2.49, 0.177, 0.236, 0.055, 12));
   } else {
     for (const z of [-1.32, -0.74]) box(left, '#b1956d', z, 1.4, 0.095, 0.064, 1.81, 0.073);
     for (const y of [0.72, 1.23, 1.75, 2.21])
@@ -227,7 +229,7 @@ export function lab(g, o) {
   const gl = group(main, -0.54, h + 1.36, -1.04);
   gl.rotation.x = -0.58;
   box(gl, constTrim, 0, 0, 0, 2.3, 0.16, 1.18);
-  for (const s of [-1, 0, 1]) box(gl, '#8fd6f2', s * 0.72, 0.093, 0, 0.67, 0.06, 0.98);
+  for (const s of [-1, 0, 1]) lit(box(gl, '#8fd6f2', s * 0.72, 0.093, 0, 0.67, 0.06, 0.98));
 }
 export function service(g, kind, o) {
   const center = kind === 'center',
@@ -264,9 +266,11 @@ export function service(g, kind, o) {
     // A red canopy over the doors, and above it the half-round sign with the Poké Ball.
     box(f, color, 0, 3.12, 0.46, 3.3, 0.16, 0.95);
     box(f, white, 0, 3.02, 0.48, 3.42, 0.08, 1.0);
+    const sign = f.children.length;
     vault(group(f, 0, h + 0.16, 0.3, PI / 2), 0, 0, 0, 0.3, 3.5, 1.72, color);
     vault(group(f, 0, h + 0.16, 0.34, PI / 2), 0, 0, 0, 0.3, 3.06, 1.5, white);
     fieldBall(f, 0, h + 0.8, 0.43, 0.62);
+    litFrom(f, sign, 0.7);
     lantern(f, -1.43, 2.11, 0.075, 0.75);
     lantern(f, 1.43, 2.11, 0.075, 0.75);
     // The ball again on the back and on both ends of the roof, so the Center reads from anywhere.
@@ -286,9 +290,11 @@ export function service(g, kind, o) {
     steps(f, 0, 1.89, stone, 2, 0.31);
     awning(f, 0, 3.36, w - 0.22, 0.74, color, white, 9);
     // A white sign board with the blue ball of the Poké Mart.
+    const sign = f.children.length;
     slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
     box(f, color, 0, h + 0.17, 0.46, 3.0, 0.72, 0.04);
     fieldBall(f, 0, h + 0.17, 0.44, 0.31, white, MART_BLUE);
+    litFrom(f, sign, 0.7);
     // Two wrapped parcels by the door.
     for (let i = 0; i < 2; i++) {
       const xx = 3.64 - i * 0.46;

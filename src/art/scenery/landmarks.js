@@ -25,6 +25,8 @@ import {
   disc,
   ring,
   fieldBall,
+  lit,
+  lights,
   emblem,
   lantern,
   pennant,
@@ -173,9 +175,10 @@ function deco(g, o) {
       for (let k = 0; k < n; k++) {
         const X = ((k - (n - 1) * 0.5) * wid) / (n + 0.35);
         box(ff[i], dark, X, H * 0.52, 0.056, (wid / (n + 1)) * 0.59, H * 0.82, 0.12);
-        box(
+        // Office windows: two in three are lit after dark.
+        const pane = box(
           ff[i],
-          (k + j) % 3 === 1 ? '#80aaa5' : '#709899',
+          (k + j) % 3 === 1 ? '#7cc8ea' : '#5fb6e2',
           X,
           H * 0.52,
           0.126,
@@ -183,6 +186,7 @@ function deco(g, o) {
           H * 0.78,
           0.047,
         );
+        if ((k + j + i) % 3) lit(pane, 0.9);
         for (let m = 1; m <= (j === 2 ? 1 : 2); m++)
           box(
             ff[i],
@@ -517,5 +521,11 @@ const landmarkBuilders = {
   league: victory,
 };
 export function landmark(g, kind, o) {
-  landmarkBuilders[kind](g, o);
+  // Nobody has lit a lamp in the burned mansion for years.
+  lights.on = kind !== 'mansion';
+  try {
+    landmarkBuilders[kind](g, o);
+  } finally {
+    lights.on = true;
+  }
 }

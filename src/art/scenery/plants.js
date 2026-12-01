@@ -108,9 +108,9 @@ export function flowers(g, v) {
         [BLOOM.gold, BLOOM.white],
         [BLOOM.red, BLOOM.pink],
       ][k];
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 8; i++) {
         const a = i * 2.4 + 1 + r() * 0.4,
-          d = Math.sqrt((i + 0.3) / 10) * 0.6,
+          d = Math.sqrt((i + 0.3) / 8) * 0.6,
           x = Math.cos(a) * d,
           z = Math.sin(a) * d * 0.8;
         daisy(S, [x, 0.31 - 0.17 * (d / 0.6) ** 2, z], [x * 1.2, 1, z * 1.2], 0.135, pair[i % 2]);

@@ -23,6 +23,7 @@ import {
   glass,
   glaze,
   gleams,
+  lit,
 } from './kit.js';
 
 export function dome(g, x, y, z, rx, h, rz, c, { slit = false, ribs = false } = {}) {
@@ -76,7 +77,18 @@ export function arch(
   { z = 0.05, frame = timber, fill = glass, sash = cream, door = false } = {},
 ) {
   stamp(f, 'tall-arch', archPts, frame, x, bottom, z, w, h);
-  stamp(f, 'tall-arch', archPts, fill, x, bottom + 0.07, z + 0.018, w - 0.19, h - 0.18);
+  const pane = stamp(
+    f,
+    'tall-arch',
+    archPts,
+    fill,
+    x,
+    bottom + 0.07,
+    z + 0.018,
+    w - 0.19,
+    h - 0.18,
+  );
+  if (!door) lit(pane);
   if (door) {
     box(f, frame, x, bottom + h * 0.37, z + 0.041, 0.048, h * 0.73, 0.04);
     for (const s of [-1, 1]) {
