@@ -5,28 +5,54 @@ import {
   ink,
   cream,
   ivory,
+  O,
+  S,
+  ease,
   ell,
   pear,
+  rock,
+  sculpt,
+  skull,
+  muzzle,
   tube,
+  pipe,
+  loft,
   stem,
   fang,
   leaf,
   line,
+  trace,
   cut,
   patch,
-  eyes,
+  mark,
+  hood,
   eye,
+  eyes,
+  keenEye,
+  slitEye,
   nose,
   smile,
   foot,
+  legs4,
   biped,
+  arm,
   joint,
   frame,
   surf,
   torus,
+  paintedSpine,
+  fringe,
+  blade,
+  tuft,
+  beak,
+  perch,
+  shell,
+  whiskers,
+  bolt,
+  trunk,
+  swirl,
+  lumpy,
 } from './kit.js';
-const O = [0, 0, 0],
-  S = (s) => (s > 0 ? 'R' : 'L');
 function bill(g, o, l, w, h, c, low = c, open = 0) {
   const [x, y, z] = o;
   tube(
@@ -90,194 +116,102 @@ function talons(g, x, y, z, l, c, w = 0.024) {
     fang(j, [0, -l, 0.006], [0, -l - 0.012, -0.057], w * 0.61, c);
   }
 }
+// Pidgey, Pidgeotto and Pidgeot.
 function bird(g, n) {
-  const tiny = n === 'pidgey',
-    mid = n === 'pidgeotto',
-    large = n === 'pidgeot',
-    sp = n === 'spearow',
-    fe = n === 'fearow',
-    far = n === 'farfetchd',
-    hawk = mid || large,
-    red = sp || fe;
-  const c = red ? '#aa7352' : far ? '#b09674' : tiny ? '#bb9362' : '#bf955e',
-    light = red ? '#d9bc89' : far ? '#e8ddbb' : '#f0d7a2',
-    wing = red ? '#a6624c' : far ? '#93795c' : '#9c7650',
-    dark = red ? '#6c4d45' : '#705840',
-    legs = red ? '#bd8575' : '#c7957b';
-  const hgt = fe ? 0.848 : hawk ? 0.733 : 0.583,
-    w = tiny ? 0.183 : fe ? 0.205 : 0.216,
-    hb = tiny ? 0.209 : 0.269,
-    d = fe ? 0.31 : 0.244,
-    center = [0, hgt - 0.25, -0.03];
-  ell(g, ...center, w, hb, d, c);
-  patch(g, center, [w, hb, d], 0, -0.06, 1.26, 1.19, light);
-  talons(
-    g,
-    w * 0.51,
-    hgt - 0.44,
-    0.007,
-    fe ? 0.291 : hawk ? 0.203 : 0.128,
-    legs,
-    fe ? 0.027 : 0.022,
-  );
-  if (fe)
-    tube(
-      g,
+  const tto = n === 'pidgeotto',
+    ot = n === 'pidgeot',
+    q = ot ? 1.2 : tto ? 1.1 : 1,
+    c = '#b78345',
+    dk = '#8a6033',
+    cr = '#f4e3ae',
+    pinkC = '#e6aba1',
+    red = '#d9594b',
+    gold = '#f2c34d',
+    B = [0, 0.38, -0.03],
+    br = [0.2 * q, 0.25 * q, 0.22 * q];
+  ell(g, ...B, ...br, c, 0, 0, 0, 2);
+  patch(g, B, br, 0, -0.06, 1.1, 1.25, cr);
+  const h = joint(g, 'head', 0, 0.69 * q, 0.07),
+    r = [0.165, 0.15, 0.16];
+  ell(h, ...O, ...r, c, 0, 0, 0, 2);
+  patch(h, O, r, 0, -0.45, 1.3, 0.8, cr);
+  for (const s of sides) {
+    mark(
+      h,
+      O,
+      r,
       [
-        [0, 0.535, 0.044, 0.126],
-        [0, 0.682, 0.099, 0.112],
-        [0, 0.809, 0.147, 0.088],
-        [0, 0.919, 0.17, 0.089],
+        [s * 0.56, 0.2],
+        [s * 0.78, 0.33],
+        [s * 1.28, 0.33],
+        [s * 1.06, 0.17],
+        [s * 1.34, 0.03],
+        [s * 0.86, 0.05],
+        [s * 0.68, 0.02],
       ],
-      c,
-      13,
+      '#3a2f30',
     );
-  const h = joint(g, 'head', 0, fe ? 0.978 : hgt, fe ? 0.175 : 0.093),
-    r = [fe ? 0.137 : tiny ? 0.169 : 0.181, fe ? 0.143 : tiny ? 0.15 : 0.17, fe ? 0.164 : 0.178];
-  ell(h, ...O, ...r, c);
-  patch(h, O, r, 0, -0.38, 1.36, 0.64, light);
-  for (const s of sides) {
-    if (!far) {
-      patch(h, O, r, s * 0.81, 0.119, 0.57, 0.155, red ? dark : '#594a41', s * 0.21);
-      patch(h, O, r, s * 0.66, 0.301, 0.544, 0.108, red ? '#dba77a' : light, s * 0.13);
-    }
-    if (large || mid) {
-      leaf(
-        h,
-        [s * 0.092, 0.114, 0.014],
-        [s * 0.126, 0.062, -(large ? 0.397 : 0.233)],
-        0.054,
-        0.036,
-        large ? '#d39456' : '#b96c4f',
-        [0, 0.045, 0],
-      );
-    }
-    if (red)
-      for (let k = 0; k < 3; k++)
-        leaf(
-          h,
-          [s * 0.102, 0.056 - k * 0.038, -0.056],
-          [s * (0.202 - k * 0.01), 0.096 - k * 0.069, -0.128],
-          0.04,
-          0.022,
-          c,
-        );
+    foldedWing(g, s, br[0] * 0.86, 0.5 * q, -0.02, 0.34 * q, c, '#96683a', '#a37140');
+    perch(g, s, 0.085 * q, 0.2, -0.01, 0.17, pinkC, 0.02 * q, tto || ot ? '#5a4a48' : '#8f6a64', c);
   }
-  if (far) {
-    for (const s of sides) {
-      const f = surf(h, O, r, s * 0.46, 0.35);
-      leaf(f, [-s * 0.068, 0.043, 0], [s * 0.064, -0.039, 0.018], 0.023, 0.014, '#514b45');
-    }
-  }
-  eyes(h, O, r, {
-    lon: fe ? 0.66 : 0.77,
-    lat: 0.145,
-    w: tiny ? 0.03 : 0.036,
-    h: tiny ? 0.041 : 0.042,
-    style: tiny ? 'dark' : 'white',
-    iris: sp || fe ? '#9c6251' : '#6c5747',
-    angle: hawk || red ? 0.115 : 0,
-  });
-  bill(
-    h,
-    [0, -0.04, r[2] * 0.81],
-    fe ? 0.288 : far ? 0.164 : 0.119,
-    fe ? 0.039 : far ? 0.074 : 0.056,
-    fe ? 0.034 : 0.04,
-    fe ? '#c28c81' : far ? '#e3bf6b' : '#c89884',
-    fe ? '#a97672' : '#a9786b',
-  );
-  const crest = joint(h, 'crest', 0, r[1] * 0.81, -0.024);
-  if (hawk) {
-    for (let i = -1; i <= 1; i++) {
-      const l = large ? 0.476 : 0.264;
-      leaf(
-        crest,
-        [i * 0.04, -0.016, 0.064],
-        [i * (large ? 0.132 : 0.106), large ? -0.011 : 0.071, -l + Math.abs(i) * 0.088],
-        0.061,
-        0.045,
-        i === 0 ? (large ? '#e8ba62' : '#c65c4a') : large ? '#bc614a' : '#d39456',
-        [i * 0.008, 0.115, 0],
+  eyes(h, O, r, { lon: 0.66, lat: 0.15, w: 0.024, h: 0.03, style: 'dark', iris: '#2a2224' });
+  beak(h, [0, -0.03, r[2] * 0.84], 0.1, 0.048, 0.04, pinkC, '#cc938b');
+  const cr2 = joint(h, 'crest', 0, r[1] * 0.86, 0.03);
+  if (ot)
+    for (const [i, col] of [
+      [0, gold],
+      [-1, red],
+      [1, red],
+      [-2, red],
+      [2, red],
+    ])
+      blade(
+        cr2,
+        [i * 0.025, 0, 0.02],
+        [i * 0.085, -0.32 - Math.abs(i) * 0.02, -0.86 + Math.abs(i) * 0.14],
+        0.055,
+        0.022,
+        col,
+        [0, 0.16, -0.05],
+        8,
       );
-    }
-  } else if (fe) {
-    for (let i = 0; i < 4; i++)
-      leaf(
-        crest,
-        [0, -0.011, 0.069 - i * 0.034],
-        [0, 0.134 - i * 0.013, 0.013 - i * 0.055],
-        0.037,
-        0.028,
-        '#be6555',
+  else if (tto)
+    for (const i of [0, -1, 1, -2, 2])
+      blade(
+        cr2,
+        [i * 0.025, 0, 0.03],
+        [i * 0.07, 0.06 - Math.abs(i) * 0.04, -0.42 + Math.abs(i) * 0.07],
+        0.05,
+        0.022,
+        i ? '#e8866e' : red,
+        [0, 0.08, -0.03],
+        8,
       );
-  } else if (!far) {
-    for (let i = 0; i < 3; i++)
-      leaf(
-        crest,
-        [(i - 1) * 0.042, -0.014, 0.017],
-        [(i - 1) * 0.075, 0.058 + (i % 2) * 0.055, -0.054],
-        0.039,
-        0.023,
-        red ? '#976147' : c,
+  else
+    for (const i of [-1, 0, 1])
+      blade(
+        cr2,
+        [i * 0.03, -0.01, 0.02],
+        [i * 0.06, 0.1 - Math.abs(i) * 0.03, -0.07],
+        0.04,
+        0.02,
+        c,
+        [0, 0.01, 0],
+        7,
       );
-  }
-  for (const s of sides) {
-    const j = joint(g, 'wing' + S(s), s * w * 0.76, hgt - 0.173, 0.01, 0, 0, s * 0.06);
-    ell(j, s * 0.023, -0.081, -0.037, 0.072, hb * 0.72, d * 0.79, wing, -0.36, 0, s * 0.1);
-    for (let k = 0; k < 4; k++) {
-      const len = (tiny ? 0.207 : fe ? 0.361 : 0.295) + 0.025 * k;
-      leaf(
-        j,
-        [s * (0.023 + 0.009 * k), -0.012 - k * 0.02, 0.063 - 0.041 * k],
-        [s * (0.076 + 0.006 * k), -0.1 - len * 0.37 + 0.012 * k, -len * 0.73 - k * 0.026],
-        0.052,
-        0.035,
-        k % 2 ? c : wing,
-        [s * 0.012, -0.018, 0],
-      );
-    }
-    if (sp || fe)
-      for (let i = 0; i < 5; i++) {
-        const u = -0.25 + i * 0.125;
-        patch(g, center, [w, hb, d], s * (0.29 + i * 0.118), u, 0.084, 0.156, dark, s * 0.19);
-      }
-  }
-  const t = joint(g, 'tail', 0, hgt - 0.301, -d * 0.73, -0.17, 0, 0);
-  for (let i = -2; i <= 2; i++) {
-    const length = (tiny ? 0.25 : large ? 0.49 : fe ? 0.413 : 0.335) - Math.abs(i) * 0.034;
-    leaf(
+  const t = joint(g, 'tail', 0, 0.26 * q, -br[2] * 0.82);
+  for (const i of tto || ot ? [-2, -1, 0, 1, 2] : [-1, 0, 1])
+    blade(
       t,
-      [i * 0.024, 0.011, 0],
-      [i * (fe ? 0.066 : 0.056), 0.047 + length * 0.24, -length],
-      0.054,
-      0.029,
-      hawk ? (i % 2 ? '#c66e4f' : '#dfad60') : wing,
+      [i * 0.02, 0, 0],
+      [i * 0.075, 0.03 - Math.abs(i) * 0.02, -(tto || ot ? 0.36 : 0.22) * q + Math.abs(i) * 0.04],
+      0.05,
+      0.016,
+      ot ? red : tto ? (i % 2 ? gold : red) : dk,
+      [0, 0, 0],
+      7,
     );
-  }
-  if (far) {
-    const f = frame(g, -0.201, hgt - 0.362, 0.064, 0, -0.222, -0.43);
-    tube(
-      f,
-      [
-        [0, -0.096, 0, 0.041],
-        [0, 0.056, 0, 0.037],
-        [0, 0.159, 0, 0.033],
-      ],
-      '#e5dcb7',
-      10,
-    );
-    for (let i = -1; i < 2; i++)
-      leaf(
-        f,
-        [0, 0.14, 0],
-        [i * 0.058, 0.475 - Math.abs(i) * 0.069, -0.02 * i],
-        0.033,
-        0.023,
-        i ? '#78a080' : '#52846d',
-      );
-  }
-  return { h: tiny ? 0.72 : mid ? 1.18 : large ? 1.53 : sp ? 0.72 : fe ? 1.5 : 1.0, gait: 'bird' };
+  return { h: ot ? 1.53 : tto ? 1.18 : 0.72, gait: 'bird' };
 }
 function dodo(g, n) {
   const tri = n === 'dodrio',
@@ -340,98 +274,10 @@ function dodo(g, n) {
     );
   return { h: tri ? 1.8 : 1.51, gait: 'bird' };
 }
-function legend(g, n) {
-  const ice = n === 'articuno',
-    fire = n === 'moltres',
-    c = ice ? '#86c9df' : fire ? '#e6b357' : '#f1ca4b',
-    li = ice ? '#d4e8e3' : fire ? '#f6d080' : '#fbe087',
-    dark = ice ? '#427aab' : fire ? '#da7851' : '#554b49';
-  const r = [0.162, 0.157, 0.174];
-  ell(g, 0, 0.64, 0, 0.213, 0.319, 0.241, c, -0.25);
-  patch(g, [0, 0.64, 0], [0.213, 0.319, 0.241], 0, 0.12, 1.1, 0.94, li);
-  talons(g, 0.098, 0.422, -0.01, 0.265, ice ? '#879b9e' : '#b48e70', 0.024);
-  const h = joint(g, 'head', 0, 1, 0.09);
-  ell(h, ...O, ...r, c);
-  eyes(h, O, r, { lon: 0.73, lat: 0.13, w: 0.037, h: 0.039, style: 'angry', angle: 0.13 });
-  bill(
-    h,
-    [0, -0.029, 0.136],
-    ice ? 0.125 : fire ? 0.157 : 0.201,
-    0.046,
-    0.038,
-    ice ? '#597781' : '#ba8b68',
-  );
-  for (let i = -1; i <= 1; i++) {
-    leaf(
-      h,
-      [i * 0.052, 0.105, -0.005],
-      [i * 0.105, 0.281 + (1 - Math.abs(i)) * 0.041, -0.148],
-      0.052,
-      0.026,
-      ice ? dark : fire ? '#e58b46' : c,
-    );
-    if (fire)
-      leaf(h, [i * 0.048, 0.149, 0.009], [i * 0.084, 0.272, -0.094], 0.027, 0.018, '#f5b94b');
-  }
-  for (const s of sides) {
-    const j = joint(g, 'wing' + S(s), s * 0.134, 0.76, -0.03);
-    for (let i = 0; i < 7; i++) {
-      const q = i / 6,
-        ext = 0.29 + q * 0.54,
-        y = 0.233 + q * 0.245,
-        z = -0.41 + q * 0.31;
-      leaf(
-        j,
-        [s * (0.037 + q * 0.151), 0.045 + q * 0.033, -0.03 + q * 0.045],
-        [s * ext, y, z],
-        ice ? 0.088 : 0.083,
-        0.042,
-        ice ? (i % 2 ? '#68adc5' : c) : dark,
-        [s * 0.018, 0.075, 0.015],
-      );
-      if (!ice)
-        leaf(
-          j,
-          [s * (0.026 + q * 0.125), 0.038 + q * 0.04, -0.038 + q * 0.03],
-          [s * (ext * 0.96), y * 0.9, z + 0.042],
-          0.061,
-          0.037,
-          fire ? (i % 2 ? '#efab4e' : '#ef8b4c') : c,
-          [0, 0.051, 0.019],
-        );
-    }
-    leaf(j, [0, 0, 0], [s * 0.56, 0.369, 0.005], 0.113, 0.064, c, [0, 0.08, 0]);
-  }
-  const t = joint(g, 'tail', 0, 0.552, -0.19);
-  if (ice) {
-    tube(
-      t,
-      [
-        [0, 0, 0, 0.089, 0.033],
-        [0.015, -0.121, -0.19, 0.096, 0.034],
-        [0.092, -0.272, -0.34, 0.073, 0.026],
-        [0.229, -0.311, -0.473, 0.043, 0.018],
-        [0.347, -0.277, -0.53, 0.008],
-      ],
-      dark,
-      12,
-    );
-  } else
-    for (let i = -2; i <= 2; i++)
-      leaf(
-        t,
-        [i * 0.028, 0, 0],
-        [i * 0.098, 0.052 + Math.abs(i) * 0.037, -0.461 + Math.abs(i) * 0.064],
-        0.054,
-        0.028,
-        i % 2 ? dark : c,
-      );
-  return { h: 1.75, gait: 'fly' };
-}
 function bat(g, n) {
   const gol = n === 'golbat',
-    c = gol ? '#669ec2' : '#729ab7',
-    mem = gol ? '#a584a3' : '#9a80a1',
+    c = gol ? '#4f8ad8' : '#5a94dc',
+    mem = gol ? '#a56fc4' : '#a878c8',
     r = gol ? [0.289, 0.36, 0.206] : [0.167, 0.144, 0.143];
   const h = joint(g, 'head', 0, gol ? 0.711 : 0.489, 0);
   ell(h, ...O, ...r, c);
@@ -519,7 +365,7 @@ function bat(g, n) {
         ff,
         path.map((p) => [p[0], p[1], 0.019]),
         0.016,
-        gol ? '#648bac' : '#63839e',
+        gol ? '#3f72ba' : '#4678c0',
       );
     if (!gol)
       tube(
@@ -536,11 +382,319 @@ function bat(g, n) {
   }
   return { h: gol ? 1.4 : 0.79, gait: 'hover' };
 }
+// A perching bird's wing: a rounded shoulder with the flight feathers lying down the flank.
+function foldedWing(g, s, x, y, z, len, c, dark, edge = dark) {
+  const w = joint(g, 'wing' + S(s), s * x, y, z, 0, 0, s * 0.1);
+  ell(
+    w,
+    s * 0.02,
+    -len * 0.3,
+    -len * 0.08,
+    len * 0.17,
+    len * 0.44,
+    len * 0.4,
+    c,
+    -0.42,
+    0,
+    s * 0.1,
+  );
+  for (let k = 0; k < 5; k++)
+    blade(
+      w,
+      [s * (0.03 + 0.004 * k), -len * (0.16 + 0.1 * k), len * (0.12 - 0.12 * k)],
+      [s * (0.06 + 0.012 * k), -len * (0.82 + 0.05 * k), -len * (0.42 + 0.14 * k)],
+      len * 0.17,
+      len * 0.045,
+      k % 2 ? dark : edge,
+      [0, 0, 0],
+      8,
+    );
+  return w;
+}
+// Spearow and Fearow.
+function spearow(g, n) {
+  const fe = n === 'fearow',
+    c = fe ? '#b58248' : '#a56a3e',
+    dk = '#6e4731',
+    wing = fe ? '#a9743f' : '#cd6a58',
+    cr = '#f1e0ae',
+    pinkC = '#e8a89e',
+    B = [0, fe ? 0.44 : 0.36, -0.03],
+    br = fe ? [0.2, 0.25, 0.27] : [0.19, 0.22, 0.21];
+  ell(g, ...B, ...br, c, 0, 0, 0, 2);
+  patch(g, B, br, 0, -0.1, fe ? 0.9 : 1.05, 1.2, cr);
+  if (!fe)
+    for (const [lat, w] of [
+      [0.1, 0.34],
+      [-0.2, 0.42],
+      [-0.5, 0.34],
+    ])
+      mark(
+        g,
+        B,
+        br,
+        [
+          [-w, lat + 0.035],
+          [0, lat - 0.01],
+          [w, lat + 0.035],
+          [w, lat - 0.02],
+          [0, lat - 0.065],
+          [-w, lat - 0.02],
+        ],
+        '#4a3a36',
+        0.009,
+      );
+  if (fe) {
+    loft(
+      g,
+      [
+        [0, 0.56, 0.06, 0.15, 0.14],
+        [0, 0.72, 0.12, 0.1, 0.095],
+        [0, 0.9, 0.16, 0.075, 0.072],
+        [0, 1.02, 0.18, 0.07, 0.07],
+      ],
+      c,
+      { n: 16 },
+    );
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * TAU;
+      tuft(
+        g,
+        [Math.sin(a) * 0.1, 0.66, 0.09 + Math.cos(a) * 0.1],
+        [Math.sin(a) * 0.19, 0.5, 0.07 + Math.cos(a) * 0.19],
+        0.06,
+        0.03,
+        cr,
+      );
+    }
+  }
+  const h = joint(g, 'head', 0, fe ? 1.08 : 0.63, fe ? 0.2 : 0.08),
+    r = fe ? [0.115, 0.11, 0.13] : [0.165, 0.15, 0.16];
+  ell(h, ...O, ...r, c, 0, 0, 0, 2);
+  if (!fe) patch(h, O, r, 0, -0.55, 1.1, 0.6, cr);
+  for (const s of sides) {
+    keenEye(h, O, r, s, {
+      lon: 0.7,
+      lat: 0.16,
+      w: fe ? 0.026 : 0.034,
+      h: fe ? 0.02 : 0.026,
+      sclera: '#f7f2e3',
+      iris: '#3a3034',
+      angle: 0.26,
+    });
+    foldedWing(
+      g,
+      s,
+      br[0] * 0.86,
+      B[1] + 0.13,
+      -0.02,
+      fe ? 0.44 : 0.3,
+      wing,
+      fe ? dk : '#a34c44',
+      fe ? '#c9a06a' : '#e59a84',
+    );
+    perch(
+      g,
+      s,
+      0.085,
+      B[1] - 0.19,
+      -0.01,
+      fe ? 0.25 : 0.15,
+      pinkC,
+      fe ? 0.022 : 0.019,
+      '#5a4a48',
+      c,
+    );
+    if (!fe)
+      for (let k = 0; k < 3; k++)
+        blade(
+          h,
+          [s * 0.1, 0.07 - k * 0.04, -0.07],
+          [s * (0.21 - k * 0.012), 0.11 - k * 0.075, -0.15],
+          0.045,
+          0.022,
+          dk,
+          [0, 0, 0],
+          6,
+        );
+  }
+  if (fe) {
+    tube(
+      h,
+      [
+        [0, -0.01, r[2] * 0.7, 0.05, 0.044],
+        [0, -0.02, r[2] + 0.05, 0.04, 0.034],
+        [0, -0.035, r[2] + 0.2, 0.024, 0.02],
+        [0, -0.05, r[2] + 0.34, 0.002, 0.002],
+      ],
+      pinkC,
+      12,
+    );
+    const comb = joint(h, 'crest', 0, r[1] * 0.8, 0.02);
+    for (let i = 0; i < 4; i++)
+      blade(
+        comb,
+        [0, -0.02, 0.05 - i * 0.04],
+        [0, 0.11 + (i % 2) * 0.03, 0.0 - i * 0.07],
+        0.035,
+        0.03,
+        '#d8574a',
+        [0, 0, 0],
+        7,
+      );
+  } else {
+    beak(h, [0, -0.03, r[2] * 0.84], 0.11, 0.05, 0.042, pinkC, '#cc938b');
+    const cr2 = joint(h, 'crest', 0, r[1] * 0.8, -0.02);
+    for (const [x, y, z] of [
+      [0, 0.1, -0.02],
+      [-0.08, 0.08, -0.03],
+      [0.08, 0.08, -0.03],
+      [-0.04, 0.07, -0.1],
+      [0.04, 0.07, -0.1],
+    ])
+      blade(cr2, [x * 0.4, -0.02, z * 0.3], [x, y, z], 0.04, 0.03, dk, [0, 0, 0], 6);
+  }
+  const t = joint(g, 'tail', 0, B[1] - 0.1, -br[2] * 0.85);
+  for (const i of fe ? [-2, -1, 0, 1, 2] : [-1, 0, 1])
+    blade(
+      t,
+      [i * 0.02, 0, 0],
+      [i * 0.075, 0.04 - Math.abs(i) * 0.02, -(fe ? 0.4 : 0.2) + Math.abs(i) * 0.04],
+      0.05,
+      0.016,
+      i % 2 ? dk : c,
+      [0, 0, 0],
+      7,
+    );
+  return { h: fe ? 1.5 : 0.72, gait: 'bird' };
+}
+function farfetchd(g) {
+  const c = '#a87c4f',
+    dk = '#7c5a3a',
+    cr = '#f3e6bd',
+    yel = '#f2c649',
+    B = [0, 0.36, -0.03],
+    br = [0.21, 0.24, 0.23];
+  ell(g, ...B, ...br, c, 0, 0, 0, 2);
+  patch(g, B, br, 0, -0.1, 1.05, 1.2, cr);
+  const h = joint(g, 'head', 0, 0.68, 0.07),
+    r = [0.165, 0.155, 0.16];
+  ell(h, ...O, ...r, c, 0, 0, 0, 2);
+  eyes(h, O, r, { lon: 0.62, lat: 0.1, w: 0.026, h: 0.034, style: 'dark', iris: '#2a2224' });
+  for (const s of sides) {
+    mark(
+      h,
+      O,
+      r,
+      [
+        [s * 0.2, 0.2],
+        [s * 0.3, 0.3],
+        [s * 0.92, 0.5],
+        [s * 0.95, 0.42],
+      ],
+      '#3a2f30',
+      0.008,
+    );
+    foldedWing(g, s, br[0] * 0.86, 0.5, -0.02, 0.32, c, dk, '#96703f');
+    const l = joint(g, 'leg' + S(s), s * 0.09, 0.17, 0.0);
+    stem(l, [0, 0, 0], [0, -0.1, 0.01], 0.024, 0.02, yel);
+    const f = frame(l, 0, -0.118, 0.01, PI / 2);
+    cut(
+      f,
+      [
+        [-0.03, 0.03],
+        [-0.085, -0.1],
+        [-0.03, -0.08],
+        [0, -0.14],
+        [0.03, -0.08],
+        [0.085, -0.1],
+        [0.03, 0.03],
+      ],
+      0,
+      0.03,
+      yel,
+      0.006,
+    );
+  }
+  // a flat duck bill
+  tube(
+    h,
+    [
+      [0, -0.03, r[2] * 0.75, 0.07, 0.035],
+      [0, -0.04, r[2] + 0.04, 0.075, 0.03],
+      [0, -0.05, r[2] + 0.12, 0.062, 0.022],
+      [0, -0.055, r[2] + 0.16, 0.03, 0.012],
+    ],
+    yel,
+    14,
+  );
+  trace(
+    h,
+    O,
+    r,
+    [
+      [-0.3, -0.34],
+      [0, -0.38],
+      [0.3, -0.34],
+    ],
+    0.004,
+    '#b8902f',
+  );
+  const cr2 = joint(h, 'crest', 0, r[1] * 0.9, 0.0);
+  for (const i of [-1, 0, 1])
+    blade(
+      cr2,
+      [i * 0.02, -0.02, 0],
+      [i * 0.07, 0.15 - Math.abs(i) * 0.03, -0.05],
+      0.03,
+      0.016,
+      dk,
+      [0, 0, 0.02],
+      6,
+    );
+  const t = joint(g, 'tail', 0, 0.27, -0.2);
+  for (const i of [-1, 0, 1])
+    blade(
+      t,
+      [i * 0.02, 0, 0],
+      [i * 0.08, 0.12 - Math.abs(i) * 0.03, -0.2],
+      0.05,
+      0.016,
+      i ? dk : c,
+      [0, 0, 0],
+      7,
+    );
+  // the leek, carried under the right wing
+  const lk = frame(g, 0.2, 0.36, 0.1, 0.2, 0, -0.5);
+  tube(
+    lk,
+    [
+      [0, -0.16, 0, 0.03],
+      [0, 0.1, 0, 0.026],
+      [0, 0.2, 0, 0.024],
+    ],
+    '#f5f1dc',
+    10,
+  );
+  for (const i of [-1, 0, 1])
+    blade(
+      lk,
+      [0, 0.19, 0],
+      [i * 0.07, 0.5 - Math.abs(i) * 0.06, i * -0.02],
+      0.035,
+      0.014,
+      i ? '#5f9b54' : '#74b062',
+      [0, 0, 0],
+      7,
+    );
+  return { h: 1.0, gait: 'bird' };
+}
 export const airModels = {};
 for (const [names, fn] of [
-  ['pidgey pidgeotto pidgeot spearow fearow farfetchd', bird],
+  ['pidgey pidgeotto pidgeot', bird],
+  ['spearow fearow', spearow],
+  ['farfetchd', farfetchd],
   ['doduo dodrio', dodo],
-  ['articuno zapdos moltres', legend],
   ['zubat golbat', bat],
 ])
   for (const n of names.split(' ')) airModels[n] = fn;

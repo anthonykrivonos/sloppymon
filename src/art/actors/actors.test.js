@@ -84,3 +84,114 @@ test('unknown names have a designed fallback, including object-prototype names',
   }
   expect(makePerson('constructor').userData.role).toBe('clerk');
 });
+test('expedition legends and fossil families are dedicated sculpts with their signature parts', () => {
+  const parts = {
+    Articuno: ['wingL', 'wingR', 'crest', 'tail'],
+    Zapdos: ['wingL', 'wingR', 'crest', 'tail'],
+    Moltres: ['wingL', 'wingR', 'crest', 'tail'],
+    Mewtwo: ['earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'],
+    Mew: ['earL', 'earR', 'tail'],
+    Omanyte: ['head', 'armL', 'legBR'],
+    Omastar: ['head', 'armL', 'legBR'],
+    Kabuto: ['head', 'legFL', 'legBR'],
+    Kabutops: ['head', 'armL', 'armR', 'tail'],
+    Aerodactyl: ['head', 'wingL', 'wingR', 'tail'],
+  };
+  const seen = new Set();
+  for (const [name, names] of Object.entries(parts)) {
+    const g = makeCreature(name);
+    expect(g.userData.fallback).not.toBe(true);
+    for (const n of names) expect(g.getObjectByName(n)).toBeDefined();
+    // No two of them are one sculpt in different paint.
+    const print = meshes(g)
+      .map((m) => m.geometry.attributes.position.count)
+      .join('/');
+    expect(seen.has(print)).toBe(false);
+    seen.add(print);
+    expect(meshes(g).reduce((n, m) => n + m.geometry.index.count / 3, 0)).toBeLessThan(20000);
+    for (const [t, motion, mood] of [
+      [0.3, 0, 'idle'],
+      [1.7, 1, 'battle'],
+      [2.9, 2, 'attack'],
+      [4.1, 0, 'faint'],
+    ]) {
+      animateActor(g, t, motion, mood);
+      const b = box(g);
+      expect(Number.isFinite(b.min.x + b.min.y + b.max.y + b.max.z)).toBe(true);
+    }
+  }
+  // The birds and Aerodactyl beat their wings in place; Mewtwo and Mew hover.
+  for (const name of ['Articuno', 'Zapdos', 'Moltres', 'Aerodactyl']) {
+    const g = makeCreature(name),
+      wing = g.getObjectByName('wingL');
+    expect(g.userData.gait).toBe('fly');
+    animateActor(g, 0.1, 0, 'idle');
+    const up = wing.rotation.z;
+    animateActor(g, 0.35, 0, 'idle');
+    expect(wing.rotation.z).not.toBe(up);
+  }
+  expect(makeCreature('Mewtwo').userData.gait).toBe('hover');
+  expect(makeCreature('Mew').userData.gait).toBe('hover');
+});
+test('signature species keep their canon colours', () => {
+  // The area-weighted mean pigment of the whole model, as a hue in degrees.
+  const hue = (name) => {
+    const sum = new THREE.Color(0, 0, 0),
+      a = new THREE.Vector3(),
+      b = new THREE.Vector3(),
+      c = new THREE.Vector3(),
+      hsl = { h: 0, s: 0, l: 0 };
+    let total = 0;
+    for (const m of meshes(makeCreature(name))) {
+      const p = m.geometry.attributes.position,
+        col = m.geometry.attributes.color,
+        ix = m.geometry.index.array;
+      for (let i = 0; i < ix.length; i += 3) {
+        a.fromBufferAttribute(p, ix[i]);
+        b.fromBufferAttribute(p, ix[i + 1]);
+        c.fromBufferAttribute(p, ix[i + 2]);
+        const area = b.sub(a).cross(c.sub(a)).length();
+        for (const k of [ix[i], ix[i + 1], ix[i + 2]]) {
+          sum.r += col.getX(k) * area;
+          sum.g += col.getY(k) * area;
+          sum.b += col.getZ(k) * area;
+        }
+        total += area * 3;
+      }
+    }
+    sum.multiplyScalar(1 / total).getHSL(hsl, THREE.SRGBColorSpace);
+    return hsl.h * 360;
+  };
+  for (const [name, lo, hi] of [
+    ['Pikachu', 40, 62],
+    ['Charmander', 18, 45],
+    ['Bulbasaur', 140, 180],
+    ['Vulpix', 10, 35],
+    ['Eevee', 24, 42],
+    ['Gengar', 250, 290],
+    ['Jigglypuff', 320, 355],
+    ['Caterpie', 60, 125],
+    ['Dragonite', 25, 45],
+    ['Golduck', 200, 225],
+  ]) {
+    const h = hue(name);
+    expect(h).toBeGreaterThan(lo);
+    expect(h).toBeLessThan(hi);
+  }
+});
+test('trainers have natural proportions: long legs and a small head set high', () => {
+  for (const [role, minHead, minHip] of [
+    ['oak', 0.9, 0.46],
+    ['giovanni', 0.9, 0.46],
+    ['misty', 0.86, 0.44],
+    ['red', 0.86, 0.44],
+  ]) {
+    const g = makePerson(role),
+      top = box(g).max.y,
+      at = (name) => g.getObjectByName(name).getWorldPosition(new THREE.Vector3()).y / top;
+    g.updateMatrixWorld(true);
+    expect(at('head')).toBeGreaterThan(minHead);
+    expect(at('legL')).toBeGreaterThan(minHip);
+    expect(at('legL')).toBeLessThan(0.6);
+  }
+});

@@ -5,6 +5,8 @@ import * as THREE from 'three';
 export const sides = [-1, 1],
   PI = Math.PI,
   TAU = 2 * PI;
+export const O = [0, 0, 0],
+  S = (s) => (s > 0 ? 'R' : 'L');
 export const ink = '#31272f',
   cream = '#fff1cf',
   ivory = '#fff9e7',
@@ -27,8 +29,22 @@ const xform = (x, y, z, rx, ry, rz, sx = 1, sy = 1, sz = 1) =>
     new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')),
     v(sx, sy, sz),
   );
+// Pigments are deepened a little before they are baked: the game lights its actors strongly and
+// grades with a filmic curve, which would otherwise wash a canon colour out to a pastel.
+const hsl = { h: 0, s: 0, l: 0 };
 function rgb(c) {
-  if (!colors.has(c)) colors.set(c, new THREE.Color(c));
+  if (!colors.has(c)) {
+    const k = new THREE.Color(c);
+    k.getHSL(hsl, THREE.SRGBColorSpace);
+    if (hsl.s > 0.07)
+      k.setHSL(
+        hsl.h,
+        Math.min(1, hsl.s * 1.3 + 0.04),
+        hsl.l > 0.55 ? 0.55 + (hsl.l - 0.55) * 0.86 : hsl.l,
+        THREE.SRGBColorSpace,
+      );
+    colors.set(c, k);
+  }
   return colors.get(c);
 }
 function unitGeo(key, gen) {
@@ -64,24 +80,57 @@ export function joint(p, name, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   return j;
 }
 export function ell(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, d = 1) {
-  const geo = unitGeo(
-    's' + d,
-    () =>
-      new THREE.SphereGeometry(1, d === 2 ? 22 : d === 0 ? 9 : 16, d === 2 ? 14 : d === 0 ? 6 : 10),
-  );
+  // Large forms get a finer mesh so that their outlines stay round in a battle close-up.
+  const m = Math.max(a, b, c),
+    w = d === 0 ? 10 : d === 2 || m > 0.19 ? 32 : m > 0.09 ? 24 : m > 0.035 ? 16 : 12,
+    geo = unitGeo('s' + w, () => new THREE.SphereGeometry(1, w, Math.round(w * 0.62)));
   add(g, geo, col, xform(x, y, z, rx, ry, rz, a, b, c));
 }
 export function pear(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0) {
-  const geo = unitGeo('pear', () => {
-    const geo = new THREE.SphereGeometry(1, 18, 12),
-      p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i),
-        k = 1 - 0.17 * y;
-      p.setXYZ(i, p.getX(i) * k, y, p.getZ(i) * k - 0.075 * (1 - y * y));
+  sculpt(
+    g,
+    'pear',
+    (px, py, pz) => [px * (1 - 0.17 * py), py, pz * (1 - 0.17 * py) - 0.075 * (1 - py * py)],
+    x,
+    y,
+    z,
+    a,
+    b,
+    c,
+    col,
+    rx,
+    ry,
+    rz,
+  );
+}
+// A ball pushed out of round: `shape(x, y, z)` moves each point of the unit sphere. The surface is
+// welded, so a muzzle grows out of a skull without a seam. `key` names the cached result. `res` is
+// the number of segments around the ball: the default keeps a head or a body round in a battle
+// close-up; pass fewer only for small pieces that come in numbers, such as crags and plates.
+export function sculpt(g, key, shape, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, res = 30) {
+  const W = res,
+    H = Math.round(W * 0.66);
+  const geo = unitGeo('sculpt ' + key + '/' + W, () => {
+    const pos = [],
+      ix = [],
+      put = (px, py, pz) => pos.push(...shape(px, py, pz)),
+      at = (j, i) => 1 + (j - 1) * W + (i % W);
+    put(0, 1, 0);
+    for (let j = 1; j < H; j++)
+      for (let i = 0; i < W; i++) {
+        const lat = PI / 2 - (j * PI) / H,
+          lon = (i * TAU) / W;
+        put(Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat));
+      }
+    put(0, -1, 0);
+    const south = pos.length / 3 - 1;
+    for (let i = 0; i < W; i++) {
+      ix.push(0, at(1, i), at(1, i + 1));
+      for (let j = 1; j < H - 1; j++)
+        ix.push(at(j, i), at(j + 1, i), at(j + 1, i + 1), at(j, i), at(j + 1, i + 1), at(j, i + 1));
+      ix.push(south, at(H - 1, i + 1), at(H - 1, i));
     }
-    geo.computeVertexNormals();
-    return geo;
+    return meshGeo(pos, ix);
   });
   add(g, geo, col, xform(x, y, z, rx, ry, rz, a, b, c));
 }
@@ -102,46 +151,159 @@ export function rock(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, round = 0
   add(g, geo, col, xform(x, y, z, rx, ry, rz, a, b, c));
 }
 // Each ring is [x,y,z, radius across, radius in depth]. The frame is parallel-transported.
-export function tube(g, pts, col, n = 9) {
-  const verts = [],
-    idx = [];
-  let u;
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i],
-      t = vec(pts[Math.min(i + 1, pts.length - 1)])
-        .sub(vec(pts[Math.max(0, i - 1)]))
-        .normalize();
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+// The cross-section frame of each ring is parallel-transported, so `across` does not twist along a
+// bending limb. `depth` points to +Z on a spine that runs up, and up on a spine that runs along Z.
+function frames(rings) {
+  const out = [];
+  let u,
+    t = v(0, 1, 0);
+  for (let i = 0; i < rings.length; i++) {
+    const d = vec(rings[Math.min(i + 1, rings.length - 1)]).sub(vec(rings[Math.max(0, i - 1)]));
+    if (d.lengthSq() > 1e-12) t = d.normalize();
     if (!u || Math.abs(t.dot(u)) > 0.98)
       u = new THREE.Vector3()
         .crossVectors(t, Math.abs(t.z) < 0.89 ? v(0, 0, 1) : v(0, 1, 0))
         .normalize();
-    else u.addScaledVector(t, -t.dot(u)).normalize();
-    const w = new THREE.Vector3().crossVectors(u, t).normalize();
-    for (let j = 0; j < n; j++) {
-      const a = (TAU * j) / n,
+    else u = u.clone().addScaledVector(t, -t.dot(u)).normalize();
+    out.push([u, new THREE.Vector3().crossVectors(u, t).normalize(), t.clone()]);
+  }
+  return out;
+}
+// One welded skin over finished rings. `belly` paints a second colour on an arc with a clean edge.
+function skin(g, rings, col, n, belly) {
+  const F = frames(rings),
+    last = rings.length - 1,
+    at = (i, a) => {
+      const p = rings[i],
+        [u, w] = F[i],
         h = Math.cos(a) * Math.max(0.00002, p[3]),
         k = Math.sin(a) * Math.max(0.00002, p[4] ?? p[3]);
-      verts.push(p[0] + h * u.x + k * w.x, p[1] + h * u.y + k * w.y, p[2] + h * u.z + k * w.z);
-      if (i) {
-        const a0 = (i - 1) * n + j,
-          b0 = (i - 1) * n + ((j + 1) % n);
-        idx.push(a0, a0 + n, b0 + n, a0, b0 + n, b0);
+      return v(p[0] + h * u.x + k * w.x, p[1] + h * u.y + k * w.y, p[2] + h * u.z + k * w.z);
+    };
+  for (const part of belly ? [0, 1] : [0]) {
+    const pos = [],
+      nor = [],
+      ix = [],
+      m = belly ? (part ? belly.n : n - belly.n) : n;
+    for (let i = 0; i <= last; i++) {
+      const half = belly ? clamp(belly.half(i / last), 0.03, PI - 0.03) : 0,
+        a0 = belly ? (part ? belly.at - half : belly.at + half) : 0,
+        span = belly ? (part ? 2 * half : TAU - 2 * half) : TAU,
+        [u, w] = F[i],
+        p = rings[i];
+      for (let j = 0; j <= m; j++) {
+        const a = a0 + (span * j) / m,
+          q = at(i, a),
+          out = v().addScaledVector(u, Math.cos(a)).addScaledVector(w, Math.sin(a)),
+          round = v()
+            .addScaledVector(u, -Math.sin(a) * p[3])
+            .addScaledVector(w, Math.cos(a) * (p[4] ?? p[3])),
+          along = at(Math.min(last, i + 1), a).sub(at(Math.max(0, i - 1), a));
+        let nn = new THREE.Vector3().crossVectors(round, along);
+        if (nn.lengthSq() < 1e-16) nn = out;
+        else if (nn.normalize().dot(out) < 0) nn.negate();
+        pos.push(q.x, q.y, q.z);
+        nor.push(nn.x, nn.y, nn.z);
+        if (i && j) {
+          const b = (i - 1) * (m + 1) + j - 1,
+            c = i * (m + 1) + j - 1;
+          ix.push(b, c, c + 1, b, c + 1, b + 1);
+        }
       }
     }
+    for (const end of [0, 1]) {
+      const k = end ? last : 0,
+        id = pos.length / 3,
+        t = F[k][2];
+      pos.push(rings[k][0], rings[k][1], rings[k][2]);
+      nor.push(end ? t.x : -t.x, end ? t.y : -t.y, end ? t.z : -t.z);
+      for (let j = 0; j < m; j++) {
+        const a = k * (m + 1) + j;
+        if (end) ix.push(id, a + 1, a);
+        else ix.push(id, a, a + 1);
+      }
+    }
+    add(g, meshGeo(pos, ix, nor), part ? belly.col : col);
   }
-  for (let cap = 0; cap < 2; cap++) {
-    const k = cap ? pts.length - 1 : 0,
-      p = pts[k],
-      id = verts.length / 3;
-    verts.push(p[0], p[1], p[2]);
-    for (let j = 0; j < n; j++) {
-      const a = k * n + j,
-        b = k * n + ((j + 1) % n);
-      if (cap) idx.push(id, b, a);
-      else idx.push(id, a, b);
+}
+// Catmull-Rom through the rings. With `fixed` 0 a span is only divided where it bends or its
+// thickness changes pace, so straight stems stay cheap. Radii never overshoot their two ends.
+function spline(pts, max = 4, fixed = 0) {
+  const P = pts.map((p) => [p[0], p[1], p[2], p[3], p[4] ?? p[3]]),
+    n = P.length,
+    at = (i) => P[clamp(i, 0, n - 1)],
+    len = (i) => Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1], P[i + 1][2] - P[i][2]),
+    dir = (i) =>
+      vec(P[i + 1])
+        .sub(vec(P[i]))
+        .normalize(),
+    slope = (i) =>
+      (Math.max(P[i + 1][3], P[i + 1][4]) - Math.max(P[i][3], P[i][4])) / (len(i) || 1e-6),
+    out = [];
+  for (let i = 0; i < n - 1; i++) {
+    let k = fixed;
+    if (!k) {
+      const bend = Math.max(
+          i > 0 ? dir(i).angleTo(dir(i - 1)) : 0,
+          i < n - 2 ? dir(i).angleTo(dir(i + 1)) : 0,
+        ),
+        kink = Math.max(
+          i > 0 ? Math.abs(slope(i) - slope(i - 1)) : 0,
+          i < n - 2 ? Math.abs(slope(i + 1) - slope(i)) : 0,
+        );
+      k = clamp(1 + Math.round(bend / 0.3) + (kink > 0.4 ? 1 : 0) + (kink > 1.2 ? 1 : 0), 1, max);
+    }
+    const a = at(i - 1),
+      b = at(i),
+      c = at(i + 1),
+      d = at(i + 2);
+    for (let j = 0; j < k; j++) {
+      const t = j / k,
+        q = [];
+      for (let e = 0; e < 5; e++) {
+        const x =
+          0.5 *
+          (2 * b[e] +
+            (c[e] - a[e]) * t +
+            (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t +
+            (3 * b[e] - 3 * c[e] + d[e] - a[e]) * t * t * t);
+        q.push(e > 2 ? clamp(x, Math.min(b[e], c[e]), Math.max(b[e], c[e])) : x);
+      }
+      out.push(q);
     }
   }
-  add(g, meshGeo(verts, idx), col);
+  out.push(P[n - 1]);
+  return out;
+}
+const girth = (pts, n) => {
+  const r = Math.max(...pts.map((p) => Math.max(p[3], p[4] ?? p[3])));
+  return Math.max(n, r > 0.1 ? 20 : r > 0.05 ? 14 : r > 0.025 ? 10 : 0);
+};
+/** A smooth limb, tail, body or stroke through rings [x, y, z, across, depth]. */
+export function tube(g, pts, col, n = 9) {
+  const r = Math.max(...pts.map((p) => Math.max(p[3], p[4] ?? p[3])));
+  skin(g, spline(pts, r < 0.014 ? 2 : 4), col, girth(pts, n));
+}
+/** The rings exactly as given: for ribbed, stepped and machined shapes. */
+export function pipe(g, pts, col, n = 9) {
+  skin(g, pts, col, n);
+}
+/**
+ * A fully smooth skin for the large forms. Options: n sides, detail rings per span, and
+ * belly { col, half, at }: a second colour on the arc of half-width `half` (a number, or a function of
+ * the position 0..1 along the skin) centred on the angle `at`. π/2 is the +depth side, the front of an
+ * upright torso; −π/2 is the underside of a spine that runs along Z.
+ */
+export function loft(g, pts, col, { n = 0, detail = 4, belly = null } = {}) {
+  const sides = girth(pts, n || 12),
+    b = belly && {
+      col: belly.col,
+      at: belly.at ?? PI / 2,
+      half: typeof belly.half === 'function' ? belly.half : () => belly.half,
+      n: Math.max(4, Math.round(sides * 0.42)),
+    };
+  skin(g, spline(pts, detail, detail), col, sides, b);
 }
 // Long continuous hide, with orientation and pigment specified along a curved spine.
 export function paintedSpine(g, pts, facing, paint, ribs = 0.041) {
@@ -271,19 +433,42 @@ export function torus(g, x, y, z, r, t, c, rx = 0, ry = 0, rz = 0, sx = 1, sy = 
   add(g, geo, c, xform(x, y, z, rx, ry, rz, sx, sy, sz));
 }
 // Surface coordinates: longitude 0 faces +Z; latitude 0 is the equator.
+// The point and outward normal at [longitude, latitude] on an ellipsoid of radii r about o. When the
+// radii carry a `shape` (see `skull`), the point lies on that sculpted surface instead.
+function spot(o, r, lon, lat, lift = 0) {
+  const at = (u, b) => {
+    let x = Math.cos(b) * Math.sin(u),
+      y = Math.sin(b),
+      z = Math.cos(b) * Math.cos(u);
+    if (r.shape) [x, y, z] = r.shape(x, y, z);
+    return v(o[0] + x * r[0], o[1] + y * r[1], o[2] + z * r[2]);
+  };
+  const p = at(lon, lat);
+  let n;
+  if (r.shape) {
+    const e = 0.03;
+    n = at(lon + e, lat)
+      .sub(at(lon - e, lat))
+      .cross(at(lon, lat + e).sub(at(lon, lat - e)))
+      .normalize();
+    if (!(n.lengthSq() > 0.5)) n = p.clone().sub(vec(o)).normalize();
+  } else
+    n = v(
+      (Math.cos(lat) * Math.sin(lon)) / r[0],
+      Math.sin(lat) / r[1],
+      (Math.cos(lat) * Math.cos(lon)) / r[2],
+    ).normalize();
+  return [p.addScaledVector(n, lift), n];
+}
 export function surf(g, center, r, lon, lat, lift = 0) {
-  const a = Math.cos(lat) * Math.sin(lon),
-    b = Math.sin(lat),
-    c = Math.cos(lat) * Math.cos(lon),
-    n = v(a / r[0], b / r[1], c / r[2]).normalize();
-  return frame(
-    g,
-    center[0] + a * r[0] + n.x * lift,
-    center[1] + b * r[1] + n.y * lift,
-    center[2] + c * r[2] + n.z * lift,
-    -Math.asin(n.y),
-    Math.atan2(n.x, n.z),
-  );
+  const [p, n] = spot(center, r, lon, lat, lift);
+  return frame(g, p.x, p.y, p.z, -Math.asin(n.y), Math.atan2(n.x, n.z));
+}
+/** A head sculpted from a ball. Eyes, patches, marks and traces placed with these radii follow it. */
+export function skull(g, key, r, shape, col) {
+  r.shape = shape;
+  sculpt(g, key, shape, 0, 0, 0, r[0], r[1], r[2], col);
+  return r;
 }
 // A tailored domed surface from a variable hemline to the crown.
 export function hood(g, o, r, hem, col) {
@@ -325,17 +510,14 @@ export function patch(g, o, r, lon, lat, sw, sh, col, tilt = 0, edge = null, lif
         h = ((edge ? edge(t) : 1) * k) / rings,
         x = h * Math.cos(t) * sw,
         y = h * Math.sin(t) * sh;
-      const u = lon + x * Math.cos(tilt) - y * Math.sin(tilt),
-        v0 = lat + x * Math.sin(tilt) + y * Math.cos(tilt),
-        a = Math.sin(u) * Math.cos(v0),
-        b = Math.sin(v0),
-        c = Math.cos(u) * Math.cos(v0),
-        norm = v(a / r[0], b / r[1], c / r[2]).normalize();
-      vertices.push(
-        o[0] + r[0] * a + norm.x * lift,
-        o[1] + r[1] * b + norm.y * lift,
-        o[2] + r[2] * c + norm.z * lift,
+      const [q, norm] = spot(
+        o,
+        r,
+        lon + x * Math.cos(tilt) - y * Math.sin(tilt),
+        lat + x * Math.sin(tilt) + y * Math.cos(tilt),
+        lift,
       );
+      vertices.push(q.x, q.y, q.z);
       normals.push(norm.x, norm.y, norm.z);
       if (k) {
         const cur = k * n + j,
@@ -355,15 +537,8 @@ export function mark(g, o, r, outline, col, lift = 0.007) {
     ns = [],
     idx = [];
   function point(u, b) {
-    const x = Math.sin(u) * Math.cos(b),
-      y = Math.sin(b),
-      z = Math.cos(u) * Math.cos(b),
-      n = v(x / r[0], y / r[1], z / r[2]).normalize();
-    p.push(
-      o[0] + x * r[0] + n.x * lift,
-      o[1] + y * r[1] + n.y * lift,
-      o[2] + z * r[2] + n.z * lift,
-    );
+    const [q, n] = spot(o, r, u, b, lift);
+    p.push(q.x, q.y, q.z);
     ns.push(n.x, n.y, n.z);
   }
   for (let [ia, ib, ic] of faces) {
@@ -413,6 +588,8 @@ export function eye(g, o, r, side, opts = {}) {
     style = 'dark',
     iris = '#765243',
     angle = 0,
+    fill = 0.46,
+    pupil = ink,
   } = opts;
   const f = frame(surf(g, o, r, side * lon, lat, 0.003), 0, 0, 0, 0, 0, side * angle);
   if (style === 'slit') {
@@ -464,8 +641,26 @@ export function eye(g, o, r, side, opts = {}) {
   ell(f, 0, 0, 0, w, h, depth, ink, 0, 0, 0, 1);
   if (style === 'white' || style === 'angry') {
     ell(f, 0, -h * 0.025, depth * 0.35, w * 0.9, h * 0.81, depth * 0.83, ivory);
-    ell(f, -side * w * 0.15, -h * 0.025, depth * 0.9, w * 0.46, h * 0.71, depth * 0.42, iris);
-    ell(f, -side * w * 0.17, -h * 0.008, depth * 1.11, w * 0.26, h * 0.48, depth * 0.32, ink);
+    ell(
+      f,
+      -side * w * (0.61 - fill),
+      -h * 0.025,
+      depth * 0.9,
+      w * fill,
+      h * Math.min(0.78, fill + 0.25),
+      depth * 0.42,
+      iris,
+    );
+    ell(
+      f,
+      -side * w * (0.63 - fill),
+      -h * 0.008,
+      depth * 1.11,
+      w * fill * 0.56,
+      h * Math.min(0.56, fill * 0.56 + 0.22),
+      depth * 0.32,
+      pupil,
+    );
     if (style === 'angry')
       line(
         f,
@@ -577,6 +772,7 @@ export function legs4(
       tube(
         j,
         [
+          [0, 0.055 + w * 0.75, 0, w * 0.3, d * 0.3],
           [0, 0.055, 0, w * 1.08, d],
           [s * 0.015, -l * 0.3, -0.025 * f, w * 1.1, d * 1.02],
           [s * 0.01, -l * 0.66, -0.035 * f, w * 0.79, d * 0.8],
@@ -603,6 +799,7 @@ export function arm(
   tube(
     j,
     [
+      [-s * out * 0.2, w * 0.45, 0, w * 0.25],
       [0, 0, 0, w * 0.72],
       [s * out * 0.45, -l * 0.16, front * 0.12, w],
       [s * out * 0.85, -l * 0.48, front * 0.1, w * 0.82],
@@ -628,6 +825,7 @@ export function biped(g, { x, y, z = 0, l, w, c, feet = c, claw = null, d = w * 
     tube(
       j,
       [
+        [0, 0.045 + w * 0.6, 0, w * 0.25],
         [0, 0.045, 0, w * 0.81],
         [s * w * 0.15, -l * 0.26, 0, w * 1.02],
         [s * w * 0.16, -l * 0.56, 0.005, w * 0.79],
@@ -638,6 +836,46 @@ export function biped(g, { x, y, z = 0, l, w, c, feet = c, claw = null, d = w * 
     );
     foot(j, s * w * 0.17, -l * 0.83, d * 0.29, w * 1.01, w * 0.58, d, feet, claw, 3);
   }
+}
+/** The trunk of a four-legged animal: a spine along Z from rump to chest, with an optional pale underside. */
+export function trunk(
+  g,
+  { y = 0.45, len = 0.5, w = 0.16, d = 0.18, c, belly = null, half = 1, rise = 0.04, n = 20 },
+) {
+  const z0 = -len / 2,
+    z1 = len / 2;
+  loft(
+    g,
+    [
+      [0, y - 0.02, z0 - d * 0.55, w * 0.3, d * 0.3],
+      [0, y, z0, w * 0.95, d * 0.92],
+      [0, y + 0.01, z0 + len * 0.35, w, d],
+      [0, y + rise * 0.5, z0 + len * 0.7, w * 0.96, d * 1.02],
+      [0, y + rise, z1, w * 0.86, d * 0.92],
+      [0, y + rise + 0.02, z1 + d * 0.5, w * 0.36, d * 0.4],
+    ],
+    c,
+    { n, belly: belly && { col: belly, half, at: -PI / 2 } },
+  );
+}
+/** A curl of fur or a spiral tail: a tube wound `turns` times in the plane spanned by u and v. */
+export function swirl(g, o, u, v2, r0, r1, thick, turns, col, n = 9) {
+  const pts = [],
+    k = Math.max(6, Math.round(turns * 10));
+  for (let i = 0; i <= k; i++) {
+    const t = i / k,
+      a = t * turns * TAU,
+      r = r0 + (r1 - r0) * t,
+      c = Math.cos(a) * r,
+      s = Math.sin(a) * r;
+    pts.push([
+      o[0] + u[0] * c + v2[0] * s,
+      o[1] + u[1] * c + v2[1] * s,
+      o[2] + u[2] * c + v2[2] * s,
+      thick * (1 - 0.55 * t),
+    ]);
+  }
+  tube(g, pts, col, n);
 }
 export function shell(g, x, y, z, a, b, d, c, edge = '#eed8b0') {
   ell(g, x, y, z, a * 1.045, b * 1.035, d * 0.68, edge);
@@ -675,6 +913,297 @@ export function bolt(g, x, y, z, s, col = '#ffda48', rx = 0, ry = 0, rz = 0) {
     col,
     0.009,
   );
+}
+// A closed wing or flame silhouette. `lead` is the smooth upper edge from the root outward; `tips` are
+// feathers or tongues [baseX, baseY, angle, length, halfWidth?] listed clockwise from the outermost.
+export function fringe(
+  lead,
+  tips,
+  { back = 0.2, notch = 0.15, round = 1, hook = 0, flame = 0 } = {},
+) {
+  const out = lead.map((p) => [p[0], p[1]]),
+    mid = tips.map(([x, y, a, L]) => [
+      x + Math.cos(a) * L * (1 - back),
+      y + Math.sin(a) * L * (1 - back),
+    ]),
+    gap = (i, j) => (mid[j] ? Math.hypot(mid[i][0] - mid[j][0], mid[i][1] - mid[j][1]) : Infinity);
+  let prev = null;
+  tips.forEach(([bx, by, a, L, given], i) => {
+    const dx = Math.cos(a),
+      dy = Math.sin(a),
+      nx = -dy,
+      ny = dx,
+      tx = bx + dx * L,
+      ty = by + dy * L,
+      w = given ?? 0.48 * Math.min(gap(i, i - 1), gap(i, i + 1)),
+      k = typeof hook === 'function' ? hook(a, i) : hook,
+      s1 = [mid[i][0] + nx * w, mid[i][1] + ny * w],
+      s2 = [mid[i][0] - nx * w, mid[i][1] - ny * w];
+    if (prev) {
+      const m = Math.min(prev.L, L) * notch;
+      out.push([
+        (prev.s2[0] + s1[0]) / 2 - ((prev.dx + dx) / 2) * m,
+        (prev.s2[1] + s1[1]) / 2 - ((prev.dy + dy) / 2) * m,
+      ]);
+    }
+    out.push(s1);
+    if (flame)
+      out.push(
+        [
+          tx - dx * L * 0.36 + nx * w * (0.85 + k * 0.35),
+          ty - dy * L * 0.36 + ny * w * (0.85 + k * 0.35),
+        ],
+        [tx + nx * w * k, ty + ny * w * k],
+        [
+          tx - dx * L * 0.3 - nx * w * (0.5 - k * 0.45),
+          ty - dy * L * 0.3 - ny * w * (0.5 - k * 0.45),
+        ],
+      );
+    else if (round)
+      out.push(
+        [tx - dx * L * back * 0.3 + nx * w * 0.62, ty - dy * L * back * 0.3 + ny * w * 0.62],
+        [tx + nx * w * k, ty + ny * w * k],
+        [tx - dx * L * back * 0.3 - nx * w * 0.62, ty - dy * L * back * 0.3 - ny * w * 0.62],
+      );
+    else out.push([tx + nx * w * k, ty + ny * w * k]);
+    out.push(s2);
+    prev = { s2, dx, dy, L };
+  });
+  return out;
+}
+
+// A flat blade: quill, fin, or lick of flame. `curl` bends the middle one way and flicks the tip back.
+export function blade(g, a, b, w, d, col, curl = [0, 0, 0], n = 7) {
+  const p = (t, k) => {
+    const c = Math.sin(1.5 * PI * t);
+    return [
+      a[0] + (b[0] - a[0]) * t + curl[0] * c,
+      a[1] + (b[1] - a[1]) * t + curl[1] * c,
+      a[2] + (b[2] - a[2]) * t + curl[2] * c,
+      w * k,
+      d * k,
+    ];
+  };
+  tube(g, [p(0, 0.3), p(0.2, 0.92), p(0.42, 1), p(0.66, 0.66), p(0.86, 0.3), p(1, 0.012)], col, n);
+}
+
+// A soft tuft that starts broad on the body and ends in a point.
+export function tuft(g, a, b, w, d, col) {
+  const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  pipe(
+    g,
+    [
+      [...a, w * 0.82, d * 0.82],
+      [m[0], m[1], m[2], w, d],
+      [b[0] * 0.8 + m[0] * 0.2, b[1] * 0.8 + m[1] * 0.2, b[2] * 0.8 + m[2] * 0.2, w * 0.5, d * 0.5],
+      [...b, 0.003, 0.003],
+    ],
+    col,
+    8,
+  );
+}
+
+export function beak(g, o, l, w, h, c, low = c, drop = 0.72) {
+  const [x, y, z] = o;
+  tube(
+    g,
+    [
+      [x, y, z, w * 0.76, h * 0.7],
+      [x, y + 0.006, z + l * 0.15, w, h],
+      [x, y, z + l * 0.52, w * 0.73, h * 0.83],
+      [x, y - h * 0.26, z + l * 0.85, w * 0.33, h * 0.37],
+      [x, y - h * drop, z + l, 0.001],
+    ],
+    c,
+    12,
+  );
+  tube(
+    g,
+    [
+      [x, y - h * 0.58, z, w * 0.71, h * 0.45],
+      [x, y - h * 0.59, z + l * 0.26, w * 0.83, h * 0.45],
+      [x, y - h * 0.55, z + l * 0.68, w * 0.44, h * 0.28],
+      [x, y - h * 0.61, z + l * 0.93, 0.001],
+    ],
+    low,
+    11,
+  );
+}
+
+export function perch(g, s, x, y, z, l, c, w, claw = '#564a47', thigh = null) {
+  const j = joint(g, 'leg' + S(s), s * x, y, z),
+    d = 0.075 * (w / 0.024);
+  if (thigh)
+    loft(
+      j,
+      [
+        [0, 0.09, 0, w * 2.2],
+        [0, 0.02, 0.004, w * 3],
+        [s * 0.004, -l * 0.2, 0.008, w * 2.1],
+        [s * 0.008, -l * 0.42, 0.01, w * 1.05],
+      ],
+      thigh,
+      10,
+    );
+  loft(
+    j,
+    [
+      [0, 0, 0, w * 1.44],
+      [s * 0.008, -l * 0.46, 0.009, w * 1.12],
+      [s * 0.012, -l * 0.74, -0.006, w],
+      [0, -l, 0.017, w * 1.1],
+    ],
+    c,
+    9,
+  );
+  for (let k = -1; k < 2; k++) {
+    tube(
+      j,
+      [
+        [0, -l, 0.015, w * 0.89],
+        [k * d * 0.42, -l - 0.008, d * 0.58, w * 0.76],
+        [k * d * 0.71, -l - 0.006, d * (1.26 - 0.2 * Math.abs(k)), w * 0.45],
+      ],
+      c,
+      7,
+    );
+    fang(
+      j,
+      [k * d * 0.69, -l - 0.006, d * (1.24 - 0.2 * Math.abs(k))],
+      [k * d * 0.81, -l - 0.022, d * (1.6 - 0.2 * Math.abs(k))],
+      w * 0.45,
+      claw,
+    );
+  }
+  fang(j, [0, -l, 0.006], [0, -l - 0.014, -d * 0.8], w * 0.61, c);
+  return j;
+}
+
+// A hunter's eye: an inked almond under one heavy lid. With no sclera the iris fills the eye.
+export function keenEye(
+  g,
+  o,
+  r,
+  s,
+  { lon, lat, w, h, iris = '#3b3338', sclera = null, angle = 0 },
+) {
+  const f = frame(surf(g, o, r, s * lon, lat, 0.003), 0, 0, 0, 0, 0, s * angle),
+    d = Math.max(0.006, w * 0.28);
+  ell(f, 0, 0, 0, w, h, d, ink);
+  ell(f, -s * w * 0.04, -h * 0.05, d * 0.45, w * 0.82, h * 0.76, d * 0.75, sclera || iris);
+  if (sclera) ell(f, -s * w * 0.12, -h * 0.02, d * 0.82, w * 0.46, h * 0.68, d * 0.45, iris);
+  ell(
+    f,
+    -s * w * 0.13,
+    0,
+    d * 1.02,
+    w * (sclera ? 0.24 : 0.34),
+    h * (sclera ? 0.42 : 0.54),
+    d * 0.36,
+    ink,
+  );
+  ell(f, -w * 0.3, h * 0.26, d * 1.3, w * 0.14, h * 0.16, d * 0.2, ivory, 0, 0, 0, 0);
+  line(
+    f,
+    [
+      [-s * w * 1.04, h * 0.12, d * 0.55],
+      [-s * w * 0.45, h * 0.74, d * 0.9],
+      [s * w * 0.35, h * 0.9, d * 0.9],
+      [s * w * 1.06, h * 0.56, d * 0.5],
+    ],
+    w * 0.12,
+    ink,
+  );
+}
+
+// A narrow reptile eye: coloured sclera, slit pupil and a heavy brow.
+export function slitEye(g, o, r, s, { lon, lat, w, h, sclera = '#ead47c', angle = 0 }) {
+  const f = frame(surf(g, o, r, s * lon, lat, 0.003), 0, 0, 0, 0, 0, s * angle),
+    d = Math.max(0.007, w * 0.3);
+  ell(f, 0, 0, 0, w, h, d, ink);
+  ell(f, 0, -h * 0.03, d * 0.4, w * 0.88, h * 0.8, d * 0.8, sclera);
+  ell(f, -s * w * 0.1, -h * 0.03, d * 0.95, w * 0.17, h * 0.62, d * 0.4, ink);
+  line(
+    f,
+    [
+      [-s * w * 0.95, h * 0.3, d * 0.8],
+      [-s * w * 0.05, h * 0.7, d * 0.95],
+      [s * w * 0.9, h * 0.95, d * 0.6],
+    ],
+    w * 0.13,
+    ink,
+  );
+  ell(f, -w * 0.3, h * 0.3, d * 1.3, w * 0.14, h * 0.14, d * 0.2, ivory, 0, 0, 0, 0);
+}
+
+// Catmull-Rom through rings [x, y, z, across, depth], so that limbs, necks and tails are smooth rather than jointed.
+export function rawLoft(g, pts, col, n = 12, detail = 4) {
+  const P = pts.map((p) => [p[0], p[1], p[2], p[3], p[4] ?? p[3]]),
+    at = (i) => P[Math.max(0, Math.min(P.length - 1, i))],
+    out = [];
+  for (let i = 0; i < P.length - 1; i++)
+    for (let j = 0; j < detail; j++) {
+      const t = j / detail,
+        a = at(i - 1),
+        b = at(i),
+        c = at(i + 1),
+        d = at(i + 2),
+        q = [];
+      for (let k = 0; k < 5; k++)
+        q.push(
+          0.5 *
+            (2 * b[k] +
+              (c[k] - a[k]) * t +
+              (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t +
+              (3 * b[k] - 3 * c[k] + d[k] - a[k]) * t * t * t),
+        );
+      q[3] = Math.max(q[3], 0.0005);
+      q[4] = Math.max(q[4], 0.0005);
+      out.push(q);
+    }
+  out.push(P[P.length - 1]);
+  pipe(g, out, col, n);
+}
+// A stroke that follows the surface of an ellipsoid through [longitude, latitude] points: a mouth,
+// a seam, a brow.
+export function trace(g, o, r, pts, rad, col = ink, lift = 0.004) {
+  line(
+    g,
+    pts.map(([lon, lat]) => spot(o, r, lon, lat, lift)[0].toArray()),
+    rad,
+    col,
+  );
+}
+// A shape for `sculpt`: a ball with broad, shallow lumps, for boulders and rough hide.
+export const lumpy =
+  (amp = 0.07) =>
+  (x, y, z) => {
+    const f =
+      1 +
+      amp *
+        (Math.sin(5.1 * x + 1.3) * Math.sin(4.3 * y + 0.7) +
+          Math.sin(6.2 * z + 2.1) * Math.sin(3.7 * x - 1.1));
+    return [x * f, y * f, z * f];
+  };
+export const ease = (t) => ((t = Math.max(0, Math.min(1, t))), t * t * (3 - 2 * t));
+// A shape for `sculpt`: the lower front of a skull drawn out into a muzzle. `fwd` and `drop` are in
+// radii; `wide` is how far to each side the muzzle reaches; it starts below `top` and ahead of `from`.
+export function muzzle({
+  fwd = 0.4,
+  drop = 0.3,
+  wide = 0.55,
+  top = 0.35,
+  from = 0.3,
+  pinch = 0.3,
+  lift = 0,
+} = {}) {
+  return (x, y, z) => {
+    const m =
+      Math.max(0, 1 - (x / wide) ** 2) ** 2 *
+      ease((top - y) / (top + 0.45)) *
+      ease((z - from) / (1 - from));
+    return [x * (1 - pinch * m), y - drop * m + lift * m, z + fwd * m];
+  };
 }
 function bake(g, q) {
   let vc = 0,

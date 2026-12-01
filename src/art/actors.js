@@ -22,6 +22,7 @@ import { marshModels } from './actors/marsh.js';
 import { arcaneModels } from './actors/arcane.js';
 import { fighterModels } from './actors/fighters.js';
 import { rareModels } from './actors/rarities.js';
+import { legendModels } from './actors/legends.js';
 
 const models = {
   ...mammalModels,
@@ -34,6 +35,7 @@ const models = {
   ...arcaneModels,
   ...fighterModels,
   ...rareModels,
+  ...legendModels,
 };
 const cache = new Map(),
   poses = new WeakMap();
@@ -145,7 +147,10 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
       if (crawl) ay += walking * 0.065 * Math.sin(tt * 4);
       py +=
         lift +
-        (still ? 0 : walking * (Math.abs(Math.cos(step)) * (human ? 0.04 : quad ? 0.032 : 0.037))) +
+        (still
+          ? 0
+          : walking *
+            (Math.abs(Math.cos(step)) * (human ? 0.04 : quad ? 0.032 : fly ? 0.012 : 0.037))) +
         (happy ? 0.026 * (1 + Math.sin(tt * 6.8)) : 0);
       pz += pounce * 0.14;
       ax += pounce * 0.12 + (battle && !human ? 0.032 : 0) + (faint ? 0.24 : 0);

@@ -5,26 +5,54 @@ import {
   ink,
   cream,
   ivory,
+  O,
+  S,
+  ease,
   ell,
   pear,
+  rock,
+  sculpt,
+  skull,
+  muzzle,
   tube,
+  pipe,
+  loft,
   stem,
   fang,
   leaf,
   line,
+  trace,
   cut,
   patch,
-  eyes,
+  mark,
+  hood,
   eye,
+  eyes,
+  keenEye,
+  slitEye,
+  nose,
+  smile,
   foot,
+  legs4,
+  biped,
+  arm,
   joint,
   frame,
   surf,
   torus,
-  hood,
+  paintedSpine,
+  fringe,
+  blade,
+  tuft,
+  beak,
+  perch,
+  shell,
+  whiskers,
+  bolt,
+  trunk,
+  swirl,
+  lumpy,
 } from './kit.js';
-const O = [0, 0, 0],
-  S = (s) => (s > 0 ? 'R' : 'L');
 const roles = {
   // hair, outerwear, undershirt, trousers, shoes, hairstyle
   red: ['#473d3e', '#be5044', '#33394b', '#627f9b', '#a9483d', 'cap'],
@@ -536,18 +564,28 @@ function haircut(h, style, hair, r, role) {
       14,
     );
   }
-  if (style === 'slick')
+  if (style === 'slick') {
+    // combed-back strands that lie on the hair
+    const on = (x, z) => [
+      x,
+      0.011 +
+        r[1] *
+          1.052 *
+          Math.sqrt(
+            Math.max(0.05, 1 - (x / (r[0] * 1.055)) ** 2 - ((z + 0.007) / (r[2] * 1.064)) ** 2),
+          ),
+      z,
+    ];
     for (let i = -2; i <= 2; i++)
       line(
         h,
-        [
-          [i * 0.043, 0.136, 0.12],
-          [i * 0.055, 0.193, 0.04],
-          [i * 0.048, 0.186, -0.051],
-        ],
+        [0.12, 0.08, 0.04, -0.005, -0.051].map((z, k) =>
+          on(i * (0.043 + 0.006 * Math.min(k, 2)), z),
+        ),
         0.004,
         '#756354',
       );
+  }
   if (['cap', 'rocket', 'yellowcap', 'officer', 'sailor'].includes(style)) cap(h, style, hair);
   if (style === 'safari' || style === 'straw' || style === 'bowler') {
     const c = style === 'bowler' ? '#85715e' : style === 'safari' ? '#b3a071' : '#dac38b';
@@ -671,7 +709,7 @@ export function buildPerson(g, key) {
           : '#e6bd9c',
     sh = 0.166 + (stout ? 0.034 : 0) + (is('bruno', 'surge') ? 0.031 : 0),
     wa = 0.138 + (stout ? 0.035 : 0),
-    rr = [kid ? 0.193 : 0.185, kid ? 0.213 : 0.204, kid ? 0.171 : 0.163],
+    rr = [kid ? 0.176 : 0.166, kid ? 0.194 : 0.184, kid ? 0.157 : 0.148],
     short = is('misty', 'bugcatcher', 'youngster', 'swimmer'),
     skirt = is(
       'lass',
@@ -688,8 +726,21 @@ export function buildPerson(g, key) {
     coat = is('oak', 'blaine', 'scientist'),
     tank = is('misty', 'surge', 'bruno', 'swimmer', 'blackbelt'),
     uniform = is('jessie', 'james', 'rocket');
+  // A realistic build: legs half the height, arms that reach mid-thigh, and a head an eighth of it.
+  const limb = (j, x, y, z) => (j.scale.set(x, y, z), j),
+    legS = kid ? 1.3 : 1.42,
+    torS = kid ? 1.22 : 1.35,
+    hipY = 0.093 + 0.568 * legS,
+    torY = hipY - 0.656 * torS,
+    wide = female ? 0.93 : stout ? 1.1 : 1.0,
+    tor = limb(joint(g, 'torso', 0, torY, 0), wide, torS, stout ? 1.12 : 1.04);
   for (const s of sides) {
-    const j = joint(g, 'leg' + S(s), s * (stout ? 0.088 : 0.078), 0.656, -0.003);
+    const j = limb(
+      joint(g, 'leg' + S(s), s * (stout ? 0.09 : 0.08) * wide, hipY, -0.003),
+      0.9,
+      legS,
+      0.95,
+    );
     const boot = is('jessie', 'james', 'rocket', 'koga', 'sabrina', 'lance');
     tube(
       j,
@@ -710,21 +761,18 @@ export function buildPerson(g, key) {
         [
           [0, 0.031, 0, 0.093, 0.096],
           [s * 0.008, -0.075, 0, 0.095, 0.096],
-          [s * 0.012, -(is('misty', 'swimmer') ? 0.121 : 0.197), 0.005, 0.082, 0.082],
+          [s * 0.012, -(is('misty', 'swimmer') ? 0.121 : 0.197), 0.005, 0.094, 0.094],
         ],
         pants,
-        12,
+        14,
       );
-    if (!short && !skirt) {
-      ell(j, s * 0.009, -0.315, 0.037, 0.062, 0.059, 0.033, pants, -0.2);
-    }
     if (short || skirt || boot)
       tube(
         j,
         [
-          [s * 0.013, -(boot ? 0.285 : 0.399), -0.003, 0.07, 0.068],
-          [s * 0.013, -0.435, -0.003, 0.064, 0.063],
-          [s * 0.013, -0.526, 0.004, 0.058, 0.057],
+          [s * 0.013, -(boot ? 0.285 : 0.399), -0.003, 0.078, 0.076],
+          [s * 0.013, -0.435, -0.006, 0.067, 0.069],
+          [s * 0.013, -0.526, 0.003, 0.059, 0.058],
         ],
         boot ? shoe : ivory,
         12,
@@ -733,34 +781,34 @@ export function buildPerson(g, key) {
     ell(
       j,
       x,
-      -0.55,
-      0.039,
-      0.076,
-      0.018,
-      0.123,
+      -0.557,
+      0.05,
+      0.078,
+      0.011,
+      0.152,
       is('giovanni', 'gentleman') ? '#504a47' : '#d9d1bd',
     );
-    ell(j, x, -0.534, 0.034, 0.075, 0.054, 0.121, shoe, -0.085);
-    ell(j, x, -0.511, 0.089, 0.064, 0.031, 0.055, red ? '#f0e5ce' : shoe);
+    ell(j, x, -0.54, 0.045, 0.076, 0.03, 0.148, shoe, -0.04);
+    ell(j, x, -0.529, 0.118, 0.062, 0.019, 0.062, red ? '#f0e5ce' : shoe);
     if (red || kid)
       for (let i = 0; i < 2; i++)
         line(
           j,
           [
-            [x - 0.038, -0.495, 0.055 + i * 0.019],
-            [x, -0.481, 0.058 + i * 0.017],
-            [x + 0.035, -0.493, 0.057 + i * 0.017],
+            [x - 0.038, -0.521, 0.085 + i * 0.022],
+            [x, -0.511, 0.088 + i * 0.02],
+            [x + 0.035, -0.52, 0.087 + i * 0.02],
           ],
           0.0055,
           ivory,
         );
   }
-  garment(g, pants, [
+  garment(tor, pants, [
     [0.584, wa * 0.91, 0.09],
     [0.644, wa * 1.1, 0.112],
     [0.715, wa * 1.03, 0.108],
   ]);
-  garment(g, shirt, [
+  garment(tor, shirt, [
     [0.669, wa * 1.02, 0.106],
     [0.765, wa * 1.04, 0.113],
     [0.886, sh * 1.03, 0.13],
@@ -768,15 +816,15 @@ export function buildPerson(g, key) {
     [1.024, sh * 0.87, 0.098],
     [1.052, 0.073, 0.071],
   ]);
-  stem(g, [0, 0.993, 0.003], [0, 1.133, 0.008], 0.06, 0.058, skin, 12);
+  stem(tor, [0, 0.993, 0.003], [0, 1.133, 0.008], 0.047, 0.044, skin, 12);
   if (skirt) {
     const long = is('erika', 'agatha', 'channeler', 'mom'),
       len = long ? 0.335 : 0.533;
-    garment(g, is('erika', 'nurse', 'agatha', 'channeler', 'beauty') ? outer : pants, [
+    garment(tor, is('erika', 'nurse', 'agatha', 'channeler', 'beauty') ? outer : pants, [
       [len, wa * (long ? 1.61 : 1.45), 0.147],
       [len + 0.024, wa * (long ? 1.59 : 1.44), 0.147],
-      [0.671, wa * 1.09, 0.117],
-      [0.725, wa * 1.04, 0.111],
+      [0.671, wa * 1.3, 0.126],
+      [0.725, wa * 1.18, 0.118],
     ]);
   }
   if (
@@ -785,15 +833,15 @@ export function buildPerson(g, key) {
     is('brock', 'giovanni', 'hiker', 'ace', 'gentleman', 'lorelei', 'lance', 'blue')
   ) {
     const length = coat ? 0.49 : is('giovanni', 'gentleman') ? 0.61 : 0.702;
-    garment(g, outer, [
-      [length, wa * (coat ? 1.25 : 1.14), 0.119],
-      [0.735, wa * 1.13, 0.123],
+    garment(tor, outer, [
+      [length, wa * (coat ? 1.38 : 1.3), 0.126],
+      [0.735, wa * 1.24, 0.126],
       [0.881, sh * 1.055, 0.134],
       [0.979, sh * 1.13, 0.124],
       [1.028, sh * 0.89, 0.102],
       [1.048, 0.079, 0.077],
     ]);
-    const f = frame(g, 0, 0, 0.133);
+    const f = frame(tor, 0, 0, 0.133);
     cut(
       f,
       [
@@ -810,7 +858,7 @@ export function buildPerson(g, key) {
       0.002,
     );
     for (const s of sides) {
-      const f2 = frame(g, 0, 0, 0.122);
+      const f2 = frame(tor, 0, 0, 0.122);
       cut(
         f2,
         [
@@ -828,7 +876,7 @@ export function buildPerson(g, key) {
       );
       if (coat || red)
         line(
-          g,
+          tor,
           [
             [s * 0.069, 0.769, 0.125],
             [s * 0.124, 0.772, 0.099],
@@ -840,25 +888,25 @@ export function buildPerson(g, key) {
     }
   }
   if (!red && !is('giovanni') && !skirt && !coat) {
-    garment(g, is('bruno', 'blackbelt', 'koga') ? '#59535a' : '#736351', [
+    garment(tor, is('bruno', 'blackbelt', 'koga') ? '#59535a' : '#736351', [
       [0.694, wa * 1.1, 0.119],
       [0.73, wa * 1.1, 0.121],
     ]);
-    ell(g, 0, 0.712, 0.123, 0.027, 0.018, 0.007, '#c4a773', 0, 0, 0, 0);
+    ell(tor, 0, 0.712, 0.123, 0.027, 0.018, 0.007, '#c4a773', 0, 0, 0, 0);
   }
   if (uniform) {
-    garment(g, outer, [
+    garment(tor, outer, [
       [0.714, wa * 1.06, 0.114],
       [0.775, wa * 1.06, 0.12],
       [0.903, sh * 1.04, 0.134],
       [0.999, sh * 1.09, 0.123],
       [1.031, 0.09, 0.084],
     ]);
-    emblemR(g, 0, 0.895, 0.134, is('rocket') ? 0.82 : 1, '#bf515b');
+    emblemR(tor, 0, 0.895, 0.134, is('rocket') ? 0.82 : 1, '#bf515b');
   }
-  if (is('giovanni')) emblemR(g, -0.081, 0.916, 0.127, 0.34, '#c67861');
+  if (is('giovanni')) emblemR(tor, -0.081, 0.916, 0.127, 0.34, '#c67861');
   if (is('erika', 'channeler', 'blackbelt', 'bruno')) {
-    const f = frame(g, 0, 0, 0.128);
+    const f = frame(tor, 0, 0, 0.128);
     cut(
       f,
       [
@@ -874,7 +922,7 @@ export function buildPerson(g, key) {
     );
   }
   if (is('erika', 'agatha')) {
-    garment(g, is('erika') ? '#957a8e' : '#7e7086', [
+    garment(tor, is('erika') ? '#957a8e' : '#7e7086', [
       [0.699, wa * 1.115, 0.119],
       [0.787, wa * 1.11, 0.121],
     ]);
@@ -883,7 +931,7 @@ export function buildPerson(g, key) {
       for (let j = 0; j < 5; j++) {
         const a = (j * TAU) / 5;
         ell(
-          g,
+          tor,
           -0.086 + Math.sin(a) * 0.014,
           y + Math.cos(a) * 0.014,
           0.116,
@@ -900,7 +948,7 @@ export function buildPerson(g, key) {
     }
   }
   if (is('nurse')) {
-    const f = frame(g, 0, 0, 0.129);
+    const f = frame(tor, 0, 0, 0.129);
     cut(
       f,
       [
@@ -920,7 +968,7 @@ export function buildPerson(g, key) {
   if (is('misty'))
     for (const s of sides)
       tube(
-        g,
+        tor,
         [
           [s * 0.083, 0.692, 0.089, 0.013, 0.009],
           [s * 0.108, 0.805, 0.094, 0.014, 0.01],
@@ -935,7 +983,7 @@ export function buildPerson(g, key) {
       const x = ((i % 3) - 1) * 0.073,
         y = 0.781 + (i % 4) * 0.051;
       ell(
-        g,
+        tor,
         x,
         y,
         0.112 - (0.028 * Math.abs(x)) / 0.1,
@@ -950,7 +998,7 @@ export function buildPerson(g, key) {
       );
     }
     line(
-      g,
+      tor,
       [
         [-0.056, 1.021, 0.084],
         [-0.035, 0.964, 0.131],
@@ -961,12 +1009,12 @@ export function buildPerson(g, key) {
       0.004,
       '#cbbfaf',
     );
-    ell(g, 0.015, 0.917, 0.14, 0.012, 0.024, 0.006, '#c9cac0');
+    ell(tor, 0.015, 0.917, 0.14, 0.012, 0.024, 0.006, '#c9cac0');
   }
   if (is('koga', 'lance')) {
     const c = is('koga') ? '#ab6468' : '#9f5363';
-    ell(g, 0, 1.041, -0.01, 0.126, 0.056, 0.105, c);
-    const j = joint(g, 'cape', 0, 1.013, -0.084, 0.07);
+    ell(tor, 0, 1.041, -0.01, 0.126, 0.056, 0.105, c);
+    const j = joint(tor, 'cape', 0, 1.013, -0.084, 0.07);
     if (is('lance')) {
       const f = frame(j, 0, 0, -0.042);
       cut(
@@ -993,7 +1041,7 @@ export function buildPerson(g, key) {
   }
   if (is('oak', 'blaine', 'giovanni', 'gentleman', 'clerk', 'scientist')) {
     const tie = is('blaine') ? '#a65e55' : is('clerk') ? '#719299' : '#806652';
-    const f = frame(g, 0, 0, 0.138);
+    const f = frame(tor, 0, 0, 0.138);
     cut(
       f,
       [
@@ -1011,81 +1059,143 @@ export function buildPerson(g, key) {
       tie,
     );
   }
-  if (red || is('hiker', 'ace', 'bugcatcher')) straps(g, red ? '#bd955d' : '#a2946a', red);
-  const h = joint(g, 'head', 0, 1.235, 0.013);
-  ell(h, ...O, ...rr, skin, 0, 0, 0, 2);
+  if (red || is('hiker', 'ace', 'bugcatcher')) straps(tor, red ? '#bd955d' : '#a2946a', red);
+  // The head is sculpted with a jaw that narrows to the chin, a nose, lips and ears.
+  const hk = kid ? 1.28 : 1,
+    hr = [0.09 * hk, 0.113 * hk, 0.1 * hk],
+    h = joint(g, 'head', 0, 1.133 * torS + torY + (kid ? 0.07 : 0.045) * hk, 0.022),
+    lip = female ? '#d9838a' : '#b98274';
+  skull(
+    h,
+    female ? 'face soft' : 'face',
+    hr,
+    (x, y, z) => {
+      const low = ease(-y / 0.95),
+        jaw = 1 - (female ? 0.36 : 0.27) * low;
+      return [
+        x * jaw,
+        y,
+        z * (1 - 0.1 * low) + (z > 0 ? 0.04 * low * Math.max(0, 1 - Math.abs(x) * 2) : 0),
+      ];
+    },
+    skin,
+  );
   for (const s of sides) {
-    ell(h, s * (rr[0] * 0.95), -0.018, -0.001, 0.036, 0.055, 0.035, skin, 0, 0, s * 0.1);
-    ell(h, s * (rr[0] * 1.04), -0.018, 0.019, 0.017, 0.03, 0.012, '#ce9c85');
-    eye(h, O, rr, s, {
-      lon: 0.495,
-      lat: 0.07,
-      w: 0.046,
-      h: female ? 0.05 : rkey === 'brock' ? 0.035 : 0.045,
+    ell(h, s * hr[0] * 0.98, -0.008, -0.012, 0.012, 0.03, 0.02, skin, 0, 0, s * 0.12);
+    ell(h, s * hr[0] * 1.045, -0.008, -0.006, 0.006, 0.018, 0.011, '#c9957d');
+    eye(h, O, hr, s, {
+      lon: 0.42,
+      lat: 0.02,
+      w: hr[0] * 0.27,
+      h: hr[1] * (female ? 0.17 : rkey === 'brock' ? 0.1 : 0.14),
       style: rkey === 'brock' ? 'slit' : is('giovanni', 'koga') ? 'angry' : 'anime',
       iris: is('misty', 'nurse') ? '#5b958b' : is('james', 'sabrina') ? '#736c90' : '#7a5845',
       angle: is('blue', 'surge', 'koga') ? 0.16 : 0.02,
     });
-    const f = surf(h, O, rr, s * 0.52, 0.405, 0.003);
+    const f = surf(h, O, hr, s * 0.44, 0.3, 0.003);
     line(
       f,
       [
-        [-s * 0.039, -0.004, 0.001],
-        [-s * 0.013, 0.006, 0.005],
-        [s * 0.017, 0.007, 0.004],
-        [s * 0.041, 0.001, 0],
+        [-s * 0.022, -0.003, 0.001],
+        [-s * 0.006, 0.004, 0.004],
+        [s * 0.012, 0.004, 0.003],
+        [s * 0.026, -0.002, 0],
       ],
-      is('brock', 'surge') ? 0.0096 : 0.0068,
+      is('brock', 'surge') ? 0.006 : 0.0042,
       hair,
     );
   }
-  ell(h, 0, -0.027, rr[2] * 0.99, 0.024, 0.031, 0.027, skin);
-  line(
+  tube(
     h,
     [
-      [-0.045, -0.085, rr[2] * 0.886],
-      [-0.019, -0.091, rr[2] * 0.909],
-      [0.013, -0.09, rr[2] * 0.919],
-      [0.044, -0.082, rr[2] * 0.894],
+      [0, 0.012, hr[2] * 0.985, 0.006, 0.004],
+      [0, -0.014, hr[2] * 1.05, 0.009, 0.008],
+      [0, -0.03, hr[2] * 1.075, 0.011, 0.009],
+      [0, -0.038, hr[2] * 1.03, 0.012, 0.006],
     ],
-    0.005,
-    '#9d7268',
+    skin,
+    8,
   );
-  haircut(h, style, hair, rr, rkey);
+  trace(
+    h,
+    O,
+    hr,
+    [
+      [-0.24, -0.5],
+      [-0.1, -0.535],
+      [0.1, -0.535],
+      [0.24, -0.5],
+    ],
+    0.0034,
+    lip,
+  );
+  // Hair and hats were cut for a rounder head; they are fitted to this one as a whole.
+  const hairRoot = limb(
+    joint(h, 'hair', 0, 0, 0),
+    (hr[0] / rr[0]) * 1.03,
+    (hr[1] / rr[1]) * 1.02,
+    (hr[2] / rr[2]) * 1.04,
+  );
+  haircut(hairRoot, style, hair, rr, rkey);
   if (is('lorelei', 'blaine', 'scientist', 'gentleman', 'agatha')) {
     for (const s of sides) {
-      const f = surf(h, O, rr, s * 0.486, 0.083, 0.014);
-      torus(f, 0, 0, 0.002, 0.048, 0.005, '#736665', 0, 0, s * 0.04, 1.01, 0.8, 1);
-      if (is('blaine')) ell(f, 0, 0, 0, 0.046, 0.036, 0.008, '#5e5b60');
+      const f = surf(h, O, hr, s * 0.42, 0.02, 0.012);
+      torus(f, 0, 0, 0.002, 0.03, 0.0035, '#5f5553', 0, 0, 0, 1, 0.85, 1);
+      if (is('blaine')) ell(f, 0, 0, 0, 0.029, 0.024, 0.006, '#4a474c');
     }
     line(
       h,
       [
-        [-0.038, 0.014, rr[2] * 1.054],
-        [0, 0.024, rr[2] * 1.09],
-        [0.038, 0.014, rr[2] * 1.054],
+        [-0.012, 0.004, hr[2] * 1.06],
+        [0, 0.01, hr[2] * 1.08],
+        [0.012, 0.004, hr[2] * 1.06],
       ],
-      0.0047,
-      '#756b64',
+      0.003,
+      '#5f5553',
     );
   }
   if (is('blaine', 'hiker', 'fisher', 'fuji', 'gentleman'))
     for (const s of sides)
       leaf(
         h,
-        [s * 0.005, -0.056, rr[2]],
-        [s * 0.076, -0.077, rr[2] * 0.9],
-        0.025,
+        [s * 0.003, -0.045, hr[2] * 1.02],
+        [s * 0.04, -0.058, hr[2] * 0.94],
         0.014,
+        0.008,
         is('hiker', 'fisher') ? hair : '#b4aa98',
       );
   if (is('erika')) {
-    const f = frame(h, -0.104, 0.148, 0.098, -0.42, -0.21);
+    const f = frame(hairRoot, -0.104, 0.148, 0.098, -0.42, -0.21);
     for (const s of sides) leaf(f, [0, 0, 0], [s * 0.061, 0.032, 0.006], 0.023, 0.013, '#a85c66');
     ell(f, 0, 0.006, 0.009, 0.017, 0.016, 0.012, '#d0aa75');
   }
+  // The arm joint is stretched, so anything that must keep its shape is built against the stretch.
+  // The top of the arm runs straight down, which keeps its rings level, and closes as a low dome
+  // just above the shoulder line: a rounded shoulder in one seamless surface.
+  const armS = kid ? 1.72 : 1.95,
+    dome = (rx, rz, rise) =>
+      [
+        [1, 0.1],
+        [0.93, 0.37],
+        [0.75, 0.66],
+        [0.45, 0.89],
+      ].map(([t, k]) => [0, 0.004 + (t * rise) / armS, 0, rx * k, rz * k]);
   for (const s of sides) {
-    const j = joint(g, 'arm' + S(s), s * (sh * 0.97), 0.981, 0.002, 0, 0, s * 0.09),
+    const j = limb(
+        joint(
+          g,
+          'arm' + S(s),
+          s * (sh * 0.97 * wide + 0.006),
+          0.981 * torS + torY,
+          0.002,
+          0,
+          0,
+          s * 0.07,
+        ),
+        0.86,
+        armS,
+        0.9,
+      ),
       long =
         coat ||
         uniform ||
@@ -1121,10 +1231,12 @@ export function buildPerson(g, key) {
     tube(
       j,
       [
-        [0, 0, 0, 0.058, 0.065],
-        [s * 0.022, -0.061, -0.002, 0.061, 0.062],
-        [s * 0.035, -0.131, -0.009, 0.052, 0.053],
-        [s * 0.044, -0.206, -0.002, 0.045, 0.047],
+        ...dome(0.058, 0.065, 0.032),
+        [0, 0.004, 0, 0.058, 0.065],
+        [0, -0.016, 0, 0.0595, 0.064],
+        [s * 0.008, -0.061, -0.002, 0.061, 0.062],
+        [s * 0.024, -0.131, -0.006, 0.052, 0.053],
+        [s * 0.038, -0.206, -0.002, 0.045, 0.047],
         [s * 0.046, -0.269, 0.015, 0.038, 0.04],
       ],
       skin,
@@ -1134,16 +1246,17 @@ export function buildPerson(g, key) {
       tube(
         j,
         [
-          [0, 0.027, 0, 0.052, 0.058],
-          [s * 0.014, -0.02, -0.002, 0.072, 0.068],
-          [s * 0.031, -0.083, -0.003, 0.068, 0.066],
-          [
-            s * 0.041,
-            -(long ? 0.246 : 0.118),
-            long ? 0.014 : 0,
-            long ? 0.048 : 0.066,
-            long ? 0.049 : 0.062,
-          ],
+          ...dome(0.07, 0.069, 0.036),
+          [0, 0.004, 0, 0.07, 0.069],
+          [0, -0.018, -0.001, 0.0715, 0.0685],
+          [s * 0.008, -0.06, -0.002, 0.07, 0.067],
+          ...(long
+            ? [
+                [s * 0.023, -0.125, -0.005, 0.063, 0.062],
+                [s * 0.037, -0.2, -0.002, 0.054, 0.055],
+                [s * 0.043, -0.246, 0.01, 0.049, 0.05],
+              ]
+            : [[s * 0.021, -0.118, -0.003, 0.066, 0.062]]),
         ],
         sc,
         12,
@@ -1171,15 +1284,23 @@ export function buildPerson(g, key) {
           [s * 0.051, -0.22, 0.081, 0.021],
           [s * 0.051, -0.214, 0.117, 0.023],
           [s * 0.051, -0.247, 0.137, 0.021],
-          [s * 0.051, -0.812, 0.152, 0.015],
+          [s * 0.051, -0.636, 0.152, 0.015],
         ],
         '#92775c',
         9,
       );
     }
     if (s > 0 && is('bugcatcher')) {
-      stem(j, [s * 0.04, -0.367, 0.041], [s * 0.11, 0.183, -0.071], 0.011, 0.011, '#a48b65');
-      const f = frame(j, s * 0.127, 0.257, -0.076, 0.23, 0, -0.28);
+      stem(j, [s * 0.04, -0.367, 0.041], [s * 0.112, 0.2, -0.072], 0.011, 0.011, '#a48b65');
+      const f = frame(
+        frame(j, s * 0.127, 0.257, -0.076, 0, 0, 0, 1 / 0.86, 1 / armS, 1 / 0.9),
+        0,
+        0,
+        0,
+        0.23,
+        0,
+        -0.28,
+      );
       torus(f, 0, 0, 0, 0.117, 0.009, '#ad926d');
       for (let i = -2; i <= 2; i++) {
         const x = i * 0.039,
