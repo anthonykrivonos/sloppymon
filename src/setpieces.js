@@ -56,8 +56,9 @@ const paint = () =>
   new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, side: T.DoubleSide });
 const bakedMat = paint();
 // Trees and boulders use this paint: a crown or rock that comes between the camera and the
-// player dissolves instead of filling the screen. Buildings stay solid; the camera stays out.
-const softMat = nearFade(paint(), 1.4, 4.2);
+// player dissolves, right at the lens and all along the line of sight, instead of hiding them.
+// Buildings stay solid; the camera stays out.
+const softMat = nearFade(paint(), 1.4, 4.2, true);
 const melts = /^p:(oak|pine|birch|sakura|palm|deadTree|boulder)|^arch$/;
 // Fuse each art prototype to a single indexed, vertex-coloured mesh before instancing.
 // This preserves the shape and per-face paint without paying one draw per shingle or leaf.

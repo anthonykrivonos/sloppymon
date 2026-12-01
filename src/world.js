@@ -6,6 +6,7 @@ import { createSets, walkHeight, walkableGround, made } from './setpieces.js';
 import { Finish } from './finish.js';
 import { createPacer } from './pacing.js';
 import { clearView } from './camera.js';
+import { sightFocus } from './dissolve.js';
 import { fitCreature } from './scale.js';
 import { setupPicture, createDaylight } from './render/light.js';
 import { BattleView, shadow } from './encounter-scene.js';
@@ -586,6 +587,13 @@ export class World {
     this.cam.position.copy(this.cameraPoint);
     this.cam.lookAt(target);
     this.cam.updateProjectionMatrix();
+    // Soft scenery between the camera and the player melts away (not in photo mode, where the
+    // picture is the player's to frame).
+    if (inRoom || title || photo) sightFocus.value.set(0, 0, 0);
+    else {
+      this.cam.updateMatrixWorld();
+      sightFocus.value.set(x, h + 1, z).applyMatrix4(this.cam.matrixWorldInverse);
+    }
     if (!inRoom) {
       const { day, dusk } = this.daylight.update(title ? 0 : daySeconds, x, h, z);
       this.land.update(
