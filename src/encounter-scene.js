@@ -56,7 +56,7 @@ export function shadow(size = 0.8) {
   m.renderOrder = 1;
   return m;
 }
-function stageEnv(biome, indoor, town) {
+function stageEnv(biome, indoor, town, bout) {
   const g = new T.Group(),
     rng = rand32(90),
     cave = biome === 'cave' || biome === 'plateau',
@@ -65,7 +65,9 @@ function stageEnv(biome, indoor, town) {
   const disc = (color, x, y, z, r, h, s = 1) => piece(g, cyl, color, x, y, z, r, h, r * s);
   if (indoor) {
     const court = new T.Group();
-    gymSet(court, town);
+    // The hall also learns which room the fight is in and who the opponent is, so the League
+    // can give each of its five trainers a chamber and Silph its own floor.
+    gymSet(court, town, bout);
     court.position.y = -0.058;
     g.add(court);
   } else {
@@ -216,14 +218,17 @@ export class BattleView {
     this.scene.add(m);
   }
   enter(state, biome, room) {
-    let k = (room ? 'room:' + room.town : biome) || 'route1';
+    const bout = room
+      ? { room: room.id, trainer: String(state.battle.trainer || '').toLowerCase() }
+      : null;
+    let k = (room ? `room:${room.town}:${bout.room}:${bout.trainer}` : biome) || 'route1';
     if (k !== this.key) {
       if (this.env) {
         this.scene.remove(this.env);
         this.env.geometry.dispose();
       }
       this.key = k;
-      this.env = stageEnv(biome, !!room, room?.town);
+      this.env = stageEnv(biome, !!room, room?.town, bout);
       this.scene.add(this.env);
       this.scene.background.set(room ? '#b7baa8' : '#b8d3ce');
       this.scene.fog.color.copy(this.scene.background);

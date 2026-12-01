@@ -12,7 +12,9 @@ const halls = {
   viridian: ['feather', '#68746a', '#adb6a0', '#d5bb79'],
   indigo: ['stone', '#645d7c', '#afa8ba', '#d7bd7c'],
 };
-export function gymSet(g, town = 'indigo') {
+/** Builds the hall a trainer battle is fought in into `g`. `bout` tells which room the fight
+ * started in and who the opponent is: { room: building id, trainer: name in lower case }. */
+export function gymSet(g, town = 'indigo', bout = null) {
   const [badge, dark, pale, gold] = halls[town] || halls.indigo,
     stone = town === 'pewter',
     plant = ['celadon', 'fuchsia', 'viridian'].includes(town),
