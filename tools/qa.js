@@ -1,4 +1,5 @@
 // A real DOM/WebGL playthrough. Run on the isolated QA origin only; never touches the main game's save.
+import { roomFree } from '../src/roomwalk.js';
 const key = 'kanto.field.journey.v1',
   frame = document.querySelector('iframe'),
   status = document.querySelector('#status'),
@@ -106,6 +107,50 @@ async function e() {
   tap('KeyE');
   await nextFrame();
 }
+// Walks over a room's floor to the free spot nearest a point, whatever furniture the room has:
+// it reads the room's plan from the game and finds a way by the game's own walking rule. The
+// spot must be within `within` metres of the point.
+async function walkInRoom(to, within) {
+  const d = diag(),
+    plan = d.roomPlan,
+    step = 0.25,
+    at = (i, j) => [i * step, j * step],
+    start = [Math.round(d.localX / step), Math.round(d.localZ / step)],
+    came = new Map([[start.join(','), null]]),
+    queue = [start];
+  let end = start,
+    best = Infinity;
+  while (queue.length) {
+    const [i, j] = queue.shift(),
+      [x, z] = at(i, j),
+      off = Math.hypot(x - to.x, z - to.z);
+    if (off < best) {
+      best = off;
+      end = [i, j];
+    }
+    for (const [di, dj] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const next = [i + di, j + dj];
+      if (!came.has(next.join(',')) && roomFree(plan, ...at(...next))) {
+        came.set(next.join(','), [i, j]);
+        queue.push(next);
+      }
+    }
+  }
+  // The walk stops up to 0.43 m short of each corner.
+  assert(
+    best < within - 0.45,
+    `No way across ${d.room} to (${to.x}, ${to.z}): ${best.toFixed(2)} m`,
+  );
+  const way = [];
+  for (let node = end; node; node = came.get(node.join(','))) way.unshift(node);
+  for (let k = 2; k < way.length - 1; k += 2) await walk(...at(...way[k]));
+  await walk(...at(...end));
+}
 const speech = () => doc().querySelector('#fu-speech')?.textContent || '';
 const close = () => tap('Escape');
 async function test() {
@@ -138,11 +183,11 @@ async function test() {
     await walk(x, z);
   await e();
   assert(diag().room === 'mart-viridian', 'Viridian Mart door');
-  await walk(0, 0.18);
+  await walkInRoom(diag().roomPlan.npc, 2.45);
   await e();
   assert(diag().parcel && /parcel/i.test(speech()), 'Oak parcel');
   close();
-  await walk(0, 4.58);
+  await walkInRoom({ x: 0, z: 4.74 }, 1);
   await e();
   assert(diag().mode === 'field', 'Return outdoors');
   pass('Walked Route 1, entered the Mart, collected parcel, exited');
@@ -233,7 +278,7 @@ async function test() {
   await until(() => diag()?.playing, 'Load staged gym fixture');
   await e();
   assert(diag().room === 'gym-pewter', 'Gym entrance');
-  await walk(0, -0.28);
+  await walkInRoom(diag().roomPlan.npc, 2.45);
   await e();
   await until(() => diag().mode === 'battle', 'Brock challenge');
   assert(find('ball').disabled && find('run').disabled, 'No catching trainers or running');

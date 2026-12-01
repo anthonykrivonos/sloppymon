@@ -30,10 +30,9 @@ async function bundle(file) {
   if (!result.success) throw new Error(result.logs.map(String).join('\n'));
   return result.outputs[0].text();
 }
-const bundles = { '/models.js': 'models.js', '/tour.js': 'tour.js' };
+const bundles = { '/models.js': 'models.js', '/tour.js': 'tour.js', '/qa.js': 'qa.js' };
 await Promise.all(Object.values(bundles).map(bundle)); // fail at start, not on first use
 const pages = { '/': 'qa.html', '/tour': 'tour.html', '/models': 'models.html' };
-const scripts = { '/qa.js': 'qa.js' };
 const shots = path.join(root, '.playtest/tour');
 
 function baseGame() {
@@ -146,12 +145,7 @@ const server = Bun.serve({
       });
     }
     if (!/^\/[\w.-]+$/.test(url.pathname)) return new Response('Not found', { status: 404 });
-    const f = Bun.file(
-      path.join(
-        root,
-        scripts[url.pathname] ? 'tools/' + scripts[url.pathname] : 'dist/' + url.pathname.slice(1),
-      ),
-    );
+    const f = Bun.file(path.join(root, 'dist/' + url.pathname.slice(1)));
     return (await f.exists())
       ? new Response(f, { headers: { 'Cache-Control': 'no-cache' } })
       : new Response('Not found', { status: 404 });

@@ -951,6 +951,17 @@ function diagnostics() {
     localZ: +(room ? roomPos.z : game.player.z).toFixed(2),
     near: near?.v?.id || near?.v?.species || near?.kind,
     room: room?.id || null,
+    // The floor plan of the room the player is in, for the playtest to find its way.
+    roomPlan:
+      room && world?.room
+        ? {
+            bounds: world.room.bounds,
+            solids: world.room.solids,
+            npc: world.room.npc,
+            cast: (world.room.cast || []).map(({ x, z, reach }) => ({ x, z, reach })),
+            warps: world.room.warps,
+          }
+        : null,
     location: placeAt(game.player.x, game.player.z).name,
     visited: [...visited],
     parcel: !!game.flags.parcel,
