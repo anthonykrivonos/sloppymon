@@ -28,6 +28,8 @@ import {
   hood,
   eye,
   eyes,
+  cornea,
+  mandible,
   keenEye,
   slitEye,
   nose,
@@ -312,9 +314,10 @@ function hitmon(g, n) {
   sculpt(h, 'hitmonlee body', br.shape, 0, 0, 0, ...br, c);
   for (const s of sides) {
     const e = surf(h, O, br, s * 0.42, 0.42, 0.002);
-    ell(e, 0, 0, 0, 0.06, 0.04, 0.014, ink, 0, 0, s * 0.3);
-    ell(e, 0, -0.003, 0.007, 0.05, 0.03, 0.012, '#f6f3e6', 0, 0, s * 0.3);
-    ell(e, -s * 0.008, -0.004, 0.014, 0.016, 0.022, 0.006, ink);
+    cornea(frame(e, 0, 0, 0, 0, 0, s * 0.3), 0.06, 0.035, '#45322a', c, 0.021, {
+      sclera: '#f6f3e6',
+      irisRadius: 0.51,
+    });
     const a = joint(g, 'arm' + S(s), s * 0.2, 0.86, 0.02, 0, 0, s * 0.25);
     tube(
       a,
@@ -1101,6 +1104,17 @@ function magmar(g) {
     ],
     yel,
     16,
+  );
+  tube(
+    mandible(h, [0, -0.065, r[2] * 0.64]),
+    [
+      [0, -0.078, r[2] * 0.73, 0.078, 0.023],
+      [0, -0.088, r[2] + 0.042, 0.084, 0.018],
+      [0, -0.083, r[2] + 0.12, 0.055, 0.012],
+      [0, -0.076, r[2] + 0.15, 0.018, 0.007],
+    ],
+    yel,
+    12,
   );
   for (const s of sides) {
     keenEye(h, O, r, s, {

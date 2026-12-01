@@ -89,6 +89,40 @@ function star(g, n) {
         0.009,
         layer ? '#a18bb4' : evo ? '#b9a5c7' : '#d2b48e',
       );
+      // Paired podia along each ambulacral groove on the unseen feeding side, leaving the
+      // five-point outline and the jewel on the aboral side uninterrupted.
+      if (!evo || layer)
+        for (const s of sides) {
+          for (let k = 0; k < 6; k++) {
+            const y = 0.13 + k * 0.039,
+              w = 0.01 * (1 - k * 0.09),
+              x = s * (0.048 - 0.005 * k),
+              z = -0.093 + k * 0.01;
+            stem(
+              rr,
+              [x, y, z],
+              [x + s * 0.003, y - 0.005, z - 0.01],
+              w,
+              w * 0.74,
+              layer ? back : c,
+              6,
+            );
+            ell(
+              rr,
+              x + s * 0.003,
+              y - 0.005,
+              z - 0.012,
+              w * 1.18,
+              w * 1.1,
+              w * 0.44,
+              layer ? back : c,
+              0,
+              0,
+              0,
+              0,
+            );
+          }
+        }
       if (!evo && i === 2) {
         for (const [y, w, d] of [
           [0.206, 0.101, 0.076],

@@ -56,41 +56,80 @@ import {
   aim,
   rounded,
   aside,
+  paint,
+  cornea,
+  mouthTrace,
+  mouthStroke,
+  marking,
 } from './kit.js';
 const side = S;
 // Pikachu and Raichu.
 function pika(g, n) {
   const rai = n === 'raichu',
-    gold = rai ? '#eca443' : '#f8ce43',
-    brown = rai ? '#784d44' : '#875033',
-    tip = '#383235',
-    paw = rai ? brown : gold;
+    ground = rai ? '#eca443' : '#f8ce43',
+    stripe = rai ? '#784d44' : '#875033',
+    fur = (col, size, flow = [0, -0.55, -1], thin = 0) =>
+      paint(col, 'fur', { size, flow, thin, finish: 0.39 }),
+    gold = fur(ground, 0.014),
+    brown = fur(stripe, 0.014),
+    face = fur(ground, 0.0045),
+    ear = fur(ground, 0.003, [0, 1, -0.1], 0.72),
+    tip = fur('#383235', 0.004, [0, 1, -0.1], 0.72),
+    paw = fur(rai ? stripe : ground, 0.0027, [0, -0.6, 1]),
+    pad = paint('#bd8077', 'skin', { size: 0.00035, finish: 0.32 }),
+    lip = paint('#604039', 'skin', { size: 0.0003, finish: 0.69 });
   // a pear of a body with no neck: the hips are its widest part
   const tummy = [0, rai ? 0.42 : 0.398, -0.033],
     B = frame(g, ...tummy),
     br = [rai ? 0.3 : 0.29, rai ? 0.385 : 0.365, rai ? 0.25 : 0.24];
-  br.shape = (x, y, z) => [x * (1 - 0.22 * y), y, z * (1 - 0.18 * y) - 0.03 * (1 - y * y)];
-  sculpt(B, rai ? 'raichu body' : 'pikachu body', br.shape, 0, 0, 0, ...br, gold, 0, 0, 0, 40);
-  if (rai) patch(B, O, br, 0, -0.14, 0.97, 1.08, '#fff1b8');
-  // two brown stripes across the back
-  for (let k = 0; k < 2; k++)
-    patch(
-      B,
-      O,
-      br,
-      PI,
-      0.03 + k * 0.42,
-      1.2 - k * 0.12,
-      0.105,
-      brown,
-      -0.04,
-      (t) => 1 + 0.12 * Math.cos(3 * t),
+  // Paired gluteal mass below the waist, shoulder blades and a continuous breast over the ribs.
+  br.shape = (x, y, z) => {
+    const hips = Math.exp(-((y + 0.44) ** 2) / 0.11),
+      ribs = Math.exp(-((y - 0.24) ** 2) / 0.12),
+      back = Math.max(0, -z);
+    return [
+      x * (1 - 0.22 * y + 0.085 * hips - 0.046 * Math.exp(-((y + 0.03) ** 2) / 0.07)),
+      y,
+      z * (1 - 0.18 * y + 0.055 * ribs) -
+        0.03 * (1 - y * y) -
+        0.043 * back * ribs * Math.exp(-((Math.abs(x) - 0.46) ** 2) / 0.075),
+    ];
+  };
+  const saddle = marking(gold, brown, (x, y, z) => {
+    if (z >= 0) return 0;
+    const u = Math.atan2(x, -z),
+      lat = Math.asin(Math.max(-1, Math.min(1, y)));
+    return Math.max(
+      ...[0, 1].map((k) =>
+        ease(
+          (1 -
+            (u / (1.2 - 0.12 * k)) ** 2 -
+            ((lat - 0.035 - 0.42 * k + 0.035 * Math.sin(3 * u)) / 0.113) ** 2) *
+            4,
+        ),
+      ),
     );
+  });
+  sculpt(B, rai ? 'raichu body' : 'pikachu body', br.shape, 0, 0, 0, ...br, saddle, 0, 0, 0, 64);
+  if (rai) patch(B, O, br, 0, -0.14, 0.97, 1.08, fur('#fff1b8', 0.012));
+  // The brown bands are pigment within the dorsal guard coat, not strips over it.
   for (const s of sides) {
     const j = joint(g, 'leg' + side(s), s * 0.16, 0.15, -0.03),
       fw = rai ? 0.122 : 0.106,
       fl = rai ? 0.2 : 0.165;
-    ell(j, s * 0.012, 0.02, -0.02, 0.115, 0.115, 0.125, gold);
+    loft(
+      j,
+      [
+        [s * 0.012, 0.124, -0.038, 0.04, 0.044],
+        [s * 0.018, 0.084, -0.033, 0.094, 0.109],
+        [s * 0.025, 0.022, -0.006, 0.12, 0.13],
+        [s * 0.033, -0.032, 0.017, 0.103, 0.098],
+        [s * 0.025, -0.069, -0.038, 0.059, 0.081],
+        [s * 0.02, -0.088, -0.054, 0.046, 0.051],
+      ],
+      gold,
+      { n: 24 },
+    );
     // a long foot with three toes
     ell(j, s * 0.02, -0.085, 0.05, fw, 0.062, fl, paw, -0.05);
     for (const i of [-1, 0, 1])
@@ -103,6 +142,30 @@ function pika(g, n) {
         0.05,
         fw * 0.52,
         paw,
+      );
+    for (const i of [-1, 0, 1]) {
+      const x = s * 0.02 + i * fw * 0.56,
+        z = 0.05 + fl * 1.28 - Math.abs(i) * 0.022;
+      fang(
+        j,
+        [x, -0.091, z],
+        [x, -0.104, z + 0.018],
+        0.008,
+        paint('#c0a58c', 'horn', { finish: 0.63 }),
+      );
+    }
+    // Glabrous metatarsal and digital pads, flush with the sole rather than beads under it.
+    ell(j, s * 0.02, -0.138, 0.045, 0.054, 0.01, 0.073, pad, -0.05);
+    for (const i of [-1, 0, 1])
+      ell(
+        j,
+        s * 0.02 + i * fw * 0.56,
+        -0.135,
+        0.05 + fl * 0.88 - Math.abs(i) * 0.022,
+        fw * 0.21,
+        0.007,
+        fl * 0.23,
+        pad,
       );
     const a = joint(g, 'arm' + side(s), s * 0.215, rai ? 0.585 : 0.56, 0.1, 0, 0, s * 0.3);
     tube(
@@ -118,6 +181,7 @@ function pika(g, n) {
     );
     // the paw and its five short fingers
     ell(a, -s * 0.018, -0.2, 0.09, 0.056, 0.044, 0.05, paw, 0.5);
+    ell(a, -s * 0.018, -0.236, 0.088, 0.032, 0.01, 0.028, pad, 0.36);
     for (let i = 0; i < 5; i++) {
       const u = (i - 2) / 2;
       stem(
@@ -137,22 +201,25 @@ function pika(g, n) {
     r = rai ? [0.36, 0.31, 0.29] : [0.357, 0.294, 0.302];
   // a head wider than tall, with full cheeks low on its sides
   r.shape = (x, y, z) => {
-    const c = Math.max(0, 1 - ((y + 0.38) / 0.6) ** 2);
-    return [x * (1 + 0.09 * c), y, z * (1 + 0.025 * c)];
+    const cheek = Math.max(0, 1 - ((y + 0.38) / 0.6) ** 2),
+      front = ease((z - 0.38) / 0.6),
+      top = Math.exp(-((y + 0.24) ** 2) / 0.118),
+      pads = Math.exp(-((Math.abs(x) - 0.23) ** 2) / 0.061),
+      muzzle = front * top * (0.12 + 0.21 * pads),
+      socket = Math.exp(-((Math.abs(x) - 0.48) ** 2) / 0.022 - (y - 0.15) ** 2 / 0.026) * front;
+    return [
+      x * (1 + 0.09 * cheek - 0.13 * Math.max(0, -y)),
+      y + front * 0.024 * top,
+      z * (1 + 0.025 * cheek) + muzzle - 0.066 * socket,
+    ];
   };
-  sculpt(h, rai ? 'raichu head' : 'pikachu head', r.shape, 0, 0, 0, ...r, gold, 0, 0, 0, 40);
+  const pouch = marking(face, fur(rai ? '#ffdb56' : '#dc493e', 0.0018), (x, y, z) => {
+    const lon = Math.atan2(Math.abs(x), z),
+      lat = Math.asin(Math.max(-1, Math.min(1, y)));
+    return ease((1 - ((lon - 0.984) / 0.35) ** 2 - ((lat + 0.26) / 0.32) ** 2) * 2.95);
+  });
+  sculpt(h, rai ? 'raichu head' : 'pikachu head', r.shape, 0, 0, 0, ...r, pouch, 0, 0, 0, 88);
   for (const s of sides) {
-    patch(
-      h,
-      O,
-      r,
-      s * 0.945,
-      -0.265,
-      rai ? 0.31 : 0.32,
-      rai ? 0.286 : 0.32,
-      rai ? '#ffdb56' : '#e8493d',
-      s * 0.06,
-    );
     const e = joint(
       h,
       'ear' + side(s),
@@ -164,25 +231,32 @@ function pika(g, n) {
       -s * (rai ? 0.48 : s > 0 ? 0.48 : 0.3),
     );
     if (!rai) {
-      // long ears with black tips
-      tube(
+      // The bare pinna is an arc in the ear itself: no pink badge floating over the coat.
+      loft(
         e,
         [
           [0, -0.03, 0, 0.04, 0.036],
           [0, 0.01, 0, 0.052, 0.046],
-          [s * 0.007, 0.08, 0, 0.081, 0.064],
-          [s * 0.018, 0.174, -0.007, 0.091, 0.061],
-          [s * 0.025, 0.293, -0.023, 0.071, 0.052],
+          [s * 0.007, 0.08, 0, 0.081, 0.034],
+          [s * 0.018, 0.174, -0.007, 0.091, 0.031],
+          [s * 0.025, 0.293, -0.023, 0.071, 0.025],
         ],
-        gold,
-        16,
+        ear,
+        {
+          n: 24,
+          belly: {
+            col: paint('#cb9784', 'skin', { finish: 0.32, thin: 0.9, size: 0.00032 }),
+            half: (u) => 0.04 + 0.59 * Math.sin(PI * u) ** 1.12,
+            at: PI / 2,
+          },
+        },
       );
       tube(
         e,
         [
-          [s * 0.025, 0.292, -0.023, 0.0713, 0.0523],
-          [s * 0.025, 0.353, -0.032, 0.057, 0.044],
-          [s * 0.019, 0.433, -0.052, 0.029, 0.023],
+          [s * 0.025, 0.292, -0.023, 0.0713, 0.0253],
+          [s * 0.025, 0.353, -0.032, 0.057, 0.019],
+          [s * 0.019, 0.433, -0.052, 0.029, 0.011],
           [s * 0.005, 0.49, -0.072, 0.001],
         ],
         tip,
@@ -213,7 +287,7 @@ function pika(g, n) {
         ]),
         0,
         0.04,
-        brown,
+        fur(stripe, 0.004, [0.3, 1, 0], 0.7),
         0.012,
       );
       cut(
@@ -233,14 +307,66 @@ function pika(g, n) {
         ]),
         0.03,
         0.008,
-        '#f4c765',
+        paint('#f4c765', 'skin', { thin: 0.84, finish: 0.33 }),
         0.003,
       );
     }
   }
-  eyes(h, O, r, { lon: 0.535, lat: 0.14, w: 0.052, h: 0.068, iris: '#74503b' });
-  nose(h, 0, -0.031, r[2] * 1.005, 0.028);
-  smile(h, 0, -0.095, r[2] * 0.956, 0.092, 0.024, '#503634');
+  for (const s of sides) {
+    cornea(surf(h, O, r, s * 0.565, 0.155, 0.006), 0.054, 0.056, '#684731', ground, 0.034, {
+      pupilRadius: 0.7,
+    });
+    for (let i = 0; i < 3; i++) {
+      const f = surf(h, O, r, s * (0.3 + i * 0.073), -0.31 + 0.047 * (i % 2), 0.0007);
+      ell(f, 0, 0, 0, 0.0045, 0.0034, 0.0028, paint('#a67d4c', 'skin', { size: 0.0004 }));
+      line(
+        f,
+        [
+          [0, 0, 0.001],
+          [s * 0.026, 0.002 + i * 0.002, 0.012],
+          [s * (0.073 + i * 0.009), 0.008 - i * 0.007, 0.02],
+          [s * (0.108 + i * 0.011), 0.014 - i * 0.01, 0.012],
+        ],
+        0.00145,
+        paint('#806b50', 'hair', { size: 0.0003, flow: [s, 0.05, 0.1] }),
+        5,
+      );
+    }
+  }
+  const sn = surf(h, O, r, 0, -0.165, 0.003);
+  nose(sn, 0, 0, 0, 0.033, paint('#3c2e26', 'skin', { size: 0.00027, finish: 0.92 }));
+  for (const s of sides)
+    ell(
+      sn,
+      s * 0.014,
+      0.002,
+      0.018,
+      0.0065,
+      0.0032,
+      0.002,
+      paint('#251d1a', 'skin', { finish: 0.89 }),
+      0,
+      0,
+      s * 0.26,
+      0,
+    );
+  mouthTrace(
+    h,
+    O,
+    r,
+    [
+      [-0.43, -0.355],
+      [-0.25, -0.408],
+      [-0.09, -0.39],
+      [0, -0.367],
+      [0.09, -0.39],
+      [0.25, -0.408],
+      [0.43, -0.355],
+    ],
+    0.0046,
+    lip,
+    0.0032,
+  );
   const t = joint(
     g,
     'tail',
@@ -280,7 +406,7 @@ function pika(g, n) {
       ],
       0,
       0.034,
-      '#ffd649',
+      fur('#ffd649', 0.006, [0.65, 1, 0]),
       0.012,
     );
   } else {
@@ -327,8 +453,8 @@ function pika(g, n) {
         [-0.028, 0.234],
         [0.08, 0.13],
       ];
-    cut(f, bolt, 0, 0.036, '#f8c93e', 0.013);
-    cut(f, root, 0, 0.042, brown, 0.013);
+    cut(f, bolt, 0, 0.036, fur('#f8c93e', 0.009, [0.9, 0.7, 0]), 0.013);
+    cut(f, root, 0, 0.042, fur(stripe, 0.009, [0.75, 1, 0]), 0.013);
   }
   return { h: rai ? 1.35 : 1.05, gait: 'scamper' };
 }
@@ -1329,27 +1455,45 @@ function monkey(g, n) {
     tan = '#a8754f',
     h = joint(g, 'head', 0, 0.52, 0),
     r = evo ? [0.34, 0.33, 0.31] : [0.3, 0.29, 0.28];
-  ell(h, ...O, ...r, c, 0, 0, 0, 2);
-  // shaggy fur: tufts all round except across the face
-  for (let i = 0; i < 90; i++) {
-    const a = i * 2.39996,
-      lat = Math.asin(-0.92 + (i / 89) * 1.9),
-      k = Math.cos(lat),
-      x = Math.sin(a) * k,
+  // Shag is a coat over one body. Broad locks are sculpted into its surface; only a few
+  // slender guard tufts break the silhouette, instead of separate clods buried in the cheeks.
+  const fleece = paint(c, 'fur', {
+      size: evo ? 0.037 : 0.031,
+      flow: [0, -0.87, -0.43],
+      finish: 0.38,
+    }),
+    mask = marking(
+      fleece,
+      paint(c, 'fur', { size: 0.0045, flow: [0, -0.42, -1] }),
+      (x, y, z) => ease((z - 0.51) * 3) * ease((0.61 - Math.abs(x)) * 5) * ease((0.66 - y) * 5),
+    );
+  r.shape = (x, y, z) => {
+    const exposed = 1 - ease((z - 0.43) * 2.5),
+      u = Math.atan2(x, z),
+      locks = exposed * (0.033 * Math.sin(11 * u + 4 * y) + 0.019 * Math.sin(19 * u - 5 * y)),
+      cheek = 0.08 * Math.exp(-((y + 0.11) ** 2) / 0.21),
+      brow =
+        0.047 * Math.exp(-((Math.abs(x) - 0.46) ** 2) / 0.06 - (y - 0.38) ** 2 / 0.07) * ease(z);
+    return [x * (1 + locks + cheek - 0.047 * y), y * (1 + locks * 0.4), z * (1 + locks) + brow];
+  };
+  sculpt(h, evo ? 'primeape shag' : 'mankey shag', r.shape, 0, 0, 0, ...r, mask, 0, 0, 0, 48);
+  for (let i = 0; i < 25; i++) {
+    const lon = i * 2.39996,
+      lat = Math.asin(-0.82 + (1.7 * i) / 24),
+      x = Math.sin(lon) * Math.cos(lat),
       y = Math.sin(lat),
-      z = Math.cos(a) * k;
-    if (z > 0.45 && Math.abs(x) < 0.7 && y < 0.55 && y > -0.6) continue;
-    tuft(
+      z = Math.cos(lon) * Math.cos(lat);
+    if (z > 0.38) continue;
+    const [a, b, d] = r.shape(x, y, z);
+    blade(
       h,
-      [x * r[0] * 0.86, y * r[1] * 0.86, z * r[2] * 0.86],
-      [
-        x * r[0] * (1.24 + (i % 3) * 0.06),
-        y * r[1] * 1.2 - 0.05,
-        z * r[2] * (1.24 + (i % 3) * 0.06),
-      ],
-      0.07,
-      0.05,
-      c,
+      [a * r[0] * 0.95, b * r[1] * 0.98, d * r[2] * 0.96],
+      [a * r[0] * 1.1, b * r[1] - 0.043, d * r[2] * 1.1],
+      0.019 + (i % 3) * 0.002,
+      0.009,
+      fleece,
+      [0, -0.009, -0.006],
+      7,
     );
   }
   for (const s of sides) {
@@ -1399,8 +1543,39 @@ function monkey(g, n) {
         '#6f6d76',
         14,
       );
-    ell(a, s * 0.15, -0.3, 0.14, 0.085, 0.085, 0.085, tan);
-    for (const i of [-1, 0, 1]) ell(a, s * 0.15 + i * 0.04, -0.31, 0.2, 0.026, 0.04, 0.034, tan);
+    loft(
+      a,
+      [
+        [s * 0.15, -0.247, 0.115, 0.043, 0.047],
+        [s * 0.15, -0.274, 0.134, 0.066, 0.056],
+        [s * 0.15, -0.307, 0.15, 0.078, 0.062],
+        [s * 0.15, -0.329, 0.17, 0.066, 0.044],
+      ],
+      tan,
+      { n: 15 },
+    );
+    for (const i of [-1, 0, 1])
+      tube(
+        a,
+        [
+          [s * 0.15 + i * 0.039, -0.305, 0.176, 0.023],
+          [s * 0.15 + i * 0.041, -0.321, 0.205, 0.024],
+          [s * 0.15 + i * 0.039, -0.341, 0.209, 0.019],
+          [s * 0.15 + i * 0.036, -0.348, 0.19, 0.011],
+        ],
+        tan,
+        9,
+      );
+    tube(
+      a,
+      [
+        [s * 0.101, -0.28, 0.155, 0.023],
+        [s * 0.085, -0.303, 0.185, 0.023],
+        [s * 0.103, -0.321, 0.199, 0.014],
+      ],
+      tan,
+      9,
+    );
     const l = joint(g, 'leg' + S(s), s * 0.15, 0.28, 0.0);
     tube(
       l,
@@ -1427,8 +1602,39 @@ function monkey(g, n) {
     for (const i of [-1, 1]) ell(l, s * 0.014 + i * 0.03, -0.228, 0.16, 0.03, 0.03, 0.045, tan);
   }
   const sn = frame(h, 0, -0.04, r[2] * 0.93, -0.05);
-  ell(sn, 0, 0, 0, 0.1, 0.075, 0.07, '#eaa69f');
-  for (const s of sides) ell(sn, s * 0.038, 0.004, 0.062, 0.016, 0.026, 0.01, '#a5636a');
+  const nr = [0.102, 0.068, 0.071];
+  nr.shape = (x, y, z) => {
+    const naris = Math.exp(-((Math.abs(x) - 0.4) ** 2) / 0.021 - (y - 0.06) ** 2 / 0.1) * ease(z);
+    return [x * (1 - 0.11 * y), y * (1 - 0.09 * Math.max(0, -y)), z - 0.27 * naris];
+  };
+  sculpt(
+    sn,
+    'ape nasal disc',
+    nr.shape,
+    0,
+    0,
+    0,
+    ...nr,
+    paint('#d7978d', 'skin', { size: 0.00045, finish: 0.78 }),
+    0,
+    0,
+    0,
+    34,
+  );
+  for (const s of sides)
+    patch(
+      sn,
+      O,
+      nr,
+      s * 0.42,
+      0.063,
+      0.123,
+      0.25,
+      paint('#805553', 'skin', { size: 0.0003, finish: 0.73 }),
+      s * 0.075,
+      null,
+      0.001,
+    );
   if (evo) {
     const v = surf(h, O, r, 0.85, 0.72, 0.004);
     for (const s of sides) {
@@ -1498,7 +1704,7 @@ function snorlax(g) {
   );
   for (const s of sides) {
     fang(h, [s * 0.208, 0.154, -0.028], [s * 0.264, 0.335, -0.065], 0.098, c);
-    eye(h, O, r, s, { lon: 0.48, lat: 0.116, style: 'slit', w: 0.071, h: 0.047 });
+    eye(h, O, r, s, { lon: 0.48, lat: 0.116, style: 'slit', w: 0.071, h: 0.047, lid: be });
     // short heavy arms that end in five pale claws
     const a = arm(g, s, 0.475, 0.86, 0.02, 0.371, 0.16, c, { out: 0.103, front: 0.119 });
     for (let k = 0; k < 5; k++) {
@@ -1515,7 +1721,7 @@ function snorlax(g) {
     foot(j, 0, -0.035, 0.118, 0.195, 0.145, 0.215, be, ivory, 3);
     ell(j, 0, -0.035, 0.285, 0.118, 0.085, 0.057, '#ae926e');
   }
-  line(
+  mouthStroke(
     h,
     [
       [-0.11, -0.072, 0.262],

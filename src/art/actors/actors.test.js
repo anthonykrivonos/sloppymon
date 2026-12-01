@@ -1,6 +1,15 @@
 import { test, expect } from 'bun:test';
 import * as THREE from 'three';
-import { makeCreature, makePerson, animateActor, gaitSpeed, gaitFor } from '../actors.js';
+import { actorMaterial, SURF } from '../../render/surfaces.js';
+import { buildActor, ell, frame, paint, warp } from './kit.js';
+import {
+  makeCreature,
+  makePerson,
+  animateActor,
+  gaitSpeed,
+  gaitFor,
+  gaitPeriod,
+} from '../actors.js';
 
 const dex =
   `Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr.Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew`.split(
@@ -14,7 +23,7 @@ const box = (g) => new THREE.Box3().setFromObject(g, true);
 const meshes = (g) => {
   const out = [];
   g.traverse((m) => {
-    if (m.isMesh) out.push(m);
+    if (m.isMesh && !m.userData.actorCoat) out.push(m);
   });
   return out;
 };
@@ -33,13 +42,179 @@ test('each of the original 151 species has fitted geometry, finite bounds, paint
     const rigid = meshes(g);
     expect(rigid.length).toBeGreaterThan(0);
     expect(rigid.length).toBeLessThan(25);
+    expect(rigid.reduce((v, m) => v + m.geometry.index.count / 3, 0)).toBeLessThanOrEqual(60000);
     for (const m of rigid) {
+      const { surf, flow, glow, position } = m.geometry.attributes;
+      expect([surf.count, flow.count, glow.count]).toEqual(Array(3).fill(position.count));
+      let clay = 0;
+      for (let i = 0; i < surf.count; i++) if (surf.getX(i) === SURF.clay) clay++;
+      expect(clay, `${name} / ${m.name}: unassigned material`).toBe(0);
       expect(m.geometry.attributes.position.count).toBe(m.geometry.attributes.color.count);
       expect(m.geometry.attributes.position.count).toBe(m.geometry.attributes.normal.count);
       expect(m.geometry.index.count % 3).toBe(0);
       expect(m.geometry.boundingSphere.radius).toBeGreaterThan(0);
     }
   }
+});
+test('surface data survives fusion, mirrors, thinning and instancing', () => {
+  for (const detail of [1, 0.6, 0.35]) {
+    const g = makeCreature('Pikachu', { detail }),
+      kinds = new Set(),
+      lengths = new Set();
+    for (const mesh of meshes(g)) {
+      const { surf, flow, normal, position, glow } = mesh.geometry.attributes;
+      expect([surf.itemSize, flow.itemSize, glow.itemSize]).toEqual([4, 3, 1]);
+      expect([surf.count, flow.count, glow.count]).toEqual(Array(3).fill(position.count));
+      expect(mesh.material).toBe(actorMaterial());
+      let worstLength = 0,
+        worstNormal = 0;
+      for (let i = 0; i < surf.count; i++) {
+        const k = surf.getX(i),
+          v = new THREE.Vector3().fromBufferAttribute(flow, i);
+        worstLength = Math.max(
+          worstLength,
+          Math.abs(v.length() - ([SURF.fur, SURF.hair].includes(k) ? 1 : 0)),
+        );
+        worstNormal = Math.max(
+          worstNormal,
+          Math.abs(v.dot(new THREE.Vector3().fromBufferAttribute(normal, i))),
+        );
+        kinds.add(k);
+        if (k === SURF.fur) lengths.add(Math.round(surf.getY(i) * 10000));
+      }
+      expect(worstLength).toBeLessThan(0.00001);
+      expect(worstNormal).toBeLessThan(0.00001);
+    }
+    expect(kinds).toEqual(
+      new Set([SURF.fur, SURF.skin, SURF.eye, SURF.slime, SURF.horn, SURF.hair]),
+    );
+    expect(lengths.has(140) && lengths.has(18)).toBe(true);
+    expect(Array.isArray(g.userData.coats)).toBe(true);
+    const other = g.clone(true);
+    expect(other.userData.coats).not.toBe(g.userData.coats);
+    for (const shell of other.userData.coats) {
+      expect(other.getObjectById(shell.id)).toBe(shell);
+      expect(g.getObjectById(shell.id)).toBeUndefined();
+    }
+    if (detail < 0.4) expect(g.userData.coats.length).toBe(0);
+  }
+  const sample = buildActor('creature', 'sample', (body) => {
+    warp(body, (x, y, z) => [x, y + 0.4 * x, z]);
+    ell(
+      frame(body, 0, 0, 0, 0, 0, 0, -1, 1, 1),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      paint('#ffffff', 'cloth', { flow: [1, 0, 0] }),
+    );
+    ell(body, 0, 2, 0, 1, 1, 1, '#948575');
+  });
+  const { surf, flow, normal } = meshes(sample)[0].geometry.attributes;
+  let found = false,
+    clay = false;
+  for (let i = 0; i < surf.count; i++) {
+    if (surf.getX(i) === SURF.clay) {
+      clay = true;
+      continue;
+    }
+    if (normal.getZ(i) > 0.98 && flow.getX(i) < -0.9 && flow.getY(i) < -0.25) found = true;
+  }
+  expect(found && clay).toBe(true);
+});
+test('a real eyelid eclipses the cornea and a cry opens the jaw without extra meshes', () => {
+  const g = makeCreature('Pikachu'),
+    m = g.getObjectByName('head paint'),
+    idx = m.morphTargetDictionary,
+    weights = m.morphTargetInfluences,
+    { surf, normal, position } = m.geometry.attributes,
+    n = new THREE.Vector3(),
+    a = new THREE.Vector3(),
+    v = new THREE.Vector3();
+  let count = 0;
+  for (let i = 0; i < surf.count; i++)
+    if (surf.getX(i) === SURF.eye && position.getX(i) > 0) {
+      a.add(v.fromBufferAttribute(position, i));
+      n.add(v.fromBufferAttribute(normal, i));
+      count++;
+    }
+  g.updateMatrixWorld(true);
+  a.multiplyScalar(1 / count).applyMatrix4(m.matrixWorld);
+  n.transformDirection(m.matrixWorld);
+  const ray = new THREE.Raycaster(a.clone().addScaledVector(n, 0.2), n.clone().negate()),
+    seen = () => surf.getX(ray.intersectObject(m, false)[0].face.a);
+  expect(seen()).toBe(SURF.eye);
+  weights[idx.lid] = 1;
+  expect(seen()).toBe(SURF.skin);
+  animateActor(g, 4, 0, 'cry');
+  animateActor(g, 4.34, 0, 'cry');
+  expect(weights[idx.jaw]).toBeGreaterThan(0.9);
+  animateActor(g, 6, 0, 'battle');
+  expect(weights[idx.lid]).toBeGreaterThanOrEqual(0.2);
+  animateActor(g, 7, 0, 'hurt');
+  expect(weights[idx.lid]).toBeLessThan(0);
+  animateActor(g, 8, 0, 'faint');
+  animateActor(g, 8.62, 0, 'faint');
+  expect(weights[idx.lid]).toBe(1);
+  const exceptions = new Set([
+    'Butterfree',
+    'Venomoth',
+    'Venonat',
+    'Beedrill',
+    'Zubat',
+    'Staryu',
+    'Starmie',
+  ]);
+  for (const name of dex) {
+    const body = makeCreature(name, { detail: 0.6 });
+    expect(
+      meshes(body).some((m) => m.morphTargetDictionary?.lid !== undefined),
+      name,
+    ).toBe(!exceptions.has(name));
+  }
+});
+test('all 151 have a quiet habit; two Pikachu blink and charge on independent clocks', () => {
+  for (const name of dex) expect(makeCreature(name).userData.habit, name).toMatch(/\w+ \/ \w+/);
+  const a = makeCreature('Pikachu'),
+    b = makeCreature('Pikachu');
+  a.userData.phase = 0.45;
+  b.userData.phase = 2.85;
+  const A = a.getObjectByName('head paint'),
+    B = b.getObjectByName('head paint'),
+    C = a.getObjectByName('body paint');
+  const read = (m, key) => m.morphTargetInfluences[m.morphTargetDictionary[key]];
+  let independent = 0,
+    blink = 0,
+    still = 0,
+    peak = 0,
+    lo = Infinity,
+    hi = -Infinity;
+  for (let i = 0; i < 1080; i++) {
+    const t = i / 60;
+    animateActor(a, t, 0, 'idle');
+    animateActor(b, t, 0, 'idle');
+    const ca = read(A, 'cheek'),
+      cb = read(B, 'cheek'),
+      rib = read(C, 'breath');
+    peak = Math.max(peak, ca);
+    if (ca > 0.35 && cb < 0.05) independent++;
+    if (read(A, 'lid') > 0.9 && read(B, 'lid') < 0.2) blink++;
+    if (ca < 0.01 && cb < 0.01) still++;
+    lo = Math.min(lo, rib);
+    hi = Math.max(hi, rib);
+  }
+  expect(peak).toBeGreaterThan(0.7);
+  expect(independent).toBeGreaterThan(5);
+  expect(blink).toBeGreaterThan(0);
+  expect(still).toBeGreaterThan(500);
+  expect(hi - lo).toBeGreaterThan(0.85);
+  expect(a.position.lengthSq() + b.position.lengthSq()).toBe(0);
+  animateActor(a, 19, 0, 'faint');
+  animateActor(a, 20, 0, 'faint');
+  expect(read(A, 'cheek')).toBe(0);
+  expect(read(C, 'breath')).toBe(0);
 });
 test('trainers stand on the floor and have independent articulated arms and heads', () => {
   for (const name of roles) {
@@ -108,7 +283,10 @@ test('expedition legends and fossil families are dedicated sculpts with their si
       .join('/');
     expect(seen.has(print)).toBe(false);
     seen.add(print);
-    expect(meshes(g).reduce((n, m) => n + m.geometry.index.count / 3, 0)).toBeLessThan(20000);
+    // The film art brief allows 60k base triangles, excluding coat shells.
+    expect(meshes(g).reduce((n, m) => n + m.geometry.index.count / 3, 0)).toBeLessThanOrEqual(
+      60000,
+    );
     for (const [t, motion, mood] of [
       [0.3, 0, 'idle'],
       [1.7, 1, 'battle'],
@@ -289,6 +467,10 @@ test('the detail option thins the mesh and leaves the shape, joints and userData
       expect(Math.abs(b.min[k] - a.min[k])).toBeLessThan(h * 0.04);
     }
     expect(Math.abs(b.min.y)).toBeLessThan(h * 0.02);
+    if (!name.startsWith('@')) {
+      expect(b.min.y).toBeCloseTo(0, 5);
+      expect(b.max.y).toBeCloseTo(full.userData.height, 5);
+    }
     animateActor(low, 1.3, 1.5, 'attack');
     expect(Number.isFinite(box(low).max.y)).toBe(true);
   }
@@ -364,7 +546,6 @@ test('a person walks on planted feet with bending knees, and runs with a lean an
   expect(Math.max(...sway) - Math.min(...sway)).toBeGreaterThan(0.04);
   expect(gaitSpeed(red, 2)).toBeGreaterThan(gaitSpeed(red, 1) * 3);
   expect(gaitSpeed(red, 1)).toBeGreaterThan(1);
-  expect(gaitSpeed(makeCreature('Pikachu'), 1)).toBe(0);
 });
 test('moods run from their start: a strike winds up and lunges, a blow knocks back, a faint stays down', () => {
   const at = (g, mood, since) => {
@@ -499,6 +680,34 @@ test('creatures walk, strike and reel with their feet on the floor', () => {
     }
   }
 });
+test('both pairs of paws in a bound touch the floor rather than the belly taking their weight', () => {
+  for (const [name, h] of [
+    ['Pikachu', 0.4],
+    ['Raichu', 0.8],
+  ])
+    for (const [motion, contact] of [
+      [1, 0.36],
+      [2, 0.1],
+      [3, 0.06],
+    ]) {
+      const g = makeCreature(name);
+      g.userData.phase = 0;
+      g.scale.setScalar(h / g.userData.stature);
+      const period = gaitPeriod(g, motion);
+      for (const [joint, offset] of [
+        ['legR', 0],
+        ['armR', 0.56],
+      ])
+        for (const u of [0.2, 0.45, 0.75]) {
+          animateActor(g, (5 + offset + u * contact) * period, motion);
+          g.updateMatrixWorld(true);
+          expect(
+            Math.abs(box(g.getObjectByName(joint)).min.y),
+            `${name} ${joint} stance at ${motion}`,
+          ).toBeLessThan(0.004 * h);
+        }
+    }
+});
 test('a pace is matched to a speed over the ground and may change without a jump', () => {
   const red = makePerson('red'),
     erika = makePerson('erika');
@@ -563,6 +772,152 @@ test('a pace is matched to a speed over the ground and may change without a jump
   expect(
     quickest((i) => (i < 20 ? 0.9 : i < 50 ? 0.9 + ((i - 20) / 30) * 0.62 : 1.52), 50),
   ).toBeLessThan(quickest(() => 1.52, 60) * 1.2);
+});
+test('creatures have measured strides: a foot that bears stays where it was put', () => {
+  // every species covers ground, more of it the quicker its pace, and the pace for a speed is
+  // the inverse
+  for (const name of dex) {
+    const g = makeCreature(name),
+      v = [0.34, 1, 2, 3].map((m) => gaitSpeed(g, m));
+    expect(v[0]).toBeGreaterThan(0);
+    for (let i = 1; i < v.length; i++) expect(v[i]).toBeGreaterThan(v[i - 1] * 1.15);
+    for (const m of [0.5, 1.4, 2.6]) expect(gaitFor(g, gaitSpeed(g, m))).toBeCloseTo(m, 3);
+    expect(gaitFor(g, 0)).toBe(0);
+    expect(gaitFor(g, 999)).toBe(3);
+    expect(gaitPeriod(g, 1)).toBeGreaterThan(0.1);
+    expect(gaitPeriod(g, 1)).toBeLessThan(6);
+  }
+  // The limbs that stand on the ground at rest, each with the point it stands on. Moved at the
+  // speed of its pace, that point stays where it was set down for as long as it is down.
+  const cast = {
+    Charmander: 'walk',
+    Snorlax: 'walk',
+    Machop: 'walk',
+    Bulbasaur: 'quad',
+    Ponyta: 'quad',
+    Lapras: 'quad',
+    Pidgey: 'bird',
+    Dodrio: 'bird',
+    Caterpie: 'crawl',
+    Krabby: 'crawl',
+    Omanyte: 'crawl',
+    Pikachu: 'scamper',
+  };
+  for (const [name, gait] of Object.entries(cast)) {
+    const g = makeCreature(name),
+      h = g.userData.height,
+      limbs = [];
+    expect(g.userData.gait).toBe(gait);
+    g.updateMatrixWorld(true);
+    g.traverse((o) => {
+      if (!o.userData.rigJoint || !/^(leg|arm)/.test(o.name)) return;
+      const lowest = new THREE.Vector3(0, Infinity, 0),
+        v = new THREE.Vector3();
+      for (const m of meshes(o)) {
+        const pos = m.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++)
+          if (v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).y < lowest.y)
+            lowest.copy(v);
+      }
+      // (Pikachu's arms come down to the ground when it bounds)
+      if (lowest.y < (o.name.startsWith('leg') ? 0.06 : 0.025) * h || gait === 'scamper')
+        limbs.push({ o, at: o.worldToLocal(lowest.clone()), rest: lowest.y, seen: [] });
+    });
+    expect(limbs.length).toBeGreaterThan(1);
+    for (const m of [0.6, 1, 2]) {
+      const v = gaitSpeed(g, m),
+        cycle = gaitPeriod(g, m),
+        n = 900,
+        w = new THREE.Vector3();
+      for (const l of limbs) l.seen.length = 0;
+      for (let i = 0; i < n; i++) {
+        const t = 30 + (i / n) * cycle * 2.5;
+        animateActor(g, t, m, 'walk');
+        g.updateMatrixWorld(true);
+        for (const l of limbs) {
+          l.o.localToWorld(w.copy(l.at));
+          l.seen.push([w.y, w.z + v * t]);
+        }
+      }
+      for (const l of limbs) {
+        const floor = Math.min(...l.seen.map((e) => e[0]));
+        let run = [],
+          plants = 0;
+        for (const [y, z] of [...l.seen, [Infinity, 0]]) {
+          if (y < floor + 0.004 * h) run.push(z);
+          else {
+            if (run.length > 6) {
+              plants++;
+              // (a paw that turns as fast as a bound turns it rocks a little on its toes)
+              expect(Math.max(...run) - Math.min(...run)).toBeLessThan(
+                (gait === 'scamper' ? 0.035 : 0.02) * h,
+              );
+            }
+            run = [];
+          }
+        }
+        // it comes down in every cycle, to the height it stands at when at rest (the floor, or
+        // for Pikachu's arms the ground they come down to)
+        expect(plants).toBeGreaterThan(0);
+        if (gait !== 'scamper') expect(Math.abs(floor - l.rest)).toBeLessThan(0.02 * h);
+        else expect(Math.abs(floor)).toBeLessThan(0.06 * h);
+      }
+    }
+  }
+  // a small body steps quicker than a large one of the same build, so its speed is not simply
+  // in proportion to its size
+  const small = makeCreature('Rattata'),
+    large = makeCreature('Rattata');
+  small.scale.setScalar(0.4);
+  large.scale.setScalar(4);
+  expect(gaitPeriod(small, 1)).toBeLessThan(gaitPeriod(large, 1) * 0.7);
+  expect(gaitSpeed(large, 1)).toBeGreaterThan(gaitSpeed(small, 1) * 2);
+  expect(gaitSpeed(large, 1)).toBeLessThan(gaitSpeed(small, 1) * 10);
+  // Pikachu, at the size the field shows it, keeps up with a trainer's jog and sprint
+  const pika = makeCreature('Pikachu');
+  pika.scale.setScalar(0.4 / pika.userData.stature);
+  expect(gaitSpeed(pika, 3)).toBeGreaterThan(7);
+  expect(gaitFor(pika, 4.4)).toBeGreaterThan(1.5);
+  expect(gaitFor(pika, 4.4)).toBeLessThan(2.6);
+  // a ball rolls: once round for once its girth, and it rights itself when it stops
+  const ball = makeCreature('Voltorb'),
+    shell = ball.getObjectByName('body'),
+    speed = gaitSpeed(ball, 1),
+    radius = ball.userData.height / 2;
+  let turned = 0,
+    last = 0;
+  for (let i = 0; i <= 200; i++) {
+    animateActor(ball, 50 + i * 0.01, 1, 'walk');
+    if (i) turned += shell.rotation.x - last;
+    last = shell.rotation.x;
+    expect(Math.abs(box(ball).min.y)).toBeLessThan(0.02);
+  }
+  expect(turned).toBeCloseTo((speed * 2) / radius, 1);
+  for (let i = 1; i <= 150; i++) animateActor(ball, 52 + i * 0.01, 0, 'idle');
+  expect(Math.abs(Math.sin(shell.rotation.x / 2))).toBeLessThan(0.01);
+  expect(Math.abs(box(ball).min.y)).toBeLessThan(0.01);
+  // a body without legs hops: on the ground it stays where it landed, and in the air it
+  // catches up with the place it is moved to
+  const jynx = makeCreature('Jynx'),
+    gown = jynx.getObjectByName('body'),
+    pace = gaitSpeed(jynx, 1),
+    sat = [],
+    flown = [];
+  for (let i = 0; i < 400; i++) {
+    const t = 60 + i * 0.005;
+    animateActor(jynx, t, 1, 'walk');
+    jynx.updateMatrixWorld(true);
+    const z = gown.getWorldPosition(new THREE.Vector3()).z;
+    (box(jynx).min.y < 0.003 ? sat : flown).push([z + pace * t, z]);
+  }
+  expect(sat.length).toBeGreaterThan(50);
+  expect(flown.length).toBeGreaterThan(50);
+  // (between two landings it sits still: the places it sat at are a few, a hop apart)
+  const places = [...new Set(sat.map((e) => Math.round(e[0] / 0.02)))];
+  expect(places.length).toBeLessThan(12);
+  expect(Math.max(...flown.map((e) => e[1])) - Math.min(...flown.map((e) => e[1]))).toBeLessThan(
+    0.2 * jynx.userData.height,
+  );
 });
 test('trainers have builds that fit their roles', () => {
   const measure = (role) => {

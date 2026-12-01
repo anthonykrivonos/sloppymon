@@ -57,14 +57,30 @@ import {
   rounded,
   aside,
 } from './kit.js';
+// Eroded beds and two oblique cleavage planes interrupt the silhouette, not just the pigment.
+const roughRock = lumpy(0.074);
+function fractured(x, y, z) {
+  const p = roughRock(x, y, z),
+    cap = Math.min(
+      1,
+      0.91 / (Math.abs(0.66 * x + 0.68 * y + 0.32 * z) || 1e-7),
+      0.94 / (Math.abs(0.24 * x - 0.46 * y + 0.86 * z) || 1e-7),
+    ),
+    fault = y * 0.78 + x * 0.43 - z * 0.27 + 0.09 * Math.sin(7 * z + 2 * x),
+    split =
+      0.033 * Math.exp(-Math.abs(fault - 0.24) * 39) +
+      0.023 * Math.exp(-Math.abs(fault + 0.38) * 48),
+    bed = 0.019 * Math.sin(17 * fault + 0.8 * Math.sin(5 * x));
+  return p.map((v) => v * (cap - split + bed));
+}
 // A lumpy rock. Rock pieces are small and come in numbers (crags, clods, plates), so the mesh
 // follows their size; heads and bodies keep the full density of `sculpt`.
 function boulder(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, res = 0) {
   const m = Math.max(a, b, c);
   sculpt(
     g,
-    'boulder',
-    lumpy(0.07),
+    'faulted boulder',
+    fractured,
     x,
     y,
     z,
@@ -104,7 +120,7 @@ function stone(g, n) {
     c = gra ? '#9f9d96' : '#a6a49e',
     dk = gra ? '#807e78' : '#8a8882',
     h = joint(g, 'head', 0, gra ? 0.66 : 0.4, 0),
-    r = skull(h, 'boulder', gra ? [0.36, 0.37, 0.31] : [0.28, 0.24, 0.25], lumpy(0.07), c);
+    r = skull(h, 'faulted boulder', gra ? [0.36, 0.37, 0.31] : [0.28, 0.24, 0.25], fractured, c);
   // crags on the crown and back
   for (let i = 0; i < (gra ? 16 : 9); i++) {
     const lon = 1.2 + ((i * 2.4) % (TAU - 2.4)),
@@ -196,9 +212,25 @@ function onix(g) {
     boulder(p, 0, 0, 0, r * 1.14, r * 0.98, r * 1.06, i % 2 ? c : c2, i * 0.7, i * 1.3, i * 0.4);
   });
   const h = joint(g, 'head', 0, 1.35, 0.11),
-    lump = lumpy(0.05),
+    lump = fractured,
     snout = muzzle({ fwd: 0.3, drop: 0.12, wide: 0.9, top: 0.25, from: 0.2, pinch: 0.05 }),
-    r = skull(h, 'onix skull', [0.25, 0.21, 0.26], (x, y, z) => snout(...lump(x, y, z)), c);
+    r = skull(
+      h,
+      'onix faulted wedge',
+      [0.272, 0.203, 0.283],
+      (x, y, z) => {
+        let [a, b, d] = snout(...lump(x, y, z));
+        const front = ease(z + 0.05),
+          jaw = ease(-y);
+        // The broad planes of the maxilla meet a square, sloping chin, as in the silhouette.
+        return [
+          Math.sign(a) * Math.abs(a) ** 0.81 * (1 + 0.07 * jaw),
+          b * (1 - 0.15 * front) - 0.07 * front,
+          d + 0.15 * front * (1 - 0.3 * Math.abs(a)),
+        ];
+      },
+      c,
+    );
   tube(
     h,
     [
@@ -275,7 +307,8 @@ function dig(g, n) {
       0.3,
     );
   }
-  return { h: tri ? 0.84 : 0.65, gait: 'still' };
+  // it travels under the ground: its mound slides along with it
+  return { h: tri ? 0.84 : 0.65, gait: 'still', way: 'glide' };
 }
 function rhino(g, n) {
   if (n === 'rhydon') return rhydon(g);

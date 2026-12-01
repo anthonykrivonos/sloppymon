@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   buildActor,
+  usePalette,
   FALL,
   norm,
   joint,
@@ -12,6 +13,8 @@ import {
   patch,
   sides,
 } from './actors/kit.js';
+import { hides } from './actors/hides.js';
+import { habits, lifeRig, restLife } from './actors/life.js';
 import { mammalModels } from './actors/mammals.js';
 import { airModels } from './actors/air.js';
 import { bugModels } from './actors/bugs.js';
@@ -22,12 +25,15 @@ import {
   mix,
   clamp,
   smooth,
+  wrap,
   through,
+  bump,
   gaitOf,
   rigOf,
   humanRig,
   poseHuman,
 } from './actors/human.js';
+import { travelOf, paceOf, quickOf, tread, STEP, boundFloor } from './actors/gaits.js';
 import { stoneModels } from './actors/stone.js';
 import { starterModels } from './actors/starters.js';
 import { tideModels } from './actors/tide.js';
@@ -91,6 +97,7 @@ function instantiate(kind, name, fn, detail = 1) {
   }
   const g = base.clone(true);
   g.userData.phase = (++stamp * 2.3999632) % 6.2831853;
+  if (kind === 'creature' && habits[name]) g.userData.habit = habits[name].join(' / ');
   return g;
 }
 /**
@@ -102,7 +109,7 @@ export function makeCreature(name, options) {
   const key = norm(name) || 'unknown',
     detail = level(options);
   if (Object.hasOwn(models, key))
-    return instantiate('creature', key, (g) => models[key](g, key), detail);
+    return instantiate('creature', key, (g) => models[key](usePalette(g, hides[key]), key), detail);
   const g = instantiate('creature', 'field sprite', trailSprite, detail);
   g.name = key;
   g.userData.species = key;
@@ -175,6 +182,28 @@ function pose(g) {
       )
     : 0;
   p.rig = gait === 'human' ? humanRig(p) : null;
+  p.swimmer = /^(magikarp|goldeen|seaking|seadra|horsea|gyarados|dratini|dragonair)$/.test(
+    g.userData.species,
+  );
+  p.faces = [];
+  p.vitals = [];
+  p.life = p.rig ? null : lifeRig(p, g.userData.species, g.userData.phase || 0);
+  if (!p.rig)
+    for (const e of p) {
+      const m = e[0].children.find((o) => o.isMesh && o.morphTargetDictionary?.flex !== undefined);
+      if (m) e.flex = [m.morphTargetInfluences, m.morphTargetDictionary.flex];
+    }
+  if (!p.rig)
+    g.traverse((o) => {
+      const d = o.morphTargetDictionary;
+      if (!o.isMesh || o.userData.actorCoat || !d) return;
+      if (d.lid !== undefined || d.jaw !== undefined)
+        p.faces.push([o.morphTargetInfluences, d.lid, d.lidArc, d.jaw, o.userData.sleepy]);
+      if (d.breath !== undefined || d.cheek !== undefined)
+        p.vitals.push([o.morphTargetInfluences, d.breath, d.cheek]);
+    });
+  // what a creature travels on, and how far a cycle of it carries the body
+  p.go = p.rig ? null : travelOf(g, p, outermost);
   // Where a hanging part rests on the ground, lower than what bears the body, it goes on
   // resting there: the body is never set down further than that.
   p.slack = 0;
@@ -210,6 +239,11 @@ const AROUND = (() => {
       const a = ((i + 0.5 * (ring % 2)) / count) * Math.PI * 2;
       out.push(Math.sin(tilt) * Math.cos(a), -Math.cos(tilt), Math.sin(tilt) * Math.sin(a));
     }
+  }
+  // all the way round in the upright plane, for a body that tips far forward or rolls
+  for (let i = 0; i < 32; i++) {
+    const a = ((i + 0.5) / 32) * Math.PI * 2;
+    out.push(0, -Math.cos(a), Math.sin(a));
   }
   // and exactly what is undermost when a body lies on its side, on its front or on its back
   out.push(-Math.sin(FALL[0]), -Math.cos(FALL[0]), 0);
@@ -308,38 +342,56 @@ function moodTime(g, key, t) {
 // The turn of the gait cycle, in radians. It is carried on from call to call, so that a change of
 // pace quickens the step without making it jump; a first call, or one after a gap, starts on the clock.
 const paces = new WeakMap();
-function gaitTurn(g, t, rate) {
+function gaitTurn(g, t, rate, settle) {
   const s = paces.get(g),
     dt = s ? t - s.t : -1;
   if (dt >= 0 && dt < 0.25) {
     s.turn += dt * rate;
+    // a ball that has come to rest rights itself
+    if (settle) s.turn += (Math.round(s.turn / TURN) * TURN - s.turn) * (1 - Math.exp(-dt * 7));
     s.t = t;
     return s.turn;
   }
-  paces.set(g, { t, turn: t * rate });
-  return t * rate;
+  paces.set(g, { t, turn: settle ? 0 : t * rate });
+  return settle ? 0 : t * rate;
 }
+// The pace of a creature: small bodies step quicker than large ones, by the size they are shown.
+const paceFor = (g, p, motion) =>
+  paceOf(p.go, motion, quickOf((g.userData.height || 1) * Math.abs(g.scale.y)));
 /**
- * The ground speed at which a person's feet do not slide for a given `motion`, in units of the
+ * The ground speed at which an actor's feet do not slide for a given `motion`, in units of the
  * space the actor stands in per second. At Red's size a walk (motion 1) covers 1.2, a run
- * (motion 2) 4.5 and a sprint (motion 3) 7.6. Zero for creatures, whose steps are not measured.
+ * (motion 2) 4.5 and a sprint (motion 3) 7.6. A creature's speed comes from its own measure: the
+ * reach of its legs, the length of its bound or hop, the girth of a body that rolls; a small one
+ * steps quicker than a large one, so the speed does not simply grow with the actor's scale.
  */
 export function gaitSpeed(g, motion = 1) {
-  const R = g?.userData?.actor ? pose(g).rig : null;
-  if (!R) return 0;
-  const G = gaitOf(motion),
-    scale = (g.children[0]?.scale.y ?? 1) * g.scale.y;
-  return ((G.reach * R.leg * G.amp * R.stride * G.rate) / TURN) * scale;
+  if (!g?.userData?.actor) return 0;
+  const p = pose(g),
+    R = p.rig,
+    scale = (g.children[0]?.scale.y ?? 1) * g.scale.y,
+    G = R ? gaitOf(motion) : paceFor(g, p, motion);
+  return ((R ? G.reach * R.leg * G.amp * R.stride : G.stride) * G.rate * scale) / TURN;
 }
 /**
- * The `motion` to give `animateActor` so that a person who is moved over the ground at `speed`
+ * The time in seconds one cycle of the gait takes at `motion`: two steps of a walk or a run, one
+ * bound, one hop, one turn of a body that rolls. Zero for a gait that does not turn.
+ */
+export function gaitPeriod(g, motion = 1) {
+  if (!g?.userData?.actor) return 0;
+  const p = pose(g),
+    G = p.rig ? gaitOf(motion) : paceFor(g, p, motion);
+  return G.rate > 0 ? TURN / G.rate : 0;
+}
+/**
+ * The `motion` to give `animateActor` so that an actor who is moved over the ground at `speed`
  * plants each foot without sliding: 0..1 a walk of growing step, 1..2 a run, 2..3 a sprint. A
- * speed beyond the sprint gives 3. For a creature it is a guess from its height.
+ * speed beyond the sprint gives 3.
  */
 export function gaitFor(g, speed) {
   const v = Math.abs(Number(speed) || 0);
   if (!g?.userData?.actor || !v) return 0;
-  if (!pose(g).rig) return clamp(v / (1.6 * (g.userData.height || 1) * g.scale.y), 0, 2);
+  pose(g);
   let lo = 0,
     hi = 3;
   if (gaitSpeed(g, hi) <= v) return hi;
@@ -363,26 +415,44 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
     ga = g.userData.gait,
     human = ga === 'human',
     fly = ga === 'fly' || ga === 'hover',
-    still = ga === 'still',
     quad = ga === 'quad',
-    crawl = ga === 'crawl',
-    scamper = ga === 'scamper';
-  const G = gaitOf(motion),
-    m = G.m,
+    p = pose(g),
+    go = p.go,
+    kind = go ? go.kind : '',
+    feet = go ? go.feet : null;
+  const G = p.rig ? gaitOf(motion) : paceFor(g, p, motion),
     walking = G.amp,
-    fast = Math.min(2, m - 1 > 0 ? m - 1 : 0),
+    run = G.run,
+    fast = run + G.dash,
     moodKey = typeof mood === 'string' ? mood.toLowerCase() : 'idle',
     hit = /hurt|damage|hit|recoil|flinch/.test(moodKey),
     atk = /attack|strike|tackle|cast/.test(moodKey),
     happy = /happy|win|cheer|excited|celebrate|victory/.test(moodKey),
     faint = /faint|sleep|down/.test(moodKey),
     battle = /battle|ready/.test(moodKey),
-    key = hit ? 'hit' : atk ? 'atk' : happy ? 'happy' : faint ? 'faint' : battle ? 'battle' : '',
+    cry = /cry|call|roar/.test(moodKey),
+    key = hit
+      ? 'hit'
+      : atk
+        ? 'atk'
+        : happy
+          ? 'happy'
+          : faint
+            ? 'faint'
+            : battle
+              ? 'battle'
+              : cry
+                ? 'cry'
+                : '',
     since = moodTime(g, key, t);
   const tt = t + phase * 0.13,
-    step = gaitTurn(g, tt, G.rate),
+    step = gaitTurn(g, tt, G.rate, kind === 'roll' && !walking),
+    cycle = wrap(step / TURN),
     stride = Math.sin(step),
-    breath = Math.sin(tt * (faint ? 1.35 : 2.22)),
+    breath = Math.sin(
+      tt * (faint ? 1.35 : (p.life?.breathRate ?? 2.22)) +
+        (!human && !faint ? 0.12 * Math.sin(tt * 0.51 + phase) : 0),
+    ),
     // a strike is quick, to fit the moment a battle gives it: it gathers back for a tenth of a
     // second, lands at two tenths and is over at four; one every 1.2 s while the mood lasts
     beat = atk ? since % 1.2 : 0,
@@ -407,8 +477,9 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
     // a blow knocks the body back at once; it steadies in half a second
     reel = hit ? Math.exp(-since * 4.5) : 0,
     recoil = hit ? Math.sin(since * 38) * 0.03 * reel : 0,
-    // a faint takes most of a second and then holds
-    fall = faint ? smooth((since - 0.08) / 0.7) : 0,
+    // a faint takes six tenths of a second, so that it is over before a battle moves on, and then
+    // holds
+    fall = faint ? smooth((since - 0.05) / 0.55) : 0,
     // joy is two jumps and then a bounce
     joy = happy
       ? since < 1.1
@@ -417,24 +488,70 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
       : 0,
     wag = Math.sin(tt * (happy ? 9.5 : 3.2)),
     twitch = Math.pow(Math.max(0, Math.sin(tt * 0.97 + phase)), 14) * Math.sin(tt * 21),
-    p = pose(g),
     prone = p.fall === 'prone',
     box = p.box,
     H = box[4] - box[1],
-    // Pikachu drops to all fours to keep up
-    four = scamper ? smooth(walking * 2.4) * (1 - fall) : 0,
-    bound = scamper ? step : 0;
-  // how high off the ground a leap carries one that walks it: joy, the spring of a strike, the
-  // flight of a bound, and the hop of a body that has no legs to step with
-  const leap =
-    human || fly
-      ? 0
-      : (joy * 0.16 +
-          pounce * 0.03 +
-          four * 0.1 * Math.max(0, Math.sin(bound + 0.9)) +
-          (p.legless && !crawl && !still ? walking * 0.03 * Math.abs(Math.sin(step)) : 0)) *
-        H *
-        (1 - fall);
+    // how much of its travelling a body does: none of it once it is down
+    going = walking * (1 - fall),
+    // Pikachu drops to all fours to keep up: the body lies forward and rocks with each bound, up
+    // in front as the hind feet drive it off, down as the fore paws land
+    four = kind === 'bound' ? smooth(walking * 2.4) * (1 - fall) : 0,
+    level = four,
+    tip = four * (1 - (0.1 + 0.08 * run) * Math.cos(TURN * (cycle - 0.08)));
+  // What the gait itself does to the body: how high its flight carries it, how far it rises
+  // and sinks over its feet, how far it is before or behind the place it is moved to, and how
+  // it is squeezed.
+  let air = 0,
+    rise = 0,
+    floor = 0,
+    ahead = 0,
+    squeeze = 1,
+    rolled = 0;
+  if (going && kind === 'bound') {
+    // two flights to a bound: a long one stretched out, off the hind feet, and a short one
+    // gathered up, off the fore paws
+    const d = G.duty,
+      sin = Math.sin(level),
+      cos = Math.cos(level);
+    air =
+      four *
+      (0.16 * (0.56 - d) * bump(cycle, (d + 0.56) / 2, (0.56 - d) / 2) +
+        (d < 0.44 ? 0.1 * (0.44 - d) * bump(cycle, (1.56 + d) / 2, (0.44 - d) / 2) : 0));
+    // (all four feet tread at one height)
+    for (const L of go.limbs) floor += (L.hy * cos - L.hz * sin + L.fy) / go.limbs.length;
+    floor = boundFloor(go, tip, floor);
+  } else if (going && kind === 'step') {
+    const d = G.duty;
+    if (!go.many) {
+      // the body rises over each leg as it passes it and sinks between two; in a run neither
+      // pair of feet is down between two steps
+      rise = going * (0.01 + 0.008 * run) * H * Math.cos(2 * step);
+      if (d < 0.5)
+        air =
+          going *
+          0.14 *
+          (0.5 - d) *
+          (bump(cycle, 0.25, (0.5 - d) / 2) + bump(cycle, 0.75, (0.5 - d) / 2));
+    }
+  } else if (going && kind === 'hop') {
+    // A body without legs hops: it sits where it landed while the place it is moved to goes on
+    // ahead, gathers itself, and catches up in the air.
+    const d = G.duty;
+    if (cycle < d) {
+      ahead = G.stride * (d / 2 - cycle);
+      squeeze = 1 - 0.07 * going * Math.sin((Math.PI * cycle) / d);
+    } else {
+      const u = (cycle - d) / (1 - d),
+        up = Math.sin(Math.PI * u);
+      ahead = G.stride * d * (u - 0.5);
+      squeeze = 1 + 0.04 * going * up;
+      air = going * (0.045 + 0.05 * run + 0.04 * G.dash) * up;
+    }
+    ahead *= 1 - fall;
+  } else if (kind === 'roll') rolled = step * (1 - fall);
+  // how high off the ground a leap carries one that walks it: joy, the spring of a strike, and
+  // the flight of its gait
+  const leap = human || fly ? 0 : (joy * 0.16 + pounce * 0.03 + air) * H * (1 - fall);
   let spread = 1;
   for (let i = 0; i < p.length; i++) {
     const [j, k, x, y, z, rx, ry, rz, sy] = p[i];
@@ -447,27 +564,42 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
       ys = sy;
     const dir = k.endsWith('L') ? -1 : 1;
     if (k === 'body') {
-      if (crawl) ay += walking * 0.065 * Math.sin(tt * 4);
-      // a flyer rides the air: it bobs, rises to strike and comes down as it faints
-      if (fly)
+      // (one that slides along winds as it goes)
+      if (kind === 'glide') ay += walking * 0.065 * Math.sin(step);
+      // a flyer rides the air: it bobs, leans into its way, rises to strike and comes down as
+      // it faints
+      if (fly) {
         py +=
           (0.074 + 0.021 * breath + walking * 0.012 * Math.abs(Math.cos(step))) * (1 - fall) +
           (joy * 0.16 + wind * 0.1 - pounce * 0.05) * H;
+        ax += going * (0.07 + 0.08 * fast);
+      }
       // a strike: back, then forward
-      pz += (pounce * 0.26 - wind * 0.1) * H - reel * 0.13 * H;
+      pz += (pounce * 0.26 - wind * 0.1) * H - reel * 0.13 * H + ahead;
+      py += rise;
       ax += pounce * 0.24 - wind * 0.16 - reel * 0.2 + (battle && !human ? 0.032 : 0);
       az += recoil + (human ? 0.015 : 0.023) * stride * walking * (1 - four);
       px += recoil * 0.58;
       // breath swells the body from the ground up; one on the ground gathers itself down to
       // strike and stretches out with the blow; a legless crawler pulses along
       ys *=
-        (1 + breath * (faint ? 0.006 : human ? 0.004 : 0.011)) *
+        (1 + breath * (human ? 0.004 : 0)) *
         (fly ? 1 : 1 - 0.07 * wind + 0.03 * pounce) *
-        (crawl && p.legless ? 1 + 0.03 * walking * Math.sin(step) : 1);
+        (kind === 'glide' ? 1 + 0.03 * walking * Math.sin(step) : 1) *
+        squeeze;
       if (four) {
-        // on all fours the body lies forward and rocks with each bound
-        ax += four * (1.0 + 0.13 * Math.sin(bound + 0.5));
+        ax += tip;
         pz -= four * 0.36 * H;
+      }
+      if (rolled) {
+        // a ball rolls about its middle, once round for once its girth
+        const cy = go.centre[0] - y,
+          cz = go.centre[1] - z,
+          sin = Math.sin(rolled),
+          cos = Math.cos(rolled);
+        ax += rolled;
+        py += cy - (cy * cos - cz * sin);
+        pz += cz - (cy * sin + cz * cos);
       }
       if (fall && !human) {
         if (p.fall === 'lie') {
@@ -485,41 +617,50 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
         }
       }
     } else if (k.startsWith('head')) {
+      // (a head that the feet hang from is kept still on the way)
+      const free = go && go.carried ? 1 - going : 1;
       ax +=
-        breath * 0.019 -
-        stride * walking * 0.032 * (1 - four) -
+        breath * 0.019 * free -
+        stride * walking * 0.032 * (1 - four) * free -
         wind * 0.14 +
         pounce * 0.2 -
         reel * 0.25 -
-        four * 0.86 -
+        // (it looks ahead however the body is tipped)
+        0.86 * tip -
         // one that lies on its front rests on its chin
         (prone ? 0.4 * fall : 0) +
         (p.fall === 'slump' ? p.droop * fall : 0);
-      ay += Math.sin(tt * 0.73) * 0.024 * (1 - fall) + (happy ? wag * 0.047 : 0);
-      az += twitch * 0.016 + recoil;
+      ay += Math.sin(tt * 0.73) * 0.024 * (1 - fall) * free + (happy ? wag * 0.047 : 0);
+      az += twitch * 0.016 * free + recoil;
     } else if (k.startsWith('leg')) {
-      const diagonal = quad && k[3] === 'B' ? -1 : 1;
-      ax +=
-        dir *
-        diagonal *
-        stride *
-        walking *
-        (1 - four) *
-        (human ? 0.56 : fly ? 0.13 : crawl ? 0.17 : 0.51) *
-        (1 + fast * 0.24);
-      // the leg that swings forward draws up to clear the ground
-      if (!human && !fly)
-        ys *= 1 - 0.1 * walking * (1 - four) * Math.max(0, -dir * diagonal * Math.cos(step));
-      // the hind legs of a bound push off together
-      ax += four * (0.15 - 0.75 * Math.sin(bound + 2.5));
+      const L = feet && feet[i];
+      if (L) {
+        // a leg that bears: its foot stays where it was put while the body passes over it
+        if (going) {
+          tread(L, G, cycle, H, tip, level, rise, floor, four);
+          ax += STEP[0];
+          py += STEP[1] * (1 - fall);
+          pz += STEP[2] * (1 - fall);
+        }
+      } else if (human) ax += dir * stride * walking * 0.56 * (1 + fast * 0.24);
+      // the legs of one in the air trail behind it; a leg that does not reach the ground waves
+      else if (fly) ax += going * (0.2 + 0.05 * fast + 0.04 * stride);
+      else ax += dir * (quad && k[3] === 'B' ? -1 : 1) * stride * going * 0.3;
       if (!human) ay += dir * breath * 0.012;
       // the limbs of a body on its side go slack forward, along the floor
       ax += wind * 0.25 - pounce * 0.3 - (prone ? 0 : fall * 0.15);
     } else if (k.startsWith('arm')) {
-      ax -= dir * stride * walking * (1 - four) * (human ? 0.49 : 0.32);
+      const L = feet && feet[i];
+      if (L) {
+        // a fore limb that bears: a paw in a bound, a flipper, a tentacle
+        if (going) {
+          tread(L, G, cycle, H, tip, level, rise, floor, four);
+          ax += STEP[0];
+          py += STEP[1] * (1 - fall);
+          pz += STEP[2] * (1 - fall);
+        }
+      } else ax -= dir * stride * walking * (human ? 0.49 : 0.32);
       ax += breath * 0.013 + wind * 0.5 - pounce * (dir > 0 ? 1 : 0.55);
-      // the fore legs of a bound reach out together
-      ax += four * (-0.35 + 0.8 * Math.sin(bound));
       az += dir * (happy ? 0.9 * smooth(since / 0.18) + 0.12 * wag : 0.5 * reel);
       // (and those of one on its front sprawl out to the sides)
       if (prone) az += dir * 0.35 * fall;
@@ -533,7 +674,7 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
       az +=
         dir * (0.025 * breath + 0.105 * twitch * (dir > 0 ? 1 : 0.4) - pounce * 0.16 + 0.3 * reel);
     } else if (k.startsWith('tail')) {
-      ay += wag * (happy ? 0.29 : 0.11) * (1 - fall) + stride * walking * 0.12;
+      ay += wag * (happy ? 0.29 : 0.11) * (1 - fall) + (p.swimmer ? 0.45 : 0.12) * stride * going;
       ax +=
         breath * 0.04 +
         walking * 0.051 * Math.cos(step) -
@@ -549,7 +690,8 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
         g.userData.species === 'beedrill';
       const a =
         (fly
-          ? Math.sin(tt * (ga === 'hover' ? 9 : 5.9)) * (ga === 'hover' ? 0.42 : 0.27)
+          ? mix(Math.sin(tt * (ga === 'hover' ? 9 : 5.9)), Math.sin(step), walking) *
+            (p.swimmer ? 0.12 : ga === 'hover' ? 0.42 : 0.27)
           : breath * 0.038 + walking * (0.075 + 0.065 * Math.cos(step))) *
           (1 - fall) +
         // wings lift for the strike; on a body that is down they lie as they were
@@ -568,23 +710,81 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
     } else if (k.startsWith('coil')) {
       const k0 = Number(k.slice(4)) || 0;
       ax += 0.009 * Math.sin(tt * 2.2 - k0 * 0.3);
-      ay += 0.022 * Math.sin(tt * 2 - k0 * 0.47) + pounce * 0.023;
+      ay +=
+        0.022 * Math.sin(tt * 2 - k0 * 0.47) +
+        going * 0.07 * Math.sin(step - k0 * 0.62) +
+        pounce * 0.023;
     }
     j.position.set(px, py, pz);
     j.rotation.set(ax, ay, az, 'YXZ');
     j.scale.y = ys;
     if (k === 'body') j.scale.x = j.scale.z = spread;
+    const tissue = p[i].flex;
+    if (tissue) {
+      const bearing = feet && feet[i];
+      tissue[0][tissue[1]] = bearing
+        ? going
+          ? going * STEP[3]
+          : 0
+        : clamp(going * (0.36 - 0.32 * dir * stride) + 0.55 * wind + 0.3 * pounce, 0, 1);
+    }
+  }
+  if (p.life) {
+    restLife(p.life, t, walking, key, g.rotation.y);
+    for (const [weights, chest, pouch] of p.vitals) {
+      if (chest !== undefined)
+        weights[chest] =
+          fall > 0.98 ? 0 : clamp(0.14 + 0.55 * breath + p.life.breath + 0.1 * walking, -1, 1);
+      if (pouch !== undefined)
+        weights[pouch] = clamp(p.life.cheek + 0.72 * wind + 0.24 * pounce, 0, 1);
+    }
+  }
+  if (p.faces.length) {
+    const clock = t + phase * 7.23,
+      interval = 3.78,
+      slot = Math.floor(clock / interval),
+      seed = wrap(Math.sin(slot * 2.317 + phase * 12.37) * 419.71),
+      sinceBlink = wrap(clock / interval) * interval - (0.32 + seed * 2.89),
+      close = (t) =>
+        t < 0 || t > 0.175 ? 0 : t < 0.055 ? smooth(t / 0.055) : 1 - smooth((t - 0.055) / 0.12),
+      blink = Math.max(close(sinceBlink), seed > 0.79 ? close(sinceBlink - 0.283) : 0),
+      lids = faint
+        ? smooth(since / 0.43)
+        : hit
+          ? -0.18 * reel
+          : Math.max(
+              blink,
+              p.life?.lid || 0,
+              battle ? 0.25 : atk ? 0.42 * wind + 0.2 * pounce : happy ? 0.16 * joy : 0,
+            ),
+      mouth = faint
+        ? 0
+        : hit
+          ? 0.57 * reel
+          : atk
+            ? 0.21 * wind + 0.91 * pounce
+            : happy
+              ? 0.36 * joy
+              : cry
+                ? Math.sin(Math.PI * (Math.min(0.69, since % 1.5) / 0.69)) ** 2
+                : 0;
+    for (const [weights, lid, arc, jaw, sleepy] of p.faces) {
+      const k = sleepy ? (hit ? 1 - 0.38 * reel : 1) : lids;
+      if (lid !== undefined) weights[lid] = k;
+      if (arc !== undefined) weights[arc] = 4 * k * (1 - k);
+      if (jaw !== undefined) weights[jaw] = Math.max(mouth, p.life?.jaw || 0);
+    }
   }
   if (p.rig) poseHuman(p, { tt, G, key, since, turn: step, phase: g.userData.phase || 0 });
   // On the ground the floor decides the height: whatever the legs and the lean do, the lowest
   // foot stands on it, and a body that has fallen lies on it. A leap is added on top. A person's
   // legs are placed by their own reckoning and a flyer is in the air, until they fall.
-  const grounded = human || fly ? fall : walking || key ? 1 : 0,
+  const grounded = human || fly ? fall : walking || key || p.life?.active ? 1 : 0,
     // a flyer that dives to strike or reels from a blow is kept off the floor too
-    swoop = fly && !human && (atk || hit);
+    swoop = fly && !human && (atk || hit || p.life.active);
   if (p.body && (grounded || leap || swoop)) {
     // in a strike or a recoil the tail and the wings count as well: nothing goes under
-    const whole = Math.max(fall, atk || hit ? 1 : 0),
+    const whole = Math.max(fall, atk || hit || p.life?.active ? 1 : 0),
       low = grounded || swoop ? floorUnder(g, p, whole) / (g.children[0]?.scale.y || 1) : 0;
     // (one that is coming down out of the air settles as it falls, but never goes under)
     p.body.position.y += leap - (low < 0 ? 1 : grounded) * low;

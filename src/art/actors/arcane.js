@@ -28,6 +28,7 @@ import {
   hood,
   eye,
   eyes,
+  cornea,
   keenEye,
   slitEye,
   nose,
@@ -411,10 +412,11 @@ function magnetUnit(g, k = 1) {
     c = '#9faeb0';
   ell(f, ...O, ...r, c, 0, 0, 0, 2);
   const e = surf(f, O, r, 0, 0.09, 0.002);
-  ell(e, 0, 0, 0, 0.067, 0.068, 0.018, '#778388');
-  ell(e, 0, 0, 0.008, 0.06, 0.062, 0.017, '#ecebdc');
-  ell(e, 0, 0, 0.024, 0.015, 0.021, 0.007, ink);
-  ell(e, -0.003, 0.006, 0.032, 0.004, 0.005, 0.002, ivory, 0, 0, 0, 0);
+  cornea(e, 0.065, 0.065, '#292e32', '#778388', 0.031, {
+    sclera: '#ecebdc',
+    irisRadius: 0.3,
+    shutter: 'metal',
+  });
   for (const s of sides) {
     const a = frame(f, s * 0.12, 0, 0, 0, 0, s * 0.14, s, 1, 1);
     cut(
@@ -580,7 +582,8 @@ function electrode(g, n) {
     );
   }
   patch(h, O, r, -0.72, 0.863, 0.27, 0.072, evo ? '#f3f0de' : '#e0a396', 0.3, null, 0.005);
-  return { h: evo ? 1.15 : 0.69, gait: 'still' };
+  // a ball: when it is moved over the ground it rolls
+  return { h: evo ? 1.15 : 0.69, gait: 'still', way: 'roll' };
 }
 // Koffing and Weezing: balls of gas studded with crater-like vents, a skull and crossbones under
 // the face. Koffing grins; Weezing's big head glowers and its small one gapes.
@@ -974,21 +977,11 @@ function ghost(g, n) {
   }
   for (const s of sides) {
     const f = surf(h, O, r, s * 0.54, 0.183, 0.007);
-    ell(f, 0, 0, 0, r[0] * 0.303, r[1] * 0.221, 0.021, '#504659', 0, 0, s * 0.3);
-    ell(
-      f,
-      0,
-      0,
-      0.01,
-      r[0] * 0.276,
-      r[1] * 0.184,
-      0.017,
-      gas || hau ? '#f6f3e8' : '#e3443f',
-      0,
-      0,
-      s * 0.3,
-    );
-    ell(f, -s * 0.009, -0.004, 0.025, 0.014, 0.023, 0.006, '#544653');
+    cornea(frame(f, 0, 0, 0, 0, 0, s * 0.3), r[0] * 0.3, r[1] * 0.21, '#463743', c, 0.026, {
+      sclera: gas || hau ? '#f6f3e8' : '#d24a43',
+      irisRadius: 0.38,
+      shutter: 'mist',
+    });
     if (!gas)
       line(
         f,

@@ -28,6 +28,8 @@ import {
   hood,
   eye,
   eyes,
+  mandible,
+  feather,
   keenEye,
   slitEye,
   nose,
@@ -72,7 +74,7 @@ function bill(g, o, l, w, h, c, low = c, open = 0) {
     12,
   );
   tube(
-    g,
+    mandible(g, [x, y - h * 0.46, z], 0.31),
     [
       [x, y - h * 0.58 - open, z, w * 0.71, h * 0.45],
       [x, y - h * 0.59 - open, z + l * 0.26, w * 0.83, h * 0.45],
@@ -431,30 +433,48 @@ function bat(g, n) {
 // A perching bird's wing: a rounded shoulder with the flight feathers lying down the flank.
 function foldedWing(g, s, x, y, z, len, c, dark, edge = dark) {
   const w = joint(g, 'wing' + S(s), s * x, y, z, 0, 0, s * 0.1);
-  ell(
+  // The folded upper arm buries into the scapular tract; coverts overlap the bases of the
+  // primaries. Their short round tips break up the hard shoulder boundary in profile.
+  loft(
     w,
-    s * 0.02,
-    -len * 0.3,
-    -len * 0.08,
-    len * 0.17,
-    len * 0.44,
-    len * 0.4,
+    [
+      [-s * 0.016, len * 0.085, len * 0.045, len * 0.075, len * 0.11],
+      [s * 0.013, -len * 0.035, len * 0.055, len * 0.153, len * 0.25],
+      [s * 0.026, -len * 0.21, -len * 0.015, len * 0.166, len * 0.35],
+      [s * 0.039, -len * 0.4, -len * 0.175, len * 0.141, len * 0.315],
+      [s * 0.045, -len * 0.53, -len * 0.29, len * 0.084, len * 0.21],
+      [s * 0.048, -len * 0.63, -len * 0.39, len * 0.027, len * 0.069],
+    ],
     c,
-    -0.42,
-    0,
-    s * 0.1,
+    { n: 18 },
   );
-  for (let k = 0; k < 5; k++)
-    blade(
+  for (let r = 0; r < 2; r++)
+    for (let j = 0; j < 3; j++) {
+      const y = -len * (0.025 + 0.225 * r + 0.065 * j),
+        z = len * (0.115 - 0.155 * j - 0.085 * r),
+        x = s * (0.042 + 0.006 * j + 0.005 * r);
+      feather(
+        w,
+        [x, y, z],
+        [x + s * 0.017, y - len * (0.34 + 0.035 * j), z - len * (0.27 + 0.047 * j)],
+        len * 0.102,
+        len * 0.021,
+        r ? edge : c,
+        [s, 0, 0],
+      );
+    }
+  for (let i = 0; i < 7; i++) {
+    const k = (i * 4) / 6;
+    feather(
       w,
       [s * (0.03 + 0.004 * k), -len * (0.16 + 0.1 * k), len * (0.12 - 0.12 * k)],
       [s * (0.06 + 0.012 * k), -len * (0.82 + 0.05 * k), -len * (0.42 + 0.14 * k)],
       len * 0.17,
       len * 0.045,
-      k % 2 ? dark : edge,
-      [0, 0, 0],
-      8,
+      i % 2 ? dark : edge,
+      [s, 0, 0],
     );
+  }
   return w;
 }
 // Spearow and Fearow.
@@ -576,6 +596,17 @@ function spearow(g, n) {
       pinkC,
       12,
     );
+    tube(
+      mandible(h, [0, -0.04, r[2] * 0.71], 0.26),
+      [
+        [0, -0.044, r[2] * 0.72, 0.039, 0.022],
+        [0, -0.052, r[2] + 0.08, 0.028, 0.014],
+        [0, -0.06, r[2] + 0.26, 0.01, 0.007],
+        [0, -0.056, r[2] + 0.32, 0.002, 0.001],
+      ],
+      '#cc938b',
+      10,
+    );
     const comb = joint(h, 'crest', 0, r[1] * 0.8, 0.02);
     for (let i = 0; i < 4; i++)
       blade(
@@ -646,6 +677,18 @@ function farfetchd(g) {
     stem(l, [0, 0, 0], [0, -0.1, 0.01], 0.024, 0.02, yel);
     webbed(frame(l, 0, -0.112, -0.012, 0, s * 0.2), 0.08, 0.14, yel);
   }
+  // A flexible hinge under the shield of the bill, ending just short of the upper nail.
+  tube(
+    mandible(h, [0, -0.051, r[2] * 0.7], 0.3),
+    [
+      [0, -0.053, r[2] * 0.7, 0.054, 0.021],
+      [0, -0.066, r[2] + 0.035, 0.06, 0.017],
+      [0, -0.066, r[2] + 0.112, 0.047, 0.011],
+      [0, -0.063, r[2] + 0.15, 0.017, 0.006],
+    ],
+    '#b8902f',
+    12,
+  );
   // a flat duck bill
   tube(
     h,

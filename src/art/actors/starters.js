@@ -28,6 +28,9 @@ import {
   hood,
   eye,
   eyes,
+  cornea,
+  shield,
+  nozzle,
   keenEye,
   slitEye,
   nose,
@@ -128,7 +131,13 @@ function bulb(g, n) {
     spot = ven ? '#2e757c' : ivy ? '#33828f' : '#39977c',
     B = [0, 0.31, -0.1],
     br = [0.25 * q, 0.21 * q, 0.3 * q];
-  ell(g, ...B, ...br, c, 0, 0, 0, 2);
+  // The plant sits in a saddle between two scapulae; the sides swell over the rear thighs.
+  br.shape = (x, y, z) => [
+    x * (1 + 0.1 * Math.exp(-((z + 0.48) ** 2) / 0.14) - 0.045 * z),
+    y * (1 - 0.07 * Math.exp(-((z - 0.05) ** 2) / 0.2)) + 0.05 * Math.abs(x) * Math.max(y, 0),
+    z + 0.045 * Math.max(y, 0),
+  ];
+  sculpt(g, 'bulb host trunk', br.shape, ...B, ...br, c, 0, 0, 0, 38);
   for (const s of sides)
     for (const [lon, lat, w, hh] of [
       [1.25, 0.36, 0.2, 0.17],
@@ -174,7 +183,12 @@ function bulb(g, n) {
     }
   const h = joint(g, 'head', 0, 0.43 + (q - 1) * 0.3, B[2] + br[2] * 0.92),
     r = [0.255 * q, 0.19 * q, 0.215 * q];
-  ell(h, ...O, ...r, c, 0, 0, 0, 2);
+  r.shape = (x, y, z) => {
+    const brow = Math.exp(-((Math.abs(x) - 0.67) ** 2) / 0.07 - (y - 0.46) ** 2 / 0.1),
+      cheek = Math.exp(-((y + 0.21) ** 2) / 0.17);
+    return [x * (1 + 0.065 * cheek), y + 0.049 * brow, z + 0.13 * ease(z) * cheek + 0.04 * brow];
+  };
+  sculpt(h, 'bulb host skull', r.shape, ...O, ...r, c, 0, 0, 0, 40);
   patch(h, O, r, 0, 1.02, 0.2, 0.15, spot, 0, (t) => 0.92 + 0.14 * Math.cos(3 * t));
   for (const s of sides) {
     patch(h, O, r, s * 1.45, 0.5, 0.17, 0.15, spot, s * 0.5, (t) => 0.92 + 0.14 * Math.cos(3 * t));
@@ -464,6 +478,13 @@ function char(g, n) {
   fire(t, 0.1, 0.16, -0.48 * k, 0.07, 0.25);
   return { h: mel ? 1.27 : 1.01 };
 }
+function shellPlates(g, o, r, c) {
+  shield(g, o, r, PI, 0, 0.51, 0.47, c);
+  for (let i = 0; i < 6; i++) {
+    const a = ((i + 0.5) * TAU) / 6;
+    shield(g, o, r, PI + 0.84 * Math.cos(a), 0.79 * Math.sin(a), 0.46, 0.42, c);
+  }
+}
 function turtle(g, n) {
   if (n === 'blastoise') return blastoise(g);
   const war = n === 'wartortle',
@@ -510,6 +531,7 @@ function turtle(g, n) {
       seam,
     );
   // scutes on the carapace: a ring of plates round a central one
+  shellPlates(g, K, kr, shellC);
   const dark = '#96602f',
     ring = [0, 1, 2, 3, 4, 5, 6].map((i) => [
       PI + 0.52 * Math.cos((i * TAU) / 6),
@@ -527,8 +549,23 @@ function turtle(g, n) {
     );
   for (const s of sides) {
     const l = joint(g, 'leg' + S(s), s * 0.125 * q, 0.2, 0.0);
-    ell(l, s * 0.01, -0.02, 0.02, 0.085 * q, 0.1 * q, 0.1 * q, c);
-    ell(l, s * 0.025, -0.14, 0.075, 0.075 * q, 0.05 * q, 0.125 * q, c);
+    // The bent thigh continues through the ankle to the metatarsals, not a ball over a ball.
+    loft(
+      l,
+      [
+        [0, 0.076, -0.016, 0.042, 0.047],
+        [s * 0.012, 0.041, 0.006, 0.073, 0.088],
+        [s * 0.03, -0.018, 0.028, 0.086, 0.102],
+        [s * 0.033, -0.066, 0.021, 0.07, 0.07],
+        [s * 0.018, -0.1, -0.019, 0.044, 0.054],
+        [s * 0.021, -0.136, 0.02, 0.059, 0.06],
+        [s * 0.025, -0.145, 0.074, 0.076, 0.049],
+        [s * 0.025, -0.145, 0.137, 0.065, 0.041],
+        [s * 0.026, -0.149, 0.177, 0.039, 0.027],
+      ],
+      c,
+      { n: 20 },
+    );
     for (let i = -1; i < 2; i++)
       stem(
         l,
@@ -542,8 +579,9 @@ function turtle(g, n) {
     tube(
       a,
       [
-        [-s * 0.06, 0.02, 0, 0.02],
-        [0, 0, 0, 0.062 * q],
+        [-s * 0.062, 0.028, -0.011, 0.031],
+        [-s * 0.016, 0.012, 0, 0.074 * q, 0.062 * q],
+        [s * 0.013, -0.022, 0.009, 0.07 * q, 0.064 * q],
         [s * 0.05, -0.07, 0.03, 0.058 * q],
         [s * 0.07, -0.15, 0.08, 0.05 * q],
         [s * 0.07, -0.18, 0.11, 0.046 * q],
@@ -562,22 +600,59 @@ function turtle(g, n) {
         c,
       );
   }
+  // A retractile neck bridges the forward shell opening; two shallow folds follow the throat.
+  loft(
+    g,
+    [
+      [0, 0.57, -0.017, 0.094, 0.078],
+      [0, 0.63, -0.012, 0.095, 0.076],
+      [0, 0.68, 0.012, 0.089, 0.078],
+      [0, 0.73, 0.043, 0.085, 0.074],
+      [0, 0.77, 0.066, 0.099, 0.082],
+    ],
+    c,
+    { n: 22 },
+  );
+  for (let k = 0; k < 2; k++)
+    line(
+      g,
+      [
+        [-0.065, 0.695 + k * 0.025, 0.073 + k * 0.014],
+        [-0.034, 0.687 + k * 0.025, 0.089 + k * 0.014],
+        [0, 0.684 + k * 0.025, 0.094 + k * 0.014],
+        [0.034, 0.687 + k * 0.025, 0.089 + k * 0.014],
+        [0.065, 0.695 + k * 0.025, 0.073 + k * 0.014],
+      ],
+      0.0027,
+      '#3f86a8',
+      6,
+    );
   const h = joint(g, 'head', 0, 0.83, 0.045),
     r = skull(
       h,
-      'squirtle skull',
+      war ? 'wartortle living skull' : 'squirtle living skull',
       war ? [0.2, 0.185, 0.195] : [0.215, 0.2, 0.205],
-      muzzle({ fwd: 0.12, drop: 0.06, wide: 0.8, top: 0.1, from: 0.4, pinch: 0.05 }),
+      (x, y, z) => {
+        const f = ease((z - 0.25) / 0.75),
+          j = Math.exp(-((y + 0.24) ** 2) / 0.17),
+          malar = Math.exp(-((Math.abs(x) - 0.62) ** 2) / 0.13 - (y + 0.15) ** 2 / 0.18);
+        return [
+          x * (1 + 0.09 * malar - 0.1 * Math.max(-y, 0)),
+          y - 0.06 * f * j,
+          z + 0.29 * f * j + 0.06 * malar,
+        ];
+      },
       c,
     );
   eyes(h, O, r, {
     lon: 0.62,
     lat: 0.17,
     w: 0.05,
-    h: war ? 0.056 : 0.068,
+    h: war ? 0.049 : 0.054,
     style: 'white',
-    iris: war ? '#7b4a3c' : '#9a4a37',
-    fill: 0.6,
+    sclera: '#d1c6b0',
+    iris: war ? '#67473b' : '#845042',
+    fill: 0.67,
     angle: war ? 0.12 : 0.02,
   });
   trace(
@@ -689,8 +764,9 @@ function flowerMon(g, n) {
       eye(h, O, r, s, { lon: 0.42, lat: 0.08, w: 0.045, h: 0.03, style: 'slit', angle: -0.1 });
     else {
       const e = surf(h, O, r, s * 0.44, 0.04, 0.002);
-      ell(e, 0, 0, 0, odd ? 0.022 : 0.026, odd ? 0.036 : 0.03, 0.01, '#c9363c');
-      ell(e, -0.006, 0.012, 0.008, 0.006, 0.008, 0.004, ivory, 0, 0, 0, 0);
+      cornea(e, odd ? 0.022 : 0.026, odd ? 0.036 : 0.03, '#b5363d', c, 0.014, {
+        pupilRadius: 0.45,
+      });
     }
   }
   if (gloom) {
@@ -1477,6 +1553,7 @@ function blastoise(g) {
       seam,
     );
   // scutes on the carapace: a ring of plates round a central one
+  shellPlates(g, K, kr, shellC);
   const ring = [0, 1, 2, 3, 4, 5, 6].map((i) => [
     PI + 0.52 * Math.cos((i * TAU) / 6),
     0.5 * Math.sin((i * TAU) / 6),
@@ -1596,22 +1673,26 @@ function blastoise(g) {
     // little up and out, its mouth beside the face
     const f = frame(g, s * 0.27, 1.03, -0.14, -0.3, s * 0.16);
     ell(f, 0, 0, -0.02, 0.125, 0.125, 0.06, rim);
-    pipe(
+    nozzle(
       f,
       [
-        [0, 0, -0.07, 0.03],
-        [0, 0, -0.05, 0.102],
-        [0, 0, 0.03, 0.105],
-        [0, 0, 0.05, 0.086],
-        [0, 0, 0.36, 0.08],
-        [0, 0, 0.375, 0.1],
-        [0, 0, 0.44, 0.1],
-        [0, 0, 0.452, 0.09],
+        [-0.07, 0.03, 0.65],
+        [-0.05, 0.102, 0.71],
+        [0.03, 0.105, 0.88],
+        [0.05, 0.086, 0.98],
+        [0.36, 0.08, 0.92],
+        [0.369, 0.086, 0.78],
+        [0.375, 0.1, 1.04],
+        [0.44, 0.1, 0.93],
+        [0.452, 0.092, 1.04],
+        [0.453, 0.077, 0.86],
+        [0.444, 0.072, 0.58],
+        [0.402, 0.072, 0.35],
+        [0.285, 0.066, 0.11],
+        [0.279, 0, 0.08],
       ],
       steel,
-      22,
     );
-    ell(f, 0, 0, 0.447, 0.078, 0.078, 0.012, '#39424c');
   }
   // the tail: short and blunt
   const t = joint(g, 'tail', 0, 0.3, -0.36);

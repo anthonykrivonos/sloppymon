@@ -1,6 +1,20 @@
 import * as THREE from 'three';
+import { actorMaterial, surface, coat } from '../../render/surfaces.js';
+import { pigmentBody } from './pigments.js';
+import { sculptMass } from './builds.js';
+import { relayShell } from './shell-motion.js';
+import {
+  sealedMouth,
+  naresOf,
+  scutesOf,
+  existingMouth,
+  animateGape,
+  limbTissue,
+  respiration,
+} from './anatomy.js';
+import { orbit, oralLining, carveJaw } from './organs.js';
 
-// Clay forms are painted and fused by joint, not drawn as individual primitives.
+// Surfaces are fused by joint, not drawn as individual primitives.
 // A second instance reuses all of its first instance's finished geometry.
 export const sides = [-1, 1],
   PI = Math.PI,
@@ -14,12 +28,70 @@ export const ink = '#31272f',
 const unit = new Map(),
   colors = new Map(),
   pending = new WeakMap();
-const mat = new THREE.MeshStandardMaterial({
-  name: 'Gouache · satin',
-  vertexColors: true,
-  roughness: 0.88,
-  metalness: 0,
-});
+const mat = actorMaterial(),
+  eyeKind = surface('eye')[0],
+  hornKind = surface('horn')[0];
+const defaultLay = {
+  fur: [0, -0.55, -1],
+  feathers: [0, -0.18, -1],
+  scales: [0, -0.22, -1],
+  hair: [0, -1, 0],
+  cloth: [0, -1, 0],
+  leaf: [0, 1, 0],
+  wood: [0, 1, 0],
+};
+function finish(
+  kind,
+  { flow = defaultLay[kind], glow = kind === 'ember' ? 0.85 : 0, ...options } = {},
+) {
+  return { surf: surface(kind, options), flow, glow: Math.min(1, Math.max(0, glow)) };
+}
+const matte = finish('clay'),
+  bindings = new WeakMap(),
+  crania = new WeakMap();
+function skullLandmark(g, x, y, z, a, b, c, col, shape, rx, ry, rz) {
+  if (
+    g.isGroup &&
+    g.name === 'head' &&
+    !crania.has(g) &&
+    Math.min(a, b, c) > 0.055 &&
+    !rx &&
+    !ry &&
+    !rz
+  ) {
+    const r = [a, b, c];
+    r.shape = shape;
+    crania.set(g, { o: [x, y, z], r, col: col?.color || col });
+  }
+}
+/** Bind a palette to this model, inherited by its joints. Called only while building. */
+export function usePalette(body, resolve) {
+  if (resolve) bindings.set(body, resolve);
+  return body;
+}
+function part(g, tag, a, b) {
+  const f = frame(g);
+  f.tag = tag;
+  if (a && b) f.lay = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  return f;
+}
+/** A colour with a physical surface. Size is in metres; flow points root to tip in the drawing frame. */
+export function paint(color, kind, options) {
+  return { color, ...finish(kind, options) };
+}
+/** Two pigments within the same pelt or hide, without layering two meshes or two coats.
+ * The mask is evaluated on the primitive's original local coordinates, before frame scaling. */
+export function marking(base, pigment, mask) {
+  if (base.surf[0] !== pigment.surf[0])
+    throw Error('A soft pigment edge must stay in the same tissue');
+  return { ...base, dye: pigment, mask };
+}
+/** Give untagged colours in a drawing frame a surface without changing their pigments. */
+export function withSurface(g, kind, options) {
+  const f = frame(g);
+  f.brush = finish(kind, options);
+  return f;
+}
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const vec = (p) => v(p[0], p[1], p[2]);
 const ident = new THREE.Matrix4();
@@ -70,7 +142,15 @@ function meshGeo(vertices, indices, normals) {
 export function frame(g, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
   const m = xform(x, y, z, rx, ry, rz, sx, sy, sz);
   if (g.base) m.premultiply(g.m);
-  return { base: g.base || g, m, aside: !!g.aside };
+  return {
+    base: g.base || g,
+    m,
+    aside: !!g.aside,
+    brush: g.brush,
+    tag: g.tag,
+    lay: g.lay,
+    hinge: g.hinge,
+  };
 }
 /** A frame on `g` (a joint or another frame) for what stands aside from the body: flames,
  * antennae, stray hairs, things held. It is drawn as usual but does not count toward
@@ -84,7 +164,19 @@ function add(g, geo, c, m = ident) {
   const base = g.base || g;
   let q = pending.get(base);
   if (!q) pending.set(base, (q = []));
-  q.push([geo, c, g.base ? new THREE.Matrix4().multiplyMatrices(g.m, m) : m, !!g.aside]);
+  const explicit = c?.surf ? c : g.brush,
+    ink = explicit || bindings.get(base)?.(base.name, c, g.tag) || matte;
+  q.push([
+    geo,
+    c?.surf ? c.color : c,
+    g.base ? new THREE.Matrix4().multiplyMatrices(g.m, m) : m,
+    !!g.aside,
+    ink,
+    g.m || ident,
+    !explicit && ink.flow && g.lay ? g.lay : ink.flow,
+    g.hinge,
+    g.tag,
+  ]);
 }
 /**
  * Reshapes all that is painted on a joint as it is fused: `bend(x, y, z)` gives where a point of
@@ -95,7 +187,7 @@ export function warp(g, bend) {
   warps.set(g.base || g, bend);
 }
 const warps = new WeakMap();
-function reshape(bend, pt, no) {
+function reshape(bend, pt, no, lay) {
   const e = 1e-3,
     a = bend(pt.x, pt.y, pt.z),
     dx = bend(pt.x + e, pt.y, pt.z),
@@ -113,6 +205,14 @@ function reshape(bend, pt, no) {
     k0 = cross(c1, c2),
     k1 = cross(c2, c0),
     k2 = cross(c0, c1);
+  if (lay)
+    lay
+      .set(
+        lay.x * c0[0] + lay.y * c1[0] + lay.z * c2[0],
+        lay.x * c0[1] + lay.y * c1[1] + lay.z * c2[1],
+        lay.x * c0[2] + lay.y * c1[2] + lay.z * c2[2],
+      )
+      .normalize();
   pt.set(a[0], a[1], a[2]);
   no.set(
     no.x * k0[0] + no.y * k1[0] + no.z * k2[0],
@@ -127,9 +227,11 @@ export function joint(p, name, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   j.position.set(x, y, z);
   j.rotation.set(rx, ry, rz, 'YXZ');
   p.add(j);
+  if (bindings.has(p)) bindings.set(j, bindings.get(p));
   return j;
 }
 export function ell(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, d = 1) {
+  skullLandmark(g, x, y, z, a, b, c, col, null, rx, ry, rz);
   // Large forms get a finer mesh so that their outlines stay round in a battle close-up.
   const m = Math.max(a, b, c),
     full = d === 0 ? 10 : d === 2 || m > 0.19 ? 32 : m > 0.09 ? 24 : m > 0.035 ? 16 : 12,
@@ -160,6 +262,7 @@ export function pear(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0) {
 // the number of segments around the ball: the default keeps a head or a body round in a battle
 // close-up; pass fewer only for small pieces that come in numbers, such as crags and plates.
 export function sculpt(g, key, shape, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, res = 30) {
+  skullLandmark(g, x, y, z, a, b, c, col, shape, rx, ry, rz);
   const W = thin(res, 8),
     H = Math.max(5, Math.round(W * 0.66)),
     k = fit(res, W);
@@ -202,6 +305,31 @@ export function rock(g, x, y, z, a, b, c, col, rx = 0, ry = 0, rz = 0, round = 0
     return raw;
   });
   add(g, geo, col, xform(x, y, z, rx, ry, rz, a, b, c));
+}
+/** A machined open nozzle about local Z. The same continuous wall turns over the lip and
+ * back *inside*, to a recessed throat. No painted black disc at the muzzle. */
+export function nozzle(g, profile, col) {
+  const p = [],
+    ix = [],
+    cs = [],
+    sides = thin(32, 10),
+    tint = rgb(col);
+  for (let i = 0; i < profile.length; i++) {
+    const [z, r, v] = profile[i];
+    for (let j = 0; j < sides; j++) {
+      const a = (j * TAU) / sides;
+      p.push(r * Math.cos(a), r * Math.sin(a), z);
+      cs.push(tint.r * v, tint.g * v, tint.b * v);
+      if (i) {
+        const a0 = (i - 1) * sides + j,
+          b = (i - 1) * sides + ((j + 1) % sides);
+        ix.push(a0, b, a0 + sides, b, b + sides, a0 + sides);
+      }
+    }
+  }
+  const geom = meshGeo(p, ix);
+  geom.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+  add(g, geom, paint(col, 'metal', { size: 0.0013, finish: 0.73, flow: [0, 0, 1] }));
 }
 // Each ring is [x,y,z, radius across, radius in depth]. The frame is parallel-transported.
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -422,7 +550,7 @@ export function paintedSpine(g, pts, facing, paint, ribs = 0.041) {
           .addScaledVector(across, Math.sin(a))
           .normalize(),
         p2 = p.clone().addScaledVector(n, radius);
-      ring.push([p2.x, p2.y, p2.z, n.x, n.y, n.z]);
+      ring.push([p2.x, p2.y, p2.z, n.x, n.y, n.z, -axis.x, -axis.y, -axis.z]);
     }
     vectors.push(ring);
   }
@@ -430,17 +558,22 @@ export function paintedSpine(g, pts, facing, paint, ribs = 0.041) {
     for (let j = 0; j < sides; j++) {
       const a = (TAU * (j + 0.5)) / sides,
         col = paint((i + 0.5) / detail, a > PI ? a - TAU : a);
-      if (!buckets.has(col)) buckets.set(col, [[], [], []]);
-      const [p, n, ix] = buckets.get(col),
+      if (!buckets.has(col)) buckets.set(col, [[], [], [], []]);
+      const [p, n, ix, lay] = buckets.get(col),
         k = p.length / 3,
         jj = (j + 1) % sides;
       for (const v of [vectors[i][j], vectors[i][jj], vectors[i + 1][jj], vectors[i + 1][j]]) {
         p.push(v[0], v[1], v[2]);
         n.push(v[3], v[4], v[5]);
+        lay.push(v[6], v[7], v[8]);
       }
       ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
     }
-  for (const [c, [p, n, ix]] of buckets) add(g, meshGeo(p, ix, n), c);
+  for (const [c, [p, n, ix, lay]] of buckets) {
+    const skin = meshGeo(p, ix, n);
+    skin.setAttribute('lay', new THREE.Float32BufferAttribute(lay, 3));
+    add(g, skin, c);
+  }
 }
 const mix = (a, b, t) => [
   a[0] + (b[0] - a[0]) * t,
@@ -462,7 +595,7 @@ export function stem(g, a, b, r1, r2, col, n = 9) {
 }
 export function fang(g, a, b, r, col = ivory) {
   tube(
-    g,
+    part(g, 'point', a, b),
     [
       [...a, r * 0.85],
       [...mix(a, b, 0.18), r],
@@ -474,6 +607,7 @@ export function fang(g, a, b, r, col = ivory) {
   );
 }
 export function leaf(g, a, b, w, d, col, bend = [0, 0, 0]) {
+  g = part(g, 'leaf', a, b);
   const p = (t, k, h) => {
     const m = mix(a, b, t),
       s = Math.sin(PI * t);
@@ -634,6 +768,40 @@ export function patch(g, o, r, lon, lat, sw, sh, col, tilt = 0, edge = null, lif
     }
   add(g, meshGeo(vertices, idx, normals), col);
 }
+/** A convex hexagonal scute seated on a shell; the free edge has a bevel and the growth rings
+ * share the surface normals. Unlike an ink outline the plate reads in silhouette. */
+export function shield(g, o, r, lon, lat, w, h, col) {
+  const p = [],
+    ix = [],
+    cs = [],
+    steps = quality < 0.45 ? 6 : 12,
+    t = rgb(col),
+    levels = [0.02, 0.46, 0.75, 0.91, 1];
+  for (let j = 0; j < levels.length; j++)
+    for (let i = 0; i < steps; i++) {
+      const a = (TAU * i) / steps,
+        factor = steps === 12 && i % 2 ? 0.866 : 1,
+        u = levels[j] * factor,
+        [q] = spot(
+          o,
+          r,
+          lon + w * u * Math.cos(a),
+          lat + h * u * Math.sin(a),
+          (0.016 + 0.048 * (1 - levels[j] ** 3)) * Math.min(...r),
+        );
+      const gain = [1.05, 1.02, 1.035, 1, 0.88][j];
+      p.push(q.x, q.y, q.z);
+      cs.push(t.r * gain, t.g * gain, t.b * gain);
+      if (j) {
+        const b = (j - 1) * steps + i,
+          nx = (j - 1) * steps + ((i + 1) % steps);
+        ix.push(b, b + steps, nx + steps, b, nx + steps, nx);
+      }
+    }
+  const geom = meshGeo(p, ix);
+  geom.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+  add(g, geom, paint(col, 'horn', { size: 0.004, finish: 0.58 }));
+}
 // Ink art with specified corners, projected onto a curved shell (longitude, latitude).
 export function mark(g, o, r, outline, col, lift = 0.007) {
   const vs = outline.map(([a, b]) => new THREE.Vector2(a, b)),
@@ -696,7 +864,26 @@ export function eye(g, o, r, side, opts = {}) {
     fill = 0.46,
     pupil = ink,
   } = opts;
-  const f = frame(surf(g, o, r, side * lon, lat, 0.003), 0, 0, 0, 0, 0, side * angle);
+  if (bindings.has(g.base || g)) {
+    const f = frame(surf(g, o, r, side * lon, lat, 0.004), 0, 0, 0, 0, 0, side * angle);
+    return cornea(f, w, h, iris, opts.lid, w * 0.49, {
+      sclera: style === 'dark' || style === 'slit' ? null : opts.sclera || '#ded7c3',
+      irisRadius: style === 'dark' || style === 'slit' ? 0.95 : Math.min(0.92, fill + 0.22),
+      pupil,
+      sleepy: style === 'slit',
+      alert: !!opts.alert,
+    });
+  }
+  const socket = surf(g, o, r, side * lon, lat, 0.003),
+    f = frame(
+      withSurface(socket, style === 'slit' ? 'skin' : 'eye', { finish: 0.94 }),
+      0,
+      0,
+      0,
+      0,
+      0,
+      side * angle,
+    );
   if (style === 'slit') {
     line(
       f,
@@ -814,7 +1001,137 @@ export function eye(g, o, r, side, opts = {}) {
 export function eyes(g, o, r, opts = {}) {
   for (const side of sides) eye(g, o, r, side, opts);
 }
+/** One continuous, wet corneal cap seated in a pigmented lid margin. No stacked iris discs
+ * or white paint dot: the corneal reflection comes from the renderer. */
+export function cornea(f, w, h, iris, lid, depth = 0.52 * w, options = {}) {
+  const pigment = lid?.color || lid || pending.get(f.base || f)?.[0]?.[1] || '#a88972',
+    shell = paint(pigment, options.shutter || 'skin', { size: 0.00045, finish: 0.43 }),
+    margin = paint(new THREE.Color(pigment).multiplyScalar(0.43), 'skin', {
+      size: 0.00025,
+      finish: 0.73,
+    }),
+    { globe, lids } = orbit(
+      w,
+      h,
+      depth,
+      rgb(iris),
+      rgb(options.pupil || '#120f10'),
+      options.sclera ? rgb(options.sclera) : null,
+      thin(40, 12),
+      options,
+    );
+  add(f, globe, paint('#ffffff', 'eye', { finish: 0.98 }));
+  lids.forEach((geo, i) => {
+    geo.userData.sleepy = !!options.sleepy;
+    add(f, geo, i % 2 ? margin : shell);
+  });
+}
+/** A compound eye: a convex mosaic of ommatidia, not a mammalian iris or a painted highlight. */
+export function compoundEye(f, w, h, depth, color) {
+  const coat = paint(color, 'eye', { finish: 0.87, size: 0.00037 }),
+    p = [],
+    ix = [],
+    cs = [],
+    nm = [],
+    k = thin(8, 3),
+    step = 0.96 / k,
+    t = rgb(color);
+  ell(f, 0, 0, -depth * 0.08, w, h, depth, coat);
+  for (let j = -2 * k; j <= 2 * k; j++)
+    for (let i = -k - 1; i <= k + 1; i++) {
+      const x = (i + 0.5 * (Math.abs(j) % 2)) * step * 1.7,
+        y = j * step * 1.5;
+      if (Math.hypot(x, y) > 1 - step * 1.12) continue;
+      const id = p.length / 3,
+        f0 = 0.9 + 0.12 * Math.sin(i * 8.7 + j * 3.7);
+      for (let n = -1; n < 6; n++) {
+        const a = ((n + 0.5) * TAU) / 6,
+          u = x + (n < 0 ? 0 : step * 0.938 * Math.cos(a)),
+          v0 = y + (n < 0 ? 0 : step * 0.938 * Math.sin(a)),
+          z = Math.sqrt(Math.max(0, 1 - u * u - v0 * v0));
+        p.push(w * u, h * v0, depth * (z - 0.075 + (n < 0 ? 0.024 : 0.008)));
+        nm.push(
+          ...v(u / w, v0 / h, z / depth)
+            .normalize()
+            .toArray(),
+        );
+        cs.push(t.r * f0, t.g * f0, t.b * f0);
+      }
+      for (let n = 0; n < 6; n++) ix.push(id, id + n + 1, id + ((n + 1) % 6) + 1);
+    }
+  const geom = meshGeo(p, ix, nm);
+  geom.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+  add(f, geom, coat);
+}
+/** An existing lower jaw, bill, tongue or tooth can move about its real hinge without a draw call. */
+export function mandible(g, at, angle = 0.27) {
+  const f = frame(g);
+  f.hinge = { p: vec(at).applyMatrix4(f.m), axis: v(1, 0, 0).transformDirection(f.m), angle };
+  return f;
+}
+const mouthPigments = new Set(
+  '2c6456 7a3630 a2572c 8f4a25 3f86a8 3b5f8f 3a5594 a8843a b4566f 5f3d6c 3f7f2f 4f8f3a 5f6f7c a8977f 322d30 8a6a52 5a3a2a 6a4a3a 5a3328 c9b88a c9768a 7a5638 9a7f42 5c594e 5f6160 6f7780 6a6752 b8742f 3f77b0 8f9aa2 d8d0e6 7f93d6 9a62b2 4f80ba 8250a0 3f76b0'
+    .split(' ')
+    .map((c) => '#' + c),
+);
+/** Lip seam with a folded oral cavity; endpoints stay at the corners of the mouth. */
+export function mouthTrace(g, o, r, pts, rad, col = ink, lift = 0.004) {
+  const samples = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    for (let k = 0; k < 4; k++) {
+      const t = k / 4;
+      samples.push(
+        spot(
+          o,
+          r,
+          pts[i][0] * (1 - t) + pts[i + 1][0] * t,
+          pts[i][1] * (1 - t) + pts[i + 1][1] * t,
+          lift,
+        ),
+      );
+    }
+  }
+  samples.push(spot(o, r, ...pts[pts.length - 1], lift));
+  return mouthLine(g, samples, rad, col);
+}
+export function mouthStroke(g, pts, rad, col = ink) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(vec), false, 'catmullrom', 0.36);
+  const sample = Array.from({ length: Math.max(9, pts.length * 3) }, (_, i, a) => i);
+  return mouthLine(
+    g,
+    sample.map((i) => [curve.getPoint(i / (sample.length - 1)), v(0, 0, 1)]),
+    rad,
+    col,
+  );
+}
+const jawPaths = new WeakMap();
+function mouthLine(g, samples, rad, col) {
+  if (samples[0][0].x > samples.at(-1)[0].x) samples.reverse();
+  const drop = (samples.at(-1)[0].x - samples[0][0].x) * 0.25;
+  if (!(drop > 0.0005)) return;
+  const tones = { gum: '#774744', vault: '#40252b', tongue: '#ab6468', lip: col?.color || col };
+  for (const [geo, zone] of oralLining(samples, drop)) {
+    geo.userData.oral = true;
+    add(
+      g,
+      geo,
+      paint(tones[zone], zone === 'tongue' ? 'slime' : 'skin', { size: 0.00072, finish: 0.83 }),
+    );
+  }
+  const upper = part(g, 'lip');
+  line(
+    upper,
+    samples.map(([a]) => a.toArray()),
+    rad * 0.56,
+    col,
+  );
+  const m = g.m || ident,
+    path = samples.map(([a]) => a.clone().applyMatrix4(m));
+  if (!jawPaths.has(g.base || g)) jawPaths.set(g.base || g, []);
+  jawPaths.get(g.base || g).push({ path, drop });
+}
 export function nose(g, x, y, z, w, col = ink) {
+  g = part(g, 'nose');
   tube(
     g,
     [
@@ -828,6 +1145,14 @@ export function nose(g, x, y, z, w, col = ink) {
   );
 }
 export function smile(g, x, y, z, w, h, col = ink) {
+  if (bindings.has(g.base || g)) {
+    const s = [-1, -0.78, -0.54, -0.22, 0, 0.22, 0.54, 0.78, 1].map((u) => [
+      v(x + w * u, y - 0.62 * h * Math.sin(Math.abs(u) * PI), z - w * 0.18 * u * u),
+      v(u * 0.23, 0, 1).normalize(),
+    ]);
+    return mouthLine(g, s, Math.max(0.003, w * 0.048), col);
+  }
+  g = part(g, 'lip');
   for (const s of sides)
     line(
       g,
@@ -987,6 +1312,7 @@ export function shell(g, x, y, z, a, b, d, c, edge = '#eed8b0') {
   ell(g, x, y, z - d * 0.15, a, b, d, c);
 }
 export function whiskers(g, x, y, z, w, col = ink) {
+  g = part(g, 'whisker');
   for (const s of sides)
     for (let j = 0; j < 2; j++)
       line(
@@ -1079,6 +1405,7 @@ export function fringe(
 
 // A flat blade: quill, fin, or lick of flame. `curl` bends the middle one way and flicks the tip back.
 export function blade(g, a, b, w, d, col, curl = [0, 0, 0], n = 7) {
+  g = part(g, 'blade', a, b);
   const p = (t, k) => {
     const c = Math.sin(1.5 * PI * t);
     return [
@@ -1092,8 +1419,84 @@ export function blade(g, a, b, w, d, col, curl = [0, 0, 0], n = 7) {
   tube(g, [p(0, 0.3), p(0.2, 0.92), p(0.42, 1), p(0.66, 0.66), p(0.86, 0.3), p(1, 0.012)], col, n);
 }
 
+/** A flight feather: narrow leading vane, wider trailing vane, raised tapered shaft and
+ * small separations between the outer barbs. `outside` is the face presented to the air. */
+export function feather(g, a, b, w, thick, col, outside = [0, 1, 0]) {
+  const origin = vec(a),
+    axis = vec(b).sub(origin),
+    length = axis.length(),
+    dir = axis.clone().normalize(),
+    front = vec(outside).addScaledVector(dir, -vec(outside).dot(dir)).normalize(),
+    across = dir.clone().cross(front).normalize(),
+    rows = thin(22, 7),
+    lat =
+      quality > 0.65
+        ? [-1, -0.72, -0.28, 0, 0.3, 0.72, 1]
+        : quality < 0.4
+          ? [-1, 0, 1]
+          : [-1, -0.36, 0, 0.36, 1],
+    p = [],
+    ix = [],
+    n = lat.length,
+    tint = rgb(col?.color || col),
+    c = [],
+    tip = part(g, 'blade', a, b);
+  for (let face = 0; face < 2; face++)
+    for (let i = 0; i <= rows; i++) {
+      const t = i / rows,
+        envelope = 0.014 + 0.986 * Math.sin(PI * t ** 0.8) ** 0.71;
+      for (let j = 0; j < n; j++) {
+        const q = lat[j],
+          barb = Math.abs(q),
+          split = (j === 0 || j === n - 1) && i > rows * 0.43 && i % 6 === 2 ? 0.79 : 1,
+          v0 = origin
+            .clone()
+            .addScaledVector(dir, length * t - barb * w * 0.24 * envelope)
+            .addScaledVector(across, w * q * envelope * split * (q > 0 ? 0.72 : 1))
+            .addScaledVector(
+              front,
+              thick * (1 - barb ** 0.7) * envelope * (face ? -0.34 : 1) +
+                thick * 0.46 * Math.sin(t * PI),
+            );
+        p.push(...v0.toArray());
+        const v1 =
+          (face ? 0.95 : 1) * (0.95 + 0.042 * Math.sin(i * 2.9 + barb * 9) + 0.1 * (1 - barb) ** 6);
+        c.push(tint.r * v1, tint.g * v1, tint.b * v1);
+        if (i && j) {
+          const k = p.length / 3 - 1;
+          if (!face) ix.push(k - n - 1, k - n, k - 1, k - n, k, k - 1);
+          else ix.push(k - n - 1, k - 1, k - n, k - n, k - 1, k);
+        }
+      }
+    }
+  const geo = meshGeo(p, ix);
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  add(
+    tip,
+    geo,
+    paint(col?.color || col, 'feathers', {
+      size: length * 0.12,
+      finish: 0.56,
+      thin: 0.27,
+      flow: dir.toArray(),
+    }),
+  );
+  // At field distance the ridge already carries the quill; do not duplicate subpixel shafts.
+  if (quality < 0.4) return;
+  const shaft = [];
+  for (let i = 0; i <= 6; i++) {
+    const t = i / 6,
+      v0 = origin
+        .clone()
+        .addScaledVector(dir, length * t)
+        .addScaledVector(front, thick * 1.4 * Math.sin(PI * t));
+    shaft.push([...v0.toArray(), Math.max(0.0003, w * 0.047 * (1 - t))]);
+  }
+  pipe(g, shaft, paint(col?.color || col, 'horn', { size: 0.0005, finish: 0.62 }), 6);
+}
 // A soft tuft that starts broad on the body and ends in a point.
 export function tuft(g, a, b, w, d, col) {
+  g = part(g, 'tuft', a, b);
   const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
   pipe(
     g,
@@ -1109,6 +1512,7 @@ export function tuft(g, a, b, w, d, col) {
 }
 
 export function beak(g, o, l, w, h, c, low = c, drop = 0.72) {
+  g = part(g, 'beak');
   const [x, y, z] = o;
   tube(
     g,
@@ -1123,7 +1527,7 @@ export function beak(g, o, l, w, h, c, low = c, drop = 0.72) {
     12,
   );
   tube(
-    g,
+    mandible(g, [x, y - h * 0.45, z]),
     [
       [x, y - h * 0.58, z, w * 0.71, h * 0.45],
       [x, y - h * 0.59, z + l * 0.26, w * 0.83, h * 0.45],
@@ -1192,7 +1596,25 @@ export function keenEye(
   s,
   { lon, lat, w, h, iris = '#3b3338', sclera = null, angle = 0 },
 ) {
-  const f = frame(surf(g, o, r, s * lon, lat, 0.003), 0, 0, 0, 0, 0, s * angle),
+  if (bindings.has(g.base || g))
+    return cornea(
+      frame(surf(g, o, r, s * lon, lat, 0.004), 0, 0, 0, 0, 0, s * angle),
+      w,
+      h,
+      iris,
+      null,
+      w * 0.4,
+      { sclera, irisRadius: sclera ? 0.64 : 0.9 },
+    );
+  const f = frame(
+      withSurface(surf(g, o, r, s * lon, lat, 0.003), 'eye', { finish: 0.94 }),
+      0,
+      0,
+      0,
+      0,
+      0,
+      s * angle,
+    ),
     d = Math.max(0.006, w * 0.28);
   ell(f, 0, 0, 0, w, h, d, ink);
   ell(f, -s * w * 0.04, -h * 0.05, d * 0.45, w * 0.82, h * 0.76, d * 0.75, sclera || iris);
@@ -1223,7 +1645,25 @@ export function keenEye(
 
 // A narrow reptile eye: coloured sclera, slit pupil and a heavy brow.
 export function slitEye(g, o, r, s, { lon, lat, w, h, sclera = '#ead47c', angle = 0 }) {
-  const f = frame(surf(g, o, r, s * lon, lat, 0.003), 0, 0, 0, 0, 0, s * angle),
+  if (bindings.has(g.base || g))
+    return cornea(
+      frame(surf(g, o, r, s * lon, lat, 0.004), 0, 0, 0, 0, 0, s * angle),
+      w,
+      h,
+      sclera,
+      null,
+      w * 0.44,
+      { slit: true },
+    );
+  const f = frame(
+      withSurface(surf(g, o, r, s * lon, lat, 0.003), 'eye', { finish: 0.96 }),
+      0,
+      0,
+      0,
+      0,
+      0,
+      s * angle,
+    ),
     d = Math.max(0.007, w * 0.3);
   ell(f, 0, 0, 0, w, h, d, ink);
   ell(f, 0, -h * 0.03, d * 0.4, w * 0.88, h * 0.8, d * 0.8, sclera);
@@ -1274,6 +1714,16 @@ export function rawLoft(g, pts, col, n = 12, detail = 4) {
 // A stroke that follows the surface of an ellipsoid through [longitude, latitude] points: a mouth,
 // a seam, a brow.
 export function trace(g, o, r, pts, rad, col = ink, lift = 0.004) {
+  const base = g.base || g;
+  if (
+    bindings.has(base) &&
+    /^(head|crest)/.test(base.name) &&
+    mouthPigments.has(col) &&
+    pts[0][0] < 0 &&
+    pts.at(-1)[0] > 0 &&
+    pts.every((q, i) => !i || q[0] >= pts[i - 1][0])
+  )
+    return mouthTrace(g, o, r, pts, rad, col, lift);
   line(
     g,
     pts.map(([lon, lat]) => spot(o, r, lon, lat, lift)[0].toArray()),
@@ -1389,7 +1839,94 @@ export function muzzle({
     return [x * (1 - pinch * m), y - drop * m + lift * m, z + fwd * m];
   };
 }
-function bake(g, q) {
+// Small physical landmarks go on the recorded skull surface, not on a loose world-space box.
+function facialLandmarks(head, name) {
+  const skull = crania.get(head);
+  if (!skull) return;
+  const { o, r, col } = skull,
+    seam = sealedMouth(name),
+    nares = naresOf(name),
+    scutes = scutesOf(name);
+  if (seam && !jawPaths.has(head)) {
+    const [w, y, sag] = seam;
+    mouthTrace(
+      head,
+      o,
+      r,
+      [-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map((t) => [w * t, y - sag * (1 - t * t)]),
+      r[0] * 0.018,
+      paint('#755149', 'skin', { finish: 0.66 }),
+      0.002,
+    );
+  }
+  if (nares)
+    for (const s of sides) {
+      const f = surf(head, o, r, s * nares[0], nares[1], 0.002),
+        w = r[0] * 0.045;
+      // A raised alar fold encloses a recessed naris. The near wall catches light; the hole does not.
+      ell(
+        f,
+        0,
+        0,
+        0.001,
+        w,
+        w * 0.52,
+        w * 0.21,
+        paint('#42352f', 'skin', { size: 0.00028, finish: 0.68 }),
+        0,
+        0,
+        s * 0.32,
+        0,
+      );
+      line(
+        f,
+        [
+          [-s * w * 0.9, -w * 0.1, 0.001],
+          [-s * w * 0.32, w * 0.39, w * 0.14],
+          [s * w * 0.35, w * 0.48, w * 0.2],
+          [s * w * 0.95, w * 0.22, 0.001],
+        ],
+        w * 0.12,
+        paint(col, 'skin', { finish: 0.64 }),
+        5,
+      );
+    }
+  if (scutes) {
+    const [start, lat, step, kind] = scutes;
+    for (const s of sides) {
+      const verts = [],
+        ix = [],
+        nc = quality < 0.5 ? 5 : 9;
+      for (let row = 0; row < 3; row++)
+        for (let i = 0; i < nc; i++) {
+          const lon = start + i * (1.42 / nc) + (row % 2) * 0.078,
+            at = lat - row * 0.19,
+            id = verts.length / 3;
+          for (const [a, b, lift] of [
+            [-0.55, 0, 0.002],
+            [-0.26, 0.49, 0.003],
+            [0.38, 0.42, 0.009],
+            [0.66, 0.02, 0.022],
+            [0.4, -0.42, 0.009],
+            [-0.27, -0.49, 0.003],
+            [0.12, 0, 0.02],
+          ]) {
+            const [v] = spot(o, r, s * (lon + a * step * 1.55), at + b * 0.24, lift * r[0]);
+            verts.push(v.x, v.y, v.z);
+          }
+          for (let j = 0; j < 6; j++)
+            if (s > 0) ix.push(id + 6, id + ((j + 1) % 6), id + j);
+            else ix.push(id + 6, id + j, id + ((j + 1) % 6));
+        }
+      add(
+        head,
+        meshGeo(verts, ix),
+        paint(col, kind, { size: 0.0045, finish: 0.56, flow: [s * 0.22, -0.27, -1] }),
+      );
+    }
+  }
+}
+function bake(g, q, name, gait) {
   let vc = 0,
     ic = 0;
   for (const [geo] of q) {
@@ -1399,25 +1936,59 @@ function bake(g, q) {
   const p = new Float32Array(vc * 3),
     n = new Float32Array(vc * 3),
     c = new Float32Array(vc * 3),
+    surfaces = new Float32Array(vc * 4),
+    flows = new Float32Array(vc * 3),
+    glow = new Float32Array(vc),
     ix = vc > 65535 ? new Uint32Array(ic) : new Uint16Array(ic);
   let base = 0,
     ii = 0;
   const pt = v(),
     no = v(),
+    down = v(),
+    lay = v(),
     nm = new THREE.Matrix3();
-  const asides = [],
+  const mouth = existingMouth(name, g.name),
+    mouthBox = new THREE.Box3(),
+    asides = [],
+    shapes = new Map(),
+    protectedFace = [],
     bend = warps.get(g);
-  for (const [geo, col, m, off] of q) {
+  let sleepy = false;
+  for (const [geo, col, m, off, brush, authorFrame, flow, hinge, tag] of q) {
     const src = geo.attributes.position,
       sn = geo.attributes.normal,
-      clr = rgb(col);
+      clr = rgb(col),
+      alt = brush.dye ? rgb(brush.dye.color) : null;
     if (off) asides.push([base, base + src.count]);
     nm.getNormalMatrix(m);
+    if (flow) down.fromArray(flow).transformDirection(authorFrame);
+    else down.set(0, 0, 0);
+    const groomed = down.lengthSq() > 0;
     for (let i = 0; i < src.count; i++) {
       pt.fromBufferAttribute(src, i).applyMatrix4(m);
+      if (mouth?.colors.has(col) && brush.surf[0] !== eyeKind) mouthBox.expandByPoint(pt);
       no.fromBufferAttribute(sn, i).applyMatrix3(nm).normalize();
-      if (bend) reshape(bend, pt, no);
-      const j = (base + i) * 3;
+      if (groomed && geo.attributes.lay)
+        lay.fromBufferAttribute(geo.attributes.lay, i).transformDirection(m);
+      else lay.copy(down);
+      if (bend) reshape(bend, pt, no, groomed ? lay : null);
+      const j = (base + i) * 3,
+        blend = alt ? clamp(brush.mask(src.getX(i), src.getY(i), src.getZ(i)), 0, 1) : 0;
+      surfaces.set(brush.surf, (base + i) * 4);
+      if (blend)
+        for (let k = 1; k < 4; k++)
+          surfaces[4 * (base + i) + k] += (brush.dye.surf[k] - brush.surf[k]) * blend;
+      glow[base + i] = brush.glow;
+      if (groomed) {
+        // Brush the lay along the skin; at a pole pick a tangent rather than leaking a NaN.
+        lay.addScaledVector(no, -lay.dot(no));
+        if (lay.lengthSq() < 1e-9) {
+          lay.set(1, 0, 0);
+          if (Math.abs(no.x) > 0.85) lay.set(0, 0, 1);
+          lay.addScaledVector(no, -lay.dot(no));
+        }
+        lay.normalize().toArray(flows, j);
+      }
       p[j] = pt.x;
       p[j + 1] = pt.y;
       p[j + 2] = pt.z;
@@ -1425,10 +1996,55 @@ function bake(g, q) {
       n[j + 1] = no.y;
       n[j + 2] = no.z;
       const glaze = 0.5 + 0.5 * (no.y * 0.72 + no.z * 0.18 - no.x * 0.1);
-      c[j] = clr.r * (0.9 + 0.14 * glaze);
-      c[j + 1] = clr.g * (0.845 + 0.17 * glaze);
-      c[j + 2] = clr.b * (0.83 + 0.17 * glaze) + 0.003 * (1 - glaze);
+      const pigment = geo.attributes.color;
+      c[j] =
+        (pigment ? pigment.getX(i) : blend ? clr.r + (alt.r - clr.r) * blend : clr.r) *
+        (0.9 + 0.14 * glaze);
+      c[j + 1] =
+        (pigment ? pigment.getY(i) : blend ? clr.g + (alt.g - clr.g) * blend : clr.g) *
+        (0.845 + 0.17 * glaze);
+      c[j + 2] =
+        (pigment ? pigment.getZ(i) : blend ? clr.b + (alt.b - clr.b) * blend : clr.b) *
+          (0.83 + 0.17 * glaze) +
+        0.003 * (1 - glaze);
     }
+    for (const source of geo.morphAttributes.position || []) {
+      if (!shapes.has(source.name)) shapes.set(source.name, new Float32Array(vc * 3));
+      const target = shapes.get(source.name),
+        move = v(),
+        am = new THREE.Matrix3().setFromMatrix4(m);
+      for (let i = 0; i < src.count; i++)
+        move
+          .fromBufferAttribute(source, i)
+          .applyMatrix3(am)
+          .toArray(target, (base + i) * 3);
+    }
+    if (hinge) {
+      if (!shapes.has('jaw')) shapes.set('jaw', new Float32Array(vc * 3));
+      const q = new THREE.Quaternion().setFromAxisAngle(hinge.axis, hinge.angle),
+        a = v(),
+        b = v(),
+        target = shapes.get('jaw');
+      for (let i = 0; i < src.count; i++) {
+        a.fromArray(p, (base + i) * 3);
+        b.copy(a)
+          .sub(hinge.p)
+          .applyQuaternion(q)
+          .add(hinge.p)
+          .sub(a)
+          .toArray(target, (base + i) * 3);
+      }
+    }
+    if (
+      hinge ||
+      geo.userData.oral ||
+      geo.morphAttributes.position ||
+      brush.surf[0] === eyeKind ||
+      tag === 'lip' ||
+      (tag === 'point' && brush.surf[0] === hornKind)
+    )
+      protectedFace.push([base, base + src.count]);
+    if (geo.userData.sleepy) sleepy = true;
     const reversed = m.determinant() < 0,
       index = geo.index?.array,
       len = index?.length ?? src.count;
@@ -1443,15 +2059,106 @@ function bake(g, q) {
   geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
   geo.setAttribute('normal', new THREE.BufferAttribute(n, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  geo.setAttribute('surf', new THREE.BufferAttribute(surfaces, 4));
+  geo.setAttribute('flow', new THREE.BufferAttribute(flows, 3));
+  geo.setAttribute('glow', new THREE.BufferAttribute(glow, 1));
   geo.setIndex(new THREE.BufferAttribute(ix, 1));
+  geo.morphTargetsRelative = true;
+  for (const [name, a] of shapes) {
+    const t = new THREE.BufferAttribute(a, 3);
+    t.name = name;
+    (geo.morphAttributes.position ||= []).push(t);
+  }
+  if (jawPaths.has(g)) carveJaw(geo, jawPaths.get(g), protectedFace);
+  else animateGape(geo, mouth, mouthBox);
+  if (name) {
+    limbTissue(geo, name, gait, g.name);
+    sculptMass(geo, name, g.name);
+    respiration(geo, name, g.name);
+  }
   geo.computeBoundingSphere();
   geo.computeBoundingBox();
   const mesh = new THREE.Mesh(geo, mat);
+  if (sleepy && mesh.morphTargetDictionary?.lid !== undefined) {
+    mesh.userData.sleepy = true;
+    mesh.morphTargetInfluences[mesh.morphTargetDictionary.lid] = 1;
+  }
   mesh.name = g.name + ' paint';
   mesh.castShadow = true;
-  mesh.receiveShadow = false;
+  mesh.receiveShadow = true;
   if (asides.length) mesh.userData.aside = asides;
   g.add(mesh);
+  return mesh;
+}
+// Three copies enumerable userData through JSON. Keep the actual shell references out of that
+// copy and rebuild the list from each instance's children, not the cached master's children.
+class Actor extends THREE.Group {
+  copy(source, recursive = true) {
+    super.copy(source, recursive);
+    const shells = [];
+    this.traverse((o) => {
+      if (o.userData.actorCoat) {
+        shells.push(o);
+        relayShell(o);
+      }
+    });
+    Object.defineProperty(this.userData, 'coats', { configurable: true, value: shells });
+    return this;
+  }
+}
+function coatActor(root, meshes, detail) {
+  const shells = [],
+    layers = detail < 0.4 ? 0 : Math.round(20 * detail - 4);
+  for (const mesh of meshes) {
+    const shell = coat(mesh, layers);
+    if (shell) {
+      shell.userData.actorCoat = true;
+      // The parent already supplies all physical extent. InstancedMesh otherwise contributes
+      // a *loose*, rotated local box even to Three's precise setFromObject. Keep the shell's
+      // padded bounding sphere for drawing, but never let a pile proxy resize the animal.
+      if (shell.isInstancedMesh) shell.boundingBox = new THREE.Box3();
+      shells.push(shell);
+      relayShell(shell);
+    }
+  }
+  Object.defineProperty(root.userData, 'coats', { configurable: true, value: shells });
+  return root;
+}
+// Decimation used to move an extreme sole by up to two percent of body height. Fit the thin
+// skin between the same two planes while keeping the full model's skeleton and fitted transform.
+function registerExtents(root, meshes, rest) {
+  const b = new THREE.Box3().setFromObject(root, true),
+    k = (rest[4] - rest[1]) / (b.max.y - b.min.y || 1),
+    dy = rest[1] - k * b.min.y;
+  if (Math.abs(k - 1) + Math.abs(dy) < 1e-8) return;
+  const fit = new THREE.Matrix4().makeScale(1, k, 1);
+  fit.elements[13] = dy;
+  const m = new THREE.Matrix4(),
+    lin = new THREE.Matrix3(),
+    nor = new THREE.Matrix3(),
+    pt = v();
+  for (const o of meshes) {
+    const geo = o.geometry,
+      { position: p, normal: n, flow: d } = geo.attributes;
+    m.copy(o.matrixWorld).invert().multiply(fit).multiply(o.matrixWorld);
+    lin.setFromMatrix4(m);
+    nor.getNormalMatrix(m);
+    for (let i = 0; i < p.count; i++) {
+      pt.fromBufferAttribute(p, i).applyMatrix4(m);
+      p.setXYZ(i, pt.x, pt.y, pt.z);
+      pt.fromBufferAttribute(n, i).applyMatrix3(nor).normalize();
+      n.setXYZ(i, pt.x, pt.y, pt.z);
+      pt.fromBufferAttribute(d, i).applyMatrix3(lin).normalize();
+      d.setXYZ(i, pt.x, pt.y, pt.z);
+    }
+    for (const a of geo.morphAttributes.position || [])
+      for (let i = 0; i < a.count; i++) {
+        pt.fromBufferAttribute(a, i).applyMatrix3(lin);
+        a.setXYZ(i, pt.x, pt.y, pt.z);
+      }
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+  }
 }
 /**
  * Builds one model. `detail` below 1 thins its mesh; `like` is then the full-detail model, whose
@@ -1459,7 +2166,7 @@ function bake(g, q) {
  * the same.
  */
 export function buildActor(kind, name, build, detail = 1, like = null) {
-  const root = new THREE.Group();
+  const root = new Actor();
   root.name = name;
   const scale = new THREE.Group();
   scale.name = 'model';
@@ -1469,6 +2176,10 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
   quality = detail;
   try {
     result = build(body) || {};
+    if (kind === 'creature')
+      body.traverse((j) => {
+        if (crania.has(j)) facialLandmarks(j, name);
+      });
   } finally {
     quality = 1;
   }
@@ -1476,20 +2187,25 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
   root.traverse((p) => {
     if (pending.has(p)) groups.push(p);
   });
+  const meshes = [];
   for (const p of groups) {
-    bake(p, pending.get(p));
+    meshes.push(bake(p, pending.get(p), kind === 'creature' ? name : null, result.gait || 'walk'));
     pending.delete(p);
   }
   if (like) {
     root.traverse((o) => {
       if (o.isMesh) delete o.userData.aside;
     });
+    body.userData.rest = like.children[0].children[0].userData.rest.slice();
+    if (kind === 'creature') {
+      registerExtents(root, meshes, body.userData.rest);
+      pigmentBody(root, meshes, body.userData.rest, name);
+    }
     scale.scale.copy(like.children[0].scale);
     scale.position.copy(like.children[0].position);
-    body.userData.rest = like.children[0].children[0].userData.rest.slice();
     body.userData.lying = like.children[0].children[0].userData.lying.slice();
     root.userData = JSON.parse(JSON.stringify(like.userData));
-    return root;
+    return coatActor(root, meshes, detail);
   }
   const box = new THREE.Box3().setFromObject(root, true),
     height = result.h || 1,
@@ -1521,6 +2237,7 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
   // The box of the rest pose in the body's own measure, and how high the body would lie once it
   // has fallen onto its side or onto its front (see FALL): the lower way is how it falls.
   body.userData.rest = [...box.min.toArray(), ...box.max.toArray()];
+  if (kind === 'creature') pigmentBody(root, meshes, body.userData.rest, name);
   let side = 0,
     front = 0,
     sideTop = 0,
@@ -1559,8 +2276,10 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
     height,
     stature: Math.round(Math.min(height, Math.max(0, (top - box.min.y) * s)) * 1e4) / 1e4,
     gait: result.gait || 'walk',
+    // how a body without legs travels, where its gait does not say: 'roll', 'hop' or 'glide'
+    way: result.way,
   };
-  return root;
+  return coatActor(root, meshes, detail);
 }
 // Joints that do not count toward the stature.
 const LIMB = /^(arm|wing|tail|cape)/;

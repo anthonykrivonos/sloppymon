@@ -28,6 +28,8 @@ import {
   hood,
   eye,
   eyes,
+  cornea,
+  mandible,
   keenEye,
   slitEye,
   nose,
@@ -177,7 +179,7 @@ function duck(g, n) {
     20,
   );
   tube(
-    h,
+    mandible(h, [0, -0.085, r[2] * 0.58], 0.31),
     [
       [0, -0.092, r[2] * 0.7, 0.092, 0.03],
       [0, -0.103, r[2] + 0.05, 0.104, 0.024],
@@ -192,9 +194,7 @@ function duck(g, n) {
   // round white eyes with a small dot of a pupil: the vacant stare
   for (const s of sides) {
     const f = surf(h, O, r, s * 0.5, 0.2, 0.003);
-    ell(f, 0, 0, 0, 0.055, 0.059, 0.014, ink);
-    ell(f, 0, 0, 0.006, 0.046, 0.05, 0.012, ivory);
-    ell(f, -s * 0.007, -0.002, 0.014, 0.0105, 0.0115, 0.006, ink);
+    cornea(f, 0.052, 0.055, '#302a26', c, 0.023, { sclera: ivory, irisRadius: 0.27, alert: true });
   }
   // three stray hairs: they stand aside from the stature
   for (const i of [-1, 0, 1])
@@ -296,7 +296,27 @@ function jelly(g, n) {
       angle: big ? 0.17 : 0,
     });
     // Tentacruel's beak: two pale points that hang from the front of the band
-    if (big) fang(h, [s * 0.07, -0.13, 0.17], [s * 0.085, -0.3, 0.2], 0.05, c);
+    if (big)
+      fang(
+        mandible(h, [0, -0.13, 0.15], 0.19),
+        [s * 0.07, -0.13, 0.17],
+        [s * 0.085, -0.3, 0.2],
+        0.05,
+        c,
+      );
+    else {
+      const oral = mandible(h, [0, -0.14, 0.01], 0.23);
+      tube(
+        oral,
+        [
+          [s * 0.021, -0.131, 0.01, 0.014],
+          [s * 0.028, -0.158, 0.034, 0.011],
+          [s * 0.012, -0.173, 0.044, 0.006],
+        ],
+        band,
+        7,
+      );
+    }
   }
   // the small orb between the eyes
   const f = surf(h, O, r, 0, 0.15, 0.003),
@@ -367,9 +387,7 @@ function crab(g, n) {
   );
   for (const s of sides) {
     const e = surf(h, O, r, s * 0.34, 0.3, 0.002);
-    ell(e, 0, 0, 0, 0.034, 0.04, 0.014, ink);
-    ell(e, 0, -0.002, 0.007, 0.028, 0.034, 0.012, '#f8f5e8');
-    ell(e, -s * 0.005, -0.004, 0.014, 0.01, 0.02, 0.006, ink);
+    cornea(e, 0.034, 0.04, '#46382e', c, 0.022, { sclera: '#f8f5e8', irisRadius: 0.38 });
     for (let i = 0; i < 2; i++) {
       const l = joint(g, (i ? 'legB' : 'legF') + S(s), s * 0.19, 0.26, 0.05 - i * 0.13);
       tube(
@@ -759,7 +777,7 @@ function golduck(g) {
     18,
   );
   tube(
-    h,
+    mandible(h, [0, -0.07, r[2] * 0.6], 0.3),
     [
       [0, -0.072, r[2] * 0.78, 0.088, 0.028],
       [0, -0.085, r[2] + 0.08, 0.088, 0.022],

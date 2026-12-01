@@ -19,6 +19,10 @@ import {
   mark,
   hood,
   eyes,
+  cornea,
+  mandible,
+  mouthStroke,
+  feather,
   foot,
   nose,
   joint,
@@ -166,6 +170,16 @@ function articuno(g) {
       c,
       9,
     );
+    for (const [x, y, a, L] of prim)
+      feather(
+        f,
+        [x, y, 0.021],
+        [x + L * Math.cos(a), y + L * Math.sin(a), 0.019],
+        0.031,
+        0.006,
+        lite,
+        [0, 0, 1],
+      );
     perch(g, s, 0.085, 0.43, -0.04, 0.3, leg, 0.022, '#5d6871', c);
   }
   // streamer tail: one tall ribbon and two flanking ones, each waving on its own
@@ -295,6 +309,16 @@ function zapdos(g) {
     beakC,
     10,
   );
+  tube(
+    mandible(h, [0, -0.045, r[2] * 0.72]),
+    [
+      [0, -0.054, r[2] * 0.8, 0.041, 0.019],
+      [0, -0.063, r[2] + 0.095, 0.026, 0.011],
+      [0, -0.061, r[2] + 0.28, 0.002, 0.002],
+    ],
+    beakC,
+    10,
+  );
   for (const s of sides) {
     const w = joint(g, 'wing' + S(s), s * 0.16, 0.83, -0.03, -0.35, s * 0.5, s * 0.42),
       f = frame(w, 0, 0, 0, 0, 0, 0, s, 1, 1),
@@ -416,6 +440,16 @@ function moltres(g) {
       [0, -0.025, r[2] + 0.05, 0.04, 0.033],
       [0, -0.035, r[2] + 0.18, 0.022, 0.018],
       [0, -0.04, r[2] + 0.3, 0.001, 0.001],
+    ],
+    beakC,
+    10,
+  );
+  tube(
+    mandible(h, [0, -0.045, r[2] * 0.7]),
+    [
+      [0, -0.052, r[2] * 0.75, 0.037, 0.018],
+      [0, -0.056, r[2] + 0.075, 0.03, 0.012],
+      [0, -0.049, r[2] + 0.27, 0.003, 0.002],
     ],
     beakC,
     10,
@@ -697,7 +731,7 @@ function mewtwo(g) {
     const br = frame(surf(h, O, r, s * 0.6, 0.33, -0.006), 0, 0, 0, 0, 0, s * 0.5);
     ell(br, 0, 0, 0, 0.066, 0.016, 0.022, c);
   }
-  line(
+  mouthStroke(
     h,
     [
       [-0.034, -0.118, 0.186],
@@ -895,11 +929,19 @@ function omanyte(g, n) {
   } else {
     for (const s of sides) {
       const f = surf(h, O, r, s * 0.4, 0.3, 0.002);
-      ell(f, 0, 0, 0, 0.05, 0.056, 0.016, ink);
-      ell(f, 0, 0, 0.007, 0.044, 0.05, 0.014, '#f6f1df');
-      ell(f, -s * 0.006, -0.004, 0.018, 0.02, 0.034, 0.006, ink);
-      ell(f, -0.012, 0.018, 0.024, 0.008, 0.009, 0.003, ivory, 0, 0, 0, 0);
+      cornea(f, 0.05, 0.056, '#3c3030', c, 0.026, { sclera: '#f6f1df', irisRadius: 0.54 });
     }
+  }
+  if (!star) {
+    const mouth = surf(h, O, r, 0, -0.57, 0.001);
+    ell(mouth, 0, 0, 0, 0.032, 0.014, 0.009, '#4f3a48');
+    fang(
+      mandible(mouth, [0, 0, -0.012], 0.28),
+      [0, -0.006, 0],
+      [0, 0.003, 0.021],
+      0.014,
+      '#e9dcb8',
+    );
   }
   const ground = -(yc + R * Math.sin(end) - 0.02) + (star ? 0.0 : 0.0);
   [0.34, 0.95, 1.62, 2.3].forEach((a, i) => {
@@ -970,10 +1012,12 @@ function kabuto(g) {
     const f = surf(h, O, r, s * 0.3, 0.92, 0.002);
     ell(f, 0, 0, 0, 0.019, 0.024, 0.008, ink);
     ell(f, -0.005, 0.007, 0.007, 0.005, 0.006, 0.002, ivory, 0, 0, 0, 0);
+    // Paired, hidden gnathobases work under the anterior rim, not a mammalian mouth on the shell.
+    const gnath = mandible(h, [0, -0.054, 0.15], 0.2);
+    fang(gnath, [s * 0.042, -0.056, 0.15], [s * 0.012, -0.069, 0.19], 0.009, claw);
     // the glowing eyes in the shadow under the shell
     const e = frame(h, s * 0.078, 0.004, r[2] * 0.905, -0.05, s * 0.34, s * 0.5);
-    ell(e, 0, 0, 0, 0.036, 0.017, 0.012, '#c9483f');
-    ell(e, 0, 0.002, 0.008, 0.022, 0.008, 0.006, '#f39274');
+    cornea(e, 0.036, 0.017, '#bb453e', under, 0.012, { pupilRadius: 0.3, shutter: 'horn' });
     for (const k of sides) {
       const j = joint(g, 'leg' + (k > 0 ? 'F' : 'B') + S(s), s * 0.105, 0.13, k * 0.085 - 0.01);
       fang(j, [0, 0.03, 0], [s * 0.075, -0.13, k * 0.05 + 0.02], 0.045, claw);
@@ -1168,8 +1212,9 @@ function aerodactyl(g) {
     c,
     12,
   );
+  const lower = mandible(h, [0, -0.038, 0.028], 0.29);
   loft(
-    h,
+    lower,
     [
       [0, -0.06, 0.03, 0.085, 0.03],
       [0, -0.085, 0.17, 0.075, 0.026],
@@ -1179,7 +1224,7 @@ function aerodactyl(g) {
     10,
   );
   loft(
-    h,
+    lower,
     [
       [0, -0.1, 0.0, 0.1, 0.05],
       [0, -0.135, 0.15, 0.085, 0.036],
@@ -1200,7 +1245,7 @@ function aerodactyl(g) {
       );
       if (k < 5)
         fang(
-          h,
+          lower,
           [s * (0.076 - k * 0.01), -0.118 - k * 0.006, 0.1 + k * 0.045],
           [s * (0.076 - k * 0.01), -0.072 - k * 0.006, 0.108 + k * 0.045],
           0.012,

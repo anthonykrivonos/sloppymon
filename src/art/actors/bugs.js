@@ -28,6 +28,8 @@ import {
   hood,
   eye,
   eyes,
+  cornea,
+  compoundEye,
   keenEye,
   slitEye,
   nose,
@@ -222,14 +224,7 @@ function butterfly(g, n) {
   for (const s of sides) {
     butterflyWing(g, s, moth);
     const f = surf(h, O, r, s * 0.84, 0.051);
-    ell(f, 0, 0, 0, 0.063, 0.083, 0.029, moth ? '#7f8fb8' : '#a8343c');
-    ell(f, 0, 0.001, 0.018, 0.052, 0.074, 0.023, moth ? '#a9bfe0' : '#e0494c');
-    for (const [x, y] of [
-      [-0.014, 0.031],
-      [0.014, 0.009],
-      [-0.008, -0.021],
-    ])
-      ell(f, x, y, 0.039, 0.007, 0.008, 0.003, moth ? '#dfe8f6' : '#f39a98', 0, 0, 0, 0);
+    compoundEye(f, 0.063, 0.083, 0.039, moth ? '#a4b7d3' : '#b53c47');
     tube(
       aside(h),
       [
@@ -300,8 +295,7 @@ function bee(g) {
   ell(h, ...O, ...r, c, 0, 0, 0, 2);
   for (const s of sides) {
     const e = surf(h, O, r, s * 0.66, 0.12, 0.001);
-    ell(e, 0, 0, 0, 0.07, 0.085, 0.026, '#b02f38', 0, 0, s * 0.25);
-    ell(e, -0.012, 0.028, 0.022, 0.016, 0.024, 0.008, '#f28c8c', 0, 0, 0, 0);
+    compoundEye(frame(e, 0, 0, 0, 0, 0, s * 0.25), 0.07, 0.085, 0.032, '#a8383e');
     tube(
       aside(h),
       [
@@ -391,23 +385,7 @@ function venom(g) {
   }
   for (const s of sides) {
     const f = surf(h, O, r, s * 0.7, 0.18);
-    ell(f, 0, 0, 0, 0.089, 0.104, 0.036, '#b5303a');
-    for (let i = -1; i < 2; i++)
-      for (let j = -1; j < 2; j++)
-        ell(
-          f,
-          i * 0.031,
-          j * 0.032,
-          0.034 - (i * i + j * j) * 0.004,
-          0.014,
-          0.014,
-          0.005,
-          '#e45a5c',
-          0,
-          0,
-          0,
-          0,
-        );
+    compoundEye(f, 0.089, 0.104, 0.047, '#ba3942');
     tube(
       aside(h),
       [
@@ -419,7 +397,17 @@ function venom(g) {
       8,
     );
     fang(h, [s * 0.055, -0.073, 0.209], [s * 0.053, -0.138, 0.226], 0.019, ivory);
-    foot(g, s * 0.099, 0.129, 0.049, 0.068, 0.058, 0.108, '#d9b48a');
+    // it walks on two flat feet
+    foot(
+      joint(g, 'leg' + S(s), s * 0.099, 0.16, 0.03),
+      0,
+      -0.031,
+      0.019,
+      0.068,
+      0.058,
+      0.108,
+      '#d9b48a',
+    );
     // a pair of stubby two-fingered hands peeks out of the fur
     const a = joint(g, 'arm' + S(s), s * 0.2, 0.33, 0.12);
     tube(
@@ -464,19 +452,22 @@ function paras(g, n) {
   for (const s of sides) {
     // Paras stares with round white eyes and small pupils; Parasect's are blank
     const f = surf(h, O, r, s * 0.68, 0.33);
-    ell(f, 0, 0, 0, 0.045, 0.051, 0.019, ink);
-    ell(f, 0, 0, 0.006, 0.037, 0.043, 0.017, big ? '#f4eedf' : ivory);
-    if (!big) ell(f, -s * 0.006, 0.004, 0.02, 0.013, 0.016, 0.006, ink);
+    cornea(f, 0.045, 0.051, '#42352d', c, 0.023, {
+      sclera: big ? '#f4eedf' : ivory,
+      irisRadius: 0.35,
+      blank: big,
+    });
     // two pairs of walking legs behind the claws, each with a knee and a pointed foot
     for (let i = 0; i < 2; i++) {
-      const z = 0.02 - i * 0.15;
+      const z = 0.02 - i * 0.15,
+        hip = [s * 0.13, 0.29, z];
       tube(
-        g,
+        joint(g, (i ? 'legB' : 'legF') + S(s), ...hip),
         [
-          [s * 0.13, 0.29, z, 0.046],
-          [s * (0.24 + i * 0.014), 0.26, z - 0.01, 0.036],
-          [s * (0.285 + i * 0.017), 0.17, z - 0.02, 0.024],
-          [s * (0.3 + i * 0.017), 0.04, z - 0.025, 0.006],
+          [0, 0, 0, 0.046],
+          [s * (0.11 + i * 0.014), -0.03, -0.01, 0.036],
+          [s * (0.155 + i * 0.017), -0.12, -0.02, 0.024],
+          [s * (0.17 + i * 0.017), -0.25, -0.025, 0.006],
         ],
         c,
         9,
@@ -509,6 +500,44 @@ function paras(g, n) {
   }
   return { h: big ? 1.03 : 0.66, gait: 'crawl' };
 }
+// The elastic intersegmental membrane forms a narrow collar; the sclerotized front of the
+// next ring overlaps it. The pigment and the pair of spiracles stay on each actual segment.
+function instar(g, segments, color, edge) {
+  for (let i = 1; i < segments.length; i++) {
+    const [y, z, r] = segments[i],
+      [py, pz, pr] = segments[i - 1],
+      a = [0, py + (y - py) * 0.49, pz + (z - pz) * 0.49],
+      w = Math.min(r, pr) * 0.88;
+    pipe(
+      g,
+      [
+        [0, a[1] - 0.004, a[2] - 0.012, w * 0.94, w * 0.85],
+        [...a, w, w * 0.9],
+        [0, a[1] + 0.004, a[2] + 0.008, w * 0.98, w * 0.88],
+      ],
+      edge,
+      14,
+    );
+    for (const s of sides) {
+      const x = s * r * 0.91;
+      ell(g, x, y - 0.009, z + 0.004, r * 0.048, r * 0.088, r * 0.062, color, 0, 0, 0, 0);
+      ell(
+        g,
+        x + s * r * 0.035,
+        y - 0.01,
+        z + 0.006,
+        r * 0.017,
+        r * 0.047,
+        r * 0.027,
+        edge,
+        0,
+        0,
+        0,
+        0,
+      );
+    }
+  }
+}
 function caterpie(g) {
   const c = '#6fc350',
     yel = '#f5e276',
@@ -519,6 +548,7 @@ function caterpie(g) {
       [0.17, -0.06, 0.132],
       [0.27, 0.06, 0.14],
     ];
+  instar(g, seg, '#b6c65a', '#5f9149');
   seg.forEach(([y, z, r], i) => {
     const o = [0, y, z],
       rr = [r, r, r * 1.06];
@@ -605,9 +635,7 @@ function metapod(g) {
   );
   for (const s of sides) {
     const e = frame(j, s * 0.1, 0.575, 0.142, -0.25, s * 0.5, s * 0.16);
-    ell(e, 0, 0, 0, 0.056, 0.04, 0.014, ink);
-    ell(e, 0, -0.005, 0.006, 0.049, 0.031, 0.012, '#f6f3e0');
-    ell(e, -s * 0.01, -0.01, 0.014, 0.014, 0.024, 0.006, ink);
+    cornea(e, 0.055, 0.036, '#303129', c, 0.018, { sclera: '#f6f3e0', irisRadius: 0.4 });
     line(
       e,
       [
@@ -828,9 +856,7 @@ function pinsir(g) {
       );
   for (const s of sides) {
     const e = frame(h, s * 0.105, 0.065, 0.175, 0, s * 0.3, s * 0.3);
-    ell(e, 0, 0, 0, 0.04, 0.026, 0.012, ink);
-    ell(e, 0, -0.003, 0.006, 0.033, 0.019, 0.01, '#f6f3e6');
-    ell(e, -s * 0.006, -0.004, 0.012, 0.01, 0.014, 0.005, ink);
+    cornea(e, 0.038, 0.024, '#3e332e', c, 0.014, { sclera: ivory, irisRadius: 0.43 });
     const p = joint(h, 'ear' + S(s), s * 0.11, 0.2, 0.0);
     tube(
       p,
@@ -909,6 +935,7 @@ function weedle(g) {
       [0.19, 0.01, 0.112],
       [0.29, 0.08, 0.115],
     ];
+  instar(g, seg, '#d6ab66', '#a68149');
   seg.forEach(([y, z, r], i) => {
     ell(g, 0, y, z, r, r, r * 1.08, c);
     for (const s of sides) {
@@ -985,19 +1012,9 @@ function kakuna(g) {
       dk,
     );
     const e = frame(j, s * 0.075, 0.76, 0.148, -0.05, s * 0.42, 0, s, 1, 1);
-    cut(
-      e,
-      [
-        [-0.035, 0.03],
-        [0.045, 0.0],
-        [-0.02, -0.035],
-      ],
-      0,
-      0.012,
-      ink,
-      0.003,
-    );
-    ell(e, -0.012, 0.008, 0.01, 0.006, 0.006, 0.003, ivory, 0, 0, 0, 0);
+    cornea(frame(e, 0, 0, 0, 0, 0, -0.38), 0.034, 0.02, '#3b332b', dk, 0.011, {
+      pupilRadius: 0.83,
+    });
   }
   return { h: 0.85, gait: 'still' };
 }

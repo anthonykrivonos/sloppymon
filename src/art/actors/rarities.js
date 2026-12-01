@@ -28,6 +28,8 @@ import {
   hood,
   eye,
   eyes,
+  cornea,
+  mouthStroke,
   keenEye,
   slitEye,
   nose,
@@ -90,9 +92,9 @@ function slime(g, n) {
       );
     for (const s of sides) {
       const f = surf(h, O, r, s * 0.49, 0.125);
-      ell(f, 0, 0, 0, 0.011, 0.014, 0.005, ink, 0, 0, 0, 0);
+      cornea(f, 0.011, 0.014, '#32242e', c, 0.006, { pupilRadius: 0.86 });
     }
-    line(
+    mouthStroke(
       h,
       [
         [-0.058, -0.027, 0.15],
@@ -615,8 +617,11 @@ function pory(g) {
   );
   for (const s of sides) {
     const e = frame(h, s * 0.105, 0.02, 0.042, 0, s * 1.17);
-    ell(e, 0, 0, 0, 0.037, 0.039, 0.01, ivory);
-    ell(e, -s * 0.002, 0, 0.009, 0.011, 0.013, 0.005, ink, 0, 0, 0, 0);
+    cornea(e, 0.037, 0.039, '#303446', red, 0.012, {
+      sclera: ivory,
+      irisRadius: 0.32,
+      shutter: 'plastic',
+    });
     const l = joint(g, 'leg' + S(s), s * 0.089, 0.233, -0.014);
     const p = frame(l, 0, -0.028, 0.039, 0, PI / 2);
     cut(
