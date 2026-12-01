@@ -52,8 +52,19 @@ import {
   trunk,
   swirl,
   lumpy,
+  webbed,
+  aim,
+  rounded,
 } from './kit.js';
 import { fire } from './starters.js';
+// A clenched fist in a frame whose +Z points the way the knuckles face: four curled fingers and a
+// thumb folded across them on the inner side.
+function knuckles(g, w, c, s) {
+  ell(g, 0, 0, 0, w, w * 0.9, w * 0.92, c);
+  for (let i = 0; i < 4; i++)
+    ell(g, (i - 1.5) * w * 0.44, w * 0.12, w * 0.66, w * 0.25, w * 0.42, w * 0.36, c);
+  ell(g, -s * w * 0.55, -w * 0.38, w * 0.6, w * 0.4, w * 0.24, w * 0.3, c, 0, 0, s * 0.3);
+}
 // Machop, Machoke and Machamp.
 function fighter(g, n) {
   const ch = n === 'machop',
@@ -140,55 +151,93 @@ function fighter(g, n) {
       14,
     );
     ell(l, s * 0.035, -0.44 * k, 0.05, 0.065 * k, 0.045 * k, 0.11 * k, c);
-    for (let j = 0; j < (amp ? 2 : 1); j++) {
-      const a = joint(
-        g,
-        (j ? 'armBack' : 'arm') + S(s),
-        s * 0.245 * k,
-        (0.98 - j * 0.16) * k,
-        -0.01 - j * 0.06,
-        0,
-        0,
-        s * (j ? 0.55 : 0.18),
-      );
-      ell(a, 0, 0, 0, 0.09 * k, 0.09 * k, 0.085 * k, c);
+    if (amp) {
+      // Machamp's upper pair is flexed above the shoulders; the lower pair comes out of the ribs
+      // under it and holds its fists forward at the belt, so all four read from every side.
+      const u = joint(g, 'arm' + S(s), s * 0.25, 1.0, -0.01);
+      ell(u, 0, 0, 0, 0.105, 0.1, 0.095, c);
       tube(
-        a,
+        u,
         [
-          [0, 0, 0, 0.07 * k],
-          [s * 0.04, -0.1 * k, 0, 0.085 * k],
-          [s * 0.065, -0.2 * k, 0.01, 0.062 * k],
-          [s * 0.075, -0.3 * k, 0.07, 0.07 * k],
-          [s * 0.065, -0.38 * k, 0.15, 0.058 * k],
+          [0, 0, 0, 0.08],
+          [s * 0.1, 0.025, 0, 0.096, 0.09],
+          [s * 0.2, 0.05, 0.005, 0.074],
+          [s * 0.25, 0.07, 0.01, 0.066],
         ],
         c,
         14,
       );
-      ell(a, s * 0.06, -0.41 * k, 0.18, 0.07 * k, 0.07 * k, 0.07 * k, c);
-      for (const i of [-1, 0, 1])
-        ell(a, s * 0.06 + i * 0.04 * k, -0.415 * k, 0.24, 0.024 * k, 0.034 * k, 0.03 * k, c);
-      if (ck)
-        for (const y of [-0.08, -0.13, -0.3])
-          pipe(
-            a,
-            [
-              [
-                s * (0.03 - y * 0.15),
-                (y + 0.012) * k,
-                0.005 - (y < -0.2 ? y + 0.2 : 0) * 0.6,
-                0.089 * k * (y < -0.2 ? 0.86 : 1),
-              ],
-              [
-                s * (0.03 - y * 0.15),
-                (y - 0.012) * k,
-                0.005 - (y < -0.2 ? y + 0.2 : 0) * 0.6,
-                0.089 * k * (y < -0.2 ? 0.86 : 1),
-              ],
-            ],
-            '#c9504a',
-            14,
-          );
+      ell(u, s * 0.258, 0.072, 0.01, 0.07, 0.07, 0.07, c);
+      tube(
+        u,
+        [
+          [s * 0.262, 0.08, 0.012, 0.062],
+          [s * 0.292, 0.17, 0.03, 0.082, 0.076],
+          [s * 0.292, 0.26, 0.05, 0.06],
+          [s * 0.285, 0.31, 0.06, 0.052],
+        ],
+        c,
+        14,
+      );
+      knuckles(frame(u, s * 0.28, 0.365, 0.07, -PI / 2, 0, s * 0.25), 0.078, c, s);
+      const d = joint(g, 'armBack' + S(s), s * 0.2, 0.84, -0.01);
+      ell(d, s * 0.01, -0.01, 0, 0.09, 0.09, 0.085, c);
+      tube(
+        d,
+        [
+          [0, 0, 0, 0.07],
+          [s * 0.085, -0.085, -0.01, 0.086, 0.082],
+          [s * 0.15, -0.17, -0.01, 0.068],
+          [s * 0.175, -0.215, 0.0, 0.06],
+        ],
+        c,
+        14,
+      );
+      ell(d, s * 0.178, -0.222, 0.0, 0.064, 0.064, 0.064, c);
+      tube(
+        d,
+        [
+          [s * 0.176, -0.225, 0.01, 0.058],
+          [s * 0.168, -0.245, 0.1, 0.074, 0.07],
+          [s * 0.152, -0.25, 0.19, 0.056],
+          [s * 0.146, -0.25, 0.235, 0.05],
+        ],
+        c,
+        14,
+      );
+      knuckles(frame(d, s * 0.142, -0.25, 0.29, 0, -s * 0.2), 0.074, c, s);
+      continue;
     }
+    const a = joint(g, 'arm' + S(s), s * 0.245 * k, 0.98 * k, -0.01, 0, 0, s * 0.18);
+    ell(a, 0, 0, 0, 0.09 * k, 0.09 * k, 0.085 * k, c);
+    tube(
+      a,
+      [
+        [0, 0, 0, 0.07 * k],
+        [s * 0.04, -0.1 * k, 0, 0.085 * k],
+        [s * 0.065, -0.2 * k, 0.01, 0.062 * k],
+        [s * 0.075, -0.3 * k, 0.07, 0.07 * k],
+        [s * 0.065, -0.38 * k, 0.15, 0.058 * k],
+      ],
+      c,
+      14,
+    );
+    knuckles(frame(a, s * 0.06, -0.41 * k, 0.19, 0.35), 0.07 * k, c, s);
+    // Machoke's three red stripes ring the upper arm
+    if (ck)
+      for (const y of [-0.065, -0.11, -0.155]) {
+        const x = s * (y > -0.1 ? -0.4 * y : 0.04 - 0.25 * (y + 0.1)),
+          w = (y > -0.1 ? 0.07 - 0.15 * y : 0.085 + 0.23 * (y + 0.1)) + 0.004;
+        pipe(
+          a,
+          [
+            [x - s * 0.004, y + 0.011, 0, w],
+            [x + s * 0.004, y - 0.011, 0, w],
+          ],
+          '#c9504a',
+          16,
+        );
+      }
   }
   const h = joint(g, 'head', 0, 1.2 * k, 0.02),
     r = skull(
@@ -605,78 +654,222 @@ function jynx(g) {
 // Ponyta and Rapidash: a cream horse whose mane, tail and fetlocks burn.
 function pony(g, n) {
   const rap = n === 'rapidash',
-    c = '#f8eec6',
-    hoof = '#8a857f',
-    q = rap ? 1.15 : 1;
-  trunk(g, { y: 0.56 * q, len: 0.52 * q, w: 0.145 * q, d: 0.17 * q, c, rise: 0.03, n: 20 });
-  for (const s of sides)
+    c = '#f7ecc4',
+    hoof = '#6f6b6e',
+    q = rap ? 1.2 : 1,
+    L = rap ? 0.62 : 0.46,
+    by = L + 0.1 * q;
+  // the barrel: round croup, a deep girth behind the elbow and a chest that closes ahead of it
+  loft(
+    g,
+    [
+      [0, by + 0.0, -0.375 * q, 0.04 * q, 0.05 * q],
+      [0, by + 0.02 * q, -0.31 * q, 0.14 * q, 0.155 * q],
+      [0, by + 0.01 * q, -0.17 * q, 0.174 * q, 0.18 * q],
+      [0, by - 0.012 * q, 0.0, 0.16 * q, 0.172 * q],
+      [0, by - 0.008 * q, 0.15 * q, 0.165 * q, 0.19 * q],
+      [0, by + 0.025 * q, 0.26 * q, 0.14 * q, 0.172 * q],
+      [0, by + 0.06 * q, 0.335 * q, 0.05 * q, 0.07 * q],
+    ],
+    c,
+    { n: 24 },
+  );
+  for (const s of sides) {
     for (const f of sides) {
-      const j = joint(g, 'leg' + (f > 0 ? 'F' : 'B') + S(s), s * 0.085 * q, 0.5 * q, f * 0.21 * q),
-        L = 0.5 * q;
+      const front = f > 0,
+        j = joint(g, 'leg' + (front ? 'F' : 'B') + S(s), s * 0.098 * q, L, f * 0.2 * q),
+        x = s * 0.006,
+        zf = front ? 0 : -0.036 * q;
+      // a horse's leg: forearm or gaskin, a knee or a hock that points back, a thin cannon, the fetlock
       tube(
         j,
-        [
-          [0, 0.1, 0, 0.03],
-          [0, 0.02, 0, 0.075 * q, 0.09 * q],
-          [s * 0.005, -L * 0.3, f < 0 ? -0.03 : 0.01, 0.05 * q, 0.058 * q],
-          [s * 0.008, -L * 0.52, f < 0 ? 0.02 : 0.0, 0.036 * q],
-          [s * 0.01, -L * 0.8, 0.0, 0.03 * q],
-          [s * 0.01, -L * 0.93, 0.012, 0.036 * q],
-        ],
+        front
+          ? [
+              [0, 0.13 * q, 0, 0.03],
+              [0, 0.04 * q, 0, 0.062 * q, 0.078 * q],
+              [x * 0.6, -L * 0.22, 0.006, 0.052 * q, 0.06 * q],
+              [x, -L * 0.45, 0.014, 0.04 * q, 0.043 * q],
+              [x, -L * 0.53, 0.01, 0.033 * q, 0.034 * q],
+              [x, -L * 0.76, 0.0, 0.03 * q, 0.031 * q],
+              [x, -L * 0.845, -0.004, 0.036 * q, 0.038 * q],
+              [x, -L * 0.915, 0.01, 0.033 * q],
+            ]
+          : [
+              [0, 0.13 * q, 0.01, 0.03],
+              [0, 0.04 * q, 0, 0.07 * q, 0.105 * q],
+              [x * 0.6, -L * 0.2, -0.004, 0.058 * q, 0.086 * q],
+              [x, -L * 0.42, -0.046 * q, 0.04 * q, 0.05 * q],
+              [x, -L * 0.52, -0.064 * q, 0.034 * q, 0.04 * q],
+              [x, -L * 0.76, -0.042 * q, 0.03 * q, 0.031 * q],
+              [x, -L * 0.845, -0.038 * q, 0.036 * q, 0.038 * q],
+              [x, -L * 0.915, -0.024 * q, 0.033 * q],
+            ],
         c,
-        12,
+        14,
       );
       pipe(
         j,
         [
-          [s * 0.01, -L * 0.9, 0.012, 0.038 * q],
-          [s * 0.01, -L, 0.022, 0.046 * q],
+          [x, -L * 0.895, zf + 0.012, 0.036 * q, 0.038 * q],
+          [x, -L * 0.94, zf + 0.018, 0.043 * q, 0.046 * q],
+          [x, -L, zf + 0.024, 0.048 * q, 0.053 * q],
         ],
         hoof,
         14,
       );
-      fire(j, s * 0.01, -L * 0.86, -0.03, rap ? 0.04 : 0.032, rap ? 0.16 : 0.12);
+      // fire at the back of each fetlock
+      for (let i = 0; i < (rap ? 3 : 2); i++)
+        flame(
+          j,
+          [x + (i - 1) * 0.012 * (rap ? 1 : 0), -L * 0.87 + i * 0.012, zf - 0.02],
+          [x + (i - 0.5) * 0.05, -L * (0.87 - 0.19 - i * 0.05), zf - (0.09 + i * 0.035) * q],
+          0.02 * q,
+          0.036 * q,
+          [0, 0, -0.02],
+        );
     }
-  tube(
-    g,
-    [
-      [0, 0.58 * q, 0.19 * q, 0.125 * q, 0.16 * q],
-      [0, 0.72 * q, 0.29 * q, 0.1 * q, 0.125 * q],
-      [0, 0.86 * q, 0.36 * q, 0.085 * q, 0.105 * q],
-      [0, 0.95 * q, 0.39 * q, 0.08 * q, 0.09 * q],
+  }
+  // the neck: thick where it leaves the shoulders, arched, narrowing to the throat
+  const P = rap ? 0.86 : 0.95,
+    nk = rap ? 1.2 : 1,
+    neck = [
+      [by + 0.02 * q, 0.17 * q, 0.104, 0.165],
+      [by + 0.1 * q * nk, 0.25 * q, 0.104, 0.165],
+      [by + 0.2 * q * nk, 0.34 * q, 0.086, 0.135],
+      [by + 0.29 * q * nk, 0.42 * q, 0.072, 0.108],
+      [by + 0.35 * q * nk, 0.47 * q, 0.064, 0.09],
+      [by + 0.38 * q * nk, 0.495 * q, 0.044, 0.056],
     ],
+    poll = neck[5];
+  loft(
+    g,
+    neck.map(([y, z, w, d]) => [0, y, z, w * q, d * q]),
     c,
-    16,
+    { n: 20 },
   );
-  const h = joint(g, 'head', 0, 1.0 * q, 0.42 * q, 0.5),
+  const h = joint(g, 'head', 0, poll[0] - 0.005, poll[1] - 0.005, P),
+    hq = rap ? 1.12 : 1.16,
+    long = rap ? 2.45 : 2.05,
     r = skull(
       h,
-      'ponyta skull',
-      [0.125, 0.135, 0.14],
-      muzzle({ fwd: 1.25, drop: 0.2, wide: 0.75, top: 0.5, from: 0.05, pinch: 0.3 }),
+      rap ? 'rapidash skull' : 'ponyta skull',
+      [0.074 * hq, 0.09 * hq, 0.073 * hq],
+      (x, y, z) => {
+        // a long face: the front of the ball is drawn out and narrowed, keeps its girth to a blunt
+        // nose, and the jaw line rises from a deep cheek to the chin
+        const e = ease((z + 0.35) / 1.35),
+          k = z > 0 ? Math.sqrt(1 + z * z + z ** 4) : 1;
+        return [x * k * (1 - 0.46 * e), y * k * (1 - 0.55 * e) + 0.1 * e, z + long * e];
+      },
       c,
-    );
-  eyes(h, O, r, { lon: 0.95, lat: 0.3, w: 0.028, h: 0.036, style: 'dark', iris: '#5a3a2e' });
+    ),
+    cs = Math.cos(P),
+    sn = Math.sin(P),
+    // a direction given in the world's up and forward, turned into the pitched head
+    W = (x, y, z) => [x, y * cs + z * sn, -y * sn + z * cs];
+  if (rap)
+    for (const s of sides)
+      keenEye(h, O, r, s, {
+        lon: 1.5,
+        lat: 0.26,
+        w: 0.024,
+        h: 0.017,
+        sclera: '#f8f4e6',
+        iris: '#c9403c',
+        angle: -0.5,
+      });
+  else
+    eyes(h, O, r, {
+      lon: 1.5,
+      lat: 0.24,
+      w: 0.024,
+      h: 0.03,
+      style: 'dark',
+      iris: '#6b4433',
+      angle: -0.45,
+    });
   for (const s of sides) {
-    const nz = surf(h, O, r, s * 0.14, -0.05, 0.001);
-    ell(nz, 0, 0, 0, 0.009, 0.006, 0.004, '#9a8a7a', 0, 0, 0, 0);
-    const e = joint(h, 'ear' + S(s), s * 0.06, 0.1, -0.05, 0, 0, -s * 0.2);
-    leaf(e, [0, -0.02, 0], [s * 0.012, 0.13, -0.02], 0.036, 0.024, c);
-  }
-  if (rap) fang(h, [0, 0.09, 0.05], [0, 0.3, 0.13], 0.03, '#f2ecd6');
-  const mane = joint(g, 'crest', 0, 0.78 * q, 0.26 * q);
-  for (let i = 0; i < 6; i++)
-    fire(
-      mane,
-      0,
-      0.24 * q - i * 0.07 * q,
-      0.1 * q - i * 0.055 * q - 0.05,
-      0.075 * q,
-      (0.24 + (i % 2) * 0.05) * q,
+    const nz = surf(h, O, r, s * 0.5, 0.2, 0.001);
+    ell(nz, 0, 0, 0, 0.011, 0.007, 0.004, '#8a7a6a', 0, 0, 0, 0);
+    const e = joint(h, 'ear' + S(s), s * 0.042 * hq, 0.05 * hq, -0.05 * hq);
+    leaf(e, [0, 0, 0], W(s * 0.03, 0.13 * hq, 0.01), 0.032 * hq, 0.02 * hq, c);
+    leaf(
+      e,
+      W(s * 0.004, 0.02, 0.012),
+      W(s * 0.026, 0.105 * hq, 0.02),
+      0.016 * hq,
+      0.008,
+      '#e9c9a8',
     );
-  if (rap) for (let i = 0; i < 3; i++) fire(g, 0, 0.7 * q, 0.05 * q - i * 0.12 * q, 0.06, 0.16);
-  const t = joint(g, 'tail', 0, 0.6 * q, -0.3 * q, -1.15);
-  fire(t, 0, -0.03, 0, rap ? 0.13 : 0.105, rap ? 0.5 : 0.4);
+  }
+  trace(
+    h,
+    O,
+    r,
+    [
+      [-0.62, -0.3],
+      [-0.3, -0.42],
+      [0, -0.46],
+      [0.3, -0.42],
+      [0.62, -0.3],
+    ],
+    0.0035,
+    '#a8977f',
+  );
+  if (rap)
+    fang(
+      h,
+      [0, 0.07, 0.07],
+      W(0, 0.3, 0.2).map((v, i) => v + [0, 0.07, 0.07][i]),
+      0.026,
+      '#f4ecd2',
+    );
+  // the mane: a crest of fire from the forelock down the neck to the withers, and on along the back
+  flame(
+    h,
+    [0, 0.07 * hq, -0.02],
+    W(0, 0.26 * q, -0.02).map((v, i) => v + [0, 0.07 * hq, -0.02][i]),
+    0.034 * q,
+    0.07 * q,
+    W(0, 0, 0.05),
+  );
+  const mane = joint(g, 'crest', 0, by + 0.3 * q, 0.2 * q),
+    ridge = [];
+  for (let i = 4; i >= 1; i--) {
+    const [y, z, , d] = neck[i],
+      dy = neck[i + 1][0] - neck[i - 1][0],
+      dz = neck[i + 1][1] - neck[i - 1][1],
+      len = Math.hypot(dy, dz);
+    ridge.push([y + (dz / len) * d * q * 0.92, z - (dy / len) * d * q * 0.92]);
+  }
+  ridge.push([by + 0.168 * q, 0.06 * q], [by + 0.158 * q, -0.06 * q]);
+  if (rap) ridge.push([by + 0.165 * q, -0.17 * q], [by + 0.158 * q, -0.27 * q]);
+  ridge.forEach(([y, z], i) => {
+    const on = i < 4,
+      len = (on ? 0.3 : 0.24 - (i - 4) * 0.02) * q;
+    flame(
+      mane,
+      [0, y - (by + 0.3 * q) - 0.02 * q, z - 0.2 * q + 0.01],
+      [
+        (i % 2 ? 1 : -1) * 0.02,
+        y - (by + 0.3 * q) + len * (on ? 0.72 : 0.8),
+        z - 0.2 * q - len * (on ? 0.72 : 0.62),
+      ],
+      0.04 * q,
+      (on ? 0.085 : 0.07) * q,
+      [0, 0.03, 0.04],
+    );
+  });
+  // the tail: a plume of fire that streams out behind
+  const t = joint(g, 'tail', 0, by + 0.09 * q, -0.345 * q);
+  for (const [x, y, z, w, curl] of [
+    [0, 0.1, -0.52, 0.11, 0.08],
+    [-0.07, -0.02, -0.46, 0.09, 0.05],
+    [0.07, -0.02, -0.46, 0.09, 0.05],
+    [0, -0.17, -0.4, 0.095, -0.03],
+    [0, 0.24, -0.34, 0.08, 0.06],
+  ])
+    flame(t, [0, 0, 0.03], [x * q, y * q, z * q], 0.05 * q, w * q, [0, curl * q, 0]);
   return { h: rap ? 1.68 : 1.16, gait: 'quad' };
 }
 function electabuzz(g) {
@@ -1096,7 +1289,7 @@ function hitmonchan(g) {
       [0, 0.56, -0.01, 0.1],
       [0, 0.62, 0, 0.16, 0.12],
       [0, 0.78, 0, 0.15, 0.115],
-      [0, 0.94, 0.01, 0.2, 0.13],
+      [0, 0.94, 0.01, 0.215, 0.14],
       [0, 1.02, 0.01, 0.14, 0.1],
       [0, 1.06, 0.01, 0.06, 0.06],
     ],
@@ -1131,10 +1324,10 @@ function hitmonchan(g) {
     tube(
       a,
       [
-        [0, 0, 0, 0.055],
-        [s * 0.05, -0.12, 0.0, 0.05],
-        [s * 0.07, -0.22, 0.03, 0.04],
-        [s * 0.05, -0.26, 0.14, 0.042],
+        [0, 0, 0, 0.066],
+        [s * 0.05, -0.12, 0.0, 0.068, 0.064],
+        [s * 0.07, -0.22, 0.03, 0.05],
+        [s * 0.05, -0.26, 0.14, 0.054],
       ],
       skin,
       12,
@@ -1142,22 +1335,22 @@ function hitmonchan(g) {
     pipe(
       a,
       [
-        [s * 0.055, -0.245, 0.1, 0.05],
-        [s * 0.05, -0.26, 0.14, 0.052],
+        [s * 0.055, -0.245, 0.1, 0.06],
+        [s * 0.05, -0.26, 0.14, 0.062],
       ],
       '#c23a33',
       14,
     );
-    ell(a, s * 0.045, -0.27, 0.2, 0.085, 0.085, 0.09, glove);
-    ell(a, s * 0.005, -0.285, 0.21, 0.04, 0.05, 0.05, glove);
+    ell(a, s * 0.045, -0.27, 0.205, 0.098, 0.096, 0.104, glove);
+    ell(a, -s * 0.012, -0.29, 0.215, 0.046, 0.056, 0.056, glove);
     const l = joint(g, 'leg' + S(s), s * 0.085, 0.55, 0.0);
     tube(
       l,
       [
         [0, 0.04, 0, 0.03],
-        [0, 0, 0, 0.065],
-        [s * 0.01, -0.16, 0.01, 0.055],
-        [s * 0.012, -0.32, 0.0, 0.045],
+        [0, 0, 0, 0.082],
+        [s * 0.01, -0.16, 0.012, 0.072, 0.076],
+        [s * 0.012, -0.32, 0.0, 0.055],
       ],
       skin,
       12,
@@ -1165,20 +1358,20 @@ function hitmonchan(g) {
     tube(
       l,
       [
-        [s * 0.012, -0.3, 0.0, 0.056],
-        [s * 0.012, -0.42, 0.0, 0.052],
-        [s * 0.012, -0.47, 0.01, 0.05],
+        [s * 0.012, -0.3, 0.0, 0.066],
+        [s * 0.012, -0.42, 0.0, 0.062],
+        [s * 0.012, -0.47, 0.01, 0.058],
       ],
       boot,
       12,
     );
-    ell(l, s * 0.014, -0.5, 0.045, 0.062, 0.042, 0.11, boot);
+    ell(l, s * 0.014, -0.5, 0.05, 0.07, 0.044, 0.12, boot);
   }
   tube(
     g,
     [
-      [0, 1.04, 0.01, 0.05],
-      [0, 1.12, 0.02, 0.048],
+      [0, 1.04, 0.01, 0.064],
+      [0, 1.12, 0.02, 0.058],
     ],
     skin,
     10,
@@ -1225,6 +1418,30 @@ function hitmonchan(g) {
       10,
     );
   return { h: 1.33 };
+}
+// A tongue of fire from root `a` to tip `b`: thin across, broad along its lean, with a yellow heart
+// that shows from both sides. `curl` bows it sideways or back.
+function flame(g, a, b, thin, broad, curl = [0, 0, 0]) {
+  const at = (t, k) => [
+      a[0] + (b[0] - a[0]) * t + curl[0] * Math.sin(PI * t) * k,
+      a[1] + (b[1] - a[1]) * t + curl[1] * Math.sin(PI * t) * k,
+      a[2] + (b[2] - a[2]) * t + curl[2] * Math.sin(PI * t) * k,
+    ],
+    lick = (len, w, d, col, n, rings) => {
+      const pts = [];
+      for (let i = 0; i <= rings; i++) {
+        const t = i / rings,
+          k =
+            t < 0.3
+              ? 0.38 + 0.62 * Math.sin((PI / 2) * (t / 0.3))
+              : Math.cos((PI / 2) * ((t - 0.3) / 0.7)) ** 1.2;
+        pts.push([...at(t * len, len), Math.max(0.0015, w * k), Math.max(0.0015, d * k)]);
+      }
+      pipe(g, pts, col, n);
+    };
+  lick(1, thin, broad, '#e2603c', 10, 9);
+  lick(0.76, thin * 1.14, broad * 0.7, '#ee8a45', 8, 7);
+  lick(0.52, thin * 1.28, broad * 0.44, '#fbc95c', 8, 6);
 }
 export const fighterModels = {};
 for (const [names, fn] of [

@@ -1174,6 +1174,83 @@ export function trace(g, o, r, pts, rad, col = ink, lift = 0.004) {
     col,
   );
 }
+// A closed outline drawn through its points as one smooth curve.
+export function rounded(pts, k = 4) {
+  const n = pts.length,
+    out = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[(i + n - 1) % n],
+      b = pts[i],
+      c = pts[(i + 1) % n],
+      d = pts[(i + 2) % n];
+    for (let j = 0; j < k; j++) {
+      const t = j / k;
+      out.push(
+        [0, 1].map(
+          (e) =>
+            0.5 *
+            (2 * b[e] +
+              (c[e] - a[e]) * t +
+              (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t +
+              (3 * b[e] - 3 * c[e] + d[e] - a[e]) * t * t * t),
+        ),
+      );
+    }
+  }
+  return out;
+}
+/** A frame at `p` whose X axis runs along `along` and whose Y axis leans toward `up`: for fins,
+ * plates and spots that must sit on a curving body. */
+export function aim(g, p, along, up) {
+  const X = vec(along).normalize(),
+    Z = new THREE.Vector3().crossVectors(X, vec(up)).normalize(),
+    Y = new THREE.Vector3().crossVectors(Z, X),
+    flat = Math.abs(Z.y) > 0.9999999;
+  return frame(
+    g,
+    p[0],
+    p[1],
+    p[2],
+    Math.asin(-clamp(Z.y, -1, 1)),
+    flat ? Math.atan2(-X.z, X.x) : Math.atan2(Z.x, Z.z),
+    flat ? 0 : Math.atan2(X.y, Y.y),
+  );
+}
+// A webbed hand or foot lying in its frame's XZ plane with the digits toward +Z: a fan of skin that
+// thins to the front edge, and three digits along it.
+export function webbed(g, w, l, col, thick = 0.22) {
+  sculpt(
+    g,
+    'web',
+    (x, y, z) => {
+      const f = (z + 1) / 2;
+      return [x * (0.34 + 0.66 * f), y * (1 - 0.62 * f), z];
+    },
+    0,
+    0,
+    l * 0.46,
+    w,
+    w * thick,
+    l * 0.56,
+    col,
+    0,
+    0,
+    0,
+    16,
+  );
+  for (const i of [-1, 0, 1])
+    tube(
+      g,
+      [
+        [i * w * 0.1, w * thick * 0.5, -l * 0.02, w * 0.2],
+        [i * w * 0.42, w * thick * 0.55, l * 0.48, w * 0.2, w * 0.17],
+        [i * w * 0.74, w * thick * 0.4, l * (0.96 - Math.abs(i) * 0.1), w * 0.17, w * 0.13],
+        [i * w * 0.8, w * thick * 0.3, l * (1.05 - Math.abs(i) * 0.1), w * 0.05],
+      ],
+      col,
+      8,
+    );
+}
 // A shape for `sculpt`: a ball with broad, shallow lumps, for boulders and rough hide.
 export const lumpy =
   (amp = 0.07) =>

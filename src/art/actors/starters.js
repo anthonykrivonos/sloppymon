@@ -52,6 +52,9 @@ import {
   trunk,
   swirl,
   lumpy,
+  webbed,
+  aim,
+  rounded,
 } from './kit.js';
 function flower(g, x, y, z, rad, c, light, mottled = false) {
   const p = frame(g, x, y, z);
@@ -848,20 +851,66 @@ function bell(g, n) {
         '#a28b69',
         8,
       );
+      for (const i of [-1, 1])
+        fang(
+          l,
+          [s * 0.08, -0.16, 0.015],
+          [s * 0.105 + i * 0.03, -0.172, 0.01 - i * 0.045],
+          0.013,
+          '#a28b69',
+        );
       leaf(g, [0, 0.427, 0], [s * 0.19, 0.498, -0.039], 0.047, 0.024, green, [0, 0.025, 0]);
     }
   }
   const h = joint(g, 'head', 0, bell ? 0.669 : 0.443, bell ? 0.044 : 0),
     r = bell ? [0.116, 0.135, 0.124] : vict ? [0.229, 0.308, 0.192] : [0.195, 0.207, 0.182];
-  pear(h, ...O, ...r, c, bell ? -0.23 : vict ? -0.06 : -0.16);
-  const mx = 0,
-    my = bell ? -0.015 : vict ? 0.231 : -0.077,
-    mz = bell ? 0.115 : vict ? 0.107 : 0.155,
-    w = bell ? 0.063 : vict ? 0.163 : 0.112,
-    ff = frame(h, mx, my, mz, vict ? -1.01 : bell ? -0.06 : 0.16);
-  ell(ff, 0, 0, 0.016, w, 0.75 * w, 0.037, lip);
-  ell(ff, 0, 0, 0.045, w * 0.72, w * 0.506, 0.017, '#705057');
-  torus(ff, 0, 0, 0.044, w * 0.8, w * 0.13, lip, 0, 0, 0, 1, 0.71, 1);
+  // a pear of a bell; Weepinbell's mouth is a hollow in its front, Victreebel's a deep cup on top
+  r.shape = (x, y, z) => {
+    const k = 1 - 0.17 * y,
+      pz = z * k - 0.075 * (1 - y * y);
+    if (vict && y > 0.62) {
+      const cup = 1 - (1 - y * y) / 0.6156;
+      return [x * k, 0.62 + (y - 0.62) * (1 - 1.9 * cup), pz];
+    }
+    const m =
+      !bell && !vict && z > 0
+        ? Math.max(0, 1 - (x / 0.46) ** 2 - ((y + 0.37) / 0.32) ** 2) ** 0.7
+        : 0;
+    return [x * k, y, pz * (1 - 0.6 * m)];
+  };
+  sculpt(
+    h,
+    bell ? 'bellsprout bell' : vict ? 'victreebel bell' : 'weepinbell bell',
+    r.shape,
+    0,
+    0,
+    0,
+    ...r,
+    c,
+    bell ? -0.23 : 0,
+    0,
+    0,
+    36,
+  );
+  const w = bell ? 0.063 : vict ? 0.163 : 0.112;
+  let ff;
+  if (vict) {
+    // the rim of the cup, its dark floor and two fangs that stand on the front of the rim
+    torus(h, 0, 0.192, -0.009, 0.15, 0.032, '#e3c94f', -PI / 2, 0, 0, 1.07, 0.9, 1);
+    ell(h, 0, 0.125, -0.012, 0.135, 0.03, 0.112, '#7c3048');
+    ell(h, 0, 0.14, -0.02, 0.08, 0.02, 0.066, '#55202f', 0, 0, 0, 0);
+    for (const s of sides) fang(h, [s * 0.07, 0.2, 0.11], [s * 0.06, 0.3, 0.07], 0.022, ivory);
+  } else {
+    ff = frame(h, 0, bell ? -0.015 : -0.077, bell ? 0.115 : 0.118, bell ? -0.06 : 0.16);
+    if (bell) {
+      ell(ff, 0, 0, 0.016, w, 0.75 * w, 0.037, lip);
+      ell(ff, 0, 0, 0.045, w * 0.72, w * 0.506, 0.017, '#705057');
+    } else {
+      patch(h, O, r, 0, -0.38, 0.42, 0.3, '#7c3048', 0, null, 0.004);
+      patch(h, O, r, 0, -0.4, 0.26, 0.18, '#55202f', 0, null, 0.006);
+    }
+    torus(ff, 0, 0, bell ? 0.044 : 0.03, w * 0.8, w * 0.14, lip, 0, 0, 0, 1, 0.71, 1);
+  }
   eyes(h, O, r, {
     lon: bell ? 0.79 : 0.69,
     lat: bell ? 0.109 : vict ? 0.13 : 0.27,
@@ -883,7 +932,7 @@ function bell(g, n) {
           -0.3 + (j % 2) * 0.37,
           0.116,
           0.125,
-          '#9fa96d',
+          '#5f9a52',
           s * 0.15,
         );
     }
@@ -903,8 +952,6 @@ function bell(g, n) {
         9,
       );
       leaf(t, [0.113, 0.259, -0.064], [0.134, 0.338, -0.072], 0.029, 0.017, green);
-      for (const s of sides)
-        fang(ff, [s * 0.098, -0.034, 0.049], [s * 0.098, -0.087, 0.059], 0.014, ivory);
     } else
       tube(
         h,
@@ -925,25 +972,28 @@ function vines(g) {
     r = [0.225, 0.218, 0.196],
     h = joint(g, 'head', 0, 0.391, 0);
   ell(h, ...O, ...r, '#2f3340');
-  for (let j = 0; j < 38; j++) {
-    const a = j * 2.4,
-      lat = -0.76 + (j % 7) * 0.226,
-      start = a;
+  // the vines wind all over the body, top included; only a gap in front is left for the eyes
+  for (let j = 0; j < 44; j++) {
+    const a = j * 2.39996,
+      lat = Math.asin(-0.82 + (1.78 * (j + 0.5)) / 44),
+      w = 0.024 + 0.006 * Math.sin(j * 1.7),
+      col = j % 3 ? c : '#3f72b8';
     let pts = [];
-    for (let i = 0; i < 14; i++) {
-      let u = start + 0.53 * Math.sin(i * 0.47 + j * 0.31) + i * 0.12,
-        b = lat + 0.29 * Math.sin(i * 0.36 + j),
+    for (let i = 0; i < 22; i++) {
+      const u = a + 0.5 * Math.sin(i * 0.3 + j * 0.31) + i * 0.085,
+        b = Math.max(-1.2, Math.min(1.35, lat + 0.26 * Math.sin(i * 0.24 + j))),
+        k = 1 + 0.05 * Math.sin(i * 0.9 + j * 2.1),
         x = Math.sin(u) * Math.cos(b),
         y = Math.sin(b),
         z = Math.cos(u) * Math.cos(b);
-      if (z > 0.79 && y > -0.175 && y < 0.28) {
-        if (pts.length > 1) tube(h, pts, c, 7);
+      if (z > 0.8 && y > -0.17 && y < 0.3) {
+        if (pts.length > 2) pipe(h, pts, col, 7);
         pts = [];
         continue;
       }
-      pts.push([x * 0.236, y * 0.228, z * 0.216, 0.026]);
+      pts.push([x * 0.236 * k, y * 0.228 * k, z * 0.216 * k, w]);
     }
-    if (pts.length > 1) pipe(h, pts, j % 3 ? c : '#3f72b8', 8);
+    if (pts.length > 2) pipe(h, pts, col, 7);
   }
   eyes(h, O, r, { lon: 0.28, lat: 0.12, w: 0.034, h: 0.04, style: 'white' });
   for (const s of sides) {

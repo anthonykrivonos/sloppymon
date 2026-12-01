@@ -52,6 +52,9 @@ import {
   trunk,
   swirl,
   lumpy,
+  webbed,
+  aim,
+  rounded,
 } from './kit.js';
 function slime(g, n) {
   const dit = n === 'ditto',
@@ -59,7 +62,15 @@ function slime(g, n) {
     c = dit ? '#c690d6' : muk ? '#8f72b0' : '#a47fc4',
     r = dit ? [0.196, 0.146, 0.159] : muk ? [0.254, 0.19, 0.217] : [0.194, 0.17, 0.163];
   const h = joint(g, 'head', muk ? -0.036 : 0, dit ? 0.223 : muk ? 0.486 : 0.379, 0.012);
-  ell(h, ...O, ...r, c);
+  if (dit) ell(h, ...O, ...r, c, 0, 0, 0, 2);
+  else {
+    // Grimer and Muk gape: the mouth is a wide hollow in the front of the head
+    r.shape = (x, y, z) => {
+      const m = z > 0 ? Math.max(0, 1 - (x / 0.66) ** 2 - ((y + 0.27) / 0.24) ** 2) ** 0.7 : 0;
+      return [x, y, z * (1 - 0.5 * m)];
+    };
+    sculpt(h, 'sludge head', r.shape, 0, 0, 0, ...r, c, 0, 0, 0, 36);
+  }
   if (dit) {
     const base = frame(g, 0, 0.128, -0.006);
     ell(base, 0, 0, 0, 0.239, 0.087, 0.172, c);
@@ -121,22 +132,8 @@ function slime(g, n) {
       style: 'white',
       angle: muk ? 0.21 : 0.02,
     });
-    mark(
-      h,
-      O,
-      r,
-      [
-        [-0.809, -0.027],
-        [-0.431, -0.159],
-        [0.115, -0.125],
-        [0.842, -0.04],
-        [0.697, -0.317],
-        [0.311, -0.448],
-        [-0.239, -0.419],
-        [-0.612, -0.305],
-      ],
-      '#785b77',
-    );
+    patch(h, O, r, 0, -0.275, 0.62, 0.225, '#4f3a55', 0, null, 0.004);
+    patch(h, O, r, 0, -0.33, 0.4, 0.13, '#9d8aa3', 0, null, 0.006);
     for (const s of sides) {
       const a = joint(
         g,
@@ -487,7 +484,8 @@ function mime(g) {
   const h = joint(g, 'head', 0, 0.751, 0.017),
     r = [0.157, 0.143, 0.131];
   ell(h, ...O, ...r, c);
-  eyes(h, O, r, { lon: 0.451, lat: 0.126, w: 0.026, h: 0.032, style: 'white' });
+  // small black oval eyes with a glint
+  eyes(h, O, r, { lon: 0.451, lat: 0.126, w: 0.024, h: 0.034, style: 'dark', iris: '#3a2f33' });
   for (const s of sides) {
     patch(h, O, r, s * 1.02, -0.201, 0.303, 0.26, pink);
     const e = joint(h, 'ear' + S(s), s * 0.111, 0.076, -0.028);

@@ -52,6 +52,9 @@ import {
   trunk,
   swirl,
   lumpy,
+  webbed,
+  aim,
+  rounded,
 } from './kit.js';
 function star(g, n) {
   const evo = n === 'starmie',
@@ -147,8 +150,28 @@ function fish(g, n) {
     r = [mag ? 0.156 : 0.142, mag ? 0.239 : 0.179, mag ? 0.315 : 0.278];
   const h = joint(g, 'head', 0, 0.447, 0.013);
   ell(h, ...O, ...r, c, 0, 0, 0, 2);
-  if (mag) patch(h, O, r, 0, -0.51, 1.24, 0.62, '#f1a070');
-  else {
+  if (mag) {
+    patch(h, O, r, 0, -0.51, 1.24, 0.62, '#f1a070');
+    // rows of scales along the flanks
+    for (const s of sides)
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 3; j++) {
+          const lon = s * (1.42 + i * 0.3 + (j % 2) * 0.15),
+            lat = 0.42 - j * 0.3;
+          trace(
+            h,
+            O,
+            r,
+            [
+              [lon - s * 0.05, lat + 0.11],
+              [lon + s * 0.07, lat],
+              [lon - s * 0.05, lat - 0.11],
+            ],
+            0.0038,
+            '#c94e30',
+          );
+        }
+  } else {
     for (const s of sides)
       for (const [lo, la, sw, sh] of [
         [1.33, 0.29, 0.32, 0.36],
@@ -295,156 +318,182 @@ function fish(g, n) {
       );
   return { h: mag ? 0.89 : sea ? 1.17 : 0.82, gait: 'hover' };
 }
+// Gyarados: a huge sea serpent that rears up from its coils, with a gaping fanged mouth, a
+// three-pointed crest, a yellow spot on each side of every segment and white fins.
 function gyara(g) {
-  const c = '#4f8fd0',
-    bel = '#f4e6b6',
-    ed = '#3f78ba';
+  const c = '#4a86cf',
+    bel = '#f2e2ae',
+    dark = '#35619f',
+    fin = '#f3f5ec';
   const list = [
-    [0.316, 0.147, -0.586, 0.066],
-    [0.15, 0.147, -0.594, 0.105],
-    [-0.049, 0.178, -0.536, 0.127],
-    [-0.226, 0.193, -0.407, 0.139],
-    [-0.323, 0.24, -0.203, 0.147],
-    [-0.311, 0.323, 0.023, 0.152],
-    [-0.221, 0.463, 0.141, 0.149],
-    [-0.126, 0.656, 0.141, 0.143],
-    [-0.082, 0.845, 0.091, 0.143],
-    [-0.052, 1.015, 0.062, 0.147],
-    [0.002, 1.175, 0.101, 0.159],
-  ];
+      [0.48, 0.1, -0.6, 0.05],
+      [0.25, 0.13, -0.69, 0.1],
+      [-0.04, 0.17, -0.65, 0.145],
+      [-0.31, 0.2, -0.49, 0.17],
+      [-0.45, 0.22, -0.22, 0.185],
+      [-0.41, 0.25, 0.06, 0.195],
+      [-0.23, 0.36, 0.23, 0.2],
+      [-0.07, 0.6, 0.23, 0.2],
+      [0.0, 0.86, 0.14, 0.2],
+      [0.0, 1.12, 0.07, 0.2],
+      [0.0, 1.34, 0.1, 0.21],
+    ],
+    // the belly lies on the ground along the coils and turns to the front where the body rears up
+    facing = (k) => {
+      const a = (Math.max(0, Math.min(1, (k - 4.5) / 2.5)) * PI) / 2;
+      return [0, -Math.cos(a), Math.sin(a)];
+    },
+    unit = (v) => {
+      const l = Math.hypot(...v) || 1;
+      return v.map((x) => x / l);
+    },
+    at = (i) => list[Math.max(0, Math.min(list.length - 1, i))];
   paintedSpine(
     g,
     list,
-    (k) => {
-      const a = (Math.max(0, Math.min(1, (k - 3) / 3)) * PI) / 2;
-      return [0, -Math.cos(a), Math.sin(a)];
-    },
+    facing,
     (k, angle) => {
-      const a = Math.abs(angle),
-        f = k % 1;
-      if (a < 1.13) return f < 0.16 ? '#e2cf96' : bel;
-      if (a < 1.94 && Math.abs(f - 0.45) < 0.25 - 0.09 * Math.abs(a - 1.52)) return ed;
-      return f > 0.85 ? '#4687c8' : c;
+      const f = k % 1;
+      if (Math.abs(angle) < 1.1) return f < 0.14 ? '#dcc88c' : bel;
+      return f > 0.88 ? '#4079c2' : c;
     },
+    0.05,
   );
   list.forEach(([x, y, z, r], i) => {
-    if (i === 0 || (i % 2 && i !== 9)) return;
-    const fin = joint(g, 'coil' + i, x, y, z);
-    const f = frame(
-      fin,
-      0,
-      r * (i < 5 ? 0.68 : 0.24),
-      -r * (i < 5 ? 0.28 : 0.69),
-      i < 5 ? -0.14 : -0.35,
-      PI / 2,
-    );
+    if (i < 1 || i > 9) return;
+    const t = unit([0, 1, 2].map((e) => at(i + 1)[e] - at(i - 1)[e])),
+      f0 = facing(i),
+      d = f0[0] * t[0] + f0[1] * t[1] + f0[2] * t[2],
+      front = unit(f0.map((v, e) => v - t[e] * d)),
+      side = [
+        t[1] * front[2] - t[2] * front[1],
+        t[2] * front[0] - t[0] * front[2],
+        t[0] * front[1] - t[1] * front[0],
+      ],
+      R = r * 1.05;
+    for (const s of sides) {
+      const nrm = unit(side.map((v, e) => v * s - front[e] * 0.12));
+      ell(
+        aim(g, [x + nrm[0] * R, y + nrm[1] * R, z + nrm[2] * R], t, nrm),
+        0,
+        -0.004,
+        0,
+        r * 0.34,
+        0.012,
+        r * 0.3,
+        '#f1d878',
+      );
+    }
+    // four white fins stand along the back
+    if (i % 2 === 0 || i === 1) return;
+    const j = joint(
+        g,
+        'coil' + i,
+        x - front[0] * R * 0.9,
+        y - front[1] * R * 0.9,
+        z - front[2] * R * 0.9,
+      ),
+      q = r * 1.25;
     cut(
-      f,
+      aim(
+        j,
+        [0, 0, 0],
+        t,
+        front.map((v) => -v),
+      ),
       [
-        [-r * 0.59, 0],
-        [-r * 0.26, r * 0.35],
-        [r * 0.03, r * 0.83],
-        [r * 0.21, r * 0.53],
-        [r * 0.65, r * 0.75],
-        [r * 0.52, r * 0.296],
-        [r * 0.87, r * 0.34],
-        [r * 0.47, -r * 0.05],
+        [-q * 0.62, -q * 0.04],
+        [-q * 0.3, q * 0.4],
+        [-q * 0.02, q * 0.92],
+        [q * 0.16, q * 0.5],
+        [q * 0.5, q * 0.74],
+        [q * 0.46, q * 0.28],
+        [q * 0.8, q * 0.32],
+        [q * 0.56, -q * 0.04],
       ],
       0,
-      r * 0.19,
-      '#f4f6ee',
-      0.004,
+      q * 0.13,
+      fin,
+      0.008,
     );
   });
-  const t = joint(g, 'tail', 0.309, 0.155, -0.59, 0, -0.21, 0);
-  for (const s of sides) leaf(t, [0, 0, 0], [0.194, s * 0.152, -0.015], 0.071, 0.025, '#cfddcd');
-  const h = joint(g, 'head', 0.028, 1.351, 0.149),
-    r = [0.202, 0.153, 0.201];
-  h.scale.setScalar(1.22);
-  ell(h, ...O, ...r, c);
-  eyes(h, O, r, {
-    lon: 0.723,
-    lat: 0.181,
-    w: 0.052,
-    h: 0.036,
-    style: 'angry',
-    iris: '#b66d69',
-    angle: 0.24,
-  });
-  const f = frame(h, 0, -0.111, 0.144, -0.074);
-  ell(f, 0, -0.027, 0, 0.164, 0.167, 0.087, bel);
-  ell(f, 0, -0.025, 0.048, 0.138, 0.141, 0.061, '#874e60');
-  ell(f, 0, -0.017, 0.074, 0.113, 0.105, 0.042, '#704657');
-  ell(f, 0, -0.104, 0.082, 0.089, 0.03, 0.022, '#ba7683');
+  const t = joint(g, 'tail', 0.48, 0.1, -0.6, 0, 0.2, 0);
+  for (const [y, w] of [
+    [0.19, 0.09],
+    [0.02, 0.11],
+    [-0.13, 0.08],
+  ])
+    leaf(t, [-0.03, 0, 0.0], [0.27, y, 0.03], 0.02, w, fin);
+  // the head is nearly all mouth: a blunt face, thick pale lips round a deep red gape, two
+  // fangs above and two below, and small red eyes at its upper corners
+  const h = joint(g, 'head', 0, 1.57, 0.16),
+    r = skull(
+      h,
+      'gyarados skull',
+      [0.36, 0.3, 0.34],
+      (x, y, z) => [
+        x * (1 + 0.08 * z),
+        y * (y < 0 ? 0.85 : 1),
+        z > 0.45 ? 0.45 + (z - 0.45) * 0.2 : z,
+      ],
+      c,
+    );
+  h.scale.setScalar(1.14);
+  ell(h, 0, -0.235, 0.05, 0.245, 0.1, 0.19, bel);
+  const m = frame(h, 0, -0.03, 0.2);
+  torus(m, 0, 0, 0, 0.215, 0.05, bel, 0, 0, 0, 1.15, 1, 0.7);
+  ell(m, 0, 0, -0.012, 0.25, 0.215, 0.04, '#8c3a4e');
+  ell(m, 0, 0.022, 0.012, 0.175, 0.14, 0.035, '#55202f');
+  ell(m, 0, -0.125, 0.03, 0.125, 0.055, 0.035, '#d9778a');
   for (const s of sides) {
-    fang(f, [s * 0.099, 0.065, 0.089], [s * 0.101, -0.001, 0.106], 0.026, ivory);
-    fang(f, [s * 0.087, -0.122, 0.079], [s * 0.09, -0.071, 0.096], 0.023, ivory);
+    fang(m, [s * 0.152, 0.172, 0.04], [s * 0.136, -0.005, 0.1], 0.043, ivory);
+    fang(m, [s * 0.132, -0.182, 0.04], [s * 0.12, -0.045, 0.09], 0.037, ivory);
+    eye(h, O, r, s, {
+      lon: 0.95,
+      lat: 0.62,
+      w: 0.05,
+      h: 0.034,
+      style: 'angry',
+      iris: '#c9403c',
+      angle: 0.3,
+    });
+    // a long barbel from each corner of the upper lip
     tube(
       h,
       [
-        [s * 0.127, -0.024, 0.137, 0.016],
-        [s * 0.218, -0.06, 0.142, 0.015],
-        [s * 0.265, -0.161, 0.126, 0.013],
-        [s * 0.28, -0.263, 0.108, 0.01],
-        [s * 0.317, -0.333, 0.111, 0.005],
+        [s * 0.26, 0.05, 0.2, 0.022],
+        [s * 0.38, 0.04, 0.22, 0.02],
+        [s * 0.46, -0.1, 0.21, 0.016],
+        [s * 0.49, -0.28, 0.18, 0.012],
+        [s * 0.54, -0.44, 0.17, 0.005],
       ],
-      '#dbc595',
+      '#ece4c8',
       9,
     );
-    const fin = frame(h, s * 0.143, 0.016, -0.013, 0, s * 0.24, -s * 0.16);
+    // the white fin at each cheek
+    const cf = frame(h, s * 0.33, 0.01, -0.03, 0, s * 0.3, -s * 0.12);
     cut(
-      fin,
+      cf,
       [
-        [0, -0.04],
-        [s * 0.15, -0.122],
-        [s * 0.132, -0.055],
-        [s * 0.221, -0.007],
-        [s * 0.15, 0.021],
-        [s * 0.207, 0.111],
-        [s * 0.103, 0.093],
-        [s * 0.12, 0.153],
-        [s * 0.034, 0.096],
+        [0, -0.07],
+        [s * 0.22, -0.19],
+        [s * 0.19, -0.08],
+        [s * 0.33, -0.01],
+        [s * 0.22, 0.035],
+        [s * 0.31, 0.18],
+        [s * 0.155, 0.135],
+        [s * 0.18, 0.235],
+        [s * 0.045, 0.145],
       ],
       0,
-      0.03,
-      '#f4f6ee',
-      0.005,
+      0.036,
+      fin,
+      0.008,
     );
+    // the outer points of the crest
+    leaf(h, [s * 0.08, 0.24, 0.05], [s * 0.27, 0.55, -0.04], 0.07, 0.03, dark, [0, 0.02, 0]);
   }
-  cut(
-    h,
-    [
-      [-0.043, 0.083],
-      [-0.065, 0.162],
-      [-0.138, 0.214],
-      [-0.155, 0.296],
-      [-0.102, 0.256],
-      [-0.061, 0.23],
-      [-0.049, 0.29],
-      [-0.005, 0.365],
-      [0.039, 0.297],
-      [0.047, 0.231],
-      [0.106, 0.262],
-      [0.157, 0.309],
-      [0.145, 0.211],
-      [0.065, 0.155],
-      [0.041, 0.083],
-    ],
-    0.028,
-    0.056,
-    ed,
-    0.007,
-  );
-  line(
-    h,
-    [
-      [0, 0.11, 0.062],
-      [-0.005, 0.202, 0.061],
-      [-0.005, 0.308, 0.057],
-    ],
-    0.005,
-    '#79acc2',
-  );
+  leaf(h, [0, 0.25, 0.08], [0, 0.7, -0.01], 0.085, 0.034, dark, [0, 0, 0.02]);
   return { h: 2.33, gait: 'crawl' };
 }
 // Dratini and Dragonair.

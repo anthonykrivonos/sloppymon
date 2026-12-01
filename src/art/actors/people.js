@@ -276,6 +276,52 @@ function cap(h, type, c) {
   }
   ell(h, 0, 0.274, -0.01, 0.023, 0.01, 0.023, color, 0, 0, 0, 0);
 }
+// Tufts of hair that stand out from the scalp all round the crown. They are cones, not a cut-out,
+// so the hair reads from the side and from behind as well as from the front.
+function tufts(
+  h,
+  r,
+  hair,
+  {
+    len = 0.13,
+    base = 0.055,
+    rows = [
+      [0.28, 8],
+      [0.72, 8],
+      [1.15, 5],
+    ],
+    sweep = 0,
+    lift = 0.55,
+    skip = 1.05,
+  } = {},
+) {
+  const o = [0, 0.008, -0.007],
+    R = [r[0] * 1.03, r[1] * 1.03, r[2] * 1.04];
+  rows.forEach(([lat, n], k) => {
+    for (let i = 0; i < n; i++) {
+      const lon = -PI + (TAU * (i + (k % 2) * 0.5)) / n;
+      // the face stays clear
+      if (lat < 0.62 && Math.abs(lon) < skip) continue;
+      const d = [Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat)],
+        a = d.map((v, e) => o[e] + R[e] * v * 0.9),
+        L = len * (0.82 + ((i * 7 + k * 3) % 5) * 0.09);
+      fang(
+        h,
+        a,
+        [a[0] + d[0] * L * 0.8, a[1] + (d[1] * 0.8 + lift) * L, a[2] + (d[2] * 0.8 - sweep) * L],
+        base,
+        hair,
+      );
+    }
+  });
+  fang(
+    h,
+    [0, o[1] + R[1] * 0.85, o[2]],
+    [0, o[1] + R[1] * 0.85 + len * 1.1, o[2] - sweep * len],
+    base * 1.1,
+    hair,
+  );
+}
 function haircut(h, style, hair, r, role) {
   const bald = style === 'bald',
     thin = style === 'elder',
@@ -312,49 +358,15 @@ function haircut(h, style, hair, r, role) {
       );
   }
   if (style === 'spikes') {
+    // Blue's hair stands up all round, Lance's sweeps back, Brock's is short
     const blue = role === 'blue',
-      lance = role === 'lance',
-      f = frame(
-        h,
-        blue ? -0.012 : 0,
-        0.012,
-        -0.034,
-        -0.13,
-        blue ? -0.14 : 0,
-        lance ? -0.13 : 0,
-        blue ? 1.06 : 1,
-        blue ? 1.06 : lance ? 1.08 : 0.88,
-        1,
-      );
-    cut(
-      f,
-      [
-        [-0.162, 0.067],
-        [-0.212, 0.139],
-        [-0.164, 0.148],
-        [-0.226, 0.206],
-        [-0.134, 0.183],
-        [-0.166, 0.258],
-        [-0.083, 0.206],
-        [-0.088, 0.277],
-        [-0.024, 0.216],
-        [0.007, 0.296],
-        [0.039, 0.226],
-        [0.107, 0.27],
-        [0.102, 0.206],
-        [0.188, 0.232],
-        [0.15, 0.166],
-        [0.212, 0.168],
-        [0.145, 0.079],
-        [0.074, 0.117],
-        [0, 0.113],
-        [-0.081, 0.113],
-      ],
-      0,
-      0.137,
-      hair,
-      0.012,
-    );
+      lance = role === 'lance';
+    tufts(h, r, hair, {
+      len: blue ? 0.135 : lance ? 0.15 : 0.105,
+      base: blue ? 0.062 : lance ? 0.056 : 0.052,
+      sweep: lance ? 0.5 : blue ? 0.12 : 0,
+      lift: lance ? 0.42 : blue ? 0.5 : 0.62,
+    });
     const ff = frame(h, 0, 0, 0.074, -0.14);
     cut(
       ff,
@@ -381,37 +393,17 @@ function haircut(h, style, hair, r, role) {
       leaf(h, [s * 0.119, 0.112, -0.071], [s * 0.193, 0.028, -0.131], 0.049, 0.034, hair);
   }
   if (style === 'prof') {
-    const f = frame(h, 0, 0.013, -0.033, -0.17);
-    cut(
-      f,
-      [
-        [-0.166, 0.035],
-        [-0.211, 0.079],
-        [-0.225, 0.119],
-        [-0.181, 0.116],
-        [-0.213, 0.178],
-        [-0.147, 0.156],
-        [-0.132, 0.211],
-        [-0.061, 0.214],
-        [0.004, 0.229],
-        [0.087, 0.218],
-        [0.15, 0.177],
-        [0.219, 0.187],
-        [0.186, 0.135],
-        [0.224, 0.132],
-        [0.195, 0.078],
-        [0.156, 0.04],
-        [0.118, 0.102],
-        [0.072, 0.136],
-        [0.016, 0.143],
-        [-0.057, 0.133],
-        [-0.107, 0.101],
+    tufts(h, r, hair, {
+      len: 0.07,
+      base: 0.06,
+      rows: [
+        [0.45, 7],
+        [0.95, 6],
       ],
-      0,
-      0.149,
-      hair,
-      0.012,
-    );
+      sweep: 0.25,
+      lift: 0.25,
+      skip: 1.3,
+    });
     for (const s of sides) {
       leaf(h, [s * 0.089, 0.16, 0.058], [s * 0.177, 0.077, 0.026], 0.041, 0.024, hair);
       const e = surf(h, O, r, s * 0.77, -0.11, 0.003);
@@ -1273,10 +1265,37 @@ export function buildPerson(g, key) {
         gl ? hc : '#596575',
         10,
       );
-    ell(j, s * 0.045, -0.302, 0.026, 0.044, 0.054, 0.041, hc);
-    ell(j, s * 0.017, -0.301, 0.052, 0.021, 0.031, 0.019, hc, -0.31);
-    for (let k = 0; k < 3; k++)
-      ell(j, s * 0.045 + (k - 1) * 0.018, -0.33, 0.029, 0.012, 0.025, 0.016, hc, 0, 0, 0, 0);
+    // The hand is built against the arm's stretch, so it keeps a hand's proportions: a flat palm
+    // that faces the thigh, four fingers that curl a little, and a thumb to the front.
+    const hs = kid ? 0.9 : 1,
+      H = frame(j, s * 0.046, -0.268, 0.017, 0, 0, 0, hs / 0.86, hs / armS, hs / 0.9);
+    ell(H, 0, -0.05, 0.004, 0.018, 0.052, 0.041, hc);
+    for (let k = 0; k < 4; k++) {
+      const z = (k - 1.5) * 0.0185,
+        l = k === 0 ? 0.062 : k === 3 ? 0.052 : 0.07;
+      tube(
+        H,
+        [
+          [0, -0.082, z + 0.004, 0.0118],
+          [-s * 0.003, -0.094 - l * 0.38, z * 1.02 + 0.004, 0.0112],
+          [-s * 0.014, -0.094 - l * 0.8, z * 1.02 + 0.004, 0.0102],
+          [-s * 0.022, -0.094 - l, z * 1.0 + 0.004, 0.006],
+        ],
+        hc,
+        8,
+      );
+    }
+    tube(
+      H,
+      [
+        [0, -0.028, 0.034, 0.0145],
+        [-s * 0.006, -0.058, 0.054, 0.0135],
+        [-s * 0.014, -0.086, 0.06, 0.011],
+        [-s * 0.018, -0.1, 0.06, 0.006],
+      ],
+      hc,
+      8,
+    );
     if (s < 0 && is('agatha', 'gentleman')) {
       tube(
         j,

@@ -173,6 +173,12 @@ test('signature species keep their canon colours', () => {
     ['Caterpie', 60, 125],
     ['Dragonite', 25, 45],
     ['Golduck', 200, 225],
+    ['Psyduck', 30, 55],
+    ['Koffing', 255, 285],
+    ['Poliwag', 205, 235],
+    ['Magikarp', 5, 28],
+    ['Tangela', 210, 240],
+    ['Machamp', 200, 230],
   ]) {
     const h = hue(name);
     expect(h).toBeGreaterThan(lo);
@@ -193,5 +199,27 @@ test('trainers have natural proportions: long legs and a small head set high', (
     expect(at('head')).toBeGreaterThan(minHead);
     expect(at('legL')).toBeGreaterThan(minHip);
     expect(at('legL')).toBeLessThan(0.6);
+  }
+});
+test('canon builds: Machamp shows four arms, the fire horses are longer than tall', () => {
+  const m = makeCreature('Machamp');
+  m.updateMatrixWorld(true);
+  const part = (name) => box(m.getObjectByName(name)),
+    body = m.userData.height;
+  for (const s of ['L', 'R']) {
+    // the upper pair is flexed above the shoulders, the lower pair holds its fists out in front
+    const up = part('arm' + s),
+      low = part('armBack' + s);
+    expect(up.max.y).toBeGreaterThan(body * 0.9);
+    expect(low.max.y).toBeLessThan(body * 0.7);
+    expect(low.max.z).toBeGreaterThan(up.max.z + body * 0.08);
+  }
+  expect(Math.abs(part('armL').min.x)).toBeGreaterThan(body * 0.36);
+  for (const name of ['Ponyta', 'Rapidash']) {
+    const g = makeCreature(name),
+      size = box(g).getSize(new THREE.Vector3());
+    expect(size.z).toBeGreaterThan(size.y);
+    for (const j of ['legFL', 'legFR', 'legBL', 'legBR', 'crest', 'tail', 'earL', 'earR'])
+      expect(g.getObjectByName(j)).toBeTruthy();
   }
 });

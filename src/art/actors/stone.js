@@ -52,6 +52,9 @@ import {
   trunk,
   swirl,
   lumpy,
+  webbed,
+  aim,
+  rounded,
 } from './kit.js';
 // A lumpy rock. Rock pieces are small and come in numbers (crags, clods, plates), so the mesh
 // follows their size; heads and bodies keep the full density of `sculpt`.

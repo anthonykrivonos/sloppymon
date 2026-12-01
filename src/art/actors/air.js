@@ -52,6 +52,9 @@ import {
   trunk,
   swirl,
   lumpy,
+  webbed,
+  aim,
+  rounded,
 } from './kit.js';
 function bill(g, o, l, w, h, c, low = c, open = 0) {
   const [x, y, z] = o;
@@ -238,13 +241,15 @@ function dodo(g, n) {
     tube(
       g,
       [
-        [s * 0.071, 0.759, z, 0.064],
-        [s * 0.111, 0.912, z + 0.01, 0.048],
-        [x * 0.87, 1.015, z + 0.044, 0.04],
-        [x, y, z + 0.074, 0.058],
+        [s * 0.06, 0.7, z - 0.01, 0.07],
+        [s * 0.075, 0.78, z, 0.05],
+        [s * 0.111, 0.912, z + 0.01, 0.038],
+        [x * 0.87, 1.015, z + 0.044, 0.034],
+        [x, y - 0.03, z + 0.07, 0.04],
       ],
-      tri ? '#80664f' : '#aa845e',
-      10,
+      // the long thin necks are black
+      '#3b3437',
+      12,
     );
     const h = joint(g, s === 0 ? 'head' : 'crest' + S(s), x, y, z + 0.078),
       r = [0.147, 0.139, 0.147];
@@ -274,111 +279,151 @@ function dodo(g, n) {
     );
   return { h: tri ? 1.8 : 1.51, gait: 'bird' };
 }
+// Zubat and Golbat: a blue bat with purple wing membranes and ear linings. Zubat has no eyes and
+// trails two thin legs; Golbat is nearly all mouth.
 function bat(g, n) {
   const gol = n === 'golbat',
     c = gol ? '#4f8ad8' : '#5a94dc',
+    bone = gol ? '#3f72ba' : '#4678c0',
     mem = gol ? '#a56fc4' : '#a878c8',
-    r = gol ? [0.289, 0.36, 0.206] : [0.167, 0.144, 0.143];
-  const h = joint(g, 'head', 0, gol ? 0.711 : 0.489, 0);
-  ell(h, ...O, ...r, c);
-  if (!gol) ell(g, 0, 0.371, -0.019, 0.119, 0.157, 0.095, c);
+    r = gol ? [0.289, 0.36, 0.215] : [0.172, 0.15, 0.15];
+  const h = joint(g, 'head', 0, gol ? 0.711 : 0.489, 0),
+    // the mouth is a real hollow in the front of the ball
+    mw = gol ? 0.74 : 0.5,
+    mh = gol ? 0.66 : 0.34,
+    my = gol ? -0.1 : -0.26,
+    gape = (x, y) => Math.max(0, 1 - (x / mw) ** 2 - ((y - my) / mh) ** 2);
+  r.shape = (x, y, z) => {
+    const m = z > 0 ? gape(x, y) ** 0.7 : 0,
+      // Zubat's ball runs down into a small body
+      low = gol ? 0 : ease(-y);
+    return [x * (1 - 0.34 * low), y * (1 + 0.55 * low), z * (1 - 0.3 * low) * (1 - 0.62 * m)];
+  };
+  sculpt(h, gol ? 'golbat body' : 'zubat body', r.shape, 0, 0, 0, ...r, c, 0, 0, 0, 40);
+  patch(h, O, r, 0, Math.asin(my), mw * 0.97, mh * 0.93, '#3a2430', 0, null, 0.004);
+  patch(h, O, r, 0, Math.asin(my) - 0.04, mw * 0.72, mh * 0.66, '#8c3a55', 0, null, 0.006);
+  if (gol)
+    patch(h, O, r, 0, Math.asin(my) - mh * 0.5, mw * 0.4, mh * 0.3, '#d98297', 0, null, 0.008);
   for (const s of sides) {
-    const e = joint(h, 'ear' + S(s), s * r[0] * 0.73, r[1] * 0.66, -0.034, 0, 0, -s * 0.24);
-    leaf(e, [0, 0, 0], [s * 0.008, gol ? 0.145 : 0.229, -0.034], gol ? 0.058 : 0.068, 0.042, c);
-    leaf(e, [0, 0.019, 0.025], [s * 0.008, gol ? 0.128 : 0.194, -0.02], 0.041, 0.022, mem);
+    // two fangs above and two below, on the rim of the mouth
+    const lon = s * mw * (gol ? 0.62 : 0.5),
+      up = surf(h, O, r, lon, Math.asin(my) + mh * (gol ? 0.74 : 0.7), 0.002),
+      dn = surf(h, O, r, lon * 0.92, Math.asin(my) - mh * (gol ? 0.76 : 0.72), 0.002),
+      k = gol ? 1 : 0.42;
+    fang(up, [0, 0.02 * k, -0.01], [0, -0.13 * k, 0.03 * k], 0.04 * k, ivory);
+    fang(dn, [0, -0.02 * k, -0.01], [0, 0.11 * k, 0.03 * k], 0.035 * k, ivory);
+    // pointed ears lined with purple
+    const e = joint(h, 'ear' + S(s), s * r[0] * 0.7, r[1] * 0.66, -0.03, 0, 0, -s * 0.24),
+      el = gol ? 0.16 : 0.25,
+      ew = gol ? 0.06 : 0.074;
+    leaf(e, [0, -0.02, 0], [s * 0.01, el, -0.036], ew, 0.04, c);
+    leaf(e, [0, 0.012, 0.024], [s * 0.01, el * 0.86, -0.012], ew * 0.62, 0.022, mem);
   }
-  const f = frame(h, 0, -0.026, r[2] * 0.86, -0.055);
-  ell(f, 0, 0, 0, r[0] * (gol ? 0.805 : 0.62), r[1] * (gol ? 0.79 : 0.52), 0.057, ink);
-  ell(f, 0, -0.02, 0.017, r[0] * (gol ? 0.73 : 0.55), r[1] * (gol ? 0.69 : 0.42), 0.044, '#803f5b');
-  for (const s of sides) {
-    const xx = gol ? 0.144 : 0.055,
-      yy = gol ? 0.192 : 0.044;
-    fang(
-      f,
-      [s * xx, yy, 0.052],
-      [s * xx * 1.05, yy - (gol ? 0.104 : 0.04), 0.064],
-      gol ? 0.034 : 0.016,
-      ivory,
-    );
-    fang(
-      f,
-      [s * xx, -yy, 0.047],
-      [s * xx * 0.97, -yy + (gol ? 0.087 : 0.036), 0.059],
-      gol ? 0.03 : 0.015,
-      ivory,
-    );
-  }
-  if (gol) {
-    eyes(h, O, r, { lon: 0.58, lat: 0.93, style: 'angry', w: 0.045, h: 0.028, angle: 0.12 });
-    ell(f, 0, -0.173, 0.048, 0.106, 0.039, 0.012, '#bc7787');
-  }
-  const span = gol ? 0.605 : 0.493;
+  if (gol)
+    for (const s of sides)
+      eye(h, O, r, s, { lon: 0.56, lat: 0.95, style: 'angry', w: 0.046, h: 0.03, angle: 0.14 });
+  const span = gol ? 0.62 : 0.5;
   for (const s of sides) {
     const j = joint(
-      g,
-      'wing' + S(s),
-      s * (gol ? 0.209 : 0.091),
-      gol ? 0.787 : 0.456,
-      -0.029,
+        g,
+        'wing' + S(s),
+        s * (gol ? 0.215 : 0.1),
+        gol ? 0.787 : 0.47,
+        -0.029,
+        0,
+        s * 0.07,
+        s * 0.055,
+      ),
+      ff = frame(j, 0, 0, 0, 0, 0, 0, s, 1, 1),
+      wrist = [span * 0.6, span * 0.5],
+      tips = [
+        [span * 0.99, span * 0.38],
+        [span * 0.885, 0.03],
+        [span * 0.56, -0.04],
+        [span * 0.325, -0.09],
+      ],
+      // the trailing edge sags in a scallop between each pair of finger tips
+      scallop = (a, b, sag) =>
+        [0.25, 0.5, 0.75].map((t) => [
+          a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) * sag * Math.sin(PI * t),
+          a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) * sag * Math.sin(PI * t),
+        ]),
+      root = [span * 0.1, -0.11];
+    cut(
+      ff,
+      [
+        [0, -0.04],
+        [span * 0.34, span * 0.37],
+        wrist,
+        tips[0],
+        ...scallop(tips[0], tips[1], -0.24),
+        tips[1],
+        ...scallop(tips[1], tips[2], -0.2),
+        tips[2],
+        ...scallop(tips[2], tips[3], -0.22),
+        tips[3],
+        ...scallop(tips[3], root, -0.2),
+        root,
+      ],
       0,
-      s * 0.07,
-      s * 0.055,
+      0.01,
+      mem,
+      0.004,
     );
-    const ff = frame(j, 0, 0, 0, 0, 0, 0, s, 1, 1);
-    const a = [0, -0.043],
-      b = [span * 0.35, span * 0.36],
-      c1 = [span * 0.6, span * 0.51],
-      d = [span * 0.98, span * 0.37],
-      e = [span * 0.88, 0.038],
-      f1 = [span * 0.77, 0.116],
-      k = [span * 0.65, 0.114],
-      l = [span * 0.557, -0.03],
-      m = [span * 0.404, 0.015],
-      q = [span * 0.325, -0.083],
-      r0 = [span * 0.213, -0.027],
-      u = [span * 0.123, -0.105];
-    cut(ff, [a, b, c1, d, e, f1, k, l, m, q, r0, u], 0, 0.027, mem, 0.007);
-    for (const path of [
-      [
-        [0, -0.017, 0],
-        [span * 0.34, span * 0.36, 0.005],
-        [span * 0.6, span * 0.51, 0.002],
-        [span * 0.98, span * 0.37, 0],
-      ],
-      [
-        [span * 0.57, span * 0.48, 0],
-        [span * 0.48, 0.143, 0],
-        [span * 0.325, -0.082, 0],
-      ],
-      [
-        [span * 0.59, span * 0.49, 0],
-        [span * 0.63, 0.164, 0],
-        [span * 0.558, -0.029, 0],
-      ],
-      [
-        [span * 0.6, span * 0.49, 0],
-        [span * 0.789, 0.195, 0],
-        [span * 0.88, 0.038, 0],
-      ],
-    ])
-      line(
+    // the arm and the fingers that spread the membrane
+    for (const z of [0.011, -0.011]) {
+      tube(
         ff,
-        path.map((p) => [p[0], p[1], 0.019]),
-        0.016,
-        gol ? '#3f72ba' : '#4678c0',
+        [
+          [0, -0.01, z, 0.02],
+          [span * 0.34, span * 0.37, z, 0.017],
+          [...wrist, z, 0.015],
+          [...tips[0], z, 0.006],
+        ],
+        bone,
+        8,
       );
+      for (const tip of tips.slice(1))
+        line(
+          ff,
+          [
+            [wrist[0] * 0.98, wrist[1] * 0.97, z],
+            [(wrist[0] + tip[0]) / 2 + 0.02, (wrist[1] + tip[1]) / 2 + 0.01, z],
+            [...tip, z],
+          ],
+          0.009,
+          bone,
+        );
+    }
     if (!gol)
+      // two long thin legs trail below
       tube(
         g,
         [
-          [s * 0.048, 0.277, -0.007, 0.018],
-          [s * 0.071, 0.177, -0.015, 0.012],
-          [s * 0.092, 0.136, -0.027, 0.004],
+          [s * 0.045, 0.3, -0.005, 0.02],
+          [s * 0.07, 0.19, -0.015, 0.013],
+          [s * 0.085, 0.08, -0.03, 0.009],
+          [s * 0.1, 0.02, -0.04, 0.004],
         ],
-        '#698eaa',
-        7,
+        c,
+        8,
       );
-    else foot(g, s * 0.11, 0.369, 0.011, 0.043, 0.039, 0.073, c);
+    else {
+      // short legs with two toes
+      const l = joint(g, 'leg' + S(s), s * 0.12, 0.4, 0.0);
+      tube(
+        l,
+        [
+          [0, 0.05, 0, 0.04],
+          [s * 0.01, -0.02, 0.01, 0.036],
+          [s * 0.015, -0.07, 0.03, 0.03],
+        ],
+        c,
+        10,
+      );
+      for (const i of [-1, 1])
+        fang(l, [s * 0.015 + i * 0.014, -0.07, 0.035], [s * 0.02 + i * 0.03, -0.1, 0.09], 0.02, c);
+    }
   }
   return { h: gol ? 1.4 : 0.79, gait: 'hover' };
 }
@@ -598,23 +643,7 @@ function farfetchd(g) {
     foldedWing(g, s, br[0] * 0.86, 0.5, -0.02, 0.32, c, dk, '#96703f');
     const l = joint(g, 'leg' + S(s), s * 0.09, 0.17, 0.0);
     stem(l, [0, 0, 0], [0, -0.1, 0.01], 0.024, 0.02, yel);
-    const f = frame(l, 0, -0.118, 0.01, PI / 2);
-    cut(
-      f,
-      [
-        [-0.03, 0.03],
-        [-0.085, -0.1],
-        [-0.03, -0.08],
-        [0, -0.14],
-        [0.03, -0.08],
-        [0.085, -0.1],
-        [0.03, 0.03],
-      ],
-      0,
-      0.03,
-      yel,
-      0.006,
-    );
+    webbed(frame(l, 0, -0.112, -0.012, 0, s * 0.2), 0.08, 0.14, yel);
   }
   // a flat duck bill
   tube(

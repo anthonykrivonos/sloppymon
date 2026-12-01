@@ -52,13 +52,16 @@ import {
   trunk,
   swirl,
   lumpy,
+  webbed,
+  aim,
+  rounded,
 } from './kit.js';
 // The wing outlines and all the enclosed windows are drawn here, not textures.
 function butterflyWing(g, s, moth) {
   const w = joint(g, 'wing' + S(s), s * 0.076, 0.571, -0.038, 0.06, s * 0.12, s * 0.025);
   const f = frame(w, 0, 0, 0, 0, 0, 0, s, 1, 1),
     edge = moth ? '#9a7fb8' : '#37323f',
-    base = moth ? '#c3a8dc' : '#fbfaf4',
+    base = moth ? '#c3a8dc' : '#f7f7f7',
     hi = moth ? '#d9c6ea' : '#ffffff';
   const upper = moth
     ? [
@@ -100,25 +103,25 @@ function butterflyWing(g, s, moth) {
     [0.09, -0.21],
     [0.042, -0.133],
   ];
-  cut(f, lower, -0.014, 0.035, edge, 0.006);
-  cut(f, upper, 0.017, 0.038, edge, 0.007);
-  function window(out, z, anchor, amount, col) {
-    cut(
-      f,
-      out.map(([x, y]) => [
-        anchor[0] + (x - anchor[0]) * amount,
-        anchor[1] + (y - anchor[1]) * amount,
-      ]),
-      z,
-      0.007,
-      col,
-      0.002,
-    );
-  }
-  window(upper, 0.04, [0.248, 0.283], 0.89, base);
-  window(lower, 0.008, [0.227, -0.048], 0.86, base);
-  window(upper, -0.006, [0.248, 0.283], 0.89, base);
-  window(lower, -0.04, [0.227, -0.048], 0.86, base);
+  // a thin membrane with a dark rim: the pale window stands a hair proud of the rim on both faces
+  const up = rounded(upper, 3),
+    lo = rounded(lower, 3),
+    pane = (out, z, anchor, amount) =>
+      cut(
+        f,
+        out.map(([x, y]) => [
+          anchor[0] + (x - anchor[0]) * amount,
+          anchor[1] + (y - anchor[1]) * amount,
+        ]),
+        z,
+        0.022,
+        base,
+        0.001,
+      );
+  cut(f, lo, -0.012, 0.012, edge, 0.004);
+  cut(f, up, 0.012, 0.012, edge, 0.004);
+  pane(up, 0.012, [0.248, 0.283], 0.95);
+  pane(lo, -0.012, [0.227, -0.048], 0.94);
   if (!moth) {
     const paths = [
       [
@@ -165,12 +168,12 @@ function butterflyWing(g, s, moth) {
       ],
     ];
     paths.forEach((q, i) => {
-      const z = i < 5 ? 0.048 : 0.016;
-      for (const dz of [z, i < 5 ? -0.014 : -0.047])
+      const z = i < 5 ? 0.012 : -0.012;
+      for (const dz of [z + 0.0125, z - 0.0125])
         line(
           f,
           q.map(([x, y]) => [x, y, dz]),
-          i < 5 ? 0.009 : 0.008,
+          0.005,
           edge,
         );
     });
@@ -179,15 +182,15 @@ function butterflyWing(g, s, moth) {
       [0.42, 0.395, 0.02],
       [0.321, 0.459, 0.018],
     ])
-      ell(f, x, y, 0.046, r * 0.61, r, 0.009, hi, -0.12, 0, -0.55, 0);
+      ell(f, x, y, 0.024, r * 0.61, r, 0.004, hi, -0.12, 0, -0.55, 0);
   } else
     for (let i = 0; i < 4; i++)
       line(
         f,
         [
-          [0.044, 0.034, 0.047],
-          [0.142 + i * 0.035, 0.085 + i * 0.012, 0.047],
-          [0.276 + i * 0.046, 0.139 + i * 0.079, 0.047],
+          [0.044, 0.034, 0.0245],
+          [0.142 + i * 0.035, 0.085 + i * 0.012, 0.0245],
+          [0.276 + i * 0.046, 0.139 + i * 0.079, 0.0245],
         ],
         0.006,
         edge,
@@ -198,16 +201,21 @@ function butterfly(g, n) {
     c = moth ? '#b79ad0' : '#6b66ae',
     r = moth ? [0.147, 0.13, 0.124] : [0.153, 0.147, 0.135];
   ell(g, 0, 0.442, -0.024, 0.119, 0.204, 0.1, c, -0.09);
-  patch(
-    g,
-    [0, 0.442, -0.024],
-    [0.119, 0.204, 0.1],
-    0,
-    -0.07,
-    1.06,
-    0.99,
-    moth ? '#e6d7ea' : '#8a84c4',
-  );
+  if (moth) {
+    // a pale thorax over an abdomen ringed with dark zigzags
+    const o = [0, 0.442, -0.024],
+      br = [0.119, 0.204, 0.1];
+    patch(g, o, br, 0, 0.12, 0.9, 0.6, '#e6d7ea');
+    for (const lat of [-0.52, -0.78, -1.02])
+      trace(
+        g,
+        o,
+        br,
+        [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9].map((lon, i) => [lon, lat + (i % 2 ? 0.07 : -0.05)]),
+        0.0045,
+        '#7d62a0',
+      );
+  }
   const h = joint(g, 'head', 0, 0.662, 0.025);
   ell(h, ...O, ...r, c);
   for (const s of sides) {
@@ -233,16 +241,19 @@ function butterfly(g, n) {
       7,
     );
     if (!moth) {
+      // a pale blue snout over two small fangs, pale blue hands and feet
       ell(h, s * 0.032, -0.095, 0.099, 0.038, 0.036, 0.035, '#a9d8f0');
+      fang(h, [s * 0.022, -0.118, 0.112], [s * 0.026, -0.152, 0.118], 0.009, ivory);
       foot(g, s * 0.064, 0.256, 0.011, 0.038, 0.031, 0.084, '#a9d8f0');
+      ell(g, s * 0.112, 0.418, 0.14, 0.024, 0.026, 0.03, '#a9d8f0');
     }
-    for (let i = 0; i < 2; i++)
+    for (let i = 0; i < (moth ? 2 : 1); i++)
       tube(
         g,
         [
           [s * 0.068, 0.509 - i * 0.055, 0.028, 0.021],
-          [s * 0.126, 0.461 - i * 0.047, 0.074, 0.015],
-          [s * 0.118, 0.431 - i * 0.047, 0.133, 0.01],
+          [s * 0.126, 0.461 - i * 0.047, 0.074, moth ? 0.015 : 0.018],
+          [s * 0.118, 0.431 - i * 0.047, 0.133, moth ? 0.01 : 0.016],
         ],
         c,
         8,
@@ -408,6 +419,26 @@ function venom(g) {
     );
     fang(h, [s * 0.055, -0.073, 0.209], [s * 0.053, -0.138, 0.226], 0.019, ivory);
     foot(g, s * 0.099, 0.129, 0.049, 0.068, 0.058, 0.108, '#d9b48a');
+    // a pair of stubby two-fingered hands peeks out of the fur
+    const a = joint(g, 'arm' + S(s), s * 0.2, 0.33, 0.12);
+    tube(
+      a,
+      [
+        [-s * 0.03, 0.01, -0.03, 0.03],
+        [s * 0.012, -0.012, 0.03, 0.036],
+        [s * 0.022, -0.04, 0.078, 0.03],
+      ],
+      c,
+      10,
+    );
+    for (const i of [-1, 1])
+      fang(
+        a,
+        [s * 0.022 + i * 0.012, -0.045, 0.085],
+        [s * 0.026 + i * 0.022, -0.075, 0.125],
+        0.016,
+        c,
+      );
   }
   return { h: 0.96 };
 }
@@ -430,20 +461,26 @@ function paras(g, n) {
     r = [0.194, 0.136, 0.171];
   ell(h, ...O, ...r, c);
   for (const s of sides) {
+    // Paras stares with round white eyes and small pupils; Parasect's are blank
     const f = surf(h, O, r, s * 0.68, 0.33);
-    ell(f, 0, 0, 0, 0.041, 0.047, 0.019, big ? '#eee7d7' : ink);
-    if (!big) ell(f, -0.01, 0.011, 0.019, 0.011, 0.013, 0.005, ivory);
-    for (let i = 0; i < 3; i++)
+    ell(f, 0, 0, 0, 0.045, 0.051, 0.019, ink);
+    ell(f, 0, 0, 0.006, 0.037, 0.043, 0.017, big ? '#f4eedf' : ivory);
+    if (!big) ell(f, -s * 0.006, 0.004, 0.02, 0.013, 0.016, 0.006, ink);
+    // two pairs of walking legs behind the claws, each with a knee and a pointed foot
+    for (let i = 0; i < 2; i++) {
+      const z = 0.02 - i * 0.15;
       tube(
         g,
         [
-          [s * 0.129, 0.287, 0.06 - i * 0.095, 0.043],
-          [s * (0.229 + i * 0.014), 0.226, 0.063 - i * 0.109, 0.029],
-          [s * (0.251 + i * 0.017), 0.128, 0.075 - i * 0.118, 0.009],
+          [s * 0.13, 0.29, z, 0.046],
+          [s * (0.24 + i * 0.014), 0.26, z - 0.01, 0.036],
+          [s * (0.285 + i * 0.017), 0.17, z - 0.02, 0.024],
+          [s * (0.3 + i * 0.017), 0.04, z - 0.025, 0.006],
         ],
         c,
         9,
       );
+    }
     const a = joint(g, 'arm' + S(s), s * 0.142, 0.295, 0.161, 0, 0, s * 0.18);
     tube(
       a,

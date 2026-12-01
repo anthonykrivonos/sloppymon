@@ -52,6 +52,9 @@ import {
   trunk,
   swirl,
   lumpy,
+  webbed,
+  aim,
+  rounded,
 } from './kit.js';
 function spoon(g, x, y, z, sc = 1) {
   const f = frame(g, x, y, z, -0.08, 0, -0.23, sc, sc, sc);
@@ -405,7 +408,7 @@ function magnetUnit(g, k = 1) {
   const f = frame(g, 0, 0, 0, 0, 0, 0, k, k, k),
     r = [0.155, 0.147, 0.145],
     c = '#9faeb0';
-  ell(f, ...O, ...r, c);
+  ell(f, ...O, ...r, c, 0, 0, 0, 2);
   const e = surf(f, O, r, 0, 0.09, 0.002);
   ell(e, 0, 0, 0, 0.067, 0.068, 0.018, '#778388');
   ell(e, 0, 0, 0.008, 0.06, 0.062, 0.017, '#ecebdc');
@@ -533,6 +536,9 @@ function electrode(g, n) {
       w: 0.057,
       h: 0.033,
       style: 'angry',
+      // white eyes with a plain black pupil
+      iris: '#2a2224',
+      fill: 0.36,
       angle: evo ? -0.09 : 0.33,
     });
   if (evo) {
@@ -575,66 +581,120 @@ function electrode(g, n) {
   patch(h, O, r, -0.72, 0.863, 0.27, 0.072, evo ? '#f3f0de' : '#e0a396', 0.3, null, 0.005);
   return { h: evo ? 1.15 : 0.69, gait: 'still' };
 }
+// Koffing and Weezing: balls of gas studded with crater-like vents, a skull and crossbones under
+// the face. Koffing grins; Weezing's big head glowers and its small one gapes.
 function smog(g, n) {
-  const twin = n === 'weezing';
-  const ball = (h, w, face = true) => {
+  const twin = n === 'weezing',
+    c = '#9c7fb8';
+  const ball = (h, w, kind) => {
     const r = [w, w * 0.95, w];
-    ell(h, ...O, ...r, '#9c7fb8');
-    for (let i = 0; i < 11; i++) {
-      const a = i * 2.4,
-        lat = -0.79 + (i % 5) * 0.391,
-        x = Math.sin(a) * Math.cos(lat),
-        z = Math.cos(a) * Math.cos(lat);
-      if (z > 0.55) continue;
+    ell(h, ...O, ...r, c, 0, 0, 0, 2);
+    // the vents are spread evenly over the ball: a low mound, a raised lip and a dark hole
+    const count = w > 0.2 ? 22 : w > 0.1 ? 16 : 10;
+    for (let i = 0; i < count; i++) {
+      const a = i * 2.39996,
+        lat = Math.asin(1 - (2 * (i + 0.5)) / count),
+        z = Math.cos(a) * Math.cos(lat),
+        k = 0.78 + (i % 3) * 0.13;
+      // the face and the mark under it stay clear
+      if (kind && z > 0.3 && lat < 0.7 && lat > -1.1) continue;
       const f = surf(h, O, r, a, lat);
-      ell(f, 0, 0, 0, w * 0.25, w * 0.24, w * 0.23, '#8d6fae');
-      torus(f, 0, 0, w * 0.201, w * 0.104, w * 0.035, '#a98bc4');
-      ell(f, 0, 0, w * 0.198, w * 0.087, w * 0.078, w * 0.007, '#6a5a80', 0, 0, 0, 0);
+      ell(f, 0, 0, -w * 0.02, w * 0.24 * k, w * 0.23 * k, w * 0.2 * k, '#8d6fae', 0, 0, 0, 0);
+      pipe(
+        f,
+        [
+          [0, 0, w * 0.1 * k, w * 0.14 * k],
+          [0, 0, w * 0.185 * k, w * 0.118 * k],
+          [0, 0, w * 0.215 * k, w * 0.1 * k],
+        ],
+        '#a98bc4',
+        12,
+      );
+      ell(f, 0, 0, w * 0.207 * k, w * 0.07 * k, w * 0.07 * k, w * 0.014, '#5d4d72', 0, 0, 0, 0);
     }
-    if (face) {
-      eyes(h, O, r, {
-        lon: 0.56,
-        lat: 0.25,
-        w: w * 0.17,
-        h: w * 0.14,
-        style: 'white',
-        angle: twin ? 0.15 : -0.12,
+    if (!kind) return;
+    const grin = kind === 'grin',
+      gape = kind === 'gape';
+    for (const s of sides)
+      keenEye(h, O, r, s, {
+        lon: 0.5,
+        lat: 0.3,
+        w: w * 0.2,
+        h: w * (grin ? 0.125 : 0.1),
+        sclera: '#f8f4e6',
+        iris: '#3b3338',
+        angle: grin ? 0.12 : -0.22,
       });
-      const f = surf(h, O, r, 0, -0.046);
-      ell(f, 0, 0, 0, w * 0.214, w * 0.071, w * 0.044, '#805b72');
-      for (const s of sides)
-        fang(
-          f,
-          [s * w * 0.127, w * 0.049, w * 0.024],
-          [s * w * 0.121, -w * 0.045, w * 0.053],
-          w * 0.031,
-          ivory,
-        );
-      const sk = surf(h, O, r, 0, -0.522, 0.006);
-      ell(sk, 0, 0.008, 0, w * 0.147, w * 0.122, 0.009, '#eadbc3');
-      ell(sk, 0, -w * 0.057, 0.002, w * 0.094, w * 0.074, 0.008, '#eadbc3');
-      for (const s of sides) {
-        ell(sk, s * w * 0.056, 0.011, 0.009, w * 0.029, w * 0.034, 0.003, '#9c8b9f', 0, 0, 0, 0);
-        line(
-          sk,
-          [
-            [-s * w * 0.131, -w * 0.187, 0.001],
-            [s * w * 0.128, -w * 0.103, 0.001],
-          ],
-          w * 0.021,
-          '#e9dac3',
-        );
-      }
+    // the mouth is painted on the ball: a dark gape, masked from above for a grin or from below
+    // for a scowl, with fangs at its corners
+    const my = grin ? -0.1 : gape ? -0.16 : -0.14,
+      mw = grin ? 0.56 : gape ? 0.2 : 0.5,
+      mh = grin ? 0.2 : gape ? 0.15 : 0.17;
+    patch(h, O, r, 0, my, mw, mh, '#6d4560');
+    if (!gape) {
+      patch(h, O, r, 0, my + (grin ? 0.2 : -0.2), mw * 1.25, mh * 1.05, c, 0, null, 0.0095);
+      patch(
+        h,
+        O,
+        r,
+        0,
+        my + (grin ? -0.07 : 0.05),
+        mw * 0.55,
+        mh * 0.32,
+        '#c8748c',
+        0,
+        null,
+        0.0085,
+      );
+    }
+    for (const s of sides) {
+      const f = surf(
+        h,
+        O,
+        r,
+        s * mw * (gape ? 0.45 : 0.62),
+        my + (grin ? 0.01 : gape ? 0.08 : -0.02),
+        0.004,
+      );
+      fang(
+        f,
+        [0, grin || gape ? w * 0.03 : -w * 0.03, 0],
+        [0, grin || gape ? -w * 0.1 : w * 0.11, w * 0.02],
+        w * 0.04,
+        ivory,
+      );
+    }
+    if (grin) {
+      const f = surf(h, O, r, 0, my - mh * 0.72, 0.004);
+      fang(f, [0, -w * 0.02, 0], [0, w * 0.075, w * 0.02], w * 0.034, ivory);
+    }
+    if (gape) return;
+    const sk = surf(h, O, r, 0, -0.62, 0.006);
+    ell(sk, 0, 0.008, 0, w * 0.147, w * 0.122, 0.009, '#eadbc3');
+    ell(sk, 0, -w * 0.057, 0.002, w * 0.094, w * 0.074, 0.008, '#eadbc3');
+    for (const s of sides) {
+      ell(sk, s * w * 0.056, 0.011, 0.009, w * 0.029, w * 0.034, 0.003, '#8d7c90', 0, 0, 0, 0);
+      line(
+        sk,
+        [
+          [-s * w * 0.15, -w * 0.2, 0.001],
+          [s * w * 0.15, -w * 0.1, 0.001],
+        ],
+        w * 0.024,
+        '#eadbc3',
+      );
+      ell(sk, s * w * 0.165, -w * 0.095, 0.002, w * 0.03, w * 0.03, 0.008, '#eadbc3');
+      ell(sk, s * w * 0.165, -w * 0.205, 0.002, w * 0.03, w * 0.03, 0.008, '#eadbc3');
     }
   };
   const h = joint(g, 'head', twin ? -0.079 : 0, twin ? 0.473 : 0.346, 0);
-  ball(h, twin ? 0.228 : 0.216);
+  ball(h, twin ? 0.228 : 0.216, twin ? 'scowl' : 'grin');
   if (twin) {
-    stem(g, [0.049, 0.401, -0.016], [0.175, 0.294, -0.01], 0.068, 0.064, '#99869f');
+    stem(g, [0.049, 0.401, -0.016], [0.175, 0.294, -0.01], 0.072, 0.066, '#8d6fae');
     const b = joint(g, 'crest', 0.21, 0.307, -0.004);
-    ball(b, 0.157);
+    ball(b, 0.157, 'gape');
     const d = frame(g, -0.149, 0.242, -0.008);
-    ball(d, 0.069, false);
+    ball(d, 0.069, null);
   }
   return { h: twin ? 1.28 : 0.83, gait: 'hover' };
 }
@@ -954,6 +1014,15 @@ function ghost(g, n) {
     [-0.826, -0.292],
   ];
   mark(h, O, r, mouth, ink, 0.006);
+  if (gas || hau)
+    mark(
+      h,
+      O,
+      r,
+      mouth.map(([x, y]) => [x * 0.62, -0.33 + (y + 0.25) * 0.62]),
+      '#8a3556',
+      0.009,
+    );
   if (!gas && !hau) {
     mark(
       h,
@@ -996,13 +1065,27 @@ function ghost(g, n) {
         hau ? 0.12 : 0.014,
       );
       if (!hau) stem(a, [0, 0, 0], [s * 0.065, -0.041, 0.056], 0.066, 0.05, c);
-      ell(a, s * (hau ? 0.018 : 0.063), -0.05, 0.063, 0.069, 0.055, 0.063, c);
+      // Haunter's hands float free: a broad palm and three long pointed claws
+      ell(
+        a,
+        s * (hau ? 0.018 : 0.063),
+        -0.05,
+        0.063,
+        hau ? 0.086 : 0.069,
+        hau ? 0.062 : 0.055,
+        hau ? 0.074 : 0.063,
+        c,
+      );
       for (let i = 0; i < 3; i++)
         fang(
           a,
-          [s * (hau ? 0.019 : 0.061) + (i - 1) * 0.034, -0.055, 0.092],
-          [s * (hau ? 0.022 : 0.066) + (i - 1) * 0.048, -0.073, 0.162 - Math.abs(i - 1) * 0.019],
-          0.022,
+          [s * (hau ? 0.019 : 0.061) + (i - 1) * (hau ? 0.048 : 0.034), -0.055, hau ? 0.1 : 0.092],
+          [
+            s * (hau ? 0.022 : 0.066) + (i - 1) * (hau ? 0.078 : 0.048),
+            hau ? -0.1 : -0.073,
+            (hau ? 0.215 : 0.162) - Math.abs(i - 1) * 0.019,
+          ],
+          hau ? 0.032 : 0.022,
           c,
         );
     }
