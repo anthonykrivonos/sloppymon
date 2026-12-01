@@ -15,6 +15,7 @@ import { World } from './world.js';
 import { FieldSound } from './sound.js';
 import { shownSize } from './scale.js';
 import { padAt } from './roomwalk.js';
+import { beatSeconds, impact, lead, script, showBeat } from './turn.js';
 import * as rooms from './interiors.js';
 import {
   atlas,
@@ -203,6 +204,7 @@ function sourceName(b) {
   return noun[b.service] || GYMS.find((g) => g.id === b.service)?.name || b.label;
 }
 function start(mode) {
+  stopTurn();
   if (playing) return;
   const s = mode === 'continue' ? readSave() : null;
   if (mode === 'continue' && !s) {
@@ -569,14 +571,37 @@ function travel(id, byFerry = false) {
   save();
   sync();
 }
+// A turn is acted out beat by beat (src/turn.js): each move, fall, switch and thrown ball has
+// its own moment on the stage and its own line in the text box, and the status plates follow.
+// The rules have already finished the turn and the game is saved; this is only the telling.
+let turnTimers = [];
+const later = (seconds, fn) => turnTimers.push(setTimeout(fn, seconds * 1000));
+function stopTurn() {
+  turnTimers.forEach(clearTimeout);
+  turnTimers = [];
+  locked = false;
+}
+const voice = (beat) =>
+  beat.kind === 'move'
+    ? beat.result === 'fail'
+      ? null
+      : beat.result === 'heal'
+        ? 'heal'
+        : beat.type
+    : {
+        faint: 'hit',
+        hurt: 'hit',
+        send: 'enter',
+        switch: 'enter',
+        ball: 'ball',
+        item: 'heal',
+        heal: 'heal',
+      }[beat.kind] || null;
 function fight(cmd) {
   if (!playing || !game.battle || locked || !cmd) return;
-  const active = game.party[game.battle.active],
-    foe = game.battle.enemy,
-    move = active.moves[cmd.index ?? 0];
-  const type =
-      cmd.type === 'ball' ? 'ball' : cmd.type === 'move' ? move?.type || 'normal' : 'normal',
-    beforeBadges = game.badges.length;
+  const beforeBadges = game.badges.length,
+    // What the status plates show while the turn is told: the fight as it stood before it.
+    shown = { party: structuredClone(game.party), battle: structuredClone(game.battle) };
   const result = battleAction(game, cmd);
   if (!result.ok) {
     ui.battle(game, result.text);
@@ -584,23 +609,32 @@ function fight(cmd) {
   }
   save();
   locked = true;
-  // The view learns how the turn ended, so the loser goes down and the winner celebrates.
-  world.battle.effect(type, foe.moves[0]?.type, {
-    foeDown: foe.hp <= 0,
-    ownDown: active.hp <= 0,
-    won: result.outcome === 'won' || result.outcome === 'caught',
-  });
-  sound.fx(
-    cmd.type === 'potion'
-      ? 'heal'
-      : cmd.type === 'switch'
-        ? 'enter'
-        : cmd.type === 'ball'
-          ? 'ball'
-          : type,
-  );
-  const pause = reduced ? 180 : cmd.type === 'move' ? 870 : 520;
-  setTimeout(() => {
+  const { acted, told } = script(result.beats, !game.battle),
+    won = result.outcome === 'won' || result.outcome === 'caught',
+    plates = (text) =>
+      ui.battle({ ...game, party: shown.party, battle: shown.battle }, text, { busy: true });
+  let at = 0;
+  for (const beat of acted) {
+    later(at, () => {
+      world.battle.play(beat);
+      const sounds = voice(beat);
+      if (sounds) sound.fx(sounds);
+      plates(lead(beat) || beat.text);
+    });
+    // The bars move when the blow lands; a ball gives its answer when it has settled.
+    later(at + impact(beat), () => {
+      showBeat(shown, beat);
+      plates(beat.text);
+      if (beat.kind === 'ball' && beat.caught) sound.fx('catch');
+    });
+    at += beatSeconds(beat, reduced);
+  }
+  if (won && !reduced) {
+    later(at, () => world.battle.play({ kind: 'cheer' }));
+    at += 0.8;
+  }
+  later(at, () => {
+    turnTimers = [];
     locked = false;
     if (game.battle) {
       world.battle.enter(
@@ -609,7 +643,7 @@ function fight(cmd) {
         room,
         battleField,
       );
-      ui.battle(game, result.text);
+      ui.battle(game, told);
     } else {
       world.battle.leave();
       ui.battle(null);
@@ -621,7 +655,7 @@ function fight(cmd) {
         field.bond = Math.min(255, field.bond + 8);
         world.cheer();
         sound.fx('badge');
-      } else if (result.outcome === 'caught') sound.fx('catch');
+      }
       travelSteps = -7;
       nextEncounter = 12 + Math.random() * 18;
       ui.close();
@@ -633,12 +667,12 @@ function fight(cmd) {
             : result.outcome === 'caught'
               ? 'Pokédex updated'
               : 'Battle report',
-        result.text,
+        told,
       );
     }
     sync();
     save();
-  }, pause);
+  });
 }
 function dispatch(action, payload) {
   if (action === 'prologue' && !playing) {
@@ -1084,6 +1118,17 @@ function diagnostics() {
           gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
         }
         return +((performance.now() - from) / frames).toFixed(2);
+      },
+    });
+    // For looking at motion where the browser rations frames: moves the picture on by so many
+    // seconds, a sixtieth at a time, and leaves the last frame on the canvas. Only what is
+    // drawn advances (animation, effects, camera); nothing in the game itself moves.
+    Object.defineProperty(window, 'kantoStep', {
+      value(seconds = 1 / 60) {
+        if (!lastView) return null;
+        const frames = Math.max(1, Math.min(600, Math.round(seconds * 60)));
+        for (let i = 0; i < frames; i++) world.render(lastView, 1 / 60, 1 / 60);
+        return frames;
       },
     });
     boot.hidden = true;
