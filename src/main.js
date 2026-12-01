@@ -305,6 +305,20 @@ function nearest() {
     let n = world.room.npc;
     add('service', room, n.x, n.z, 2.6, `Talk to ${sourceName(room)}`, 2.05);
     add('exit', room, 0, 4.74, 1.32, 'Step outside', 0.66);
+    // Others in the room, and things in it that can be used or read.
+    for (const c of world.room.cast || [])
+      add(
+        'company',
+        c,
+        c.x,
+        c.z,
+        2.2,
+        c.species ? `Look at ${c.name}` : `Talk to ${c.name}`,
+        c.species ? shownSize(c.species) + 0.6 : 2.05,
+        0.2,
+      );
+    for (const s of world.room.spots || [])
+      add('spot', s, s.x, s.z, s.reach || 1.6, s.prompt, s.h ?? 1.3, 0.1);
   } else {
     for (const n of people) {
       if (n.id === 'snorlax' && game.flags.snorlax) continue;
@@ -402,6 +416,12 @@ function talk() {
   if (kind === 'building') return enterRoom(v);
   if (kind === 'exit') return leaveRoom();
   if (kind === 'person') return service(v.id, v.name, v.text);
+  if (kind === 'company') return dialog(v.name, v.text);
+  if (kind === 'spot') {
+    // A Pokémon Center's computer opens the storage boxes; anything else is read.
+    if (v.action === 'storage') return dispatch('storage-pc');
+    return dialog(v.name || room.label, v.text);
+  }
   if (kind === 'service')
     return service(
       v.service,
@@ -608,6 +628,12 @@ function dispatch(action, payload) {
     photo = !photo;
     ui.photo(photo);
     setPrompt(null);
+    sync();
+    return;
+  }
+  if (action === 'storage-pc') {
+    ui.panel('box', game);
+    currentModal = 'party';
     sync();
     return;
   }

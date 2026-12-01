@@ -28,6 +28,7 @@ Open **http://127.0.0.1:4173/**. The default server binds to the local computer 
 ## What’s in Kanto
 
 - **One connected exterior:** 11 settlements and destinations, 31 named trail sections, 41 enterable buildings, 11 encounter habitats. Viridian Forest, Mt. Moon, Nugget Bridge, Rock Tunnel, the S.S. Anne harbour, Seafoam, Victory Road and the Indigo Plateau all have physical places on the map. Trails are graded like roads: none is steeper than 24°, bridges ramp gently from bank to bank, and every building stands on level ground.
+- **Rooms from the games:** behind each of the 41 doors is the room it is in Yellow. A Pokémon Center has its counter, healing machine and PC; a Mart its shelves; Oak’s lab its Poké Ball table; Red’s house its kitchen, television and stairs. Each of the eight gyms has its own hall, from Pewter’s rock garden and Cerulean’s pool to Viridian’s arrow floor, and the museum, Pokémon Tower, Silph Co., the Department Store and the Pokémon Mansion are furnished as themselves.
 - **The original 151:** each has its own articulated 3D design in its canon colours, battle data, moves and types. In the field every one stands at its Pokédex height beside the 1.6 m trainers: Pikachu comes up to Red’s shin, and Onix rears more than four metres. Battles keep the order of sizes and bring them closer together so both sides fit the stage. Inspect a discovered species up close in the Pokédex or party panel. Matchups include Ground’s Electric immunity. Party members earn XP, learn moves and evolve; the storage box handles a full party.
 - **Yellow’s cast and campaign:** following Pikachu, Blue and Eevee, Jessie and James, the three gift starters, sleeping Snorlax, all eight leaders, Lorelei, Bruno, Agatha, Lance, and Champion Blue. Pikachu reacts to the trip and stays in its ball when fainted or boxed.
 - **Field expeditions:** choose a fossil in Mt. Moon; restore it at Cinnabar. Follow Bill’s passenger ledger to the S.S. Anne, learn Cut, and find Old Amber. Carry the Silph Scope from Celadon to Lavender. Seek the legendary birds, then Cerulean Cave after the League. The journal gives clues, and discovered sites appear on the map.
@@ -53,7 +54,7 @@ Map travel only works for already-visited towns. Surf and the southern ferry ope
 
 ## Faithfulness and scope
 
-This is a **stylized, low-poly reinterpretation**, not a 1:1 commercial remake, and it does not look like a AAA production. Geography preserves Kanto’s main relationships but compresses distances and dungeons: Mt. Moon, Rock Tunnel and Victory Road are open-air passes under rock arches, not caves. The ten towns share one street plan, told apart by their gym, landmark building, trees and setting. Every interior is a single furnished room with one person to talk to. Gym themes and signature opponents follow Yellow; levels, some team sizes, puzzles, story sequencing, evolution rules, and encounter tables are adapted for a shorter solo campaign. Trade and version-exclusive species can be obtained without a second player. There is no multiplayer, official soundtrack, original game script, ripped asset pack, or claim of commercial AAA production scale.
+This is a **stylized, low-poly reinterpretation**, not a 1:1 commercial remake, and it does not look like a AAA production. Geography preserves Kanto’s main relationships but compresses distances and dungeons: Mt. Moon, Rock Tunnel and Victory Road are open-air passes under rock arches, not caves. The ten towns share one street plan, told apart by their gym, landmark building, trees and setting. Every building is one room, without upper floors or back rooms; the gym trials (Vermilion’s bins, Saffron’s pads, Cinnabar’s quiz) are scenery with an open way to the leader. Gym themes and signature opponents follow Yellow; levels, some team sizes, puzzles, story sequencing, evolution rules, and encounter tables are adapted for a shorter solo campaign. Trade and version-exclusive species can be obtained without a second player. There is no multiplayer, official soundtrack, original game script, ripped asset pack, or claim of commercial AAA production scale.
 
 ## Verify or extend
 
@@ -62,14 +63,15 @@ bun run check       # simulation, progression, saves, geography, camera, models,
 bun run qa:browser  # review pages on http://127.0.0.1:4174/
 ```
 
-The review pages use their own port and save. `/` plays the game with real key presses: the opening walk is walked, and the gym and fossil checks start from staged saves instead of pretending to replay hours of travel. `/tour` photographs 99 places and battles for review by eye, and `/models` draws every species and trainer on one sheet. The campaign test separately plays through every badge and the League with ordinary battle XP. See [TESTING.md](TESTING.md) for the checks and their limits.
+The review pages use their own port and save. `/` plays the game with real key presses: the opening walk is walked, and the gym and fossil checks start from staged saves instead of pretending to replay hours of travel. `/tour` photographs 115 places, rooms and battles for review by eye, and `/models` draws every species and trainer on one sheet. The campaign test separately plays through every badge and the League with ordinary battle XP. See [TESTING.md](TESTING.md) for the checks and their limits.
 
 | Area | Files |
 | --- | --- |
 | Canon data, battle turns, progression and save validation | `src/core/` |
-| Region layout, elevation, trail grading, collision and landmarks | `src/atlas.js`, `src/landscape.js`, `src/setpieces.js` |
+| Region layout, town plans, elevation, trail grading, collision and landmarks | `src/atlas.js`, `src/towns.js`, `src/landscape.js`, `src/setpieces.js` |
 | Character models, trainer rigs and town architecture | `src/art/` |
-| Scene, camera, canon sizes, battle staging, interiors and lighting | `src/world.js`, `src/camera.js`, `src/scale.js`, `src/dissolve.js`, `src/pacing.js`, `src/encounter-scene.js`, `src/interiors.js`, `src/finish.js` |
+| Scene, camera, canon sizes, battle staging and lighting | `src/world.js`, `src/camera.js`, `src/scale.js`, `src/dissolve.js`, `src/pacing.js`, `src/encounter-scene.js`, `src/render/`, `src/finish.js` |
+| The room behind each door, and where the player may walk in it | `src/interiors.js`, `src/interiors/`, `src/roomwalk.js` |
 | Field stories, fossils, shrines, prologue | `src/expeditions.js`, `src/fieldbook.js`, `src/opening.js` |
 | Input, UI, atlas, 3D specimen viewer, audio | `src/main.js`, `src/interface.*`, `src/ui/`, `src/specimen.js`, `src/sound.js` |
 | Portable build, browser playtest, visual tour and model sheet | `tools/` |

@@ -14,7 +14,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | Page | What it does |
 | --- | --- |
 | `/` | Plays the game in a frame with real key presses and clicks: choose **Run playtest**. |
-| `/tour` | Stages a save at each of 99 places and battles and photographs what the game draws. |
+| `/tour` | Stages a save at each of 115 places, rooms and battles and photographs what the game draws. |
 | `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game. |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
@@ -53,6 +53,9 @@ rations frames.
   - The near-camera fade fits the shaders three.js ships for trees, rocks and grass.
   - The resolution scaler gives up detail only for a device that is really slow, wins it back after
     a smooth stretch, and ignores a browser that is rationing frames.
+- **Rooms.** Each of the 41 buildings has a room; a walk over its floor by the game's own rule
+  reaches the doormat, the person inside, anyone else in the room and everything in it that can
+  be used. Room geometry is sound and within its drawing budget.
 - **Models.** Every species and trainer builds with finite, grounded geometry and animates without
   moving its root. Every species has its own Pokédex number.
 - **Canon sizes.** Every species has its Pokédex height, and in the field its model measures that

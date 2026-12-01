@@ -7,6 +7,7 @@ import { Finish } from './finish.js';
 import { createPacer } from './pacing.js';
 import { clearView } from './camera.js';
 import { sightFocus } from './dissolve.js';
+import { roomFree } from './roomwalk.js';
 import { fitCreature } from './scale.js';
 import { setupPicture, createDaylight } from './render/light.js';
 import { BattleView, shadow } from './encounter-scene.js';
@@ -289,6 +290,7 @@ export class World {
   roomSet(b) {
     if (this.room) {
       this.indoor.remove(this.room.obj, this.room.patron, this.room.ps);
+      for (const c of this.room.cast || []) this.indoor.remove(c.obj, c.shadow);
       this.room = null;
     }
     if (b) {
@@ -298,10 +300,21 @@ export class World {
         room.patron.position.set(room.npc.x, 0, room.npc.z);
         room.ps = shadow(0.64);
         room.ps.position.set(room.npc.x, 0.084, room.npc.z);
+        // A room may have more company: other people, or Pokémon at their canon size.
+        for (const c of room.cast || []) {
+          c.obj = c.species ? makeCreature(c.species) : makePerson(c.role);
+          const body = c.species ? fitCreature(c.obj, c.species) : null;
+          if (body) c.reach = Math.max(0.45, body.radius + 0.2);
+          c.obj.position.set(c.x, 0, c.z);
+          c.obj.rotation.y = c.rot || 0;
+          c.shadow = shadow(body ? clamp(body.radius * 1.5, 0.2, 1.9) : 0.64);
+          c.shadow.position.set(c.x, 0.084, c.z);
+        }
         this.roomCache.set(b.id, room);
       }
       this.room = this.roomCache.get(b.id);
       this.indoor.add(this.room.obj, this.room.patron, this.room.ps);
+      for (const c of this.room.cast || []) this.indoor.add(c.obj, c.shadow);
     }
     const sc = b ? this.indoor : this.scene;
     sc.add(this.red, this.buddy, this.sh, this.psh, this.marker);
@@ -309,25 +322,7 @@ export class World {
     return this.room;
   }
   canMove(x, z, surf) {
-    if (this.room) {
-      const room = this.room,
-        { minX = -6.42, maxX = 6.42, minZ = -4.32, maxZ = 5.28 } = room.bounds || {};
-      if (x < minX || x > maxX || z < minZ || z > maxZ) return false;
-      if (Math.hypot(x - room.npc.x, z - room.npc.z) < 0.54) return false;
-      // A room may list its own furniture as boxes on the floor: centre x,z and size w,d.
-      if (room.solids)
-        return !room.solids.some(
-          (s) => Math.abs(x - s.x) < s.w / 2 + 0.24 && Math.abs(z - s.z) < s.d / 2 + 0.24,
-        );
-      if (
-        Math.abs(x) < 2.45 &&
-        z < -2.06 &&
-        z > -3.64 &&
-        !['gym', 'league'].includes(this.roomKind)
-      )
-        return false;
-      return true;
-    }
+    if (this.room) return roomFree(this.room, x, z);
     return (
       walkableGround(x, z, surf) &&
       !this.sets.blocked(x, z) &&
@@ -547,6 +542,7 @@ export class World {
       target.set(x * 0.69, 1.0, z * 0.64 - 1.2);
       this.cam.fov = 49;
       animateActor(this.room.patron, t + 0.8, 0, 'idle');
+      for (const c of this.room.cast || []) animateActor(c.obj, t + c.x, 0, 'idle');
     } else {
       const dist = this.distance * (this.cam.aspect < 0.8 ? 1.16 : 1),
         yaw = this.yaw,
