@@ -372,7 +372,8 @@ export function createSets(scene, low) {
     const t = townById[b.town];
     place(
       'b:' + b.id,
-      () => makeBuilding(b.kind, { town: b.town, label: b.label, variant: styleOf(b.id) }),
+      () =>
+        makeBuilding(b.look || b.kind, { town: b.town, label: b.label, variant: styleOf(b.id) }),
       b.x,
       b.z,
       1,

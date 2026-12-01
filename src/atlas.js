@@ -590,12 +590,30 @@ function build(
   rot = 0,
   text = null,
   lane,
+  look,
 ) {
   const t = townById[town],
     x = t.x + dx,
     z = t.z + dz,
     door = { x: x + Math.sin(rot) * (d * 0.5 + 1.45), z: z + Math.cos(rot) * (d * 0.5 + 1.45) };
-  buildings.push({ id, kind, town, x, z, label, service, role, w, d, rot, door, text });
+  // `kind` says what the building is (which room it has, what is done there); `look`, when the
+  // plan gives one, is the model that stands for it outside.
+  buildings.push({
+    id,
+    kind,
+    town,
+    x,
+    z,
+    label,
+    service,
+    role,
+    w,
+    d,
+    rot,
+    door,
+    text,
+    ...(look ? { look } : {}),
+  });
   // A paved lane leads from the door to the main street, or to the point the plan names.
   if (lane !== false)
     localStreets.push({
@@ -644,6 +662,7 @@ for (const t of towns) {
       0,
       b.text,
       b.lane,
+      b.look,
     );
   for (const [ax, az, bx, bz, width] of plan.streets || [])
     localStreets.push({ ax: t.x + ax, az: t.z + az, bx: t.x + bx, bz: t.z + bz, width });
