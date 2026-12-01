@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { context } from './scenery/kit.js';
+import { finishScenery } from './scenery/stock.js';
 import { cottage, lab, service } from './scenery/houses.js';
 import { gym } from './scenery/gyms.js';
 import { landmark } from './scenery/landmarks.js';
@@ -87,9 +88,51 @@ export function makeBuilding(kind, options = {}) {
   else if (landmarks.has(k)) landmark(g, k, o);
   else if (quarterKinds.has(k)) quarter(g, k, o);
   else cottage(g, k || 'cottage', o);
-  return g;
+  return finishScenery(g);
 }
 
+const propStock = {
+  oak: 'bark',
+  birch: 'bark',
+  pine: 'bark',
+  forest: 'bark',
+  sakura: 'bark',
+  palm: 'bark',
+  deadtree: 'bark',
+  hedge: 'leaf',
+  shrub: 'leaf',
+  fern: 'leaf',
+  grass: 'leaf',
+  flowerbed: 'leaf',
+  stump: 'bark',
+  rock: 'rock',
+  boulder: 'rock',
+  arch: 'rock',
+  crystal: 'glass',
+  fountain: 'stone',
+  bench: 'wood',
+  crate: 'wood',
+  barrel: 'wood',
+  boat: 'wood',
+  dock: 'wood',
+  log: 'bark',
+  well: 'wood',
+  tomb: 'stone',
+  statue: 'stone',
+  flag: 'cloth',
+  lamp: 'metal',
+  mailbox: 'metal',
+  sign: 'wood',
+  fence: 'wood',
+  windmill: 'wood',
+  sails: 'wood',
+  lighthouse: 'metal',
+  liner: 'metal',
+  pier: 'wood',
+  plank: 'wood',
+  bridgepost: 'wood',
+  signframe: 'wood',
+};
 /** Construct a fresh grounded prop group; equal kind/variant yields the same shape and paint. */
 export function makeProp(kind, options = {}) {
   const key = normalize(kind),
@@ -100,5 +143,5 @@ export function makeProp(kind, options = {}) {
   g.name = String(opts.label || `Kanto ${k || 'rock'}`);
   g.userData = { kind: k, variant: v, label: String(opts.label ?? '') };
   prop(g, k, v, opts);
-  return g;
+  return finishScenery(g, propStock[k] ?? 'rock');
 }

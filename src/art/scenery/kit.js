@@ -1,11 +1,13 @@
 import * as THREE from 'three';
+import { courses, halfRound } from './roofing.js';
+import { stock, recipe, paintedMesh, luminous, madeOf } from './stock.js';
+export { stock, madeOf } from './stock.js';
 
 // All geometry is made in scene units. Pigment is in the vertices (rather than
 // maps), so a whole building can be merged into one draw without losing its paint.
 export const PI = Math.PI,
   TAU = 2 * PI;
-const paints = new Map(),
-  shapes = new Map();
+const shapes = new Map();
 const up = new THREE.Vector3(0, 1, 0);
 // The whole kit is graded brighter and cleaner in one place: mid-tones gain saturation, pale wall
 // tones go lighter and less yellow, greys stay grey. pure() marks a colour that is already final.
@@ -58,38 +60,12 @@ export function litFrom(parent, from, value = 1) {
  * (one number per vertex, 0–1). Parts without the attribute do not glow. */
 export const lights = { on: true };
 export function lit(m, value = 1) {
-  if (!lights.on) return m;
-  const src = m.geometry;
-  m.geometry = cache(`lit:${src.uuid}:${value}`, () => {
-    const g = src.clone();
-    g.setAttribute(
-      'glow',
-      new THREE.Float32BufferAttribute(
-        new Float32Array(g.attributes.position.count).fill(value),
-        1,
-      ),
-    );
-    return g;
-  });
-  return m;
-}
-export function pigment(c, vc = false) {
-  const key = `${c}:${vc}`;
-  if (!paints.has(key))
-    paints.set(
-      key,
-      new THREE.MeshStandardMaterial({
-        color: vivid(c),
-        roughness: 0.91,
-        metalness: 0,
-        vertexColors: vc,
-        side: THREE.DoubleSide,
-      }),
-    );
-  return paints.get(key);
+  return lights.on ? luminous(m, value) : m;
 }
 export function tint(a, b, t) {
-  return '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString();
+  return (
+    '#' + new THREE.Color(a?.color ?? a).lerp(new THREE.Color(b?.color ?? b), t).getHexString()
+  );
 }
 export function random(seed = 0) {
   let s = (seed ^ 0x762df14b) >>> 0;
@@ -106,7 +82,16 @@ export function group(p, x = 0, y = 0, z = 0, yaw = 0) {
   return g;
 }
 export function mesh(g, geo, c, x = 0, y = 0, z = 0, w = 1, h = 1, d = 1) {
-  const m = new THREE.Mesh(geo, pigment(c, !!geo.attributes.color));
+  // A stock overrides the assembly's finish. Paint is written into vertices, never a material tint.
+  const base = c?.color ?? c,
+    spec =
+      c?.recipe ??
+      (base === timber
+        ? recipe('wood')
+        : base === brass
+          ? recipe('metal', { finish: 0.74 })
+          : undefined),
+    m = paintedMesh(geo, vivid(base), spec);
   m.position.set(x, y, z);
   m.scale.set(w, h, d);
   m.castShadow = m.receiveShadow = true;
@@ -355,17 +340,43 @@ export function slab(g, c, x, y, z, w, h, d, r = 0.12, fade = 0) {
   return mesh(g, geo, c, x, y, z);
 }
 export function block(g, w, d, h, wall, edge, base = '#938674', y = 0) {
-  slab(g, base, 0, y, 0, w + 0.19, 0.3, d + 0.19, 0.11);
-  slab(g, wall, 0, y + 0.29, 0, w, h - 0.29, d, 0.14, 0.1);
-  slab(g, tint(base, cream, 0.22), 0, y + 0.265, 0, w + 0.14, 0.13, d + 0.14, 0.11);
+  slab(g, stock('stone', base), 0, y, 0, w + 0.19, 0.3, d + 0.19, 0.11);
+  slab(g, wall?.recipe ? wall : stock('plaster', wall), 0, y + 0.29, 0, w, h - 0.29, d, 0.14, 0.1);
+  slab(g, stock('stone', tint(base, cream, 0.22)), 0, y + 0.265, 0, w + 0.14, 0.13, d + 0.14, 0.11);
   slab(g, edge, 0, y + h - 0.14, 0, w + 0.19, 0.16, d + 0.19, 0.14);
+  if (w > 3 && d > 2 && h > 2.1) rainGoods(g, w, d, y, h);
+}
+// A downspout returns to the wall below the cornice, with pipe bands and an open shoe.
+// The opposite eave drains to the back corner. No part projects beyond an existing doorstep.
+function rainGoods(g, w, d, y, h) {
+  const zinc = stock('metal', '#6c7779', { finish: 0.46 }),
+    band = stock('metal', '#505c60', { finish: 0.35 });
+  for (const s of [-1, 1]) {
+    const f = group(g, 0, y, (s * d) / 2, s < 0 ? PI : 0),
+      x = w / 2 - 0.25;
+    mesh(f, cache('eave-channel', halfRound), zinc, 0, h - 0.02, 0.155, w - 0.2, 1, 1);
+    for (const px of [-w * 0.35, 0, w * 0.35])
+      box(f, band, px, h - 0.057, 0.09, 0.028, 0.045, 0.14);
+    const line = [
+      [x, h - 0.055, 0.154],
+      [x, h - 0.2, 0.154],
+      [x, h - 0.34, 0.069],
+      [x, 0.31, 0.069],
+      [x, 0.17, 0.16],
+    ];
+    for (let i = 1; i < line.length; i++) beam(f, zinc, line[i - 1], line[i], 0.044, 1, 7);
+    for (const yy of [0.61, h - 0.51]) {
+      cyl(f, band, x, yy, 0.069, 0.051, 0.039, 7);
+      box(f, band, x, yy, 0.024, 0.13, 0.036, 0.053);
+    }
+  }
 }
 export function steps(f, x, w, stone = '#bca78b', n = 2, depth = 0.31) {
   for (let i = 0; i < n; i++) {
     const h = (n - i) * 0.13;
     box(
       f,
-      i === 0 ? tint(stone, cream, 0.12) : stone,
+      stock('stone', i === 0 ? tint(stone, cream, 0.12) : stone),
       x,
       h / 2,
       (i + 0.5) * depth - 0.02,
@@ -375,53 +386,15 @@ export function steps(f, x, w, stone = '#bca78b', n = 2, depth = 0.31) {
     );
   }
 }
-const gleam = pure('#f4fcff');
-/** Glass that reads as glass: sky blue, lighter towards the top, with two bright reflections. */
+/** The glass is recessed behind the front of the casement. Highlights and sky reflection
+ * belong to the shared physically lit glass, not white polygons glued onto the window. */
 export function glaze(f, x, y, z, w, h, c = glass) {
   const sheet = cache('glass', () => {
     const o = forge();
     o.quad([-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0], 0.78, 0.78, 1.18, 1.18);
     return o.done();
   });
-  lit(mesh(f, sheet, c, x, y, z, w, h, 1));
-  gleams(f, x, y, z + 0.012, w, h);
-}
-/** The two slanted reflections of a pane `w` by `h` centred on (x, y). */
-export function gleams(f, x, y, z, w, h) {
-  const from = f.children.length;
-  stamp(
-    f,
-    'gleam-wide',
-    [
-      [-0.5, 0.02],
-      [-0.06, 0.5],
-      [-0.34, 0.5],
-      [-0.5, 0.3],
-    ],
-    gleam,
-    x,
-    y,
-    z,
-    w,
-    h,
-  );
-  stamp(
-    f,
-    'gleam-thin',
-    [
-      [-0.5, -0.24],
-      [0.13, 0.5],
-      [0.02, 0.5],
-      [-0.5, -0.13],
-    ],
-    gleam,
-    x,
-    y,
-    z,
-    w,
-    h,
-  );
-  litFrom(f, from);
+  lit(mesh(f, sheet, stock('glass', c), x, y, z, w, h, 1));
 }
 export function pane(
   f,
@@ -438,14 +411,29 @@ export function pane(
     ledge = true,
   } = {},
 ) {
-  box(f, frame, x, y, 0.055, w + 0.17, h + 0.17, 0.14);
-  glaze(f, x, y, 0.139, w, h, paneColor);
+  box(f, stock('wood', tint(frame, ink, 0.48)), x, y, 0.034, w + 0.17, h + 0.17, 0.078);
+  const jamb = stock('wood', frame, { size: 0.087 });
+  for (const s of [-1, 1]) {
+    box(f, jamb, x + s * (w / 2 + 0.025), y, 0.093, 0.076, h + 0.13, 0.095);
+    box(f, jamb, x, y + s * (h / 2 + 0.026), 0.093, w, 0.078, 0.095);
+  }
+  glaze(f, x, y, 0.082, w, h, paneColor);
   if (divide) {
     box(f, sash, x, y, 0.182, 0.05, h + 0.025, 0.05);
     box(f, sash, x, y + h * 0.07, 0.183, w + 0.024, 0.05, 0.05);
   }
   if (ledge) {
-    box(f, sash, x, y - h / 2 - 0.079, 0.096, w + 0.29, 0.13, 0.24);
+    const sill = box(
+      f,
+      stock('stone', sash, { size: 0.28 }),
+      x,
+      y - h / 2 - 0.089,
+      0.116,
+      w + 0.28,
+      0.102,
+      0.275,
+    );
+    sill.rotation.x = 0.07;
   }
   if (shutters)
     for (const s of [-1, 1]) {
@@ -474,7 +462,16 @@ export function door(
     sw = w / n;
   for (let i = 0; i < n; i++) {
     const xx = x + (i - (n - 1) / 2) * sw;
-    box(f, wood, xx, base + h / 2, 0.154, sw - 0.035, h, 0.08);
+    box(
+      f,
+      stock(glazed ? 'metal' : 'wood', wood, { flow: [0, 1, 0] }),
+      xx,
+      base + h / 2,
+      0.154,
+      sw - 0.035,
+      h,
+      0.08,
+    );
     const ph = h * (glazed ? 0.62 : 0.3),
       cy = base + h * 0.92 - ph * 0.5;
     box(f, tint(wood, white, 0.3), xx, cy, 0.202, sw * 0.8, ph, 0.035);
@@ -492,23 +489,40 @@ export function door(
       0.04,
     );
     box(f, brass, xx, base + 0.07, 0.2, sw - 0.09, 0.1, 0.03);
-    ball(
-      f,
-      brass,
-      xx + sw * (double ? (i === 0 ? 0.33 : -0.33) : 0.33),
-      base + h * 0.47,
-      0.25,
-      0.07,
-      0.07,
-      0.06,
-    );
+    const hand = double && i === 1 ? -1 : 1,
+      hx = xx + hand * sw * 0.33,
+      hy = base + h * 0.46;
+    box(f, brass, hx, hy, 0.214, 0.067, 0.17, 0.022);
+    box(f, brass, hx, hy + 0.026, 0.255, 0.043, 0.044, 0.085);
+    const lever = box(f, brass, hx - hand * 0.056, hy + 0.024, 0.293, 0.15, 0.03, 0.033);
+    lever.rotation.z = hand * 0.055;
+    for (const yy of [0.27, 0.79])
+      cyl(
+        f,
+        stock('metal', '#746e63'),
+        xx - hand * (sw * 0.5 - 0.023),
+        base + h * yy,
+        0.198,
+        0.017,
+        0.105,
+        6,
+      );
   }
   box(f, sash, x, base + h + 0.1, 0.093, w + 0.36, 0.13, 0.21);
 }
 export function posts(g, w, d, y0, h, c, r = 0.15) {
   for (const x of [-1, 1])
     for (const z of [-1, 1])
-      cyl(g, c, x * (w * 0.5 - 0.035), y0 + h / 2, z * (d * 0.5 - 0.035), r * 0.62, h, 10);
+      cyl(
+        g,
+        stock('wood', c),
+        x * (w * 0.5 - 0.035),
+        y0 + h / 2,
+        z * (d * 0.5 - 0.035),
+        r * 0.62,
+        h,
+        10,
+      );
 }
 export function triangleBody(g, c, x, y, z, w, h, d, yaw = 0) {
   const geo = cache('gable-core', () => {
@@ -530,49 +544,6 @@ export function triangleBody(g, c, x, y, z, w, h, d, yaw = 0) {
   m.rotation.y = yaw;
   return m;
 }
-// Roof tiles in relief: every tile is a rounded tongue that laps over the course below, pillowed
-// by its normals, and no two neighbours are quite the same tone.
-function shingles(cols, rows) {
-  return cache(`tiles:${cols}:${rows}`, () => {
-    const o = forge(),
-      r = random(cols * 209 + rows),
-      arc = 4,
-      rowH = 1 / rows,
-      clampX = (v) => Math.max(-0.5, Math.min(0.5, v));
-    for (let j = 0; j < rows; j++) {
-      const z0 = j * rowH - 0.5,
-        zb = z0 + rowH * 0.7,
-        nose = rowH * (j === rows - 1 ? 0.3 : 0.42),
-        shift = (j % 2) * 0.5;
-      for (let i = -1; i < cols; i++) {
-        const lo = (i + shift) / cols - 0.5,
-          hi = lo + 1 / cols;
-        if (hi <= -0.5 + 1e-6 || lo >= 0.5 - 1e-6) continue;
-        const xc = (lo + hi) / 2,
-          hw = (hi - lo) / 2 - 0.012 / cols,
-          s = (i + j) % 2 ? 0.93 + r() * 0.08 : 1.02 + r() * 0.08,
-          at = (ux, z, y, uz) => ({
-            p: [clampX(xc + ux * hw), y, z],
-            n: [0.5 * ux, 1, 0.45 * uz],
-          }),
-          a = at(-1, z0, 0.012, -0.3),
-          b = at(1, z0, 0.012, -0.3),
-          c = at(1, zb, 0.05, 0),
-          d = at(-1, zb, 0.05, 0),
-          m = at(0, zb, 0.056, 0);
-        o.quad(a.p, d.p, c.p, b.p, s * 0.78, s, s, s * 0.78, a.n, d.n, c.n, b.n);
-        for (let k = 0; k < arc; k++) {
-          const t0 = (k / arc) * PI,
-            t1 = ((k + 1) / arc) * PI,
-            e = at(-Math.cos(t0), zb + nose * Math.sin(t0), 0.05, Math.sin(t0)),
-            g = at(-Math.cos(t1), zb + nose * Math.sin(t1), 0.05, Math.sin(t1));
-          o.tri(m.p, e.p, g.p, s * 1.02, s * 1.05, s * 1.05, m.n, e.n, g.n);
-        }
-      }
-    }
-    return o.done();
-  });
-}
 // Ridge runs along X; rotate the entire assembly for a south-facing gable.
 export function roof(
   g,
@@ -583,27 +554,72 @@ export function roof(
   d,
   rise,
   c,
-  { yaw = 0, wall = '#e8cea0', timberColor = timber, cols = 8, rows = 3, tiles = true } = {},
+  { yaw = 0, wall = '#e8cea0', timberColor = timber, tiles = true } = {},
 ) {
   const a = group(g, x, y, z, yaw),
     pitch = Math.atan2(rise, d * 0.5),
     len = Math.hypot(rise, d * 0.5),
     cap = tint(c, white, 0.22);
-  triangleBody(a, wall, 0, -0.1, 0, w - 0.53, Math.max(0.07, rise - 0.015), d - 0.58);
+  triangleBody(
+    a,
+    stock('plaster', wall?.color ?? wall),
+    0,
+    -0.1,
+    0,
+    w - 0.53,
+    Math.max(0.07, rise - 0.015),
+    d - 0.58,
+  );
   for (const yaw of [0, PI]) {
     const side = group(a, 0, rise * 0.5, Math.cos(yaw) * d * 0.25, yaw);
     side.rotation.order = 'YXZ';
     side.rotation.x = pitch;
-    box(side, timberColor, 0, -0.052, 0, w, 0.15, len + 0.05);
-    box(side, tiles ? tint(c, ink, 0.3) : c, 0, 0.024, 0, w + 0.02, 0.068, len + 0.055);
-    if (tiles) mesh(side, shingles(cols, rows), c, 0, 0.059, 0, w, 1, len);
+    box(side, stock('wood', timberColor), 0, -0.052, 0, w, 0.15, len + 0.05);
+    box(
+      side,
+      stock(tiles ? 'tile' : 'metal', tiles ? tint(c, ink, 0.3) : c, { flow: [0, 0, 1] }),
+      0,
+      0.024,
+      0,
+      w + 0.02,
+      0.068,
+      len + 0.055,
+    );
+    if (tiles)
+      mesh(
+        side,
+        cache(`tile-deck:${Math.ceil(w / 0.255)}:${Math.ceil(len / 0.295)}`, () =>
+          courses(Math.ceil(w / 0.255), Math.ceil(len / 0.295)),
+        ),
+        stock('tile', c, { flow: [0, 0, 1] }),
+        0,
+        0.061,
+        0,
+        w,
+        1,
+        len,
+      );
     // Pale verge boards close the tiles at both gable ends.
     for (const e of [-1, 1]) box(side, cap, e * (w / 2 + 0.02), 0.035, 0, 0.1, 0.16, len + 0.09);
   }
   // A rounded ridge.
   const r = Math.min(0.15, 0.06 + w * 0.02),
-    ridge = cyl(a, cap, 0, rise + 0.07, 0, r, w + 0.1, 10);
+    ridge = cyl(a, stock('tile', cap, { flow: [0, 1, 0] }), 0, rise + 0.07, 0, r, w + 0.1, 10);
   ridge.rotation.z = PI * 0.5;
+  if (w > 2.1) {
+    const n = Math.ceil(w / 0.55);
+    for (let j = 1; j < n; j++)
+      cyl(
+        a,
+        stock('tile', cap),
+        w * (j / n - 0.5),
+        rise + 0.07,
+        0,
+        r + 0.006,
+        0.022,
+        8,
+      ).rotation.z = PI / 2;
+  }
   return a;
 }
 export function vault(g, x, y, z, w, d, h, c, ribs = 0, ribColor = cream) {
@@ -624,7 +640,7 @@ export function vault(g, x, y, z, w, d, h, c, ribs = 0, ribColor = cream) {
     o.quad([-0.5, 0, -0.5], [0.5, 0, -0.5], [0.5, 0, 0.5], [-0.5, 0, 0.5]);
     return o.done(50);
   });
-  mesh(g, geo, c, x, y, z, w, h, d);
+  mesh(g, geo, c?.recipe ? c : stock('metal', c, { finish: 0.42 }), x, y, z, w, h, d);
   for (let j = 0; j < ribs; j++) {
     const xx = ribs === 1 ? x : x - w * 0.47 + (j / (ribs - 1)) * w * 0.94;
     mesh(g, geo, ribColor, xx, y + 0.013, z, 0.092, h + 0.029, d + 0.043);
@@ -674,7 +690,7 @@ export function hip(g, x, y, z, w, d, h, c, curl = false, top = 0.3) {
           6,
         );
   }
-  return mesh(g, geo, c, x, y, z, w, h, d);
+  return mesh(g, geo, stock('tile', c), x, y, z, w, h, d);
 }
 const icons = {
   fish: [
@@ -964,12 +980,12 @@ export function context(o = {}) {
   };
 }
 export function lantern(f, x, y, z = 0.13, s = 1) {
-  const g = group(f, x, y, z);
+  const g = madeOf(group(f, x, y, z), 'metal');
   g.scale.setScalar(s);
   box(g, ink, 0, 0, 0, 0.17, 0.49, 0.14);
   box(g, ink, 0, 0.2, 0.14, 0.11, 0.09, 0.36);
   cyl(g, ink, 0, 0.15, 0.31, 0.17, 0.12, 6, 0.72, 1);
-  lit(cyl(g, '#f6cb72', 0, -0.02, 0.31, 0.14, 0.27, 6, 0.98, 0.76));
+  lit(cyl(g, stock('glass', '#f6cb72'), 0, -0.02, 0.31, 0.14, 0.27, 6, 0.98, 0.76));
   cyl(g, ink, 0, -0.18, 0.31, 0.13, 0.06, 6);
 }
 export function stoneLines(f, w, y, z = 0.02, c = '#968672') {
@@ -979,7 +995,7 @@ export function stoneLines(f, w, y, z = 0.02, c = '#968672') {
   }
 }
 export function pennant(f, x, y, z, w, h, c, mark = cream) {
-  const a = group(f, x, y, z);
+  const a = madeOf(group(f, x, y, z), 'cloth');
   stamp(
     a,
     'banner',

@@ -1,6 +1,7 @@
 /** Field exhibits: local +Z is the front, ground is Y=0. No text textures, lights, animation, or DOM.
  * All details are actual opaque, painted geometry and survive the setpiece vertex-colour bake. */
 import * as T from 'three';
+import { finishScenery, madeOf, stock } from './scenery/stock.js';
 import {
   PI,
   TAU,
@@ -21,6 +22,11 @@ import {
   lit,
 } from './scenery/kit.js';
 import { soft, clump, ramp } from './scenery/soft.js';
+import { rivet, turned, stratify } from './scenery/fabrication.js';
+import { letters, plaque } from './scenery/lettering.js';
+import { leafyShoot } from './scenery/foliage.js';
+import { LEAF } from './scenery/trees.js';
+import { random } from './scenery/kit.js';
 
 // Anything round and wider than a hand's breadth gets enough sides to look round.
 const cyl = (g, c, x, y, z, r, h, n = 8, ...rest) =>
@@ -52,9 +58,9 @@ const rock = (g, c, x, y, z, w, h, d, yaw = 0) => {
         seam: 0,
         grain: 0,
       });
-      return S.geometry();
+      return stratify(S.geometry());
     }),
-    c,
+    stock('rock', c),
     x,
     y,
     z,
@@ -78,13 +84,14 @@ const gem = (g, c, x, y, z, w, h, d, glow = 0) => {
     h,
     d,
   );
+  madeOf(m, 'glass', { finish: 0.82 });
   return glow ? lit(m, glow) : m;
 };
 function cord(g, c, pts, r) {
   for (let i = 1; i < pts.length; i++) beam(g, c, pts[i - 1], pts[i], r, 1, 6);
 }
 function base(g, c, r, h, depth = r) {
-  cyl(g, c, 0, h / 2, 0, r, h, 16, 0.94, 1, depth);
+  cyl(g, stock('stone', c), 0, h / 2, 0, r, h, 16, 0.94, 1, depth);
 }
 function tablet(g) {
   base(g, '#80796a', 0.83, 0.17, 0.58);
@@ -148,7 +155,8 @@ function helix(g) {
       form.tri(vertex(n, 0), vertex(n, j), vertex(n, j + 1), 0.57);
     return form.done(40);
   });
-  mesh(bed, curl, '#f6d8a1', 0, 0.01, 0.33);
+  mesh(bed, curl, stock('rock', '#d7c29c', { size: 0.019, finish: 0.48 }), 0, 0.01, 0.33);
+  plaque(g, 'Helix', -0.62, 0.84, 0.26, 0.42, 0.14, '#62594b');
   rock(bed, '#aa8864', -0.39, -0.32, 0.19, 0.14, 0.1, 0.12);
 }
 function dome(g) {
@@ -160,6 +168,7 @@ function dome(g) {
       w = 0.21 + i * 0.052;
     ball(bed, i % 2 ? '#bd955f' : '#d9ad70', 0, y, 0.36, w, 0.125, 0.08);
   }
+  plaque(g, 'Dome', -0.62, 0.84, 0.26, 0.42, 0.14, '#62594b');
   const cap = ball(bed, '#ddb473', 0, 0.15, 0.34, 0.49, 0.32, 0.15);
   cap.rotation.z = 0.035;
   for (const side of [-1, 1]) {
@@ -209,7 +218,7 @@ function amberCase(g) {
     }
     return o.done();
   });
-  lit(mesh(g, resin, '#efaf43', 0, 1.28, -0.03), 0.4);
+  lit(mesh(g, resin, stock('horn', '#efaf43', { finish: 0.88 }), 0, 1.28, -0.03), 0.4);
   stamp(
     g,
     'relic:wing-in-amber',
@@ -232,6 +241,8 @@ function amberCase(g) {
   );
   for (let s of [-1, 1]) beam(g, brass, [s * 0.38, 0.97, 0.11], [s * 0.31, 1.1, 0.12], 0.038);
   box(g, ivory, 0.31, 0.991, 0.26, 0.32, 0.029, 0.115);
+  plaque(g, 'Old Amber', 0, 0.58, 0.239, 0.55, 0.18, '#665b42');
+  for (const x of [-0.42, 0.42]) rivet(g, x, 0.88, 0.414, 0.021);
 }
 function revival(g) {
   box(g, ink, 0, 0.115, 0, 1.83, 0.23, 1.03);
@@ -242,7 +253,7 @@ function revival(g) {
   for (let x of [-0.66, 0.66]) box(g, brass, x, 0.83, 0.486, 0.092, 0.12, 0.047);
   // The revival cradle: an enamel chamber with opaque opal glass, gold ribs and a rounded pressure hatch.
   cyl(g, slate, -0.25, 1.16, 0, 0.5, 0.16, 12, 1, 1, 0.4);
-  cyl(g, '#84c5c1', -0.25, 1.47, 0, 0.43, 0.5, 12, 1, 0.91, 0.34);
+  cyl(g, stock('glass', '#84c5c1'), -0.25, 1.47, 0, 0.43, 0.5, 12, 1, 0.91, 0.34);
   cyl(g, '#c3dfc8', -0.25, 1.76, 0, 0.42, 0.14, 12, 0.77, 1, 0.34);
   cyl(g, slate, -0.25, 1.86, 0, 0.29, 0.085, 12);
   for (let side of [-1, 1])
@@ -266,6 +277,21 @@ function revival(g) {
   disc(g, ink, 0.55, 1.25, 0.23, 0.176, 0.077);
   disc(g, ivory, 0.55, 1.25, 0.283, 0.13, 0.036);
   spar(g, red, [0.55, 1.25, 0.309], [0.62, 1.32, 0.309], 0.023);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 7) * PI * 1.6 - 0.8 * PI;
+    const m = box(
+      g,
+      ink,
+      0.55 + Math.sin(a) * 0.105,
+      1.25 + Math.cos(a) * 0.105,
+      0.306,
+      0.008,
+      0.026,
+      0.006,
+    );
+    m.rotation.z = -a;
+  }
+  letters(g, 'Revival', -0.24, 0.71, 0.524, 0.58, 0.079, ink);
   disc(g, red, -0.47, 0.52, 0.539, 0.092, 0.045);
   disc(g, teal, -0.24, 0.52, 0.538, 0.067, 0.045);
 }
@@ -289,6 +315,18 @@ function ledger(g) {
   );
   for (let x of [-0.51, 0.39])
     cyl(g, '#e7cfa4', x, 1.086, 0.07, 0.064, 0.55, 8).rotation.x = PI / 2;
+  box(g, stock('leather', '#6c4838'), -0.07, 1.067, -0.1, 0.86, 0.025, 0.043);
+  for (let j = 0; j < 5; j++)
+    box(
+      g,
+      stock('paint', '#8e8675'),
+      0.08,
+      1.071,
+      0.04 + j * 0.031,
+      0.14 + 0.018 * (j % 3),
+      0.003,
+      0.005,
+    );
   const mast = group(g, -0.58, 0, -0.34);
   cyl(mast, brass, 0, 1.04, 0, 0.047, 2.08);
   gem(mast, brass, 0, 2.12, 0, 0.08, 0.1, 0.08);
@@ -365,6 +403,46 @@ function berth(g) {
   );
   lifesaver(g, 0.7, 0.71, 0.14, 0.27);
 }
+// A cut jaw below the cheekbones and a wider cranium above the brow. The head reads in
+// profile without adding a full animated character to a static field exhibit.
+function faceShape(g, c, y, w, h, d) {
+  const head = group(g, 0, y, 0);
+  head.scale.set(w, h, d);
+  const profile = [
+    [0.29, -1],
+    [0.48, -0.88],
+    [0.68, -0.63],
+    [0.78, -0.26],
+    [0.91, 0.05],
+    [0.94, 0.36],
+    [0.84, 0.68],
+    [0.58, 0.9],
+    [0.12, 0.99],
+  ];
+  return turned(head, c, profile, 14);
+}
+function collar(g, x, y, z, w, coat) {
+  for (const s of [-1, 1]) {
+    const lapel = stamp(
+      g,
+      'folded-lapel',
+      [
+        [0, 0.52],
+        [0.41, 0.33],
+        [0.24, 0.12],
+        [0.38, 0.08],
+        [0, -0.5],
+      ],
+      coat,
+      x + s * w * 0.18,
+      y,
+      z,
+      w * 0.72,
+      w * 0.85,
+    );
+    lapel.scale.x *= s;
+  }
+}
 function helm(g) {
   // Put the wheel off centre so the captain reads as a character, not a sign on top of a person.
   const stand = group(g, 0.45, 0, 0.26);
@@ -382,10 +460,11 @@ function helm(g) {
   }
   disc(w, brass, 0, 0, 0.015, 0.104, 0.12);
   disc(w, ink, 0, 0, 0.085, 0.058, 0.035);
-  const p = group(g, -0.32, 0, -0.09, 0.07),
-    skin = '#bd805b';
+  const p = madeOf(group(g, -0.32, 0, -0.09, 0.07), 'cloth'),
+    skin = stock('skin', '#bd805b');
   for (let s of [-1, 1]) {
-    box(p, ink, s * 0.127, 0.083, 0.055, 0.204, 0.166, 0.32);
+    box(p, stock('leather', ink), s * 0.127, 0.044, 0.055, 0.185, 0.088, 0.31);
+    ball(p, stock('leather', ink), s * 0.127, 0.107, 0.072, 0.098, 0.075, 0.147);
     cyl(p, navy, s * 0.127, 0.36, 0, 0.112, 0.46, 8, 0.91, 1);
   }
   cyl(p, '#e8dfc7', 0, 0.84, 0, 0.28, 0.53, 8, 0.88, 1, 0.22);
@@ -398,9 +477,21 @@ function helm(g) {
   }
   for (let s of [-1, 1])
     for (let j = 0; j < 2; j++) ball(p, brass, s * 0.062, 0.78 + j * 0.153, 0.21, 0.029);
-  ball(p, skin, 0, 1.3, 0, 0.22, 0.26, 0.2);
-  ball(p, '#e3d4af', 0, 1.19, 0.137, 0.19, 0.143, 0.084);
-  for (let s of [-1, 1]) ball(p, ink, s * 0.078, 1.33, 0.183, 0.026, 0.023, 0.015);
+  collar(p, 0, 0.986, 0.19, 0.31, ivory);
+  faceShape(p, skin, 1.3, 0.202, 0.245, 0.196);
+  for (const s of [-1, 1]) {
+    ball(p, skin, s * 0.187, 1.295, -0.004, 0.032, 0.057, 0.029);
+    spar(
+      p,
+      stock('hair', '#968675'),
+      [s * 0.046, 1.359, 0.18],
+      [s * 0.112, 1.35, 0.155],
+      0.014,
+      0.012,
+    );
+  }
+  ball(p, stock('hair', '#e3d4af'), 0, 1.19, 0.137, 0.19, 0.143, 0.084);
+  for (let s of [-1, 1]) ball(p, stock('eye', ink), s * 0.078, 1.33, 0.183, 0.026, 0.023, 0.015);
   ball(p, skin, 0, 1.277, 0.197, 0.059, 0.044, 0.042);
   cyl(p, navy, 0, 1.493, 0, 0.224, 0.1, 12);
   cyl(p, ivory, 0, 1.577, -0.015, 0.256, 0.113, 10, 1, 0.88);
@@ -419,8 +510,21 @@ function brush(g) {
         c = [x + s * 0.34, h, z + s * 0.1];
       beam(g, timber, a, b, 0.105, 0.72);
       beam(g, '#926849', b, c, 0.072, 0.4);
-      rock(g, i === 1 ? '#507954' : '#719152', c[0], c[1], c[2], 0.44, 0.41, 0.34, i + s);
-      rock(g, '#9ba95c', c[0] + s * 0.06, c[1] + 0.18, c[2] - 0.018, 0.28, 0.25, 0.25, i - s);
+      const leaves = cache(`exhibit-branch:${i}:${s}`, () => {
+        const S = soft('leaf');
+        leafyShoot(
+          S,
+          [0, 0, 0],
+          i + s,
+          0.45,
+          random(102 + i * 73 + s),
+          i === 1 ? LEAF.dusk : LEAF.bush,
+          0.45,
+          false,
+        );
+        return S.geometry();
+      });
+      mesh(g, leaves, '#fff', ...c);
     }
   }
   cord(
@@ -454,7 +558,8 @@ function poster(g) {
     box(g, navy, x, 1.33, 0.211, 0.27, 0.46, 0.029);
     icon(g, i === 1 ? 'star' : 'diamond', i === 1 ? brass : '#e8b6a1', x, 1.33, 0.234, 0.21);
   }
-  for (let i = 0; i < 4; i++) ball(g, brass, (i - 1.5) * 0.18, 1.77, 0.19, 0.037);
+  letters(g, 'Game Corner', 0, 1.79, 0.205, 0.96, 0.105, ivory);
+  for (const x of [-0.57, 0.57]) for (const y of [0.82, 1.87]) rivet(g, x, y, 0.181, 0.023);
   box(g, ink, 0.43, 0.847, 0.176, 0.28, 0.17, 0.049);
   const corner = stamp(
     g,
@@ -525,14 +630,15 @@ function bell(g) {
   }
 }
 function fuji(g) {
-  const jacket = '#e3d3b1',
-    skin = '#bc895f',
-    hair = '#d6ceb6';
+  const jacket = stock('cloth', '#e3d3b1'),
+    skin = stock('skin', '#bc895f'),
+    hair = stock('hair', '#d6ceb6');
   for (let x of [-0.37, 0.37])
     for (let z of [-0.16, 0.18]) box(g, timber, x, 0.232, z, 0.086, 0.464, 0.087);
-  box(g, '#a77b56', 0, 0.49, -0.01, 1.02, 0.11, 0.49);
+  box(g, stock('wood', '#a77b56'), 0, 0.49, -0.01, 1.02, 0.11, 0.49);
   for (let s of [-1, 1]) {
-    box(g, ink, s * 0.15, 0.075, 0.27, 0.22, 0.15, 0.34);
+    box(g, stock('leather', ink), s * 0.15, 0.047, 0.27, 0.205, 0.094, 0.327);
+    ball(g, stock('leather', ink), s * 0.15, 0.101, 0.271, 0.103, 0.067, 0.154);
     beam(g, '#647868', [s * 0.15, 0.49, 0.24], [s * 0.15, 0.16, 0.18], 0.103);
     ball(g, '#647868', s * 0.145, 0.54, 0.09, 0.14, 0.14, 0.23);
   }
@@ -543,7 +649,8 @@ function fuji(g) {
     beam(g, jacket, [s * 0.3, 0.78, 0.045], [s * 0.26, 0.73, 0.18], 0.082);
     ball(g, skin, s * 0.26, 0.72, 0.2, 0.078);
   }
-  ball(g, skin, 0, 1.22, 0, 0.229, 0.253, 0.204); // bald crown, a horseshoe of silver hair and a warm, lidded glance
+  collar(g, 0, 0.939, 0.132, 0.31, jacket);
+  faceShape(g, skin, 1.22, 0.219, 0.254, 0.202); // bald crown, silver temples and a lidded glance
   for (let s of [-1, 1]) {
     ball(g, hair, s * 0.19, 1.23, -0.046, 0.081, 0.129, 0.134);
     ball(g, skin, s * 0.216, 1.19, 0.04, 0.051, 0.065, 0.063);
@@ -552,7 +659,7 @@ function fuji(g) {
   }
   ball(g, skin, 0, 1.198, 0.212, 0.055, 0.046, 0.043);
   ball(g, hair, 0, 1.141, 0.182, 0.095, 0.04, 0.038);
-  beam(g, '#8f684a', [0.273, 0.018, 0.27], [0.263, 0.726, 0.235], 0.032);
+  beam(g, stock('wood', '#8f684a'), [0.273, 0.018, 0.27], [0.263, 0.726, 0.235], 0.032);
   ball(g, brass, 0.264, 0.739, 0.235, 0.051);
   cyl(g, '#a56f5c', -0.66, 0.14, 0.03, 0.18, 0.28, 8, 1, 0.7);
   for (let i = 0; i < 3; i++) {
@@ -597,6 +704,8 @@ function conductor(g) {
   );
   zig.rotation.y = -0.1;
   box(g, slate, 0, 0.338, 0.43, 0.61, 0.061, 0.2);
+  for (const s of [-1, 1]) rivet(g, s * 0.46, 0.316, -0.17, 0.037, copper, 'up');
+  plaque(g, 'High Voltage', 0, 0.248, 0.563, 0.66, 0.128, '#635d43');
 }
 function icewing(g) {
   base(g, '#74959e', 0.95, 0.19, 0.64);
@@ -686,7 +795,7 @@ function brazier(g) {
     [-0.03, -0.04, 0.12, 1.0, '#f5aa52'],
     [0.01, 0.19, -0.18, 0.57, '#f3cf71'],
   ]) {
-    const m = lit(mesh(g, flame, c, x, 1.28, z, 1, h, 1));
+    const m = lit(mesh(g, flame, stock('ember', c), x, 1.28, z, 1, h, 1));
     m.rotation.z = angle;
   }
 }
@@ -737,6 +846,23 @@ function caveSeal(g) {
   gem(disk, '#be9cc7', 0, 0, 0, 0.11, 0.17, 0.079, 0.6);
   box(g, '#c1afb9', -0.65, 0.66, 0.476, 0.2, 0.064, 0.039);
 }
+const exhibitStock = {
+  helix: 'rock',
+  dome: 'rock',
+  amber: 'wood',
+  revival: 'metal',
+  ledger: 'wood',
+  berth: 'metal',
+  helm: 'wood',
+  brush: 'bark',
+  poster: 'paint',
+  bell: 'metal',
+  fuji: 'cloth',
+  conductor: 'metal',
+  icewing: 'glass',
+  brazier: 'metal',
+  'cave-seal': 'rock',
+};
 const makers = {
   helix,
   dome,
@@ -765,5 +891,5 @@ export function makeRelic(kind) {
     rock(g, stone, 0, 0.57, 0, 0.37, 0.56, 0.28);
     gem(g, brass, 0, 0.86, 0.19, 0.11, 0.17, 0.055);
   }
-  return g;
+  return finishScenery(g, exhibitStock[kind] ?? 'rock');
 }

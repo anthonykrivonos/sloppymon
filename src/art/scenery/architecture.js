@@ -6,7 +6,8 @@ import {
   forge,
   group,
   mesh,
-  pigment,
+  stock,
+  madeOf,
   tint,
   box,
   cyl,
@@ -22,7 +23,6 @@ import {
   brass,
   glass,
   glaze,
-  gleams,
   lit,
 } from './kit.js';
 
@@ -57,7 +57,7 @@ export function dome(g, x, y, z, rx, h, rz, c, { slit = false, ribs = false } = 
       }
     return o.done(50);
   });
-  return mesh(g, geo, c, x, y, z, rx, h, rz);
+  return mesh(g, geo, stock('metal', c, { finish: 0.42 }), x, y, z, rx, h, rz);
 }
 const archPts = [
   [-0.5, 0],
@@ -88,6 +88,7 @@ export function arch(
     w - 0.19,
     h - 0.18,
   );
+  madeOf(pane, door ? 'wood' : 'glass');
   if (!door) lit(pane);
   if (door) {
     box(f, frame, x, bottom + h * 0.37, z + 0.041, 0.048, h * 0.73, 0.04);
@@ -105,7 +106,6 @@ export function arch(
       box(f, brass, x + s * 0.095, bottom + h * 0.46, z + 0.072, 0.063, 0.21, 0.065);
     }
   } else {
-    gleams(f, x, bottom + h * 0.32, z + 0.026, w - 0.19, h * 0.5);
     box(f, sash, x, bottom + h * 0.44, z + 0.037, 0.054, h * 0.8, 0.043);
     box(f, sash, x, bottom + h * 0.46, z + 0.038, w - 0.14, 0.059, 0.045);
   }
@@ -116,7 +116,7 @@ export function arch(
 export function column(g, x, z, lo, h, r, c, trim = c, square = false) {
   const n = square ? 4 : 12;
   const piece = (col, y, rad, ht, top = 1, bot = 1) => {
-    const m = cyl(g, col, x, y, z, rad, ht, n, top, bot);
+    const m = cyl(g, stock(square ? 'wood' : 'stone', col), x, y, z, rad, ht, n, top, bot);
     if (square) m.rotation.y = PI * 0.25;
   };
   piece(trim, lo + 0.1, r * 1.43, 0.2);
@@ -132,7 +132,7 @@ export function chimney(
   z,
   { w = 0.67, d = w * 0.91, h = 1.8, brick = '#a4684c', cap = '#d9b68a', pipes = false } = {},
 ) {
-  box(g, brick, x, top - h * 0.5, z, w, h, d);
+  box(g, stock('brick', brick), x, top - h * 0.5, z, w, h, d);
   for (let j = 0; j < 3; j++) {
     const y = top - 0.28 - j * 0.33,
       dx = j % 2 === 0 ? -0.16 : 0.11;
@@ -142,7 +142,12 @@ export function chimney(
   box(g, cap, x, top - 0.15, z, w + 0.12, 0.12, d + 0.13);
   box(g, tint(brick, ink, 0.16), x, top - 0.025, z, w + 0.2, 0.14, d + 0.18);
   box(g, '#514a47', x, top + 0.05, z, w * 0.64, 0.017, d * 0.63);
-  if (pipes)
+  if (!pipes) {
+    const pot = stock('tile', tint(brick, ink, 0.16), { size: 0.15, finish: 0.2 });
+    cyl(g, pot, x, top + 0.145, z, w * 0.24, 0.24, 10, 0.85, 1);
+    cyl(g, pot, x, top + 0.265, z, w * 0.225, 0.048, 10);
+    cyl(g, stock('rock', '#383330'), x, top + 0.291, z, w * 0.167, 0.008, 10);
+  } else
     for (const s of [-1, 1]) {
       cyl(g, brick, x + s * w * 0.25, top + 0.2, z, w * 0.16, 0.3, 8);
       cyl(g, cap, x + s * w * 0.25, top + 0.37, z, w * 0.2, 0.08, 8);
@@ -180,15 +185,24 @@ export function awning(f, x, y, w, reach, c, other = cream, n = 7) {
     });
   for (let i = 0; i < n; i++) {
     const xx = x + ((i - (n - 1) * 0.5) * w) / n,
-      col = i % 2 ? other : c,
-      m = box(f, col, xx, y - drop * 0.5, reach * 0.5, w / n + 0.002, 0.086, len);
+      col = stock('cloth', i % 2 ? other : c, { flow: [0, 0, 1] }),
+      m = box(f, col, xx, y - drop * 0.5, reach * 0.5, w / n + 0.002, 0.025, len);
     m.rotation.x = angle;
     mesh(f, geo, col, xx, y - drop - 0.12, reach + 0.016, w / n, 0.26, 1);
   }
+  beam(
+    f,
+    stock('metal', '#687075'),
+    [x - w * 0.5, y - drop - 0.015, reach],
+    [x + w * 0.5, y - drop - 0.015, reach],
+    0.026,
+    1,
+    7,
+  );
   for (const s of [-1, 1])
     spar(
       f,
-      timber,
+      stock('metal', '#747b75'),
       [x + s * w * 0.44, y - 0.6, 0.04],
       [x + s * w * 0.44, y - drop + 0.01, reach - 0.035],
       0.07,
@@ -252,7 +266,7 @@ export function clock(f, x, y, z, r) {
   disc(f, brass, x, y, z + 0.182, r * 0.09, 0.045, 8);
 }
 export function ribs(f, x, y, w, h, metal = ink, n = 4) {
-  box(f, metal, x, y, 0.058, w, h, 0.12);
+  box(f, stock('metal', metal), x, y, 0.058, w, h, 0.12);
   for (let i = 0; i < n; i++) {
     const ww = w / n,
       xx = x + (i - (n - 1) * 0.5) * ww;

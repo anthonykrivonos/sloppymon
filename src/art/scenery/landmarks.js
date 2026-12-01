@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { stock } from './stock.js';
+import { plaque } from './lettering.js';
 import {
   PI,
   TAU,
@@ -93,7 +95,7 @@ function memorial(g, o) {
     trim = '#7b72a8',
     base = '#b3adc4',
     stone = '#f1ecf5';
-  block(g, w, d, h, stone, trim, base);
+  block(g, w, d, h, stock('stone', stone), trim, base);
   stonePiers(g, w, d, h, base);
   const [f, r, b, l] = faces(g, w, d);
   for (const ff of [f, b]) {
@@ -166,7 +168,7 @@ function deco(g, o) {
   for (let j = 0; j < levels.length; j++) {
     const [W, D, y, H] = levels[j],
       a = group(g, 0, y, -0.18);
-    box(a, wall, 0, H * 0.5, 0, W, H, D);
+    box(a, stock('plaster', wall), 0, H * 0.5, 0, W, H, D);
     posts(a, W, D, 0.08, H - 0.1, '#bcad8c', 0.23);
     const ff = faces(a, W, D);
     for (let i = 0; i < 4; i++) {
@@ -178,7 +180,7 @@ function deco(g, o) {
         // Office windows: two in three are lit after dark.
         const pane = box(
           ff[i],
-          (k + j) % 3 === 1 ? '#7cc8ea' : '#5fb6e2',
+          stock('glass', (k + j) % 3 === 1 ? '#7cc8ea' : '#5fb6e2'),
           X,
           H * 0.52,
           0.126,
@@ -250,7 +252,7 @@ function department(g, o) {
   // Rooftop café: a scalloped sunshade rises above the open terrace.
   const cafe = group(g, 1.39, 9.15, 1.47);
   cyl(cafe, timber, 0, 0.83, 0, 0.066, 1.66, 7);
-  const shade = cyl(cafe, '#c9878b', 0, 1.83, 0, 1.34, 0.76, 8, 0.1, 1);
+  const shade = cyl(cafe, stock('cloth', '#c9878b'), 0, 1.83, 0, 1.34, 0.76, 8, 0.1, 1);
   shade.rotation.y = PI / 8;
   cyl(cafe, '#e7c599', 0, 1.47, 0, 1.35, 0.13, 8).rotation.y = PI / 8;
   ball(cafe, brass, 0, 2.22, 0, 0.086);
@@ -272,7 +274,7 @@ function museum(g, o) {
     c = o.override ? o.roof : '#7f8fae',
     stone = '#f5f1e6',
     trim = '#b3b3a6';
-  block(g, w, d, h, stone, trim, '#c2beb0');
+  block(g, w, d, h, stock('stone', stone), trim, '#c2beb0');
   const [f, r, b, l] = faces(g, w, d);
   stonePiers(g, w, d, h, trim);
   roof(g, 0, h, 0, w + 0.53, d + 0.5, 1.38, c, { tiles: false, wall: stone, timberColor: trim });
@@ -285,6 +287,7 @@ function museum(g, o) {
   for (const x of [-2.62, -1.82, 1.82, 2.62])
     column(f, x, 0.61, 0.33, 3.94, 0.201, stone, '#c6bda1');
   box(f, trim, 0, 4.22, 0.36, 5.92, 0.24, 0.98);
+  plaque(f, o.label || 'Museum of Science', 0, 4.21, 0.864, 5.47, 0.31, '#4a4e46');
   const over = 1.71;
   roof(f, 0, 4.4, 0.11, over, 6.03, 1.2, c, {
     yaw: PI / 2,
@@ -315,7 +318,7 @@ function mansion(g, o) {
     wall = '#ece3d6',
     trim = '#9a8a80',
     wood = '#6f5a52';
-  block(g, w, d, h, wall, wood, '#b3a89c');
+  block(g, w, d, h, stock('brick', wall), wood, '#b3a89c');
   stonePiers(g, w, d, h, trim);
   const [f, r, b, l] = faces(g, w, d);
   for (const ff of [r, l])
@@ -365,7 +368,7 @@ function lodge(g, o) {
     h = 3.72,
     c = o.override ? o.roof : '#5aae4f',
     trim = '#8a5733';
-  block(g, w, d, h, '#f6e3b8', trim, '#c2ae94');
+  block(g, w, d, h, stock('wood', '#f6e3b8', { flow: [1, 0, 0] }), trim, '#c2ae94');
   posts(g, w, d, 0.29, h - 0.22, trim, 0.23);
   const [f, r, b, l] = faces(g, w, d);
   hip(g, 0, h, 0, w + 0.72, d + 0.67, 1.87, c, false, 0.27);
@@ -407,7 +410,7 @@ function dojo(g, o) {
     for (const s of [-1, 1]) {
       const x = s * W * 0.318;
       box(ff[i], trim, x, 1.9, 0.064, 1.68, 1.63, 0.15);
-      box(ff[i], '#e2d9b9', x, 1.9, 0.16, 1.52, 1.46, 0.065);
+      box(ff[i], stock('cloth', '#e2d9b9', { thin: 0.84 }), x, 1.9, 0.16, 1.52, 1.46, 0.065);
       for (let k = 0; k < 3; k++)
         box(ff[i], trim, x + (k - 1) * 0.44, 1.9, 0.209, 0.055, 1.47, 0.047);
       for (const y of [1.64, 2.14]) box(ff[i], trim, x, y, 0.21, 1.52, 0.055, 0.05);
@@ -458,7 +461,7 @@ function victory(g, o) {
     stone = '#f7f4ea',
     base = '#aab0bc',
     dark = '#4a5c96';
-  block(g, w, d, h, stone, base, '#b9bcc0');
+  block(g, w, d, h, stock('stone', stone), base, '#b9bcc0');
   const [f, r, b, l] = faces(g, w, d);
   floor(g, w, d, h + 0.04, base, 0.27, 0.22);
   hip(g, 0, h + 0.13, -0.09, w + 0.57, d + 0.53, 1.73, c, false, 0.47);
@@ -484,6 +487,7 @@ function victory(g, o) {
   arch(f, 0, 0.28, 2.33, 3.16, { frame: dark, fill: '#7b8387', sash: '#d5c797', door: true });
   steps(f, 0, 3.25, '#aeafa0', 3, 0.31);
   box(f, base, 0, 3.92, 0.29, 4.56, 0.36, 0.78);
+  plaque(f, o.label || 'Indigo League', 0, 3.92, 0.699, 3.95, 0.33, '#344456');
   roof(f, 0, 4.12, 0.26, 1.61, 4.82, 1.04, c, {
     yaw: PI / 2,
     tiles: false,

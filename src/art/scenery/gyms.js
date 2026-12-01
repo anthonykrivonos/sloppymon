@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { stock } from './stock.js';
+import { plaque } from './lettering.js';
 import {
   PI,
   pure,
@@ -375,7 +377,11 @@ export function gym(g, o) {
     w = 10.98,
     d = 7.6,
     h = key === 'fuchsia' ? 3.82 : 4.19;
-  block(g, w, d, h, wall, trim, base);
+  const fabric =
+    { pewter: 'stone', cinnabar: 'brick', vermilion: 'brick', fuchsia: 'wood', viridian: 'stone' }[
+      key
+    ] ?? 'plaster';
+  block(g, w, d, h, stock(fabric, wall, fabric === 'wood' ? { flow: [1, 0, 0] } : {}), trim, base);
   posts(g, w, d, 0.31, h - 0.29, base, 0.25);
   const [f, r, b, l] = faces(g, w, d);
   for (const [i, ff] of [f, r, b, l].entries()) {
@@ -407,6 +413,7 @@ export function gym(g, o) {
     double: true,
   });
   steps(f, 0, 2.53, tint(base, cream, 0.35), 3, 0.26);
+  plaque(f, o.label || `${key} Gym`, -2.04, 1.06, 0.234, 1.58, 0.26, '#394342');
   ({
     pewter: rockHall,
     cerulean: waterHall,

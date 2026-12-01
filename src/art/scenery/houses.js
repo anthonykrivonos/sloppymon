@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { stock } from './stock.js';
+import { plaque, letters } from './lettering.js';
 import {
   PI,
   TAU,
@@ -97,7 +99,16 @@ export function cottage(g, kind, o) {
   const blue = kind === 'rival',
     trim = tint(timber, o.accent, 0.13),
     sash = blue ? '#3f8fd0' : o.accent;
-  block(g, w, d, h, o.wall, trim, '#c4b6a2');
+  const boards = kind === 'rival' || (kind === 'cottage' && o.v % 3 === 1);
+  block(
+    g,
+    w,
+    d,
+    h,
+    boards ? stock('wood', o.wall, { flow: 'siding', size: 0.16 }) : o.wall,
+    trim,
+    '#c4b6a2',
+  );
   posts(g, w, d, 0.37, h - 0.37, trim, 0.19);
   const [f, right, back, left] = faces(g, w, d);
   for (const [i, fa] of [f, right, back, left].entries()) {
@@ -135,7 +146,15 @@ export function cottage(g, kind, o) {
   beam(gutter, '#77847d', [0, 3.21, 0], [-0.13, 3.42, 0.04], 0.067, 1, 6);
   roof(g, 0, h, 0, 7.04, 5.76, rise, col, { wall: o.wall, timberColor: trim, cols: 8, rows: 4 });
   gableEnds(g, w, d, h, rise, sash, trim, true);
-  dormer(g, blue ? 1.42 : -1.38, h + 0.34, 1.69, col, trim);
+  if (kind !== 'cottage' || o.v % 3 !== 2)
+    dormer(
+      g,
+      blue ? 1.42 : kind === 'cottage' && o.v % 2 ? 1.38 : -1.38,
+      h + 0.34,
+      1.69,
+      col,
+      trim,
+    );
   chimney(g, blue ? -2.03 : 2.08, 6.17, -0.93, {
     brick: blue ? '#a66e60' : '#b06e51',
     cap: '#d8b98e',
@@ -145,7 +164,7 @@ export function cottage(g, kind, o) {
   // At night the two houses still read differently: a round medallion versus a trellis.
   if (blue) {
     disc(right, trim, 1.54, 2.49, 0.093, 0.34, 0.12);
-    lit(disc(right, '#8fd6f2', 1.54, 2.49, 0.177, 0.236, 0.055, 12));
+    lit(disc(right, stock('glass', '#8fd6f2'), 1.54, 2.49, 0.177, 0.236, 0.055, 12));
   } else {
     for (const z of [-1.32, -0.74]) box(left, '#b1956d', z, 1.4, 0.095, 0.064, 1.81, 0.073);
     for (const y of [0.72, 1.23, 1.75, 2.21])
@@ -162,6 +181,8 @@ export function cottage(g, kind, o) {
       ).rotation.z = (i % 2 ? 1 : -1) * 0.54;
   }
   const label = o.label.toLowerCase();
+  if (label.includes('school') || label.includes('fan club'))
+    plaque(f, o.label, wx, 2.91, 0.096, 2.32, 0.34);
   if (label.includes('school')) emblem(f, 'cap', dx, 3.15, 0.25, sash, white);
   else if (label.includes('fan club')) emblem(f, 'heart', dx, 3.16, 0.25, sash, white);
 }
@@ -194,6 +215,7 @@ export function lab(g, o) {
   door(f, entry, 1.79, 2.62, { wood: '#3f8f86', sash: cream, glazed: true, double: true });
   steps(f, entry, 2.14, '#d0cdc2', 2, 0.31);
   portico(f, entry, 2.77, 3.15, 0.75, roofC, constTrim, true);
+  plaque(f, o.label || 'Laboratory', entry, 3.08, 0.89, 2.63, 0.27, '#334842', 0.35);
   for (const xx of [-2.71, 0, 2.71])
     pane(ba, xx, 2.15, 1.5, 1.28, { frame: constTrim, sash: cream });
   for (const fa of [le, ri])
@@ -229,7 +251,8 @@ export function lab(g, o) {
   const gl = group(main, -0.54, h + 1.36, -1.04);
   gl.rotation.x = -0.58;
   box(gl, constTrim, 0, 0, 0, 2.3, 0.16, 1.18);
-  for (const s of [-1, 0, 1]) lit(box(gl, '#8fd6f2', s * 0.72, 0.093, 0, 0.67, 0.06, 0.98));
+  for (const s of [-1, 0, 1])
+    lit(box(gl, stock('glass', '#8fd6f2'), s * 0.72, 0.093, 0, 0.67, 0.06, 0.98));
 }
 export function service(g, kind, o) {
   const center = kind === 'center',
@@ -253,7 +276,18 @@ export function service(g, kind, o) {
   louver(b, -3.23, 1.18, 0.54, 0.61, dark, 4);
   if (center) {
     slab(g, white, 0, h - 0.1, 0, w + 0.6, 0.3, d + 0.5, 0.2);
-    vault(g, 0, h + 0.18, 0, w + 0.5, d + 0.42, 1.7, color, 3, tint(color, white, 0.3));
+    vault(
+      g,
+      0,
+      h + 0.18,
+      0,
+      w + 0.5,
+      d + 0.42,
+      1.7,
+      stock('paint', color, { finish: 0.27 }),
+      13,
+      tint(color, ink, 0.12),
+    );
     for (const x of [-2.68, 2.68]) pane(f, x, 2.13, 1.75, 1.24, { frame: color, sash: white });
     door(f, 0, 1.96, 2.56, {
       frame: color,
@@ -266,6 +300,7 @@ export function service(g, kind, o) {
     // A red canopy over the doors, and above it the half-round sign with the Poké Ball.
     box(f, color, 0, 3.12, 0.46, 3.3, 0.16, 0.95);
     box(f, white, 0, 3.02, 0.48, 3.42, 0.08, 1.0);
+    plaque(f, o.label || 'Pokémon Center', 0, 3.09, 0.959, 3.16, 0.28, '#783a31', 0.65);
     const sign = f.children.length;
     vault(group(f, 0, h + 0.16, 0.3, PI / 2), 0, 0, 0, 0.3, 3.5, 1.72, color);
     vault(group(f, 0, h + 0.16, 0.34, PI / 2), 0, 0, 0, 0.3, 3.06, 1.5, white);
@@ -293,7 +328,8 @@ export function service(g, kind, o) {
     const sign = f.children.length;
     slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
     box(f, color, 0, h + 0.17, 0.46, 3.0, 0.72, 0.04);
-    fieldBall(f, 0, h + 0.17, 0.44, 0.31, white, MART_BLUE);
+    fieldBall(f, -0.95, h + 0.17, 0.44, 0.26, white, MART_BLUE);
+    letters(f, o.label || 'Poké Mart', 0.32, h + 0.17, 0.5, 1.97, 0.32);
     litFrom(f, sign, 0.7);
     // Two wrapped parcels by the door.
     for (let i = 0; i < 2; i++) {

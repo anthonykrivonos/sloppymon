@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TAU, random } from './kit.js';
+import { recipe } from './stock.js';
 
 // Smooth, rounded forms. Corners are shared, so light rolls over a shape without facets, and the
 // paint sits in the vertices: lighter where a form faces the sky, darker underneath and in seams.
@@ -33,14 +34,28 @@ export const mixPaint = (a, b, t) => [
 ];
 
 /** Collects smooth parts into one indexed, vertex-painted geometry. */
-export function soft() {
-  const P = [],
+export function soft(initial) {
+  let stock = initial ? recipe(initial) : null,
+    grain = [0, 1, 0];
+  const surfaces = [],
+    flows = [],
+    P = [],
     N = [],
     C = [],
     I = [];
   return {
     P,
-    point(p, n, c) {
+    use(kind, options = {}) {
+      stock = recipe(kind, options);
+      grain = Array.isArray(options.flow) ? options.flow : [0, 1, 0];
+      return this;
+    },
+    point(p, n, c, direction = grain) {
+      if (stock) {
+        surfaces.push(...stock.data);
+        const l = Math.hypot(...direction) || 1;
+        flows.push(direction[0] / l, direction[1] / l, direction[2] / l);
+      }
       P.push(p[0], p[1], p[2]);
       N.push(n[0], n[1], n[2]);
       C.push(c[0], c[1], c[2]);
@@ -90,6 +105,12 @@ export function soft() {
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+      if (surfaces.length) {
+        if (surfaces.length !== (P.length / 3) * 4)
+          throw new Error('Set the first stock before the first vertex');
+        g.setAttribute('surf', new THREE.Float32BufferAttribute(surfaces, 4));
+        g.setAttribute('flow', new THREE.Float32BufferAttribute(flows, 3));
+      }
       g.setIndex(I);
       return g;
     },
@@ -384,7 +405,7 @@ export function limb(S, path, radii, sides, paint, { cap = 0, swell = null } = {
         d = [U.x * c + W.x * s, U.y * c + W.y * s, U.z * c + W.z * s],
         k = rad * (swell ? swell(i, a2) : 1),
         p = [path[i][0] + d[0] * k, path[i][1] + d[1] * k, path[i][2] + d[2] * k];
-      S.point(p, d, paint(i / (n - 1), d, p, i));
+      S.point(p, d, paint(i / (n - 1), d, p, i), tangents[i]);
     }
     if (i > 0)
       for (let j = 0; j < sides; j++) {
@@ -402,7 +423,7 @@ export function limb(S, path, radii, sides, paint, { cap = 0, swell = null } = {
       d = [t[0] * sign, t[1] * sign, t[2] * sign],
       rad = (typeof radii === 'function' ? radii(i / (n - 1), i) : radii[i]) * 0.35,
       p = [path[i][0] + d[0] * rad, path[i][1] + d[1] * rad, path[i][2] + d[2] * rad],
-      tip = S.point(p, d, paint(i / (n - 1), d, p, i));
+      tip = S.point(p, d, paint(i / (n - 1), d, p, i), t);
     for (let j = 0; j < sides; j++) {
       const a = start + i * sides + j,
         b = start + i * sides + ((j + 1) % sides);

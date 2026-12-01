@@ -27,9 +27,13 @@ import {
   timber,
   brass,
   pure,
+  stock,
+  madeOf,
   lit,
 } from './kit.js';
 import { soft, clump, ramp } from './soft.js';
+import { board, rivet, turned, ropeCoil, bedded, stratify } from './fabrication.js';
+import { pond } from './pond.js';
 import {
   windmill,
   sails,
@@ -53,42 +57,8 @@ const STONE = [
   ramp('#67665e', '#828177', '#9d9c90', '#b6b5a9', '#cbcabf'),
 ];
 const kind4 = (v) => (((v | 0) % 4) + 4) % 4;
-function rockGeo(big, v) {
-  return cache(`stone:${big}:${v}`, () => {
-    const S = soft(),
-      r = random(192 + v * 23 + (big ? 500 : 0)),
-      s = big ? 1 : 0.52,
-      a = r() * TAU,
-      masses = [
-        { c: [0, 0.28 * s, 0], r: [1.25 * s, 0.82 * s, s], yaw: a, f: big ? 3 : 2 },
-        {
-          c: [Math.cos(a + 0.5) * 1.05 * s, 0.12 * s, Math.sin(a + 0.5) * 0.62 * s],
-          r: [0.6 * s, 0.46 * s, 0.56 * s],
-          yaw: a + 1,
-          f: big ? 2 : 1,
-        },
-      ];
-    if (big)
-      masses.push({
-        c: [Math.cos(a + 3.4), 0.1, Math.sin(a + 3.4) * 0.5],
-        r: [0.52, 0.42, 0.56],
-        f: 2,
-      });
-    clump(S, masses, {
-      paint: (l, p, i) => STONE[v % 2](l + (i ? -0.04 : 0.03)),
-      seed: v + 3,
-      floor: 0,
-      lump: 0.1,
-      bend: 0.12,
-      seam: 0.45,
-      up: 0.34,
-      grain: 0.03,
-    });
-    return S.geometry();
-  });
-}
 function rocks(g, v, big) {
-  return mesh(g, rockGeo(big, kind4(v)), '#ffffff');
+  return mesh(g, bedded(big, kind4(v)), stock('rock', '#ffffff', { size: big ? 0.17 : 0.095 }));
 }
 /** A tunnel of smooth boulders over a trail: eleven across the top, four at each foot. It has the
  * measure of the cave mouths of Mt. Moon and Rock Tunnel, about 16 m across and 7 m deep. */
@@ -143,26 +113,54 @@ function rockArch(g) {
         up: 0.32,
         lift: 0.18,
       });
-      return S.geometry();
+      return stratify(S.geometry());
     }),
-    '#ffffff',
+    stock('rock', '#ffffff'),
   );
 }
-const WATER = pure('#4fb8ec'),
-  RIPPLE = pure('#9adcf8');
+const WATER = pure('#71999e'),
+  RIPPLE = pure('#aac2be');
 /** A round town fountain: stone basin, water, a column with a small upper bowl and a ball. */
 function fountain(g) {
-  const stone = '#c9ccd2',
-    pale = '#e6e8ea';
+  const pale = '#e6e8ea';
+  const stone = '#c9ccd2';
   cyl(g, '#aeb3ba', 0, 0.11, 0, 1.8, 0.22, 20);
-  cyl(g, stone, 0, 0.34, 0, 1.46, 0.3, 20);
-  const lip = ring(g, pale, 0, 0.5, 0, 1.38, 0.07);
-  lip.rotation.x = PI / 2;
-  cyl(g, WATER, 0, 0.47, 0, 1.3, 0.05, 20);
-  cyl(g, RIPPLE, 0, 0.482, 0, 0.72, 0.04, 16);
+  turned(
+    g,
+    stock('stone', stone, { size: 0.42 }),
+    [
+      [1.29, 0.21],
+      [1.43, 0.28],
+      [1.48, 0.43],
+      [1.52, 0.48],
+      [1.51, 0.54],
+      [1.36, 0.54],
+      [1.32, 0.47],
+      [1.22, 0.27],
+    ],
+    32,
+  );
+  cyl(g, stock('glass', WATER, { finish: 1 }), 0, 0.436, 0, 1.325, 0.025, 32);
+  for (let j = 0; j < 4; j++) {
+    const a = (j * PI) / 2 + 0.46,
+      at = (r, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
+    const pts = [at(0.58, 1.47), at(0.67, 1.42), at(0.73, 1.1), at(0.78, 0.454)];
+    for (let i = 1; i < pts.length; i++)
+      beam(g, stock('glass', RIPPLE, { finish: 1 }), pts[i - 1], pts[i], 0.015, 0.83, 5);
+    const ripple = ring(
+      g,
+      stock('glass', RIPPLE, { finish: 1 }),
+      pts[3][0],
+      0.453,
+      pts[3][2],
+      0.116,
+      0.032,
+    );
+    ripple.rotation.x = PI / 2;
+  }
   cyl(g, stone, 0, 0.95, 0, 0.24, 0.9, 12, 0.78, 1);
   cyl(g, pale, 0, 1.42, 0, 0.64, 0.16, 16, 1, 0.42);
-  cyl(g, RIPPLE, 0, 1.495, 0, 0.54, 0.03, 16);
+  cyl(g, stock('glass', RIPPLE, { finish: 1 }), 0, 1.495, 0, 0.54, 0.03, 16);
   mesh(
     g,
     cache('fountain-ball', () => {
@@ -209,7 +207,7 @@ function mineralGeo(v) {
 const CRYSTAL = ['#9db4ff', '#62d8ea', '#b592ff', '#7fe9d2', '#cbaaff'].map(pure);
 function crystals(g, v) {
   const r = random(v + 300);
-  const foot = mesh(g, rockGeo(false, 1), '#ffffff', 0, 0, 0, 1.35, 0.55, 1.25);
+  const foot = mesh(g, bedded(false, 1), stock('rock', '#ffffff'), 0, 0, 0, 1.35, 0.55, 1.25);
   foot.rotation.y = r() * TAU;
   let a = r() * TAU;
   for (let i = 0; i < 5; i++) {
@@ -320,20 +318,68 @@ function fenceGeo() {
       o.quad([a[0], b[1], 0], [b[0], b[1], 0], [b[0], b[1], -0.1], [a[0], b[1], -0.1], 0.9);
     }
     for (let i = 0; i < 5; i++)
-      slat((i - 2) * 0.54, i % 4 === 0 ? 1.26 : 1.1, 0.23, 0.11, 0.045, 1);
-    return o.done();
+      slat(
+        (i - 2) * 0.54,
+        i % 4 === 0 ? 1.18 : 1.1,
+        i % 4 === 0 ? 0.174 : 0.152,
+        0.105,
+        0.045,
+        0.94 + 0.016 * (i % 4),
+      );
+    const geo = o.done(),
+      n = geo.attributes.position.count,
+      flow = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) flow[i * 3 + (i < 36 ? 0 : 1)] = 1;
+    geo.setAttribute('flow', new THREE.BufferAttribute(flow, 3));
+    return geo;
   });
 }
 function fence(g, v) {
-  return mesh(g, fenceGeo(), v % 4 === 3 ? '#d9a560' : white);
+  const c = v % 4 === 3 ? '#bf955f' : white;
+  mesh(g, fenceGeo(), stock('wood', c, { size: 0.14 }));
+  for (const s of [-1, 1]) {
+    box(g, stock('wood', c), s * 1.08, 1.175, 0.019, 0.191, 0.058, 0.162);
+    const cap = cyl(
+      g,
+      stock('paint', tint(c, ink, 0.075)),
+      s * 1.08,
+      1.229,
+      0.019,
+      0.134,
+      0.062,
+      4,
+      0.48,
+      1,
+    );
+    cap.rotation.y = PI / 4;
+  }
+  for (let j = 0; j < 5; j++)
+    for (const y of [0.42, 0.81]) rivet(g, (j - 2) * 0.54, y, 0.099, 0.018, '#847e70');
 }
 const GLOW = ramp('#ffc85e', '#ffe39a', '#fff7d6');
 function lamp(g, v) {
   const c = v % 3 === 2 ? '#5d6877' : '#2f6b5e';
-  cyl(g, '#bdb8ab', 0, 0.12, 0, 0.3, 0.24, 8);
-  cyl(g, c, 0, 0.44, 0, 0.2, 0.4, 8, 0.55, 1);
-  cyl(g, brass, 0, 0.67, 0, 0.125, 0.07, 8);
-  cyl(g, c, 0, 1.66, 0, 0.075, 1.95, 6, 0.82, 1);
+  cyl(g, stock('stone', '#bdb8ab'), 0, 0.12, 0, 0.3, 0.24, 8);
+  const ironPaint = stock('paint', c, { finish: 0.32 });
+  turned(
+    g,
+    ironPaint,
+    [
+      [0.207, 0.24],
+      [0.216, 0.275],
+      [0.204, 0.3],
+      [0.163, 0.37],
+      [0.141, 0.51],
+      [0.137, 0.57],
+      [0.148, 0.59],
+      [0.145, 0.624],
+      [0.108, 0.65],
+      [0.082, 0.75],
+      [0.066, 2.58],
+    ],
+    14,
+  );
+  cyl(g, brass, 0, 0.67, 0, 0.116, 0.037, 12);
   cyl(g, brass, 0, 2.62, 0, 0.1, 0.06, 6);
   cyl(g, c, 0, 2.7, 0, 0.21, 0.14, 8, 1, 0.42);
   // A round globe of warm light: brightest on top, deeper gold underneath.
@@ -358,13 +404,31 @@ function lamp(g, v) {
     0.31,
     0.3,
   );
-  lit(g.children[g.children.length - 1]);
-  cyl(g, c, 0, 3.33, 0, 0.2, 0.1, 8, 0.35, 1);
+  lit(madeOf(g.children[g.children.length - 1], 'glass'));
+  for (let j = 0; j < 4; j++) {
+    const a = PI * 0.25 + j * PI * 0.5,
+      pt = (r, y) => [r * Math.cos(a), y, r * Math.sin(a)];
+    beam(g, ironPaint, pt(0.155, 2.74), pt(0.303, 3.01), 0.012, 1, 5);
+    beam(g, ironPaint, pt(0.303, 3.01), pt(0.151, 3.275), 0.012, 1, 5);
+  }
+  turned(
+    g,
+    ironPaint,
+    [
+      [0.164, 3.265],
+      [0.205, 3.283],
+      [0.209, 3.309],
+      [0.18, 3.32],
+      [0.083, 3.357],
+      [0.059, 3.38],
+    ],
+    16,
+  );
   cyl(g, brass, 0, 3.42, 0, 0.05, 0.1, 6, 0.4, 1);
 }
 function mailbox(g, v, opts) {
   const c = opts.color ?? (v % 2 ? '#3f86d8' : '#e2473a');
-  box(g, wood, 0, 0.59, 0, 0.19, 1.18, 0.22);
+  box(g, stock('wood', wood), 0, 0.59, 0, 0.19, 1.18, 0.22);
   box(g, timber, 0, 1.0, 0.01, 0.29, 0.13, 0.81);
   box(g, c, 0, 1.3, 0, 0.61, 0.46, 0.75);
   const a = group(g, 0, 1.52, 0, PI / 2);
@@ -376,16 +440,30 @@ function mailbox(g, v, opts) {
   box(g, '#d68557', 0.335, 1.82, -0.005, 0.051, 0.17, 0.21);
 }
 function bench(g, v) {
+  madeOf(g, 'metal');
   const slat = v % 2 ? '#dba463' : '#cd8f50',
     plank = (y, z, tilt) => {
-      const m = cyl(g, slat, 0, y, z, 0.045, 2.1, 6, 1, 1, 0.088);
-      m.rotation.set(tilt, 0, PI / 2);
+      const m = board(g, slat, 0, y, z, 2.1, 0.071, tilt ? 0.173 : 0.159);
+      m.rotation.x = tilt;
+      for (const x of [-0.82, 0.82]) {
+        const b = rivet(
+          g,
+          x,
+          y + 0.038 * Math.cos(tilt),
+          z + 0.038 * Math.sin(tilt),
+          0.016,
+          '#78756a',
+          'up',
+        );
+        b.rotation.x += tilt;
+      }
     };
   // Rounded planks: four for the seat, two leaning back.
   for (let i = 0; i < 4; i++) plank(0.57, -0.27 + i * 0.185, 0);
   plank(0.9, -0.42, -1.36);
   plank(1.13, -0.47, -1.36);
   for (const x of [-0.82, 0.82]) {
+    for (const z of [-0.31, 0.27]) box(g, stock('metal', ink), x, 0.034, z, 0.16, 0.068, 0.153);
     box(g, ink, x, 0.27, 0.27, 0.09, 0.54, 0.09);
     box(g, ink, x, 0.27, -0.3, 0.09, 0.54, 0.09);
     box(g, ink, x, 0.5, 0, 0.1, 0.08, 0.74);
@@ -396,13 +474,22 @@ function bench(g, v) {
 }
 function crate(g, v) {
   const c = v % 2 ? '#b69568' : '#b79162';
-  box(g, c, 0, 0.51, 0, 1.04, 1.02, 0.95);
+  for (const x of [-0.34, 0.34])
+    board(g, '#a58861', x, 0.028, 0, 0.92, 0.056, 0.14).rotation.y = PI / 2;
+  for (let i = 0; i < 5; i++) {
+    const shade = tint(c, woodLite, ((i * 3) % 5) * 0.048);
+    for (const s of [-1, 1]) {
+      board(g, shade, 0, 0.117 + i * 0.196, s * 0.432, 1.01, 0.185, 0.092);
+      board(g, shade, s * 0.466, 0.117 + i * 0.196, 0, 0.86, 0.185, 0.083).rotation.y = PI / 2;
+    }
+    board(g, shade, (i - 2) * 0.197, 1.006, 0, 0.92, 0.054, 0.187).rotation.y = PI / 2;
+  }
   for (const s of [-1, 1]) {
     const f = group(g, 0, 0, s * 0.477, s < 0 ? PI : 0);
     for (const x of [-0.43, 0.43]) box(f, woodLite, x, 0.5, 0.034, 0.13, 0.98, 0.1);
     for (const y of [0.115, 0.895]) box(f, woodLite, 0, y, 0.04, 1.03, 0.137, 0.11);
     spar(f, '#c9a777', [-0.371, 0.18, 0.066], [0.365, 0.828, 0.066], 0.102, 0.083);
-    for (const x of [-0.18, 0.18]) box(f, '#94724f', x, 0.51, 0.02, 0.016, 0.91, 0.027);
+    for (const x of [-0.43, 0.43]) for (const y of [0.115, 0.895]) rivet(f, x, y, 0.105, 0.022);
   }
   for (const s of [-1, 1]) {
     box(g, woodLite, s * 0.515, 0.5, 0, 0.11, 0.97, 0.12);
@@ -448,7 +535,17 @@ function barrel(g, v) {
     [0.83, 0.528],
     [1.06, 0.456],
   ])
-    cyl(g, '#7b8071', 0, y, 0, rad, 0.105, 12);
+    turned(
+      g,
+      stock('metal', '#7b8071', { finish: 0.27 }),
+      [
+        [rad - 0.012, y - 0.045],
+        [rad, y - 0.042],
+        [rad + 0.003, y + 0.04],
+        [rad - 0.008, y + 0.045],
+      ],
+      16,
+    );
   for (const z of [-0.19, 0.03, 0.23])
     box(g, '#b4936b', 0, 1.11, z, z === 0.23 ? 0.57 : 0.66, 0.024, 0.025);
   cyl(g, timber, 0.2, 1.121, 0.035, 0.055, 0.022, 8);
@@ -495,12 +592,19 @@ function boatBody() {
   });
 }
 function boat(g, v) {
-  mesh(g, boatBody(), '#fff', 0, 0, 0);
+  mesh(g, boatBody(), stock('wood', '#fff', { flow: [0, 0, 1] }), 0, 0, 0);
   box(g, '#8b7660', 0, 0.059, 0, 0.2, 0.118, 2.74);
   for (const z of [-0.93, -0.14, 0.7]) {
     box(g, v % 2 ? '#bda17a' : '#b69a73', 0, 0.47, z, z === -0.93 ? 1.28 : 1.49, 0.1, 0.28);
   }
   beam(g, woodLite, [-0.55, 0.54, -1.17], [0.56, 0.63, 1.19], 0.045, 0.86, 7);
+  ropeCoil(g, -0.3, 0.247, 0.96, 0.22);
+  for (const s of [-1, 1])
+    for (let j = 0; j < 5; j++) {
+      const z = -1.54 + 0.66 * j,
+        w = 0.78 * (1 - Math.pow(Math.abs(z) / 2, 2));
+      beam(g, stock('wood', wood), [s * w * 0.54, 0.22, z], [s * w, 0.54, z], 0.022, 1, 5);
+    }
   const paddle = box(g, woodLite, 0.62, 0.636, 1.28, 0.21, 0.069, 0.47);
   paddle.rotation.y = 0.4;
   for (const s of [-1, 1]) {
@@ -570,8 +674,8 @@ function stoneBird(g) {
     beam(g, '#9aa1a8', [s * 0.15, 0.85, 0.08], [s * 0.11, 1.05, 0], 0.07, 0.88, 6);
 }
 function flag(g, v, opts) {
-  cyl(g, '#999d8c', -0.12, 0.12, 0, 0.3, 0.24, 8);
-  cyl(g, woodLite, -0.12, 1.68, 0, 0.073, 3.22, 8, 0.8, 1);
+  cyl(g, stock('stone', '#999d8c'), -0.12, 0.12, 0, 0.3, 0.24, 8);
+  cyl(g, stock('wood', woodLite), -0.12, 1.68, 0, 0.073, 3.22, 8, 0.8, 1);
   ball(g, brass, -0.12, 3.36, 0, 0.11);
   const geom = cache('banner-cloth', () => {
     const o = forge(),
@@ -590,7 +694,17 @@ function flag(g, v, opts) {
     }
     return o.done(60);
   });
-  mesh(g, geom, opts.color ?? (v % 2 ? '#e2473a' : '#4a5cc8'), -0.06, 2.34, 0, 1.29, 1, 1);
+  mesh(
+    g,
+    geom,
+    stock('cloth', opts.color ?? (v % 2 ? '#e2473a' : '#4a5cc8'), { flow: [1, 0, 0] }),
+    -0.06,
+    2.34,
+    0,
+    1.29,
+    1,
+    1,
+  );
   icon(g, 'diamond', cream, 0.23, 2.7, 0.2, 0.215);
   icon(group(g, 0.23, 2.7, 0.095, PI), 'diamond', cream, 0, 0, 0, 0.2);
 }
@@ -622,8 +736,8 @@ function wellStone() {
   });
 }
 function well(g, v) {
-  mesh(g, wellStone(), '#b7b19e');
-  cyl(g, '#699390', 0, 0.22, 0, 0.69, 0.065, 16);
+  mesh(g, wellStone(), stock('stone', '#b7b19e'));
+  cyl(g, stock('glass', '#699390'), 0, 0.22, 0, 0.69, 0.065, 16);
   for (const x of [-0.83, 0.83]) {
     box(g, timber, x, 1.48, 0, 0.16, 2.94, 0.22);
     box(g, woodLite, x, 0.96, 0, 0.23, 0.095, 0.27);
@@ -651,7 +765,7 @@ function well(g, v) {
 const whichTree = new Set(['oak', 'birch', 'forest', 'pine', 'sakura', 'deadtree', 'palm']);
 export function prop(g, kind, v, opts) {
   if (whichTree.has(kind)) {
-    tree(g, kind, v);
+    tree(g, kind, v, opts.far === true);
     return;
   }
   switch (kind) {
@@ -686,6 +800,9 @@ export function prop(g, kind, v, opts) {
     case 'signframe':
       signframe(g);
       break;
+    case 'pond':
+      pond(g, v, opts);
+      break;
     case 'fountain':
       fountain(g);
       break;
@@ -694,13 +811,13 @@ export function prop(g, kind, v, opts) {
       break;
     case 'flowerbed':
     case 'flowers':
-      flowers(g, v);
+      flowers(g, v, opts.far === true);
       break;
     case 'grass':
-      grass(g, v);
+      grass(g, v, opts.far === true);
       break;
     case 'fern':
-      fern(g, v);
+      fern(g, v, opts.far === true);
       break;
     case 'stump':
       stump(g, v);
@@ -756,6 +873,7 @@ export function prop(g, kind, v, opts) {
         kind === 'hedge' ? 1.15 : 1.1,
         v,
         kind === 'hedge' ? 'hedge' : 'bush',
+        opts.far === true,
       );
       break;
     case 'log': {

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { stock } from './stock.js';
+import { plaque, letters } from './lettering.js';
 import {
   PI,
   cache,
@@ -162,7 +164,18 @@ function store(g, o, s) {
     slab(g, color, 0, h + 0.22, 0, W + 0.36, 0.22, D + 0.32, 0.2);
     hip(g, 0, h + 0.42, 0, W + 0.28, D + 0.24, s.rise ?? 0.8, color, false, s.top ?? 0.72);
   } else if (s.roof === 'vault')
-    vault(g, 0, h + 0.2, 0, W + 0.38, D + 0.34, s.rise ?? 1.5, color, 3, tint(color, white, 0.3));
+    vault(
+      g,
+      0,
+      h + 0.2,
+      0,
+      W + 0.38,
+      D + 0.34,
+      s.rise ?? 1.5,
+      stock('paint', color, { finish: 0.31 }),
+      15,
+      tint(color, ink, 0.12),
+    );
   else {
     slab(g, color, 0, h + 0.22, 0, W + 0.36, 0.3, D + 0.32, 0.2);
     box(g, tint(color, white, 0.5), 0, h + 0.53, 0, W - 0.5, 0.06, D - 0.5);
@@ -235,7 +248,7 @@ const kinds = {
   house1: (g, o) => dwelling(g, o, { w: 7, d: 6, chimney: 1, dormer: -1, box: -1, shutters: true }),
   house2: (g, o) => {
     const k = dwelling(g, o, { w: 7, d: 6, roof: 'front', canopy: false, shutters: true });
-    lit(disc(k.f, '#8fd6f2', 0, k.h + 0.95, 0.12, 0.34, 0.06, 14));
+    lit(disc(k.f, stock('glass', '#8fd6f2'), 0, k.h + 0.95, 0.12, 0.34, 0.06, 14));
     disc(k.f, k.trim, 0, k.h + 0.95, 0.07, 0.44, 0.1, 14);
     box(k.f, k.color, 0, 2.86, 0.42, 1.9, 0.12, 0.78);
   },
@@ -318,7 +331,7 @@ const kinds = {
       wood = '#dba463',
       trim = '#9a6a3c',
       color = o.override ? o.roof : '#2f8fb5';
-    block(g, W, D, h, wood, trim, '#b9b3a6');
+    block(g, W, D, h, stock('wood', wood, { flow: 'siding', size: 0.16 }), trim, '#b9b3a6');
     posts(g, W, D, 0.3, h - 0.3, trim, 0.2);
     const [f, r, b, l] = faces(g, W, D);
     // Plank walls: a dark seam every half metre.
@@ -350,6 +363,7 @@ const kinds = {
     const c = o.override ? o.roof : pure('#2fae9c'),
       k = store(g, o, { w: 9, d: 7, color: c, roof: 'hip' });
     roundSign(k.f, 0, k.h + 0.62, 0.34, 0.86, c, null);
+    plaque(k.f, o.label || 'Bike Shop', 0, 2.97, 0.735, 2.75, 0.29, '#375b56', 0.4);
     const from = k.f.children.length;
     bicycle(k.f, 0, k.h + 0.66, 0.475, 0.92, white);
     litFrom(k.f, from, 0.7);
@@ -358,6 +372,7 @@ const kinds = {
     const c = o.override ? o.roof : pure('#e0533a'),
       k = store(g, o, { w: 9, d: 7, color: c, roof: 'hip', wall: '#fff6e0' });
     roundSign(k.f, 0, k.h + 0.6, 0.34, 0.8, c, null);
+    plaque(k.f, o.label || 'Restaurant', 0, 2.97, 0.735, 2.75, 0.29, '#67403b', 0.4);
     lit(icon(k.f, 'bowl', white, 0, k.h + 0.44, 0.47, 0.72), 0.7);
     // Three wisps of steam over the bowl.
     for (const [i, x] of [-0.24, 0, 0.24].entries())
@@ -380,6 +395,7 @@ const kinds = {
     const c = o.override ? o.roof : pure('#f2a52c'),
       k = store(g, o, { w: 7, d: 6, h: 3.5, color: c });
     roundSign(k.f, 0, k.h + 0.5, 0.34, 0.7, pure('#d6336c'), 'star', '#ffe27a');
+    plaque(k.f, o.label || 'Prize Exchange', 0, 2.96, 0.735, 2.77, 0.29, '#674d32', 0.4);
   },
   gamecorner: (g, o) => {
     const c = o.override ? o.roof : pure('#d6336c'),
@@ -389,8 +405,8 @@ const kinds = {
     const from = k.f.children.length;
     slab(group(k.f, 0, 0, 0.36), white, 0, k.h - 0.1, 0, 6.6, 1.5, 0.34, 0.16);
     box(k.f, pure('#5b2a86'), 0, k.h + 0.65, 0.54, 6.2, 1.12, 0.04);
-    for (const sx of [-1, 0, 1])
-      icon(k.f, 'star', gold, sx * 1.75, k.h + 0.65, 0.57, sx ? 0.74 : 0.95);
+    for (const sx of [-1, 1]) icon(k.f, 'star', gold, sx * 2.7, k.h + 0.65, 0.57, 0.43);
+    letters(k.f, o.label || 'Game Corner', 0, k.h + 0.65, 0.572, 4.8, 0.52, '#ffe7b2');
     for (let i = 0; i < 12; i++)
       for (const y of [-0.66, 0.66])
         icon(k.f, 'diamond', gold, -3.02 + i * 0.55, k.h + 0.65 + y, 0.565, 0.17);
@@ -413,6 +429,7 @@ const kinds = {
     door(f, 0, 1.8, 2.5, { frame: trim, wood: '#b5683a', sash: white, glazed: true, double: true });
     steps(f, 0, 2.3, STEP, 2, 0.3);
     portico(f, 0, 3.2, 3.1, 0.6, c, trim, false);
+    plaque(f, o.label || 'Celadon Mansion', 0, 3.13, 0.75, 3.0, 0.28, '#4b5042');
     for (const sx of [-1, 1]) pane(f, sx * 3.1, 2.0, 1.5, 1.2, { frame: trim, sash: white });
     for (const i of [1, 2, 3]) {
       pane(ff[i], -2.0, 2.0, 1.4, 1.2, { frame: trim, sash: white });
@@ -451,6 +468,7 @@ const kinds = {
     door(f, 0, 1.9, 2.5, { frame: trim, wood: '#eef3f5', sash: white, glazed: true, double: true });
     steps(f, 0, 2.4, STONE, 2, 0.3);
     portico(f, 0, 3.6, 3.15, 0.75, c, white, false);
+    plaque(f, o.label || 'Hotel', 0, 3.17, 0.867, 3.15, 0.28, '#334c65', 0.34);
     for (let k = 0; k < 3; k++) {
       const y = 2.05 + k * 2.5;
       for (const [i, face] of ff.entries())
@@ -478,9 +496,10 @@ const kinds = {
     box(k.f, c, 0, 3.16, 0.46, 3.4, 0.16, 0.95);
     box(k.f, white, 0, 3.06, 0.48, 3.52, 0.08, 1.0);
     roundSign(k.f, 0, k.h + 0.7, 0.3, 0.8, c, 'flask');
+    plaque(k.f, o.label || 'Pokémon Lab', 0, 3.11, 0.968, 3.32, 0.26, '#354d60', 0.34);
     // Skylights and a dish on the roof.
     for (const x of [-3.4, -1.7, 1.7, 3.4])
-      lit(box(g, '#8fd6f2', x, k.h + 0.62, -0.6, 1.2, 0.1, 2.6), 0.6);
+      lit(box(g, stock('glass', '#8fd6f2'), x, k.h + 0.62, -0.6, 1.2, 0.1, 2.6), 0.6);
     cyl(g, '#aeb7bf', 4.4, k.h + 0.95, 2.2, 0.07, 0.8, 6);
     const dish = cyl(g, '#e6ebef', 4.4, k.h + 1.45, 2.2, 0.55, 0.14, 14, 1, 0.35);
     dish.rotation.set(0.9, 0.6, 0);

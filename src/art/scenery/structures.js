@@ -15,12 +15,15 @@ import {
   roof,
   lit,
   pure,
+  stock,
   white,
   cream,
   timber,
   brass,
 } from './kit.js';
 import { arch } from './architecture.js';
+import { rivet, turned, ropeCoil } from './fabrication.js';
+import { letters } from './lettering.js';
 import { soft, limb, ramp, smoothstep } from './soft.js';
 
 // The large structures of the world: windmill, lighthouse, the S.S. Anne, piers, bridge planks and
@@ -45,15 +48,24 @@ const WOOD = pure('#c98f52'),
 /** The windmill west of Route 1: a tapering tower 3 m across the foot and 2 m at the eave (7 m),
  * under a pointed cap that ends at 9.7 m. The door faces +Z; the sails turn on (0, 6.4, 2.42). */
 export function windmill(g) {
-  const S = soft(),
+  const S = soft('stone'),
     wall = ramp('#b9b2a4', '#e9dcc0', '#fbf0d8', '#fffaf0'),
     cap = ramp('#17665f', '#249a8f', '#4fc1b3', '#8fe0d2');
   shell(
     S,
     [
-      [-0.4, 3.0],
-      [0, 3.0],
+      [-0.4, 3],
+      [0, 3],
       [0.9, 2.87],
+      [0.94, 2.865],
+    ],
+    18,
+    (t) => wall(0.04 + 0.14 * t),
+  );
+  S.use('plaster', { size: 0.006 });
+  shell(
+    S,
+    [
       [0.94, 2.865],
       [3.6, 2.49],
       [7, 2.0],
@@ -65,6 +77,7 @@ export function windmill(g) {
         ? wall(0.02 + 0.16 * smoothstep(0, 0.9, p[1]))
         : wall(0.55 + 0.45 * smoothstep(0.9, 3.4, p[1]) - 0.4 * smoothstep(5.6, 7, p[1])),
   );
+  S.use('tile', { size: 0.24 });
   shell(
     S,
     [
@@ -115,7 +128,12 @@ export function windmill(g) {
       sash: white,
     });
   }
-  beam(g, WOOD_DARK, [0, 6.4, 1.8], [0, 6.4, 2.4], 0.2, 1, 8);
+  const mount = group(g, 0, 6.4, 2.09);
+  box(mount, stock('metal', '#5e6662'), 0, 0, 0.013, 0.58, 0.56, 0.08);
+  for (const x of [-0.22, 0.22]) for (const y of [-0.2, 0.2]) rivet(mount, x, y, 0.058, 0.042);
+  beam(g, stock('metal', '#70675c'), [0, 6.4, 1.8], [0, 6.4, 2.4], 0.2, 1, 12);
+  for (const s of [-1, 1])
+    beam(g, timber, [s * 1.04, 5.63, 2.08], [s * 0.25, 6.45, 2.14], 0.082, 1, 7);
 }
 
 /** The sails of the windmill: four arms that reach 4.35 m from the hub at the origin and turn
@@ -125,8 +143,37 @@ export function sails(g) {
     const arm = group(g);
     arm.rotation.z = (i * PI) / 2;
     cyl(arm, WOOD_DARK, 0, 2.05, 0, 0.075, 4.6, 6);
-    box(arm, cream, 0.34, 2.62, 0.01, 0.63, 2.8, 0.05);
-    box(arm, '#e2573b', 0.34, 3.86, 0.012, 0.63, 0.3, 0.055);
+    const sail = cache('reefed-sail', () => {
+      const o = forge(),
+        p = (u, t) => [
+          0.044 + 0.61 * u,
+          1.27 + 2.68 * t,
+          0.015 +
+            0.075 * Math.sin(PI * u) * (0.44 + 0.56 * Math.sin(PI * t)) +
+            0.015 * Math.sin(t * TAU * 4) * u,
+        ];
+      for (let j = 0; j < 8; j++)
+        for (let k = 0; k < 3; k++) {
+          const u = k / 3,
+            v = (k + 1) / 3,
+            t = j / 8,
+            b = (j + 1) / 8;
+          const l = j % 2 ? 0.93 : 1;
+          o.quad(p(u, t), p(v, t), p(v, b), p(u, b), l, 0.97 * l, l, l);
+        }
+      return o.done(55);
+    });
+    mesh(arm, sail, stock('cloth', cream, { size: 0.0019, thin: 0.54, flow: [0, 1, 0] }));
+    for (const j of [0, 1, 2, 3, 4])
+      beam(
+        arm,
+        stock('cloth', '#b5a184'),
+        [0.61, 1.35 + j * 0.61, 0.047],
+        [0.695, 1.39 + j * 0.61, -0.018],
+        0.011,
+        1,
+        4,
+      );
     for (let j = 0; j < 6; j++) box(arm, WOOD, 0.35, 1.3 + j * 0.5, 0.05, 0.72, 0.05, 0.05);
     box(arm, WOOD, 0.68, 2.62, 0.05, 0.07, 2.85, 0.07);
   }
@@ -139,7 +186,7 @@ export function sails(g) {
 /** A lighthouse: 2.05 m at the foot to 1.35 m under the gallery at 9 m, a red band from 4.05 to
  * 6.15 m, a lamp room 1.04 m in radius at 9.3–10.6 m (it glows) and a cap that ends at 11.9 m. */
 export function lighthouse(g) {
-  const S = soft(),
+  const S = soft('brick'),
     wall = ramp('#cfc8b8', '#f5efe2', '#ffffff'),
     red = ramp('#b02e27', '#e2473a', '#f37966'),
     at = (y) => 2.05 - (0.7 * y) / 9,
@@ -163,6 +210,7 @@ export function lighthouse(g) {
     20,
     plain,
   );
+  S.use('metal', { finish: 0.46 });
   shell(
     S,
     [
@@ -180,7 +228,37 @@ export function lighthouse(g) {
   // Gallery, rail and the lamp room with its dark glazing bars.
   cyl(g, '#35506b', 0, 9.15, 0, 1.78, 0.35, 20);
   cyl(g, white, 0, 9.36, 0, 1.2, 0.1, 16);
-  lit(cyl(g, LAMP, 0, 9.94, 0, 1.04, 1.3, 16));
+  // Lens rings sit behind the lantern-room panes and their steel glazing bars.
+  lit(
+    cyl(g, stock('glass', '#b5cbd3', { thin: 0.84, finish: 0.97 }), 0, 9.94, 0, 1.04, 1.3, 20),
+    0.18,
+  );
+  for (let k = 0; k < 6; k++) {
+    const y = 9.57 + k * 0.136,
+      rad = 0.46 + 0.16 * Math.sin(((k + 0.6) / 6.2) * PI);
+    lit(
+      turned(
+        g,
+        stock('glass', LAMP, { finish: 1 }),
+        [
+          [rad * 0.84, y - 0.06],
+          [rad, y + 0.025],
+          [rad * 0.88, y + 0.06],
+        ],
+        20,
+      ),
+    );
+  }
+  for (const y of [9.42, 10.48])
+    turned(
+      g,
+      stock('metal', '#64726e'),
+      [
+        [1.06, y],
+        [1.06, y + 0.047],
+      ],
+      24,
+    );
   for (let i = 0; i < 8; i++) {
     const a = i * 0.785,
       x = Math.sin(a),
@@ -200,6 +278,7 @@ export function lighthouse(g) {
     1.7,
   );
   rail.name = 'gallery rail';
+  mesh(g, rail.geometry, stock('metal', white), 0, 9.62, 0, 1.7, 0.57, 1.7);
   cyl(g, '#35506b', 0, 10.54, 0, 1.64, 0.1, 16);
   cyl(g, brass, 0, 11.95, 0, 0.07, 0.3, 6);
   // A door at the foot (+Z) and two small windows up the stair.
@@ -243,7 +322,7 @@ const PORTHOLE = Array.from({ length: 10 }, (_, i) => [
 /** The S.S. Anne: bow towards -Z at z = -11.8, stern at z = 11, 7 m in the beam, main deck at
  * 2.9 m, two funnels that end at 7 m and a mast to 10 m. Windows and portholes glow. */
 export function liner(g) {
-  const S = soft(),
+  const S = soft('metal'),
     navy = ramp('#1b3a63', '#2b5590'),
     belt = ramp('#c23a31', '#e2473a'),
     side = ramp('#dcd6c8', '#fdf8ee', '#ffffff'),
@@ -284,6 +363,7 @@ export function liner(g) {
     S.smooth(from);
   }
   // The foredeck and the fantail, where the hull runs on past the deck house.
+  S.use('wood', { flow: [0, 0, 1] });
   const plank = [0.86, 0.62, 0.36];
   for (let k = 0; k < stations.length - 1; k++) {
     const p = (j, sx) => [sx * Math.max(0.02, stations[j][1] * 0.94), 2.88, stations[j][0]],
@@ -308,9 +388,66 @@ export function liner(g) {
     for (let j = 0; j < 3; j++) glaze(b, (j - 1) * 1.5, 5.36, 0.02, 1.1, 0.5);
     const h = group(g, sx * 3.42, 0, 0, (sx * PI) / 2);
     for (let j = 0; j < 7; j++)
-      lit(stamp(h, 'porthole', PORTHOLE, '#8fd6f2', (-5.5 + j * 1.6) * -sx, 1.6, 0.09, 0.42));
+      lit(
+        stamp(
+          h,
+          'porthole',
+          PORTHOLE,
+          stock('glass', '#8fd6f2'),
+          (-5.5 + j * 1.6) * -sx,
+          1.6,
+          0.09,
+          0.42,
+        ),
+      );
     for (let j = 0; j < 8; j++) box(g, white, sx * 3.17, 3.1, -7 + j * 2, 0.07, 0.8, 0.07);
-    beam(g, white, [sx * 3.17, 3.48, -8], [sx * 3.17, 3.48, 7.9], 0.05, 1, 6);
+    beam(g, white, [sx * 3.17, 3.48, -8], [sx * 3.17, 3.48, 7.9], 0.036, 1, 7);
+    beam(g, white, [sx * 3.17, 3.24, -8], [sx * 3.17, 3.24, 7.9], 0.02, 1, 6);
+    const flank = group(g, sx * 3.48, 0, 0, (sx * PI) / 2);
+    letters(flank, 'S.S. Anne', 0, 2.13, 0.018, 2.64, 0.31, '#223748');
+    for (let j = 0; j < 9; j++) {
+      const z = -5.6 + j * 1.4;
+      box(flank, stock('paint', '#344448'), z, 2.62, 0.014, 0.18, 0.057, 0.025);
+    }
+    const cradle = group(g, sx * 2.29, 4.73, 2.5);
+    const shell = cache('anne-launch', () => {
+      const s = soft('wood'),
+        rows = [];
+      for (const [z, w, h] of [
+        [-1.62, 0.025, 0.58],
+        [-1.32, 0.31, 0.51],
+        [-0.75, 0.43, 0.45],
+        [0.54, 0.45, 0.43],
+        [1.2, 0.32, 0.46],
+        [1.43, 0.19, 0.49],
+      ]) {
+        const ids = [];
+        for (const [u, y] of [
+          [-0.91, h],
+          [-1, h * 0.85],
+          [-0.62, 0.1],
+          [0, 0],
+          [0.62, 0.1],
+          [1, h * 0.85],
+          [0.91, h],
+        ])
+          ids.push(s.point([u * w, y, z], [u, 0.48, 0], [0.51, 0.33, 0.18], [0, 0, 1]));
+        rows.push(ids);
+      }
+      for (let j = 1; j < rows.length; j++)
+        for (let i = 1; i < 7; i++)
+          s.quad(rows[j - 1][i - 1], rows[j][i - 1], rows[j][i], rows[j - 1][i]);
+      s.smooth({ v: 0, i: 0 });
+      return s.geometry();
+    });
+    mesh(cradle, shell, '#fff');
+    for (const z of [-0.95, 0.91]) {
+      box(cradle, stock('wood', WOOD_PALE), 0, 0.37, z, 0.62, 0.052, 0.14);
+      beam(cradle, stock('metal', white), [-sx * 0.5, 0.05, z], [-sx * 0.54, 0.94, z], 0.037, 1, 7);
+      beam(cradle, stock('metal', white), [-sx * 0.54, 0.94, z], [0, 0.97, z], 0.033, 1, 7);
+      beam(cradle, stock('cloth', '#b29b74'), [0, 0.96, z], [0, 0.38, z], 0.011, 1, 4);
+    }
+    beam(g, stock('metal', '#747879'), [0, 9.48, -8], [sx * 2.56, 3.18, -7.2], 0.015, 1, 5);
   }
   const front = group(g, 0, 0, -4.75, PI);
   for (let j = 0; j < 3; j++) glaze(front, (j - 1) * 1.25, 5.36, 0.02, 1.0, 0.5);
@@ -321,7 +458,8 @@ export function liner(g) {
   }
   beam(g, WOOD_DARK, [0, 3, -8], [0, 10, -8], 0.09, 0.6, 8);
   beam(g, '#7c8794', [0, 9.6, -8], [0, 4, -2], 0.03, 1, 5);
-  const flag = box(g, '#e2473a', 0.52, 9.73, -8, 1.13, 0.52, 0.05);
+  ropeCoil(g, 0.72, 2.91, -7.1, 0.43, '#a89c80', 3);
+  const flag = box(g, stock('cloth', '#e2473a'), 0.52, 9.73, -8, 1.13, 0.52, 0.05);
   flag.rotation.z = 0.1;
 }
 /** A board with softly rounded upper edges, one unit long in Z: `w` wide and `t` thick. */
@@ -374,7 +512,7 @@ export function plank(g, v, o) {
   return mesh(
     g,
     board(3.85, 0.22),
-    v % 2 ? WOOD_PALE : WOOD,
+    stock('wood', v % 2 ? WOOD_PALE : WOOD, { flow: [1, 0, 0], size: 0.19 }),
     0,
     0,
     0,
@@ -396,11 +534,43 @@ export function pier(g, v, o) {
   const len = Math.max(1, Math.round(o.length ?? o.len ?? 12)),
     w = o.width ?? o.w ?? 3,
     geo = board(w, 0.23);
+  for (const s of [-1, 1])
+    box(
+      g,
+      stock('wood', WOOD_DARK, { flow: [0, 0, 1] }),
+      s * w * 0.35,
+      -0.198,
+      (len - 1) * 0.34,
+      0.16,
+      0.24,
+      len * 0.68 - 0.07,
+    );
   for (let i = 0; i < len; i++) {
-    mesh(g, geo, i % 3 === 0 ? WOOD_PALE : WOOD, 0, 0, i * 0.68, 1, 1, 0.65);
+    for (const s of [-1, 1]) rivet(g, s * w * 0.35, 0.116, i * 0.68, 0.023, '#767064', 'up');
+    mesh(
+      g,
+      geo,
+      stock('wood', i % 3 === 0 ? WOOD_PALE : WOOD, { flow: [1, 0, 0], size: 0.21 }),
+      0,
+      0,
+      i * 0.68,
+      1,
+      1,
+      0.65,
+    );
     if (i % 4 === 0)
       for (const s of [-1, 1]) {
         const x = s * (w * 0.5 - 0.11);
+        if (i + 4 < len)
+          beam(
+            g,
+            stock('wood', WOOD_DARK),
+            [x, -1.54, i * 0.68],
+            [x, -0.26, (i + 4) * 0.68],
+            0.08,
+            1,
+            6,
+          );
         cyl(g, WOOD_DARK, x, -0.62, i * 0.68, 0.125, 2.6, 8);
         cyl(g, cream, x, 0.7, i * 0.68, 0.17, 0.12, 6);
         cyl(g, cream, x, 0.79, i * 0.68, 0.17, 0.08, 6, 0.45, 1);
