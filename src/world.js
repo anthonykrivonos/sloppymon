@@ -1,0 +1,637 @@
+import * as T from 'three';
+import { makeCreature, makePerson, animateActor } from './art/actors.js';
+import { createLandscape } from './landscape.js';
+import { sites, querySite, makeRelic } from './expeditions.js';
+import { createSets, walkHeight, walkableGround, made } from './setpieces.js';
+import { Finish } from './finish.js';
+import { BattleView, shadow } from './encounter-scene.js';
+import { interiorFor } from './interiors.js';
+import {
+  people,
+  routes,
+  shore,
+  insideBuilding,
+  rand32,
+  clamp,
+  height,
+  townInfo,
+  pathInfo,
+  roadDistance,
+} from './atlas.js';
+import { BIOMES } from './core/game.js';
+const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
+  mix = T.MathUtils.lerp;
+function dirLerp(a, b, t) {
+  return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+}
+function particles(scene) {
+  const n = 74,
+    coords = new Float32Array(n * 3),
+    g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(coords, 3));
+  const m = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { t: { value: 0 }, day: { value: 1 } },
+    vertexShader: `uniform float t;varying float a;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(19./max(1.,-mv.z),1.,4.);a=.53+.39*sin(t*1.5+position.y*4.5);}`,
+    fragmentShader: `varying float a;uniform float day;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(mix(vec3(1.,.89,.42),vec3(1.,.98,.80),day),a*(1.-d*d)*.68);}`,
+  });
+  const ps = new T.Points(g, m);
+  ps.frustumCulled = false;
+  scene.add(ps);
+  const seed = rand32(75),
+    arr = Array.from({ length: n }, () => [seed() * 35, seed() * 35, seed() * 5, seed() * 6.28]);
+  return (x, z, t, day) => {
+    m.uniforms.t.value = t;
+    m.uniforms.day.value = day;
+    for (let i = 0; i < n; i++) {
+      const a = arr[i],
+        px = x + ((((a[0] + t * 0.28 - x) % 35) + 35) % 35) - 17.5,
+        pz = z + ((((a[1] + t * 0.14 - z) % 35) + 35) % 35) - 17.5;
+      coords[i * 3] = px;
+      coords[i * 3 + 1] = walkHeight(px, pz) + 0.3 + a[2] + Math.sin(t * 0.8 + a[3]) * 0.27;
+      coords[i * 3 + 2] = pz;
+    }
+    g.attributes.position.needsUpdate = true;
+  };
+}
+function smokeAndBirds(scene) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const c = canvas.getContext('2d'),
+    gradient = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, 'rgba(251,239,209,0.69)');
+  gradient.addColorStop(0.38, 'rgba(249,242,215,.51)');
+  gradient.addColorStop(1, 'rgba(251,241,221,0)');
+  c.fillStyle = gradient;
+  c.fillRect(0, 0, 64, 64);
+  const tex = new T.CanvasTexture(canvas),
+    s = [];
+  for (let i = 0; i < 12; i++) {
+    const m = new T.Sprite(
+      new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.4 }),
+    );
+    scene.add(m);
+    s.push(m);
+  }
+  const n = 18,
+    g = new T.BufferGeometry(),
+    p = new Float32Array(n * 18);
+  g.setAttribute('position', new T.BufferAttribute(p, 3));
+  const birds = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#697e7d', side: T.DoubleSide }));
+  birds.frustumCulled = false;
+  scene.add(birds);
+  return (x, z, t) => {
+    for (let i = 0; i < 12; i++) {
+      const j = i < 6 ? 0 : 1,
+        m = s[i],
+        cx = j ? 8.8 : -9,
+        cz = j ? 87 : 90,
+        f = (t * 0.13 + i / 6) % 1;
+      m.visible = Math.hypot(x - cx, z - cz) < 59;
+      if (m.visible) {
+        m.position.set(
+          cx + 1.8 + f * 2.0,
+          height(cx, cz) + 5.0 + f * 3.5,
+          cz - 0.25 + Math.sin(f * 4) * 0.24,
+        );
+        m.scale.setScalar(0.49 + f * 1.12);
+        m.material.opacity = 0.23 * Math.sin(f * Math.PI);
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const a = t * 0.08 + i * 0.23,
+        px = -19 + 40 * Math.sin(a) + Math.cos(i * 2.3) * 8,
+        pz = 86 + 22 * Math.cos(a * 0.95) + Math.sin(i * 3.51) * 12,
+        y = 18 + Math.sin(t * 0.26 + i) * 1.15 + (i % 3) * 0.8,
+        st = Math.sin(t * 5 + i * 6.5) * 0.19,
+        dx = Math.cos(a) * 0.36,
+        dz = -Math.sin(a) * 0.36,
+        k = i * 18;
+      p.set(
+        [
+          px,
+          y,
+          pz,
+          px - dz,
+          y + st,
+          pz + dx,
+          px - dx * 0.37,
+          y - 0.075,
+          pz - dz * 0.37,
+          px,
+          y,
+          pz,
+          px + dz,
+          y + st,
+          pz - dx,
+          px - dx * 0.37,
+          y - 0.075,
+          pz - dz * 0.37,
+        ],
+        k,
+      );
+    }
+    g.attributes.position.needsUpdate = true;
+  };
+}
+function wildlife() {
+  const out = [],
+    rs = rand32(216);
+  let seq = 0;
+  const add = (species, biome, x, z) =>
+    out.push({
+      key: 'wild' + seq++,
+      species,
+      biome,
+      baseX: x,
+      baseZ: z,
+      x,
+      z,
+      phase: rs() * 6.28,
+      hidden: 0,
+    });
+  add('Pidgey', 'route1', 2.85, 78.8);
+  add('Rattata', 'route1', -0.3, 64.1);
+  add('Mankey', 'route2', -7.5, 11.7);
+  add('Caterpie', 'forest', 1.1, -12.6);
+  add('Mankey', 'route2', -27, 36.4);
+  for (const r of routes) {
+    const field = BIOMES[r.biome];
+    if (!field) continue;
+    for (let j = 1; j < r.points.length; j++) {
+      const a = r.points[j - 1],
+        b = r.points[j],
+        frac = 0.28 + rs() * 0.4,
+        dx = b[0] - a[0],
+        dz = b[1] - a[1],
+        l = Math.hypot(dx, dz),
+        side = (rs() > 0.5 ? 1 : -1) * (2.9 + rs() * 3),
+        x = a[0] + dx * frac - (dz / l) * side,
+        z = a[1] + dz * frac + (dx / l) * side;
+      if (townInfo(x, z).d < 19 || insideBuilding(x, z, 1)) continue;
+      const pool = field.pool || [];
+      const species = pool[Math.floor(rs() * pool.length)]?.[0] || 'Pidgey';
+      if (shore(x, z) < 0 && !r.water && r.biome !== 'coast') continue;
+      add(species, r.biome, x, z);
+    }
+  }
+  return out;
+}
+export class World {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const narrow = matchMedia('(max-width:760px)').matches;
+    this.renderer = new T.WebGLRenderer({
+      canvas,
+      antialias: !narrow,
+      alpha: false,
+      stencil: false,
+      powerPreference: 'high-performance',
+    });
+    const gl = this.renderer.getContext(),
+      dbg = gl.getExtension('WEBGL_debug_renderer_info'),
+      gpu = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    this.low = narrow || /swiftshader|llvmpipe|software/i.test(gpu);
+    this.gpu = gpu;
+    this.cap = this.low ? 1 : Math.min(devicePixelRatio || 1, 1.65);
+    this.renderer.setPixelRatio(this.cap);
+    this.renderer.outputColorSpace = T.SRGBColorSpace;
+    this.renderer.toneMapping = T.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = T.PCFShadowMap;
+    this.finish = new Finish(this.renderer, !this.low);
+    this.scene = new T.Scene();
+    this.fog = new T.FogExp2('#bed1c2', 0.0058);
+    this.scene.fog = this.fog;
+    this.scene.background = this.fog.color;
+    this.cam = new T.PerspectiveCamera(50, 1, 0.12, 1000);
+    this.light = new T.DirectionalLight('#fff0d2', 2.15);
+    this.light.castShadow = true;
+    this.light.shadow.mapSize.setScalar(this.low ? 1024 : 2048);
+    Object.assign(this.light.shadow.camera, {
+      left: -23,
+      right: 23,
+      top: 23,
+      bottom: -23,
+      near: 1,
+      far: 125,
+    });
+    this.light.shadow.camera.updateProjectionMatrix();
+    this.light.shadow.normalBias = 0.038;
+    this.light.shadow.bias = -0.00038;
+    this.light.shadow.radius = 2;
+    this.hemi = new T.HemisphereLight('#d1ebf1', '#a2a27d', 1.73);
+    this.scene.add(this.hemi, this.light, this.light.target);
+    this.sun = vec();
+    this.land = createLandscape(this.scene, this.low);
+    this.sets = createSets(this.scene, this.low);
+    this.dust = particles(this.scene);
+    this.air = smokeAndBirds(this.scene);
+    this.red = makePerson('red');
+    this.buddy = makeCreature('Pikachu');
+    this.sh = shadow(0.62);
+    this.psh = shadow(0.5);
+    this.scene.add(this.red, this.buddy, this.sh, this.psh);
+    this.buddyPos = vec();
+    this.buddyInit = false;
+    this.yaw = 0;
+    this.pitch = 0.34;
+    this.distance = 6.75;
+    this.aim = vec();
+    this.cameraPoint = vec();
+    this.cameraInit = false;
+    this.time = 0;
+    this.frames = 0;
+    this.fps = 60;
+    this.slow = 0;
+    this.fpsTime = 0;
+    this.fpsFrames = 0;
+    this.mode = 'title';
+    this.room = null;
+    this.indoor = new T.Scene();
+    this.indoor.background = new T.Color('#a7b9ac');
+    this.indoor.fog = new T.Fog('#a7b9ac', 19, 45);
+    this.indoor.add(new T.HemisphereLight('#fff4df', '#a9a88f', 2.0));
+    const lamp = new T.DirectionalLight('#ffe8bf', 2.02);
+    lamp.position.set(-4, 8, 6);
+    this.indoor.add(lamp);
+    this.roomCache = new Map();
+    this.relics = new Map();
+    this.happyUntil = 0;
+    this.battle = new BattleView();
+    this.wild = wildlife();
+    this.nearWild = [];
+    this.npcs = people.map((p) => ({ ...p }));
+    this.compass = 0;
+    this.target = vec();
+    this.timers = {};
+    this.surfMesh = null;
+    this.waterborne = false;
+    this.marker = new T.Mesh(
+      new T.OctahedronGeometry(0.114),
+      new T.MeshBasicMaterial({ color: '#ffdf75', depthTest: false }),
+    );
+    this.marker.renderOrder = 10;
+    this.scene.add(this.marker);
+    this.marker.visible = false;
+    this.frameMs = 16;
+    this.resize();
+    this.onResize = () => this.resize();
+    window.addEventListener('resize', this.onResize);
+  }
+  resize() {
+    const w = this.canvas.clientWidth || innerWidth,
+      h = this.canvas.clientHeight || innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.cam.aspect = w / h;
+    this.cam.updateProjectionMatrix();
+  }
+  rotate(dx, dy) {
+    this.yaw -= dx * 0.0063;
+    this.pitch = clamp(this.pitch + dy * 0.0047, 0.05, 1.06);
+  }
+  zoom(d) {
+    this.distance = clamp(this.distance + d * 0.008, 3.1, 12.6);
+  }
+  resetCamera() {
+    this.cameraInit = false;
+    this.buddyInit = false;
+    this.yaw = 0;
+    this.pitch = 0.34;
+  }
+  roomSet(b) {
+    if (this.room) {
+      this.indoor.remove(this.room.obj, this.room.patron, this.room.ps);
+      this.room = null;
+    }
+    if (b) {
+      if (!this.roomCache.has(b.id)) {
+        const room = interiorFor(b);
+        room.patron = makePerson(b.role);
+        room.patron.position.set(room.npc.x, 0, room.npc.z);
+        room.ps = shadow(0.64);
+        room.ps.position.set(room.npc.x, 0.084, room.npc.z);
+        this.roomCache.set(b.id, room);
+      }
+      this.room = this.roomCache.get(b.id);
+      this.indoor.add(this.room.obj, this.room.patron, this.room.ps);
+    }
+    const sc = b ? this.indoor : this.scene;
+    sc.add(this.red, this.buddy, this.sh, this.psh, this.marker);
+    this.resetCamera();
+    return this.room;
+  }
+  canMove(x, z, surf) {
+    if (this.room) {
+      if (Math.abs(x) > 6.42 || z < -4.32 || z > 5.28) return false;
+      if (Math.hypot(x - this.room.npc.x, z - this.room.npc.z) < 0.54) return false;
+      if (
+        Math.abs(x) < 2.45 &&
+        z < -2.06 &&
+        z > -3.64 &&
+        !['gym', 'league'].includes(this.roomKind)
+      )
+        return false;
+      return true;
+    }
+    return (
+      walkableGround(x, z, surf) &&
+      !this.sets.blocked(x, z) &&
+      !this.npcs.some(
+        (n) => n.obj?.visible && Math.hypot(x - n.x, z - n.z) < (n.id === 'snorlax' ? 1.08 : 0.37),
+      )
+    );
+  }
+  actor(group, kind, isPerson = false) {
+    group.obj = isPerson ? makePerson(kind) : makeCreature(kind);
+    this.scene.add(group.obj);
+    group.shadow = shadow(isPerson ? 0.6 : 0.47);
+    this.scene.add(group.shadow);
+  }
+  cheer() {
+    this.happyUntil = this.time + 3.3;
+  }
+  relicsAt(x, z, game, field) {
+    for (const s of sites) {
+      let obj = this.relics.get(s.id);
+      if (Math.hypot(s.x - x, s.z - z) > 48 || !querySite(game, field, s).visible) {
+        if (obj) obj.visible = false;
+        continue;
+      }
+      if (!obj) {
+        obj = made(makeRelic(s.kind));
+        obj.position.set(s.x, walkHeight(s.x, s.z), s.z);
+        obj.rotation.y = s.rot || 0;
+        this.scene.add(obj);
+        this.relics.set(s.id, obj);
+      }
+      obj.visible = true;
+    }
+  }
+  wilds(x, z, t, flags) {
+    this.nearWild = [];
+    for (const e of this.wild) {
+      let d = Math.hypot(e.baseX - x, e.baseZ - z);
+      if (d > 23 || e.hidden > t) {
+        if (e.obj) e.obj.visible = e.shadow.visible = false;
+        continue;
+      }
+      let nx = e.baseX + 1.1 * Math.sin(t * 0.28 + e.phase),
+        nz = e.baseZ + 0.73 * Math.sin(t * 0.38 + e.phase);
+      if (this.sets.blocked(nx, nz, 0.16)) {
+        nx = e.baseX;
+        nz = e.baseZ;
+      }
+      e.x = nx;
+      e.z = nz;
+      if (!e.obj) this.actor(e, e.species);
+      e.obj.visible = e.shadow.visible = true;
+      let h = walkHeight(nx, nz);
+      e.obj.position.set(nx, h, nz);
+      e.obj.rotation.y = Math.atan2(
+        0.31 * Math.cos(t * 0.28 + e.phase),
+        0.277 * Math.cos(t * 0.38 + e.phase),
+      );
+      animateActor(e.obj, t + e.phase, 0.34, 'walk');
+      e.shadow.position.set(nx, h + 0.035, nz);
+      this.nearWild.push(e);
+    }
+    for (const n of this.npcs) {
+      const d = Math.hypot(n.x - x, n.z - z);
+      if (d > 32 || (n.id === 'snorlax' && flags?.snorlax)) {
+        if (n.obj) n.obj.visible = n.shadow.visible = false;
+        continue;
+      }
+      if (!n.obj) this.actor(n, n.id === 'snorlax' ? 'Snorlax' : n.role, n.id !== 'snorlax');
+      n.obj.visible = n.shadow.visible = true;
+      const h = walkHeight(n.x, n.z);
+      n.obj.position.set(n.x, h, n.z);
+      n.obj.rotation.y = d < 3 ? Math.atan2(x - n.x, z - n.z) : n.rot;
+      animateActor(n.obj, t + n.x * 0.35, 0, 'idle');
+      n.shadow.position.set(n.x, h + 0.04, n.z);
+    }
+  }
+  buddyAt(x, z, h, dt, move, face, inRoom, title, t) {
+    const p = this.buddyPos;
+    if (title) {
+      p.set(-7.77, height(-7.77, 104.4), 104.4);
+      this.buddy.rotation.y = -0.63;
+      this.buddyInit = false;
+    } else {
+      let target = vec(
+        x - Math.sin(face) * 1.12 + 0.61 * Math.cos(face),
+        0,
+        z - Math.cos(face) * 1.12 - 0.61 * Math.sin(face),
+      );
+      if (!this.buddyInit || Math.hypot(p.x - x, p.z - z) > 7) {
+        p.copy(target);
+        this.buddyInit = true;
+      }
+      const dist = Math.hypot(x - p.x, z - p.z),
+        f = 1 - Math.exp(-dt * (dist > 2.6 ? 6.5 : 3.6));
+      if (dist > 1.4 || move > 0.2) {
+        const dx = target.x - p.x,
+          dz = target.z - p.z;
+        if (Math.abs(dx) + Math.abs(dz) > 0.1)
+          this.buddy.rotation.y = dirLerp(
+            this.buddy.rotation.y,
+            Math.atan2(dx, dz),
+            Math.min(1, dt * 7.5),
+          );
+        p.x += dx * f;
+        p.z += dz * f;
+      } else if (!move)
+        this.buddy.rotation.y = dirLerp(
+          this.buddy.rotation.y,
+          Math.atan2(x - p.x, z - p.z),
+          Math.min(1, dt * 1.2),
+        );
+      p.y = inRoom ? 0.06 : walkHeight(p.x, p.z);
+    }
+    this.buddy.position.copy(p);
+    this.psh.position.set(p.x, p.y + 0.038, p.z);
+    animateActor(this.buddy, t + 0.45, move, t < this.happyUntil ? 'happy' : 'idle');
+  }
+  render(data, dt, rawDt) {
+    this.frames++;
+    this.frameMs = rawDt * 1000;
+    this.time += dt;
+    const t = this.time,
+      {
+        state,
+        title,
+        local,
+        move = 0,
+        face = Math.PI,
+        reduced,
+        photo,
+        marker,
+        daySeconds = 0,
+      } = data;
+    const inRoom = !!this.room;
+    let x = local.x,
+      z = local.z;
+    if (this.battle.active) {
+      const c = this.battle.update(t, dt, this.cam.aspect, reduced);
+      this.finish.render(this.battle.scene, c);
+      this.tickPerf(rawDt);
+      return;
+    }
+    if (title) {
+      x = -8.65;
+      z = 103.3;
+    }
+    let h = inRoom ? 0.065 : walkHeight(x, z);
+    this.red.position.set(x, h, z);
+    this.red.rotation.y = title ? -0.72 : face;
+    this.sh.position.set(x, h + 0.04, z);
+    animateActor(this.red, t, move, 'idle');
+    this.buddyAt(x, z, h, dt, move, face, inRoom, title, t);
+    this.buddy.visible = this.psh.visible =
+      title || state.party.some((p) => p.species === 'Pikachu' && p.hp > 0);
+    const board =
+      (!title && !inRoom && shore(x, z) < -0.7 && pathInfo(x, z).d > 2.12) ||
+      (!title && !inRoom && shore(x, z) < -0.7 && pathInfo(x, z).route?.water);
+    this.waterborne = !!board;
+    if (board) {
+      if (!this.surfMesh) {
+        this.surfMesh = new T.Mesh(
+          new T.SphereGeometry(1, 24, 10),
+          new T.MeshStandardMaterial({ color: '#72a9ad', roughness: 0.47 }),
+        );
+        this.scene.add(this.surfMesh);
+      }
+      this.surfMesh.visible = true;
+      this.surfMesh.position.set(x, 0.19 + 0.035 * Math.sin(t * 1.9), z);
+      this.surfMesh.scale.set(0.67, 0.19, 1.21);
+      this.surfMesh.rotation.y = face;
+      this.red.position.y = 0.34;
+      this.buddy.position.set(x - Math.sin(face) * 0.69, 0.34, z - Math.cos(face) * 0.69);
+    } else if (this.surfMesh) this.surfMesh.visible = false;
+    if (marker && !title) {
+      this.marker.visible = true;
+      this.marker.position.set(
+        marker.x,
+        (inRoom ? 0.05 : walkHeight(marker.x, marker.z)) +
+          (marker.h || 2.18) +
+          Math.sin(t * 3) * 0.075,
+        marker.z,
+      );
+      this.marker.rotation.y = t * 1.75;
+    } else this.marker.visible = false;
+    const fit = 1 - Math.exp(-dt * 8),
+      target = this.target,
+      desired = vec();
+    if (title) {
+      const phase = reduced ? 0 : Math.sin(t * 0.062),
+        aspect = this.cam.aspect,
+        portrait = aspect < 0.89;
+      desired.set(
+        -12.4 + phase * 0.43,
+        height(-12, 108) + 2.08 + (portrait ? 0.8 : 0),
+        108.4 + phase * 0.21 + (portrait ? 2.15 : 0),
+      );
+      target.set(portrait ? -7.5 : -6.5, h + (portrait ? 1.02 : 1.33), portrait ? 100 : 94.7);
+      this.cam.fov = portrait ? 57 : 51;
+    } else if (inRoom) {
+      const back = photo ? this.distance : 6.55,
+        ang = photo ? this.yaw : 0;
+      desired.set(
+        x * 0.55 + Math.sin(ang) * back,
+        photo ? 3.5 + this.pitch * 2 : 3.65,
+        z * 0.46 + Math.cos(ang) * back,
+      );
+      target.set(x * 0.69, 1.0, z * 0.64 - 1.2);
+      this.cam.fov = 49;
+      animateActor(this.room.patron, t + 0.8, 0, 'idle');
+    } else {
+      const dist = this.distance * (this.cam.aspect < 0.8 ? 1.16 : 1),
+        yaw = this.yaw,
+        pitch = this.pitch;
+      const desiredAim = vec(x, h + 1.22, z);
+      if (!this.cameraInit) this.aim.copy(desiredAim);
+      else this.aim.lerp(desiredAim, fit);
+      target.copy(this.aim);
+      let horiz = Math.cos(pitch) * dist,
+        v = Math.sin(pitch) * dist + 0.32;
+      let sx = Math.sin(yaw),
+        sz = Math.cos(yaw),
+        seg = 0.44;
+      for (let d = 0.78; d < horiz; d += seg) {
+        let tx = target.x + sx * d,
+          tz = target.z + sz * d,
+          ty = target.y + (v * d) / horiz;
+        if (this.sets.blocked(tx, tz, 0.18, ty) || height(tx, tz) > ty - 0.18) {
+          let frac = Math.max(0.22, (d - 0.35) / horiz);
+          horiz *= frac;
+          v *= frac;
+          break;
+        }
+      }
+      desired.set(target.x + sx * horiz, target.y + v, target.z + sz * horiz);
+      desired.y = Math.max(desired.y, height(desired.x, desired.z) + 0.47);
+      this.cam.fov = photo ? 44 : 51;
+    }
+    if (!this.cameraInit || title !== this.wasTitle) {
+      this.cameraPoint.copy(desired);
+      this.cameraInit = true;
+    } else this.cameraPoint.lerp(desired, 1 - Math.exp(-dt * (title ? 2.4 : 11)));
+    this.wasTitle = title;
+    this.cam.position.copy(this.cameraPoint);
+    this.cam.lookAt(target);
+    this.cam.updateProjectionMatrix();
+    if (!inRoom) {
+      const ph = (title ? 0 : daySeconds) * 0.00215 + 0.89,
+        el = 0.1 + 0.75 * Math.sin(ph),
+        day = clamp((el + 0.14) / 0.55, 0.085, 1),
+        dusk = 1 - clamp(Math.abs(el - 0.19) / 0.34);
+      this.sun
+        .set(-0.78 * Math.cos(ph * 0.54), Math.max(0.13, el), -0.6 + 0.5 * Math.sin(ph * 0.83))
+        .normalize();
+      this.light.position.set(x + this.sun.x * 49, h + this.sun.y * 49, z + this.sun.z * 49);
+      this.light.target.position.set(x, h, z);
+      this.light.intensity = 0.34 + day * 1.75;
+      this.light.color.set('#fff0d1').lerp(new T.Color('#ffc78b'), dusk * 0.61);
+      this.hemi.intensity = 0.61 + day * 1.05;
+      this.hemi.color.set('#cfe8ee').lerp(new T.Color('#7b9fbf'), 1 - day);
+      this.fog.color.set('#c1d2c5').lerp(new T.Color('#53728a'), 1 - day);
+      this.fog.density = 0.0061;
+      this.land.update(
+        x,
+        z,
+        t * (reduced ? 0.18 : 1),
+        this.cam,
+        this.sun,
+        day,
+        dusk,
+        this.fog.color,
+      );
+      this.sets.update(x, z, t, reduced);
+      this.wilds(x, z, t, state.flags);
+      this.relicsAt(x, z, state, data.field);
+      this.dust(x, z, t, day);
+      this.air(x, z, t);
+    }
+    this.finish.render(inRoom ? this.indoor : this.scene, this.cam);
+    this.tickPerf(rawDt);
+  }
+  tickPerf(dt) {
+    this.fpsTime += dt;
+    this.fpsFrames++;
+    if (this.fpsTime < 1.3) return;
+    this.fps = this.fpsFrames / this.fpsTime;
+    if (this.frames > 35) {
+      this.slow = this.fps < 30 ? this.slow + 1 : Math.max(0, this.slow - 1);
+      if (this.slow >= 3 && this.cap > 0.68) {
+        this.cap = Math.max(0.66, this.cap * 0.85);
+        this.renderer.setPixelRatio(this.cap);
+        this.resize();
+        this.slow = 0;
+      }
+    }
+    this.fpsTime = 0;
+    this.fpsFrames = 0;
+  }
+}

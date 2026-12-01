@@ -1,0 +1,18 @@
+{
+  "name": "kanto-yellow-field-edition",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An unofficial, handcrafted 3D Pokémon Yellow browser adventure.",
+  "type": "module",
+  "scripts": {
+    "dev": "bun tools/serve.js --dev",
+    "start": "bun tools/serve.js",
+    "build": "bun tools/build.js",
+    "test": "bun test tests src/art/actors/actors.test.js",
+    "qa:browser": "bun tools/qa-server.js",
+    "check": "bun run test && bun tools/build.js"
+  },
+  "dependencies": {
+    "three": "0.181.2"
+  }
+}

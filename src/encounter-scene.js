@@ -1,0 +1,378 @@
+import * as T from 'three';
+import { makeCreature, makePerson, animateActor } from './art/actors.js';
+import { makeProp } from './art/scenery.js';
+import { gymSet } from './arena.js';
+import { piece, cube, made } from './setpieces.js';
+import { rand32, clamp } from './atlas.js';
+const pallet = {
+  electric: 0xffd551,
+  fire: 0xff8951,
+  water: 0x72d8ed,
+  grass: 0x99da78,
+  poison: 0xbb8fe0,
+  psychic: 0xec88ba,
+  rock: 0xd3ad7e,
+  ground: 0xb99766,
+  bug: 0xbfd67d,
+  fighting: 0xff986f,
+  ice: 0xb3eaff,
+  ghost: 0xa899dc,
+  flying: 0xb8dad8,
+  normal: 0xffefcb,
+  ball: 0xffb755,
+};
+const sphere = new T.SphereGeometry(1, 12, 8),
+  cyl = new T.CylinderGeometry(1, 1, 1, 32),
+  rock = new T.IcosahedronGeometry(1, 0),
+  ring = new T.TorusGeometry(1, 0.047, 6, 40);
+const lmat = (c) => new T.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false });
+function shadowTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d'),
+    r = ctx.createRadialGradient(32, 32, 1, 32, 32, 32);
+  r.addColorStop(0, 'rgba(25,39,32,.57)');
+  r.addColorStop(0.48, 'rgba(25,39,32,.33)');
+  r.addColorStop(1, 'rgba(25,39,32,0)');
+  ctx.fillStyle = r;
+  ctx.fillRect(0, 0, 64, 64);
+  return new T.CanvasTexture(c);
+}
+let shadowMat;
+export function shadow(size = 0.8) {
+  shadowMat ??= new T.MeshBasicMaterial({
+    map: shadowTexture(),
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const m = new T.Mesh(
+    new T.PlaneGeometry(size * 2.2, size * 1.6).rotateX(-Math.PI / 2),
+    shadowMat,
+  );
+  m.renderOrder = 1;
+  return m;
+}
+function stageEnv(biome, indoor, town) {
+  const g = new T.Group(),
+    rng = rand32(90),
+    cave = biome === 'cave' || biome === 'plateau',
+    sea = biome === 'coast' || biome === 'island',
+    grass = biome === 'forest' ? '#98b573' : cave ? '#acaa8b' : sea ? '#d7c69a' : '#b5c783';
+  const disc = (color, x, y, z, r, h, s = 1) => piece(g, cyl, color, x, y, z, r, h, r * s);
+  if (indoor) {
+    const court = new T.Group();
+    gymSet(court, town);
+    court.position.y = -0.058;
+    g.add(court);
+  } else {
+    cube(g, grass, 0, -0.25, 0, 130, 0.48, 110);
+    for (let i = 0; i < 3; i++) {
+      const n = 36,
+        poss = [],
+        inds = [],
+        colors = [];
+      for (let j = 0; j <= n; j++) {
+        const x = -65 + (j * 130) / n,
+          y =
+            (i + 1) * 2 +
+            3.7 * Math.sin(j * 0.68 + i * 0.91) +
+            2.8 * Math.sin(j * 1.46 + i) +
+            rng() * 2;
+        poss.push(x, -1, -21 - i * 9, x, y, -21 - i * 9);
+        if (j < n) {
+          let k = 2 * j;
+          inds.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
+        }
+      }
+      let geom = new T.BufferGeometry();
+      geom.setAttribute('position', new T.Float32BufferAttribute(poss, 3));
+      geom.setIndex(inds);
+      geom.computeVertexNormals();
+      const mesh = new T.Mesh(
+        geom,
+        new T.MeshBasicMaterial({
+          color: ['#94ad92', '#9db8ad', '#b3c9be'][i],
+          side: T.DoubleSide,
+        }),
+      );
+      g.add(mesh);
+    }
+    const cache = {};
+    for (let i = 0; i < 36; i++) {
+      const x = (rng() - 0.5) * 66,
+        z = -7 - rng() * 16;
+      if (Math.abs(x) < 3 && z > -10) continue;
+      let kind = cave ? 'boulder' : sea ? 'palm' : rng() < 0.47 ? 'oak' : 'birch';
+      cache[kind] ??= made(makeProp(kind, { variant: 1 }));
+      const tree = cache[kind].clone();
+      tree.position.set(x, 0, z);
+      tree.scale.setScalar(cave ? 1 + rng() * 2 : 0.68 + rng() * 0.55);
+      g.add(tree);
+    }
+    for (let i = 0; i < 200; i++) {
+      const x = (rng() - 0.5) * 32,
+        z = (rng() - 0.5) * 21;
+      if (Math.abs(z) < 2.6 && Math.abs(x) < 3.4) continue;
+      const mat = ['#acba7e', '#c7ce90', '#96ad74', '#e2dc9f'][i % 4];
+      piece(g, rock, mat, x, 0.045, z, 0.08 + rng() * 0.17, 0.08 + rng() * 0.16, 0.12);
+    }
+    disc(cave ? '#c0b39b' : sea ? '#dfcf9e' : '#c2c888', -1.67, -0.013, 0.66, 1.5, 0.038, 0.71);
+    disc(cave ? '#c0b39b' : sea ? '#dfcf9e' : '#c2c888', 1.74, -0.013, -0.7, 1.48, 0.04, 0.7);
+  }
+  const result = made(g);
+  return result;
+}
+function ballModel() {
+  const g = new T.Group();
+  const half = (color, start) =>
+    new T.Mesh(
+      new T.SphereGeometry(0.16, 16, 10, 0, Math.PI * 2, start, Math.PI / 2),
+      new T.MeshStandardMaterial({ color }),
+    );
+  g.add(half(0xc94e41, 0), half(0xf3e8ce, Math.PI / 2));
+  const belt = new T.Mesh(
+    new T.CylinderGeometry(0.163, 0.163, 0.032, 16),
+    new T.MeshStandardMaterial({ color: 0x34424a }),
+  );
+  g.add(belt);
+  piece(g, sphere, '#34424a', 0, 0, 0.15, 0.056, 0.056, 0.02);
+  piece(g, sphere, '#ffefcb', 0, 0, 0.165, 0.035, 0.035, 0.014);
+  return g;
+}
+export class BattleView {
+  constructor() {
+    this.scene = new T.Scene();
+    this.scene.background = new T.Color('#b9d2c6');
+    this.scene.fog = new T.FogExp2('#b6cbbd', 0.026);
+    this.cam = new T.PerspectiveCamera(42, 1, 0.08, 170);
+    this.env = null;
+    this.a = null;
+    this.b = null;
+    this.shadows = [shadow(1.05), shadow(1.1)];
+    this.shadows.forEach((s) => this.scene.add(s));
+    this.fxGroup = new T.Group();
+    this.scene.add(this.fxGroup);
+    this.ball = ballModel();
+    this.scene.add(this.ball);
+    this.ball.visible = false;
+    this.hemi = new T.HemisphereLight('#e1edf0', '#9ba990', 1.68);
+    this.scene.add(this.hemi);
+    const light = new T.DirectionalLight('#fff1d7', 2.05);
+    light.position.set(-4.7, 7, 6);
+    light.castShadow = true;
+    light.shadow.mapSize.set(1024, 1024);
+    Object.assign(light.shadow.camera, {
+      left: -6.9,
+      right: 6.9,
+      top: 6.9,
+      bottom: -6.9,
+      near: 0.6,
+      far: 28,
+    });
+    light.shadow.camera.updateProjectionMatrix();
+    light.shadow.normalBias = 0.018;
+    light.shadow.bias = -0.00024;
+    this.scene.add(light);
+    this.fx = null;
+    this.active = false;
+    this.encounterAge = 0;
+    this.red = makePerson('red');
+    this.red.position.set(-3.1, 0.005, -1.64);
+    this.red.rotation.y = 1.09;
+    this.scene.add(this.red);
+    this.trainerShadow = shadow(0.66);
+    this.redShadow = shadow(0.67);
+    this.redShadow.position.set(-3.1, 0.035, -1.64);
+    this.scene.add(this.redShadow, this.trainerShadow);
+    this.bits = Array.from({ length: 25 }, (_, i) => {
+      const mesh = new T.Mesh(i < 2 ? ring : i % 3 ? rock : sphere, lmat(0xffd886));
+      this.fxGroup.add(mesh);
+      return mesh;
+    });
+    this.bolt = new T.Line(
+      new T.BufferGeometry().setAttribute(
+        'position',
+        new T.Float32BufferAttribute(new Float32Array(30), 3),
+      ),
+      new T.LineBasicMaterial({ color: 0xffed95, transparent: true }),
+    );
+    this.fxGroup.add(this.bolt);
+    this.fxGroup.visible = false;
+  }
+  setActor(which, name) {
+    if (this[which]?.userData.fieldName === name) return;
+    if (this[which]) this.scene.remove(this[which]);
+    const m = makeCreature(name);
+    m.userData.fieldName = name;
+    const h = m.userData.height || 1;
+    m.scale.setScalar(
+      name === 'Onix' ? 1.31 : /Gyarados|Dragonite|Snorlax/.test(name) ? 1.16 : h < 0.78 ? 1.13 : 1,
+    );
+    m.userData.battleHeight = h * m.scale.y;
+    this[which] = m;
+    this.scene.add(m);
+  }
+  enter(state, biome, room) {
+    let k = (room ? 'room:' + room.town : biome) || 'route1';
+    if (k !== this.key) {
+      if (this.env) {
+        this.scene.remove(this.env);
+        this.env.geometry.dispose();
+      }
+      this.key = k;
+      this.env = stageEnv(biome, !!room, room?.town);
+      this.scene.add(this.env);
+      this.scene.background.set(room ? '#b7baa8' : '#b8d3ce');
+      this.scene.fog.color.copy(this.scene.background);
+    }
+    if (!this.active) this.encounterAge = 0;
+    const id = state.battle.opponentId,
+      who = state.battle.trainer,
+      role =
+        {
+          brock: 'brock',
+          misty: 'misty',
+          'lt. surge': 'surge',
+          erika: 'erika',
+          koga: 'koga',
+          sabrina: 'sabrina',
+          blaine: 'blaine',
+          giovanni: 'giovanni',
+          lorelei: 'lorelei',
+          bruno: 'bruno',
+          agatha: 'agatha',
+          lance: 'lance',
+        }[String(who).toLowerCase()] ||
+        (/jessie/.test(id)
+          ? 'jessie'
+          : /blue|champion/.test(id)
+            ? 'blue'
+            : /bug/.test(id)
+              ? 'bugcatcher'
+              : 'hiker');
+    if (who && this.trainerRole !== role) {
+      if (this.trainerActor) this.scene.remove(this.trainerActor);
+      this.trainerActor = makePerson(role);
+      this.trainerActor.position.set(3.78, 0.005, -2.45);
+      this.trainerActor.rotation.y = -1.0;
+      this.scene.add(this.trainerActor);
+      this.trainerRole = role;
+    }
+    if (this.trainerActor) this.trainerActor.visible = !!who;
+    this.trainerShadow.visible = !!who;
+    this.trainerShadow.position.set(3.78, 0.035, -2.45);
+    this.setActor('a', state.party[state.battle.active].species);
+    this.setActor('b', state.battle.enemy.species);
+    this.active = true;
+  }
+  effect(type = 'normal', enemyType = 'normal') {
+    this.fx = { type, enemyType, age: 0 };
+  }
+  leave() {
+    this.active = false;
+    this.fx = null;
+    this.fxGroup.visible = false;
+    this.ball.visible = false;
+  }
+  update(t, dt, aspect, reduced) {
+    this.cam.aspect = aspect;
+    this.cam.fov = aspect < 0.88 ? 55 : 40;
+    this.cam.updateProjectionMatrix();
+    const f = this.fx;
+    if (f) f.age += dt;
+    let swap = f?.age > 0.46 && f?.type !== 'ball',
+      tm = f ? (f.age - (swap ? 0.46 : 0)) / 0.39 : 1,
+      act = f && tm >= 0 && tm < 1,
+      phase = act ? Math.sin(tm * Math.PI) : 0,
+      lunge = reduced ? 0 : phase * 0.45,
+      type = f ? (swap ? f.enemyType : f.type) : 'normal';
+    const A = new T.Vector3(-1.54, 0, 0.66),
+      B = new T.Vector3(1.68, 0, -0.67),
+      from = swap ? B : A,
+      to = swap ? A : B;
+    this.a.position.copy(A);
+    this.b.position.copy(B);
+    this.a.rotation.y = Math.atan2(B.x - A.x, B.z - A.z);
+    this.b.rotation.y = this.a.rotation.y + Math.PI;
+    if (act) {
+      (swap ? this.b : this.a).position.lerp(to, lunge * 0.36);
+      (swap ? this.a : this.b).position.y = tm > 0.55 ? Math.abs(Math.sin(tm * 27)) * 0.095 : 0;
+    }
+    this.shadows[0].position.set(this.a.position.x, 0.031, this.a.position.z);
+    this.shadows[1].position.set(this.b.position.x, 0.031, this.b.position.z);
+    animateActor(this.a, t, 0, act && !swap ? 'attack' : 'idle');
+    animateActor(this.b, t + 1.4, 0, act && swap ? 'attack' : 'idle');
+    this.fxGroup.visible = !!act;
+    this.ball.visible = !!(act && type === 'ball');
+    if (act) {
+      const col = pallet[type] || pallet.normal,
+        hit = to.clone().add(new T.Vector3(0, 0.78, 0)),
+        origin = from.clone().add(new T.Vector3(0, 0.75, 0)),
+        point = origin.clone().lerp(hit, clamp(tm * 1.6));
+      if (this.ball.visible) {
+        this.ball.position.copy(point);
+        this.ball.position.y += Math.sin(tm * Math.PI) * 1.2;
+        this.ball.rotation.x = -tm * 9;
+      }
+      for (let i = 0; i < this.bits.length; i++) {
+        let m = this.bits[i],
+          theta = i * 2.399 + 0.12 * t,
+          rx = Math.cos(theta),
+          rz = Math.sin(theta),
+          burst = clamp((tm - 0.46) * 2),
+          s =
+            (i < 2 ? 0.27 + 0.78 * burst : 0.025 + 0.072 * (1 - burst)) *
+            (type === 'ball' ? 1 : 1.15);
+        m.scale.setScalar(s);
+        m.material.color.setHex(i % 4 === 0 ? 0xfffae2 : col);
+        m.material.opacity =
+          type === 'ball' && tm < 0.5 ? 0 : (i < 2 ? 0.57 : 0.93) * Math.sin(tm * Math.PI);
+        m.position.copy(point);
+        m.position.x += rx * (burst * (i < 2 ? 0.06 : 0.74));
+        m.position.z += rz * burst * 0.37;
+        m.position.y += i < 2 ? 0.04 : Math.sin(i * 3.8) * 0.7 * burst;
+        m.rotation.set(0.26 + i * 0.03, t + i, theta);
+      }
+      this.bolt.visible = type === 'electric';
+      if (this.bolt.visible) {
+        let attr = this.bolt.geometry.attributes.position;
+        for (let i = 0; i < 10; i++) {
+          const p = origin.clone().lerp(point, i / 9);
+          if (i !== 0 && i !== 9) {
+            p.y += Math.sin(i * 2.3 + tm * 38) * 0.31;
+            p.z += Math.cos(i * 3.7 + tm * 32) * 0.14;
+          }
+          attr.setXYZ(i, p.x, p.y, p.z);
+        }
+        attr.needsUpdate = true;
+        this.bolt.frustumCulled = false;
+      }
+    }
+    if (f && f.age > (f.type === 'ball' ? 0.46 : 0.9)) {
+      this.fx = null;
+      this.fxGroup.visible = false;
+      this.ball.visible = false;
+    }
+    animateActor(this.red, t + 0.4, 0, 'battle');
+    if (this.trainerActor?.visible) animateActor(this.trainerActor, t + 0.92, 0, 'battle');
+    this.encounterAge += dt;
+    const scaleRoom = Math.max(
+      0,
+      Math.max(this.a.userData.battleHeight, this.b.userData.battleHeight) - 1.6,
+    );
+    let distance =
+      (aspect < 0.9 ? 1.27 : 1) +
+      scaleRoom * 0.17 +
+      (reduced ? 0 : 0.13 * Math.exp(-this.encounterAge * 3));
+    const shake = reduced || !act ? 0 : Math.sin(tm * 48) * 0.033 * phase;
+    this.cam.position.set(
+      (-0.8 + Math.sin(t * 0.18) * 0.15) * distance + shake,
+      1.56 * distance,
+      5.75 * distance,
+    );
+    this.cam.lookAt(0.1, (aspect < 0.85 ? 0.48 : 0.33) + scaleRoom * 0.36, -0.2);
+    return this.cam;
+  }
+}

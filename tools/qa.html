@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kanto • browser playtest</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #182a2d;
+        color: #f9efcf;
+        font: 15px system-ui;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        padding: 8px 16px;
+        gap: 12px;
+        height: 48px;
+      }
+      button {
+        background: #e8c86c;
+        color: #223736;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      iframe {
+        width: 100%;
+        height: calc(100dvh - 80px);
+        border: none;
+      }
+      #status {
+        font-size: 13px;
+      }
+      #log {
+        margin: 0;
+        padding: 3px 16px;
+        height: 29px;
+        overflow: auto;
+        color: #bad0b4;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Kanto • QA</b><button id="run">Run playtest</button
+      ><span id="status" role="status">Ready. Uses a separate test save.</span>
+    </header>
+    <iframe id="game" title="Test game"></iframe>
+    <pre id="log"></pre>
+    <script type="module" src="./qa.js"></script>
+  </body>
+</html>

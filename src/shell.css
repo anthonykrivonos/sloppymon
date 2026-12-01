@@ -1,0 +1,125 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#game {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #203d39;
+}
+body {
+  font:
+    16px/1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: #f9f2d9;
+  -webkit-tap-highlight-color: transparent;
+}
+#game {
+  position: relative;
+  isolation: isolate;
+}
+#world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: 0;
+  touch-action: none;
+  cursor: grab;
+}
+#world:active {
+  cursor: grabbing;
+}
+#interface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+#interface button,
+#interface a,
+#interface input,
+#interface select {
+  pointer-events: auto;
+}
+#boot {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  text-align: center;
+  background: radial-gradient(ellipse at 55% 32%, #37564a, #172f31 64%, #13282c);
+  padding: 2rem;
+  color: #fff1ce;
+}
+#boot[hidden] {
+  display: none;
+}
+#boot small {
+  letter-spacing: 0.3em;
+  font-weight: 650;
+  font-size: 0.65rem;
+  color: #d1c69e;
+}
+.boot-mark {
+  font:
+    italic 66px/1 Georgia,
+    serif;
+  color: #f1c652;
+}
+#boot h1 {
+  font:
+    normal clamp(27px, 4vw, 45px) / 1.1 Georgia,
+    serif;
+  margin: 0.45rem 0;
+}
+#boot p {
+  max-width: 500px;
+}
+#boot button {
+  border: 0;
+  background: #f2ca69;
+  color: #233e35;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.boot-line {
+  margin-top: 1.4rem;
+  width: 140px;
+  height: 2px;
+  background: #587466;
+  overflow: hidden;
+}
+.boot-line:after {
+  display: block;
+  background: #edcb72;
+  width: 45%;
+  height: 100%;
+  content: '';
+  animation: track 1.5s ease-in-out infinite;
+}
+@keyframes track {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-line:after {
+    animation: none;
+  }
+}

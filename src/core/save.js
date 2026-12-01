@@ -1,0 +1,273 @@
+import {
+  BADGES,
+  BIOMES,
+  GYMS,
+  LEAGUE,
+  LEGENDARIES,
+  LEGEND_BY_SPECIES,
+  legendaryUnlocked,
+  SPECIES,
+  trainerFor,
+} from './content.js';
+import {
+  VERSION,
+  SPAWN,
+  PARTY_LIMIT,
+  clamp,
+  createGame,
+  createMonster,
+  record,
+  rest,
+} from './state.js';
+import { copyForm, freshStages } from './battle.js';
+
+export const serialize = (state) => JSON.stringify(state);
+const object = (obj) => obj !== null && typeof obj === 'object' && !Array.isArray(obj);
+const integer = (v, fallback, lo, hi) => (Number.isSafeInteger(v) ? clamp(v, lo, hi) : fallback);
+const position = (p) =>
+  object(p) && [p.x, p.z].every((n) => Number.isFinite(n) && Math.abs(n) <= 10000)
+    ? { x: p.x, z: p.z }
+    : { ...SPAWN };
+const known = (id) => typeof id === 'string' && Object.hasOwn(SPECIES, id);
+function restoreMonster(raw) {
+  if (
+    !object(raw) ||
+    !known(raw.species) ||
+    !Number.isInteger(raw.level) ||
+    raw.level < 1 ||
+    raw.level > 100
+  )
+    return null;
+  const mon = createMonster(raw.species, raw.level);
+  mon.hp = integer(raw.hp, mon.maxHp, 0, mon.maxHp);
+  mon.xp = integer(raw.xp, 0, 0, Math.max(0, mon.xpNext - 1));
+  mon.status = ['sleep', 'paralysis', 'poison'].includes(raw.status) ? raw.status : null;
+  mon.sleepTurns = mon.status === 'sleep' ? integer(raw.sleepTurns, 2, 1, 2) : 0;
+  if (Array.isArray(raw.moves)) {
+    for (const move of mon.moves) {
+      const saved = raw.moves.slice(0, 4).find((m) => object(m) && m.name === move.name);
+      if (saved) move.pp = integer(saved.pp, move.maxPp, 0, move.maxPp);
+    }
+  }
+  return mon;
+}
+function restoreForm(mon, raw) {
+  const form = raw?.form;
+  if (
+    mon.species !== 'Ditto' ||
+    !object(form) ||
+    !known(form.species) ||
+    form.species === 'Ditto' ||
+    !Number.isInteger(form.level) ||
+    form.level < 1 ||
+    form.level > 100
+  )
+    return;
+  copyForm(
+    mon,
+    createMonster(form.species, form.level),
+    integer(form.pp, 0, 0, mon.moves[0].maxPp - 1),
+  );
+  if (Array.isArray(raw.moves))
+    for (const move of mon.moves) {
+      const slot = raw.moves.slice(0, 4).find((m) => object(m) && m.name === move.name);
+      if (slot) move.pp = integer(slot.pp, 5, 0, 5);
+    }
+}
+function stages(raw) {
+  const result = freshStages();
+  if (object(raw))
+    for (const stat of Object.keys(result)) result[stat] = integer(raw[stat], 0, -6, 6);
+  return result;
+}
+function restoreBattle(raw, state, rawParty) {
+  if (!object(raw) || typeof raw.opponentId !== 'string' || !['wild', 'trainer'].includes(raw.kind))
+    return null;
+  const enemy = restoreMonster(raw.enemy);
+  if (!enemy?.hp || !Array.isArray(raw.remaining) || raw.remaining.length > 5) return null;
+  const remaining = raw.remaining.map(restoreMonster);
+  if (remaining.some((mon) => !mon?.hp)) return null;
+  const active = raw.active;
+  if (!Number.isInteger(active) || !state.party[active]?.hp) return null;
+  const id = raw.opponentId,
+    isWild = raw.kind === 'wild';
+  let trainer = null,
+    total = 1,
+    defeated = 0,
+    biome = null;
+  if (isWild) {
+    if (remaining.length) return null;
+    if (id === 'snorlax') {
+      if (
+        !state.flags.flute ||
+        state.flags.snorlax ||
+        enemy.species !== 'Snorlax' ||
+        enemy.level !== 22
+      )
+        return null;
+    } else if (Object.hasOwn(LEGENDARIES, id)) {
+      const site = LEGENDARIES[id];
+      if (
+        !legendaryUnlocked(state, site) ||
+        state.flags[site.flag] ||
+        state.dex.caught.includes(site.species) ||
+        site.species !== enemy.species ||
+        site.level !== enemy.level ||
+        site.biome !== raw.biome
+      )
+        return null;
+      biome = site.biome;
+    } else if (id === 'wild' && typeof raw.biome === 'string' && Object.hasOwn(BIOMES, raw.biome)) {
+      biome = raw.biome;
+      const field = BIOMES[biome];
+      // A visible map actor may be a visitor outside the weighted grass pool; its level still belongs to the habitat.
+      if (
+        Object.hasOwn(LEGEND_BY_SPECIES, enemy.species) ||
+        enemy.level < field.min ||
+        enemy.level > field.max
+      )
+        return null;
+    } else return null;
+  } else {
+    const t = trainerFor(id, state.flags);
+    if (!t || (!state.flags.dex && id !== 'blue') || (t.flag && state.flags[t.flag])) return null;
+    if (t.badge && GYMS.find((g) => !state.badges.includes(g.badge))?.id !== id) return null;
+    const step = LEAGUE.findIndex((entry) => entry.id === id);
+    if (step >= 0 && (state.badges.length !== BADGES.length || step !== state.flags.leagueStep))
+      return null;
+    trainer = t.name;
+    total = t.team.length;
+    defeated = raw.defeated;
+    if (
+      !Number.isInteger(defeated) ||
+      defeated < 0 ||
+      defeated >= total ||
+      remaining.length !== total - defeated - 1
+    )
+      return null;
+    const squad = [enemy, ...remaining];
+    if (
+      !squad.every(
+        (m, i) => m.species === t.team[defeated + i][0] && m.level === t.team[defeated + i][1],
+      )
+    )
+      return null;
+  }
+  const participants = Array.isArray(raw.participants)
+    ? [
+        ...new Set(
+          raw.participants
+            .slice(0, PARTY_LIMIT)
+            .filter((i) => Number.isInteger(i) && i >= 0 && i < state.party.length),
+        ),
+      ]
+    : [];
+  if (!participants.includes(active)) participants.push(active);
+  const log = Array.isArray(raw.log)
+    ? raw.log
+        .slice(-24)
+        .filter((s) => typeof s === 'string')
+        .map((s) => s.slice(0, 500))
+    : [];
+  if (!log.length)
+    log.push(
+      trainer ? `${trainer} sent out ${enemy.species}.` : `A wild ${enemy.species} appeared.`,
+    );
+  // Only a verified, live battle may restore a borrowed form. Boxed or out-of-battle Ditto are always themselves.
+  restoreForm(state.party[active], rawParty[active]);
+  restoreForm(enemy, raw.enemy);
+  record(state.dex, enemy.species);
+  return {
+    kind: raw.kind,
+    opponentId: id,
+    trainer,
+    biome,
+    active,
+    enemy,
+    remaining,
+    total,
+    defeated,
+    turn: integer(raw.turn, 0, 0, Number.MAX_SAFE_INTEGER),
+    participants,
+    playerStages: stages(raw.playerStages),
+    enemyStages: stages(raw.enemyStages),
+    log,
+  };
+}
+/** Unsupported, unparsable, or party-less saves return null. Damaged optional fields are rebuilt;
+ * an invalid battle is discarded without rewards. Derived stats, move power, payouts and teams never come from a save.
+ */
+export function deserialize(raw) {
+  if (typeof raw !== 'string' || !raw.length || raw.length > 16_000_000) return null;
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (
+    !object(data) ||
+    data.version !== VERSION ||
+    !Array.isArray(data.party) ||
+    !data.party.length ||
+    data.party.length > PARTY_LIMIT
+  )
+    return null;
+  const party = data.party.map(restoreMonster);
+  // Don't silently shift battle-active indices or erase a teammate from a damaged party.
+  if (party.some((mon) => !mon)) return null;
+  const state = createGame();
+  state.party = party;
+  state.box = Array.isArray(data.box)
+    ? data.box.slice(0, 10000).map(restoreMonster).filter(Boolean)
+    : [];
+  state.player = { ...position(data.player), facing: 0 };
+  if (object(data.player)) {
+    for (const key of ['facing', 'yaw', 'heading', 'direction']) {
+      const v = data.player[key];
+      if (
+        (Number.isFinite(v) && Math.abs(v) <= 1e6) ||
+        (typeof v === 'string' && /^[a-z]{1,16}$/i.test(v))
+      )
+        state.player[key] = v;
+    }
+  }
+  state.lastCenter = position(data.lastCenter);
+  if (object(data.bag))
+    for (const key of Object.keys(state.bag))
+      state.bag[key] = integer(data.bag[key], state.bag[key], 0, Number.MAX_SAFE_INTEGER);
+  state.money = integer(data.money, state.money, 0, Number.MAX_SAFE_INTEGER);
+  const rawBadges = Array.isArray(data.badges) ? data.badges.slice(0, 32) : [];
+  for (const badge of BADGES) {
+    if (!rawBadges.includes(badge)) break;
+    state.badges.push(badge);
+  }
+  if (object(data.flags))
+    for (const key of Object.keys(state.flags)) {
+      if (key !== 'leagueStep' && typeof data.flags[key] === 'boolean')
+        state.flags[key] = data.flags[key];
+    }
+  state.flags.leagueStep =
+    state.badges.length === BADGES.length
+      ? integer(data.flags?.leagueStep, 0, 0, LEAGUE.length)
+      : 0;
+  state.flags.champion = state.flags.leagueStep === LEAGUE.length;
+  if (state.badges.length) state.flags.dex = true;
+  if (state.flags.dex) state.flags.parcel = false;
+  if (state.flags.jessie) state.flags.flute = true;
+  const names = (list) =>
+    Array.isArray(list) ? [...new Set(list.slice(0, 500).filter(known))] : [];
+  state.dex = { seen: names(data.dex?.seen), caught: names(data.dex?.caught) };
+  for (const species of [
+    ...state.dex.caught,
+    ...state.party.map((m) => m.species),
+    ...state.box.map((m) => m.species),
+  ])
+    record(state.dex, species, true);
+  state.battle = restoreBattle(data.battle, state, data.party);
+  if (!state.party.some((mon) => mon.hp > 0)) {
+    rest(state);
+    Object.assign(state.player, state.lastCenter);
+  }
+  return state;
+}
