@@ -18,7 +18,7 @@ import {
   rand32,
   clamp,
   height,
-  townInfo,
+  inTown,
   pathInfo,
   roadDistance,
 } from './atlas.js';
@@ -173,7 +173,7 @@ function wildlife() {
         side = (rs() > 0.5 ? 1 : -1) * (2.9 + rs() * 3),
         x = a[0] + dx * frac - (dz / l) * side,
         z = a[1] + dz * frac + (dx / l) * side;
-      if (townInfo(x, z).d < 19 || insideBuilding(x, z, 1)) continue;
+      if (inTown(x, z, 2, 19) || insideBuilding(x, z, 1)) continue;
       const pool = field.pool || [];
       const species = pool[Math.floor(rs() * pool.length)]?.[0] || 'Pidgey';
       if (shore(x, z) < 0 && !r.water && r.biome !== 'coast') continue;

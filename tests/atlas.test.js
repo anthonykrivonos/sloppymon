@@ -175,3 +175,20 @@ test('the ground has no sudden step inside a bend, at a junction or beside a bui
   expect(seen.size).toBeGreaterThan(90);
   expect(worst, `step at ${where}`).toBeLessThan(0.2);
 });
+test('no building stands on a trail', () => {
+  // A trail is 2 m to each side of its line; a building keeps clear of that and of a walker.
+  // These four were built before this rule and clip a trail with a corner: the canon town
+  // plans must clear them, and nothing may be added to the list.
+  const known = new Set(['gym-fuchsia', 'center-fuchsia', 'gym-vermilion', 'museum']);
+  const onTrail = [];
+  for (const b of buildings) {
+    let nearest = Infinity;
+    for (let u = -b.w / 2; u <= b.w / 2 + 1e-6; u += 0.5)
+      for (let v = -b.d / 2; v <= b.d / 2 + 1e-6; v += 0.5) {
+        const p = pathInfo(b.x + u, b.z + v);
+        if (p.route && !p.route.water) nearest = Math.min(nearest, p.d);
+      }
+    if (nearest < 2.3 && !known.has(b.id)) onTrail.push(`${b.id} ${nearest.toFixed(2)} m`);
+  }
+  expect(onTrail).toEqual([]);
+});

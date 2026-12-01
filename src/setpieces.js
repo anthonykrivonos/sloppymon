@@ -11,6 +11,7 @@ import {
   shore,
   pathInfo,
   townInfo,
+  inTown,
   roadDistance,
   noise,
   rand32,
@@ -389,11 +390,19 @@ export function createSets(scene, low) {
     place('p:' + kind + v, () => makeProp(kind, { variant: v }), x, z, s, rot);
   }
   const rng = rand32(1908);
+  // The style of a building comes from its name, so adding or moving a building leaves the
+  // others, and the woods planted after them, as they were.
+  const styleOf = (id) => {
+    let h = 2166136261;
+    for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+    return (h >>> 0) % 7;
+  };
+  for (let i = 0; i < 41; i++) rng();
   for (const b of buildings) {
     const t = townById[b.town];
     place(
       'b:' + b.id,
-      () => makeBuilding(b.kind, { town: b.town, label: b.label, variant: Math.floor(rng() * 7) }),
+      () => makeBuilding(b.kind, { town: b.town, label: b.label, variant: styleOf(b.id) }),
       b.x,
       b.z,
       1,
@@ -486,7 +495,7 @@ export function createSets(scene, low) {
       insideBuilding(x, z, 1.4) ||
       shore(x, z) < 2.9 ||
       roadDistance(x, z) < 2.4 ||
-      townInfo(x, z).d < 19.5
+      inTown(x, z, 1.5, 19.5)
     )
       return false;
     return true;
@@ -558,7 +567,7 @@ export function createSets(scene, low) {
       z = -125 + rng() * 365,
       sh = shore(x, z),
       r = roadDistance(x, z);
-    if (sh < -2 || r < 0.65 || insideBuilding(x, z, 0.6) || townInfo(x, z).d < 17) continue;
+    if (sh < -2 || r < 0.65 || insideBuilding(x, z, 0.6) || inTown(x, z, 4, 17)) continue;
     const c =
       sh < 4
         ? 'rock'

@@ -401,7 +401,7 @@ function talk() {
     return service(
       v.service,
       sourceName(v),
-      !v.service ? townLore[v.town] || 'A peaceful stop on the Kanto trail.' : null,
+      !v.service ? v.text || townLore[v.town] || 'A peaceful stop on the Kanto trail.' : null,
     );
   if (kind === 'wild') {
     const r = encounter(game, v.biome, Math.random, v.species);

@@ -1,4 +1,5 @@
 // Kanto is one continuous metric space: north is -Z, east is +X.
+import { plans } from './towns.js';
 export const bounds = { minX: -128, maxX: 251, minZ: -134, maxZ: 248 };
 export const towns = [
   ['pallet', 'Pallet Town', 0, 96, '#e9b87a', 'A sea breeze and a beginning.', 2.8],
@@ -20,7 +21,8 @@ export const towns = [
   color,
   subtitle,
   elevation,
-  r: id === 'pallet' ? 19 : id === 'indigo' ? 18 : 21,
+  // The radius of the town's level ground; a plan may set its own.
+  r: plans[id]?.r ?? (id === 'pallet' ? 19 : id === 'indigo' ? 18 : 21),
 }));
 export const townById = Object.fromEntries(towns.map((t) => [t.id, t]));
 const R = (name, biome, points, water = false) => ({ name, biome, points, water });
@@ -584,13 +586,23 @@ function build(
   w = 8,
   d = 6,
   rot = 0,
+  text = null,
+  lane,
 ) {
   const t = townById[town],
     x = t.x + dx,
     z = t.z + dz,
     door = { x: x + Math.sin(rot) * (d * 0.5 + 1.45), z: z + Math.cos(rot) * (d * 0.5 + 1.45) };
-  buildings.push({ id, kind, town, x, z, label, service, role, w, d, rot, door });
-  localStreets.push({ ax: door.x, az: door.z, bx: t.x, bz: door.z, width: 1.1 });
+  buildings.push({ id, kind, town, x, z, label, service, role, w, d, rot, door, text });
+  // A paved lane leads from the door to the main street, or to the point the plan names.
+  if (lane !== false)
+    localStreets.push({
+      ax: door.x,
+      az: door.z,
+      bx: lane ? t.x + lane[0] : t.x,
+      bz: lane ? t.z + lane[1] : door.z,
+      width: 1.1,
+    });
 }
 function npc(id, name, role, x, z, rot = 0, text = null) {
   people.push({ id, name, role, x, z, rot, text });
@@ -598,98 +610,32 @@ function npc(id, name, role, x, z, rot = 0, text = null) {
 function prop(kind, x, z, scale = 1, rot = 0, label) {
   props.push({ kind, x, z, scale, rot, label });
 }
-build('home', 'home', 'pallet', -9, -6, 'Red’s house', 'mom', 'mom', 7, 6);
-build('rival-home', 'rival', 'pallet', 8.8, -9, 'Blue’s house', null, 'lass', 7, 6);
-build('oak-lab', 'lab', 'pallet', 10, 6, 'Oak’s Laboratory', 'oak', 'oak', 12, 8);
-npc('oak', 'Professor Oak', 'oak', 2.25, 98.7, -0.98);
-npc('blue', 'Blue', 'blue', 6.6, 110.5, -1.3);
-npc(
-  'pallet-guide',
-  'Town guide',
-  'lass',
-  -3.8,
-  84.2,
-  1.8,
-  'Route 1 starts just beyond these houses. The broad trail is quiet; Pokémon favour the taller grass along its edges.',
-);
-for (const [id, leader] of [
-  ['viridian', 'Giovanni'],
-  ['pewter', 'Brock'],
-  ['cerulean', 'Misty'],
-  ['vermilion', 'Lt. Surge'],
-  ['celadon', 'Erika'],
-  ['fuchsia', 'Koga'],
-  ['saffron', 'Sabrina'],
-  ['cinnabar', 'Blaine'],
-]) {
-  const t = townById[id];
-  build(
-    'gym-' + id,
-    'gym',
-    id,
-    10,
-    -9,
-    t.name.replace(' City', '').replace(' Island', '') + ' Gym',
-    'gym-' + id,
-    leader === 'Lt. Surge' ? 'surge' : leader.toLowerCase(),
-    12,
-    9,
-  );
+// Each town is built from its plan in src/towns.js.
+for (const t of towns) {
+  const plan = plans[t.id] || {};
+  for (const b of plan.buildings || [])
+    build(
+      b.id,
+      b.kind,
+      t.id,
+      b.dx,
+      b.dz,
+      b.label,
+      b.service ?? null,
+      b.role,
+      b.w,
+      b.d,
+      0,
+      b.text,
+      b.lane,
+    );
+  for (const [ax, az, bx, bz, width] of plan.streets || [])
+    localStreets.push({ ax: t.x + ax, az: t.z + az, bx: t.x + bx, bz: t.z + bz, width });
+  for (const p of plan.props || []) prop(p.kind, t.x + p.dx, t.z + p.dz, p.scale, p.rot, p.label);
+  for (const n of plan.people || [])
+    npc(n.id, n.name, n.role, t.x + n.dx, t.z + n.dz, n.rot, n.text);
 }
-for (const t of towns.filter((t) => t.id !== 'pallet' && t.id !== 'indigo')) {
-  build('center-' + t.id, 'center', t.id, -10, -8, 'Pokémon Center', 'center', 'nurse', 9.6, 7.2);
-  // Fuchsia's south-west corner is beach, so its Mart takes the dry lot across the street.
-  const martX = t.id === 'fuchsia' ? 10 : -10;
-  build('mart-' + t.id, 'mart', t.id, martX, 7, 'Poké Mart', 'mart', 'clerk', 9.2, 7.1);
-}
-build('museum', 'museum', 'pewter', 9, 8, 'Pewter Museum of Science', 'museum', 'hiker', 11, 8);
-build(
-  'cerulean-home',
-  'cottage',
-  'cerulean',
-  10,
-  8,
-  'The plant keeper’s house',
-  'gift-bulbasaur',
-  'lass',
-  7,
-  6,
-);
-build('fan-club', 'cottage', 'vermilion', 11, 7, 'Pokémon Fan Club', null, 'hiker', 8, 6);
-build(
-  'department',
-  'department',
-  'celadon',
-  9,
-  8,
-  'Celadon Department Store',
-  'mart',
-  'clerk',
-  10,
-  8,
-);
-// The warden's lodge stands at Fuchsia's north gate, where the Safari Zone trail leaves town.
-build('safari', 'gate', 'fuchsia', -10, -21.5, 'Safari Warden’s Lodge', null, 'hiker', 9, 7);
-build('silph', 'silph', 'saffron', 11, 8, 'Silph Company', 'jessie', 'rocket', 11, 8);
-build('tower', 'tower', 'lavender', 9, -8, 'Pokémon Tower', null, 'lass', 10, 8);
-build('lavender-home', 'cottage', 'lavender', 10, 8, 'House of Memories', null, 'lass', 7, 6);
-build('mansion', 'mansion', 'cinnabar', 10, 8, 'Pokémon Mansion', null, 'hiker', 10, 8);
-build('viridian-school', 'cottage', 'viridian', 10, 8, 'Trainer School', null, 'lass', 7, 6);
-build('league', 'league', 'indigo', 0, -9, 'Indigo League', 'league', 'lance', 13, 9);
-build(
-  'league-center',
-  'center',
-  'indigo',
-  -12,
-  5,
-  'League Pokémon Center',
-  'center',
-  'nurse',
-  9,
-  7,
-);
 npc('gift-charmander', 'Hillside trainer', 'hiker', 143, -115, 1.8);
-npc('gift-squirtle', 'Officer Jenny', 'lass', 138.3, 70, 1.7);
 npc('jessie', 'Jessie', 'jessie', 56, -85, 2.8);
 npc(
   'james',
@@ -732,31 +678,12 @@ npc('blue-route22', 'Blue', 'blue', -41, 41.5, 0.8);
 npc('trainer-bugcatcher', 'Bug Catcher', 'bugcatcher', -7.3, -30.8, 1.1);
 npc('trainer-hiker', 'Mountain trainer', 'hiker', 86, -79.4, -1.8);
 npc('trainer-swimmer', 'Swimmer', 'lass', 72.5, 141, 2.7);
-for (const t of towns) {
-  localStreets.push({
-    ax: t.x,
-    az: t.z - 15,
-    bx: t.x,
-    bz: t.z + 16,
-    width: t.id === 'pallet' ? 1.8 : 2.4,
-  });
-  if (t.id !== 'pallet')
-    localStreets.push({ ax: t.x - 18, az: t.z + 0.9, bx: t.x + 18, bz: t.z + 0.9, width: 1.7 });
-  if (t.id !== 'indigo') {
-    prop('sign', t.x - 2.9, t.z + 12, 1, -0.15, t.name);
-    prop('bench', t.x + 5, t.z + 0.2, 1, -0.2);
-    prop('lamp', t.x + 3, t.z - 6.4, 0.95);
-    prop('lamp', t.x - 3, t.z + 5.8, 0.95);
-  }
-}
 for (const b of buildings) {
   if (['home', 'rival', 'cottage'].includes(b.kind)) {
     prop('mailbox', b.door.x - 2.5, b.door.z + 0.7);
     prop('flowerbed', b.x + 2.4, b.door.z - 0.7, 0.8);
   }
 }
-prop('well', -16, 100, 1.1, 0.2);
-prop('bench', -5.8, 105, 1, 1.42);
 prop('sign', -2.2, 80.5, 1, -0.24, 'ROUTE 1');
 prop('sign', -5.8, 14.5, 1, 0.18, 'VIRIDIAN FOREST');
 prop('sign', 39, -66.4, 1, -0.14, 'MT. MOON');
@@ -771,11 +698,12 @@ for (const b of buildings)
 export const townPavings = {};
 for (const t of towns)
   townPavings[t.id] = localStreets.filter(
-    (s) => Math.abs(s.ax - t.x) < 24 && Math.abs(s.az - t.z) < 25,
+    (s) =>
+      Math.abs(s.ax - t.x) < Math.max(24, t.r + 3) && Math.abs(s.az - t.z) < Math.max(25, t.r + 4),
   );
 export function roadDistance(x, z, pi = pathInfo(x, z), ti = townInfo(x, z)) {
   let signed = pi.route && !pi.route.water ? pi.d - (pi.route.biome === 'cave' ? 2.5 : 2.0) : 1000;
-  if (ti.d < 26)
+  if (ti.d < Math.max(26, ti.town.r + 5))
     for (const s of townPavings[ti.town.id]) {
       const dx = s.bx - s.ax,
         dz = s.bz - s.az,
@@ -783,6 +711,12 @@ export function roadDistance(x, z, pi = pathInfo(x, z), ti = townInfo(x, z)) {
       signed = Math.min(signed, Math.hypot(x - s.ax - t * dx, z - s.az - t * dz) - s.width);
     }
   return signed;
+}
+/** True inside a town's built-up ground: within `inset` metres of its edge, and at least
+ * `least` metres from its centre whatever the town's size. */
+export function inTown(x, z, inset = 0, least = 0) {
+  const t = townInfo(x, z);
+  return t.d < Math.max(least, t.town.r - inset);
 }
 export function insideBuilding(x, z, pad = 0.3) {
   return buildings.some(
