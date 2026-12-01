@@ -34,6 +34,13 @@ const buildingAliases = {
 };
 const propAliases = {
   tree: 'oak',
+  cavearch: 'arch',
+  rockarch: 'arch',
+  broadleaf: 'oak',
+  foresttree: 'forest',
+  darkoak: 'forest',
+  blossom: 'sakura',
+  conifer: 'pine',
   cherry: 'sakura',
   cherrytree: 'sakura',
   stone: 'rock',

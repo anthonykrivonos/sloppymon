@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   PI,
+  pure,
   TAU,
   random,
   cache,
@@ -39,16 +40,18 @@ import { arch, awning, column, dome, portico, ribs, louver } from './architectur
 import { shrub, blade, bloom } from './plants.js';
 
 // Each badge hall has its own structural language, not just a paint swap.
+// wall, stone base, roof, trim and emblem of every hall: the colour of its badge and its type.
 const halls = {
-  pewter: ['#c1bcaa', '#767f79', '#7d8a86', '#535f61', 'stone'],
-  cerulean: ['#e4e1c2', '#709e9c', '#77b9bc', '#49858e', 'drop'],
-  vermilion: ['#d4b17e', '#647269', '#617c79', '#4b6160', 'bolt'],
-  celadon: ['#e3d9ae', '#809779', '#8db49a', '#4d7b68', 'leaf'],
-  fuchsia: ['#e7d4b1', '#806767', '#956b80', '#695767', 'heart'],
-  saffron: ['#e3c891', '#a48058', '#a48aa2', '#725b84', 'eye'],
-  cinnabar: ['#c9ac8f', '#706862', '#9a6d5c', '#81564d', 'flame'],
-  viridian: ['#d8c99f', '#848c72', '#82946a', '#647d60', 'feather'],
+  pewter: ['#efe9dc', '#8d909c', '#7d88a6', '#566078', 'stone'],
+  cerulean: ['#f4fbff', '#3f93c8', '#3fb5e8', '#2a78b8', 'drop'],
+  vermilion: ['#fff3d6', '#6b7480', '#f6b524', '#4d5866', 'bolt'],
+  celadon: ['#fffbe8', '#5fae6a', '#7fd79a', '#3f9a56', 'leaf'],
+  fuchsia: ['#fff1f1', '#9a5f8f', '#e05fae', '#8a4fa3', 'heart'],
+  saffron: ['#fff3d0', '#d9a93a', '#b06fe0', '#7a4fb0', 'eye'],
+  cinnabar: ['#ffe9cf', '#7d5a50', '#e8503a', '#b23a2c', 'flame'],
+  viridian: ['#f6efd6', '#8f8a5f', '#4f9a5a', '#3f7a4a', 'feather'],
 };
+for (const hall of Object.values(halls)) hall.slice(0, 4).forEach(pure);
 function pediment(f, w, lo, rise, reach, roofColor, stone, trim) {
   for (const s of [-1, 1])
     column(f, s * (w * 0.5 - 0.37), reach - 0.2, 0.19, lo - 0.19, 0.25, stone, trim);
@@ -106,7 +109,7 @@ function rockHall(g, f, w, d, h, c, base, trim) {
         );
     }
   for (const x of [-3.61, 3.61]) {
-    arch(f, x, 1.32, 1.3, 2.15, { frame: trim, fill: '#738b87', sash: '#cfc7a7' });
+    arch(f, x, 1.32, 1.3, 2.15, { frame: trim, sash: '#cfc7a7' });
     rockCrack(f, x - 0.46, 0.71, 0.56);
   }
   const pf = pediment(f, 5.15, 3.63, 1.05, 0.8, c, '#cdc5ac', base);
@@ -244,7 +247,7 @@ function gardenHall(g, f, w, d, h, c, base, trim) {
     box(f, base, s * 3.52, 1.04, 0.15, 2.84, 0.33, 0.43);
     for (let i = 0; i < 4; i++) {
       const xx = s * 3.52 + (i - 1.5) * 0.52;
-      shrub(f, xx, 1.22, 0.2, 0.42, 0.44, i);
+      shrub(f, xx, 1.22, 0.2, 0.42, 0.44, i, 'tuft');
       bloom(f, i % 2 ? '#dfa0a5' : '#f4c77d', xx + 0.06, 1.55, 0.33, 0.18, i, 0.62);
     }
     column(f, s * 1.56, 0.55, 0.17, 3.09, 0.105, trim, base);
@@ -341,7 +344,7 @@ function volcanoHall(g, f, w, d, h, c, base, trim) {
   cyl(stack, '#433f40', 0, 2.512, 0, 1.0, 0.023, n);
   for (const s of [-1, 1]) {
     const x = s * 3.45;
-    arch(f, x, 1.21, 1.75, 2.35, { frame: base, fill: '#ab7858', sash: '#cba67a' });
+    arch(f, x, 1.21, 1.75, 2.35, { frame: base, sash: '#cba67a' });
     for (const X of [-0.36, 0.38]) box(f, trim, x + X, 2.22, 0.117, 0.073, 1.53, 0.058);
     const pump = group(g, s * 4.31, 0, -2.72);
     cyl(pump, '#987b62', 0, 3.19, 0, 0.26, 5.8, 8);
@@ -359,7 +362,7 @@ function groundHall(g, f, w, d, h, c, base, trim) {
   cyl(g, brass, 0, h + 3.21, -0.51, 0.115, 0.36, 8);
   for (const s of [-1, 1]) {
     const xx = s * 3.54;
-    arch(f, xx, 1.08, 1.41, 2.55, { frame: base, fill: '#799487', sash: '#d6cdab' });
+    arch(f, xx, 1.08, 1.41, 2.55, { frame: base, sash: '#d6cdab' });
     column(f, s * 4.83, 0.19, 0.21, h - 0.19, 0.22, '#cabf9c', base, true);
   }
   const p = pediment(f, 4.46, 3.58, 1.08, 0.82, c, '#dacda4', trim);
@@ -382,7 +385,7 @@ export function gym(g, o) {
   for (const ff of [r, l])
     for (const x of [-2.36, 0, 2.36]) {
       if (key === 'pewter' || key === 'viridian' || key === 'cinnabar')
-        arch(ff, x, 1.42, 1.05, 1.82, { frame: base, fill: '#819b98', sash: wall });
+        arch(ff, x, 1.42, 1.05, 1.82, { frame: base, sash: wall });
       else if (key === 'saffron') {
         ribs(ff, x, 2.32, 1.19, 1.61, trim, 2);
       } else

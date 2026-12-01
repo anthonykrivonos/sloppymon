@@ -20,6 +20,9 @@ import {
   timber,
   cream,
   brass,
+  glass,
+  glaze,
+  gleams,
 } from './kit.js';
 
 export function dome(g, x, y, z, rx, h, rz, c, { slit = false, ribs = false } = {}) {
@@ -51,7 +54,7 @@ export function dome(g, x, y, z, rx, h, rz, c, { slit = false, ribs = false } = 
           o.quad(hi(a), hi(e), hi(f), hi(d), 1.1);
         }
       }
-    return o.done();
+    return o.done(50);
   });
   return mesh(g, geo, c, x, y, z, rx, h, rz);
 }
@@ -70,7 +73,7 @@ export function arch(
   bottom,
   w,
   h,
-  { z = 0.05, frame = timber, fill = '#71a1a6', sash = cream, door = false } = {},
+  { z = 0.05, frame = timber, fill = glass, sash = cream, door = false } = {},
 ) {
   stamp(f, 'tall-arch', archPts, frame, x, bottom, z, w, h);
   stamp(f, 'tall-arch', archPts, fill, x, bottom + 0.07, z + 0.018, w - 0.19, h - 0.18);
@@ -90,6 +93,7 @@ export function arch(
       box(f, brass, x + s * 0.095, bottom + h * 0.46, z + 0.072, 0.063, 0.21, 0.065);
     }
   } else {
+    gleams(f, x, bottom + h * 0.32, z + 0.026, w - 0.19, h * 0.5);
     box(f, sash, x, bottom + h * 0.44, z + 0.037, 0.054, h * 0.8, 0.043);
     box(f, sash, x, bottom + h * 0.46, z + 0.038, w - 0.14, 0.059, 0.045);
   }
@@ -98,7 +102,7 @@ export function arch(
   box(f, sash, x, bottom - 0.04, z + 0.03, w + 0.12, 0.1, 0.12);
 }
 export function column(g, x, z, lo, h, r, c, trim = c, square = false) {
-  const n = square ? 4 : 8;
+  const n = square ? 4 : 12;
   const piece = (col, y, rad, ht, top = 1, bot = 1) => {
     const m = cyl(g, col, x, y, z, rad, ht, n, top, bot);
     if (square) m.rotation.y = PI * 0.25;
@@ -239,26 +243,8 @@ export function ribs(f, x, y, w, h, metal = ink, n = 4) {
   box(f, metal, x, y, 0.058, w, h, 0.12);
   for (let i = 0; i < n; i++) {
     const ww = w / n,
-      xx = x + (i - (n - 1) * 0.5) * ww,
-      col = ['#749fa3', '#87b3ae', '#628d96'][i % 3];
-    box(f, col, xx, y, 0.135, ww - 0.09, h - 0.13, 0.045);
-    if (i % 3 !== 2)
-      stamp(
-        f,
-        'display-glint',
-        [
-          [-0.5, -0.5],
-          [-0.25, -0.5],
-          [0.5, 0.5],
-          [0.25, 0.5],
-        ],
-        tint(col, '#d2dfbc', 0.18),
-        xx - ww * 0.08,
-        y + 0.025,
-        0.162,
-        ww * 0.66,
-        h * 0.75,
-      );
+      xx = x + (i - (n - 1) * 0.5) * ww;
+    glaze(f, xx, y, 0.126, ww - 0.09, h - 0.13);
   }
 }
 export function fascia(g, y, w, d, c, h = 0.17) {

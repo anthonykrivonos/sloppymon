@@ -12,6 +12,8 @@ import {
   face,
   faces,
   block,
+  slab,
+  pure,
   posts,
   steps,
   pane,
@@ -43,7 +45,10 @@ import {
   ribs,
   clock,
 } from './architecture.js';
-import { flowerBox, blade, bloom } from './plants.js';
+import { flowerBox, posy } from './plants.js';
+
+const CENTER_RED = pure('#e8402f'),
+  MART_BLUE = pure('#2f86e0');
 
 function gableEnds(g, w, d, h, rise, paint, trim, framed) {
   for (const [x, yaw] of [
@@ -64,36 +69,22 @@ function dormer(g, x, y, z, col, trim) {
     w = 1.53,
     d = 1.44,
     h = 0.92;
-  box(a, '#ead6b0', 0, h * 0.5, 0, w, h, d);
+  box(a, '#fff6e0', 0, h * 0.5, 0, w, h, d);
   const f = face(a, w, d, 0);
-  pane(f, 0, 0.54, 0.58, 0.52, { frame: trim, sash: cream, paneColor: '#92b9b3', ledge: false });
+  pane(f, 0, 0.54, 0.58, 0.52, { frame: trim, sash: cream, ledge: false });
   roof(a, 0, h + 0.02, 0, d + 0.23, w + 0.32, 0.67, col, {
     yaw: PI / 2,
     cols: 2,
     rows: 2,
-    wall: '#ead6b0',
+    wall: '#fff6e0',
     timberColor: trim,
   });
   box(f, trim, 0, 0.07, 0.04, w + 0.13, 0.13, 0.17);
 }
 function planter(f, x, v, y = 0.27) {
-  cyl(f, '#a87155', x, y, 0.38, 0.265, 0.49, 8, 1, 0.66);
-  cyl(f, '#d19a6b', x, y + 0.21, 0.38, 0.29, 0.095, 8);
-  for (let i = 0; i < 4; i++) {
-    const a = (i * PI) / 2 + 0.33 * v;
-    blade(f, i % 2 ? '#749a67' : '#8cad62', x, y + 0.24, 0.38, 0.22, 0.42, 0.38, a, 0.54);
-    if (i % 2 === 0)
-      bloom(
-        f,
-        i === 0 ? '#f2cb73' : '#e39992',
-        x + Math.sin(a) * 0.11,
-        y + 0.55,
-        0.38 + Math.cos(a) * 0.11,
-        0.13,
-        a,
-        0.35,
-      );
-  }
+  cyl(f, '#c8674a', x, y, 0.38, 0.265, 0.49, 10, 1, 0.66);
+  cyl(f, '#e59a70', x, y + 0.21, 0.38, 0.29, 0.095, 10);
+  posy(f, x, y + 0.24, 0.38, 0.5, v, 1.6);
 }
 export function cottage(g, kind, o) {
   const w = 6.38,
@@ -103,8 +94,8 @@ export function cottage(g, kind, o) {
     col = kind === 'rival' && !o.override ? tint(o.roof, '#bb7355', 0.37) : o.roof;
   const blue = kind === 'rival',
     trim = tint(timber, o.accent, 0.13),
-    sash = blue ? '#779c9d' : o.town === 'pallet' ? '#719784' : o.accent;
-  block(g, w, d, h, o.wall, trim, '#a68d76');
+    sash = blue ? '#3f8fd0' : o.accent;
+  block(g, w, d, h, o.wall, trim, '#c4b6a2');
   posts(g, w, d, 0.37, h - 0.37, trim, 0.19);
   const [f, right, back, left] = faces(g, w, d);
   for (const [i, fa] of [f, right, back, left].entries()) {
@@ -115,14 +106,14 @@ export function cottage(g, kind, o) {
   }
   const dx = blue ? -1.19 : 1.15,
     wx = blue ? 1.53 : -1.36;
-  door(f, dx, 1.14, 2.23, { wood: blue ? '#557f85' : '#986748', frame: trim, sash: '#ebce99' });
-  steps(f, dx, 1.72, '#bfaa8d', 2, 0.305);
+  door(f, dx, 1.14, 2.23, { wood: blue ? '#2f7fc4' : '#b5683a', frame: trim, sash: white });
+  steps(f, dx, 1.72, '#d6ccba', 2, 0.305);
   const canopy = group(f, dx, 2.7, 0.32);
   roof(canopy, 0, 0, 0, 1.11, 2.01, 0.39, col, {
     yaw: PI / 2,
     cols: 2,
     rows: 2,
-    wall: '#ead5a5',
+    wall: '#fff6e0',
     timberColor: trim,
   });
   for (const s of [-1, 1])
@@ -135,7 +126,7 @@ export function cottage(g, kind, o) {
     box(fa, trim, -d * 0.3, 2.1, 0.041, 0.095, 2.24, 0.1);
   }
   door(back, 1.72, 0.85, 1.9, { wood: '#9d8264', frame: trim, sash: cream });
-  steps(back, 1.72, 1.07, '#b6a58b', 1, 0.24);
+  steps(back, 1.72, 1.07, '#d6ccba', 1, 0.24);
   pane(back, -0.95, 1.96, 1.54, 1.0, { frame: trim, sash: cream, shutters: sash });
   const gutter = group(back, -2.7, 0, 0.08);
   cyl(gutter, '#77847d', 0, 1.78, 0, 0.065, 2.95, 6);
@@ -152,7 +143,7 @@ export function cottage(g, kind, o) {
   // At night the two houses still read differently: a round medallion versus a trellis.
   if (blue) {
     disc(right, trim, 1.54, 2.49, 0.093, 0.34, 0.12);
-    disc(right, '#a7c6c0', 1.54, 2.49, 0.177, 0.236, 0.055, 12);
+    disc(right, '#8fd6f2', 1.54, 2.49, 0.177, 0.236, 0.055, 12);
   } else {
     for (const z of [-1.32, -0.74]) box(left, '#b1956d', z, 1.4, 0.095, 0.064, 1.81, 0.073);
     for (const y of [0.72, 1.23, 1.75, 2.21])
@@ -177,29 +168,29 @@ export function lab(g, o) {
     w = 8.5,
     d = 6.64,
     h = 4.07,
-    constTrim = '#697e75',
-    base = '#999789';
-  block(main, w, d, h, '#eee0ba', constTrim, base);
-  posts(main, w, d, 0.38, h - 0.38, '#a99777', 0.19);
+    constTrim = '#3f8f86',
+    base = '#b5b3a8';
+  block(main, w, d, h, '#fff7e6', constTrim, base);
+  posts(main, w, d, 0.38, h - 0.38, '#e0d4bb', 0.19);
   const [f, ri, ba, le] = faces(main, w, d);
   for (const [i, fa] of [f, ri, ba, le].entries()) {
-    box(fa, '#a0ae99', 0, 0.82, 0.07, i % 2 ? d : w, 0.3, 0.13);
+    box(fa, '#7fc4b6', 0, 0.82, 0.07, i % 2 ? d : w, 0.3, 0.13);
   }
-  const roofC = o.override ? o.roof : '#7d9b91';
+  const roofC = o.override ? o.roof : '#4aa6a0';
   roof(main, 0, h, 0, w + 0.63, d + 0.57, 2.2, roofC, {
-    wall: '#e4d9b8',
-    timberColor: '#596e64',
+    wall: '#fff7e6',
+    timberColor: '#3f7f78',
     cols: 10,
     rows: 4,
   });
-  gableEnds(main, w, d, h, 2.2, '#6c8e84', '#738177', true);
+  gableEnds(main, w, d, h, 2.2, '#4aa6a0', '#3f8f86', true);
   for (const x of [-2.8, 2.68]) {
     pane(f, x, 2.25, 1.63, 1.36, { frame: constTrim, sash: cream });
-    box(f, '#c4b693', x, 1.42, 0.1, 1.99, 0.17, 0.29);
+    box(f, '#fffaf0', x, 1.42, 0.1, 1.99, 0.17, 0.29);
   }
   const entry = 0.73;
-  door(f, entry, 1.79, 2.62, { wood: '#697f71', sash: cream, glazed: true, double: true });
-  steps(f, entry, 2.14, '#b6b39d', 2, 0.31);
+  door(f, entry, 1.79, 2.62, { wood: '#3f8f86', sash: cream, glazed: true, double: true });
+  steps(f, entry, 2.14, '#d0cdc2', 2, 0.31);
   portico(f, entry, 2.77, 3.15, 0.75, roofC, constTrim, true);
   for (const xx of [-2.71, 0, 2.71])
     pane(ba, xx, 2.15, 1.5, 1.28, { frame: constTrim, sash: cream });
@@ -207,25 +198,25 @@ export function lab(g, o) {
     for (const xx of [-1.68, 1.59])
       pane(fa, xx, 2.22, 1.12, 1.17, { frame: constTrim, sash: cream });
   lantern(f, entry - 1.21, 2.3, 0.1, 0.85);
-  chimney(main, -2.93, 6.78, -1.18, { w: 0.59, h: 1.75, brick: '#a08369' });
+  chimney(main, -2.93, 6.78, -1.18, { w: 0.59, h: 1.75, brick: '#c8674a' });
   // The observatory is a separate rotunda, with exterior window bays and a dark shutter slit.
   const a = group(g, 3.7, 0, -1.4),
     r = 2.03,
     n = 12,
     roofY = 4.64;
   cyl(a, base, 0, 0.21, 0, r + 0.09, 0.42, n);
-  cyl(a, '#e8dbb8', 0, 2.44, 0, r, 4.14, n);
+  cyl(a, '#fff7e6', 0, 2.44, 0, r, 4.14, n);
   cyl(a, constTrim, 0, 1.53, 0, r + 0.035, 0.12, n);
-  cyl(a, '#c5b78f', 0, 3.71, 0, r + 0.045, 0.15, n);
+  cyl(a, '#e6dcc2', 0, 3.71, 0, r + 0.045, 0.15, n);
   for (let j = 0; j < n; j++) {
     const ang = ((j + 0.5) * TAU) / n,
       rr = r * Math.cos(PI / n),
       ff = group(a, Math.sin(ang) * rr, 0, Math.cos(ang) * rr, ang);
-    pane(ff, 0, 2.7, 0.69, 1.28, { frame: constTrim, sash: '#cfcaab', ledge: false });
+    pane(ff, 0, 2.7, 0.69, 1.28, { frame: constTrim, sash: '#fffaf0', ledge: false });
   }
-  cyl(a, '#687f7d', 0, 4.35, 0, r + 0.19, 0.26, n);
-  cyl(a, '#bdab7d', 0, 4.57, 0, r + 0.12, 0.17, n);
-  dome(a, 0, roofY, 0, r + 0.075, 1.9, r + 0.075, '#6d9d98', { slit: true, ribs: true });
+  cyl(a, '#4f8f8a', 0, 4.35, 0, r + 0.19, 0.26, n);
+  cyl(a, '#e6c36a', 0, 4.57, 0, r + 0.12, 0.17, n);
+  dome(a, 0, roofY, 0, r + 0.075, 1.9, r + 0.075, '#58b9ae', { slit: true, ribs: true });
   cyl(a, brass, 0, 6.58, 0, 0.105, 0.2, 8);
   // Oak's brass telescope, visible in profile over the eastern wall.
   const A = [0.96, 5.55, 0.81],
@@ -236,104 +227,79 @@ export function lab(g, o) {
   const gl = group(main, -0.54, h + 1.36, -1.04);
   gl.rotation.x = -0.58;
   box(gl, constTrim, 0, 0, 0, 2.3, 0.16, 1.18);
-  for (const s of [-1, 0, 1]) box(gl, '#a8c8bd', s * 0.72, 0.093, 0, 0.67, 0.06, 0.98);
+  for (const s of [-1, 0, 1]) box(gl, '#8fd6f2', s * 0.72, 0.093, 0, 0.67, 0.06, 0.98);
 }
 export function service(g, kind, o) {
   const center = kind === 'center',
     w = center ? 8.38 : 8.35,
     d = 6.38,
     h = center ? 3.58 : 3.88;
-  const color = o.override ? o.roof : center ? '#cd574a' : '#558ca4',
-    dark = tint(color, ink, 0.42),
-    med = ink,
-    wall = tint(center ? '#f3dfbb' : '#eee2bf', o.wall, 0.25);
-  block(g, w, d, h, wall, dark, '#a19784');
-  posts(g, w, d, 0.36, h - 0.42, '#bea78a', 0.2);
+  // The two signs every trainer knows: a red roof with a Poké Ball, and a blue roof with a blue one.
+  const color = o.override ? o.roof : center ? CENTER_RED : MART_BLUE,
+    dark = tint(color, ink, 0.45),
+    wall = white,
+    stone = '#c9c6bd';
+  block(g, w, d, h, wall, white, stone);
   const [f, ri, b, le] = faces(g, w, d);
-  for (const [i, ff] of [f, ri, b, le].entries()) {
-    box(ff, tint(color, cream, 0.22), 0, 0.85, 0.052, i % 2 ? d : w, 0.19, 0.13);
-    box(ff, '#ddcba7', 0, 0.67, 0.048, i % 2 ? d : w, 0.116, 0.13);
-  }
-  for (const ff of [ri, le]) {
-    for (const x of [-1.53, 1.52])
-      pane(ff, x, 2.16, 1.44, 1.05, { frame: dark, sash: '#eddfbe', paneColor: '#83aeac' });
-  }
-  ribs(b, -1.18, 2.11, 3.81, 1.09, med, 4);
-  door(b, 2.69, 0.84, 1.91, { wood: '#9f9e84', frame: med, sash: cream });
-  steps(b, 2.69, 1.12, '#abab99', 1, 0.25);
-  louver(b, -3.23, 1.18, 0.54, 0.61, med, 4);
+  for (const [i, ff] of [f, ri, b, le].entries())
+    box(ff, color, 0, 0.84, 0.04, (i % 2 ? d : w) - 0.2, 0.2, 0.1);
+  for (const ff of [ri, le])
+    for (const x of [-1.53, 1.52]) pane(ff, x, 2.16, 1.44, 1.05, { frame: color, sash: white });
+  ribs(b, -1.18, 2.11, 3.81, 1.09, color, 4);
+  door(b, 2.69, 0.84, 1.91, { wood: '#d9dee2', frame: dark, sash: white });
+  steps(b, 2.69, 1.12, stone, 1, 0.25);
+  louver(b, -3.23, 1.18, 0.54, 0.61, dark, 4);
   if (center) {
-    box(g, dark, 0, h + 0.02, 0, w + 0.63, 0.23, d + 0.52);
-    vault(g, 0, h + 0.09, 0, w + 0.59, d + 0.6, 1.66, color, 5, tint(color, cream, 0.17));
-    for (const x of [-2.68, 2.68]) {
-      pane(f, x, 2.13, 1.75, 1.24, { frame: dark, sash: cream, paneColor: '#89b7b3' });
-      box(f, '#dbb087', x, 1.38, 0.13, 2.05, 0.13, 0.31);
-    }
+    slab(g, white, 0, h - 0.1, 0, w + 0.6, 0.3, d + 0.5, 0.2);
+    vault(g, 0, h + 0.18, 0, w + 0.5, d + 0.42, 1.7, color, 3, tint(color, white, 0.3));
+    for (const x of [-2.68, 2.68]) pane(f, x, 2.13, 1.75, 1.24, { frame: color, sash: white });
     door(f, 0, 1.96, 2.56, {
-      frame: dark,
-      wood: '#779b98',
-      sash: cream,
+      frame: color,
+      wood: '#eef3f5',
+      sash: white,
       glazed: true,
       double: true,
     });
-    steps(f, 0, 2.4, '#b4ad94', 2, 0.32);
-    const p = portico(f, 0, 3.37, 3.32, 0.78, color, dark);
-    box(p, white, 0, 3.45, -0.21, 3.38, 0.16, 0.51);
-    fieldBall(p, 0, 3.86, -0.031, 0.69);
+    steps(f, 0, 2.4, stone, 2, 0.32);
+    // A red canopy over the doors, and above it the half-round sign with the Poké Ball.
+    box(f, color, 0, 3.12, 0.46, 3.3, 0.16, 0.95);
+    box(f, white, 0, 3.02, 0.48, 3.42, 0.08, 1.0);
+    vault(group(f, 0, h + 0.16, 0.3, PI / 2), 0, 0, 0, 0.3, 3.5, 1.72, color);
+    vault(group(f, 0, h + 0.16, 0.34, PI / 2), 0, 0, 0, 0.3, 3.06, 1.5, white);
+    fieldBall(f, 0, h + 0.8, 0.43, 0.62);
     lantern(f, -1.43, 2.11, 0.075, 0.75);
     lantern(f, 1.43, 2.11, 0.075, 0.75);
-    const back = group(g, 0, 0, -d * 0.5, PI);
-    box(back, color, 0, 3.55, 0.14, 1.46, 0.58, 0.27);
-    fieldBall(back, 0, 3.7, 0.28, 0.34);
-    for (const xx of [-3.76, 3.76]) {
-      const side = group(g, xx, 0, 0, xx < 0 ? -PI / 2 : PI / 2);
-      disc(side, dark, 0, 4.13, 0.72, 0.43, 0.08);
-      disc(side, cream, 0, 4.13, 0.78, 0.29, 0.05);
-    }
+    // The ball again on the back and on both ends of the roof, so the Center reads from anywhere.
+    fieldBall(group(g, 0, 0, -d * 0.5, PI), 0, 3.0, 0.02, 0.36);
+    for (const s of [-1, 1])
+      fieldBall(group(g, (s * (w + 0.5)) / 2, 0, 0, (s * PI) / 2), 0, h + 0.8, -0.05, 0.46);
   } else {
-    box(g, dark, 0, h + 0.12, 0, w + 0.58, 0.34, d + 0.52);
-    box(g, color, 0, h + 0.32, 0, w + 0.47, 0.2, d + 0.44);
-    hip(g, 0, h + 0.4, 0, w + 0.37, d + 0.33, 0.72, color, false, 0.75);
-    box(g, '#91b2aa', 0, h + 1.13, 0, w * 0.76, 0.11, d * 0.77);
+    slab(g, white, 0, h - 0.08, 0, w + 0.56, 0.32, d + 0.5, 0.2);
+    slab(g, color, 0, h + 0.22, 0, w + 0.44, 0.24, d + 0.4, 0.2);
+    hip(g, 0, h + 0.44, 0, w + 0.34, d + 0.3, 0.72, color, false, 0.75);
+    box(g, tint(color, white, 0.4), 0, h + 1.17, 0, w * 0.74, 0.1, d * 0.74);
     for (const xx of [-2.61, 2.55]) {
-      ribs(f, xx, 2.03, 2.34, 1.66, dark, 2);
-      box(f, '#c1a778', xx, 1.16, 0.12, 2.53, 0.14, 0.25);
+      ribs(f, xx, 2.03, 2.34, 1.66, color, 2);
+      box(f, white, xx, 1.16, 0.12, 2.53, 0.14, 0.25);
     }
-    door(f, 0, 1.48, 2.59, { frame: dark, wood: '#648f99', sash: cream, glazed: true });
-    steps(f, 0, 1.89, '#b6b29d', 2, 0.31);
-    awning(f, 0, 3.36, w - 0.22, 0.74, color, '#f3e1ae', 9);
-    box(f, cream, 0, 3.71, 0.205, 3.18, 0.56, 0.29);
-    box(f, dark, 0, 3.72, 0.365, 2.89, 0.37, 0.059);
-    emblem(group(f, 0, 0, 0.35), 'bag', 0, 3.76, 0.46, color, white);
-    // Two wrapped parcels are also legible from the street without a text texture.
+    door(f, 0, 1.48, 2.59, { frame: color, wood: '#eef3f5', sash: white, glazed: true });
+    steps(f, 0, 1.89, stone, 2, 0.31);
+    awning(f, 0, 3.36, w - 0.22, 0.74, color, white, 9);
+    // A white sign board with the blue ball of the Poké Mart.
+    slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
+    box(f, color, 0, h + 0.17, 0.46, 3.0, 0.72, 0.04);
+    fieldBall(f, 0, h + 0.17, 0.44, 0.31, white, MART_BLUE);
+    // Two wrapped parcels by the door.
     for (let i = 0; i < 2; i++) {
       const xx = 3.64 - i * 0.46;
-      box(f, i ? '#d5af76' : '#bb915e', xx, 0.21, 0.38, 0.45, 0.42, 0.4);
-      box(f, '#f0d69e', xx, 0.221, 0.388, 0.068, 0.44, 0.41);
+      box(f, i ? '#e0b070' : '#c9955a', xx, 0.21, 0.38, 0.45, 0.42, 0.4);
+      box(f, white, xx, 0.221, 0.388, 0.068, 0.44, 0.41);
     }
-    box(g, '#a2b1a2', 2.51, h + 1.31, -1.63, 1.09, 0.42, 0.75);
-    const vent = group(g, 2.51, h + 1.31, -1.24);
-    louver(vent, 0, 0, 0.81, 0.28, med, 3);
+    box(g, '#c9d3d6', 2.51, h + 1.31, -1.63, 1.09, 0.42, 0.75);
+    louver(group(g, 2.51, h + 1.31, -1.24), 0, 0, 0.81, 0.28, dark, 3);
   }
   if (o.town === 'celadon' || o.town === 'fuchsia')
-    for (const x of [-1.53, 1.52]) flowerBox(ri, x, 1.43, 1.5, '#ad8264', o.v + 1);
-  else if (o.town === 'vermilion' || o.town === 'cerulean') {
-    for (const z of [-1.26, 1.28]) {
-      const ff = group(le, z, 0, 0.14);
-      ring(ff, '#ddd2a9', 0, 1.15, 0.18, 0.23, 0.17);
-    }
-  } else if (o.town === 'saffron' || o.town === 'indigo') {
-    for (const xx of [-3.88, 3.88])
-      for (let j = 0; j < 3; j++)
-        box(
-          f,
-          '#c4a577',
-          xx + (j - 1) * 0.067,
-          2.05,
-          0.098,
-          0.041,
-          1.73 - Math.abs(j - 1) * 0.31,
-          0.06,
-        );
-  }
+    for (const x of [-1.53, 1.52]) flowerBox(ri, x, 1.43, 1.5, '#b98a62', o.v + 1);
+  else if (o.town === 'vermilion' || o.town === 'cerulean')
+    for (const z of [-1.26, 1.28]) ring(group(le, z, 0, 0.14), white, 0, 1.15, 0.18, 0.23, 0.17);
 }

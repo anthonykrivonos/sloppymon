@@ -87,20 +87,18 @@ function memorial(g, o) {
   const w = 8.87,
     d = 6.67,
     h = 3.91,
-    col = o.override ? o.roof : '#82768d',
-    trim = '#817a85',
-    base = '#a5a197',
-    stone = '#d4cbbb';
+    col = o.override ? o.roof : '#8f7fd6',
+    trim = '#7b72a8',
+    base = '#b3adc4',
+    stone = '#f1ecf5';
   block(g, w, d, h, stone, trim, base);
   stonePiers(g, w, d, h, base);
   const [f, r, b, l] = faces(g, w, d);
   for (const ff of [f, b]) {
-    for (const x of [-3.02, 3.02])
-      arch(ff, x, 1.21, 1.12, 1.97, { frame: base, fill: '#849897', sash: stone });
+    for (const x of [-3.02, 3.02]) arch(ff, x, 1.21, 1.12, 1.97, { frame: base, sash: stone });
   }
   for (const ff of [r, l])
-    for (const x of [-1.68, 1.68])
-      arch(ff, x, 1.23, 1.05, 1.91, { frame: base, fill: '#849897', sash: stone });
+    for (const x of [-1.68, 1.68]) arch(ff, x, 1.23, 1.05, 1.91, { frame: base, sash: stone });
   arch(f, 0, 0.26, 2.1, 2.81, { frame: trim, fill: '#837782', sash: '#d1bcad', door: true });
   steps(f, 0, 2.5, '#aba69c', 3, 0.28);
   box(f, trim, 0, 3.15, 0.27, 3.12, 0.2, 0.58);
@@ -114,12 +112,14 @@ function memorial(g, o) {
   hip(g, 0, h - 0.02, 0, 9.47, 7.3, 1.13, col, true, 0.54);
   const t = group(g, 0, 0, -0.11),
     n = 8;
-  cyl(t, '#c7c2b6', 0, 6.2, 0, 2.7, 3.81, n, 1, 1, 2.33);
+  // Seven floors of graves: the tower stands well above every roof in Lavender.
+  t.scale.y = 1.28;
+  t.position.y = -1.2;
+  cyl(t, '#e6e1ee', 0, 6.2, 0, 2.7, 3.81, n, 1, 1, 2.33);
   cyl(t, trim, 0, 4.96, 0, 2.81, 0.24, n, 1, 1, 2.42);
   cyl(t, '#d9ccb7', 0, 5.2, 0, 2.77, 0.12, n, 1, 1, 2.4);
   const a = octFaces(t, n, 2.7, 2.33);
-  for (let i = 0; i < n; i++)
-    arch(a[i], 0, 5.84, 0.92, 1.9, { frame: trim, fill: '#75828b', sash: '#c6bbaa' });
+  for (let i = 0; i < n; i++) arch(a[i], 0, 5.84, 0.92, 1.9, { frame: trim, sash: '#c6bbaa' });
   cyl(t, trim, 0, 8.13, 0, 3.05, 0.24, n, 1, 1, 2.68);
   cyl(t, col, 0, 8.48, 0, 3.11, 0.54, n, 0.87, 1, 2.76);
   cyl(t, '#ada4ab', 0, 8.79, 0, 2.72, 0.13, n, 1, 1, 2.41);
@@ -140,16 +140,16 @@ function memorial(g, o) {
 function deco(g, o) {
   const w = 9.74,
     d = 7.22,
-    wall = '#e1d2ad',
-    trim = '#8d8977',
-    jade = o.override ? o.roof : '#668b8c',
-    dark = '#566d70';
-  block(g, w, d, 4.38, wall, trim, '#9e9c8e');
+    wall = '#f4f6f8',
+    trim = '#9aa6b4',
+    jade = o.override ? o.roof : '#3f9fd0',
+    dark = '#3a6f9c';
+  block(g, w, d, 4.38, wall, trim, '#b5bcc4');
   let [f, r, b, l] = faces(g, w, d);
   for (const ff of [f, b]) for (const x of [-3.48, 3.48]) ribs(ff, x, 2.38, 2.22, 1.8, dark, 3);
   for (const ff of [r, l]) for (const x of [-1.78, 1.78]) ribs(ff, x, 2.36, 2.04, 1.72, dark, 3);
   door(f, 0, 2.03, 2.69, { frame: dark, wood: jade, sash: cream, glazed: true, double: true });
-  steps(f, 0, 2.45, '#b1ad96', 3, 0.25);
+  steps(f, 0, 2.45, '#cfd4d9', 3, 0.25);
   portico(f, 0, 3.94, 3.27, 0.71, jade, trim);
   door(b, 0, 1.23, 2.12, { frame: trim, wood: '#929787' });
   steps(b, 0, 1.45, '#ada68d', 1, 0.27);
@@ -212,10 +212,10 @@ function department(g, o) {
   const w = 9.55,
     d = 7.16,
     h = 9.05,
-    wall = '#ebd4ad',
-    base = '#aa9683',
-    c = o.override ? o.roof : '#829b7e',
-    trim = '#6f8178';
+    wall = '#fff5de',
+    base = '#c4b7a6',
+    c = o.override ? o.roof : '#3d8fdc',
+    trim = '#3f78b0';
   block(g, w, d, h, wall, trim, base);
   const [f, r, b, l] = faces(g, w, d);
   for (const [i, ff] of [f, r, b, l].entries()) {
@@ -265,20 +265,17 @@ function museum(g, o) {
   const w = 9.87,
     d = 6.82,
     h = 4.75,
-    c = o.override ? o.roof : '#85938d',
-    stone = '#ded4b7',
-    trim = '#969986';
-  block(g, w, d, h, stone, trim, '#aaa48f');
+    c = o.override ? o.roof : '#7f8fae',
+    stone = '#f5f1e6',
+    trim = '#b3b3a6';
+  block(g, w, d, h, stone, trim, '#c2beb0');
   const [f, r, b, l] = faces(g, w, d);
   stonePiers(g, w, d, h, trim);
   roof(g, 0, h, 0, w + 0.53, d + 0.5, 1.38, c, { tiles: false, wall: stone, timberColor: trim });
   for (const ff of [r, l])
-    for (const x of [-1.73, 1.73])
-      arch(ff, x, 1.22, 1.41, 2.34, { frame: trim, fill: '#8ba9a0', sash: stone });
-  for (const x of [-3.03, 0, 3.03])
-    arch(b, x, 1.33, 1.54, 2.25, { frame: trim, fill: '#87a19a', sash: stone });
-  for (const s of [-1, 1])
-    arch(f, s * 3.73, 1.34, 1.3, 2.39, { frame: trim, fill: '#91aaa0', sash: stone });
+    for (const x of [-1.73, 1.73]) arch(ff, x, 1.22, 1.41, 2.34, { frame: trim, sash: stone });
+  for (const x of [-3.03, 0, 3.03]) arch(b, x, 1.33, 1.54, 2.25, { frame: trim, sash: stone });
+  for (const s of [-1, 1]) arch(f, s * 3.73, 1.34, 1.3, 2.39, { frame: trim, sash: stone });
   arch(f, 0, 0.29, 2.17, 2.75, { door: true, frame: '#8a8874', fill: '#989577', sash: cream });
   steps(f, 0, 5.59, '#b6b09b', 3, 0.25);
   for (const x of [-2.62, -1.82, 1.82, 2.62])
@@ -310,20 +307,20 @@ function mansion(g, o) {
   const w = 8.7,
     d = 6.31,
     h = 5.03,
-    col = o.override ? o.roof : '#766c77',
-    wall = '#d1bfa3',
-    trim = '#83756d',
-    wood = '#74665f';
-  block(g, w, d, h, wall, wood, '#9b8e81');
+    col = o.override ? o.roof : '#a8524a',
+    wall = '#ece3d6',
+    trim = '#9a8a80',
+    wood = '#6f5a52';
+  block(g, w, d, h, wall, wood, '#b3a89c');
   stonePiers(g, w, d, h, trim);
   const [f, r, b, l] = faces(g, w, d);
   for (const ff of [r, l])
     for (const x of [-1.53, 1.53]) {
       pane(ff, x, 1.88, 0.87, 1.21, { frame: wood, sash: '#c8bba2', shutters: trim });
-      arch(ff, x, 3.09, 1.02, 1.43, { frame: wood, fill: '#748584', sash: '#bfb6a2' });
+      arch(ff, x, 3.09, 1.02, 1.43, { frame: wood, sash: '#bfb6a2' });
     }
   for (const x of [-2.72, 0.14, 2.85]) {
-    arch(b, x, 3.02, 1.09, 1.52, { frame: wood, fill: '#768481', sash: '#c6bba2' });
+    arch(b, x, 3.02, 1.09, 1.52, { frame: wood, sash: '#c6bba2' });
     pane(b, x, 1.57, 0.93, 1.05, { frame: wood, sash: '#c3b59d' });
   }
   hip(g, 0, h - 0.02, 0, 9.32, 6.98, 1.86, col, false, 0.68);
@@ -331,9 +328,9 @@ function mansion(g, o) {
   chimney(g, 2.87, 7.48, -2.01, { w: 0.69, d: 0.55, h: 1.94, brick: '#a17e69', pipes: true });
   arch(f, 0.5, 0.26, 1.66, 2.44, { frame: wood, fill: '#8c7a69', sash: '#c2ae92', door: true });
   steps(f, 0.5, 2.0, '#ac9e8a', 2, 0.3);
-  arch(f, 2.75, 1.12, 1.0, 1.57, { frame: wood, fill: '#72817d', sash: '#bcad97' });
-  arch(f, 0.54, 3.32, 1.32, 1.38, { frame: trim, fill: '#81918d', sash: '#c9baa2' });
-  arch(f, 2.76, 3.32, 0.95, 1.38, { frame: trim, fill: '#81918d', sash: '#c9baa2' });
+  arch(f, 2.75, 1.12, 1.0, 1.57, { frame: wood, sash: '#bcad97' });
+  arch(f, 0.54, 3.32, 1.32, 1.38, { frame: trim, sash: '#c9baa2' });
+  arch(f, 2.76, 3.32, 0.95, 1.38, { frame: trim, sash: '#c9baa2' });
   box(f, trim, 1.18, 2.95, 0.33, 4.6, 0.22, 0.88);
   for (const x of [-0.8, 3.12]) column(f, x, 0.58, 0.21, 2.65, 0.14, wood, trim);
   for (let i = 0; i < 8; i++) box(f, wood, 1.18 + (i - 3.5) * 0.5, 3.36, 0.7, 0.069, 0.66, 0.078);
@@ -347,7 +344,7 @@ function mansion(g, o) {
   cyl(t, trim, 0, 6.57, 0, R + 0.15, 0.22, n);
   const ff = octFaces(t, n, R, R);
   for (let i = 0; i < n; i++) {
-    arch(ff[i], 0, 4.58, 0.64, 1.31, { frame: trim, fill: '#72878b', sash: '#cabca3' });
+    arch(ff[i], 0, 4.58, 0.64, 1.31, { frame: trim, sash: '#cabca3' });
     if (i % 2 === 0)
       pane(ff[i], 0, 1.89, 0.51, 1.09, {
         frame: trim,
@@ -362,15 +359,15 @@ function lodge(g, o) {
   const w = 8.44,
     d = 6.44,
     h = 3.72,
-    c = o.override ? o.roof : '#82946d',
-    trim = '#80634c';
-  block(g, w, d, h, '#dabc8c', trim, '#a18c73');
+    c = o.override ? o.roof : '#5aae4f',
+    trim = '#8a5733';
+  block(g, w, d, h, '#f6e3b8', trim, '#c2ae94');
   posts(g, w, d, 0.29, h - 0.22, trim, 0.23);
   const [f, r, b, l] = faces(g, w, d);
   hip(g, 0, h, 0, w + 0.72, d + 0.67, 1.87, c, false, 0.27);
   for (const ff of [r, l])
     for (const x of [-1.55, 1.51])
-      pane(ff, x, 2.14, 1.12, 1.14, { frame: trim, sash: cream, shutters: '#809376' });
+      pane(ff, x, 2.14, 1.12, 1.14, { frame: trim, sash: cream, shutters: '#5aae4f' });
   for (const x of [-2.64, 0, 2.64]) pane(b, x, 2.23, 1.12, 1.1, { frame: trim, sash: cream });
   door(f, 0, 1.68, 2.41, { frame: trim, wood: '#859175', sash: cream, double: true });
   steps(f, 0, 2.2, '#ad9c7f', 2, 0.3);
@@ -394,9 +391,9 @@ function dojo(g, o) {
   const w = 9.18,
     d = 6.96,
     h = 3.43,
-    c = o.override ? o.roof : '#748183',
-    wall = '#e5d5ac',
-    trim = '#795b48';
+    c = o.override ? o.roof : '#4f6f96',
+    wall = '#fff4d8',
+    trim = '#8a5733';
   block(g, w, d, h, wall, trim, trim);
   posts(g, w, d, 0.27, h - 0.2, trim, 0.21);
   const ff = faces(g, w, d),
@@ -425,17 +422,16 @@ function station(g, o) {
   const w = 9.4,
     d = 6.75,
     h = 4.1,
-    c = o.override ? o.roof : '#73939a',
-    trim = '#647776',
-    wall = '#e5d3ae';
-  block(g, w, d, h, wall, trim, '#a79981');
+    c = o.override ? o.roof : '#3fa3bd',
+    trim = '#4a7f8f',
+    wall = '#fff3d6';
+  block(g, w, d, h, wall, trim, '#c4b8a4');
   const ff = faces(g, w, d),
     f = ff[0];
   for (let i = 0; i < 4; i++)
     for (const s of [-1, 1])
       arch(ff[i], s * (i % 2 ? 1.68 : 3.12), 1.13, 1.42, 2.1, {
         frame: trim,
-        fill: '#8ba9a6',
         sash: cream,
       });
   roof(g, 0, h, 0, w + 0.63, d + 0.62, 1.71, c, { cols: 10, rows: 4, wall });
@@ -454,17 +450,16 @@ function victory(g, o) {
   const w = 10.67,
     d = 7.05,
     h = 4.72,
-    c = o.override ? o.roof : '#757b9f',
-    stone = '#d5d2bf',
-    base = '#93989b',
-    dark = '#626d82';
-  block(g, w, d, h, stone, base, '#9b9d94');
+    c = o.override ? o.roof : '#d9463c',
+    stone = '#f7f4ea',
+    base = '#aab0bc',
+    dark = '#4a5c96';
+  block(g, w, d, h, stone, base, '#b9bcc0');
   const [f, r, b, l] = faces(g, w, d);
   floor(g, w, d, h + 0.04, base, 0.27, 0.22);
   hip(g, 0, h + 0.13, -0.09, w + 0.57, d + 0.53, 1.73, c, false, 0.47);
   for (const ff of [r, l, b])
-    for (const x of [-1.85, 1.85])
-      arch(ff, x, 1.32, 1.12, 2.44, { frame: base, fill: '#91a8a6', sash: stone });
+    for (const x of [-1.85, 1.85]) arch(ff, x, 1.32, 1.12, 2.44, { frame: base, sash: stone });
   // Three-quarter-view composition: ramparts at front, higher keep and two spires behind.
   for (const s of [-1, 1]) {
     const t = group(g, s * 4.44, 0, 1.05),
@@ -492,7 +487,7 @@ function victory(g, o) {
     timberColor: base,
   });
   const badge = group(f, 0, 0, 0.84);
-  emblem(badge, 'shield', 0, 4.45, 0.46, dark, '#efd08b');
+  fieldBall(badge, 0, 4.45, 0.08, 0.5);
   const keep = group(g, 0, 0, -1.88);
   box(keep, stone, 0, 5.85, 0, 5.23, 4.53, 3.12);
   floor(keep, 5.23, 3.12, 7.79, brass, 0.13, 0.1);

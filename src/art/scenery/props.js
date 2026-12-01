@@ -26,77 +26,152 @@ import {
   ink,
   timber,
   brass,
+  pure,
 } from './kit.js';
+import { soft, clump, ramp } from './soft.js';
 import { tree, shrub, blade, bloom, grass, fern, flowers, stump } from './plants.js';
 const wood = '#ae855e',
   woodLite = '#cbab7b',
   iron = '#56706b',
   stone = '#9f9d90';
 
-function rockGeo(v) {
-  return cache('rugged-stone:' + v, () => {
-    const o = forge(),
-      r = random(v + 48),
-      n = 7,
-      p = (a, rad, y) => [Math.cos(a) * rad, y, Math.sin(a) * rad],
-      A = [],
-      B = [],
-      C = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU,
-        s = 0.84 + r() * 0.2;
-      A.push(p(a, 0.72 * s, 0));
-      B.push(p(a + 0.13, s, 0.26 + r() * 0.18));
-      C.push(p(a - 0.04, 0.54 * s, 0.67 + r() * 0.17));
-    }
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n,
-        s = 0.76 + r() * 0.22;
-      o.quad(A[i], B[i], B[j], A[j], s * 0.64, s * 0.86, s * 0.84, s * 0.66);
-      o.tri(B[i], C[i], C[j], s * 0.83, s * 0.97, s);
-      o.tri(B[i], C[j], B[j], s * 0.8, s * 0.95, s * 0.84);
-      o.tri(C[i], [0.13, 0.91, -0.055], C[j], s * 0.97, 1, s);
-      o.tri([0, 0, 0], A[i], A[j], s * 0.6);
-    }
-    return o.done();
+// Rocks are rounded and smooth: a few soft masses sunk into the ground, pale where they face
+// the sky and darker in the seams between them.
+const STONE = [
+  ramp('#6c6756', '#87816c', '#a29c85', '#bab59d', '#cfcab4'),
+  ramp('#67665e', '#828177', '#9d9c90', '#b6b5a9', '#cbcabf'),
+];
+const kind4 = (v) => (((v | 0) % 4) + 4) % 4;
+function rockGeo(big, v) {
+  return cache(`stone:${big}:${v}`, () => {
+    const S = soft(),
+      r = random(192 + v * 23 + (big ? 500 : 0)),
+      s = big ? 1 : 0.52,
+      a = r() * TAU,
+      masses = [
+        { c: [0, 0.28 * s, 0], r: [1.25 * s, 0.82 * s, s], yaw: a, f: big ? 3 : 2 },
+        {
+          c: [Math.cos(a + 0.5) * 1.05 * s, 0.12 * s, Math.sin(a + 0.5) * 0.62 * s],
+          r: [0.6 * s, 0.46 * s, 0.56 * s],
+          yaw: a + 1,
+          f: big ? 2 : 1,
+        },
+      ];
+    if (big)
+      masses.push({
+        c: [Math.cos(a + 3.4), 0.1, Math.sin(a + 3.4) * 0.5],
+        r: [0.52, 0.42, 0.56],
+        f: 2,
+      });
+    clump(S, masses, {
+      paint: (l, p, i) => STONE[v % 2](l + (i ? -0.04 : 0.03)),
+      seed: v + 3,
+      floor: 0,
+      lump: 0.1,
+      bend: 0.12,
+      seam: 0.45,
+      up: 0.34,
+      grain: 0.03,
+    });
+    return S.geometry();
   });
 }
-function stoneMass(g, v, c, x, y, z, w, h, d, turn = 0) {
-  const m = mesh(g, rockGeo(((v % 4) + 4) % 4), c, x, y, z, w, h, d);
-  m.rotation.y = turn;
-  return m;
-}
 function rocks(g, v, big) {
-  const r = random(v + 192),
-    c = ['#b4ac92', '#a9afa0', '#b4a397', '#aca99d'][(v >>> 0) % 4],
-    s = big ? 1.23 : 0.64,
-    a = r() * TAU;
-  stoneMass(g, v, c, 0, 0, 0, 1.03 * s, 0.98 * s, 0.84 * s, a);
-  stoneMass(
+  return mesh(g, rockGeo(big, kind4(v)), '#ffffff');
+}
+/** A tunnel of smooth boulders over a trail: eleven across the top, four at each foot. It has the
+ * measure of the cave mouths of Mt. Moon and Rock Tunnel, about 16 m across and 7 m deep. */
+function rockArch(g) {
+  return mesh(
     g,
-    v + 1,
-    tint(c, '#899481', 0.23),
-    s * 0.64,
-    0,
-    s * 0.25,
-    0.56 * s,
-    0.48 * s,
-    0.57 * s,
-    -a,
+    cache('rock-arch', () => {
+      const S = soft(),
+        r = random(842),
+        masses = [];
+      // Eight great stones lean together over the trail, none quite like its neighbour...
+      for (let i = 0; i < 8; i++) {
+        const a = ((i + (r() - 0.5) * 0.3) * PI) / 7,
+          d = 5.75 + (r() - 0.5) * 0.7,
+          size = 2.15 + r() * 0.75;
+        masses.push({
+          c: [d * Math.cos(a), 5.5 * Math.sin(a) * (d / 5.75), (r() - 0.5) * 1.1],
+          r: [size, size * (0.82 + r() * 0.2), 3.0 + r() * 1.1],
+          yaw: (r() - 0.5) * 0.6,
+          f: 4,
+          lump: 0.11,
+        });
+      }
+      // ...smaller ones wedged between them on the outside...
+      for (let i = 0; i < 5; i++) {
+        const a = ((i + 0.5 + (r() - 0.5) * 0.4) * PI) / 5,
+          size = 1.15 + r() * 0.5;
+        masses.push({
+          c: [7.3 * Math.cos(a), 6.9 * Math.sin(a), (r() - 0.5) * 3.4],
+          r: [size, size * 0.85, size * 1.2],
+          f: 3,
+          lump: 0.12,
+        });
+      }
+      // ...and a spill of boulders at each foot.
+      for (const side of [-1, 1])
+        for (let j = 0; j < 4; j++)
+          masses.push({
+            c: [side * (6 + j * 0.7), 1.1 + r() * 0.5, -2 + j * 0.8],
+            r: [1.8 + r() * 0.7, 1.9 + r() * 0.6, 1.9 + r() * 0.6],
+            yaw: r(),
+            f: 3,
+            lump: 0.1,
+          });
+      clump(S, masses, {
+        paint: (l, p, i) => STONE[0](l + [0.03, -0.03, 0, 0.04][i % 4]),
+        seed: 7,
+        floor: -0.6,
+        grounded: false,
+        bend: 0.1,
+        seam: 0.5,
+        up: 0.32,
+        lift: 0.18,
+      });
+      return S.geometry();
+    }),
+    '#ffffff',
   );
-  if (big)
-    stoneMass(
-      g,
-      v + 2,
-      tint(c, cream, 0.11),
-      -0.65 * s,
-      0,
-      -0.13 * s,
-      0.51 * s,
-      0.61 * s,
-      0.62 * s,
-      a + 1.2,
-    );
+}
+const WATER = pure('#4fb8ec'),
+  RIPPLE = pure('#9adcf8');
+/** A round town fountain: stone basin, water, a column with a small upper bowl and a ball. */
+function fountain(g) {
+  const stone = '#c9ccd2',
+    pale = '#e6e8ea';
+  cyl(g, '#aeb3ba', 0, 0.11, 0, 1.8, 0.22, 20);
+  cyl(g, stone, 0, 0.34, 0, 1.46, 0.3, 20);
+  const lip = ring(g, pale, 0, 0.5, 0, 1.38, 0.07);
+  lip.rotation.x = PI / 2;
+  cyl(g, WATER, 0, 0.47, 0, 1.3, 0.05, 20);
+  cyl(g, RIPPLE, 0, 0.482, 0, 0.72, 0.04, 16);
+  cyl(g, stone, 0, 0.95, 0, 0.24, 0.9, 12, 0.78, 1);
+  cyl(g, pale, 0, 1.42, 0, 0.64, 0.16, 16, 1, 0.42);
+  cyl(g, RIPPLE, 0, 1.495, 0, 0.54, 0.03, 16);
+  mesh(
+    g,
+    cache('fountain-ball', () => {
+      const S = soft();
+      clump(S, [{ c: [0, 0, 0], r: [1, 1, 1], f: 2 }], {
+        paint: (l) => STONE[1](0.45 + l * 0.55),
+        lump: 0,
+        bend: 0,
+        seam: 0,
+      });
+      return S.geometry();
+    }),
+    '#ffffff',
+    0,
+    1.74,
+    0,
+    0.24,
+    0.24,
+    0.24,
+  );
 }
 function mineralGeo(v) {
   return cache('crystal-tip:' + v, () => {
@@ -120,9 +195,11 @@ function mineralGeo(v) {
     return o.done();
   });
 }
+const CRYSTAL = ['#9db4ff', '#62d8ea', '#b592ff', '#7fe9d2', '#cbaaff'].map(pure);
 function crystals(g, v) {
   const r = random(v + 300);
-  stoneMass(g, v, '#8e9794', 0, 0, 0, 0.97, 0.29, 0.78, r() * TAU);
+  const foot = mesh(g, rockGeo(false, 1), '#ffffff', 0, 0, 0, 1.35, 0.55, 1.25);
+  foot.rotation.y = r() * TAU;
   let a = r() * TAU;
   for (let i = 0; i < 5; i++) {
     const b = a + (i * TAU) / 5,
@@ -131,7 +208,7 @@ function crystals(g, v) {
     const m = mesh(
       g,
       mineralGeo(i % 3),
-      ['#b7badb', '#8abbbf', '#b0a5ce', '#9fd0cc', '#b9b2d7'][i],
+      CRYSTAL[i],
       d * Math.sin(b),
       0.09,
       d * Math.cos(b),
@@ -143,7 +220,7 @@ function crystals(g, v) {
   }
 }
 function sign(g, v, opts) {
-  const c = opts.color ?? '#587369';
+  const c = opts.color ?? '#2f7a5f';
   for (const x of [-0.55, 0.55]) {
     box(g, timber, x, 0.78, 0, 0.15, 1.56, 0.16);
     box(g, woodLite, x, 0.18, 0, 0.19, 0.15, 0.2);
@@ -175,48 +252,53 @@ function sign(g, v, opts) {
   box(g, '#947458', 0, 1.59, -0.13, 1.66, 0.083, 0.097);
 }
 function fence(g, v) {
-  const c = v % 4 === 3 ? '#b89d71' : '#eadcc0',
-    t = tint(c, '#81775f', 0.22);
-  for (const y of [0.42, 0.81]) box(g, t, 0, y, -0.065, 2.62, 0.128, 0.13);
+  const c = v % 4 === 3 ? '#c9955a' : white,
+    rail = tint(c, '#8f9aa6', 0.22);
+  for (const y of [0.42, 0.81]) box(g, rail, 0, y, -0.05, 2.62, 0.13, 0.1);
+  // Pickets with rounded faces and a blunt, rounded tip.
   for (let i = 0; i < 5; i++) {
     const x = (i - 2) * 0.54,
-      H = i % 4 === 0 ? 1.28 : 1.09;
-    box(g, c, x, H * 0.5, 0, 0.22, H, 0.17);
-    cyl(g, c, x, H + 0.078, 0, 0.157, 0.17, 4, 0, 1, 0.123).rotation.y = PI / 4;
-    box(g, t, x, 0.81, 0.096, 0.07, 0.069, 0.03);
+      H = i % 4 === 0 ? 1.22 : 1.04;
+    cyl(g, c, x, H / 2, 0, 0.115, H, 6, 1, 1, 0.07);
+    cyl(g, c, x, H + 0.07, 0, 0.115, 0.14, 6, 0.3, 1, 0.07);
   }
 }
+const GLOW = ramp('#ffc85e', '#ffe39a', '#fff7d6');
 function lamp(g, v) {
-  const c = v % 3 === 2 ? '#7b7e73' : '#566d69';
-  cyl(g, '#a9a391', 0, 0.14, 0, 0.3, 0.28, 8);
-  cyl(g, c, 0, 0.4, 0, 0.205, 0.27, 8, 0.78, 1);
-  cyl(g, c, 0, 1.57, 0, 0.102, 2.15, 8, 0.75, 1);
-  for (const [y, r] of [
-    [0.65, 0.136],
-    [2.45, 0.129],
-    [2.56, 0.16],
-  ])
-    cyl(g, '#a69a76', 0, y, 0, r, 0.085, 8);
-  cyl(g, c, 0, 2.68, 0, 0.25, 0.2, 6, 1, 0.54);
-  cyl(g, '#f3ce82', 0, 2.99, 0, 0.272, 0.53, 6, 1, 0.78);
-  for (let i = 0; i < 6; i++) {
-    const a = (i * TAU) / 6;
-    beam(
-      g,
-      c,
-      [0.215 * Math.sin(a), 2.73, 0.215 * Math.cos(a)],
-      [0.271 * Math.sin(a), 3.255, 0.271 * Math.cos(a)],
-      0.024,
-      1,
-      4,
-    );
-  }
-  cyl(g, c, 0, 3.29, 0, 0.38, 0.12, 6);
-  cyl(g, c, 0, 3.44, 0, 0.38, 0.24, 6, 0.16, 1);
-  ball(g, brass, 0, 3.61, 0, 0.076);
+  const c = v % 3 === 2 ? '#5d6877' : '#2f6b5e';
+  cyl(g, '#bdb8ab', 0, 0.12, 0, 0.3, 0.24, 10);
+  cyl(g, c, 0, 0.44, 0, 0.2, 0.4, 10, 0.55, 1);
+  cyl(g, brass, 0, 0.67, 0, 0.125, 0.07, 10);
+  cyl(g, c, 0, 1.66, 0, 0.075, 1.95, 8, 0.82, 1);
+  cyl(g, brass, 0, 2.62, 0, 0.1, 0.06, 8);
+  cyl(g, c, 0, 2.7, 0, 0.21, 0.14, 10, 1, 0.42);
+  // A round globe of warm light: brightest on top, deeper gold underneath.
+  mesh(
+    g,
+    cache('lamp-globe', () => {
+      const S = soft();
+      clump(S, [{ c: [0, 0, 0], r: [1, 1, 1], f: 2 }], {
+        paint: (l) => GLOW(l),
+        lump: 0,
+        bend: 0,
+        seam: 0,
+        grain: 0,
+      });
+      return S.geometry();
+    }),
+    '#ffffff',
+    0,
+    3.0,
+    0,
+    0.3,
+    0.31,
+    0.3,
+  );
+  cyl(g, c, 0, 3.33, 0, 0.2, 0.1, 10, 0.35, 1);
+  cyl(g, brass, 0, 3.42, 0, 0.05, 0.1, 6, 0.4, 1);
 }
 function mailbox(g, v, opts) {
-  const c = opts.color ?? (v % 2 ? '#638c94' : '#ad6653');
+  const c = opts.color ?? (v % 2 ? '#3f86d8' : '#e2473a');
   box(g, wood, 0, 0.59, 0, 0.19, 1.18, 0.22);
   box(g, timber, 0, 1.0, 0.01, 0.29, 0.13, 0.81);
   box(g, c, 0, 1.3, 0, 0.61, 0.46, 0.75);
@@ -229,31 +311,22 @@ function mailbox(g, v, opts) {
   box(g, '#d68557', 0.335, 1.82, -0.005, 0.051, 0.17, 0.21);
 }
 function bench(g, v) {
-  const boards = v % 2 ? '#b79264' : '#b68d64';
-  for (const x of [-0.76, 0.76]) {
-    for (const z of [-0.25, 0.24]) {
-      box(g, iron, x, 0.27, z, 0.113, 0.54, 0.13);
-      box(g, iron, x, 0.045, z, 0.22, 0.09, 0.19);
-    }
-    box(g, iron, x, 0.5, 0.005, 0.14, 0.15, 0.81);
-    spar(g, iron, [x, 0.3, -0.19], [x, 1.19, -0.42], 0.1, 0.1);
-  }
-  for (let i = 0; i < 4; i++)
-    box(g, i % 2 === 0 ? boards : '#c3a377', 0, 0.59, -0.3 + i * 0.2, 2.1, 0.096, 0.18);
-  for (let i = 0; i < 2; i++) {
-    const m = box(
-      g,
-      i ? boards : '#caa77c',
-      0,
-      0.87 + i * 0.25,
-      -0.375 - i * 0.046,
-      2.15,
-      0.193,
-      0.1,
-    );
-    m.rotation.x = -0.19;
-    for (const s of [-1, 1])
-      disc(g, iron, s * 0.76, 0.87 + i * 0.25, -0.307 - i * 0.046, 0.027, 0.031, 6);
+  const slat = v % 2 ? '#dba463' : '#cd8f50',
+    plank = (y, z, tilt) => {
+      const m = cyl(g, slat, 0, y, z, 0.045, 2.1, 6, 1, 1, 0.088);
+      m.rotation.set(tilt, 0, PI / 2);
+    };
+  // Rounded planks: four for the seat, two leaning back.
+  for (let i = 0; i < 4; i++) plank(0.57, -0.27 + i * 0.185, 0);
+  plank(0.9, -0.42, -1.36);
+  plank(1.13, -0.47, -1.36);
+  for (const x of [-0.82, 0.82]) {
+    box(g, ink, x, 0.27, 0.27, 0.09, 0.54, 0.09);
+    box(g, ink, x, 0.27, -0.3, 0.09, 0.54, 0.09);
+    box(g, ink, x, 0.5, 0, 0.1, 0.08, 0.74);
+    spar(g, ink, [x, 0.5, -0.34], [x, 1.24, -0.5], 0.085, 0.085);
+    box(g, ink, x, 0.83, -0.03, 0.12, 0.07, 0.66);
+    box(g, ink, x, 0.67, 0.27, 0.08, 0.28, 0.08);
   }
 }
 function crate(g, v) {
@@ -299,7 +372,7 @@ function kegGeo(v) {
           s * 0.89,
         );
       }
-    return o.done();
+    return o.done(40);
   });
 }
 function barrel(g, v) {
@@ -330,7 +403,7 @@ function boatBody() {
         const t = new THREE.Color(s);
         return [t.r, t.g, t.b];
       },
-      colors = ['#557f7e', '#779895', '#d6be93', '#b89974', '#927454'].map(c);
+      colors = ['#2f7fc8', '#4a9be0', '#fdf8ee', '#dba463', '#b9814a'].map(c);
     for (let i = 0; i < stations.length - 1; i++) {
       let [z, w, h] = stations[i],
         [Z, W, H] = stations[i + 1];
@@ -353,7 +426,7 @@ function boatBody() {
         o.quad(K, L, [0, 0.2, Z], [0, 0.2, z], colors[4]);
       }
     }
-    return o.done();
+    return o.done(50);
   });
 }
 function boat(g, v) {
@@ -404,24 +477,32 @@ function tomb(g, v) {
   bloom(g, '#d6a2b3', -0.32, 0.41, 0.28, 0.12, 0.2, 0.2);
 }
 function stoneBird(g) {
-  const light = '#bbc1ac',
-    dark = '#939e95';
-  cyl(g, '#90998e', 0, 0.16, 0, 0.58, 0.32, 8, 1, 1, 0.49);
-  cyl(g, '#b0b4a2', 0, 0.52, 0, 0.44, 0.45, 8, 0.86, 1, 0.37);
-  cyl(g, '#c4c6af', 0, 0.79, 0, 0.48, 0.13, 8);
+  cyl(g, '#8f969e', 0, 0.16, 0, 0.58, 0.32, 10, 1, 1, 0.49);
+  cyl(g, '#aab0b6', 0, 0.52, 0, 0.44, 0.45, 10, 0.86, 1, 0.37);
+  cyl(g, '#c9ced2', 0, 0.79, 0, 0.48, 0.13, 10);
+  // A smooth carved bird: body, head, folded wings and tail as soft masses.
+  mesh(
+    g,
+    cache('stone-bird', () => {
+      const S = soft();
+      clump(
+        S,
+        [
+          { c: [0, 1.4, -0.02], r: [0.42, 0.56, 0.36], f: 2 },
+          { c: [0, 1.98, 0.1], r: [0.29, 0.3, 0.28], f: 2 },
+          { c: [0.4, 1.5, -0.08], r: [0.16, 0.5, 0.3], yaw: 0.2, f: 1 },
+          { c: [-0.4, 1.5, -0.08], r: [0.16, 0.5, 0.3], yaw: -0.2, f: 1 },
+          { c: [0, 1.08, -0.36], r: [0.2, 0.14, 0.4], f: 1 },
+          { c: [0, 1.93, 0.42], r: [0.09, 0.08, 0.2], f: 1 },
+        ],
+        { paint: (l) => STONE[1](0.3 + l * 0.7), seed: 4, lump: 0, bend: 0.1, seam: 0.5 },
+      );
+      return S.geometry();
+    }),
+    '#ffffff',
+  );
   for (const s of [-1, 1])
-    beam(g, dark, [s * 0.15, 0.85, 0.08], [s * 0.11, 1.12, 0], 0.075, 0.88, 6);
-  const low = cache('bird-stone', () => new THREE.IcosahedronGeometry(1, 0));
-  mesh(g, low, light, 0, 1.4, -0.02, 0.46, 0.59, 0.37);
-  mesh(g, low, light, 0, 1.95, 0.092, 0.305, 0.335, 0.289);
-  beam(g, '#a4ac98', [0, 1.93, 0.33], [0, 1.88, 0.58], 0.127, 0.02, 5);
-  for (const s of [-1, 1]) {
-    const m = mesh(g, low, dark, s * 0.45, 1.59, -0.065, 0.177, 0.7, 0.28);
-    m.rotation.z = -s * 0.62;
-    mesh(g, low, '#c5c8b4', s * 0.53, 1.77, -0.042, 0.13, 0.46, 0.22).rotation.z = -s * 0.68;
-  }
-  const tail = mesh(g, low, dark, 0, 1.12, -0.33, 0.22, 0.16, 0.48);
-  tail.rotation.x = -0.44;
+    beam(g, '#9aa1a8', [s * 0.15, 0.85, 0.08], [s * 0.11, 1.05, 0], 0.07, 0.88, 6);
 }
 function flag(g, v, opts) {
   cyl(g, '#999d8c', -0.12, 0.12, 0, 0.3, 0.24, 8);
@@ -442,9 +523,9 @@ function flag(g, v, opts) {
       const s = 0.85 + (i % 3) * 0.05;
       o.quad(p(i, 0), p(i + 1, 0), p(i + 1, 1), p(i, 1), s * 0.9, s * 0.88, s, s);
     }
-    return o.done();
+    return o.done(60);
   });
-  mesh(g, geom, opts.color ?? (v % 2 ? '#b07369' : '#8185a9'), -0.06, 2.34, 0, 1.29, 1, 1);
+  mesh(g, geom, opts.color ?? (v % 2 ? '#e2473a' : '#4a5cc8'), -0.06, 2.34, 0, 1.29, 1, 1);
   icon(g, 'diamond', cream, 0.23, 2.7, 0.2, 0.215);
   icon(group(g, 0.23, 2.7, 0.095, PI), 'diamond', cream, 0, 0, 0, 0.2);
 }
@@ -472,7 +553,7 @@ function wellStone() {
         o.quad(A, p(a, 0.68, Y), I, D, s * 0.79);
         o.quad(B, C, J, p(b, 0.68, Y), s * 0.77);
       }
-    return o.done();
+    return o.done(35);
   });
 }
 function well(g, v) {
@@ -502,7 +583,7 @@ function well(g, v) {
     timberColor: timber,
   });
 }
-const whichTree = new Set(['oak', 'birch', 'pine', 'sakura', 'deadtree', 'palm']);
+const whichTree = new Set(['oak', 'birch', 'forest', 'pine', 'sakura', 'deadtree', 'palm']);
 export function prop(g, kind, v, opts) {
   if (whichTree.has(kind)) {
     tree(g, kind, v);
@@ -512,6 +593,12 @@ export function prop(g, kind, v, opts) {
     case 'rock':
     case 'boulder':
       rocks(g, v, kind === 'boulder');
+      break;
+    case 'arch':
+      rockArch(g);
+      break;
+    case 'fountain':
+      fountain(g);
       break;
     case 'crystal':
       crystals(g, v);
@@ -571,7 +658,16 @@ export function prop(g, kind, v, opts) {
     case 'hedge':
     case 'bush':
     case 'shrub':
-      shrub(g, 0, 0, 0, kind === 'hedge' ? 1.28 : 0.93, kind === 'hedge' ? 1.12 : 1.31, v);
+      shrub(
+        g,
+        0,
+        0,
+        0,
+        kind === 'hedge' ? 1.15 : 0.85,
+        kind === 'hedge' ? 1.15 : 1.1,
+        v,
+        kind === 'hedge' ? 'hedge' : 'bush',
+      );
       break;
     case 'log': {
       const y = 0.29 * Math.cos(PI / 18),

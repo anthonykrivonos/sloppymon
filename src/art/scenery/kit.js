@@ -7,12 +7,44 @@ export const PI = Math.PI,
 const paints = new Map(),
   shapes = new Map();
 const up = new THREE.Vector3(0, 1, 0);
-export const white = '#fff2d5',
-  cream = '#f4dfad',
-  ink = '#364d51',
-  timber = '#745142',
-  brass = '#d7a54f',
-  glass = '#65999e';
+// The whole kit is graded brighter and cleaner in one place: mid-tones gain saturation, pale wall
+// tones go lighter and less yellow, greys stay grey. pure() marks a colour that is already final.
+const finals = new Set(),
+  graded = new Map();
+export const pure = (c) => {
+  finals.add(c);
+  return c;
+};
+export function vivid(c) {
+  if (finals.has(c)) return c;
+  if (!graded.has(c)) {
+    const k = new THREE.Color(c),
+      hsl = k.getHSL({}, THREE.SRGBColorSpace),
+      hex = k.getHex(THREE.SRGBColorSpace),
+      hi = Math.max(hex >> 16, (hex >> 8) & 255, hex & 255),
+      lo = Math.min(hex >> 16, (hex >> 8) & 255, hex & 255),
+      // How washed-out the colour is: 1 for the old dusty tones, 0 for one that is already vivid.
+      dull = Math.min(1, Math.max(0, (0.52 - (hi - lo) / Math.max(1, hi)) / 0.32));
+    if (hsl.s > 0.05 && dull > 0) {
+      const t = Math.min(1, Math.max(0, (hsl.l - 0.66) / 0.2)),
+        pale = t * t * (3 - 2 * t);
+      k.setHSL(
+        hsl.h,
+        Math.min(1, hsl.s * (1 + (hsl.s < 0.12 ? 0 : 0.8) * dull * (1 - 0.7 * pale))),
+        Math.min(0.97, hsl.l + (1 - hsl.l) * (0.12 + 0.3 * pale) * dull),
+        THREE.SRGBColorSpace,
+      );
+    }
+    graded.set(c, '#' + k.getHexString());
+  }
+  return graded.get(c);
+}
+export const white = pure('#fffaf0'),
+  cream = pure('#fff0cc'),
+  ink = pure('#3f4f66'),
+  timber = pure('#8a5733'),
+  brass = pure('#f7bd3b'),
+  glass = pure('#62c2f0');
 export const cache = (key, fn) => {
   if (!shapes.has(key)) shapes.set(key, fn());
   return shapes.get(key);
@@ -23,7 +55,7 @@ export function pigment(c, vc = false) {
     paints.set(
       key,
       new THREE.MeshStandardMaterial({
-        color: c,
+        color: vivid(c),
         roughness: 0.91,
         metalness: 0,
         vertexColors: vc,
@@ -124,25 +156,83 @@ export function spar(g, c, a, b, width = 0.12, depth = width) {
   m.quaternion.setFromUnitVectors(up, dir.normalize());
   return m;
 }
-// Flat facets with optional vertex paint; coordinates listed counter-clockwise on the front face.
+// Facets with optional vertex paint; coordinates listed counter-clockwise on the front face.
+// A triangle may bring its own normals (na, nb, nd) for a pillowed look; done(crease) shades faces
+// that meet at less than `crease` degrees as one curved surface, and keeps sharper edges crisp.
 export function forge() {
   const p = [],
-    c = [];
+    c = [],
+    n = [];
+  let own = false;
   const shade = (v) => (typeof v === 'number' ? [v, v, v] : v);
   return {
-    tri(a, b, d, ca = 1, cb = ca, cd = ca) {
+    tri(a, b, d, ca = 1, cb = ca, cd = ca, na = null, nb = na, nd = na) {
       p.push(...a, ...b, ...d);
       c.push(...shade(ca), ...shade(cb), ...shade(cd));
+      if (na) {
+        own = true;
+        n.push(...na, ...nb, ...nd);
+      } else n.push(0, 0, 0, 0, 0, 0, 0, 0, 0);
     },
-    quad(a, b, d, e, ca = 1, cb = ca, cd = ca, ce = ca) {
-      this.tri(a, b, d, ca, cb, cd);
-      this.tri(a, d, e, ca, cd, ce);
+    quad(a, b, d, e, ca = 1, cb = ca, cd = ca, ce = ca, na = null, nb = na, nd = na, ne = na) {
+      this.tri(a, b, d, ca, cb, cd, na, nb, nd);
+      this.tri(a, d, e, ca, cd, ce, na, nd, ne);
     },
-    done() {
+    done(crease = 0) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
       g.computeVertexNormals();
+      const N = g.attributes.normal.array;
+      if (crease) {
+        const flat = N.slice(),
+          limit = Math.cos((crease * PI) / 180),
+          at = new Map();
+        for (let i = 0; i < p.length; i += 3) {
+          const key = `${Math.round(p[i] * 1e4)},${Math.round(p[i + 1] * 1e4)},${Math.round(p[i + 2] * 1e4)}`;
+          if (!at.has(key)) at.set(key, []);
+          at.get(key).push(i);
+        }
+        // Larger faces pull harder on a shared corner.
+        const area = (i) => {
+          const t = i - (i % 9),
+            ux = p[t + 3] - p[t],
+            uy = p[t + 4] - p[t + 1],
+            uz = p[t + 5] - p[t + 2],
+            vx = p[t + 6] - p[t],
+            vy = p[t + 7] - p[t + 1],
+            vz = p[t + 8] - p[t + 2];
+          return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+        };
+        for (const group of at.values())
+          for (const i of group) {
+            let x = 0,
+              y = 0,
+              z = 0;
+            for (const j of group)
+              if (
+                flat[i] * flat[j] + flat[i + 1] * flat[j + 1] + flat[i + 2] * flat[j + 2] >=
+                limit
+              ) {
+                const w = area(j);
+                x += flat[j] * w;
+                y += flat[j + 1] * w;
+                z += flat[j + 2] * w;
+              }
+            const l = Math.hypot(x, y, z) || 1;
+            N[i] = x / l;
+            N[i + 1] = y / l;
+            N[i + 2] = z / l;
+          }
+      }
+      if (own)
+        for (let i = 0; i < n.length; i += 3)
+          if (n[i] || n[i + 1] || n[i + 2]) {
+            const l = Math.hypot(n[i], n[i + 1], n[i + 2]);
+            N[i] = n[i] / l;
+            N[i + 1] = n[i + 1] / l;
+            N[i + 2] = n[i + 2] / l;
+          }
       return g;
     },
   };
@@ -188,11 +278,63 @@ export function face(g, w, d, side) {
 export function faces(g, w, d) {
   return [0, 1, 2, 3].map((i) => face(g, w, d, i));
 }
+/** A box with rounded upright edges that stands on `y`. `fade` darkens its foot a little, like
+ * the soft shade where a wall meets the ground. */
+export function slab(g, c, x, y, z, w, h, d, r = 0.12, fade = 0) {
+  const key = `slab:${[w, h, d, r, fade].map((v) => Math.round(v * 1000)).join(':')}`,
+    geo = cache(key, () => {
+      const o = forge(),
+        seg = 2,
+        rad = Math.min(r, w / 2 - 0.001, d / 2 - 0.001),
+        ring = [];
+      for (let k = 0; k < 4; k++)
+        for (let i = 0; i <= seg; i++) {
+          const a = ((k + i / seg) * PI) / 2,
+            cx = (k === 0 || k === 3 ? 1 : -1) * (w / 2 - rad),
+            cz = (k < 2 ? 1 : -1) * (d / 2 - rad);
+          ring.push([cx + rad * Math.cos(a), cz + rad * Math.sin(a), Math.cos(a), Math.sin(a)]);
+        }
+      const levels = fade ? [0, Math.min(0.6, h * 0.35), h] : [0, h],
+        tone = fade ? [1 - fade, 1, 1] : [1, 1],
+        n = ring.length;
+      for (let l = 0; l < levels.length - 1; l++)
+        for (let i = 0; i < n; i++) {
+          const p = ring[i],
+            q = ring[(i + 1) % n],
+            y0 = levels[l],
+            y1 = levels[l + 1],
+            np = [p[2], 0, p[3]],
+            nq = [q[2], 0, q[3]];
+          o.quad(
+            [p[0], y0, p[1]],
+            [p[0], y1, p[1]],
+            [q[0], y1, q[1]],
+            [q[0], y0, q[1]],
+            tone[l],
+            tone[l + 1],
+            tone[l + 1],
+            tone[l],
+            np,
+            np,
+            nq,
+            nq,
+          );
+        }
+      for (let i = 0; i < n; i++) {
+        const p = ring[i],
+          q = ring[(i + 1) % n];
+        o.tri([0, h, 0], [q[0], h, q[1]], [p[0], h, p[1]]);
+        o.tri([0, 0, 0], [p[0], 0, p[1]], [q[0], 0, q[1]], tone[0]);
+      }
+      return o.done();
+    });
+  return mesh(g, geo, c, x, y, z);
+}
 export function block(g, w, d, h, wall, edge, base = '#938674', y = 0) {
-  box(g, base, 0, y + 0.15, 0, w + 0.19, 0.3, d + 0.19);
-  box(g, wall, 0, y + 0.29 + (h - 0.29) / 2, 0, w, h - 0.29, d);
-  box(g, tint(base, cream, 0.22), 0, y + 0.33, 0, w + 0.14, 0.13, d + 0.14);
-  box(g, edge, 0, y + h - 0.06, 0, w + 0.19, 0.16, d + 0.19);
+  slab(g, base, 0, y, 0, w + 0.19, 0.3, d + 0.19, 0.11);
+  slab(g, wall, 0, y + 0.29, 0, w, h - 0.29, d, 0.14, 0.1);
+  slab(g, tint(base, cream, 0.22), 0, y + 0.265, 0, w + 0.14, 0.13, d + 0.14, 0.11);
+  slab(g, edge, 0, y + h - 0.14, 0, w + 0.19, 0.16, d + 0.19, 0.14);
 }
 export function steps(f, x, w, stone = '#bca78b', n = 2, depth = 0.31) {
   for (let i = 0; i < n; i++) {
@@ -209,6 +351,52 @@ export function steps(f, x, w, stone = '#bca78b', n = 2, depth = 0.31) {
     );
   }
 }
+const gleam = pure('#f4fcff');
+/** Glass that reads as glass: sky blue, lighter towards the top, with two bright reflections. */
+export function glaze(f, x, y, z, w, h, c = glass) {
+  const sheet = cache('glass', () => {
+    const o = forge();
+    o.quad([-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0], 0.78, 0.78, 1.18, 1.18);
+    return o.done();
+  });
+  mesh(f, sheet, c, x, y, z, w, h, 1);
+  gleams(f, x, y, z + 0.012, w, h);
+}
+/** The two slanted reflections of a pane `w` by `h` centred on (x, y). */
+export function gleams(f, x, y, z, w, h) {
+  stamp(
+    f,
+    'gleam-wide',
+    [
+      [-0.5, 0.02],
+      [-0.06, 0.5],
+      [-0.34, 0.5],
+      [-0.5, 0.3],
+    ],
+    gleam,
+    x,
+    y,
+    z,
+    w,
+    h,
+  );
+  stamp(
+    f,
+    'gleam-thin',
+    [
+      [-0.5, -0.24],
+      [0.13, 0.5],
+      [0.02, 0.5],
+      [-0.5, -0.13],
+    ],
+    gleam,
+    x,
+    y,
+    z,
+    w,
+    h,
+  );
+}
 export function pane(
   f,
   x,
@@ -224,34 +412,21 @@ export function pane(
     ledge = true,
   } = {},
 ) {
-  box(f, frame, x, y, 0.055, w + 0.15, h + 0.15, 0.14);
-  box(f, paneColor, x, y, 0.139, w, h, 0.045);
-  stamp(
-    f,
-    'glint',
-    [
-      [-0.5, -0.5],
-      [-0.5, 0.5],
-      [0.5, 0.5],
-    ],
-    tint(paneColor, '#d8edcb', 0.3),
-    x - w * 0.21,
-    y + h * 0.19,
-    0.165,
-    w * 0.57,
-    h * 0.59,
-  );
+  box(f, frame, x, y, 0.055, w + 0.17, h + 0.17, 0.14);
+  glaze(f, x, y, 0.139, w, h, paneColor);
   if (divide) {
-    box(f, sash, x, y, 0.182, 0.045, h + 0.025, 0.05);
-    box(f, sash, x, y + h * 0.07, 0.183, w + 0.024, 0.048, 0.05);
+    box(f, sash, x, y, 0.182, 0.05, h + 0.025, 0.05);
+    box(f, sash, x, y + h * 0.07, 0.183, w + 0.024, 0.05, 0.05);
   }
-  if (ledge) box(f, sash, x, y - h / 2 - 0.079, 0.096, w + 0.29, 0.13, 0.24);
+  if (ledge) {
+    box(f, sash, x, y - h / 2 - 0.079, 0.096, w + 0.29, 0.13, 0.24);
+  }
   if (shutters)
     for (const s of [-1, 1]) {
-      const off = s * (w * 0.5 + 0.19);
-      box(f, shutters, x + off, y, 0.052, 0.25, h + 0.07, 0.095);
+      const off = s * (w * 0.5 + 0.2);
+      box(f, shutters, x + off, y, 0.052, 0.26, h + 0.07, 0.095);
       for (const v of [-0.27, 0.03, 0.32])
-        box(f, tint(shutters, ink, 0.22), x + off, y + v * h, 0.109, 0.21, 0.047, 0.039);
+        box(f, tint(shutters, ink, 0.22), x + off, y + v * h, 0.109, 0.2, 0.05, 0.039);
     }
 }
 export function door(
@@ -268,51 +443,46 @@ export function door(
     base = 0.22,
   } = {},
 ) {
-  box(f, frame, x, base + h / 2, 0.065, w + 0.23, h + 0.16, 0.15);
+  box(f, frame, x, base + h / 2, 0.065, w + 0.25, h + 0.17, 0.15);
   const n = double ? 2 : 1,
     sw = w / n;
   for (let i = 0; i < n; i++) {
     const xx = x + (i - (n - 1) / 2) * sw;
     box(f, wood, xx, base + h / 2, 0.154, sw - 0.035, h, 0.08);
-    const ph = h * (glazed ? 0.62 : 0.32),
+    const ph = h * (glazed ? 0.62 : 0.3),
       cy = base + h * 0.92 - ph * 0.5;
-    box(f, frame, xx, cy, 0.202, sw * 0.78, ph, 0.035);
-    box(f, glazed ? '#89b9b8' : '#b0ccba', xx, cy, 0.226, sw * 0.68, ph - 0.09, 0.03);
-    if (glazed)
-      stamp(
-        f,
-        'glint',
-        [
-          [-0.5, -0.5],
-          [-0.5, 0.5],
-          [0.5, 0.5],
-        ],
-        '#bfdbcb',
-        xx - sw * 0.12,
-        cy + ph * 0.12,
-        0.244,
-        sw * 0.42,
-        ph * 0.53,
-      );
-    else box(f, sash, xx, cy, 0.245, 0.043, ph - 0.08, 0.03);
-    box(f, tint(wood, ink, 0.17), xx, base + h * 0.19, 0.21, sw * 0.69, h * 0.17, 0.046);
+    box(f, tint(wood, white, 0.3), xx, cy, 0.202, sw * 0.8, ph, 0.035);
+    glaze(f, xx, cy, 0.222, sw * 0.68, ph - 0.1);
+    if (!glazed) box(f, sash, xx, cy, 0.245, 0.043, ph - 0.09, 0.03);
+    // A raised lower panel, a brass kick plate and a round knob.
+    box(
+      f,
+      tint(wood, white, 0.16),
+      xx,
+      base + h * (glazed ? 0.17 : 0.33),
+      0.2,
+      sw * 0.7,
+      h * (glazed ? 0.16 : 0.36),
+      0.04,
+    );
+    box(f, brass, xx, base + 0.07, 0.2, sw - 0.09, 0.1, 0.03);
     ball(
       f,
       brass,
-      xx + sw * (double ? (i === 0 ? 0.31 : -0.31) : 0.31),
-      base + h * 0.43,
-      0.27,
-      0.065,
-      0.072,
-      0.046,
+      xx + sw * (double ? (i === 0 ? 0.33 : -0.33) : 0.33),
+      base + h * 0.47,
+      0.25,
+      0.07,
+      0.07,
+      0.06,
     );
   }
-  box(f, sash, x, base + h + 0.09, 0.093, w + 0.33, 0.12, 0.2);
+  box(f, sash, x, base + h + 0.1, 0.093, w + 0.36, 0.13, 0.21);
 }
 export function posts(g, w, d, y0, h, c, r = 0.15) {
   for (const x of [-1, 1])
     for (const z of [-1, 1])
-      box(g, c, x * (w * 0.5 - 0.01), y0 + h / 2, z * (d * 0.5 - 0.01), r, h, r);
+      cyl(g, c, x * (w * 0.5 - 0.035), y0 + h / 2, z * (d * 0.5 - 0.035), r * 0.62, h, 10);
 }
 export function triangleBody(g, c, x, y, z, w, h, d, yaw = 0) {
   const geo = cache('gable-core', () => {
@@ -334,29 +504,44 @@ export function triangleBody(g, c, x, y, z, w, h, d, yaw = 0) {
   m.rotation.y = yaw;
   return m;
 }
+// Roof tiles in relief: every tile is a rounded tongue that laps over the course below, pillowed
+// by its normals, and no two neighbours are quite the same tone.
 function shingles(cols, rows) {
   return cache(`tiles:${cols}:${rows}`, () => {
     const o = forge(),
-      r = random(cols * 209 + rows);
+      r = random(cols * 209 + rows),
+      arc = 4,
+      rowH = 1 / rows,
+      clampX = (v) => Math.max(-0.5, Math.min(0.5, v));
     for (let j = 0; j < rows; j++) {
-      const z0 = j / rows - 0.5,
-        z1 = (j + 1) / rows - 0.5,
+      const z0 = j * rowH - 0.5,
+        zb = z0 + rowH * 0.7,
+        nose = rowH * (j === rows - 1 ? 0.3 : 0.42),
         shift = (j % 2) * 0.5;
       for (let i = -1; i < cols; i++) {
-        const l = Math.max(-0.5, (i + shift) / cols - 0.5),
-          u = Math.min(0.5, (i + 1 + shift) / cols - 0.5);
-        if (u <= l) continue;
-        const s = 0.75 + r() * 0.25,
-          slip = ((r() - 0.5) * 0.035) / rows,
-          lo = l + 0.004 / cols,
-          hi = u - 0.009 / cols,
-          last = j === rows - 1 ? 0 : slip;
-        const a = [lo, 0.008, z0],
-          b = [lo, 0.044, z1 + last],
-          c = [hi, 0.044, z1 + last],
-          d = [hi, 0.008, z0];
-        o.quad(a, b, c, d, s * 0.9, s, s, s * 0.93);
-        o.quad(b, [lo, 0.009, z1 + last], [hi, 0.009, z1 + last], c, s * 0.67);
+        const lo = (i + shift) / cols - 0.5,
+          hi = lo + 1 / cols;
+        if (hi <= -0.5 + 1e-6 || lo >= 0.5 - 1e-6) continue;
+        const xc = (lo + hi) / 2,
+          hw = (hi - lo) / 2 - 0.012 / cols,
+          s = (i + j) % 2 ? 0.93 + r() * 0.08 : 1.02 + r() * 0.08,
+          at = (ux, z, y, uz) => ({
+            p: [clampX(xc + ux * hw), y, z],
+            n: [0.5 * ux, 1, 0.45 * uz],
+          }),
+          a = at(-1, z0, 0.012, -0.3),
+          b = at(1, z0, 0.012, -0.3),
+          c = at(1, zb, 0.05, 0),
+          d = at(-1, zb, 0.05, 0),
+          m = at(0, zb, 0.056, 0);
+        o.quad(a.p, d.p, c.p, b.p, s * 0.78, s, s, s * 0.78, a.n, d.n, c.n, b.n);
+        for (let k = 0; k < arc; k++) {
+          const t0 = (k / arc) * PI,
+            t1 = ((k + 1) / arc) * PI,
+            e = at(-Math.cos(t0), zb + nose * Math.sin(t0), 0.05, Math.sin(t0)),
+            g = at(-Math.cos(t1), zb + nose * Math.sin(t1), 0.05, Math.sin(t1));
+          o.tri(m.p, e.p, g.p, s * 1.02, s * 1.05, s * 1.05, m.n, e.n, g.n);
+        }
       }
     }
     return o.done();
@@ -376,17 +561,22 @@ export function roof(
 ) {
   const a = group(g, x, y, z, yaw),
     pitch = Math.atan2(rise, d * 0.5),
-    len = Math.hypot(rise, d * 0.5);
+    len = Math.hypot(rise, d * 0.5),
+    cap = tint(c, white, 0.22);
   triangleBody(a, wall, 0, -0.1, 0, w - 0.53, Math.max(0.07, rise - 0.015), d - 0.58);
   for (const yaw of [0, PI]) {
     const side = group(a, 0, rise * 0.5, Math.cos(yaw) * d * 0.25, yaw);
     side.rotation.order = 'YXZ';
     side.rotation.x = pitch;
     box(side, timberColor, 0, -0.052, 0, w, 0.15, len + 0.05);
-    box(side, tiles ? tint(c, ink, 0.26) : c, 0, 0.024, 0, w + 0.02, 0.068, len + 0.055);
+    box(side, tiles ? tint(c, ink, 0.3) : c, 0, 0.024, 0, w + 0.02, 0.068, len + 0.055);
     if (tiles) mesh(side, shingles(cols, rows), c, 0, 0.059, 0, w, 1, len);
+    // Pale verge boards close the tiles at both gable ends.
+    for (const e of [-1, 1]) box(side, cap, e * (w / 2 + 0.02), 0.035, 0, 0.1, 0.16, len + 0.09);
   }
-  const ridge = cyl(a, tint(c, cream, 0.18), 0, rise + 0.082, 0, 0.106, w + 0.08, 8);
+  // A rounded ridge.
+  const r = Math.min(0.15, 0.06 + w * 0.02),
+    ridge = cyl(a, cap, 0, rise + 0.07, 0, r, w + 0.1, 10);
   ridge.rotation.z = PI * 0.5;
   return a;
 }
@@ -406,7 +596,7 @@ export function vault(g, x, y, z, w, d, h, c, ribs = 0, ribColor = cream) {
       o.tri([0.5, 0, 0], v, q, 0.82);
     }
     o.quad([-0.5, 0, -0.5], [0.5, 0, -0.5], [0.5, 0, 0.5], [-0.5, 0, 0.5]);
-    return o.done();
+    return o.done(50);
   });
   mesh(g, geo, c, x, y, z, w, h, d);
   for (let j = 0; j < ribs; j++) {
@@ -440,8 +630,24 @@ export function hip(g, x, y, z, w, d, h, c, curl = false, top = 0.3) {
       o.tri([0, 1, 0], e[i], e[k]);
       o.tri([0, 0, 0], a[k], a[i], 0.68);
     }
-    return o.done();
+    return o.done(curl ? 48 : 30);
   });
+  // Rounded caps run down the four hips of any roof large enough to show them.
+  if (w > 3.2 && h > 0.5) {
+    const cap = tint(c, white, 0.2),
+      by = curl ? 0.126 : 0.22;
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        beam(
+          g,
+          cap,
+          [x + sx * 0.4 * w, y + by * h + 0.02, z + sz * 0.39 * d],
+          [x + sx * 0.5 * top * w, y + h + 0.01, z + sz * 0.5 * top * d],
+          0.085,
+          1,
+          6,
+        );
+  }
   return mesh(g, geo, c, x, y, z, w, h, d);
 }
 const icons = {
@@ -595,6 +801,7 @@ export function icon(g, id, c, x, y, z, s = 1) {
   return stamp(g, id, icons[id] ?? icons.diamond, c, x, y, z, s, s);
 }
 export function emblem(f, id, x, y, r, ground = ink, mark = cream) {
+  r *= 1.18; // badges read from across the square
   disc(f, brass, x, y, 0.13, r, 0.15, 16);
   disc(f, ground, x, y, 0.224, r * 0.86, 0.06, 16);
   icon(f, id, mark, x, y, 0.262, r * 1.33);
@@ -620,8 +827,11 @@ export function emblem(f, id, x, y, r, ground = ink, mark = cream) {
   }
   if (id === 'flame') icon(f, 'drop', ground, x + 0.025 * r, y - r * 0.22, 0.28, r * 0.54);
 }
-export function fieldBall(f, x, y, z, r) {
-  disc(f, ink, x, y, z, r, 0.16, 24);
+const BALL_RED = pure('#e8402f'),
+  BALL_INK = pure('#2e3848');
+/** The Poké Ball as a sign: `top` is its upper half, `rim` the ring around it. */
+export function fieldBall(f, x, y, z, r, rim = BALL_INK, top = BALL_RED) {
+  disc(f, rim, x, y, z, r, 0.16, 24);
   disc(f, white, x, y, z + 0.092, r * 0.9, 0.05, 24);
   const arc = [
     [-0.5, 0],
@@ -631,24 +841,26 @@ export function fieldBall(f, x, y, z, r) {
       return [0.5 * Math.cos(t), 0.5 * Math.sin(t)];
     }),
   ];
-  stamp(f, 'red-hemisphere', arc, '#d95749', x, y, z + 0.124, r * 1.8, r * 1.8);
-  box(f, ink, x, y, z + 0.143, r * 1.86, r * 0.13, 0.036);
-  disc(f, ink, x, y, z + 0.182, r * 0.295, 0.075);
+  stamp(f, 'red-hemisphere', arc, top, x, y, z + 0.124, r * 1.8, r * 1.8);
+  box(f, BALL_INK, x, y, z + 0.143, r * 1.86, r * 0.13, 0.036);
+  disc(f, BALL_INK, x, y, z + 0.182, r * 0.295, 0.075);
   disc(f, white, x, y, z + 0.229, r * 0.165, 0.045);
 }
+// Roof, wall and accent of each town: the colour its name promises, bright and clean.
 const tones = {
-  pallet: ['#c26e48', '#f3dfb1', '#72958a'],
-  viridian: ['#5c8565', '#e8d5a4', '#6c8a64'],
-  pewter: ['#72888d', '#d9cbb3', '#768b82'],
-  cerulean: ['#589da5', '#efe0bd', '#5497a5'],
-  vermilion: ['#bf704e', '#efd2a1', '#508088'],
-  celadon: ['#789c78', '#f0dbae', '#b57a78'],
-  fuchsia: ['#9a6474', '#e5cea8', '#956775'],
-  saffron: ['#ba9259', '#e9d3a6', '#798d8b'],
-  lavender: ['#877791', '#e1d4c1', '#8c799d'],
-  cinnabar: ['#a85b49', '#e0c096', '#ab725c'],
-  indigo: ['#6e7195', '#ded9c2', '#8c879d'],
+  pallet: ['#e2573b', '#fff6e0', '#3fa08f'],
+  viridian: ['#3f9c57', '#fff6e0', '#3f9c57'],
+  pewter: ['#8792a6', '#f7f2e8', '#6f7d95'],
+  cerulean: ['#2e8fd9', '#fff8ea', '#2e8fd9'],
+  vermilion: ['#f08630', '#fff6e0', '#2f8fb5'],
+  celadon: ['#48b48a', '#fff8ea', '#e7709a'],
+  fuchsia: ['#e4609f', '#fff6ea', '#c24e8b'],
+  saffron: ['#f2b930', '#fff7e2', '#4f8fc0'],
+  lavender: ['#9b82d6', '#f9f3ee', '#8a6fcf'],
+  cinnabar: ['#d9463c', '#fff3dc', '#e07a3a'],
+  indigo: ['#5566c8', '#f7f4ee', '#7d86d8'],
 };
+for (const t of Object.values(tones)) t.forEach(pure);
 export function context(o = {}) {
   const text = typeof o.town === 'object' ? (o.town?.id ?? o.town?.name) : o.town;
   const town = String(text ?? 'pallet')
