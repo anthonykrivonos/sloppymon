@@ -272,7 +272,11 @@ async function shoot(s, ctx, x, y) {
     for (let i = 0; i < s.scene; i++) press('.pro-next');
   }
   // A fight opens with the Pokémon coming out of their light: let that pass before the picture.
-  if (diag().mode === 'battle') w().kantoStep?.(1.6);
+  // (The game must have drawn the fight once before its picture can be moved on.)
+  if (diag().mode === 'battle') {
+    await frames(1);
+    w().kantoStep?.(1.6);
+  }
   // The first frame after a change already holds the whole scene; the second is a safety margin.
   await frames(s.frames || 2);
   await copyCanvas(ctx, x, y);
