@@ -1,35 +1,32 @@
-// The water: one level surface for the sea, the rivers and the lakes. Its depth comes from the
-// survey of the land, so the shallows are clear and turquoise over the sand and the deep water
-// blue; it reflects the sky more the flatter one looks across it, glitters towards the sun,
-// takes the shadows of the piers and ships, and breaks into soft foam where it laps the shore.
+// One water surface for rivers, lakes and the sea. Refraction transmits the actual rendered
+// bed; red, green and blue have different extinction lengths. The reflected sky is the same
+// radiance photographed for metal and eyes. On the high path, bridges, buildings and trees
+// also reflect when their images are available; offscreen banks come from the terrain survey.
 import * as T from 'three';
 import { field } from './ground.js';
 import { skyGLSL, skyUniforms, setSky } from './sky.js';
 import { sunShadowGLSL } from './shadows.js';
-
-// The level the sea rests at, and how far it rises and falls as it laps the shore.
+import { bankUniforms, bankTrace, registerWater } from './water-view.js';
 const LEVEL = 0.055,
   SWELL = 0.03;
-const vertexShader = /* glsl */ `
-varying vec3 vSea;
+const vertexShader = `varying vec3 vSea;
 #include <common>
 #include <fog_pars_vertex>
 #include <shadowmap_pars_vertex>
-void main() {
-	#include <beginnormal_vertex>
-	#include <defaultnormal_vertex>
-	#include <begin_vertex>
-	#include <project_vertex>
-	#include <worldpos_vertex>
-	#include <shadowmap_vertex>
-	#include <fog_vertex>
-	vSea = ( modelMatrix * vec4( position, 1.0 ) ).xyz;
+void main(){
+ #include <beginnormal_vertex>
+ #include <defaultnormal_vertex>
+ #include <begin_vertex>
+ #include <project_vertex>
+ #include <worldpos_vertex>
+ #include <shadowmap_vertex>
+ #include <fog_vertex>
+ vSea=(modelMatrix*vec4(position,1.)).xyz;
 }`;
-const fragmentShader = (grid) => /* glsl */ `
-varying vec3 vSea;
-uniform sampler2D heights, detail;
-uniform float clock, lapping;
-uniform vec3 glintAt, keyTone, levelLight;
+const fragmentShader = (
+  N,
+  low,
+) => `varying vec3 vSea;uniform sampler2D heights,detail,landMap,probePhoto;uniform float clock,lapping,hasProbe;uniform vec3 glintAt,keyTone,levelLight;
 ${skyGLSL}
 #include <common>
 #include <packing>
@@ -39,108 +36,87 @@ ${skyGLSL}
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${sunShadowGLSL()}
-// The height of the land under a point of the sea; deep beyond the surveyed square.
-float landUnder( vec2 p ) {
-	vec2 uv = ( p - vec2( ${field.left.toFixed(1)}, ${field.top.toFixed(1)} ) ) / vec2( ${field.width.toFixed(1)}, ${field.depth.toFixed(1)} );
-	if ( uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 ) return -3.4;
-	return texture2D( heights, uv * ${((grid - 1) / grid).toFixed(6)} + ${(0.5 / grid).toFixed(6)} ).r;
-}
-void main() {
-	vec2 p = vSea.xz;
-	float t = clock;
-	// The level breathes slowly, so the sea runs a little way up the beach and back.
-	float swell = 0.6 * sin( t * 0.9 + p.x * 0.11 + p.y * 0.07 ) + 0.4 * sin( t * 0.53 - p.x * 0.05 + p.y * 0.13 );
-	float depth = ${LEVEL.toFixed(3)} + ${SWELL.toFixed(3)} * swell * lapping - landUnder( p );
-	if ( depth <= 0.0 ) discard;
-	vec3 view = cameraPosition - vSea;
-	float away = length( view );
-	view /= away;
-	// Gentle waves: a few trains of ripples from different sides, calmer with distance.
-	vec2 slope = vec2( 0.0 );
-	#define RIPPLE( dir, freq, speed, height ) slope += dir * ( cos( dot( dir, p ) * freq + t * speed ) * height * freq );
-	RIPPLE( vec2( 0.8, 0.6 ), 0.9, 1.3, 0.034 )
-	RIPPLE( vec2( -0.5, 0.866 ), 1.7, 1.7, 0.02 )
-	RIPPLE( vec2( 0.2, -0.98 ), 2.9, 2.2, 0.012 )
-	RIPPLE( vec2( -0.93, -0.37 ), 4.7, 2.9, 0.007 )
-	vec4 drift = texture2D( detail, p * 0.045 + vec2( t * 0.012, t * 0.008 ) );
-	vec4 other = texture2D( detail, p * 0.061 - vec2( t * 0.01, -t * 0.006 ) + 0.37 );
-	slope += ( drift.rg + other.gr - 1.0 ) * 0.1;
-	slope /= 1.0 + away * 0.02;
-	vec3 n = normalize( vec3( -slope.x, 1.0, -slope.y ) );
-	float lit = sunShadow();
-	// The body of the water: clear over the shallows, turquoise, then deep blue. The side of a
-	// ripple that faces the light is a little brighter.
-	float thick = depth * ( 1.0 + 1.3 * ( 1.0 - view.y ) );
-	vec3 body = mix( vec3( 0.016, 0.25, 0.56 ), vec3( 0.08, 0.74, 0.7 ), exp( -0.42 * thick ) );
-	body *= levelLight * mix( 0.62, 1.0, lit ) * ( 1.0 - 1.1 * dot( slope, glintAt.xz ) );
-	float cover = ( 1.0 - 0.94 * exp( -1.25 * thick ) ) * smoothstep( 0.0, 0.05, depth );
-	// Soft bright lines that drift and merge, as light plays on water; clearest in the shallows.
-	vec4 finer = texture2D( detail, p * 0.13 + vec2( -t * 0.02, t * 0.013 ) );
-	float lines = 1.0 - smoothstep( 0.0, 0.04, abs( finer.g - other.g ) );
-	body += lines * levelLight * ( 0.03 + 0.13 * exp( -0.8 * depth ) ) * lit / ( 1.0 + away * 0.03 );
-	// The sky in the water: more of it the flatter the view.
-	float facing = max( dot( n, view ), 0.0 );
-	float mirror = 0.02 + 0.98 * pow( 1.0 - facing, 5.0 );
-	vec3 up = reflect( -view, n );
-	up.y = abs( up.y ) + 0.02;
-	vec3 colour = mix( body, skyTint( normalize( up ) ), mirror );
-	float alpha = mix( cover, 1.0, mirror );
-	// Glitter towards the sun: a soft path of light, broken up by smaller ripples into points
-	// that come and go.
-	vec4 chop = texture2D( detail, p * 0.37 + vec2( t * 0.05, -t * 0.035 ) );
-	vec3 fineN = normalize( n + vec3( chop.r - 0.5, 0.0, chop.g - 0.5 ) * 0.5 );
-	float shine = pow( max( dot( fineN, normalize( view + glintAt ) ), 0.0 ), 180.0 );
-	float points = smoothstep( 0.56, 0.84, texture2D( detail, p * 0.36 + chop.rg * 0.12 + vec2( t * 0.03, -t * 0.02 ) ).a );
-	colour += keyTone * shine * ( 0.3 + 5.0 * points ) * lit;
-	// Foam: a soft white edge at the waterline, and bands that roll in over the shallows.
-	float rolling = sin( depth * 24.0 - t * 1.5 + drift.r * 5.0 );
-	float foam = ( 1.0 - smoothstep( 0.0, 0.11, depth ) ) * 0.85 + smoothstep( 0.45, 0.92, rolling ) * ( 1.0 - smoothstep( 0.1, 0.7, depth ) ) * ( 0.4 + other.g );
-	foam = clamp( foam, 0.0, 1.0 ) * smoothstep( 0.0, 0.03, depth );
-	colour = mix( colour, vec3( 0.98, 1.0, 0.98 ) * levelLight * mix( 0.7, 1.0, lit ), foam * 0.9 );
-	alpha = max( alpha, foam * 0.9 );
-	gl_FragColor = vec4( colour, alpha );
-	#include <tonemapping_fragment>
-	#include <colorspace_fragment>
-	#include <fog_fragment>
+${low ? '' : bankTrace}
+vec2 landUV(vec2 p){return (p-vec2(${field.left}.,${field.top}.))/vec2(${field.width}.,${field.depth}.);}
+float broadHeight(vec2 uv){if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return -6.;return textureLod(heights,(uv*${N - 1}.+.5)/${N}.,0.).r;}
+// The bed is triangular, not bilinear. Sample the very same three vertices as the terrain.
+float bedHeight(vec2 uv){if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return -6.;vec2 p=clamp(uv*${N - 1}.,vec2(0.),vec2(${N - 1}.-.001));ivec2 c=ivec2(p);vec2 f=fract(p);bool upper=f.x+f.y>1.;ivec2 k=c+(upper?ivec2(1):ivec2(0));vec2 w=upper?1.-f:f;return texelFetch(heights,k,0).r*(1.-w.x-w.y)+texelFetch(heights,c+(upper?ivec2(0,1):ivec2(1,0)),0).r*w.x+texelFetch(heights,c+(upper?ivec2(1,0):ivec2(0,1)),0).r*w.y;}
+vec3 reflectedBank(vec3 dir,vec3 sky){float t=1.3;for(int i=0;i<${low ? 4 : 7};i++){vec3 q=vSea+t*dir;vec2 uv=landUV(q.xz);float h=broadHeight(uv);if(h>q.y+.05){vec3 earth=textureLod(landMap,clamp(uv,0.,1.),1.).rgb*levelLight;return mix(sky,earth,smoothstep(.05,.55,h-q.y)*exp(-.009*t));}t=t*1.8+.8;}return sky;}
+void main(){vec2 p=vSea.xz,uv=landUV(p);float t=clock;
+ float fetchNoise=texture2D(detail,p*.019).r;
+ float swell=.61*sin(t*.9+dot(p,vec2(.11,.07))+fetchNoise)+.39*sin(t*.57+dot(p,vec2(-.06,.13)));
+ float depth=${LEVEL}+${SWELL}*swell*lapping-bedHeight(uv);if(depth<=0.)discard;
+ vec3 V=cameraPosition-vSea;float dist=length(V);V/=dist;
+ vec4 drift=texture2D(detail,p*.062+vec2(t*.009,-t*.006)),chop=texture2D(detail,p*.29+drift.gr*.17-vec2(t*.021,t*.008));
+ vec2 slope=vec2(0.);
+ #define WAVE(D,F,S,A) slope+=D*(cos(dot(p,D)*F+t*S+2.1*drift.r)*A*F);
+ WAVE(vec2(.80,.60),1.35,1.35,.027) WAVE(vec2(-.56,.83),2.38,1.82,.015) WAVE(vec2(.22,-.975),4.95,2.61,.008)
+ slope+=(drift.gr-.5)*.15+(chop.gr-.5)*.12;slope*=mix(.68,1.,smoothstep(0.,.8,depth))/(1.+dist*.013);
+ vec3 N=normalize(vec3(-slope.x,1.,-slope.y));float lit=sunShadow();vec3 H=normalize(V+glintAt);
+ float nv=max(.001,dot(N,V)),mirror=.0204+.9796*pow(1.-nv,5.);vec3 R=reflect(-V,N);R.y=max(.003,R.y);R=normalize(R);
+ vec3 sky=hasProbe>.5?textureLod(probePhoto,vec2(atan(R.z,R.x)*.15915494+.5,asin(R.y)*.31830989+.5),1.1).rgb:skyTint(R);
+ vec3 image=sky;if(mirror>.027){image=reflectedBank(R,image);${low ? '' : 'image=shoreImage(vSea+vec3(0.,.035,0.),R,image);'}}
+ // Snell's transmitted angle and Beer–Lambert extinction. Normal blending carries the
+ // wavelength-independent share of the true bed; an estimate supplies the coloured residual.
+ vec3 ray=refract(-V,N,1./1.333);float path=depth/max(.42,-ray.y);vec3 transmit=exp(-path*vec3(1.25,.49,.37));
+ float through=min(transmit.r,min(transmit.g,transmit.b));vec2 bedUV=landUV(p+ray.xz*path);
+ vec3 bed=mix(vec3(.49,.415,.29),texture2D(landMap,clamp(bedUV,0.,1.)).rgb,smoothstep(.3,3.,depth));
+ vec3 scatter=vec3(.026,.105,.12)*mix(.85,1.08,drift.r);vec3 wetLight=levelLight*mix(.53,1.,lit);
+ float line=1.-smoothstep(.005,.066,abs(chop.g-drift.g));vec3 c=(bed*(transmit-through)+scatter*(1.-transmit))*wetLight;
+ c+=levelLight*lit*line*.052*exp(-1.3*depth)*smoothstep(.02,.25,depth);
+ c=mix(c,image,mirror);float alpha=1.-through*(1.-mirror);
+ // A narrow sun path of capillary highlights, not white points scattered everywhere.
+ float nh=max(.0,dot(N,H)),a=.047+.022*min(dist*.04,1.),a2=a*a,den=1.+(a2-1.)*nh*nh;
+ c+=keyTone*lit*min(6.5,.0026*a2/max(1e-6,den*den))*(.50+.82*chop.a);
+ // Broken foam gathers on rising crests on shallow ground; dry land stays dry.
+ float edge=1.-smoothstep(.015,.19+.12*drift.g,depth);float crest=smoothstep(.52,.94,sin(depth*13.-t*1.18+drift.r*6.6));
+ float lace=smoothstep(.31,.70,chop.g*.58+drift.b*.42);float foam=clamp(edge*(.17+.73*lace)+crest*lace*.54*(1.-smoothstep(.08,.67,depth)),0.,.86)*smoothstep(.0,.035,depth);
+ c=mix(c,vec3(.82,.85,.81)*wetLight,foam);alpha=mix(alpha,1.,foam);
+ gl_FragColor=vec4(c/max(.0001,alpha),alpha);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ #include <fog_fragment>
 }`;
-/** The water for a surveyed land. Returns { mesh, update(clock, look, haze, still) }. */
-export function makeWater(survey) {
-  const uniforms = {
+export function makeWater(survey, scene = null, low = false) {
+  const u = {
     ...T.UniformsUtils.merge([T.UniformsLib.lights, T.UniformsLib.fog]),
     ...skyUniforms(),
+    ...bankUniforms(),
     heights: { value: survey.heights },
     detail: { value: survey.detail },
+    landMap: { value: survey.colour },
+    probePhoto: { value: null },
+    hasProbe: { value: 0 },
     clock: { value: 0 },
     lapping: { value: 1 },
     glintAt: { value: new T.Vector3(0, 1, 0) },
-    keyTone: { value: new T.Color(1, 1, 1) },
-    levelLight: { value: new T.Color(1, 1, 1) },
+    keyTone: { value: new T.Color() },
+    levelLight: { value: new T.Color() },
   };
+  if (scene && !low) registerWater(scene, u);
   const material = new T.ShaderMaterial({
-    uniforms,
+    uniforms: u,
     vertexShader,
-    fragmentShader: fragmentShader(survey.heights.image.width),
+    fragmentShader: fragmentShader(survey.heights.image.width, low),
     lights: true,
     fog: true,
     transparent: true,
   });
-  const mesh = new T.Mesh(new T.PlaneGeometry(1900, 1900, 1, 1).rotateX(-Math.PI / 2), material);
-  // As high as the swell reaches; the shader leaves out what is dry at the moment.
+  const mesh = new T.Mesh(new T.PlaneGeometry(1900, 1900).rotateX(-Math.PI / 2), material);
   mesh.position.set(50, LEVEL + SWELL, 40);
   mesh.receiveShadow = true;
-  // Before the other see-through things (blob shadows, lamp glow, dust), which lie over it.
   mesh.renderOrder = -1;
   return {
     mesh,
-    /** `look` is the light of the scene (light.js), `haze` the fog colour, `still` true for
-     * reduced motion: the clock then stands and the sea does not lap. */
     update(clock, look, haze, still = false) {
-      uniforms.clock.value = still ? 40 : clock;
-      uniforms.lapping.value = still ? 0 : 1;
-      setSky(uniforms, look, haze);
-      uniforms.glintAt.value.copy(look.glowAt);
-      uniforms.keyTone.value.copy(look.key);
-      uniforms.levelLight.value.copy(look.level);
+      u.clock.value = still ? 40 : clock;
+      u.lapping.value = still ? 0 : 1;
+      u.probePhoto.value = look.radianceMap || null;
+      u.hasProbe.value = look.radianceMap ? 1 : 0;
+      setSky(u, look, haze);
+      u.glintAt.value.copy(look.glowAt);
+      u.keyTone.value.copy(look.key);
+      u.levelLight.value.copy(look.level);
     },
   };
 }

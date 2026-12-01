@@ -71,7 +71,14 @@ const WHITE = '#ffffff';
 // A quick light where a move lands, on the target and on the ground. Not under reduced motion.
 function flash(e, at, css, radius, t, power = 1) {
   if (e.calm) return;
-  e.sprite({ at, t, life: 0.11, size: radius * 0.5, grow: radius * 0.85, c0: hue(css, power, 0.7) });
+  e.sprite({
+    at,
+    t,
+    life: 0.11,
+    size: radius * 0.5,
+    grow: radius * 0.85,
+    c0: hue(css, power, 0.7),
+  });
   e.sprite({
     at: [at[0], e.floor + 0.04, at[2]],
     t,
@@ -522,7 +529,17 @@ export const recipes = {
     // small arcs that jump about the target
     for (let i = 0; i < e.n(7); i++) {
       const p = e.near(e.B, 0.75 * e.Rb);
-      bolt(e, p, e.near(p, 0.5 * e.Rb), e.hit * 0.6 + e.R(0, 0.5) * e.D, 0.06, w * 0.6, css, 3.4, 0);
+      bolt(
+        e,
+        p,
+        e.near(p, 0.5 * e.Rb),
+        e.hit * 0.6 + e.R(0, 0.5) * e.D,
+        0.06,
+        w * 0.6,
+        css,
+        3.4,
+        0,
+      );
     }
     twinkles(e, e.B, e.Rb, 6, '#fff6b8', e.hit, { life: 0.3 });
     e.jolt(e.hit * 0.5, 0.7);
@@ -1015,7 +1032,10 @@ export const recipes = {
         thick: 0.14,
         cover: 0.9,
       });
-    ring(e, e.B, e.Rb * 0.2, e.Rb * 1.9, '#ffc1ec', e.hit + 0.55 * e.D, { life: 0.26, thick: 0.08 });
+    ring(e, e.B, e.Rb * 0.2, e.Rb * 1.9, '#ffc1ec', e.hit + 0.55 * e.D, {
+      life: 0.26,
+      thick: 0.08,
+    });
     twinkles(e, e.B, 1.1 * e.Rb, 12, '#ffd3f2', e.hit, { power: 3.6, life: 0.45, over: 0.3 });
     e.jolt(e.hit, 0.3);
   },
@@ -1124,7 +1144,13 @@ export const recipes = {
           tint: stone(),
         });
       }
-      dust(e, to, 2, '#bfb29c', land, { size: 0.18, grow: 0.6, alpha: 0.6, spread: 0.1, life: 0.45 });
+      dust(e, to, 2, '#bfb29c', land, {
+        size: 0.18,
+        grow: 0.6,
+        alpha: 0.6,
+        spread: 0.1,
+        life: 0.45,
+      });
       star(e, to, 0.6 * e.Rb, 7, '#ffd9a0', '#fff6e0', land, 0.13);
       e.jolt(land, 0.45);
     }
@@ -1400,7 +1426,11 @@ export const recipes = {
       c0: hue('#ffffff', 2.2, 0.85),
       c1: hue('#bfe4ff', 1.6, 0),
     });
-    ring(e, e.B, 0.2 * S, 1.5 * S, '#cfeaff', 0.08 * e.D, { life: 0.6 * e.D, power: 2.4, thick: 0.1 });
+    ring(e, e.B, 0.2 * S, 1.5 * S, '#cfeaff', 0.08 * e.D, {
+      life: 0.6 * e.D,
+      power: 2.4,
+      thick: 0.1,
+    });
     ring(e, foot, 0.2 * S, 1.5 * S, '#ffffff', 0.05 * e.D, {
       lie: FLOOR,
       life: 0.7 * e.D,

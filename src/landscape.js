@@ -13,27 +13,29 @@ function horizons(scene) {
   // little difference between their sunny and their shaded side, and a good part of the haze
   // of the horizon, however near the player comes to the edge of the map.
   const ranges = new T.MeshLambertMaterial({
-    color: '#93a6dc',
+    color: '#c2c9c8',
     vertexColors: true,
     side: T.DoubleSide,
   });
   ranges.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        '#include <normal_fragment_begin>',
-        '#include <normal_fragment_begin>\n normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.6));',
-      )
-      // Hazed at least as much as land 250 m away.
-      .replace(
+    // Crests rise above the dense ground layer; the shaded folds must not flatten out into
+    // a single fog-coloured cutout. Use optical path length rather than a minimum veil.
+    s.vertexShader =
+      'varying float ridgeHeight;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n ridgeHeight=position.y;',
+      );
+    s.fragmentShader =
+      'varying float ridgeHeight;\n' +
+      s.fragmentShader.replace(
         '#include <fog_fragment>',
-        `{float thin=exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
- gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp((thin-.45)/max(thin,.001),0.,1.));}
-#include <fog_fragment>`,
+        `float air=1.-exp(-fogDensity*max(vFogDepth,0.)*.74);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(air*(1.-.38*smoothstep(10.,100.,ridgeHeight)),.20,.82));`,
       );
   };
   const rng = rand32(71);
   for (let layer = 0; layer < 2; layer++) {
-    const n = 170,
+    const n = 320,
       pos = [],
       color = [],
       ind = [];
@@ -47,14 +49,21 @@ function horizons(scene) {
       let topY =
         (layer ? 35 : 16) +
         nw * (layer ? 67 : 46) +
-        15 * Math.sin(a * 9 + layer * 0.8) +
-        10 * Math.sin(a * 17 - 0.7) +
-        8 * Math.cos(a * 24 + layer * 0.98) +
-        rng() * 9;
-      for (let j = 0; j < 4; j++) {
-        const f = j / 3,
-          rad = R + (1 - f) * 32 + Math.sin(i * 0.67 + j) * 7;
-        pos.push(60 + dx * rad, -15 + (topY + 15) * f, 45 + dz * rad);
+        18 * Math.sin(a * 7 + Math.sin(a * 3) * 1.4 + layer * 0.88) +
+        10 * Math.sin(a * 13 - 0.7 + layer * 2.6) +
+        6 * Math.cos(a * 25 + Math.sin(a * 10)) +
+        3.1 * Math.sin(a * 53 + layer) +
+        rng() * 2.4;
+      for (let j = 0; j < 9; j++) {
+        const f = j / 8,
+          fold =
+            Math.sin(a * 29 + f * 2.9 + 1.12 * Math.sin(a * 9)) + 0.42 * Math.sin(a * 51 - f * 2.7),
+          rad = R - (1 - f) * 43 + fold * (4 + 8 * (1 - f));
+        pos.push(
+          60 + dx * rad,
+          -15 + (topY + 15) * f + fold * Math.sin(Math.PI * f) * 6,
+          45 + dz * rad,
+        );
         c.set(layer ? '#96adb3' : '#759597');
         c.lerp(
           new T.Color(layer ? '#d0d7ce' : '#aabbab'),
@@ -64,9 +73,9 @@ function horizons(scene) {
         color.push(c.r, c.g, c.b);
       }
       if (i < n)
-        for (let j = 0; j < 3; j++) {
-          let k = i * 4 + j;
-          ind.push(k, k + 1, k + 4, k + 4, k + 1, k + 5);
+        for (let j = 0; j < 8; j++) {
+          const k = i * 9 + j;
+          ind.push(k, k + 9, k + 1, k + 9, k + 10, k + 1);
         }
     }
     const g = new T.BufferGeometry();
@@ -81,9 +90,9 @@ export function createLandscape(scene, low = false) {
   // For the finishing pass: the far background of this scene is a sky, to be graded with it.
   (scene.userData.look ??= {}).sky = true;
   const survey = surveyGround();
-  scene.add(makeTerrain(survey));
+  scene.add(makeTerrain(survey, low));
   horizons(scene);
-  const water = makeWater(survey),
+  const water = makeWater(survey, scene, low),
     sky = makeSky(),
     grass = makeGrass(survey, low),
     // The light of a scene that has no daylight of its own: a plain noon.
@@ -102,7 +111,6 @@ export function createLandscape(scene, low = false) {
     /** Once a frame. `sun` points to the light, `fog` is the colour of the haze; `reduced` is
      * true when the player asked for reduced motion: nothing then sways, laps or glitters. */
     update(x, z, clock, camera, sun, day, dusk, fog, reduced = false) {
-      grass.update(x, z, clock, reduced);
       // The shadows follow the camera that draws this frame.
       const daylight = daylightOf(scene),
         look = daylight ? daylight.look : noon;
@@ -112,6 +120,7 @@ export function createLandscape(scene, low = false) {
         noon.glowAt.copy(sun);
         noon.level.setScalar(0.34 + 0.66 * day);
       }
+      grass.update(x, z, clock, reduced, look);
       sky.update(camera, clock, look, fog, reduced);
       water.update(clock, look, fog, reduced);
     },

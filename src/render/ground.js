@@ -3,6 +3,8 @@
 // them with a tiling detail texture, so paths have a clean edge and the grass a soft mottle at
 // any distance, without a large texture and without grain.
 import * as T from 'three';
+import { aggregateTile, swardTile, SAMPLE_METRES } from './aggregate.js';
+import { pictureTags } from './optics.js';
 import {
   height,
   shore,
@@ -19,8 +21,9 @@ import {
 /** The square of the world that the maps and the terrain mesh cover, in metres. */
 export const field = { left: -150, top: -155, width: 425, depth: 424 };
 // Texels of the colour and form maps, and quads of the terrain mesh, along one side.
+export const terrainCells = 212;
 const GRID = 716,
-  MESH = 212,
+  MESH = terrainCells,
   // What the 8-bit channels of the form map span, in metres: the path edge, the shore.
   ROAD = 2.5,
   COAST = [-12, 17];
@@ -31,28 +34,28 @@ const lin = (hex) => {
 // The colours of the land. Grass is given as a light and a shaded green for each kind of country.
 const greens = {
   open: [
-    [126, 196, 98],
-    [98, 174, 90],
+    [144, 157, 88],
+    [83, 111, 61],
   ],
   woods: [
-    [100, 172, 90],
-    [72, 146, 80],
+    [110, 133, 76],
+    [65, 89, 57],
   ],
   volcanic: [
-    [146, 176, 104],
-    [118, 154, 96],
+    [145, 142, 92],
+    [104, 113, 73],
   ],
   marsh: [
-    [128, 188, 88],
-    [96, 166, 98],
+    [134, 147, 76],
+    [74, 106, 76],
   ],
   upland: [
-    [150, 184, 114],
-    [122, 164, 102],
+    [156, 153, 105],
+    [105, 126, 82],
   ],
   garden: [
-    [112, 196, 104],
-    [92, 176, 94],
+    [122, 152, 81],
+    [76, 112, 67],
   ],
 };
 // The land without its paths, beaches and rock, as sRGB 0–255.
@@ -82,7 +85,7 @@ function meadow(x, z, p, t, h, sh) {
   if (high)
     mix([170 + 14 * v, 166 + 13 * v, 138 + 13 * v], smooth(12, 29, h + 4 * (n - 0.5)) * 0.85);
   // The sea floor: sand near the shore (the shader adds it), then blue-green.
-  if (sh < -1) mix([70 + 24 * n, 150 + 18 * n, 146 + 14 * n], smooth(-1, -6, sh));
+  if (sh < -1) mix([112 + 27 * n, 110 + 22 * n, 82 + 19 * n], smooth(-1, -6, sh));
   return col;
 }
 /** Surveys the world. Returns the maps the ground, the water and the grass paint from:
@@ -184,6 +187,8 @@ export function surveyGround() {
     formData: form,
     heights,
     detail,
+    aggregate: aggregateTile(),
+    sward: swardTile(),
     corners,
   };
 }
@@ -259,7 +264,7 @@ function detailNoise(N) {
   return data;
 }
 /** The terrain mesh, painted from the survey. */
-export function makeTerrain(survey) {
+export function makeTerrain(survey, low = false) {
   const { left, top, width, depth } = field,
     M = MESH + 1,
     pos = new Float32Array(M * M * 3),
@@ -278,9 +283,14 @@ export function makeTerrain(survey) {
   g.setAttribute('uv', new T.BufferAttribute(uv, 2));
   g.setIndex(indices);
   g.computeVertexNormals();
-  const material = new T.MeshLambertMaterial({ map: survey.colour });
+  const material = low
+    ? new T.MeshLambertMaterial({ map: survey.colour })
+    : new T.MeshStandardMaterial({ map: survey.colour, roughness: 0.9, metalness: 0 });
   material.onBeforeCompile = (s) => {
     s.uniforms.formMap = { value: survey.form };
+    s.uniforms.pictureTags = pictureTags;
+    s.uniforms.aggregate = { value: survey.aggregate };
+    s.uniforms.sward = { value: survey.sward };
     s.uniforms.detailMap = { value: survey.detail };
     s.vertexShader =
       'varying vec3 vFieldPos;\n' +
@@ -289,11 +299,12 @@ export function makeTerrain(survey) {
         '#include <begin_vertex>\n vFieldPos=position;',
       );
     s.fragmentShader =
-      'varying vec3 vFieldPos;\nuniform sampler2D formMap,detailMap;\n' +
+      'varying vec3 vFieldPos;\nuniform sampler2D formMap,detailMap,aggregate,sward;uniform float pictureTags;\n' +
       lawnGLSL +
       '\n' +
       s.fragmentShader
         .replace('#include <map_fragment>', groundGLSL)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=soilRoughness;')
         .replace(
           '#include <normal_fragment_begin>',
           `#include <normal_fragment_begin>
@@ -304,7 +315,7 @@ export function makeTerrain(survey) {
         // which would show the triangles of the mesh on rough ground.
         .replace(
           '#include <dithering_fragment>',
-          '#include <dithering_fragment>\n gl_FragColor.a=.5;',
+          '#include <dithering_fragment>\n gl_FragColor.a=1.-.5*pictureTags;',
         );
   };
   const mesh = new T.Mesh(g, material);
@@ -316,7 +327,7 @@ export function makeTerrain(survey) {
 export const lawnGLSL = /* glsl */ `
 vec3 lawnTone( vec3 land, vec4 wide, vec4 mid ) {
 	float sunny = smoothstep( 0.36, 0.64, mid.g * 0.55 + wide.r * 0.45 );
-	return land * mix( vec3( 0.78, 0.9, 0.88 ), vec3( 1.1, 1.06, 0.88 ), sunny ) * ( 1.0 + ( wide.g - 0.5 ) * 0.16 );
+	return land * mix(vec3(.75,.84,.80),vec3(1.18,1.08,.84),sunny)*(1.+(wide.g-.5)*.28+(mid.b-.5)*.12);
 }`;
 /** Where the two samples are taken, as scales of the world position in metres. */
 export const lawnSamples = { wide: 0.021, mid: 0.117, warp: 0.12 };
@@ -363,27 +374,41 @@ const groundGLSL = /* glsl */ `
  vec3 landNormal = vec3( form.r * 2.0 - 1.0, 0.0, form.g * 2.0 - 1.0 );
  landNormal.y = sqrt( max( 0.05, 1.0 - dot( landNormal.xz, landNormal.xz ) ) );
  // Grass: soft patches of a deeper and a sunnier green, and small pale tufts close by.
- vec3 ground = lawnTone( land.rgb, wide, mid );
+ vec4 turf=texture2D(sward,spot*1.1+mid.gr*.21);
+ vec3 ground=lawnTone(land.rgb,wide,mid)*(.61+.71*turf.b)*mix(vec3(.88,1.02,.93),vec3(1.13,1.,.80),turf.a);
  ground *= 1.0 + 0.12 * smoothstep( 0.56, 0.8, fine.a ) + ( fine.g - 0.5 ) * 0.05;
  // Beach: a clean soft line where the grass ends, pale dry sand, blue-green floor farther out.
- vec3 sand = ${lin('#ecd9a2')} * ( 1.0 + ( mid.r - 0.5 ) * 0.1 + ( fine.b - 0.5 ) * 0.05 );
+ vec4 chip=texture2D(aggregate,spot/${SAMPLE_METRES}+wide.gr*.19);
+ float ridge=sin(dot(spot,vec2(11.,5.))+mid.g*4.3), grain=fine.b-.5;
+ vec3 sand=${lin('#d0c2a4')}*(1.+(mid.r-.5)*.16+grain*.19+ridge*.025);
  float beach = ( 1.0 - smoothstep( 3.0, 4.2, coast + ( mid.g - 0.5 ) * 1.5 ) ) * smoothstep( -8.0, -2.0, coast );
  ground = mix( ground, sand, beach );
  // Rock where the land is steep: two greys in broad facets, a few dark cracks.
  float steep = 1.0 - landNormal.y + ( mid.b - 0.5 ) * 0.035 + ( wide.b - 0.5 ) * 0.05;
  vec3 rock = mix( ${lin('#9a9484')}, ${lin('#bdb5a3')}, smoothstep( 0.42, 0.58, wide.r * 0.6 + mid.r * 0.4 ) );
- rock *= 1.0 - 0.07 * ( 1.0 - smoothstep( 0.0, 0.03, abs( mid.g - 0.5 ) ) ) + ( fine.b - 0.5 ) * 0.05;
- ground = mix( ground, rock, smoothstep( 0.3, 0.325, steep ) );
+ float bedding=dot(spot,vec2(.67,-.22))+vFieldPos.y*1.38+mid.g*.74;
+ float fracture=1.-smoothstep(.012,.095+fwidth(bedding),abs(fract(bedding+.5)-.5));
+ rock*=(.93+.22*(chip.b-.45)+grain*.17)*(1.-fracture*.26);
+ float rockCover=smoothstep(.265,.365,steep);
+ ground=mix(ground,rock,rockCover);
  // Paths: warm earth on the trails, pale stone in the towns, a fine speckle, a few pebbles,
  // and an edge that is sharp enough to read and soft enough not to look cut.
- vec3 path = mix( ${lin('#e2c58e')}, ${lin('#d6c49d')}, land.a );
- path *= 1.0 + ( wide.b - 0.5 ) * 0.12 + ( mid.r - 0.5 ) * 0.08 + ( fine.b - 0.5 ) * 0.13;
- path *= 1.0 - 0.15 * smoothstep( 0.6, 0.82, fine.a ) * ( 1.0 - land.a * 0.5 );
- float edge = road + ( mid.g - 0.5 ) * 0.36 + ( fine.g - 0.5 ) * 0.07;
+ vec3 path=mix(${lin('#b99d77')},${lin('#b9ae98')},land.a);
+ float wear=1.-smoothstep(-1.55,-.18,road); // compacted centre, loose gravel on shoulders
+ float stones=chip.a*(.44+.56*(1.-wear));
+ path*=1.+(wide.b-.5)*.27+(mid.r-.5)*.25+grain*.22;
+ path=mix(path,path*(.57+.98*chip.b)+vec3(.012,.012,.011),stones);
+ float edge=road+(mid.g-.5)*.95+(fine.g-.5)*.23+(chip.a-.25)*.054;
  // A fringe of worn, drier grass, then the path.
  ground = mix( ground, ground * vec3( 1.12, 1.04, 0.8 ), ( 1.0 - smoothstep( 0.0, 0.6, edge ) ) * ( 1.0 - beach ) * 0.55 );
- ground = mix( ground, path, ( 1.0 - smoothstep( -0.12, 0.13, edge ) ) * smoothstep( -0.9, -0.3, coast ) );
- // Wet at the waterline: darker, cooler.
- ground *= mix( vec3( 1.0 ), vec3( 0.6, 0.64, 0.68 ), 1.0 - smoothstep( 0.14, 0.46, vFieldPos.y + ( mid.r - 0.5 ) * 0.1 ) );
+ float trail=(1.-smoothstep(-.22,.32,edge))*smoothstep(-.9,-.3,coast);
+ ground=mix(ground,path,trail);
+ float wet=(1.-smoothstep(.11,.49,vFieldPos.y+(mid.r-.5)*.2));
+ ground*=mix(vec3(1.),vec3(.53,.56,.57),wet);
+ // A gradient in metres, not a dark dot painted on a pebble: the lit side follows the sun.
+ float relief=mix(.32,mix(.78,1.18,1.-wear),trail);relief=mix(relief,.24,beach);relief=mix(relief,1.13,rockCover);
+ landNormal.xz-=(turf.rg*2.-1.)*.67*(1.-max(max(trail,beach),rockCover))+(chip.rg*2.-1.)*relief+beach*ridge*vec2(.026,.012)+rockCover*fracture*vec2(.12,-.04);
+ landNormal=normalize(landNormal);
+ float soilRoughness=mix(mix(.92,.82-.17*stones,trail),.73+.16*chip.b,rockCover);soilRoughness=mix(soilRoughness,.32+.15*chip.b,wet);
  diffuseColor.rgb *= ground;
 `;

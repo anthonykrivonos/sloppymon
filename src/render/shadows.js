@@ -39,10 +39,18 @@ const mine = /* glsl */ `
 
 	}
 
-	// Sixteen samples, soft: for the map round the camera.
-	float kantoSoft( sampler2D shadowMap, vec2 size, vec3 coord, vec2 slope ) {
-
-		vec2 texel = 1.0 / size, at = coord.xy * size - 0.5, cell = floor( at ), f = at - cell;
+	// Four symmetric blocker taps estimate caster-to-receiver separation in orthographic
+	// light depth. The calibrated angular light width converts it to filter texels. At
+	// contact use ordinary smooth bilinear coverage; only detached shadows spread.
+	float kantoSoft( sampler2D shadowMap, vec2 size, vec3 coord, vec2 slope, float width ) {
+		vec2 texel=1.0/size, at=coord.xy*size-.5, cell=floor(at), f=at-cell;
+		float gap=0.,count=0.;
+		if(width>1.){for(int k=0;k<4;k++){
+			vec2 o=vec2((k&1)==0?-2.:2.,(k&2)==0?-2.:2.);
+			float dz=coord.z+dot(slope,o-f)-unpackRGBAToDepth(texture2D(shadowMap,(cell+o+.5)*texel));
+			if(dz>.00008){gap+=dz;count+=1.;}
+		}}
+		float radius=clamp(.36+width*gap/max(count,1.),.36,3.7);
 		float lit = 0.0;
 		for ( int j = - 1; j <= 2; j ++ ) {
 
@@ -50,8 +58,11 @@ const mine = /* glsl */ `
 			for ( int i = - 1; i <= 2; i ++ ) {
 
 				float wx = i == - 1 ? 1.0 - f.x : i == 2 ? f.x : 1.0;
-				vec2 o = vec2( i, j );
-				lit += wx * wy * texture2DCompare( shadowMap, ( cell + o + 0.5 ) * texel, coord.z + dot( slope, o - f ) );
+				vec2 o = vec2(i,j);
+				// Smooth sub-texel translation even when the penumbra changes width.
+				vec2 axis = sign(o-.5)*floor(radius+.5)*step(vec2(.6),abs(o-.5));
+				o += axis;
+				lit += wx * wy * texture2DCompare(shadowMap,(cell+o+.5)*texel,coord.z+dot(slope,o-f));
 
 			}
 
@@ -73,14 +84,14 @@ const mine = /* glsl */ `
 	}
 
 	// One sun, two maps: the sharp one where it reaches, the wide one beyond.
-	float kantoCascade( sampler2D nearMap, vec2 nearSize, float intensity, float nearBias, vec4 nearCoord, sampler2D wideMap, vec2 wideSize, float wideBias, vec4 wideCoord ) {
+	float kantoCascade( sampler2D nearMap, vec2 nearSize, float intensity, float nearBias, float width, vec4 nearCoord, sampler2D wideMap, vec2 wideSize, float wideBias, vec4 wideCoord ) {
 
 		vec3 nc = nearCoord.xyz / nearCoord.w, wc = wideCoord.xyz / wideCoord.w;
 		vec2 nearSlope = kantoSlope( nc, 1.0 / nearSize, 0.0012 ), wideSlope = kantoSlope( wc, 1.0 / wideSize, 0.002 );
 		nc.z += nearBias;
 		wc.z += wideBias;
 		float inside = kantoInside( nc ), lit = 1.0;
-		if ( inside > 0.001 ) lit = kantoSoft( nearMap, nearSize, nc, nearSlope );
+		if ( inside > 0.001 ) lit = kantoSoft( nearMap, nearSize, nc, nearSlope, width );
 		if ( inside < 0.999 ) {
 
 			float beyond = kantoInside( wc );
@@ -103,7 +114,7 @@ const mine = /* glsl */ `
 		coord.z += shadowBias;
 		float inside = kantoInside( coord );
 		if ( inside <= 0.001 ) return 1.0;
-		return mix( 1.0, kantoSoft( shadowMap, shadowMapSize, coord, slope ), inside * shadowIntensity );
+		return mix( 1.0, kantoSoft( shadowMap, shadowMapSize, coord, slope, shadowRadius ), inside * shadowIntensity );
 
 	#else
 
@@ -121,7 +132,7 @@ const lights = /* glsl */ `
 		#if defined( SHADOWMAP_TYPE_PCF_SOFT ) && ! defined( USE_REVERSED_DEPTH_BUFFER ) && NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX < 2
 			#if UNROLLED_LOOP_INDEX == 0
 			if ( ${wide(1)}.shadowRadius < 0.0 ) {
-				if ( directLight.visible && receiveShadow ) directLight.color *= kantoCascade( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, vDirectionalShadowCoord[ 0 ], directionalShadowMap[ 1 ], ${wide(1)}.shadowMapSize, ${wide(1)}.shadowBias, vDirectionalShadowCoord[ 1 ] );
+				if ( directLight.visible && receiveShadow ) directLight.color *= kantoCascade( directionalShadowMap[ 0 ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ 0 ], directionalShadowMap[ 1 ], ${wide(1)}.shadowMapSize, ${wide(1)}.shadowBias, vDirectionalShadowCoord[ 1 ] );
 			} else {
 				${call}
 			}
@@ -153,7 +164,7 @@ export const sunShadowGLSL = () =>
 		#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
 			if ( ! receiveShadow ) return 1.0;
 			#if defined( SHADOWMAP_TYPE_PCF_SOFT ) && ! defined( USE_REVERSED_DEPTH_BUFFER ) && NUM_DIR_LIGHT_SHADOWS > 1
-			if ( ${wide(1)}.shadowRadius < 0.0 ) return kantoCascade( directionalShadowMap[ 0 ], ${wide(0)}.shadowMapSize, ${wide(0)}.shadowIntensity, ${wide(0)}.shadowBias, vDirectionalShadowCoord[ 0 ], directionalShadowMap[ 1 ], ${wide(1)}.shadowMapSize, ${wide(1)}.shadowBias, vDirectionalShadowCoord[ 1 ] );
+			if ( ${wide(1)}.shadowRadius < 0.0 ) return kantoCascade( directionalShadowMap[ 0 ], ${wide(0)}.shadowMapSize, ${wide(0)}.shadowIntensity, ${wide(0)}.shadowBias, ${wide(0)}.shadowRadius, vDirectionalShadowCoord[ 0 ], directionalShadowMap[ 1 ], ${wide(1)}.shadowMapSize, ${wide(1)}.shadowBias, vDirectionalShadowCoord[ 1 ] );
 			#endif
 			return getShadow( directionalShadowMap[ 0 ], ${wide(0)}.shadowMapSize, ${wide(0)}.shadowIntensity, ${wide(0)}.shadowBias, ${wide(0)}.shadowRadius, vDirectionalShadowCoord[ 0 ] );
 		#else

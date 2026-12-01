@@ -8,7 +8,7 @@
 //
 // Everything a move needs is worked out once, in play(): each spark, drop and leaf is written
 // into a table with the moment it appears and how it moves, and the graphics card moves it from
-// there. A frame costs three draw calls at most (sprites, solid pieces, the ball) and no work
+// there. A frame costs four draw calls at most (sprites, twice; solid pieces; the ball) and no work
 // in JavaScript beyond the clock, so a move costs the same on its first frame as on its last.
 import * as T from 'three';
 import {
@@ -34,6 +34,7 @@ import {
   clear,
 } from './effect-kit.js';
 import { recipes, effectKinds } from './effect-recipes.js';
+import { FOCUS_MARK_LAYER, pictureTags } from './optics.js';
 
 export { effectKinds };
 
@@ -219,6 +220,14 @@ void main() {
 	}
 	float alpha = clamp( vCol.a * a, 0.0, 1.0 );
 	if ( alpha < 0.004 ) discard;
+	#ifdef MARK
+	// The second time round nothing is drawn: alpha is raised by 4 wherever a sprite with a
+	// shape, or one that covers, is plain to see. The finishing pass keeps such a pixel sharp
+	// when it softens the distance behind a fight (see src/finish.js).
+	if ( alpha < 0.3 || ( picture < 1.5 && vInfo.w < 0.5 ) ) discard;
+	gl_FragColor = vec4( 0.0, 0.0, 0.0, 4.0 );
+	return;
+	#endif
 	vec3 rgb = vCol.rgb * tint;
 	// the heart of a light burns white
 	rgb = mix( rgb, vec3( max( rgb.r, max( rgb.g, rgb.b ) ) * 1.15 + 0.04 ), clamp( core, 0.0, 1.0 ) );
@@ -283,14 +292,23 @@ function pieceShader(shader, uniforms, lit) {
  vec3 transformed = piecePlace + pieceTurn * ( position * pieceScale );`,
   );
   if (!lit) return;
-  shader.fragmentShader = ('varying vec4 vTint;\n' + shader.fragmentShader)
-    .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vTint.rgb;')
+  shader.uniforms.pictureTags = pictureTags;
+  shader.fragmentShader = (
+    'varying vec4 vTint;uniform float pictureTags;\n' + shader.fragmentShader
+  )
+    .replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\n diffuseColor.rgb *= vTint.rgb;',
+    )
     .replace(
       '#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n totalEmissiveRadiance += vTint.rgb * vTint.a;',
     )
     // The finishing pass leaves out what writes alpha 0: no soft shade round a flying stone.
-    .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a = 0.0;');
+    .replace(
+      '#include <dithering_fragment>',
+      '#include <dithering_fragment>\n gl_FragColor.a = 1.0-pictureTags;',
+    );
 }
 // One geometry holds every form; a piece shows the one it is and folds the others away.
 function pieceForms() {
@@ -317,7 +335,12 @@ function pieceForms() {
   add(lump, ROCK);
   // A crystal: six sides, pointed at both ends, long in x.
   const crystal = new T.LatheGeometry(
-    [new T.Vector2(0, -1), new T.Vector2(0.3, -0.42), new T.Vector2(0.24, 0.5), new T.Vector2(0, 1)],
+    [
+      new T.Vector2(0, -1),
+      new T.Vector2(0.3, -0.42),
+      new T.Vector2(0.24, 0.5),
+      new T.Vector2(0, 1),
+    ],
     6,
   ).rotateZ(-Math.PI / 2);
   add(crystal, CRYSTAL);
@@ -351,7 +374,10 @@ function ballMesh(uniforms) {
     gap = 0.085,
     turnToFront = new T.Matrix4().makeRotationX(Math.PI / 2);
   add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, 0, Math.PI / 2 - gap), '#e2332f', true);
-  add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, Math.PI / 2 + gap, Math.PI / 2 - gap), '#f6f3ea');
+  add(
+    new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, Math.PI / 2 + gap, Math.PI / 2 - gap),
+    '#f6f3ea',
+  );
   // the band, and the dark inside that shows when the ball is open
   add(new T.CylinderGeometry(0.985, 0.985, Math.sin(gap) * 2, 28, 1, true), '#22262d', false);
   const rim = Math.sin(gap);
@@ -378,7 +404,9 @@ function ballMesh(uniforms) {
   g.setIndex(index);
   const hinge = (shader, withNormal) => {
     shader.uniforms.uOpen = uniforms.uOpen;
-    shader.vertexShader = ('uniform float uOpen;\nattribute float lid;\n' + shader.vertexShader).replace(
+    shader.vertexShader = (
+      'uniform float uOpen;\nattribute float lid;\n' + shader.vertexShader
+    ).replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
  if ( lid > 0.5 ) { float c = cos( uOpen ), s = sin( uOpen ); transformed.yz = mat2( c, - s, s, c ) * ( transformed.yz - vec2( 0.0, - 1.0 ) ) + vec2( 0.0, - 1.0 ); }`,
@@ -390,7 +418,11 @@ function ballMesh(uniforms) {
  if ( lid > 0.5 ) { float c = cos( uOpen ), s = sin( uOpen ); objectNormal.yz = mat2( c, - s, s, c ) * objectNormal.yz; }`,
       );
   };
-  const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0 });
+  const material = new T.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.32,
+    metalness: 0,
+  });
   material.onBeforeCompile = (shader) => hinge(shader, true);
   material.customProgramCacheKey = () => 'kanto-ball';
   const mesh = new T.Mesh(g, material);
@@ -419,7 +451,10 @@ export function createEffects(parent) {
     rows = new T.InstancedInterleavedBuffer(table, WIDE);
   rows.setUsage(T.DynamicDrawUsage);
   const quad = new T.InstancedBufferGeometry();
-  quad.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+  quad.setAttribute(
+    'position',
+    new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3),
+  );
   quad.setIndex([0, 1, 2, 0, 2, 3]);
   ['iStart', 'iVel', 'iAcc', 'iSize', 'iSpin', 'iWob', 'iCol0', 'iCol1'].forEach((name, i) =>
     quad.setAttribute(name, new T.InterleavedBufferAttribute(rows, 4, i * 4)),
@@ -444,12 +479,37 @@ export function createEffects(parent) {
       blendDstAlpha: T.OneFactor,
     }),
   );
+  sprites.material.forceSinglePass = true; // one plane, never a front/back volume
   sprites.frustumCulled = false;
   sprites.renderOrder = 30;
   sprites.visible = false;
   sprites.onBeforeRender = (renderer) => {
     uniforms.uDirect.value = renderer.getRenderTarget() === null ? 1 : 0;
   };
+  // The same sprites once more, to mark where they are (see MARK in the shader).
+  const marks = new T.Mesh(
+    quad,
+    new T.ShaderMaterial({
+      defines: { MARK: 1 },
+      uniforms,
+      vertexShader: spriteVertex,
+      fragmentShader: spriteFragment,
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.CustomBlending,
+      blendEquation: T.AddEquation,
+      blendSrc: T.ZeroFactor,
+      blendDst: T.OneFactor,
+      blendSrcAlpha: T.OneFactor,
+      blendDstAlpha: T.OneFactor,
+    }),
+  );
+  marks.layers.set(FOCUS_MARK_LAYER);
+  marks.material.forceSinglePass = true;
+  marks.frustumCulled = false;
+  marks.renderOrder = 31;
+  marks.visible = false;
   // solid pieces
   const heap = new Float32Array(PIECES * DEEP),
     stack = new T.InstancedInterleavedBuffer(heap, DEEP);
@@ -470,7 +530,7 @@ export function createEffects(parent) {
   pieces.castShadow = true;
   pieces.visible = false;
   const pokeball = ballMesh(uniforms);
-  parent.add(sprites, pieces, pokeball);
+  parent.add(sprites, marks, pieces, pokeball);
 
   let clock = 0, // seconds since the first frame; see rest()
     until = 0, // when the last sprite or piece will have gone
@@ -657,7 +717,18 @@ export function createEffects(parent) {
       };
     e.floorFrom = A[1] - 0.55 * e.fromSize;
     if (kind === 'ball' || kind === 'catch') {
-      act = { kind, t0: clock, D, A, B, floor: e.floor, size, calm, shakes: e.shakes, held: e.held };
+      act = {
+        kind,
+        t0: clock,
+        D,
+        A,
+        B,
+        floor: e.floor,
+        size,
+        calm,
+        shakes: e.shakes,
+        held: e.held,
+      };
       pokeball.visible = true;
     }
     recipe(e);
@@ -665,7 +736,7 @@ export function createEffects(parent) {
     send(stack, pdirty0, pdirty1, PIECES, DEEP);
     dirty0 = pdirty0 = Infinity;
     dirty1 = pdirty1 = -1;
-    sprites.visible = clock < until;
+    sprites.visible = marks.visible = clock < until;
     pieces.visible = clock < piecesUntil;
   }
 
@@ -704,7 +775,8 @@ export function createEffects(parent) {
       // three rocks, each a lean to one side and back, with a breath between
       const r = (u - ROCK_FROM) / ROCK_EACH;
       if (r >= 0 && r < a.shakes && r % 1 < 0.78)
-        roll = Math.sin(((r % 1) / 0.78) * TAU) * (a.calm ? 0.2 : 0.46) * (1 - 0.12 * Math.floor(r));
+        roll =
+          Math.sin(((r % 1) / 0.78) * TAU) * (a.calm ? 0.2 : 0.46) * (1 - 0.12 * Math.floor(r));
     }
     p.set(a.B[0] + roll * BALL, y, a.B[2]);
     rot.set(0, 0, -roll);
@@ -725,7 +797,7 @@ export function createEffects(parent) {
     rows.needsUpdate = stack.needsUpdate = true;
     act = null;
     jolts.length = 0;
-    sprites.visible = pieces.visible = pokeball.visible = false;
+    sprites.visible = marks.visible = pieces.visible = pokeball.visible = false;
   }
   /** Call every frame with the time that has passed. Under `reduced` there are no flashes and
    * nothing shakes. (`seconds` is not used: the effects count time themselves from `dt`, so
@@ -737,7 +809,7 @@ export function createEffects(parent) {
     if (act) moveBall();
     pokeball.visible = !!act;
     const live = clock < until;
-    sprites.visible = live;
+    sprites.visible = marks.visible = live;
     pieces.visible = clock < piecesUntil;
     if (!live && !act) {
       jolts.length = 0;
@@ -770,7 +842,8 @@ export function createEffects(parent) {
     /** Takes everything off the screen at once, as when a fight is left. */
     clear: rest,
     dispose() {
-      parent.remove(sprites, pieces, pokeball);
+      parent.remove(sprites, marks, pieces, pokeball);
+      marks.material.dispose();
       for (const m of [sprites, pieces, pokeball]) {
         m.geometry.dispose();
         m.material.dispose();
