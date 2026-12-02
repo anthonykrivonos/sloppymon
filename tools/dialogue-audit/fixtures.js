@@ -348,7 +348,7 @@ export function addFixtures(add, sources, serviceHolders) {
   for (const phase of ['first', 'repeat']) {
     const text = homeGift(lavender).text;
     add(`lavender/home-fuji/${phase}`, 'narrative', 'line', 'Mr. Fuji',
-      `Volunteer Pokémon House · after Tower rescue · ${phase}`, locate(text, 'src/lavender.js#homeGift'), text);
+      `Volunteer SloppyMon House · after Tower rescue · ${phase}`, locate(text, 'src/lavender.js#homeGift'), text);
   }
   const where = ['lavender-home', 1]; let phase = '';
   const control = bindLavender({game: () => lavender, field: () => ({}), where: () => where,
@@ -365,7 +365,7 @@ export function addFixtures(add, sources, serviceHolders) {
   where[1]=5; phase='purified-zone';
   const wardControl=bindLavender({game:()=>lavender, field:()=>({}), where:()=>where,
     buildings:[{id:'lavender-home'},{id:'tower'}], save:()=>true,sync:()=>{},
-    dialog:(speaker,text)=> add('lavender/purified-zone','system','line',speaker,'Pokémon Tower 5F · on entering the ward',locate(text,'src/lavender.js#step'),text)});
+    dialog:(speaker,text)=> add('lavender/purified-zone','system','line',speaker,'SloppyMon Tower 5F · on entering the ward',locate(text,'src/lavender.js#step'),text)});
   wardControl.step({x:1.2,z:.35},{x:1.0,z:.35},{});
   // Produce the real end-of-battle events by arranging the final hit, not a mock report.
   for (const [label, id, opts] of [
@@ -409,6 +409,6 @@ export function addFixtures(add, sources, serviceHolders) {
     fieldFlute(game);
     const r = battleAction(game, command, () => 0);
     if (r.outcome !== expected) throw Error('Unresolved encounter ending: ' + label);
-    resultRows(label, 'snorlax', r, label === 'catch' ? 'Pokédex updated' : 'Battle report');
+    resultRows(label, 'snorlax', r, label === 'catch' ? 'Sloppydex updated' : 'Battle report');
   }
 }

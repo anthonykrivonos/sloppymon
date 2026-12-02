@@ -402,9 +402,9 @@ export function createSets(scene, low) {
           : b.kind === 'gym'
             ? t.name.split(' ')[0] + ' Gym'
             : b.kind === 'center'
-              ? 'Pokémon Center'
+              ? 'SloppyMon Center'
               : b.kind === 'mart'
-                ? 'Poké Mart'
+                ? 'Sloppy Mart'
                 : 'Indigo League',
         b.door.x + 0.3 * b.w,
         b.door.z + 0.1,

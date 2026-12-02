@@ -238,7 +238,7 @@ export async function careJourney({
     click('care-collect');
     assert(
       /another tab/i.test(speech()) &&
-        /No Pokémon or money changed hands/.test(speech()) &&
+        /No SloppyMon or money changed hands/.test(speech()) &&
         diag().party.length === 1 &&
         read(key) === winner &&
         read(previous) === backup,

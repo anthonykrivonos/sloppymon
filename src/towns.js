@@ -36,7 +36,7 @@ const centre = (town, dx, dz, more) => ({
   kind: 'center',
   dx,
   dz,
-  label: 'Pokémon Center',
+  label: 'SloppyMon Center',
   service: 'center',
   role: 'nurse',
   w: 9.6,
@@ -48,7 +48,7 @@ const mart = (town, dx, dz, more) => ({
   kind: 'mart',
   dx,
   dz,
-  label: 'Poké Mart',
+  label: 'Sloppy Mart',
   service: 'mart',
   role: 'clerk',
   w: 9.2,
@@ -653,7 +653,7 @@ export const plans = {
       ),
       // Beyond the town’s last row of birches, the Day Care and the north tunnel entrance
       // face the same country lane on opposite sides of Route 5.
-      house('day-care', -9, 25, 'Pokémon Day Care', 'gentleman', null, {
+      house('day-care', -9, 25, 'SloppyMon Day Care', 'gentleman', null, {
         look: 'daycare',
         service: 'day-care',
         w: 9,
@@ -846,7 +846,7 @@ export const plans = {
         look: 'house4',
         dx: -17.7,
         dz: -9.95,
-        label: 'Pokémon Fan Club',
+        label: 'SloppyMon Fan Club',
         role: 'hiker',
         w: 8,
         d: 6,
@@ -905,7 +905,7 @@ export const plans = {
     props: [
       sign('Vermilion City', 1.4, -15.6, 0.2),
       sign(
-        'Pokémon Fan Club',
+        'SloppyMon Fan Club',
         -13.5,
         -4.7,
         0.1,
@@ -1819,7 +1819,7 @@ export const plans = {
         kind: 'tower',
         dx: 9,
         dz: -8,
-        label: 'Pokémon Tower',
+        label: 'SloppyMon Tower',
         role: 'channeler',
         w: 10,
         d: 8,
@@ -1832,7 +1832,7 @@ export const plans = {
         look: 'house1',
         dx: 9.5,
         dz: 7.1,
-        label: 'Volunteer Pokémon House',
+        label: 'Volunteer SloppyMon House',
         role: 'lass',
         w: 7,
         d: 6,
@@ -1890,7 +1890,7 @@ export const plans = {
     props: [
       sign('Lavender Town', -3.5, 3.2, 0.2),
       sign(
-        'Pokémon Tower',
+        'SloppyMon Tower',
         5.6,
         -2.6,
         0.1,
@@ -1998,7 +1998,7 @@ export const plans = {
         kind: 'mansion',
         dx: -10,
         dz: -9.5,
-        label: 'Pokémon Mansion',
+        label: 'SloppyMon Mansion',
         role: 'hiker',
         w: 10,
         d: 8,
@@ -2008,7 +2008,7 @@ export const plans = {
         'pokemon-lab',
         -12.4,
         5.5,
-        'Pokémon Lab',
+        'SloppyMon Lab',
         'scientist',
         copy('towns.monLabKeeper'),
         { look: 'pokemonlab', w: 12, d: 8, lane: [-12.4, 12.5] },
@@ -2116,7 +2116,7 @@ export const plans = {
         kind: 'center',
         dx: -12,
         dz: 5,
-        label: 'League Pokémon Center',
+        label: 'League SloppyMon Center',
         service: 'center',
         role: 'nurse',
         w: 9,

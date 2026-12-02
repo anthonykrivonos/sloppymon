@@ -61,7 +61,7 @@ them, and they never change. To show one, call its lookup from `src/locales/name
 | --- | --- | --- |
 | `speciesName(id)` | species ID | `speciesName('Mr. Mime')` |
 | `moveName(id)` | move ID (all 165) | `moveName('Thunder Shock')` |
-| `itemName(id)` | bag key, key-item id or English ID | `itemName('balls')`, `itemName('lift-key')`, `itemName('Poké Ball')` |
+| `itemName(id)` | bag key, key-item id or English ID | `itemName('balls')`, `itemName('lift-key')`, `itemName('Sloppy Ball')` |
 | `typeName(id)` | type id | `typeName('electric')` → `Electric` |
 | `statusName(id)`, `statusCode(id)` | status id | `sleep`, `SLP` |
 | `temperamentName(id)` | field temperament | `temperamentName('Curious')` |
@@ -117,8 +117,8 @@ Write a name inside another message as an i18next reference to the names catalog
   `places.route1Sign` (`ROUTE 1`), `places.viridianForestSign`, `places.mtMoonSign`,
   `people.bugCatcherLower` (`Bug catcher`), `people.teamRocketGruntLower`,
   `statuses.<id>Code`, `badges.<short>` (the word on the Trainer Card), and the menu capitals
-  with their small é: `terms.monCaps` (`POKéMON`), `terms.dexCaps` (`POKéDEX`),
-  `terms.ballCaps` (`POKé BALL`), `terms.monEtched` (`POKEMON`, as cut into signs). A capitalised sentence
+  with their small é: `terms.monCaps` (`SLOPPYMON`), `terms.dexCaps` (`SLOPPYDEX`),
+  `terms.ballCaps` (`SLOPPY BALL`), `terms.monEtched` (`POKEMON`, as cut into signs). A capitalised sentence
   that contains an upper-case name (`“Prune with CUT.”`) keeps that word as plain text.
 - A value must never contain `$t(`: i18next then stops resolving references in that message.
 
@@ -144,7 +144,7 @@ Edit the value, never the key, in `src/locales/names/copy.en.json`, then run `bu
 - **A character:** `people.oak` renames Oak wherever he is mentioned, including `Professor Oak`
   and `Oak’s Laboratory`. A named trainer: `trainers.bugCatcherAshby`. A class:
   `trainerClasses.bugCatcher` (all Bug Catchers at once).
-- **An item:** `items.potion`. `Poké Ball` is `terms.ball` (the bag item nests it).
+- **An item:** `items.potion`. `Sloppy Ball` is `terms.ball` (the bag item nests it).
 - **A move, a type, a badge:** `moves.thunderShock`, `types.electric`, `badges.boulder` (the
   badge's own word; `badges.boulderBadge` is the full name built from it).
 - **A place:** the stem `places.pallet` renames `Pallet Town` and every sentence that nests it;

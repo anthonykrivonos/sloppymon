@@ -55,7 +55,7 @@ const lookup = (kind, ...maps) =>
 export const speciesName = lookup('species', SPECIES_KEYS);
 /** moveName('Thunder Shock') */
 export const moveName = lookup('move', MOVE_KEYS);
-/** itemName('balls'), itemName('Poké Ball'), itemName('lift-key'): bag keys, key-item ids, English ids. */
+/** itemName('balls'), itemName('Sloppy Ball'), itemName('lift-key'): bag keys, key-item ids, English ids. */
 export const itemName = lookup('item', ITEM_KEYS);
 /** typeName('electric') */
 export const typeName = lookup('type', TYPE_KEYS);
@@ -81,7 +81,7 @@ export const badgeShortName = (id) => {
 export const personName = lookup('person', PERSON_KEYS, SPECIES_KEYS);
 /** trainerClassName('Bug Catcher') */
 export const trainerClassName = lookup('trainer class', TRAINER_CLASS_KEYS);
-/** placeName('Pallet Town'), placeName('Route 24 · Nugget Bridge'), placeName('Pokémon Center') */
+/** placeName('Pallet Town'), placeName('Route 24 · Nugget Bridge'), placeName('SloppyMon Center') */
 export const placeName = lookup('place', PLACE_KEYS);
 /** term('sloppymon'), term('sloppymon'), term('ball'): the vocabulary that has no ID in the rules. */
 export const term = (key) => read(`terms.${key}`);

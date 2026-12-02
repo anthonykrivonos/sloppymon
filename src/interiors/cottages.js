@@ -1,5 +1,5 @@
 // The other houses: Blue's, where Daisy sits by the Town Map; the Trainer School with its
-// blackboard; the plant keeper's house in Cerulean; the Pokémon Fan Club; and Mr. Fuji's
+// blackboard; the plant keeper's house in Cerulean; the SloppyMon Fan Club; and Mr. Fuji's
 // House of Memories in Lavender.
 import { Room, PI, TAU, arc, sheer } from './kit.js';
 import { shell, planks, ink, dye } from './shell.js';

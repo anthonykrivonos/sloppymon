@@ -172,7 +172,7 @@ test('named event aliases never turn a potion into a Center healing or every rew
     'MUSIC_PKMN_HEALED',
   ]);
   equal(rewardCues('mr-fuji', {ok:true, item:'Potions'}), []);
-  equal(rewardCues('fuji-home', {ok:true, item:'Poké Flute'}), ['SFX_GET_KEY_ITEM']);
+  equal(rewardCues('fuji-home', {ok:true, item:'Sloppy Flute'}), ['SFX_GET_KEY_ITEM']);
   equal(rewardCues('fuji-home', {}), []);
   equal(rewardCues('old-amber', { ok: true, item: 'Old Amber' }), ['SFX_GET_ITEM_1']);
   equal(rewardCues('silph-scope', { ok: true }), []); // outdoor notice

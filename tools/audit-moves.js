@@ -78,7 +78,7 @@ const counts = (beat, low = false) => {
 emit([
   'ID',
   'English Yellow label',
-  'PokéAPI slug',
+  'API slug',
   'Score / build display name',
   'Availability (build)',
   'Witness species / Lv / slot',

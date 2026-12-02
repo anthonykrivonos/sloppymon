@@ -108,7 +108,7 @@ export function buildInventory() {
       utter(
         id + '/talk',
         p.name,
-        ctx + (p.species ? ' · inspect Pokémon' : ' · talk'),
+        ctx + (p.species ? ' · inspect SloppyMon' : ' · talk'),
         p.text,
         loc,
       );
@@ -203,7 +203,7 @@ export function buildInventory() {
           utter(
             pre + '/talk',
             c.name,
-            at + (c.species ? ' · inspect Pokémon' : ' · talk'),
+            at + (c.species ? ' · inspect SloppyMon' : ' · talk'),
             c.text,
             where,
             kind,
@@ -287,7 +287,7 @@ export function buildInventory() {
       `dex/${String(e.id).padStart(3, '0')}`,
       'fan',
       'line',
-      'Pokédex',
+      'Sloppydex',
       `${e.name} · newly authored species observation`,
       'src/ui/register.js#rows',
       e.description,

@@ -212,7 +212,7 @@ export function rewardCues(id, result, partySize = 1) {
   if (id === 'ss-anne-captain') return ['MUSIC_PKMN_HEALED', 'SFX_GET_KEY_ITEM'];
   // Old Amber is a scientist's regular-item command; the Scope is a picked-up item ball.
   // The fact that an inventory item is a key item does not determine its sound.
-  if (id === 'fuji-home' && result.item === 'Poké Flute') return ['SFX_GET_KEY_ITEM'];
+  if (id === 'fuji-home' && result.item === 'Sloppy Flute') return ['SFX_GET_KEY_ITEM'];
   // The exterior silph-scope ID is only a notice. The hideout's two actual floor
   // pickups queue their found-item cue after their save is accepted in bindHideout.
   if (id === 'old-amber') return ['SFX_GET_ITEM_1'];

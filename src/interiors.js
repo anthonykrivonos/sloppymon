@@ -206,7 +206,7 @@ export function interiorFor(b, floor) {
     obj: room.obj,
     npc: room.npc ? { ...room.npc } : unaware ? wayOn(made.spots) : null,
     exit: floor === 1 ? { x: 0, z: 4.74 } : null,
-    label: b.kind === 'tower' && floor === 1 && !unaware ? 'Pokémon Tower · 1F · Memorial hall' : room.label || b.label,
+    label: b.kind === 'tower' && floor === 1 && !unaware ? 'SloppyMon Tower · 1F · Memorial hall' : room.label || b.label,
     accent:
       b.kind === 'gym' ? (gyms[b.town] || gyms.pewter)[1] : accents[b.kind] || accents.cottage,
     bounds: room.bounds,

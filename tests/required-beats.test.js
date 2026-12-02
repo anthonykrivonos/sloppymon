@@ -576,7 +576,7 @@ test('while a turn is told, and while a ball is in the air, no key or control sh
     ui.play();
     const s = fightState();
     ui.battle(s, 'A wild Rattata appeared!');
-    ui.battle(s, 'You threw a Poké Ball!', { busy: true, ball: true });
+    ui.battle(s, 'You threw a Sloppy Ball!', { busy: true, ball: true });
     const fight = p.root.querySelector('.pk-fight');
     // The text window of a busy turn has no control in it at all.
     expect(fight.querySelectorAll('button').filter((b) => !b.closest('[hidden]'))).toEqual([]);

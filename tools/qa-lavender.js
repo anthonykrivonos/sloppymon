@@ -350,7 +350,7 @@ async function fieldStory() {
   await inside(0, -0.8);
   await talk(/Volunteer/);
   assert(
-    who() === 'Volunteer' && words().includes('Pokémon Tower') && !g().flags.flute,
+    who() === 'Volunteer' && words().includes('SloppyMon Tower') && !g().flags.flute,
     'Early home awarded item or wrong speaker',
   );
   pass('Early home: volunteer directs the player to the Tower; no Fuji or Flute');
@@ -364,7 +364,7 @@ async function fieldStory() {
     [225, -16.4],
   ])
     await walk(...p);
-  await talk(/Enter Pokémon Tower/);
+  await talk(/Enter SloppyMon Tower/);
   await climbToTowerGhost(playerActions);
   assert(
     g().battle?.opponentId === 'tower-spirit' && g().battle.enemy.level === 30,
@@ -426,7 +426,7 @@ async function fieldStory() {
     who() === 'Mr. Fuji' && g().flags.flute && g().bag.potions === 3,
     'Wrong donor, item or Potion reward',
   );
-  pass('Separate home conversation with Mr. Fuji awards the Poké Flute, not Potions');
+  pass('Separate home conversation with Mr. Fuji awards the Sloppy Flute, not Potions');
   await load();
   await talk(/Mr. Fuji/);
   assert(!words().includes('Take this') && g().bag.potions === 3, 'Second gift');
@@ -475,7 +475,7 @@ async function fieldStory() {
   await load();
   merged?.resumed('Route 12 wake','SFX_POKEFLUTE');
   pass(
-    'Route 12: inspect leaves it sleeping; Bag → Poké Flute → Use starts a Lv.30 encounter; reload resumes it',
+    'Route 12: inspect leaves it sleeping; Bag → Sloppy Flute → Use starts a Lv.30 encounter; reload resumes it',
   );
   await bout();
   assert(g().flags.snorlax12 && !g().flags.snorlax && g().flags.flute, 'Cleared the wrong road');

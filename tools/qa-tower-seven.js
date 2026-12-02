@@ -33,7 +33,7 @@ export async function towerWalkingControl(a) {
     const speaker = a.who();
     if (speaker === 'Purified zone') {
       await a.dismiss();
-    } else if (speaker === 'Pokémon Tower') return true;
+    } else if (speaker === 'SloppyMon Tower') return true;
   }
   return false;
 }

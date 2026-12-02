@@ -179,8 +179,8 @@ export function buy(state, item, quantity = 1) {
   const key = {
     ball: 'balls',
     balls: 'balls',
-    pokeball: 'balls',
-    pokeballs: 'balls',
+    sloppyball: 'balls',
+    sloppyballs: 'balls',
     potion: 'potions',
     potions: 'potions',
   }[

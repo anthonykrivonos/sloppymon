@@ -10,7 +10,7 @@ export function waypoint(s) {
   if (!s.flags.dex)
     return s.flags.parcel
       ? { name: 'Professor Oak', x: 2.25, z: 98.7 }
-      : dest('mart-viridian', `${placeName('Viridian')} ${placeName('Poké Mart')}`);
+      : dest('mart-viridian', `${placeName('Viridian')} ${placeName('Sloppy Mart')}`);
   const gym = GYMS.find((g) => !s.badges.includes(g.badge));
   if (gym) return dest(gym.id, gym.name + ' · ' + gym.city + ' Gym');
   if (!s.flags.champion) return dest('league', 'Indigo League');

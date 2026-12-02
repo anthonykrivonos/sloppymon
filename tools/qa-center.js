@@ -272,7 +272,7 @@ async function visit(count, { still = false, healthy = false } = {}) {
     }
     assert(
       rows.some((r) => ['returning', 'handover'].includes(r.phase) && r.occupied < count),
-      'No return of Poké Balls',
+      'No return of Sloppy Balls',
     );
   }
   if (count === 3) {

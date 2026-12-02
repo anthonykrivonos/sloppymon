@@ -70,7 +70,7 @@ export async function celadonCheck(a) {
     [225, -16.4],
   ])
     await walk(...p);
-  await talk(/Enter Pokémon Tower/);
+  await talk(/Enter SloppyMon Tower/);
   await climbToTowerGhost(a);
   assert(
     d().floor === 6 &&

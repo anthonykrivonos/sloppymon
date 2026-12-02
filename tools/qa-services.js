@@ -95,7 +95,7 @@ export async function checkRouteServices({
       'A rejected handover changed a stored checkpoint',
     );
     assert(
-      /No Pokémon or money changed hands/.test(speech()) && /free space/i.test(speech()),
+      /No SloppyMon or money changed hands/.test(speech()) && /free space/i.test(speech()),
       'Failed receipt was not rolled back',
     );
     close();

@@ -197,7 +197,7 @@ async function test() {
   await until(() => diag()?.playing, 'Start button');
   const openingAPI = { w, doc, diag, walk, walkInRoom, e, openGame, click, tap, until, find, assert, pass, close, key, down };
   await playPalletOpening(openingAPI, options.get('pallet') || null);
-  show('Walking Route 1 to the Viridian Poké Mart…');
+  show('Walking Route 1 to the Viridian Sloppy Mart…');
   for (const [x, z] of [
     [0, 84],
     [-2, 76],
@@ -233,7 +233,7 @@ async function test() {
   dest.dispatchEvent(new (w().Event)('change', { bubbles: true }));
   click('travel', 'pallet');
   await deliverPalletParcel(openingAPI);
-  pass('Map, travel locks, return trip and Pokédex reward inside the lab');
+  pass('Map, travel locks, return trip and Sloppydex reward inside the lab');
   if (options.has('pallet')) return steps;
   tap('KeyP');
   assert(doc().querySelector('#fu-sheet-name').textContent === 'Traveling party', 'Party view');
@@ -250,7 +250,7 @@ async function test() {
   click('continue');
   await until(() => diag()?.playing && diag().dex, 'Continue existing save');
   pass('Party, photo controls and save reload');
-  show('Approaching the first visible wild Pokémon…');
+  show('Approaching the first visible wild SloppyMon…');
   for (const p of [
     [0, 84],
     [2.6, 79.1],
@@ -281,7 +281,7 @@ async function test() {
     'Visible encounter prompt after return',
   );
   click('interact');
-  await until(() => diag().mode === 'battle', 'Re-encounter visible Pokémon');
+  await until(() => diag().mode === 'battle', 'Re-encounter visible SloppyMon');
   const savedRandom = w().Math.random;
   try {
     w().Math.random = () => 0.025;
@@ -325,7 +325,7 @@ async function test() {
   await until(() => diag().mode === 'battle', 'Brock challenge');
   assert(find('run')?.disabled, 'No running from a trainer');
   click('bbag');
-  assert(find('ball')?.disabled, 'No catching a trainer’s Pokémon');
+  assert(find('ball')?.disabled, 'No catching a trainer’s SloppyMon');
   click('bback');
   let turns = 0;
   while (diag().mode === 'battle') {
@@ -343,7 +343,7 @@ async function test() {
     if (++turns > 40) throw Error('Brock fight did not end in 40 turns');
   }
   assert(diag().badges.includes('Boulder Badge'), 'Brock awards Boulder Badge');
-  pass('Staged gym entrance, multi-Pokémon trainer battle and badge');
+  pass('Staged gym entrance, multi-SloppyMon trainer battle and badge');
   frame.src = 'about:blank';
   await until(() => !diag(), 'Unloading gym');
   localStorage.setItem(key, JSON.stringify(await fetch('/fixtures/fossil').then((r) => r.json())));
@@ -402,7 +402,7 @@ async function test() {
   localStorage.setItem(key, JSON.stringify(shopSave));
   await openGame();
   click('continue');
-  await until(() => diag()?.room === 'mart-viridian', 'Reload inside the Poké Mart');
+  await until(() => diag()?.room === 'mart-viridian', 'Reload inside the Sloppy Mart');
   const counter = diag().roomPlan.npc;
   await walkInRoom({ x: counter.x, z: counter.z + 1.8 }, 1.2);
   await walk(counter.x, counter.z + 1.8);
@@ -420,7 +420,7 @@ async function test() {
     bought.bag.potions === wallet.bag.potions + 2 && bought.money === wallet.money - total,
     'Two Potions and exact cost in the save',
   );
-  pass('Poké Mart quote, quantity, wallet and saved inventory');
+  pass('Sloppy Mart quote, quantity, wallet and saved inventory');
   if (options.has('release'))
     await releaseChecks({
       frame,

@@ -32,7 +32,7 @@ export function homeGift(game) {
   game.flags.flute = true;
   return message(copy('lavender.takeFlute'), {
     ok: true,
-    item: 'Poké Flute',
+    item: 'Sloppy Flute',
   });
 }
 export function fieldFlute(game, indoors = false) {
@@ -102,7 +102,7 @@ export function bindLavender({
             ? copy('lavender.wardRestored')
             : copy('lavender.wardRestoredUnsaved'),
         );
-      } else if (e.kind === 'spirit') show(towerStair(g, field()), placeName('Pokémon Tower'));
+      } else if (e.kind === 'spirit') show(towerStair(g, field()), placeName('SloppyMon Tower'));
       else if (e.kind === 'pair') rockets();
       else show(interact(g, e.id), personName(e.id === towerRival ? 'Blue' : 'Channeler'), e.actor);
       return true;
@@ -145,7 +145,7 @@ export function bindLavender({
       ) {
         const r = towerStair(g, field());
         if (!r) return false;
-        show(r, placeName('Pokémon Tower'));
+        show(r, placeName('SloppyMon Tower'));
       } else if (
         id === 'tower' &&
         floor === 7 &&
@@ -155,7 +155,7 @@ export function bindLavender({
         // An older save can already be on the top floor without the spirit having been calmed.
         if (!g.flags.towerSpirit)
           dialog(
-            placeName('Pokémon Tower'),
+            placeName('SloppyMon Tower'),
             copy('lavender.ghostGuardsStair'),
           );
         else if (!g.flags.towerRockets) rockets();
@@ -199,7 +199,7 @@ export function bindLavender({
       home(house); // same save contains both the new location and rescue; still NO item
     },
     play() {
-      show(fieldFlute(game(), !!where()[0]), itemName('Poké Flute'));
+      show(fieldFlute(game(), !!where()[0]), itemName('Sloppy Flute'));
     },
   };
 }

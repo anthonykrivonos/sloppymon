@@ -59,5 +59,5 @@ export function towerStand(room, n, preferred) {
       };
       if (free(p)) return p;
     }
-  throw Error('Pokémon Tower has no safe landing on ' + n + 'F');
+  throw Error('SloppyMon Tower has no safe landing on ' + n + 'F');
 }

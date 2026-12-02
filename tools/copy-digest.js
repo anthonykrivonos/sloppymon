@@ -1,4 +1,4 @@
-// bun tools/copy-digest.js [--base <rev>] [--list]
+// bun tools/copy-digest.js [--base <rev>] [--list] [--map <file.json>]
 // Proof that moving text into the catalogs changed no wording. Rebuilds the dialogue inventory
 // (tools/dialogue-audit) from the working tree and compares it, id by id, with the inventory
 // committed at the base revision (default: the tag `pre-locales`).
@@ -6,7 +6,11 @@
 //   hold the English a player reads: their id, speaker and digest must all be identical.
 //   Code rows (source, binding) hash the source expression or the governing function itself, so
 //   they change whenever that code is edited; they are counted and listed, not failed.
+//   --map names a JSON list of [from, to] pairs. After a rename of internal IDs, each pair is
+//   applied to the id, speaker and context of the base rows, so that the comparison shows that
+//   only the IDs moved and every digest of delivered English is the same.
 // Exit code 1 when any delivered row was added, removed or changed.
+import { readFileSync } from 'node:fs';
 import { buildInventory } from './dialogue-audit/inventory.js';
 import { root } from './copy-catalog.js';
 
@@ -14,6 +18,8 @@ const args = process.argv.slice(2);
 const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : 'pre-locales';
 const list = args.includes('--list');
 const code = new Set(['source', 'binding']);
+const pairs = args.includes('--map') ? JSON.parse(readFileSync(args[args.indexOf('--map') + 1], 'utf8')) : [];
+const mapped = (text) => pairs.reduce((t, [from, to]) => t.replaceAll(from, to), text);
 const git = Bun.spawnSync(['git', 'show', `${base}:docs/dialogue/inventory.tsv`], { cwd: root });
 if (git.exitCode) {
   console.error(`Cannot read docs/dialogue/inventory.tsv at ${base}: ${git.stderr.toString().trim()}`);
@@ -27,8 +33,8 @@ const before = new Map(
     .slice(1)
     .map((line) => line.split('\t'))
     .map(([id, kind, form, speaker, context, source, digest]) => [
-      id,
-      { kind, form, speaker, context, file: source.replace(/:\d+(?=;|$)/g, ''), digest },
+      mapped(id),
+      { kind, form, speaker: mapped(speaker), context: mapped(context), file: source.replace(/:\d+(?=;|$)/g, ''), digest },
     ]),
 );
 const after = new Map(

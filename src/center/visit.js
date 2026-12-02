@@ -8,7 +8,7 @@ import { placeName } from '../locales/names/index.js';
 // The counter has no window of its own: the offer, the treatment status and the return are
 // drawn by the shared Game Boy interface (src/interface.js `service`), in the ordinary text
 // window and the ordinary choice window. This file decides what they say, never how they look.
-const title = placeName('Pokémon Center');
+const title = placeName('SloppyMon Center');
 const choices = Object.freeze([
   Object.freeze({ id: 'heal', label: copy('center.heal') }),
   Object.freeze({ id: 'cancel', label: copy('center.cancel') }),

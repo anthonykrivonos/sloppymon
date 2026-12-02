@@ -2,7 +2,6 @@
 // and src/locales/story/copy.en.json (list B of docs/copy-split.md). These are the conversions
 // most likely to go wrong: values put into a message, sentences that were glued from clauses,
 // names nested inside a sentence, and labels that stay IDs beside labels that became copy.
-import { shown } from './shown.js';
 import { describe, expect, test } from 'bun:test';
 import { people, props, towns, townLore, placeAt } from '../src/atlas.js';
 import { createGame } from '../src/core/game.js';
@@ -61,7 +60,7 @@ describe('the outdoor world reads from the catalog', () => {
     expect([...new Set(lettered)].sort()).toEqual([
       'Leader: ?', 'Leader: Blaine', 'Leader: Brock', 'Leader: Erika', 'Leader: Koga', 'Leader: Lt. Surge', 'Leader: Misty', 'Leader: Sabrina',
     ]);
-    for (const l of labels) expect(displayName(l)).toBe(shown(l));
+    for (const l of labels) expect(displayName(l)).toBe(l);
     expect(placeName('Underground Path · Route 5')).toBe(plans.cerulean.buildings.find((b) => b.id === 'underground-5').label);
   });
   test('every message of the outdoor and scene catalogs names its names by reference', () => {
@@ -175,7 +174,7 @@ describe('the scripted scenes read from the catalog', () => {
       expect(towerStair(g, {}).text).toBe('A ghost bars the stairs. Without a Ghost Lens, you can’t identify it.');
       expect(homeGift(g).text).toBe('Mr. Fugue is still at Memorial Spire.');
       g.flags.fujiHome = true;
-      expect(homeGift(g)).toMatchObject({ text: 'Take this Reed Pipe. Play it beside a sleeping SloppyMon to wake it.', item: 'Poké Flute' }); // the item ID stays
+      expect(homeGift(g)).toMatchObject({ text: 'Take this Reed Pipe. Play it beside a sleeping SloppyMon to wake it.', item: 'Sloppy Flute' }); // the item ID stays
       Object.assign(g.player, { x: 42, z: 1 });
       expect(fieldFlute(g).text).toBe('The Reed Pipe sounds. Dozer opens its eyes and rises!');
       const lab = registered();
@@ -217,7 +216,7 @@ describe('the scripted scenes read from the catalog', () => {
       expect(storyCopy('expeditions.labNeedsDex')).toStartWith('I need your Sloppydex to register a restored partner.');
       // The shop's label and the board lettered over its door are the place ID, shown by lookup.
       const mart = plans.viridian.buildings.find((b) => b.id === 'mart-viridian').label;
-      expect([mart, placeName(mart), displayName(mart).toUpperCase()]).toEqual(['Poké Mart', 'Sloppy Mart', 'SLOPPY MART']);
+      expect([mart, placeName(mart), displayName(mart).toUpperCase()]).toEqual(['Sloppy Mart', 'Sloppy Mart', 'SLOPPY MART']);
       // Playing the flute from the bag: the box is headed by the item's name, not by its ID.
       const said = [];
       bindLavender({

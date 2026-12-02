@@ -88,7 +88,7 @@ describe('field journal, shops and roster', () => {
     const s = registered(),
       before = s.money;
     expect(interact(s, 'mart').shop).toBe(true);
-    expect(buy(s, 'Poké Ball', 2).ok).toBe(true);
+    expect(buy(s, 'Sloppy Ball', 2).ok).toBe(true);
     expect(s.money).toBe(before - 2 * SHOP.balls.price);
     expect(s.bag.balls).toBe(10);
     expect(buy(s, 'potion').ok).toBe(true);

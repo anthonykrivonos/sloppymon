@@ -9,11 +9,11 @@ This folder holds the builder, the rooms and the halls.
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kit.js`                                                                               | `Room`, the builder: soft boxes, turned shapes, slabs with rounded outlines, flat shapes, pipes; shadows and glows; layers; solids; per-frame ticks |
 | `shell.js`                                                                             | floor, three walls, the void around the set; `ink()` and `dye()`, which decode sRGB swatches into linear pigment                                    |
-| `props.js`                                                                             | furniture shared by rooms: plants, sofas, tables, bookcases, windows, pictures, the PC, Poké Balls, the Town Map                                    |
+| `props.js`                                                                             | furniture shared by rooms: plants, sofas, tables, bookcases, windows, pictures, the PC, Sloppy Balls, the Town Map                                    |
 | `center.js` `mart.js` `lab.js` `homes.js` `cottages.js`                                | the everyday rooms                                                                                                                                  |
 | `people.js`                                                                            | who is in the Centers and Marts of each town                                                                                                        |
 | `houses.js`                                                                            | the ordinary houses (three plans, eight papers) and the houses with a story                                                                         |
-| `shops.js` `places.js`                                                                 | Bike Shop, Game Corner, Prize Exchange, diner, hotel; Dojo, Celadon Mansion, Pokémon Lab, Name Rater, Copycat, Mr. Psychic, the Warden, the gurus   |
+| `shops.js` `places.js`                                                                 | Bike Shop, Game Corner, Prize Exchange, diner, hotel; Dojo, Celadon Mansion, SloppyMon Lab, Name Rater, Copycat, Mr. Psychic, the Warden, the gurus   |
 | `gymkit.js` `gym-<town>.js`                                                            | the eight gyms and what they share (statues, badges)                                                                                                |
 | `museum.js` `tower.js` `silph.js` `department.js` `safari.js` `mansion.js` `league.js` | the landmarks                                                                                                                                       |
 | `hall.js`                                                                              | `Hall`, the builder of a battle hall: a `Room` whose drawing is turned into one lit, baked mesh                                                     |
@@ -41,8 +41,8 @@ ordinary houses of its town, so the next one along never matches; a word such as
 ## Floors
 
 `interiorFor(b, floor)` builds one floor of a building; floor 1 is the one with the door, and
-`floorsOf(b)` says how many there are (Red's house, the Museum and the Game Corner 2; the Pokémon
-Mansion and Celadon Mansion 3; Department Store, Pokémon Tower and Silph Co. 4; every other
+`floorsOf(b)` says how many there are (Red's house, the Museum and the Game Corner 2; the SloppyMon
+Mansion and Celadon Mansion 3; Department Store, SloppyMon Tower and Silph Co. 4; every other
 building 1). A number
 says nothing about height: the Game Corner's floor 2 and the Mansion's floor 3 are cellars. Asking for a floor a building does not have throws.
 
@@ -76,7 +76,7 @@ Company and things to use go through the builder, and follow `r.at()`:
 ```js
 r.company('Chansey', 'Chansey', x, z, turn, 'what looking at her tells'); // a species, or a trainer role
 r.use('Read the notice board', x, z, 'Notice board', 'the text', { reach: 1.9, h: 3.0 });
-r.use('Use the PC', x, z, 'Pokémon Storage System', null, { action: 'storage' });
+r.use('Use the PC', x, z, 'SloppyMon Storage System', null, { action: 'storage' });
 r.warp(ax, az, bx, bz); // a pair of pads, both ways
 r.fighter(entry, x, z, turn); // a trainer of trainers.js, who fights
 r.stairs('Go upstairs', x, z, 2, [ax, az]); // to floor 2, arriving at ax, az
@@ -108,7 +108,7 @@ All are ordinary parts of the existing batches, not additional furniture draw ca
 ### Production models and practical effects
 
 - `sculpt.js`: loft cross sections along a curve, form a bowed shaft with articulated ends, or extrude a bevelled plate with real holes in it. `palaeo.js` uses these for Aerodactyl and Kabutops; `guardians.js` models the eight gym workshops’ carved or cast sentinels and the League’s lapis Dragonair. `plush.js` uses a much shorter pile, stitched faces and species-specific sewing patterns for the four toys, not the live actor models.
-- `instruments.js` builds the recovery unit’s perforated deck, latching Poké Balls, gas stays, bent hood and ECG display. `inscription.js` cuts original lettering into identification plates. `prints.js` supplies Pallet’s railway broadcast and small landscape prints; decoration stays on the object, not in the HUD.
+- `instruments.js` builds the recovery unit’s perforated deck, latching Sloppy Balls, gas stays, bent hood and ECG display. `inscription.js` cuts original lettering into identification plates. `prints.js` supplies Pallet’s railway broadcast and small landscape prints; decoration stays on the object, not in the HUD.
 - `architecture.js`, `fittings.js`, `standards.js`: camera-safe ceiling framing, cut stone flutes, counterpanes with dropped hems, shoji, laid tatami and standards with embroidery following the folds. The roof terrace stays open to the sky.
 - `contact.js` samples how much of the environment is visible from the geometry. A single-channel ambient-occlusion map holds charts for floor and walls and a lookup ramp for furniture; the physical room shader applies it **only to indirect light**. It changes neither the swatches nor a lamp's direct light. `shadow.js` gives opaque furniture, walls and floors real shadows using the existing key's map. The camera-cutaway ceiling and thin floor inlays receive but do not cast; clear glass, gas and glow do not cast. No new lights or shadow maps.
 - `prospect.js` generates shared distant and foreground landscape strips from seed. Only actual window vertices have a positive `outlook` attribute. The layers shift with the player's sightline and take their illumination from the room’s existing radiance probe. `plume.js` integrates five layers of gas on a view-facing card above each pilot or wick; `plumeOrigin` stays attached to the room or battle fixture. Reduced motion freezes the phase.
@@ -133,9 +133,9 @@ into one lit mesh using the shared room material. Material, grain and emission r
   `agatha`, `lance`, otherwise the Champion's); Silph Co. its own; any other building
   `roomHall`, in the colours of its kind and with a few of its things. Without a room the town
   decides, as it did before.
-- **The stage** (`src/stage.js`). The Pokémon stand either side of the origin and the trainers
+- **The stage** (`src/stage.js`). The SloppyMon stand either side of the origin and the trainers
   behind them; the camera looks north from about (−0.8, 1.6, 5.8), up to a third further back
-  for large Pokémon and further still on a tall screen. Nothing stands within 4.6 m of the
+  for large SloppyMon and further still on a tall screen. Nothing stands within 4.6 m of the
   origin, nothing tall within 5 m, nothing at all on the way to the camera. A hall is dressed
   along its far wall (z < −4.6) and out on its wings (|x| > 5.3). The camera stands only about
   1.5 m high: a wall of 1 m hides all the floor behind it.

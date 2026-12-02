@@ -798,7 +798,7 @@ export const LEGEND_BY_SPECIES = Object.freeze(
 export const legendaryUnlocked = (state, site) =>
   site.requires === 'champion' ? state.flags.champion : state.badges.includes(site.requires);
 export const SHOP = {
-  balls: { name: 'Poké Ball', price: 100 },
+  balls: { name: 'Sloppy Ball', price: 100 },
   potions: { name: 'Potion', price: 80 },
 };
 // How Blue raised Eevee depends on the optional rivalry. His roster keeps three elements.
@@ -821,7 +821,7 @@ export function registerTrainer({ id, name, team, payout, role, gift } = {}) {
       throw new Error(`${id}: ${species} at level ${level}`);
   }
   if (gift != null) {
-    if (!Object.hasOwn(SPECIES, gift.species)) throw new Error(`${id} gives an unknown Pokémon`);
+    if (!Object.hasOwn(SPECIES, gift.species)) throw new Error(`${id} gives an unknown SloppyMon`);
     if (!Number.isInteger(gift.level) || gift.level < 2 || gift.level > 70)
       throw new Error(`${id} gives ${gift.species} at level ${gift.level}`);
   }

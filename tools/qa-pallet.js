@@ -48,11 +48,11 @@ export async function playPalletOpening(api, requested = null) {
   await reload();
   verify(
     diag().floor === 2 && save().flags.pallet === 'grass',
-    'Continue before receiving any Pokémon',
+    'Continue before receiving any SloppyMon',
   );
   tap('KeyP');
   verify(
-    doc().body.innerText.includes('No Pokémon are traveling with you yet'),
+    doc().body.innerText.includes('No SloppyMon are traveling with you yet'),
     'Empty party is safe to open',
   );
   close();
@@ -102,7 +102,7 @@ export async function playPalletOpening(api, requested = null) {
   await reload();
   assert(diag().room === 'oak-lab', 'Lab checkpoint');
   await walkInRoom({ x: 2.9, z: -1.48 }, 0.92);
-  await e(/Take the Poké Ball/);
+  await e(/Take the Sloppy Ball/);
   verify(
     save().flags.pallet === 'gift' && !diag().party.length && /Eevee/.test(say()),
     'Blue takes the table ball containing Eevee; no premature starter',

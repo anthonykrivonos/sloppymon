@@ -306,7 +306,7 @@ export function service(g, kind, o) {
     // A red canopy over the doors, and above it the half-round sign with the Sloppy Ball.
     box(f, color, 0, 3.12, 0.46, 3.3, 0.16, 0.95);
     box(f, white, 0, 3.02, 0.48, 3.42, 0.08, 1.0);
-    plaque(f, titleOf(o) || placeName('Pokémon Center'), 0, 3.09, 0.959, 3.16, 0.28, '#783a31', 0.65);
+    plaque(f, titleOf(o) || placeName('SloppyMon Center'), 0, 3.09, 0.959, 3.16, 0.28, '#783a31', 0.65);
     const sign = f.children.length;
     vault(group(f, 0, h + 0.16, 0.3, PI / 2), 0, 0, 0, 0.3, 3.5, 1.72, color);
     vault(group(f, 0, h + 0.16, 0.34, PI / 2), 0, 0, 0, 0.3, 3.06, 1.5, white);
@@ -335,7 +335,7 @@ export function service(g, kind, o) {
     slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
     box(f, color, 0, h + 0.17, 0.46, 3.0, 0.72, 0.04);
     fieldBall(f, -0.95, h + 0.17, 0.44, 0.26, undefined, MART_BLUE);
-    letters(f, titleOf(o) || placeName('Poké Mart'), 0.32, h + 0.17, 0.5, 1.97, 0.32);
+    letters(f, titleOf(o) || placeName('Sloppy Mart'), 0.32, h + 0.17, 0.5, 1.97, 0.32);
     litFrom(f, sign, 0.7);
     // Two wrapped parcels by the door.
     for (let i = 0; i < 2; i++) {

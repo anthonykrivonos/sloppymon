@@ -345,6 +345,6 @@ export function towerFloor(n) {
     obj,
     solids: r.solids,
     bounds: { minX: -6.5, maxX: 6.5, minZ: -4.8, maxZ: 5.28 },
-    label: `Pokémon Tower · ${n}F · ${towerNames[n]}`,
+    label: `SloppyMon Tower · ${n}F · ${towerNames[n]}`,
   };
 }

@@ -28,7 +28,6 @@ import { temperaments } from '../src/core/temperament.js';
 import { MOVE_SCORES } from '../src/moves/scores.js';
 import { towerTrainers, oldChannelerAwards } from '../src/story/tower-plan.js';
 import { buildings, people, routes, towns, placeAt } from '../src/atlas.js';
-import { shown } from './shown.js';
 import { floorsOf, interiorFor, trainersIn } from '../src/interiors.js';
 import { sites, expeditionRoom } from '../src/expeditions.js';
 import { bagPage, dexPage, keyItems, partyPage, trainerPage } from '../src/ui/roster.js';
@@ -204,7 +203,7 @@ describe('the names catalog', () => {
       for (const [id, path] of Object.entries(map)) {
         expect(names.has(path), `${group} "${id}" → ${path}`).toBe(true);
         // Bag keys, key-item ids, type and status ids are codes; every other ID is the English name.
-        if (!['items', 'types', 'statuses'].includes(group)) expect(names.copy(path), `${group} "${id}"`).toBe(shown(id));
+        if (!['items', 'types', 'statuses'].includes(group)) expect(names.copy(path), `${group} "${id}"`).toBe(id);
       }
     expect(Object.keys(SPECIES_KEYS)).toHaveLength(151);
     expect(Object.keys(MOVE_KEYS)).toHaveLength(165);
@@ -219,8 +218,8 @@ describe('the names catalog', () => {
   test('the display lookups say what the game said before', () => {
     expect(speciesName('Pikachu')).toBe('Pikachu');
     expect(moveName('Soft-Boiled')).toBe('Soft-Boiled');
-    expect([itemName('balls'), itemName('potions'), itemName('Poké Ball')]).toEqual(['Sloppy Ball', 'Potion', 'Sloppy Ball']);
-    expect(itemName('balls')).toBe(shown(SHOP.balls.name));
+    expect([itemName('balls'), itemName('potions'), itemName('Sloppy Ball')]).toEqual(['Sloppy Ball', 'Potion', 'Sloppy Ball']);
+    expect(itemName('balls')).toBe(SHOP.balls.name);
     expect(itemName('potions')).toBe(SHOP.potions.name);
     expect(['map', 'parcel', 'flute', 'ticket', 'cut', 'lift-key', 'scope', 'helix', 'dome', 'amber'].map(itemName)).toEqual([
       'Town Map', 'Oak’s Parcel', 'Sloppy Flute', 'S.S. Ticket', 'HM01 · Cut', 'Lift Key', 'Silph Scope', 'Helix Fossil', 'Dome Fossil', 'Old Amber',
@@ -241,32 +240,32 @@ describe('the names catalog', () => {
     expect(displayName('Mr. Fuji')).toBe('Mr. Fuji');
   });
   test('everything the rules and the world can name is registered', () => {
-    for (const id of Object.keys(SPECIES)) expect(speciesName(id)).toBe(shown(id));
-    for (const id of [...Object.keys(MOVES), ...Object.keys(MOVE_SCORES)]) expect(moveName(id)).toBe(shown(id));
+    for (const id of Object.keys(SPECIES)) expect(speciesName(id)).toBe(id);
+    for (const id of [...Object.keys(MOVES), ...Object.keys(MOVE_SCORES)]) expect(moveName(id)).toBe(id);
     for (const s of Object.values(SPECIES)) for (const t of s.types) expect(typeof typeName(t)).toBe('string');
     for (const m of Object.values(MOVES)) expect(typeof typeName(m.type)).toBe('string');
     for (const g of GYMS) expect(badgeName(g.badge)).toBe(g.badge);
-    for (const b of Object.values(BIOMES)) expect(placeName(b.name)).toBe(shown(b.name));
-    for (const t of [...Object.values(TRAINERS), ...towerTrainers]) expect(personName(t.name)).toBe(shown(t.name));
-    for (const [name] of Object.values(oldChannelerAwards)) expect(personName(name)).toBe(shown(name));
-    for (const t of towns) expect(placeName(t.name)).toBe(shown(t.name));
-    for (const r of routes) expect(placeName(r.name)).toBe(shown(r.name));
-    for (const p of people) expect(personName(p.name), p.id).toBe(shown(p.name));
-    for (const s of sites) expect(placeName(s.area), s.id).toBe(shown(s.area));
+    for (const b of Object.values(BIOMES)) expect(placeName(b.name)).toBe(b.name);
+    for (const t of [...Object.values(TRAINERS), ...towerTrainers]) expect(personName(t.name)).toBe(t.name);
+    for (const [name] of Object.values(oldChannelerAwards)) expect(personName(name)).toBe(name);
+    for (const t of towns) expect(placeName(t.name)).toBe(t.name);
+    for (const r of routes) expect(placeName(r.name)).toBe(r.name);
+    for (const p of people) expect(personName(p.name), p.id).toBe(p.name);
+    for (const s of sites) expect(placeName(s.area), s.id).toBe(s.area);
     for (const [x, z] of [[0, 96], [0, 70], [132, -100], [-91, -61], [200, -80]]) expect(typeof placeName(placeAt(x, z).name)).toBe('string');
     // Whoever keeps a room (main.js `noun`) and every speaker ID the scenes pass to a lookup.
     const keepers = /const noun = \{([\s\S]*?)\};/.exec(readFileSync(join(root, 'src/main.js'), 'utf8'))[1];
     const nouns = [...keepers.matchAll(/:\s*'([^']+)'/g)].map((m) => m[1]);
     expect(nouns.length).toBeGreaterThanOrEqual(9);
-    for (const id of nouns) expect(personName(id)).toBe(shown(id));
+    for (const id of nouns) expect(personName(id)).toBe(id);
     const cave = expeditionRoom({ flags: { champion: true }, dex: { caught: [] } }, 'cerulean-cave');
     for (const b of [...buildings, cave]) {
-      expect(placeName(b.label), b.id).toBe(shown(b.label));
+      expect(placeName(b.label), b.id).toBe(b.label);
       for (let floor = 1; floor <= floorsOf(b); floor++) {
         const room = interiorFor(b, floor);
-        expect(placeName(room.label), `${b.id}:${floor}`).toBe(shown(room.label));
-        for (const c of room.cast) expect(personName(c.name), `${b.id}:${floor} ${c.name}`).toBe(shown(c.name));
-        for (const t of trainersIn(b, floor)) expect(personName(t.name), t.id).toBe(shown(t.name));
+        expect(placeName(room.label), `${b.id}:${floor}`).toBe(room.label);
+        for (const c of room.cast) expect(personName(c.name), `${b.id}:${floor} ${c.name}`).toBe(c.name);
+        for (const t of trainersIn(b, floor)) expect(personName(t.name), t.id).toBe(t.name);
       }
     }
   });

@@ -328,7 +328,7 @@ const noun = {
   oak: 'Professor Oak',
   mom: 'Mom',
   'gift-bulbasaur': 'Garden keeper',
-  center: 'the Pokémon Center nurse',
+  center: 'the SloppyMon Center nurse',
   mart: 'Mart clerk',
   'day-care': 'Day Care keeper',
   museum: 'Museum curator',
