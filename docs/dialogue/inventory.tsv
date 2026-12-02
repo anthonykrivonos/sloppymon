@@ -8,7 +8,7 @@ bag/map	system	line	Town Map	Key item description	src/ui/roster.js:154	667d1989e
 bag/parcel	system	line	Oak’s Parcel	Key item description	src/ui/roster.js:159	6a5192786c522a6d859a84115dba9e24a2272dd236e0a23b29ec91d5d2ab9024
 bag/scope	system	line	Silph Scope	Key item description	src/ui/roster.js:172	ff55049f955f0cd673d35b1b5c87efb4d7f8ca3e19de78d7b826d5ca59d104b7
 bag/ticket	system	line	S.S. Ticket	Key item description	src/ui/roster.js:168	d424fcdea85b57341832d6888b84840bf75e677fa4cb11f97481b8c29e3e6b4a
-binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:13	81b30b8155cc8864f5c3975277d5cdb4f380bd1472b3b825ece450373052061c
+binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:14	df0882835eee1b896a9b8a3e6586ae9ce5a1daab435b045897966d5532719617
 binding/core/battle/victory	system	binding	Router	victory · code governing delivery	src/core/battle.js:355	722e8ea3ebd3a2cc9c5cdfd1e1667396200bddf4b66f4b40c0d3a097fb650b11
 binding/core/game/gift	system	binding	Router	gift · code governing delivery	src/core/game.js:132	88d322fad626ee2a44b2e44ef83e3f29f567f55b0ac95b0ab2fc7f7906aafd3f
 binding/core/game/interact	system	binding	Router	interact · code governing delivery	src/core/game.js:190	1731e95c8757a2a4edb8892e702caa619c64a68779a99164643091ec266a053d
