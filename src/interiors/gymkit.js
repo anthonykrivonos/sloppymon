@@ -6,6 +6,7 @@ import { outcrop } from './mineral.js';
 import { WHITE } from './props.js';
 
 import { ward as statue } from './guardians.js';
+import { copy } from '../locales/world/index.js';
 export { statue };
 /** The gym guide: the man by the door of every gym, who tells a challenger what awaits them. */
 export function guide(r, text, x = -1.45, z = 3.55) {
@@ -20,7 +21,7 @@ export function statues(r, o = {}) {
   // The brass plate names the gym, its leader and those who have won here.
   if (o.gym)
     for (const s of [-1, 1])
-      r.use('Read the statue', s * x, z, o.gym, o.plate, { reach: 1.5, h: 1.8 });
+      r.use(copy('gymkit.statuePrompt'), s * x, z, o.gym, o.plate, { reach: 1.5, h: 1.8 });
 }
 // The eight badges, as flat shapes of radius 1 around 0, 0: [colour, points, concave].
 const flame = (s) => [

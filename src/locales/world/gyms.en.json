@@ -198,5 +198,8 @@
     "portraitNewPrompt": "Look at the portrait",
     "portraitNewName": "Portrait",
     "portraitNewText": "The newest frame holds a face you do not know yet. The brass plate under it is blank, and freshly polished."
+  },
+  "gymkit": {
+    "statuePrompt": "Read the statue"
   }
 }
