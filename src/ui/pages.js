@@ -24,22 +24,24 @@ import { itemName, term } from '../locales/names/index.js';
 import { copy } from '../locales/ui/index.js';
 import { copy as systemCopy } from '../locales/system/index.js';
 import { partyPage, trainerPage, bagPage, dexPage, notesPage, inspect } from './roster.js';
+// [0, '', title]: the title is read from the catalogs when asked for, so it follows them.
+const titled = (title) => Object.defineProperty([0, ''], 2, { get: title, enumerable: true });
 export const pages = {
-  party: [0, '', copy('pages.party')],
-  guide: [0, '', term('pokedex')],
-  bag: [0, '', copy('pages.bag')],
-  card: [0, '', term('trainerCard')],
-  hall: [0, '', term('hallOfFame')],
-  map: [0, '', itemName('map')],
-  box: [0, '', term('storageSystem')],
-  shop: [0, '', term('pokeMart')],
-  daycare: [0, '', copy('pages.daycare')],
-  settings: [0, '', copy('pages.settings')],
-  credits: [0, '', copy('pages.credits')],
-  notices: [0, '', copy('pages.notices')],
-  save: [0, '', copy('pages.save')],
-  notes: [0, '', copy('pages.notes')],
-  notebook: [0, '', copy('pages.notebook')],
+  party: titled(() => copy('pages.party')),
+  guide: titled(() => term('pokedex')),
+  bag: titled(() => copy('pages.bag')),
+  card: titled(() => term('trainerCard')),
+  hall: titled(() => term('hallOfFame')),
+  map: titled(() => itemName('map')),
+  box: titled(() => term('storageSystem')),
+  shop: titled(() => term('pokeMart')),
+  daycare: titled(() => copy('pages.daycare')),
+  settings: titled(() => copy('pages.settings')),
+  credits: titled(() => copy('pages.credits')),
+  notices: titled(() => copy('pages.notices')),
+  save: titled(() => copy('pages.save')),
+  notes: titled(() => copy('pages.notes')),
+  notebook: titled(() => copy('pages.notebook')),
 };
 const keyline = (k, v) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
 export const legendRows = (touch) =>

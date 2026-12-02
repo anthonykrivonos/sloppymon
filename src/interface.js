@@ -36,7 +36,8 @@ const fresh = () => ({
   dex: { seen: [], caught: [] },
   flags: {},
 });
-const startEntries = [
+// Read when the menu is drawn, so the rows follow the catalogs as they are then.
+const startEntries = () => [
   ['guide', term('pokedexCaps'), 'guide'],
   ['party', term('pokemonCaps'), 'ball'],
   ['bag', copy('startMenu.bag'), 'bag'],
@@ -45,7 +46,7 @@ const startEntries = [
   ['settings', copy('startMenu.options'), 'settings'],
   ['exit', copy('startMenu.exit'), 'back'],
 ];
-const help = {
+const help = () => ({
   guide: copy('startMenu.helpGuide'),
   party: copy('startMenu.helpParty'),
   bag: copy('startMenu.helpBag'),
@@ -53,7 +54,7 @@ const help = {
   save: copy('startMenu.helpSave'),
   settings: copy('startMenu.helpSettings'),
   exit: copy('startMenu.helpExit'),
-};
+});
 const dirKeys = {
   ArrowUp: 'up',
   KeyW: 'up',
@@ -234,7 +235,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       n.tabIndex = 0;
     }
     mem.set(viewKey, signature(n));
-    if (menu === 'start') q('.pk-start-tip').textContent = help[n.dataset.val] || '';
+    if (menu === 'start') q('.pk-start-tip').textContent = help()[n.dataset.val] || '';
     if (fight.active) fight.focus();
   }
   function nav(direction, tab = false) {
@@ -313,7 +314,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (!title.hidden) cursor('title', titleButtons);
   }
   function startMenu() {
-    const html = startEntries
+    const html = startEntries()
       .map(([id, n, ic]) =>
         menuRow(
           'open',

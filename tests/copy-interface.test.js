@@ -15,7 +15,7 @@ import { register, recordFor } from '../src/ui/register.js';
 import { dayCarePage } from '../src/ui/daycare.js';
 import { controlHints } from '../src/ui/control-hints.js';
 import { pageBody, pages, legendRows } from '../src/ui/pages.js';
-import { dexPage, keyItems, partyPage } from '../src/ui/roster.js';
+import { bagPage, dexPage, keyItems, partyPage, trainerPage } from '../src/ui/roster.js';
 import { hallPage } from '../src/ui/hall-record.js';
 import { notebookPage } from '../src/ui/trail-notebook.js';
 import { createAtlasArt } from '../src/ui/atlas.js';
@@ -320,4 +320,96 @@ test('save, recovery and music-pack messages come from the system catalog', () =
     'Unknown or duplicate cue ID: NOT_A_CUE',
   );
   expect(() => systemCopy('save.receiptNotSaved')).toThrow('Missing value {{warning}}');
+});
+
+test('no franchise word is typed out in the interface: each comes from the names catalog', () => {
+  // The catalogs of this list, the static page and the style sheets hold no literal "Poké…",
+  // "Pokédex" or "Pokémon" in any case: outside a $t(names:…) reference there is none.
+  for (const file of ['ui/copy.en.json', 'ui/pokedex.en.json', 'system/copy.en.json']) {
+    const groups = JSON.parse(read(`src/locales/${file}`));
+    for (const [group, entries] of Object.entries(groups))
+      for (const [key, message] of Object.entries(entries)) {
+        const typed = message.replace(/\$t\([^)]*\)/g, '').replace(/{{[^}]*}}/g, '');
+        expect(typed, `${file}:${group}.${key}`).not.toMatch(/Pok[ée]|POK[ée]|POKE|Sloppy|SLOPPY/);
+        expect(message, `${file}:${group}.${key}`).not.toContain('—');
+      }
+  }
+  for (const file of ['index.html', 'src/ui/handheld-layout.css', 'src/specimen.css', 'src/ui/cartridge.css', 'src/ui/classic.css', 'src/interface.css'])
+    expect(read(file).replace(/\/\*[\s\S]*?\*\//g, ''), file).not.toMatch(/Pok[ée]|POK[ée]|POKE/);
+  // With every such word renamed in the names catalog alone, no screen of this list shows the
+  // old word: menus, capitals, plurals, the bag, the card, the save page, the Start menu.
+  rename({
+    'names:terms.pokemon': 'SloppyMon',
+    'names:terms.pokemonCaps': 'SLOPPYMON',
+    'names:terms.pokemonEtched': 'SLOPPYMON',
+    'names:terms.pokeBall': 'Sloppy Ball',
+    'names:terms.pokeBallCaps': 'SLOPPY BALL',
+    'names:terms.pokedex': 'Sloppydex',
+    'names:terms.pokedexCaps': 'SLOPPYDEX',
+    'names:terms.pokeMart': 'Sloppy Mart',
+    'names:terms.pokeDollars': 'Sloppy Dollars',
+    'names:items.pokeFlute': 'Sloppy Flute',
+    'names:items.pokeDoll': 'Sloppy Doll',
+    'names:items.pokeDollCaps': 'SLOPPY DOLL',
+  });
+  const old = /Pok[ée]|POK[ÉEée]/;
+  for (const area of ['ui', 'system'])
+    for (const [group, entries] of Object.entries(catalogs[area]))
+      for (const key of Object.keys(entries)) {
+        const base = key.replace(/_(one|other)$/, '');
+        const values = Object.fromEntries(
+          [...entries[key].matchAll(/{{\s*([^},\s]+)/g)].map((m) => [m[1], m[1] === 'count' ? 2 : `‹${m[1]}›`]),
+        );
+        const text = area === 'ui' ? uiCopy(`${group}.${base}`, { count: 2, ...values }) : systemCopy(`${group}.${base}`, { count: 2, ...values });
+        expect(text, `${area}:${group}.${key}`).not.toMatch(old);
+      }
+  const g = createGame();
+  g.flags.flute = true;
+  g.dayCare = { mon: createMonster('Mankey', 12), startLevel: 10 };
+  const info = { place: 'Pallet Town', field: {} };
+  const bag = bagPage(g, info, { pocket: 'balls' });
+  expect(bag).toContain('>SLOPPY BALLS</button>');
+  expect(bag).toContain('<strong>Sloppy Balls</strong>');
+  expect(bag).toContain('<b>Sloppy Ball</b>');
+  expect(bag).toContain('Throw it at a wild SloppyMon in battle. A weakened SloppyMon is easier to catch.');
+  expect(bagPage(g, info, { pocket: 'key', item: 'flute' })).toContain('<b>Sloppy Flute</b>');
+  expect(trainerPage(g, info, {})).toContain('<dt>SLOPPYDEX</dt>');
+  expect(pageBody('save', g, info, {})).toContain('<dt>SLOPPYDEX</dt>');
+  expect(dexPage(g, {})).toContain('aria-label="Kanto Sloppydex"');
+  expect(dayCarePage({ ...g, dayCare: null }, { section: 'care-confirm', careSlot: 0 })).toContain('LEAVE THIS SLOPPYMON');
+  const screens = [
+    bag,
+    bagPage(g, info, { pocket: 'key', item: 'flute' }),
+    bagPage(g, info, { section: 'use' }),
+    trainerPage(g, info, {}),
+    dexPage(g, {}),
+    dexPage(g, { dex: 'Pikachu', section: 'entry' }),
+    partyPage(g, { section: 'actions' }),
+    partyPage(g, { section: 'summary' }),
+    dayCarePage(g, {}),
+    notebookPage({ field: { survey: { pages: {} } } }),
+    hallPage({ flags: {} }, {}),
+    ...['party', 'save', 'settings', 'credits', 'shop', 'box'].map((page) => pageBody(page, { ...g, money: 900 }, info, {})),
+    JSON.stringify(studyList(g, fieldBook())),
+    JSON.stringify(keyItems({ flags: { parcel: true, flute: true, liftKey: true } }, { field: { ssTicket: true, silphScope: true } })),
+    JSON.stringify([controlHints(true), controlHints(false)]),
+    renderShell(read('index.html')),
+  ];
+  for (const [i, html] of screens.entries()) expect(html, `screen ${i}`).not.toMatch(old);
+  // A newly made interface: title screen, Start menu and a sheet heading.
+  const p = makePage();
+  undo.push(p.install());
+  const ui = createUI(p.root, () => {}, { towns, routes, bounds: atlas.bounds });
+  ui.play();
+  ui.sync(g, info);
+  p.key('Enter');
+  expect(p.root.querySelectorAll('.pk-start-list button').map((b) => b.textContent.trim()).slice(0, 2)).toEqual([
+    'SLOPPYDEX',
+    'SLOPPYMON',
+  ]);
+  expect(p.root.querySelector('.pk-start-tip').textContent).toBe('Check the SloppyMon you have seen and caught.');
+  expect(p.root.innerHTML).not.toMatch(old);
+  p.key('Enter');
+  expect(p.root.querySelector('#fu-sheet-name').textContent).toBe('Sloppydex');
+  expect(p.root.innerHTML).not.toMatch(old);
 });

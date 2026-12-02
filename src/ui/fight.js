@@ -20,7 +20,8 @@ import { displayName, itemName, moveName, term } from '../locales/names/index.js
 import { copy } from '../locales/ui/index.js';
 const summary = (m) =>
   `<strong>${esc(speciesName(m))}</strong><small>${copy('fight.targetStats', { level: num(m.level), hp: num(m.hp), max: num(m.maxHp) })}</small>`;
-const commands = [
+// Read when a battle window is made, so the commands follow the catalogs as they are then.
+const battleCommands = () => [
   ['fight', copy('fight.commandFight'), 'electric'],
   ['bbag', copy('fight.commandBag'), 'bag'],
   ['switch', term('pokemonCaps'), 'ball'],
@@ -32,7 +33,8 @@ const balls = (b) =>
   ).join('');
 export function fightView(root, dispatch, cursor, info) {
   const doc = root.ownerDocument,
-    win = doc.defaultView;
+    win = doc.defaultView,
+    commands = battleCommands();
   root.innerHTML = `<section class="pk-plate foe" aria-label="${copy('fight.opponentLabel')}"></section><section class="pk-plate ally" aria-label="${esc(copy('fight.allyLabel'))}"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="${copy('fight.choicesLabel')}"></section></div>`;
   const el = (s) => root.querySelector(s),
     foe = el('.foe'),

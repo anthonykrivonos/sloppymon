@@ -31,8 +31,8 @@ binding/turn/script	system	binding	Router	script · code governing delivery	src/
 binding/ui/daycare/dayCarePage	system	binding	Router	dayCarePage · code governing delivery	src/ui/daycare.js:23	de8117104b437c5c4150ed8cb81de967e3f797336895b2aa2e8db46d173d87c0
 binding/ui/hall-record/hallPage	system	binding	Router	hallPage · code governing delivery	src/ui/hall-record.js:8	52991e9be788c6a351b925bab356dec4dfb6a53fc21933c58a2002236094127d
 binding/ui/handheld/splitSpeech	system	binding	Router	splitSpeech · code governing delivery	src/ui/handheld.js:168	8a987e6b92532d976bf94f3f7773d45c7dce0018bae6eca84f3178279e56a639
-binding/ui/pages/savePage	system	binding	Router	savePage · code governing delivery	src/ui/pages.js:49	3280ed613bf7c466ec5388831732c8b57a3b244418d160d320136e0af4c1818b
-binding/ui/pages/shop	system	binding	Router	shop · code governing delivery	src/ui/pages.js:126	303a7fdcfa7c3e144c42aab1115cf0579df875fcc8566539bcaa930c53ff5b0b
+binding/ui/pages/savePage	system	binding	Router	savePage · code governing delivery	src/ui/pages.js:51	3280ed613bf7c466ec5388831732c8b57a3b244418d160d320136e0af4c1818b
+binding/ui/pages/shop	system	binding	Router	shop · code governing delivery	src/ui/pages.js:128	303a7fdcfa7c3e144c42aab1115cf0579df875fcc8566539bcaa930c53ff5b0b
 binding/ui/roster/keyItems	system	binding	Router	keyItems · code governing delivery	src/ui/roster.js:173	d4530d41868ce78e2630d219b2175f0c5a48c07010c530441b2a7a0af1371c37
 binding/ui/roster/notesPage	system	binding	Router	notesPage · code governing delivery	src/ui/roster.js:240	0b172b80b914e1da442264f3d161d0cd556ca1602af179ae212d9abf90bcdfe5
 binding/ui/trail-notebook/notebookPage	system	binding	Router	notebookPage · code governing delivery	src/ui/trail-notebook.js:17	125ed4fc49bb1fb25f96a97ea54d906e7d27c4c290a139cc5aa2ab70829f6b34
@@ -57,8 +57,8 @@ center/status/offer	system	line	Center treatment	Treatment status · offer	src/c
 center/status/returning	system	line	Center treatment	Treatment status · returning	src/center/visit.js:59	12fa0b426bb07ee1a29479283d479fa642d57a387de33daf69c3bc4a00a1d83c
 center/status/treating	system	line	Center treatment	Treatment status · treating	src/center/visit.js:58	5e24a675ddf9c1f7ff351164f0ea116b617b52bf46c189e1e5c5e47de930a9d1
 counter/daycare-greeting	narrative	sample	Day Care keeper	daycare panel · first page	src/ui/daycare.js:72	a9f199afb4ad114d2e1c6c04ee227fe5674c7cbbae2e14f8b752c473d0d76d75
-counter/shop-greeting	narrative	sample	Mart clerk	shop panel · first page	src/ui/pages.js:131	f9304273a6ae14f5680ff5a6360a57012e7d7a394b2a05238eeb8236d9fbb349
-counter/shop-stock	narrative	sample	Mart clerk	shop panel · stock	src/ui/pages.js:133	e373eaee6e37d5ff3f040b32da892b1cfd1b74f269d93889cee5d2e4e8104648
+counter/shop-greeting	narrative	sample	Mart clerk	shop panel · first page	src/ui/pages.js:133	f9304273a6ae14f5680ff5a6360a57012e7d7a394b2a05238eeb8236d9fbb349
+counter/shop-stock	narrative	sample	Mart clerk	shop panel · stock	src/ui/pages.js:135	e373eaee6e37d5ff3f040b32da892b1cfd1b74f269d93889cee5d2e4e8104648
 dex/001	fan	line	Pokédex	Bulbasaur · newly authored species observation	src/ui/register.js#rows	13cd25acb0c8f27bb096ac4875350c383e10f5a8f90890a6a425ed7f181d88cd
 dex/002	fan	line	Pokédex	Ivysaur · newly authored species observation	src/ui/register.js#rows	f561548c8df8649b0b930549714da16fd2c3a2cae6c09742be53b548e02479cf
 dex/003	fan	line	Pokédex	Venusaur · newly authored species observation	src/ui/register.js#rows	21ab4072f3d6721a7116c4e48783b4949af4cba01202f0916d8a83c08190fb7f
@@ -506,7 +506,7 @@ emit/hideout/engage/say/01	narrative	source	Unbound speaker	engage · not r.star
 emit/hideout/say/dialog/01	narrative	source	name	say	src/hideout.js:40	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
 emit/hideout/take/say/01	narrative	source	Unbound speaker	take · !save()	src/hideout.js:55	a5e5a85b0b5e82c7b3c3f938673a9aa7d37b9c2c7b1254a920012dfcd77a1f1d
 emit/hideout/take/say/02	narrative	source	Unbound speaker	take	src/hideout.js:61	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
-emit/interface/act/toast/01	system	source	Status notice	act · case entry · ![ ...(state.dex?.seen || []), ...(state.dex?.caught || []), ...(state.party || []).map((m) => m.species), ].includes(value)	src/interface.js:840	a8c25782f5023d564d5765a9cc70d376e7368b1d548f8b9c1db71ea942ce71a2
+emit/interface/act/toast/01	system	source	Status notice	act · case entry · ![ ...(state.dex?.seen || []), ...(state.dex?.caught || []), ...(state.party || []).map((m) => m.species), ].includes(value)	src/interface.js:841	a8c25782f5023d564d5765a9cc70d376e7368b1d548f8b9c1db71ea942ce71a2
 emit/interiors/center/center/declared-line/01	narrative	source	Unbound source	center · declaration; not proof of delivery	src/interiors/center.js:186	5cd36dc3e48945bbd04bc6c2a62b2a5a9de0512675a7b09c04e64e1ce96c3333
 emit/interiors/center/center/declared-line/02	narrative	source	Unbound source	center · declaration; not proof of delivery	src/interiors/center.js:230	e999d15c8f44e6469247402b69410122c27fa5ff13813fb65feeab88d3d50261
 emit/interiors/center/center/lettering/01	system	source	World lettering	center · drawn label; not a dialogue box	src/interiors/center.js:232	c5304e6be58205b214e8759bbdd9077cc5629876cdca5d70bb91a848be072df9
@@ -1028,14 +1028,14 @@ emit/ui/daycare/dayCarePage/counter-note/08	system	source	Day Care keeper	dayCar
 emit/ui/daycare/dayCarePage/counter-question/01	narrative	source	Day Care keeper	dayCarePage · stay	src/ui/daycare.js:36	8b9ba6208f54cdcc89cf2829a16bfe65fab641535b4915dbbdecfe9e372d8f72
 emit/ui/daycare/dayCarePage/counter-question/02	narrative	source	Day Care keeper	dayCarePage · local.section === 'care-confirm' && state.party[local.careSlot]	src/ui/daycare.js:63	056ff10af86f829c07b4a94618205afd781d5fd2232db785b6de886916ef2ac8
 emit/ui/daycare/dayCarePage/counter-question/03	narrative	source	Day Care keeper	dayCarePage	src/ui/daycare.js:72	b9da3a836fa5654a94f2e929f1b4247808b6b7360378d18b8f83a59eed6d0391
-emit/ui/fight/beat/say/01	system	source	Battle interface	beat · ev.text	src/ui/fight.js:248	bfc0171c4b02d119ec7120f736f23360fadcc3e320b68ad6b473c9bc75927198
-emit/ui/fight/guide/say/01	system	source	Battle interface	guide · mode === 'command'	src/ui/fight.js:114	41325bb577c55435995616cb419b99d5f9542d4f54d09bf3ac07ee0731e0fb48
-emit/ui/fight/guide/say/02	system	source	Battle interface	guide · not mode === 'command' · mode === 'moves'	src/ui/fight.js:115	8e28e3a0d3cdca506552ccae9cb43f07f38af87767e31f42245bfcdb4561ea43
-emit/ui/fight/guide/say/03	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · mode === 'bag'	src/ui/fight.js:116	8c38b04390e44fee586df2a796cb82d0cdafdd3bea4bd2f82290f0e94218c88e
-emit/ui/fight/guide/say/04N	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · not mode === 'bag' · not mode === 'potion'	src/ui/fight.js:119	144aae47b9b270f3416f7ac813c8d0786be6cad37998ed3ccc2ce38761c6476c
-emit/ui/fight/guide/say/04Y	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · not mode === 'bag' · mode === 'potion'	src/ui/fight.js:119	d5fcd553d3ad3c90f70e6baa2f4ed3bc46ec7995aa6485a37d612145a2cb1d4a
-emit/ui/fight/show/say/01	system	source	Battle interface	show · busy	src/ui/fight.js:222	5b899db1abb7b4d227fa8f2fbeab4f3424ca924fd2ad0e427701dfa236a10b96
-emit/ui/fight/show/say/02	system	source	Battle interface	show · msg && was && !wasBusy && words(msg) !== line	src/ui/fight.js:229	e46b320165eec91e6344fa10340d5b3208304d6cad29d0d5aed18466d1d9d80e
+emit/ui/fight/beat/say/01	system	source	Battle interface	beat · ev.text	src/ui/fight.js:250	bfc0171c4b02d119ec7120f736f23360fadcc3e320b68ad6b473c9bc75927198
+emit/ui/fight/guide/say/01	system	source	Battle interface	guide · mode === 'command'	src/ui/fight.js:116	41325bb577c55435995616cb419b99d5f9542d4f54d09bf3ac07ee0731e0fb48
+emit/ui/fight/guide/say/02	system	source	Battle interface	guide · not mode === 'command' · mode === 'moves'	src/ui/fight.js:117	8e28e3a0d3cdca506552ccae9cb43f07f38af87767e31f42245bfcdb4561ea43
+emit/ui/fight/guide/say/03	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · mode === 'bag'	src/ui/fight.js:118	8c38b04390e44fee586df2a796cb82d0cdafdd3bea4bd2f82290f0e94218c88e
+emit/ui/fight/guide/say/04N	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · not mode === 'bag' · not mode === 'potion'	src/ui/fight.js:121	144aae47b9b270f3416f7ac813c8d0786be6cad37998ed3ccc2ce38761c6476c
+emit/ui/fight/guide/say/04Y	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · not mode === 'bag' · mode === 'potion'	src/ui/fight.js:121	d5fcd553d3ad3c90f70e6baa2f4ed3bc46ec7995aa6485a37d612145a2cb1d4a
+emit/ui/fight/show/say/01	system	source	Battle interface	show · busy	src/ui/fight.js:224	5b899db1abb7b4d227fa8f2fbeab4f3424ca924fd2ad0e427701dfa236a10b96
+emit/ui/fight/show/say/02	system	source	Battle interface	show · msg && was && !wasBusy && words(msg) !== line	src/ui/fight.js:231	e46b320165eec91e6344fa10340d5b3208304d6cad29d0d5aed18466d1d9d80e
 emit/ui/marks/module/declared-speech/01	narrative	source	Unbound source	module · declaration; not proof of delivery	src/ui/marks.js:96	fc49ae8b886647242d33bc000a69b876d6af46f2e2d1590a4f3702c71d3d5cbb
 field/cinnabar-lab/amber/prompt	system	prompt	Interaction prompt	Cinnabar Island · amber	src/expeditions.js#querySite	286603be6331777f877416c716dad39f9f9bf1ea2bd23679ec6d9c65bc2a5a26
 field/cinnabar-lab/amber/result	fan	sample	Cinnabar Lab technician	Cinnabar Island · amber	src/expeditions.js#useSite	a647832577c913ca0377b8324b2b61252002b896c76a071059eb26dbdb3a5597
