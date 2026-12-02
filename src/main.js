@@ -582,7 +582,7 @@ function nearest(offered) {
       );
     }
     for (const s of fixed.signs)
-      add('sign', s, s.x, s.z, 1.65, () => (s.label ? copy('field.readSign', { sign: displayName(s.label) }) : copy('field.readPlainSign')), 1.88, 0.2); // names: mixed
+      add('sign', s, s.x, s.z, 1.65, () => (s.label ? copy('field.readSign', { sign: displayName(s.label) }) : copy('field.readPlainSign')), 1.5, 0.2); // names: mixed
     for (const f of fixed.ferries)
       add('ferry', f, f.x, f.z, 2.35, () => copy('field.boardFerry', { town: placeName(townById[f.to].name) }), 1.3);
     const b = world.buddyPos;
