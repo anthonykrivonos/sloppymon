@@ -67,7 +67,7 @@ function vending(r, x, z, col, cans) {
     r.box(ink(DARK), 0, 0.3, 0.34, 0.7, 0.24, 0.03, { r: 0.012, stock: 'rubber' });
     r.box(ink('#9b9e98'), 0, 0.49, 0.362, 0.65, 0.032, 0.042, { r: 0.005, stock: 'brushed' });
     vent(r, -0.22, 0.16, 0.354, 0.4, 0.14);
-    wallBall(r, 0, 0.72, 0.354, 0.1, { top: WHITE, bottom: WHITE, line: DARK });
+    wallBall(r, 0, 0.72, 0.354, 0.1);
     r.glow(ink('#dff3ff', 'raw'), -0.1, 1.38, 0.42, 0.8, { k: 0.16 });
     r.shadow(0, 0.04, 1.0, 0.7, { a: 0.3 });
     r.solid(0, 0, 1.0, 0.7);
@@ -242,7 +242,7 @@ export function department() {
     concave: true,
     m: 'gloss',
   });
-  wallBall(r, 0, 0.5, cz + 1.322, 0.26, { top: WHITE, bottom: WHITE, line: DEEP });
+  wallBall(r, 0, 0.5, cz + 1.322, 0.26, { top: GREEN });
   r.shadow(0, cz, 4.3, 2.7, { a: 0.32 });
   r.solid(0, cz, 4.32, 2.72);
   // on it: a till, stones, discs, a doll, balls

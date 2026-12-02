@@ -11,55 +11,56 @@ const graphite = () => dye('rubber', '#272c2b'),
   steel = () => dye('brushed', '#b3b6ad'),
   light = () => dye('enamel', '#e5e3d8');
 const front = { rx: PI / 2, b: 0 };
+/**
+ * The Sloppy Ball: one plain off-white shell with a dark-ringed disc on its front (+z). The disc
+ * is the only coloured part, `o.top` tints it, and `o.bottom` is the shell.
+ */
 export function captureBall(r, x, y, z, R = 0.12, o = {}) {
   const close = o.assembled || R >= 0.125,
     seg = close ? 26 : 16,
-    steps = close ? 7 : 4,
-    red = dye('lacquer', o.top || '#b22b2e'),
+    rings = close ? 7 : 4,
+    lip = close ? 0.02 : 0,
+    disc = dye('lacquer', o.top || '#b22b2e'),
     white = dye('porcelain', o.bottom || '#d7d6cb'),
     black = graphite(),
     metal = steel();
   r.at(x, y, z, o.turn || 0, () => {
-    // Two stamped cups fold inward at the lip. A thin metal reveal catches a different
-    // highlight to the softer equatorial seal. The button bezel belongs to both halves.
+    // One shell, pole to pole. Seen close, its two cups meet in a hairline groove of their own
+    // enamel, which only catches the light: no belt and no second colour.
+    const profile = [];
     for (const s of [-1, 1]) {
-      const profile = [];
-      for (let j = 0; j <= steps; j++) {
-        const a = 0.081 + (j * (PI / 2 - 0.081)) / steps;
-        profile.push([Math.max(0, Math.cos(a)), s * Math.sin(a), 's']);
+      const cup = [];
+      for (let j = close ? 0 : 1; j <= rings; j++) {
+        const a = lip + (j * (PI / 2 - lip)) / rings;
+        cup.push([j === rings ? 0 : Math.cos(a), s * Math.sin(a), 's']);
       }
-      profile[steps][0] = 0;
-      profile.unshift([0.963, s * 0.076], [0.985, s * 0.075, 's']);
-      if (s < 0) profile.reverse();
-      r.lathe(s > 0 ? red : white, 0, 0, 0, profile, { seg, sx: R, sy: R, sz: R });
+      if (close) cup.unshift([0.984, s * 0.006]);
+      profile.push(...(s < 0 ? cup.reverse() : cup));
     }
+    if (!close) profile.splice(rings, 0, [1, 0, 's']);
+    r.lathe(white, 0, 0, 0, profile, { seg, sx: R, sy: R, sz: R });
+    // The button: a dark bezel proud of the shell and a low dome of colour inside it.
+    const round = close ? 24 : 14;
+    r.cyl(black, 0, 0, 0.915 * R, 0.38 * R, 0.1 * R, { ...front, seg: round, b: 0.009 * R });
     r.lathe(
-      black,
+      disc,
       0,
       0,
-      0,
+      1.012 * R,
       [
-        [0.965, -0.085],
-        [0.995, -0.071],
-        [1.004, -0.045, 's'],
-        [1.004, 0.048, 's'],
-        [0.994, 0.074],
-        [0.964, 0.085],
+        [1, 0],
+        [0.87, 0.5, 's'],
+        [0.5, 0.87, 's'],
+        [0, 1],
       ],
-      { seg, sx: R, sy: R, sz: R },
+      { seg: round, rx: PI / 2, sx: 0.262 * R, sy: 0.075 * R, sz: 0.262 * R },
     );
-    const button = (c, rr, depth, zz) =>
-      r.cyl(c, 0, 0, zz * R, rr * R, depth * R, { ...front, seg: close ? 24 : 14, b: 0.009 * R });
-    button(black, 0.305, 0.08, 0.944);
-    button(metal, 0.255, 0.027, 1.017);
-    button(black, 0.218, 0.022, 1.037);
-    button(white, 0.179, 0.021, 1.059);
     if (close) {
       for (const s of [-1, 1])
         r.rod(metal, [s * 0.055 * R, 0, -0.992 * R], [s * 0.257 * R, 0, -0.977 * R], 0.064 * R, {
           seg: 10,
         });
-      r.rod(black, [-0.052 * R, 0, -1.005 * R], [0.052 * R, 0, -1.005 * R], 0.068 * R, { seg: 10 });
+      r.rod(metal, [-0.052 * R, 0, -1.005 * R], [0.052 * R, 0, -1.005 * R], 0.068 * R, { seg: 10 });
       for (const s of [-1, 1]) {
         const xx = s * R * 0.2;
         r.cyl(metal, xx, -R * 0.17, -R * 0.949, 0.034 * R, 0.013 * R, {

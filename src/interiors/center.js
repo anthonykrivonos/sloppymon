@@ -184,7 +184,6 @@ export function center(b) {
     top: '#bd8178',
     bottom: '#e4dfcf',
     line: '#b7afa0',
-    button: '#e5dfd2',
   });
   doormat(r, RED);
   // a red line high on the walls

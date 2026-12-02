@@ -117,12 +117,7 @@ function cooler(r, x, z) {
       r.box(ink(FRAME), q * (w / 2 - 0.05), 0.18, 0, 0.1, h - 0.5, d, { r: 0.03, m: 'gloss' });
     r.box(ink(FRAME), 0, 0.18, -d / 2 + 0.03, w, h - 0.5, 0.06, { r: 0 });
     r.slab(ink(BLUE), 0, h - 0.34, 0, w, 0.34, d, { cr: 0.07, r: 0.04, m: 'gloss' });
-    wallBall(r, 0, h - 0.17, d / 2 + 0.004, 0.105, {
-      top: WHITE,
-      bottom: WHITE,
-      line: DEEP,
-      m: 'gloss',
-    });
+    wallBall(r, 0, h - 0.17, d / 2 + 0.004, 0.105, { top: BLUE, m: 'gloss' });
     const a = ink('#e6f7ff', 'raw', 1.3),
       b = ink('#a9e0ff', 'raw', 1.1);
     r.wall(
@@ -213,7 +208,7 @@ function register(r, x, y, z) {
   r.panel(ink('#8dffb5', 'raw', 1.5), x + 0.08, y + 0.29, 0.18, 0.09, z - 0.122, { m: 'glow' });
   r.panel(ink('#c9d1dc', 'south'), x, y + 0.07, 0.38, 0.07, z + 0.202);
 }
-// The mark of the Marts: a blue disc with a white ball.
+// The mark of the Marts: a blue disc with a white ball, its dot in the Mart's blue.
 function sign(r, x, y, z, R) {
   r.cyl(ink(WHITE, 'south'), x, y, z, R * 1.12, 0.07, {
     rx: PI / 2,
@@ -222,13 +217,7 @@ function sign(r, x, y, z, R) {
     m: 'gloss',
   });
   r.wall(ink(BLUE, 'south'), arc(x, y, R, 0, TAU, 36), z + 0.072, { m: 'gloss' });
-  wallBall(r, x, y, z + 0.074, R * 0.62, {
-    top: WHITE,
-    bottom: WHITE,
-    line: DEEP,
-    button: WHITE,
-    m: 'gloss',
-  });
+  wallBall(r, x, y, z + 0.074, R * 0.62, { top: BLUE, m: 'gloss' });
 }
 
 /** The room of every Sloppy Mart. */
@@ -285,7 +274,7 @@ export function mart() {
     concave: true,
     m: 'gloss',
   });
-  wallBall(r, -3.6, 0.5, -1.728, 0.26, { top: WHITE, bottom: WHITE, line: DEEP });
+  wallBall(r, -3.6, 0.5, -1.728, 0.26, { top: BLUE });
   r.shadow(-3.6, -2.15, 4.3, 0.95, { a: 0.34 });
   r.shadow(-1.92, -3.4, 0.9, 1.9, { a: 0.3 });
   register(r, -2.5, 1.01, -2.2);
@@ -392,7 +381,7 @@ export function mart() {
   crate(-5.3, 0, 0.3, 0.8, 0.6, 0.7, 0.05);
   crate(-5.25, 0.6, 0.32, 0.6, 0.45, 0.55, -0.12);
   crate(-5.35, 0, 1.25, 0.7, 0.5, 0.6, -0.08);
-  wallBall(r, -5.3, 0.32, 0.662, 0.16, { line: '#9b6b35' });
+  wallBall(r, -5.3, 0.32, 0.662, 0.16);
   r.shadow(-5.3, 0.75, 0.9, 1.7, { a: 0.3 });
   r.solid(-5.3, 0.75, 0.9, 1.75);
   plant(r, -5.35, 3.7, { kind: 'broad', s: 0.95, pot: BLUE });

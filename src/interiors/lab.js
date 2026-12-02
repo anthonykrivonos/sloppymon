@@ -62,8 +62,8 @@ export function desk(r, x, z, o = {}) {
     );
     const ui = ink('#ffffff', 'raw', 1.6);
     r.wall(ui, arc(-0.03, 1.27, 0.15, 0, TAU, 16), -0.084, { m: 'glow' });
-    r.wall(ink('#e8483f', 'raw', 1.2), arc(-0.03, 1.27, 0.15, 0, PI, 10), -0.083, { m: 'glow' });
-    r.wall(ink(DARK, 'raw'), arc(-0.03, 1.27, 0.05, 0, TAU, 10), -0.082, { m: 'glow' });
+    r.wall(ink(DARK, 'raw'), arc(-0.03, 1.27, 0.058, 0, TAU, 10), -0.083, { m: 'glow' });
+    r.wall(ink('#e8483f', 'raw', 1.2), arc(-0.03, 1.27, 0.038, 0, TAU, 10), -0.082, { m: 'glow' });
     for (let i = 0; i < 4; i++)
       r.panel(ui, 0.36, 1.42 - i * 0.1, 0.3 - (i % 2) * 0.08, 0.04, -0.084, { m: 'glow' });
     r.glow(ink('#7ff0e0', 'raw'), 0.15, 1.25, -0.04, 0.9, { k: 0.16 });

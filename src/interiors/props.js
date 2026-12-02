@@ -9,24 +9,21 @@ import { towns, routes, bounds as kanto } from '../atlas.js';
 const WHITE = '#fffaf0',
   DARK = '#3a3f4c';
 
-/** The Sloppy Ball as a flat mark. put(colour, points, level) draws one convex shape. */
+/**
+ * The Sloppy Ball as a flat mark: a plain disc inside its outline, and a ringed dot in the
+ * middle. put(colour, points, level) draws one convex shape. o: line (outline and ring), bottom
+ * (the disc), top (the dot, the only colour).
+ */
 export function ballMark(put, cx, cy, R, o = {}) {
   const line = o.line || DARK,
-    top = o.top || '#e8483f',
-    bottom = o.bottom || WHITE,
-    flip = o.flip ? 1 : 0,
-    d = Math.asin((o.band ?? 0.09) / 0.93),
-    halves = [
-      [d, PI - d],
-      [PI + d, TAU - d],
-    ];
+    dot = o.top || '#e8483f',
+    shell = o.bottom || WHITE;
   put(line, arc(cx, cy, R, 0, TAU, 40), 0);
-  put(top, arc(cx, cy, R * 0.93, ...halves[flip], 20), 1);
-  put(bottom, arc(cx, cy, R * 0.93, ...halves[1 - flip], 20), 1);
-  put(line, arc(cx, cy, R * 0.3, 0, TAU, 20), 2);
-  put(o.button || bottom, arc(cx, cy, R * 0.19, 0, TAU, 20), 3);
+  put(shell, arc(cx, cy, R * 0.93, 0, TAU, 40), 1);
+  put(line, arc(cx, cy, R * 0.375, 0, TAU, 20), 2);
+  put(dot, arc(cx, cy, R * 0.25, 0, TAU, 20), 3);
 }
-/** A Sloppy Ball mark inlaid in the floor; the red half is the far one. */
+/** A Sloppy Ball mark inlaid in the floor. */
 export function floorBall(r, x, z, R, o = {}) {
   ballMark(
     (c, pts, l) =>
@@ -37,10 +34,7 @@ export function floorBall(r, x, z, R, o = {}) {
     x,
     z,
     R,
-    {
-      flip: true,
-      ...o,
-    },
+    o,
   );
 }
 /** A Sloppy Ball mark on a wall that faces south. */
@@ -998,32 +992,24 @@ export function carton(r, x, y, z, col, w = 0.16, h = 0.2, d = 0.1) {
   r.panel(dye('paper', col), x - w * 0.115, y + h * 0.575, w * 0.36, h * 0.045, front + 0.0005);
   r.rect(paper, x, z - d * 0.14, w * 0.93, d * 0.019, y + h + 0.0005);
 }
-/** A Sloppy Ball for a shelf: two halves and a dark belt, without the button. */
+/** A Sloppy Ball for a shelf: a plain shell with its ringed dot to the front; `top` is the dot. */
 export function shelfBall(r, x, y, z, R = 0.07, top = '#e8483f') {
-  const lo = [
-      [0, -1],
-      [0.75, -0.66, 's'],
-      [1, -0.06, 's'],
-    ],
-    hi = [
-      [1, 0.06, 's'],
-      [0.75, 0.66, 's'],
-      [0, 1],
-    ],
-    s = { seg: 8, sx: R, sy: R, sz: R, m: 'gloss' };
-  r.lathe(ink(WHITE), x, y + R, z, lo, s);
-  r.lathe(ink(top), x, y + R, z, hi, s);
   r.lathe(
-    ink(DARK),
+    ink(WHITE),
     x,
     y + R,
     z,
     [
-      [1, -0.06],
-      [1, 0.06],
+      [0, -1],
+      [0.75, -0.66, 's'],
+      [1, 0, 's'],
+      [0.75, 0.66, 's'],
+      [0, 1],
     ],
-    s,
+    { seg: 8, sx: R, sy: R, sz: R, m: 'gloss' },
   );
+  r.wall(ink(DARK, 'south'), arc(x, y + R, R * 0.4, 0, TAU, 8), z + R * 1.01, { m: 'gloss' });
+  r.wall(ink(top, 'south'), arc(x, y + R, R * 0.26, 0, TAU, 6), z + R * 1.02, { m: 'gloss' });
 }
 /** A vase with flowers, for a table top at height y. */
 export function vase(r, x, y, z, o = {}) {
