@@ -245,18 +245,29 @@ export function render(song, limit = 60 * 60 * 20) {
 }
 
 /**
- * Lengths of a song in frames: `end` for a song that ends (its last sound, trailing rests not
- * counted, and the frame at which the data ends), or for a looping song the frame at which each
- * channel first reaches its loop point and the length of each channel's loop.
+ * Lengths of a song in frames. For a song that ends: `end`, the frame at which the data ends,
+ * and `lastSound`, the frame at which it falls silent (trailing rests are not counted, the ring
+ * of an effect's last note is). For a looping song: the frame at which each channel first
+ * reaches its loop point and the length of each channel's loop.
  */
 export function measure(song) {
   const seq = new Sequencer(song),
     sounds = [];
   if (song.channels.every((c) => c.loop < 0)) {
     seq.advance(Infinity, (v) => sounds.push(v));
+    // The last note of an effect channel rings until its envelope has stepped down to nothing.
+    const fadeFrames = (volume, fade) => (fade & 7 && !(fade & 8) ? Math.ceil(((volume * (fade & 7)) / 64) * FRAME_RATE) : 0);
+    const drumFrames = (segments) =>
+      segments.reduce((n, s, i) => n + (i === segments.length - 1 ? Math.max(s[0], fadeFrames(s[1], s[2])) : s[0]), 0);
     const lastSound = Math.max(
       0,
-      ...sounds.map((v) => (v.k === 'drum' ? v.frame + v.segments.reduce((n, s) => n + s[0], 0) : v.frames ? v.frame + v.frames : 0)),
+      ...sounds.map((v) =>
+        v.k === 'drum'
+          ? v.frame + drumFrames(v.segments)
+          : v.frames
+            ? v.frame + Math.max(v.frames, v.ring ? fadeFrames(v.volume, v.fade) : 0)
+            : 0,
+      ),
     );
     return { loops: false, end: seq.endFrame, lastSound };
   }

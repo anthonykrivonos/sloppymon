@@ -61,8 +61,11 @@ test('mute and a locked context start nothing; unmute starts the selected song',
 
 test('the lengths of the cues that end come from the songs themselves', () => {
   expect(cueSeconds('MUSIC_PKMN_HEALED')).toBeCloseTo(135 / FRAME_RATE, 6);
-  expect(cueSeconds('SFX_GET_KEY_ITEM')).toBeCloseTo(120 / FRAME_RATE, 6);
-  expect(cueSeconds('SFX_GET_ITEM_1')).toBeCloseTo(72 / FRAME_RATE, 6);
+  // An effect lasts as long as its data, plus the moment its last note needs to fade.
+  for (const [id, frames] of [['SFX_GET_KEY_ITEM', 120], ['SFX_GET_ITEM_1', 72], ['SFX_LEVEL_UP', 132], ['SFX_CAUGHT_MON', 144]]) {
+    expect(cueSeconds(id)).toBeGreaterThanOrEqual(frames / FRAME_RATE);
+    expect(cueSeconds(id)).toBeLessThan(frames / FRAME_RATE + 0.25);
+  }
   // One ball of the machine every 30 frames, as the game spaces them.
   expect(cueSeconds('SFX_HEALING_MACHINE')).toBeCloseTo(30 / FRAME_RATE, 6);
   // The flute's trailing rest is not waited for.
@@ -98,7 +101,7 @@ test('a fanfare that does not stop the music takes its three channels from the b
   music.events(['SFX_GET_ITEM_1']);
   expect(music.lanes.bgm.track).toBe(bed);
   const from = music.lanes.event.track.t0,
-    to = from + 72 / FRAME_RATE;
+    to = from + cueSeconds('SFX_GET_ITEM_1');
   expect(from).toBeGreaterThanOrEqual(at);
   for (const c of [0, 1, 2]) expect(bed.channels[c].gain.events).toEqual([['set', 0, from], ['set', 1, to]]);
   expect(bed.channels[3].gain.events).toEqual([]); // the drums go on
