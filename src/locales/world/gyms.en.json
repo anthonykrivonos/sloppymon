@@ -94,5 +94,21 @@
     "lifeguardChairPrompt": "Look at the high chair",
     "lifeguardChairName": "Lifeguard’s chair",
     "lifeguardChairText": "Carved into the arm: “No running. No diving. No $t(names:species.magikarp) jokes.”"
+  },
+  "gymVermilion": {
+    "plate": "$t(names:places.vermilionCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.ltSurge), the lightning lieutenant. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.ltSurge) has one $t(names:terms.pokemon), a $t(names:species.raichu) that served beside him. Electricity does little to electricity; ground does not feel it at all.",
+    "switchBinPrompt": "Look in the bin",
+    "switchBinName": "Bin",
+    "switchBinText": "Under the lid a switch glows green. Somebody has found it already today.",
+    "notesBinPrompt": "Look in the bin",
+    "notesBinName": "Bin",
+    "notesBinText": "Nothing but crumpled notes. One says: “The second switch is always beside the first.”",
+    "gatePrompt": "Look at the gate",
+    "gateName": "Electric gate",
+    "gateText": "Two pylons hum either side of the way through. The lightning arcs overhead, well clear of your cap. Just.",
+    "generatorPrompt": "Look at the generator",
+    "generatorName": "Generator",
+    "generatorText": "It thrums through the soles of your shoes. A brass plate: “Property of the Lieutenant. Hands off, soldier.”"
   }
 }

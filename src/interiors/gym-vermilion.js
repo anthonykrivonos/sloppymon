@@ -5,6 +5,7 @@ import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat } from './props.js';
 import { statues, badge, mark, guide } from './gymkit.js';
 import { fighters } from './trainers.js';
+import { copy } from '../locales/world/index.js';
 
 const WHO = fighters('gym-vermilion');
 
@@ -257,7 +258,7 @@ export function gymVermilion() {
     base: '#8e99a6',
     gym: 'Vermilion Gym',
     plate:
-      'Vermilion City Pokémon Gym. Leader: Lt. Surge, the lightning lieutenant. Winners so far: Blue.',
+      copy('gymVermilion.plate'),
   });
   r.box(ink(YELLOW, 'south'), 0, 4.15, north + 0.012, hw * 2, 0.12, 0.024, { r: 0 });
 
@@ -342,41 +343,41 @@ export function gymVermilion() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Lt. Surge has one Pokémon, a Raichu that served beside him. Electricity does little to electricity; ground does not feel it at all.',
+    copy('gymVermilion.guide'),
   );
   r.fighter(WHO.dwayne, -3.3, 0.85, PI / 2);
   r.fighter(WHO.tucker, 3.3, -0.55, -PI / 2);
   r.fighter(WHO.vince, 5.9, 3.3, -0.8);
   r.use(
-    'Look in the bin',
+    copy('gymVermilion.switchBinPrompt'),
     2.2,
     0.15,
-    'Bin',
-    'Under the lid a switch glows green. Somebody has found it already today.',
+    copy('gymVermilion.switchBinName'),
+    copy('gymVermilion.switchBinText'),
     { reach: 1.3, h: 1.3 },
   );
   r.use(
-    'Look in the bin',
+    copy('gymVermilion.notesBinPrompt'),
     -2.2,
     1.55,
-    'Bin',
-    'Nothing but crumpled notes. One says: “The second switch is always beside the first.”',
+    copy('gymVermilion.notesBinName'),
+    copy('gymVermilion.notesBinText'),
     { reach: 1.3, h: 1.3 },
   );
   r.use(
-    'Look at the gate',
+    copy('gymVermilion.gatePrompt'),
     0,
     gate,
-    'Electric gate',
-    'Two pylons hum either side of the way through. The lightning arcs overhead, well clear of your cap. Just.',
+    copy('gymVermilion.gateName'),
+    copy('gymVermilion.gateText'),
     { reach: 1.3, h: 3.3 },
   );
   r.use(
-    'Look at the generator',
+    copy('gymVermilion.generatorPrompt'),
     -5.1,
     -4.15,
-    'Generator',
-    'It thrums through the soles of your shoes. A brass plate: “Property of the Lieutenant. Hands off, soldier.”',
+    copy('gymVermilion.generatorName'),
+    copy('gymVermilion.generatorText'),
     { reach: 1.7, h: 3.1 },
   );
 
