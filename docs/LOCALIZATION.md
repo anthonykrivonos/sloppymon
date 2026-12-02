@@ -146,6 +146,9 @@ with no ID in the rules: `sloppymon` (the brand, and the word for a creature), `
 Edit the value, never the key, in `src/locales/names/copy.en.json`, then run `bun run check`.
 That is all: one name or all of them, longer or shorter, no test, snapshot or other file moves
 (see "A rename breaks nothing" below).
+A name is plain text of any length. It cannot contain `<`, `>`, a backtick, `{{` or `}}`
+(the interface writes names into its markup and messages nest them); `&` and apostrophes are
+fine. `tests/rename-proof.test.js` says so if one does.
 
 - **A SloppyMon:** `species.pikachu`. Its ID stays `Pikachu` in saves and in the model lookup.
 - **A character:** `people.oak` renames Oak wherever he is mentioned, including `Professor Oak`

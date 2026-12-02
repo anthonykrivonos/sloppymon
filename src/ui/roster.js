@@ -102,7 +102,7 @@ export function partyPage(state, local) {
       : where === 'item'
         ? `<div class="pk-action-pop pk-box" data-exclusive="true" role="group" aria-label="${copy('roster.useItemLabel')}">${menuRow('heal', `${esc(itemName('potions'))} ×${num(state.bag?.potions)}`, ix, { disabled: !state.bag?.potions || !m.hp || m.hp >= m.maxHp })}${menuRow('back', copy('roster.itemCancel'))}</div>`
         : '';
-  return `<div class="pk-party-stage"><div class="pk-party-grid" data-cols="2"${submenu ? ' inert' : ''}>${plates}</div>${submenu}</div><div class="pk-party-tail"${submenu ? ' inert' : ''}><strong>${copy('roster.chooseMon')}</strong><div>${inspect(m.species)}${btn('sub', `${icon('box')} ${term('pc')}`, 'box', { cls: 'pk-chip', title: copy('roster.openStorage') })}</div></div>`;
+  return `<div class="pk-party-stage"><div class="pk-party-grid" data-cols="2"${submenu ? ' inert' : ''}>${plates}</div>${submenu}</div><div class="pk-party-tail"${submenu ? ' inert' : ''}><strong>${esc(copy('roster.chooseMon'))}</strong><div>${inspect(m.species)}${btn('sub', `${icon('box')} ${esc(term('pc'))}`, 'box', { cls: 'pk-chip', title: copy('roster.openStorage') })}</div></div>`;
 }
 const habitatOf = (name) =>
   Object.values(BIOMES)

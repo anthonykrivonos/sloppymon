@@ -139,6 +139,12 @@
   gap: 0.55em;
   min-width: 0;
 }
+/* A name may be any length: the label of a row wraps, inside a word if it has to. */
+.pk-row > span > b,
+.pk-row > span > strong {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
 .pk-row .fu-icon {
   width: 1.05em;
   height: 1.05em;

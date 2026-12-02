@@ -113,6 +113,18 @@ test('a new name differs in length and words, is unique, and can be put back in 
     expect(chosen.has(address), address).toBe(true);
 });
 
+test('a name is text: no markup and no template marks, and a reference is whole', () => {
+  // The interface writes names into its markup, and a message nests them: these few characters
+  // are the only thing a name may not contain. Anything else, of any length, is a valid name.
+  for (const [address, value] of everyName(catalog)) {
+    expect(value.trim(), address).toBe(value);
+    expect(value.length, address).toBeGreaterThan(0);
+    expect(/[<>`]|\{\{|\}\}/.test(value), `${address} "${value}": a name cannot contain < > \` {{ or }}`).toBe(false);
+    const outside = value.replace(/\$t\(names:[A-Za-z0-9]+\.[A-Za-z0-9]+\)/g, '');
+    expect(outside.includes('$t('), `${address} "${value}": write a reference as $t(names:group.key)`).toBe(false);
+  }
+});
+
 test('the composite names that tests with their own renames state still exist in the catalog', () => {
   for (const [address, value] of Object.entries(composites)) {
     const [area, path] = address.split(':');
