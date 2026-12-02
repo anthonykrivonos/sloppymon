@@ -2,6 +2,10 @@
 // UV colour map are embedded, including in the offline edition. Provenance: docs/characters/RED.md.
 import * as T from 'three';
 import baked from './red-face.json';
+import { fitCornea, portraitOptics, rimAndLashes, socket } from './eyes.js';
+import { croppedRoots } from './locks.js';
+import { articulateFace, RedSpeechMesh, speechNormals } from './speech.js';
+import { oralCavity } from './oral.js';
 import { fieldMaterial } from '../../../render/surfaces/shader.js';
 import { SURF, surface } from '../../../render/surfaces.js';
 
@@ -31,36 +35,7 @@ function unpack() {
 function portraitPaint() {
   if (material) return material;
   const mat = (material = fieldMaterial('Red · portrait', SURF, { actor: true }));
-  // The corneal tear film resolves the real window/sky at higher angular detail than skin.
-  // Replace only the missing sharp part of the probe, not a white dot fixed to the eye.
-  const photo = { value: null },
-    active = { value: 0 },
-    baseRender = mat.onBeforeRender,
-    compile = mat.onBeforeCompile;
-  mat.onBeforeRender = function (r, scene, ...args) {
-    baseRender.call(this, r, scene, ...args);
-    photo.value = scene.userData.look?.radianceMap || null;
-    active.value = photo.value ? 1 : 0;
-  };
-  mat.onBeforeCompile = function (s, r) {
-    compile.call(this, s, r);
-    s.uniforms.portraitSky = photo;
-    s.uniforms.portraitProbe = active;
-    s.fragmentShader =
-      'uniform sampler2D portraitSky; uniform float portraitProbe;\n' +
-      s.fragmentShader.replace(
-        '#include <lights_fragment_end>',
-        `#include <lights_fragment_end>
-      if(sfKind==S_eye && portraitProbe>.5){
-        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix);
-        vec2 eyeUV=vec2(atan(ray.z,ray.x)*.15915494+.5,asin(clamp(ray.y,-1.,1.))*.31830989+.5);
-        vec3 sharp=textureLod(portraitSky,eyeUV,0.).rgb, broad=textureLod(portraitSky,eyeUV,3.).rgb;
-        float f=.026+.974*pow(1.-max(0.,dot(normal,geometryViewDir)),5.);
-        reflectedLight.indirectSpecular+=max(sharp-broad,vec3(0.))*f;
-      }`,
-      );
-  };
-  mat.customProgramCacheKey = () => 'Red-portrait-optics-1';
+  portraitOptics(mat);
   const pixel = new T.DataTexture(new Uint8Array([217, 172, 140, 255]), 1, 1);
   pixel.colorSpace = T.SRGBColorSpace;
   pixel.needsUpdate = true;
@@ -88,12 +63,14 @@ function portraitPaint() {
 }
 const skin = surface('skin', { size: 0.00093, finish: 0.34, thin: 0.063 }),
   eye = surface('eye', { size: 0.00044, finish: 0.82 }),
-  enamel = surface('horn', { size: 0.001, finish: 0.67 }),
-  tongue = surface('slime', { size: 0.00068, finish: 0.68 });
+  lining = surface('skin', { size: 0.00059, finish: 0.49 });
 const v3 = (arr, itemSize) => new T.BufferAttribute(arr, itemSize);
 export function redPortrait(joint, radii, detail) {
   const a = unpack(),
-    source = a.levels[detail >= 0.8 ? 0 : detail >= 0.48 ? 1 : 2];
+    // The donor's open dental fitting guides and suspended tongue proxy are NOT mouth surfaces.
+    source = a.levels[detail >= 0.8 ? 0 : detail >= 0.48 ? 1 : 2].filter(
+      (id) => a.kind[id] !== SURF.horn && a.kind[id] !== SURF.slime,
+    );
   // Compact each distance mesh. Faraway Red does not allocate or process the full portrait's
   // expressions; identical detail levels on different Red instances share the result via buildActor.
   const verts = [],
@@ -110,6 +87,7 @@ export function redPortrait(joint, radii, detail) {
     nor = new Float32Array(count * 3),
     colour = new Float32Array(count * 3),
     uvs = new Float32Array(count * 2),
+    lens = new Float32Array(count * 4),
     sf = new Float32Array(count * 4),
     v = new T.Vector3();
   for (let i = 0; i < count; i++) {
@@ -122,20 +100,10 @@ export function redPortrait(joint, radii, detail) {
     const x = pos[i * 3] / radii[0],
       y = pos[i * 3 + 1] / radii[1],
       z = pos[i * 3 + 2] / radii[2];
-    // The colour lies on the iris; the specular normal belongs to the convex tear film above it.
-    if (k === SURF.eye)
-      v.set(
-        (x - Math.sign(x) * 0.369) / (0.191 * 0.191 * radii[0]),
-        (y + 0.0025) / (0.129 * 0.129 * radii[1]),
-        (z - 0.697) / (0.156 * 0.156 * radii[2]),
-      )
-        .normalize()
-        .toArray(nor, i * 3);
-    sf.set(
-      k === SURF.eye ? eye : k === SURF.horn ? enamel : k === SURF.slime ? tongue : skin,
-      i * 4,
-    );
+    if (k === SURF.eye) fitCornea(x, y, z, radii, pos, nor, lens, i);
+    sf.set(k === SURF.eye ? eye : skin, i * 4);
     if (k === SURF.skin) {
+      lens[i * 4 + 2] = -croppedRoots(x, y, z);
       if (Math.abs(x) > 0.83 && y < 0.15 && y > -0.53) sf[i * 4 + 3] = 0.5;
       sf[i * 4 + 2] +=
         0.15 *
@@ -143,11 +111,14 @@ export function redPortrait(joint, radii, detail) {
         Math.max(0, 1 - Math.abs(y + 0.26) / 0.22) *
         Math.max(0, Math.min(1, z));
     }
-    colour.set(
-      k === SURF.horn ? [0.67, 0.57, 0.43] : k === SURF.slime ? [0.35, 0.078, 0.083] : [1, 1, 1],
-      i * 3,
-    );
+    colour.set([1, 1, 1], i * 3);
     uvs.set([a.uv[id * 2] / 65535, a.uv[id * 2 + 1] / 65535], i * 2);
+    // This UV island is the continuous inner lips, buccal walls, floor and palate. It meets
+    // the vermilion at a welded position; no dark card or duplicate shell in the aperture.
+    if (k === SURF.skin && uvs[2 * i] > 0.75 && uvs[2 * i + 1] < 0.14) {
+      sf.set(lining, i * 4);
+      lens.set([...radii, -3], i * 4);
+    }
   }
   const geo = new T.BufferGeometry();
   for (const [name, data, size] of [
@@ -155,6 +126,7 @@ export function redPortrait(joint, radii, detail) {
     ['normal', nor, 3],
     ['color', colour, 3],
     ['uv', uvs, 2],
+    ['redLens', lens, 4],
     ['surf', sf, 4],
     ['flow', new Float32Array(count * 3), 3],
     ['glow', new Float32Array(count), 1],
@@ -173,7 +145,7 @@ export function redPortrait(joint, radii, detail) {
     res.name = name;
     return res;
   });
-  const eyeCentre = [0.369 * radii[0], -0.0025 * radii[1], 0.697 * radii[2]];
+  const eyeCentre = socket.map((v, i) => v * radii[i]);
   for (const side of ['glance', 'focusUp']) {
     const a0 = new Float32Array(count * 3),
       n0 = new Float32Array(count * 3);
@@ -202,9 +174,13 @@ export function redPortrait(joint, radii, detail) {
     nm.name = side;
     geo.morphAttributes.normal.push(nm);
   }
+  rimAndLashes(geo, radii, detail);
+  articulateFace(geo, radii, detail);
+  oralCavity(geo, radii, detail);
+  speechNormals(geo);
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
-  const mesh = new T.Mesh(geo, portraitPaint());
+  const mesh = new RedSpeechMesh(geo, portraitPaint());
   mesh.name = 'head paint';
   mesh.userData.portrait = 'red';
   mesh.castShadow = mesh.receiveShadow = true;

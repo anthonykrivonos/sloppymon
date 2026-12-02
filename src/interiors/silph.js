@@ -310,6 +310,10 @@ function office() {
     -0.5,
     'They want the Master Ball, and the plans with it. I told them it is not finished. They said they would wait, and put their feet on my desk.',
   );
+  // The service is the existing Jessie & James encounter. Cast the partner too, without
+  // changing progression, a flag or a line from the scene.
+  r.company('James', 'james', 1.05, -1.9, -0.38, '');
+  Object.assign(r.cast.at(-1),{castPerson:'james',castOnly:true});
   // the way in is the warp tile from the laboratory; the lift goes down to the lobby
   r.stairs('Step on the warp tile', -5.9, 0.7, 3, [4.9, 0.7], { reach: 1.1, h: 1.0 });
   r.stairs('Take the lift down', -5.75, north, 1, [-2.9, -3.4], { reach: 1.9, h: 2.9 });

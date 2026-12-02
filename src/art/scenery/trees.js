@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PI, TAU, cache, mesh, random } from './kit.js';
 import { soft, limb, curve, ramp, smoothstep, mixPaint } from './soft.js';
 import { components } from './pigment.js';
+import { crownSprays, crownGeometry, slenderFork } from './crown-shoots.js';
 import { along, between, unit, twig, farTwig, spray, corolla, fan, leafyShoot } from './foliage.js';
 
 // Retain the planted trunk centres, lean and crown envelopes. Close and distant models grow
@@ -242,16 +243,25 @@ function broad(S, kind, v, far) {
       const u = (j + 0.35) / forks,
         side = j % 2 ? 1 : -1,
         ang = angle + side * (0.55 + 0.65 * r2()),
-        parent = between(j % 2 ? elbow : start, end, u),
+        parent = cherry
+          ? between(j % 2 ? elbow : start, end, u)
+          : u < 0.5 ? between(start, elbow, u * 2) : between(elbow, end, u * 2 - 1),
         joint = along(parent, ang, height * (0.34 + r2() * 0.3), span * 0.34),
         last = along(joint, ang + 0.27 * side, height * (0.32 + r2() * 0.36), span * 0.36),
-        len = span * (far ? 1.52 : 1.13) * (0.9 + r2() * 0.38),
+        len = span * (far && cherry ? 1.52 : 1.13) * (0.9 + r2() * 0.38),
         shade = 0.25 + t * 0.34 + r2() * 0.14;
       if (!far) {
         if (t > 0.59) farTwig(S, parent, joint, last, 0.037 * span, bark);
         else twig(S, parent, joint, last, 0.037 * span, 0.008, 3, bark);
       }
-      const leaf = cherry && (i + j) % 7 === 0 ? LEAF.birch : LEAF[kind];
+      if (!cherry) {
+        if (far) slenderFork(S, parent, joint, last, 0.032 * span, bark);
+        crownSprays(
+          S, kind, joint, last, ang, len, random(i * 789 + j * 37 + v), LEAF[kind], shade, far,
+        );
+        continue;
+      }
+      const leaf = (i + j) % 7 === 0 ? LEAF.birch : LEAF[kind];
       leafyShoot(
         S,
         between(joint, last, 0.64),
@@ -499,7 +509,7 @@ export function tree(g, kind, v, far = false) {
       else if (kind === 'palm') palm(S, v, far);
       else if (kind === 'deadtree') dead(S, v, far);
       else broad(S, kind, v, far);
-      return envelope(S.geometry(), bounds[kind][v]);
+      return envelope(crownGeometry(S), bounds[kind][v]);
     }),
   );
 }

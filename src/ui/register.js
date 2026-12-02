@@ -25,7 +25,7 @@ Spearow|Tiny Bird|2|One sharp call from the hedge is enough to bring the rest of
 Fearow|Beak|38|It can fish on the wing, dipping only the tip of its long beak into the water.
 Ekans|Snake|6.9|It unrolls almost silently from a coil warmed by the morning sun.
 Arbok|Cobra|65|When its hood spreads, the markings make it look as if a second face is watching.
-Ickatchu|Mouse|6|Its ears turn toward a sound before its body follows. A red cheek flickers when it is excited.
+Pikachu|Mouse|6|Its ears turn toward a sound before its body follows. A red cheek flickers when it is excited.
 Raichu|Mouse|30|It lowers the tip of its long tail to the soil when its cheeks begin to spark.
 Sandshrew|Mouse|12|As it curls up, the plates on its back fit neatly into a tight ball.
 Sandslash|Mouse|29.5|It digs with its long foreclaws, leaving a fan of loose earth at the burrow mouth.

@@ -41,6 +41,7 @@ import {
   surf,
   torus,
   paintedSpine,
+  spineTape,
   fringe,
   blade,
   tuft,
@@ -383,7 +384,7 @@ function gyara(g) {
       return v.map((x) => x / l);
     },
     at = (i) => list[Math.max(0, Math.min(list.length - 1, i))];
-  paintedSpine(
+  const spine = paintedSpine(
     g,
     list,
     facing,
@@ -529,7 +530,13 @@ function gyara(g) {
     leaf(h, [s * 0.08, 0.24, 0.05], [s * 0.27, 0.55, -0.04], 0.07, 0.03, dark, [0, 0.02, 0]);
   }
   leaf(h, [0, 0.25, 0.08], [0, 0.7, -0.01], 0.085, 0.034, dark, [0, 0, 0.02]);
-  return { h: 2.33, gait: 'crawl' };
+  // Middle ray of the fan, through the painted body curve to the front of the lips.
+  const tailTip = [
+    t.position.x + 0.27 * Math.cos(0.2) + 0.03 * Math.sin(0.2),
+    0.12,
+    t.position.z - 0.27 * Math.sin(0.2) + 0.03 * Math.cos(0.2),
+  ];
+  return { h: 2.33, gait: 'crawl', tape: spineTape(spine, h, r, tailTip, [0, -0.03, 0.235]) };
 }
 // Dratini and Dragonair.
 function snakeDragon(g, n) {
@@ -553,7 +560,7 @@ function snakeDragon(g, n) {
       [0, 0.66 * k, 0.07, 0.064],
       [0, 0.78 * k, 0.1, 0.062],
     ];
-  paintedSpine(
+  const spine = paintedSpine(
     g,
     pts,
     (q) => {
@@ -614,7 +621,11 @@ function snakeDragon(g, n) {
     ])
       ell(g, x, y, z, w, w, w, orb);
   }
-  return { h: air ? 1.66 : 1.04, gait: 'crawl' };
+  return {
+    h: air ? 1.66 : 1.04,
+    gait: 'crawl',
+    tape: spineTape(spine, h, r, air ? [0.365, 0.13, -0.392] : null),
+  };
 }
 function dragonite(g) {
   const c = '#f2a84c',

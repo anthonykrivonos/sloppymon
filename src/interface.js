@@ -1,8 +1,12 @@
 import './interface.css';
 import { SHOP } from './core/content.js';
+import { setEnhancedEvents } from './presentation/event-edition.js';
 import './ui/team.css';
 import { createAtlasArt } from './ui/atlas.js';
-import { pageBody, pages } from './ui/pages.js';
+import { controlHints, touchLayout } from './ui/control-hints.js';
+import { lcdDefs } from './ui/lcd.js';
+import { brandLogo, logoWidth, logoHeight } from './ui/brand-logo.js';
+import { changeQuantity, legendRows, pageBody, pages } from './ui/pages.js';
 import './ui/cartridge.css';
 import { fightView } from './ui/fight.js';
 import {
@@ -20,6 +24,9 @@ import {
   labelOf,
   trainerName,
 } from './ui/handheld.js';
+import './ui/classic.css';
+import './ui/handheld-layout.css';
+import { scrollReading } from './ui/reader.js';
 const fresh = () => ({
   party: [],
   box: [],
@@ -29,8 +36,8 @@ const fresh = () => ({
   flags: {},
 });
 const startEntries = [
-  ['guide', 'SloppyDEX', 'guide'],
-  ['party', 'Sloppymon', 'ball'],
+  ['guide', 'POKéDEX', 'guide'],
+  ['party', 'POKéMON', 'ball'],
   ['bag', 'BAG', 'bag'],
   ['card', '', 'badge'],
   ['save', 'SAVE', 'journal'],
@@ -38,8 +45,8 @@ const startEntries = [
   ['exit', 'EXIT', 'back'],
 ];
 const help = {
-  guide: 'Check the Sloppymon you have seen and caught.',
-  party: 'Check your Sloppymon and change your party.',
+  guide: 'Check the Pokémon you have seen and caught.',
+  party: 'Check your Pokémon and change your party.',
   bag: 'Use an item or open the Town Map.',
   card: 'Look at your Trainer Card and Gym Badges.',
   save: 'Save your adventure on this device.',
@@ -62,7 +69,9 @@ const keyCode = (e) =>
     e.key?.toLowerCase()
   ] ||
   e.key;
-const selector = 'button:not(:disabled),select:not(:disabled),[role=button][tabindex]';
+const selector =
+  'button:not(:disabled),select:not(:disabled),[role=button][tabindex],[data-reader]';
+const readingPages = new Set(['notebook', 'notes', 'hall', 'credits', 'notices']);
 const signature = (n) => (n ? `${n.dataset.fu || n.dataset.fuSelect}:${n.dataset.val ?? ''}` : '');
 /** Game state belongs to main. Public API: title, play, sync, area, prompt, dialogue, toast,
  * panel, battle(state,text,{busy}), beat({text,own:{hp,maxHp},foe:{hp,maxHp}}), photo, close, isModal.
@@ -83,6 +92,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     },
     mode = 'title',
     hasSave = false,
+    occupied = false,
     menu = '',
     stack = [],
     talk = null,
@@ -92,8 +102,10 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     lastTitle = '',
     viewKey = '',
     region = null,
+    fieldOpener = null,
     arriveTimer = 0,
-    noteTimer = 0;
+    noteTimer = 0,
+    noticeByInput = null;
   const local = {
     member: 0,
     box: 0,
@@ -111,10 +123,11 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     const t = win.localStorage.getItem('kanto.yellow.text-speed');
     if (['slow', 'normal', 'fast', 'instant'].includes(t)) info.textSpeed = t;
   } catch {}
-  root.classList.add('fu-root', 'pk-ui');
-  root.innerHTML = `<section class="pk-title" aria-label="Sloppymon Yellow title screen"><div class="pk-title-copy"><h1><span>Sloppymon</span><strong>Yellow</strong></h1><p class="pk-edition">${icon('electric')} Special Ickatchu Edition</p><div class="pk-title-choices pk-box"></div><small class="pk-start-hint"><kbd>ENTER</kbd> START</small></div></section><section class="pk-field" hidden><div class="pk-field-open">${btn('start', ball() + ' <b>MENU</b>', undefined, { title: 'Open Start menu' })}</div><button type="button" class="fu-prompt pk-box" data-fu="interact" hidden><kbd>E</kbd><span></span></button><div class="pk-touch"><div class="fu-stick" aria-hidden="true"><i></i></div><div class="pk-thumb-buttons">${btn('interact', 'A', undefined, { title: 'Interact' })}<button type="button" class="fu-touch-run" aria-label="Hold to run">B</button></div></div></section><div class="pk-placeboard" hidden>${icon('pin')}<strong></strong></div><section class="pk-photo" hidden>${btn('photo', 'Exit photo mode', undefined, { cls: 'pk-box' })}</section><section class="pk-fight" aria-label="Sloppymon battle" hidden></section><div class="pk-menu" hidden><section class="pk-start pk-box" role="dialog" aria-modal="true" aria-label="Start menu" hidden><header>${ball()} START</header><div class="pk-start-list"></div><p class="pk-start-tip"></p></section><section class="pk-sheet pk-box" role="dialog" aria-modal="true" aria-labelledby="fu-sheet-name" hidden><header class="pk-sheet-head"><span class="pk-screen-icon"></span><h2 id="fu-sheet-name"></h2>${btn('back', 'Back', undefined, { cls: 'pk-back', title: 'Go back' })}</header><div class="pk-body"></div></section></div><section class="pk-talk" role="dialog" aria-modal="true" aria-labelledby="pk-speaker" aria-describedby="pk-fullspeech" hidden><div class="pk-box pk-speechbox"><b class="pk-speaker" id="pk-speaker"></b><p id="fu-speech" aria-hidden="true"></p><span id="pk-fullspeech" class="pk-sr"></span><button type="button" data-fu="advance" class="pk-more" title="Continue dialogue" aria-label="Continue dialogue"><span aria-hidden="true">▼</span></button></div></section><aside class="pk-toast pk-box" role="status" aria-live="polite" hidden></aside>`;
+  root.classList.add('fu-root', 'pk-ui', 'gb-ui');
+  root.innerHTML = `${lcdDefs}<section class="pk-title" aria-label="SloppyMon title screen"><div class="pk-title-copy"><h1 class="pk-brand" aria-label="SloppyMon"><img src="${brandLogo}" alt="SloppyMon" width="${logoWidth}" height="${logoHeight}" draggable="false" decoding="async" /></h1><p class="pk-edition">${icon('electric')} Special Pikachu Edition</p><div class="pk-title-choices pk-box"></div><small class="pk-start-hint"><kbd>ENTER</kbd> START</small></div></section><section class="pk-field" hidden><div class="pk-field-open">${btn('start', ball() + ' <b>MENU</b>', undefined, { title: 'Open Start menu' })}</div><button type="button" class="fu-prompt pk-box" data-fu="interact" hidden><kbd>E</kbd><span></span></button><div class="pk-touch"><div class="fu-stick" aria-hidden="true"><i></i></div><div class="pk-thumb-buttons">${btn('interact', 'A', undefined, { title: 'Interact' })}<button type="button" class="fu-touch-run" aria-label="Hold to run">B</button></div></div></section><div class="pk-placeboard" hidden>${icon('pin')}<strong></strong></div><section class="pk-photo" hidden>${btn('photo', 'Exit photo mode', undefined, { cls: 'pk-box' })}</section><section class="pk-fight" tabindex="-1" aria-label="Pokémon battle" hidden></section><div class="pk-menu" hidden><section class="pk-start pk-box" role="dialog" aria-modal="true" aria-label="Start menu" hidden><header>${ball()} START</header><div class="pk-start-list"></div><p class="pk-start-tip"></p></section><section class="pk-sheet pk-box" role="dialog" aria-modal="true" aria-labelledby="fu-sheet-name" hidden><header class="pk-sheet-head"><span class="pk-screen-icon"></span><h2 id="fu-sheet-name"></h2>${btn('back', 'Back', undefined, { cls: 'pk-back', title: 'Go back' })}</header><div class="pk-body"></div></section></div><section class="pk-talk" role="dialog" aria-modal="true" aria-labelledby="pk-speaker" aria-describedby="pk-fullspeech" hidden><div class="pk-box pk-speechbox"><b class="pk-speaker" id="pk-speaker"></b><p id="fu-speech" aria-hidden="true"></p><span id="pk-fullspeech" class="pk-sr" aria-live="polite" aria-atomic="true"></span><button type="button" data-fu="advance" class="pk-more" title="Continue dialogue" aria-label="Continue dialogue"><span aria-hidden="true">▼</span></button></div></section><aside class="pk-toast pk-box" role="status" aria-atomic="true" hidden><span aria-hidden="true"></span><span class="pk-sr"></span></aside>`;
   const q = (s) => root.querySelector(s),
     field = q('.pk-field'),
+    world = root.parentElement?.querySelector('#world'),
     title = q('.pk-title'),
     titleButtons = q('.pk-title-choices'),
     menuEl = q('.pk-menu'),
@@ -126,19 +139,63 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     ptext = q('#fu-speech'),
     talkPrinter = printer(win, ptext),
     toast = q('.pk-toast'),
-    toastPrinter = printer(win, toast),
+    toastPrinter = printer(win, toast.firstElementChild),
     board = q('.pk-placeboard'),
     prompt = q('.fu-prompt'),
     con = q('.pk-fight'),
     resetThumb = thumbInput(root, dispatch);
+  const media = win.matchMedia?.(touchLayout);
+  const applyHints = (touch) => {
+    if (info.touchHints === touch) return;
+    info.touchHints = touch;
+    const hints = controlHints(touch);
+    prompt.querySelector('kbd').textContent = hints.interact;
+    const hint = q('.pk-start-hint');
+    hint.firstElementChild.textContent = hints.start;
+    hint.lastChild.textContent = touch ? ' A CHOICE' : ' TO CHOOSE';
+    world?.setAttribute('aria-label', hints.landscape);
+    root.dataset.inputHints = touch ? 'touch' : 'keys';
+    // A modality change can be the pointerdown of a tap. Do not detach its button before click.
+    const legend = menu === 'settings' && q('.pk-key-legend');
+    if (legend) {
+      legend.innerHTML = legendRows(touch);
+      lastBody = bodyHTML();
+    }
+    if (!toast.hidden && noticeByInput) {
+      const text = noticeByInput(touch);
+      toast.lastElementChild.textContent = text;
+      toastPrinter.set(text, info.textSpeed, true);
+    }
+  };
+  const layoutHints = () => applyHints(!!media?.matches);
+  media?.addEventListener?.('change', layoutHints);
+  win.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') applyHints(true);
+      else if (e.pointerType === 'mouse' && !media?.matches) applyHints(false);
+    },
+    true,
+  );
+  win.addEventListener(
+    'keydown',
+    (e) => {
+      if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        /^(Key[A-Z]|Arrow(Up|Down|Left|Right)|Enter|Escape|Space|Shift(Left|Right))$/.test(e.code)
+      )
+        applyHints(false);
+    },
+    true,
+  );
+  layoutHints();
   const fight = fightView(con, dispatch, cursor, () => info);
   const sound = (kind) => {
     if (!info.muted) dispatch('menu-sound', kind);
   };
-  const visible = (el) =>
-    el &&
-    !el.closest('[hidden],[inert]') &&
-    !(el.disabled || el.getAttribute('aria-disabled') === 'true');
+  const visible = (el) => el && !el.disabled && !el.closest('[hidden],[inert]');
   const items = (host) =>
     host
       ? [...(host.querySelector('[data-exclusive]') || host).querySelectorAll(selector)].filter(
@@ -165,12 +222,17 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       old?.classList.remove('pk-current');
       n.classList.add('pk-current');
     }
+    if (n.matches('.pk-dex-row') && n.tabIndex !== 0) {
+      const lastRow = region.querySelector('.pk-dex-row[tabindex="0"]');
+      if (lastRow) lastRow.tabIndex = -1;
+      n.tabIndex = 0;
+    }
     mem.set(viewKey, signature(n));
     if (menu === 'start') q('.pk-start-tip').textContent = help[n.dataset.val] || '';
     if (fight.active) fight.focus();
   }
-  function nav(direction) {
-    const all = items(region);
+  function nav(direction, tab = false) {
+    const all = items(region).filter((n) => !tab || n.tabIndex >= 0);
     if (!all.length) return;
     const node =
         all.find((e) => e === doc.activeElement) ||
@@ -178,7 +240,22 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         all[0],
       i = all.indexOf(node);
     const scope = node.closest('[data-cols]');
-    const cols = Number(scope?.dataset.cols) || 1;
+    const cols =
+      (scope && Number(win.getComputedStyle(scope).getPropertyValue('--nav-cols'))) ||
+      Number(scope?.dataset.cols) ||
+      1;
+    // The command pad is physically 2×2, even when a trainer locks RUN.
+    if (!tab && scope?.classList.contains('pk-command-grid')) {
+      const slots = [...scope.children],
+        slot = slots.indexOf(node),
+        vertical = direction === 'up' || direction === 'down',
+        next = slots[vertical ? (slot + 2) % 4 : slot + (slot % 2 ? -1 : 1)];
+      if (visible(next)) {
+        focus(next);
+        sound('move');
+      }
+      return;
+    }
     let delta =
       direction === 'up' ? -cols : direction === 'down' ? cols : direction === 'left' ? -1 : 1;
     if (cols === 1) delta = direction === 'up' || direction === 'left' ? -1 : 1;
@@ -191,7 +268,13 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (root.dataset.mode !== mode) root.dataset.mode = mode;
     root.classList.toggle('pk-reduced', !!info.reduced);
     title.hidden = mode !== 'title' || !!menu;
-    field.hidden = mode !== 'play' || !!menu || !!talk || battling || photo;
+    const leaving = mode !== 'play' || !!menu || !!talk || battling || photo,
+      returning = field.hidden && !leaving;
+    if (!field.hidden && leaving)
+      fieldOpener = field.contains(doc.activeElement) ? doc.activeElement : null;
+    field.hidden = leaving;
+    // The canvas is decorative behind UI, but still takes camera gestures in photo mode.
+    if (world) world.inert = leaving && !photo;
     menuEl.hidden = !menu;
     start.hidden = menu !== 'start';
     sheet.hidden = !menu || menu === 'start';
@@ -205,13 +288,20 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (!field.hidden && mode === 'play') {
       region = null;
       viewKey = '';
+      if (returning) {
+        focus(
+          visible(fieldOpener) && fieldOpener.getClientRects().length ? fieldOpener : world,
+          false,
+        );
+        fieldOpener = null;
+      }
     }
   }
   function setState(next) {
     if (next && Array.isArray(next.party)) state = next;
   }
   function drawTitle() {
-    const html = `${hasSave ? menuRow('continue', 'CONTINUE') : ''}${menuRow(hasSave ? 'fresh' : 'new', 'NEW GAME')}${menuRow('open', 'OPTIONS', 'settings')}${menuRow('prologue', 'OPENING MOVIE')}`;
+    const html = `${hasSave ? menuRow('continue', 'CONTINUE') : ''}${menuRow(occupied ? 'fresh' : 'new', 'NEW GAME')}${menuRow('open', 'OPTIONS', 'settings')}${menuRow('prologue', 'OPENING MOVIE')}`;
     if (html !== lastTitle) {
       titleButtons.innerHTML = lastTitle = html;
     }
@@ -251,7 +341,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         bag: 'Bag',
         save: 'Save',
         card: 'Trainer Card',
-        guide: 'Sloppydex',
+        guide: 'Pokédex',
         notes: 'Adventure notes',
         map: 'Town Map',
         settings: 'Options',
@@ -262,6 +352,17 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (heading.textContent !== name) heading.textContent = name;
     const key = menu + (local.section ? ':' + local.section : '');
     sheet.dataset.page = menu;
+    // Reading a long page is an action, too. Its own viewport gets native keyboard scrolling.
+    if (readingPages.has(menu)) {
+      body.tabIndex = 0;
+      body.setAttribute('data-reader', '');
+      body.setAttribute('data-initial', '');
+      body.setAttribute('role', 'region');
+      body.setAttribute('aria-label', name);
+    } else if (body.hasAttribute('data-reader')) {
+      for (const a of ['tabindex', 'data-reader', 'data-initial', 'role', 'aria-label'])
+        body.removeAttribute(a);
+    }
     const html = bodyHTML();
     if (lastBody !== html || force) {
       const scroll = body.scrollTop,
@@ -313,10 +414,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     layout();
     if (mode === 'title') cursor('title', titleButtons);
     else if (battling && !fight.busy) cursor('battle-' + fight.mode, fight.region);
-    else {
-      region = null;
-      focus(root.parentElement?.querySelector('#world'));
-    }
+    else region = null;
   }
   function leave() {
     dispatch('close');
@@ -381,9 +479,10 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     }
   }
   const api = {
-    title(exists = false) {
+    title(exists = false, hasStoredJourney = exists) {
       mode = 'title';
       hasSave = !!exists;
+      occupied = !!hasStoredJourney;
       battling = false;
       photo = false;
       fight.show(null);
@@ -413,6 +512,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       win.clearTimeout(arriveTimer);
       arriveTimer = win.setTimeout(() => (board.hidden = true), 2700);
     },
+    touchHints() {
+      return !!info.touchHints;
+    },
     prompt(s = '') {
       const text = words(s).trim();
       if (prompt.lastElementChild.textContent !== text) prompt.lastElementChild.textContent = text;
@@ -423,13 +525,15 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       stack = [];
       const full = words(s);
       talk = { i: 0, parts: splitSpeech(full, win.innerWidth < 560 ? 145 : 250) };
-      q('#pk-speaker').textContent = words(name) || 'Sloppymon';
+      q('#pk-speaker').textContent = words(name) || 'Pokémon';
       toast.hidden = true;
       layout();
       showLine();
       cursor('speech', talkEl);
     },
     toast(s) {
+      noticeByInput = typeof s === 'function' ? s : null;
+      if (noticeByInput) s = noticeByInput(!!info.touchHints);
       if (!s) {
         toast.hidden = true;
         return;
@@ -437,6 +541,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       if (talk || battling) return;
       toast.hidden = false;
       toastPrinter.clear();
+      toast.lastElementChild.textContent = words(s);
       toastPrinter.set(s, info.textSpeed, info.reduced);
       win.clearTimeout(noteTimer);
       noteTimer = win.setTimeout(() => (toast.hidden = true), clampTime(words(s).length));
@@ -507,6 +612,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       case 'new':
       case 'continue':
       case 'prologue':
+      case 'music-files':
+      case 'music-reset':
       case 'sound':
       case 'reduced':
       case 'photo':
@@ -531,6 +638,15 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         if (quantity > 0) dispatch('buy', { item: value, quantity });
         break;
       }
+      case 'care-pick':
+        local.careSlot = Number(value);
+        local.section = 'care-confirm';
+        renderPage(true, 'care-board:' + value);
+        break;
+      case 'care-board':
+      case 'care-collect':
+        if (menu === 'daycare') dispatch(op, op === 'care-board' ? Number(value) : undefined);
+        break;
       case 'shop-stock':
         local.section = 'stock';
         renderPage(true, 'stock:' + (local.stock || 'balls'));
@@ -542,8 +658,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         renderPage(true, 'buy:' + value);
         break;
       case 'qty':
-        local.qty = Math.max(1, Math.min(99, (local.qty || 1) + Number(value)));
-        renderPage(true, 'qty:' + value);
+        if (changeQuantity(body, state, local, Number(value))) lastBody = bodyHTML();
         break;
       case 'pc-party':
         local.deposit = Number(value);
@@ -565,6 +680,13 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         dispatch('text-speed', value);
         renderPage(true, 'speed:' + value);
         break;
+      case 'event-edition':
+        setEnhancedEvents(value === 'on');
+        renderPage(true, 'event-edition:' + value);
+        break;
+      case 'exp-share':
+        if ((info.expShare !== false) !== (value === 'on')) dispatch('exp-share', value === 'on');
+        break;
       case 'anim':
         if (info.reduced !== (value === 'off')) dispatch('reduced', value === 'off');
         break;
@@ -580,7 +702,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         break;
       case 'town':
         local.town = value;
-        renderPage(true);
+        renderPage(true, 'town:' + value);
         break;
       case 'member':
         local.member = +value;
@@ -607,7 +729,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
             ...(state.party || []).map((m) => m.species),
           ].includes(value)
         ) {
-          api.toast('No data for this Sloppymon yet.');
+          api.toast('No data for this Pokémon yet.');
           break;
         }
         local.dex = value;
@@ -629,6 +751,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       case 'item':
         local.item = value;
         renderPage(true, `item:${value}`);
+        break;
+      case 'play-flute':
+        if (menu === 'bag' && local.pocket === 'key' && local.item === 'flute') dispatch(op);
         break;
       case 'use-item':
         local.section = 'use';
@@ -655,7 +780,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   }
   root.addEventListener('click', (e) => {
     const n = e.target.closest?.('[data-fu]');
-    if (!n || !visible(n)) return;
+    if (!visible(n) || n.getAttribute('aria-disabled') === 'true') return;
+    if (field.contains(n) && doc.activeElement !== n) focus(n, false);
     if (
       region?.querySelector('[data-exclusive]') &&
       !items(region).includes(n) &&
@@ -680,7 +806,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       e.pointerType === 'mouse' &&
       n !== doc.activeElement
     ) {
-      focus(n);
+      focus(n, false);
       mark(n);
     }
   });
@@ -689,7 +815,21 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (f === 'town') local.town = e.target.value;
     else if (['deposit', 'swap'].includes(f)) local[f] = Number(e.target.value);
     else return;
-    renderPage(true);
+    // Never detach an active native picker. Only its dependent display and actions change.
+    const next = doc.createElement('template'),
+      previous = doc.activeElement;
+    next.innerHTML = lastBody = bodyHTML();
+    const parts =
+      f === 'town'
+        ? ['.pk-map-display', '.pk-map-choice p', '[data-fu=travel]']
+        : f === 'deposit'
+          ? ['.pk-pc-party', '[data-fu=deposit]']
+          : ['[data-fu=withdraw]'];
+    for (const s of parts) {
+      const replacement = next.content.querySelector(s);
+      if (replacement) body.querySelector(s)?.replaceWith(replacement);
+    }
+    if (!previous.isConnected) cursor(viewKey, sheet, signature(previous));
   });
   win.addEventListener(
     'keydown',
@@ -709,12 +849,26 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         const viewer = doc.querySelector('.sp-card'),
           movie = doc.querySelector('.prologue');
         if (!viewer && !movie) return;
+        if (code === 'Tab' && movie) {
+          consume();
+          const next = movie.querySelector('.pro-next'),
+            skip = movie.querySelector('.pro-skip');
+          focus(
+            doc.activeElement === next
+              ? skip
+              : doc.activeElement === skip || e.shiftKey
+                ? next
+                : skip,
+          );
+          return;
+        }
         if (cancel) {
           consume();
           if (!e.repeat)
             (viewer?.querySelector('button') || movie?.querySelector('.pro-skip'))?.click();
           return;
         }
+        if (viewer && code === 'Space' && doc.activeElement?.matches('.sp-layout')) return;
         if (confirm) {
           consume();
           if (!e.repeat) {
@@ -749,27 +903,49 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         return;
       }
       if (!menu && !talk && !battling && mode === 'play' && !photo) {
-        if (['Enter', 'Escape'].includes(code)) {
+        const button = field.contains(doc.activeElement) && doc.activeElement.matches('button');
+        if (code === 'Escape' || (code === 'Enter' && !button)) {
           consume();
           if (!e.repeat) fieldOpen();
         }
         return;
       }
       if (photo && !menu && !talk) {
-        if (cancel || confirm) {
+        if (code === 'Tab') {
+          consume();
+          focus(q('.pk-photo button'));
+        } else if (cancel || confirm) {
           consume();
           if (!e.repeat) dispatch('close');
         }
         return;
       }
-      if (!menu && !talk && mode === 'title' && !titleButtons.children.length) return;
+      if (
+        !menu &&
+        !talk &&
+        mode === 'title' &&
+        (!titleButtons.children.length ||
+          code === 'Tab' ||
+          (doc.activeElement !== doc.body && !title.contains(doc.activeElement)))
+      )
+        return;
       if (battling && fight.busy && !talk) {
-        if (dir || cancel || confirm || /^Digit[1-4]$/.test(code)) {
+        if (code === 'Tab' || dir || cancel || confirm || /^Digit[1-4]$/.test(code)) {
           consume();
+          if (code === 'Tab') focus(con.querySelector('.ev-skip-ball:not([hidden])') || con, false);
           if (confirm) fight.skip();
         }
         return;
       }
+      // Let the platform open, navigate and dismiss its picker (including type-ahead).
+      // Once collapsed, Tab moves within the sheet; Escape/Backspace leaves the sheet.
+      const select = doc.activeElement;
+      if (
+        select?.matches('select[data-fu-select]') &&
+        (!['Tab', 'Escape', 'Backspace'].includes(code) ||
+          (win.CSS?.supports('selector(select:open)') && select.matches(':open')))
+      )
+        return;
       if (cancel) {
         consume();
         if (!e.repeat) {
@@ -784,15 +960,30 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         return;
       }
       if (
-        dir &&
-        doc.activeElement?.tagName === 'SELECT' &&
-        ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(code)
+        doc.activeElement?.matches('.pk-dex-row') &&
+        ['Home', 'End', 'PageUp', 'PageDown'].includes(code)
       ) {
         consume();
-        const n = doc.activeElement,
-          l = n.options.length;
-        n.selectedIndex = (n.selectedIndex + (dir === 'left' ? -1 : 1) + l) % l;
-        n.dispatchEvent(new win.Event('change', { bubbles: true }));
+        const row = doc.activeElement,
+          ledger = row.parentElement,
+          rows = [...ledger.children],
+          page = Math.max(1, Math.floor(ledger.clientHeight / row.offsetHeight)),
+          step = code === 'PageUp' ? -page : page,
+          i =
+            code === 'Home'
+              ? 0
+              : code === 'End'
+                ? rows.length - 1
+                : Math.max(0, Math.min(rows.length - 1, rows.indexOf(row) + step));
+        focus(rows[i]);
+        return;
+      }
+      if (
+        menu &&
+        body.contains(doc.activeElement) &&
+        scrollReading(body, code, e.shiftKey, doc.activeElement === body)
+      ) {
+        consume();
         return;
       }
       if (dir && menu === 'map' && doc.activeElement?.dataset.fu === 'town') {
@@ -823,14 +1014,16 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         return;
       }
       if (code === 'Tab') {
+        if (battling && fight.mode === 'command' && !menu && !talk) return;
         consume();
-        nav(e.shiftKey ? 'left' : 'right');
+        nav(e.shiftKey ? 'left' : 'right', true);
         return;
       }
       if (confirm) {
         consume();
         if (e.repeat) return;
         const n = items(region).find((b) => b === doc.activeElement) || items(region)[0];
+        if (n?.getAttribute('aria-disabled') === 'true') return;
         if (n?.dataset.fu) {
           sound('confirm');
           act(n.dataset.fu, n.dataset.val);

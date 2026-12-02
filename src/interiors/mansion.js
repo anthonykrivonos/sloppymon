@@ -1,4 +1,4 @@
-// The Sloppymon Mansion on Cinnabar: a ruin. Cracked walls, broken columns, a great stair with
+// The Pokémon Mansion on Cinnabar: a ruin. Cracked walls, broken columns, a great stair with
 // steps missing, the statues with their secret switches, and the journals left on the tables.
 import { Room, PI, TAU, arc, dice } from './kit.js';
 import { shell, tiles, ink, FLOOR } from './shell.js';
@@ -148,7 +148,7 @@ export function ivy(r, x, z, h, seed, face) {
   }
 }
 
-/** The Sloppymon Mansion. */
+/** The Pokémon Mansion. */
 export function mansion() {
   const r = new Room(),
     north = -5.3,
@@ -457,7 +457,7 @@ export function mansion() {
     -5.4,
     -1.6,
     'Journal',
-    'Midsummer. Deep in a far jungle we met a Sloppymon that no register holds: small, quick, the colour of dawn. We have named it Mew.',
+    'Midsummer. Deep in a far jungle we met a Pokémon that no register holds: small, quick, the colour of dawn. We have named it Mew.',
     { reach: 1.5, h: 1.4 },
   );
   r.use(
@@ -489,7 +489,7 @@ export function mansion() {
         x,
         z,
         'Statue',
-        'A stone Sloppymon with ruby eyes. Its tongue is a switch. You press it: far off something heavy slides, and stops.',
+        'A stone Pokémon with ruby eyes. Its tongue is a switch. You press it: far off something heavy slides, and stops.',
         { reach: 1.5, h: 1.8 },
       );
   // Half the steps of the great stair have fallen through; the other half still carry.

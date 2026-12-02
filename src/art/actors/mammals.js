@@ -63,7 +63,7 @@ import {
   marking,
 } from './kit.js';
 const side = S;
-// Ickatchu and Raichu.
+// Pikachu and Raichu.
 function pika(g, n) {
   const rai = n === 'raichu',
     ground = rai ? '#eca443' : '#f8ce43',
@@ -110,7 +110,7 @@ function pika(g, n) {
       ),
     );
   });
-  sculpt(B, rai ? 'raichu body' : 'Ickatchu body', br.shape, 0, 0, 0, ...br, saddle, 0, 0, 0, 64);
+  sculpt(B, rai ? 'raichu body' : 'pikachu body', br.shape, 0, 0, 0, ...br, saddle, 0, 0, 0, 64);
   if (rai) patch(B, O, br, 0, -0.14, 0.97, 1.08, fur('#fff1b8', 0.012));
   // The brown bands are pigment within the dorsal guard coat, not strips over it.
   for (const s of sides) {
@@ -218,7 +218,7 @@ function pika(g, n) {
       lat = Math.asin(Math.max(-1, Math.min(1, y)));
     return ease((1 - ((lon - 0.984) / 0.35) ** 2 - ((lat + 0.26) / 0.32) ** 2) * 2.95);
   });
-  sculpt(h, rai ? 'raichu head' : 'Ickatchu head', r.shape, 0, 0, 0, ...r, pouch, 0, 0, 0, 88);
+  sculpt(h, rai ? 'raichu head' : 'pikachu head', r.shape, 0, 0, 0, ...r, pouch, 0, 0, 0, 88);
   for (const s of sides) {
     const e = joint(
       h,
@@ -2286,7 +2286,7 @@ function nidoRoyal(g, male, c, inner, spot, bel) {
 }
 export const mammalModels = {};
 for (const [names, fn] of [
-  ['Ickatchu raichu', pika],
+  ['pikachu raichu', pika],
   ['eevee jolteon vaporeon flareon', eevee],
   ['rattata raticate', rat],
   [

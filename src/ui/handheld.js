@@ -78,14 +78,14 @@ export const words = (x) =>
     : Array.isArray(x)
       ? x.map(words).join(' ')
       : String(x?.text ?? x?.message ?? x ?? '');
-export function focus(node) {
+export function focus(node, reveal = true) {
   if (!node || node.disabled || !node.isConnected) return;
   try {
     node.focus({ preventScroll: true });
   } catch {
     node.focus?.();
   }
-  node.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  if (reveal) node.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
 }
 export function printer(win, node) {
   let timer = 0,
@@ -199,19 +199,34 @@ export function thumbInput(root, dispatch) {
     run.classList.add('held');
     dispatch('sprint', true);
   };
-  for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    stick.addEventListener(evt, (e) => {
-      if (e.pointerId === move) resetMove();
-    });
-    run.addEventListener(evt, (e) => {
-      if (e.pointerId === sprint) resetRun();
-    });
-  }
+  const win = root.ownerDocument.defaultView;
+  const release = (e) => {
+    if (e.pointerId === move) resetMove();
+    if (e.pointerId === sprint) resetRun();
+  };
+  // Capture can fail or be transferred. End only the finger which lifted, even outside the pad.
+  for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    win.addEventListener(evt, release, true);
+  run.addEventListener('keydown', (e) => {
+    if (!['Space', 'Enter'].includes(e.code)) return;
+    e.preventDefault();
+    if (sprint !== null || e.repeat) return;
+    sprint = e.code;
+    run.classList.add('held');
+    dispatch('sprint', true);
+  });
+  run.addEventListener('keyup', (e) => {
+    if (e.code === sprint) resetRun();
+  });
+  run.addEventListener('blur', () => {
+    if (typeof sprint === 'string') resetRun();
+  });
   const reset = () => {
     resetMove();
     resetRun();
   };
-  root.ownerDocument.defaultView.addEventListener('blur', reset);
+  win.addEventListener('blur', reset);
+  win.addEventListener('pagehide', reset);
   root.ownerDocument.addEventListener('visibilitychange', () => {
     if (root.ownerDocument.hidden) reset();
   });

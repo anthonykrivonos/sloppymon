@@ -1,5 +1,5 @@
-// The rooms behind Kanto's doors. Each kind of building is the room it is in Sloppymon Yellow:
-// a Sloppymon Center, a Sloppy Mart, Oak's lab, a gym with its own trial. A room is a set seen from
+// The rooms behind Kanto's doors. Each kind of building is the room it is in Pokémon Yellow:
+// a Pokémon Center, a Poké Mart, Oak's lab, a gym with its own trial. A room is a set seen from
 // the open south side: floor at y = 0, three walls, the door mat in the middle of the south
 // edge. The builder and the furniture live in src/interiors/.
 import { buildings } from './atlas.js';
@@ -12,6 +12,7 @@ import { home } from './interiors/homes.js';
 import { redsRoom } from './interiors/upstairs.js';
 import { rival, cottage } from './interiors/cottages.js';
 import { plainHouse } from './interiors/houses.js';
+import { dayCareRoom, passageFor, undergroundRoom } from './interiors/route-services.js';
 import { bikeShop, gameCorner, prizeCorner, diner, hotel } from './interiors/shops.js';
 import {
   dojo,
@@ -24,7 +25,8 @@ import {
   guru,
 } from './interiors/places.js';
 import { museum, museumFloor } from './interiors/museum.js';
-import { tower, towerFloor } from './interiors/tower.js';
+import { tower } from './interiors/tower.js';
+import { towerFloor } from './interiors/tower-upper.js';
 import { silph } from './interiors/silph.js';
 import { department, storeFloor } from './interiors/department.js';
 import { safari } from './interiors/safari.js';
@@ -39,6 +41,7 @@ import { gymSaffron } from './interiors/gym-saffron.js';
 import { gymCinnabar } from './interiors/gym-cinnabar.js';
 import { gymViridian } from './interiors/gym-viridian.js';
 import { roster } from './interiors/trainers.js';
+import { cavern } from './interiors/cerulean-cave.js';
 
 // The colour that stands for each kind of room, and for each gym.
 const accents = {
@@ -88,6 +91,10 @@ const PLACES = [
 const placeOf = (b) => PLACES.find(([re]) => re.test(`${b.id} ${b.label}`.toLowerCase()));
 const ordinary = (b) => b.kind === 'cottage' && !FIRST.has(b.id) && !placeOf(b);
 function townHouse(b, floor) {
+  // Dispatch by exact address without re-numbering the other cottages in their towns.
+  const passage = passageFor(b.id);
+  if (passage) return undergroundRoom(b, floor, passage);
+  if (b.id === 'day-care') return dayCareRoom();
   if (FIRST.has(b.id)) return cottage(b);
   const place = placeOf(b);
   if (place) return place[1](b, floor);
@@ -100,6 +107,7 @@ function townHouse(b, floor) {
 }
 // A design is called with the building and the floor wanted. Most buildings have one floor.
 const designs = {
+  cavern,
   home: (b, floor) => (floor === 2 ? redsRoom() : home()),
   rival,
   lab,
@@ -116,7 +124,7 @@ const designs = {
   gym: (b) => (gyms[b.town] || gyms.pewter)[0](b),
 };
 // How many floors the buildings of a kind have, where it is more than one.
-const FLOORS = { home: 2, department: 4, tower: 4, silph: 4, museum: 2, mansion: 3 };
+const FLOORS = { home: 2, department: 4, tower: 7, silph: 4, museum: 2, mansion: 3, cavern: 2 };
 // A cottage is the Game Corner when the town plan names it so; under it is the hideout.
 const isPlace = (b, design) =>
   b.kind === 'cottage' && !FIRST.has(b.id) && placeOf(b)?.[1] === design;
@@ -125,7 +133,8 @@ const isPlace = (b, design) =>
  * number says nothing about height (the Game Corner's floor 2 is its cellar).
  */
 export function floorsOf(b) {
-  return isPlace(b, gameCorner) ? 2 : isPlace(b, teaMansion) ? 3 : FLOORS[b.kind] || 1;
+  if (passageFor(b.id)) return 2;
+  return isPlace(b, gameCorner) ? 7 : isPlace(b, teaMansion) ? 3 : FLOORS[b.kind] || 1;
 }
 /**
  * The trainers who fight on one floor of a building, for the game's rules:
@@ -197,7 +206,7 @@ export function interiorFor(b, floor) {
     obj: room.obj,
     npc: room.npc ? { ...room.npc } : unaware ? wayOn(made.spots) : null,
     exit: floor === 1 ? { x: 0, z: 4.74 } : null,
-    label: b.label,
+    label: b.kind === 'tower' && floor === 1 && !unaware ? 'Pokémon Tower · 1F · Memorial hall' : room.label || b.label,
     accent:
       b.kind === 'gym' ? (gyms[b.town] || gyms.pewter)[1] : accents[b.kind] || accents.cottage,
     bounds: room.bounds,
@@ -207,6 +216,7 @@ export function interiorFor(b, floor) {
       c.team && !isChallenger(c.id) ? { ...c, team: undefined } : { ...c },
     ),
     spots: [...made.spots, ...(room.things ? room.things(b) : [])],
+    ...(room.spinner && {spinner:room.spinner}),
     warps: made.warps,
   };
 }

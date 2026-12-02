@@ -1,0 +1,82 @@
+.center-care {
+  position: absolute;
+  inset: 0;
+  z-index: 36;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+  pointer-events: auto;
+  color: #253b3a;
+  font:
+    600 15px system-ui,
+    sans-serif;
+}
+.center-care-card {
+  min-width: min(300px, 93vw);
+  max-width: calc(100% - 20px);
+  background: #f7f5e7;
+  border: 3px double #43534c;
+  border-radius: 8px;
+  box-shadow: 0 3px 14px #13191377;
+  padding: 8px 16px 10px;
+}
+.center-care header {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #88463e;
+}
+.center-care p {
+  font-size: 17px;
+  margin: 3px 0;
+  line-height: 1.2;
+}
+.center-care small {
+  color: #566660;
+  font-size: 12px;
+}
+.center-care-card > div {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.center-care button {
+  font: inherit;
+  padding: 6px 12px;
+  min-height: 36px;
+  background: #e4ecdd;
+  border: 1px solid #718071;
+  border-radius: 4px;
+  color: #20322a;
+  cursor: pointer;
+}
+.center-care button:focus-visible {
+  outline: 3px solid #78621d;
+  outline-offset: 1px;
+}
+.center-care button[hidden] {
+  display: none;
+}
+.center-care:has([data-care='done']:not([hidden])) header {
+  color: #336b46;
+}
+@media (max-height: 480px) {
+  .center-care {
+    justify-content: flex-end;
+    padding: 6px;
+  }
+  .center-care-card {
+    min-width: 0;
+  }
+  .center-care-card > div {
+    margin-top: 2px;
+  }
+  .center-care p {
+    font-size: 14px;
+  }
+  .center-care button {
+    min-height: 32px;
+  }
+}

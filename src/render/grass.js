@@ -2,10 +2,11 @@
 // near; all tufts are one drawing, and so are all flowers. Close by the lawn is full, farther
 // off it thins out, each tuft sinking into the ground before it goes. A tuft takes the colour of
 // the ground it grows from, bends with the wind in passing gusts, and leans away from the
-// player's feet. Tall grass grows where wild Sloppymon live, as thick as it is in the games.
+// player's feet. Tall grass grows where wild Pokémon live, as thick as it is in the games.
 import * as T from 'three';
 import { fadeNearCamera } from '../dissolve.js';
 import { pictureTags } from './optics.js';
+import { meadowBlades } from './meadow-blades.js';
 import { field, lawnGLSL, lawnSamples, meshHeight, steepness } from './ground.js';
 import { roadDistance, shore, insideBuilding, grassHabitat, noise, rand32 } from '../atlas.js';
 
@@ -14,43 +15,6 @@ const TILE = 4,
   FAR = 20,
   NEAR = 7.5,
   petals = ['#fff6e6', '#ffd257', '#ff9dbb', '#cfaef2', '#ff7a66'].map((c) => new T.Color(c));
-// One tuft: blades fanning out from a point. Across a blade is measured in blade widths, its
-// lean and height in tuft heights, so one shape serves lawn and tall grass.
-function tuft() {
-  const rng = rand32(17115),
-    position = [],
-    lean = [],
-    blade = [],
-    index = [];
-  for (let b = 0; b < 7; b++) {
-    const a = (b / 7) * 6.283 + rng() * 1.35,
-      out = [Math.cos(a), Math.sin(a)],
-      side = [-out[1], out[0]],
-      tilt = 0.15 + rng() * 0.55,
-      tall = 0.48 + rng() * 0.65,
-      start = 1.5 + rng() * 4.5,
-      twist = (rng() - 0.5) * 0.32,
-      tint = rng(),
-      k = position.length / 3;
-    // Two points at the foot, two half way up, one at the tip, which leans farthest.
-    for (const [across, up, reach] of [
-      [-1, 0, 0],
-      [1, 0, 0],
-      [-0.62, 0.5 * tall, 0.36 * tilt],
-      [0.62, 0.5 * tall, 0.36 * tilt],
-      [0, tall, tilt],
-    ]) {
-      position.push(side[0] * across + out[0] * start, up, side[1] * across + out[1] * start);
-      lean.push(
-        out[0] * reach + side[0] * twist * up * up,
-        out[1] * reach + side[1] * twist * up * up,
-      );
-      blade.push(out[0], out[1], across, tint);
-    }
-    index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4);
-  }
-  return { position, lean, blade, index };
-}
 // One flower: a stem, five petals and a heart. `lean` carries what the vertex is: its second
 // number is 0 for the stem, 1 for a petal, 2 for the heart.
 function flower() {
@@ -82,11 +46,26 @@ attribute vec4 aLook; // width, height, turn, and a number that tells one plant 
 attribute vec2 lean;
 uniform vec4 uWind;   // direction x, z; clock; strength
 uniform vec3 uPlayer;
+uniform vec4 uBrush; // actual head xz, radius, strength; zero for still or low detail
+uniform vec2 uTrailEnd;
 varying vec3 vLeaf, vBladeN;
 varying vec2 vBladeMark;
 // How much of its size a plant has at this distance: it sinks into the ground before it goes.
 float grown() {
 	return 1.0 - smoothstep( 0.76 * aRoot.w, aRoot.w, distance( aRoot.xz, uPlayer.xz ) );
+}
+// The animal parts stems sideways as it passes; the older end stands back up first.
+// The offset only affects stems inside the swept contact, not every blade on screen.
+vec3 brushed() {
+  if (uBrush.w < .001) return vec3(0.);
+  vec2 span=uBrush.xy-uTrailEnd, root=aRoot.xz-uTrailEnd;
+  float along=clamp(dot(root,span)/max(.0001,dot(span,span)),0.,1.);
+  vec2 offset=root-span*along;
+  float rr=dot(offset,offset)/(uBrush.z*uBrush.z);
+  if(rr>=1.) return vec3(0.);
+  float force=(1.-smoothstep(.02,1.,rr))*uBrush.w*mix(.45,1.,along);
+  vec2 direction=offset+.24*span+.002*vec2(cos(aLook.z),sin(aLook.z));
+  return vec3(direction*inversesqrt(max(.00001,dot(direction,direction)))*force,force);
 }
 // How far the tip is pushed aside, in plant heights: gusts that travel over the land, and the
 // player's feet.
@@ -100,32 +79,41 @@ vec2 turned( vec2 v ) {
 	return vec2( co * v.x - si * v.y, si * v.x + co * v.y );
 }`;
 const tuftGLSL = /* glsl */ `
-	float tip = position.y, size = grown();
-	vec2 spread = turned( position.xz * aLook.x + lean * aLook.y ) + pushed() * aLook.y * tip * tip;
-	vec3 transformed = vec3( aRoot.x + spread.x * size, aRoot.y + tip * aLook.y * size, aRoot.z + spread.y * size );
+	float tip=mod(blade.w,2.), size=grown();
+	vec3 contact=brushed();
+	vec2 force=pushed()+contact.xy*.94;
+	vec2 spread=turned(position.xz*aLook.x+lean*aLook.y)+force*aLook.y*tip*tip;
+	vec3 transformed=vec3(aRoot.x+spread.x*size,aRoot.y+position.y*aLook.y*size*(1.-.44*contact.z*tip),aRoot.z+spread.y*size);
 	// The colour of the lawn underneath, darker at the foot and sunlit at the tip; tall grass is
 	// a deeper green.
 	vec2 fieldUv = ( aRoot.xz - vec2( ${field.left.toFixed(1)}, ${field.top.toFixed(1)} ) ) / vec2( ${field.width.toFixed(1)}, ${field.depth.toFixed(1)} );
 	vec4 wide = textureLod( detailMap, aRoot.xz * ${lawnSamples.wide}, 0.0 );
 	vec4 mid = textureLod( detailMap, aRoot.xz * ${lawnSamples.mid} + wide.rg * ${lawnSamples.warp}, 0.0 );
 	vec3 leaf = lawnTone( textureLod( landMap, fieldUv, 0.0 ).rgb, wide, mid );
-	float variation=fract(aLook.w+.79*blade.w),straw=smoothstep(.76,1.,variation)*smoothstep(.38,.88,tip);
-	leaf*=mix(vec3(.78,.91,.83),vec3(1.23,1.1,.88),variation);
-	leaf=mix(leaf,vec3(.29,.235,.109),straw*.65);
-	vLeaf=leaf*mix(.55,1.21,smoothstep(0.,.8,tip));
-	vec2 facing=turned(blade.xy);vBladeN=normalize(vec3(facing.x,.32+.7*tip,facing.y));vBladeMark=vec2(blade.z,tip);`;
+	float variation=fract(aLook.w+floor(blade.w*.5)*.107), old=smoothstep(.80,.98,variation)*smoothstep(.38,.96,tip);
+	// The base inherits the sward. Above the sheath the exposed green leaf has its own
+	// reflectance; occasional senescent tips lose chlorophyll rather than glowing in shade.
+	vec3 tissue=mix(vec3(.123,.210,.065),vec3(.231,.302,.097),variation);
+	vLeaf=mix(leaf*.90,mix(leaf,tissue,.69),smoothstep(.02,.64,tip));
+	vLeaf=mix(vLeaf,vec3(.32,.251,.121),old*.78);
+	vec2 axis=turned(blade.xy), folded=axis+vec2(-axis.y,axis.x)*blade.z*(.31-.17*tip)-force*.43*tip;
+	vBladeN=normalize(vec3(folded.x,.29+tip*(.84+.26*tip)+.32*contact.z*tip,folded.y));
+	vBladeMark=vec2(blade.z,tip);`;
 const flowerGLSL = /* glsl */ `
 	float size = grown();
-	vec2 sway = pushed() * aLook.y * min( position.y, 1.0 );
+	vec3 contact = brushed();
+	vec2 sway = (pushed()+.64*contact.xy) * aLook.y * min( position.y, 1.0 );
 	// The stem is measured in its own height; the bloom in the width of the flower.
 	vec2 spread = turned( position.xz ) * ( lean.y > 0.5 ? aLook.x : aLook.x * 0.4 ) + sway;
 	float up = position.y <= 1.0 ? position.y * aLook.y : aLook.y + ( position.y - 1.0 ) * aLook.x;
-	vec3 transformed = vec3( aRoot.x + spread.x * size, aRoot.y + up * size, aRoot.z + spread.y * size );
+	vec3 transformed = vec3( aRoot.x + spread.x * size, aRoot.y + up * size*(1.-.27*contact.z), aRoot.z + spread.y * size );
 	vBladeN=vec3(0.,1.,0.);vBladeMark=vec2(1.,0.);
 	vLeaf = lean.y < 0.5 ? vec3( 0.2, 0.5, 0.18 ) : lean.y < 1.5 ? aTint : vec3( 1.0, 0.78, 0.2 );`;
 // A material that draws plants standing at aRoot, lit like the ground they stand on.
 function plantMaterial(survey, shared, body, extra = '') {
   const material = new T.MeshLambertMaterial({ side: T.DoubleSide, alphaToCoverage: true });
+  // The stock cache key uses the hook's text, not the grass/flower body it closed over.
+  material.customProgramCacheKey = () => (body === tuftGLSL ? 'field-blade-fold' : 'field-petal');
   material.onBeforeCompile = (s) => {
     // Blades against the lens would cover the view when the camera is low.
     fadeNearCamera(s, 0.6, 1.5);
@@ -142,15 +130,18 @@ function plantMaterial(survey, shared, body, extra = '') {
       s.fragmentShader
         .replace(
           '#include <color_fragment>',
-          `diffuseColor.rgb*=vLeaf*(.91+.09*smoothstep(.0,.28,abs(vBladeMark.x)));`,
+          `float rib=(1.-smoothstep(.025,.28,abs(vBladeMark.x)))*(.45+.55*vBladeMark.y);
+           diffuseColor.rgb*=vLeaf*(.98+.065*rib);`,
         )
         .replace(
           '#include <lights_lambert_pars_fragment>',
           T.ShaderChunk.lights_lambert_pars_fragment.replace(
             'vec3 irradiance = dotNL * directLight.color;',
             `float back=max(0.,-dot(geometryNormal,directLight.direction));
-          vec3 transmitted=vec3(.57,.83,.33)*back*mix(.28,.70,clamp(vBladeMark.y,0.,1.));
-          vec3 irradiance=(vec3(dotNL)+transmitted)*directLight.color;`,
+          vec3 transmitted=vec3(.54,.79,.33)*back*mix(.25,.68,clamp(vBladeMark.y,0.,1.));
+          vec3 irradiance=(vec3(dotNL)+transmitted)*directLight.color;
+          float wax=pow(max(0.,dot(geometryNormal,normalize(geometryViewDir+directLight.direction))),18.);
+          reflectedLight.directDiffuse+=directLight.color*(.011*wax*dotNL);`,
           ),
         )
         .replace(
@@ -201,10 +192,12 @@ export function makeGrass(survey, low = false) {
     shared = {
       uWind: { value: new T.Vector4(0.8, 0.6, 0, 1) },
       uPlayer: { value: new T.Vector3() },
+      uBrush: { value: new T.Vector4(0, 0, 1, 0) },
+      uTrailEnd: { value: new T.Vector2() },
       uLeafSky: { value: new T.Color(0.16, 0.18, 0.21) },
     },
     grass = plantMesh(
-      tuft(),
+      meadowBlades(),
       plantMaterial(survey, shared, tuftGLSL, 'attribute vec4 blade;\n'),
       side * side * lawn * 2,
       false,
@@ -244,8 +237,8 @@ export function makeGrass(survey, low = false) {
           tall ? FAR : NEAR + (FAR - NEAR) * (1 - rank) ** 1.7,
         ],
         look: tall
-          ? [0.014 + big * 0.021, (0.4 + big * 0.32) * (0.46 + 0.54 * verge), turn, 1 + vary]
-          : [0.008 + big * 0.011, (0.11 + big * 0.18) * (0.38 + 0.62 * verge), turn, vary],
+          ? [0.009 + big * 0.011, (0.44 + big * 0.38) * (0.46 + 0.54 * verge), turn, 1 + vary]
+          : [0.005 + big * 0.008, (0.13 + big * 0.2) * (0.38 + 0.62 * verge), turn, vary],
       });
     }
     for (let j = 0; j < 10; j++) {
@@ -270,12 +263,25 @@ export function makeGrass(survey, low = false) {
     }
     // Farthest-seen first, so that a tile far away needs only the start of its list.
     tufts.sort((a, b) => b.root[3] - a.root[3]);
-    const pack = (list, key, size) =>
-      Float32Array.from(
-        { length: list.length * size },
-        (_, i) => list[Math.floor(i / size)][key][i % size],
-      );
+    const pack = (list, key, size) => {
+      const a = new Float32Array(list.length * size);
+      for (let i = 0; i < list.length; i++) a.set(list[i][key], i * size);
+      return a;
+    };
+    let lo = Infinity,
+      hi = -Infinity;
+    for (const list of [tufts, blooms])
+      for (const a of list) {
+        lo = Math.min(lo, a.root[1]);
+        hi = Math.max(hi, a.root[1]);
+      }
+    // Bounds include the full blade lean, foot deflection, gust and flower heads.
+    const box = new T.Box3(
+      new T.Vector3(ix * TILE - 1.5, lo - 0.05, iz * TILE - 1.5),
+      new T.Vector3((ix + 1) * TILE + 1.5, hi + 1.1, (iz + 1) * TILE + 1.5),
+    );
     return {
+      box,
       count: tufts.length,
       roots: pack(tufts, 'root', 4),
       looks: pack(tufts, 'look', 4),
@@ -285,21 +291,18 @@ export function makeGrass(survey, low = false) {
       bloomTints: Float32Array.from(blooms.flatMap((b) => [b.tint.r, b.tint.g, b.tint.b])),
     };
   }
+  const active = [];
   let lastX = Infinity,
     lastZ = Infinity,
-    waiting = false;
+    waiting = false,
+    dirty = true;
   // Gathers the tiles round the player into the two drawings. A tile that is not planted yet
   // is planted now, a few at a time so that no frame waits long.
   function gather(cx, cz, x, z) {
-    const root = grass.geometry.attributes.aRoot,
-      look = grass.geometry.attributes.aLook,
-      bRoot = flowers.geometry.attributes.aRoot,
-      bLook = flowers.geometry.attributes.aLook,
-      bTint = flowers.geometry.attributes.aTint;
+    active.length = 0;
+    dirty = true;
     // After a jump (the start, a fast journey) the whole neighbourhood is planted at once.
-    let n = 0,
-      m = 0,
-      budget = Math.abs(cx - lastX) > 1 || Math.abs(cz - lastZ) > 1 ? Infinity : 4;
+    let budget = Math.abs(cx - lastX) > 1 || Math.abs(cz - lastZ) > 1 ? Infinity : 4;
     waiting = false;
     for (let iz = cz - reach; iz <= cz + reach; iz++)
       for (let ix = cx - reach; ix <= cx + reach; ix++) {
@@ -321,19 +324,9 @@ export function makeGrass(survey, low = false) {
           far = Math.hypot(dx, dz) - TILE * 1.1;
         let take = 0;
         while (take < tile.count && tile.roots[take * 4 + 3] > far) take++;
-        root.array.set(tile.roots.subarray(0, take * 4), n * 4);
-        look.array.set(tile.looks.subarray(0, take * 4), n * 4);
-        n += take;
-        if (far < FAR) {
-          bRoot.array.set(tile.bloomRoots, m * 4);
-          bLook.array.set(tile.bloomLooks, m * 4);
-          bTint.array.set(tile.bloomTints, m * 3);
-          m += tile.blooms;
-        }
+        if (take || (far < FAR && tile.blooms))
+          active.push({ tile, take, bloom: far < FAR && tile.blooms, visible: false });
       }
-    grass.geometry.instanceCount = n;
-    flowers.geometry.instanceCount = m;
-    for (const attribute of [root, look, bRoot, bLook, bTint]) attribute.needsUpdate = true;
     if (tiles.size > 6 * side * side)
       for (const key of tiles.keys()) {
         if (tiles.size <= 4 * side * side) break;
@@ -342,9 +335,53 @@ export function makeGrass(survey, low = false) {
   }
   return {
     meshes: [grass, flowers],
+    select(frustum) {
+      for (const a of active) {
+        const visible = frustum.intersectsBox(a.tile.box);
+        dirty ||= visible !== a.visible;
+        a.visible = visible;
+      }
+      if (!dirty) return;
+      dirty = false;
+      const { aRoot: root, aLook: look } = grass.geometry.attributes,
+        { aRoot: bRoot, aLook: bLook, aTint: bTint } = flowers.geometry.attributes;
+      let n = 0,
+        m = 0;
+      for (const a of active) {
+        if (!a.visible) continue;
+        const { tile, take } = a;
+        root.array.set(tile.roots.subarray(0, take * 4), n * 4);
+        look.array.set(tile.looks.subarray(0, take * 4), n * 4);
+        n += take;
+        if (a.bloom) {
+          bRoot.array.set(tile.bloomRoots, m * 4);
+          bLook.array.set(tile.bloomLooks, m * 4);
+          bTint.array.set(tile.bloomTints, m * 3);
+          m += tile.blooms;
+        }
+      }
+      grass.geometry.instanceCount = n;
+      flowers.geometry.instanceCount = m;
+      for (const [a, count] of [
+        [root, n],
+        [look, n],
+        [bRoot, m],
+        [bLook, m],
+        [bTint, m],
+      ])
+        if (count) {
+          a.clearUpdateRanges();
+          a.addUpdateRange(0, count * a.itemSize);
+          a.needsUpdate = true;
+        }
+    },
     /** Once a frame, with the player's place. `still` is true for reduced motion: the wind then
      * holds its breath and nothing sways. */
-    update(x, z, clock, still = false, look = null) {
+    update(x, z, clock, still = false, look = null, brush = null) {
+      if (!low && !still && brush?.strength > 0) {
+        shared.uBrush.value.set(brush.x, brush.z, brush.radius, brush.strength);
+        shared.uTrailEnd.value.set(brush.tailX, brush.tailZ);
+      } else shared.uBrush.value.w = 0;
       if (look)
         shared.uLeafSky.value
           .copy(look.zenith)

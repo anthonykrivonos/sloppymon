@@ -9,6 +9,8 @@ body,
   margin: 0;
   overflow: hidden;
   background: #222b39;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
 }
 body {
   font:
@@ -21,8 +23,30 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 #game {
-  position: relative;
+  position: fixed;
+  inset: 0;
   isolation: isolate;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#game input,
+#game textarea,
+#game [contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+#game img,
+#game svg {
+  -webkit-user-drag: none;
+}
+#game :is(.pk-body, .pk-dex-ledger, .pk-start-list, .pk-choices, .sp-card, [data-scroll]) {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+#game :is(.pk-field, .fu-stick, .fu-touch-run, .pk-thumb-buttons) {
+  touch-action: none;
 }
 #world {
   position: absolute;
@@ -36,6 +60,10 @@ body {
 }
 #world:active {
   cursor: grabbing;
+}
+#world:focus-visible {
+  outline: 3px solid #ffce48;
+  outline-offset: -3px;
 }
 #interface {
   position: absolute;

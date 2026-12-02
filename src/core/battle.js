@@ -1,3 +1,5 @@
+import { hideoutBlock } from './hideout.js';
+import { oldChannelerAwards } from '../story/tower-plan.js';
 import {
   BIOMES,
   GYMS,
@@ -23,10 +25,13 @@ import {
   typeEffectiveness,
   unit,
 } from './state.js';
+import { knownTemperament } from './temperament.js';
+import { ghostId, rocketId, sleeperAt } from './lavender-sites.js';
+import { finishPalletDuel, palletPending } from '../story/pallet.js';
 
 const LOG_LIMIT = 24;
 // A turn is reported as lines of text. For a view that acts the turn out, each line may also say
-// what happened (a move, a faint, a Sloppymon sent out, a thrown ball) and how both sides stood
+// what happened (a move, a faint, a Pokémon sent out, a thrown ball) and how both sides stood
 // just after it. The rules never read these notes; they only write them.
 const notes = new WeakMap();
 const seen = (m) =>
@@ -35,7 +40,7 @@ const seen = (m) =>
     : null;
 function report(state, b) {
   const lines = [];
-  notes.set(lines, { state, b, at: new Map() });
+  notes.set(lines, { state, b, at: new Map(), evolutions: [] });
   return lines;
 }
 /** Says what the next line of the report is about. Call it after the rules have been applied. */
@@ -52,6 +57,8 @@ function note(lines, beat) {
 export const freshStages = () => ({ attack: 0, defense: 0, special: 0, speed: 0 });
 export function startBattle(state, opponentId, team, biome = null) {
   if (state.battle) return message('Finish the current battle first.');
+  if (palletPending(state.flags) && !(opponentId === 'blue' && state.flags.pallet === 'duel'))
+    return message('Your first partner and first match are waiting in Pallet Town.');
   const active = state.party.findIndex((p) => p.hp > 0);
   if (active < 0) return message(blackout(state), { outcome: 'blackout' });
   const trainer = trainerFor(opponentId, state.flags)?.name ?? null;
@@ -79,6 +86,8 @@ export function startBattle(state, opponentId, team, biome = null) {
   return message(text, { ok: true, started: true });
 }
 export function startTrainer(state, id) {
+  const blocked = hideoutBlock(state, id);
+  if (blocked) return message(blocked);
   const t = trainerFor(id, state.flags);
   return t
     ? startBattle(
@@ -106,8 +115,15 @@ export function startLegendary(state, site) {
   return r;
 }
 /** Ordinary visible actors use the habitat level; legendary actors use their unique event. Unknown names draw from grass. */
-export function encounter(state, biome, rng = Math.random, visibleSpecies = null) {
+export function encounter(
+  state,
+  biome,
+  rng = Math.random,
+  visibleSpecies = null,
+  temperament = null,
+) {
   if (state.battle) return message('You are already in battle.');
+  if (palletPending(state.flags)) return message('Professor Oak is watching the grass.');
   if (!Object.hasOwn(BIOMES, biome))
     return message('The path is quiet. Try a patch of tall grass.');
   const field = BIOMES[biome];
@@ -134,7 +150,9 @@ export function encounter(state, biome, rng = Math.random, visibleSpecies = null
     }
     level = field.min + Math.floor(unit(rng) * (field.max - field.min + 1));
   }
-  return startBattle(state, 'wild', [createMonster(species, level)], biome);
+  const mon = createMonster(species, level);
+  if (visibleSpecies && knownTemperament(temperament)) mon.temperament = temperament;
+  return startBattle(state, 'wild', [mon], biome);
 }
 function boost(stage = 0) {
   return stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage);
@@ -255,7 +273,7 @@ function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
       } else {
         copyForm(actor, target);
         Object.assign(own, foe);
-        did('copy');
+        did('copy', { copied: actor.form.species });
         lines.push(`${label} Ditto copied ${target.species}’s form and moves!`);
       }
     } else if (effect.includes(':')) {
@@ -271,7 +289,7 @@ function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
     } else if (effect === 'heal') {
       const healed = Math.min(actor.maxHp - actor.hp, Math.ceil(actor.maxHp / 2));
       actor.hp += healed;
-      did('heal', { on: 'self' });
+      did('heal', { on: 'self', amount: healed });
       lines.push(`${label} ${actor.species} restored ${healed} HP.`);
     } else if (target.status || statusImmune(effect, move, target)) {
       did('none');
@@ -307,35 +325,44 @@ function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
     const healed = Math.min(actor.maxHp - actor.hp, Math.max(1, Math.floor(dealt / 2)));
     if (healed) {
       actor.hp += healed;
-      note(lines, { kind: 'heal', side });
+      note(lines, { kind: 'heal', side, cause: 'drain', move: move.name, amount: healed });
       lines.push(`${actor.species} drained ${healed} HP.`);
     }
   }
   if (move.recoil) {
     const lost = Math.min(actor.hp, Math.max(1, Math.floor(dealt / 4)));
     actor.hp -= lost;
-    note(lines, { kind: 'hurt', side, cause: 'recoil' });
+    note(lines, { kind: 'hurt', side, cause: 'recoil', move: move.name, amount: lost });
     lines.push(`${actor.species} took ${lost} recoil damage.`);
   }
 }
-function awardXp(state, b, lines) {
+function awardXp(state, b, lines, expShare) {
   const base = b.trainer ? 10 + 5 * b.enemy.level : 6 + 4 * b.enemy.level;
   state.party.forEach((mon, i) => {
     if (!mon.hp || mon.level >= 100) return;
-    const share = b.participants.includes(i) ? 1 : 0.7;
+    const participated = b.participants.includes(i);
+    if (!participated && !expShare) return;
+    const share = participated ? 1 : 0.7;
     const xp = Math.max(
       1,
       Math.round(base * share * clamp((b.enemy.level + 4) / (mon.level + 4), 0.3, 1.8)),
     );
     if (i === b.active) lines.push(`${mon.species} gained ${xp} XP.`);
-    grantXp(state, mon, xp, lines);
+    grantXp(state, mon, xp, lines, {
+      onEvolution: (from, to, level) =>
+        notes.get(lines).evolutions.push({ slot: i, from, to, level }),
+    });
   });
 }
 function victory(state, b, lines) {
   if (b.trainer) {
     const t = trainerFor(b.opponentId, state.flags);
-    state.money += t.payout;
-    lines.push(`You defeated ${t.name} and earned ₽${t.payout}!`);
+    const old=oldChannelerAwards[b.opponentId];
+    const payout=old && old[0]===b.trainer ? old[1] : t.payout;
+    state.money += payout;
+    lines.push(`You defeated ${b.trainer} and earned ₽${payout}!`);
+    const departure = finishPalletDuel(state, b, true);
+    if (departure) lines.push(departure);
     if (t.badge && !state.badges.includes(t.badge)) {
       state.badges.push(t.badge);
       lines.push(`${t.name} awarded you the ${t.badge}!`);
@@ -345,7 +372,7 @@ function victory(state, b, lines) {
     if (t.flag) state.flags[t.flag] = true;
     if (t.challenger && !state.beaten.includes(t.id)) {
       state.beaten.push(t.id);
-      // Some hand over a Sloppymon to whoever beats them, once.
+      // Some hand over a Pokémon to whoever beats them, once.
       if (t.gift) {
         const mon = createMonster(t.gift.species, t.gift.level),
           where = joinParty(state, mon);
@@ -354,10 +381,7 @@ function victory(state, b, lines) {
         );
       }
     }
-    if (t.id === 'jessie') {
-      state.flags.flute = true;
-      lines.push('The Rockets dropped a Sloppy Flute! Look for the sleeping Snorlax.');
-    }
+    if (t.id === rocketId) lines.push('The Rockets leave the tower. Mr. Fuji is by the memorial.');
     const step = LEAGUE.findIndex((entry) => entry.id === t.id);
     if (step >= 0) {
       state.flags.leagueStep = Math.max(state.flags.leagueStep, step + 1);
@@ -376,8 +400,13 @@ function victory(state, b, lines) {
       state.money += stipend;
       lines.push(`Field research: ₽${stipend}.`);
     }
-    if (b.opponentId === 'snorlax') {
-      state.flags.snorlax = true;
+    if (b.opponentId === ghostId) {
+      state.flags.towerSpirit = true;
+      lines.push('Marowak’s spirit is at peace. The stairs are clear.');
+    }
+    const sleeper = sleeperAt(b.opponentId);
+    if (sleeper) {
+      state.flags[sleeper.flag] = true;
       lines.push('Snorlax ambled off the trail.');
     }
     const site = LEGENDARIES[b.opponentId];
@@ -389,7 +418,7 @@ function victory(state, b, lines) {
   state.battle = null;
 }
 // Once a replacement appears, the interrupted turn is over: no free hit against a fresh partner.
-function settle(state, b, lines) {
+function settle(state, b, lines, expShare) {
   const hero = state.party[b.active],
     playerDown = !hero.hp,
     enemyDown = !b.enemy.hp;
@@ -404,11 +433,14 @@ function settle(state, b, lines) {
     clearForm(b.enemy);
     note(lines, { kind: 'faint', side: 'foe' });
     lines.push(`${b.enemy.species} fainted.`);
-    awardXp(state, b, lines);
+    awardXp(state, b, lines, expShare);
     b.defeated++;
   }
   const next = state.party.findIndex((mon) => mon.hp > 0);
   if (next < 0) {
+    const departure = finishPalletDuel(state, b, false);
+    if (departure) { lines.push(departure); return 'lost'; }
+    if (state.flags.pallet && b.opponentId === 'blue-route22') state.flags.route22Lost = true;
     lines.push(blackout(state));
     return 'blackout';
   }
@@ -433,7 +465,7 @@ function settle(state, b, lines) {
   }
   return 'turn';
 }
-function residual(state, b, lines) {
+function residual(state, b, lines, expShare) {
   for (const mon of [state.party[b.active], b.enemy]) {
     if (mon.hp && mon.status === 'poison') {
       const lost = Math.min(mon.hp, Math.max(1, Math.floor(mon.maxHp / 12)));
@@ -442,7 +474,7 @@ function residual(state, b, lines) {
       lines.push(`Poison cost ${mon.species} ${lost} HP.`);
     }
   }
-  return settle(state, b, lines);
+  return settle(state, b, lines, expShare);
 }
 export function catchChance(mon) {
   const hard = [
@@ -464,9 +496,10 @@ export function catchChance(mon) {
 function outcome(b, lines, result = null) {
   b.log.push(...lines);
   if (b.log.length > LOG_LIMIT) b.log.splice(0, b.log.length - LOG_LIMIT);
-  const at = notes.get(lines)?.at;
+  const { at, evolutions } = notes.get(lines) || {};
   return message(lines.join(' '), {
     ok: true,
+    ...(evolutions?.length && { evolutions }),
     events: lines,
     // One beat a line, in order: { kind, text, … }. A line the rules said nothing about is
     // plain text.
@@ -474,7 +507,7 @@ function outcome(b, lines, result = null) {
     ...(result && result !== 'turn' ? { outcome: result } : {}),
   });
 }
-export function battleAction(state, command, rng = Math.random) {
+export function battleAction(state, command, rng = Math.random, { expShare = true } = {}) {
   const b = state.battle;
   if (!b) return message('There is no battle in progress.');
   if (!command || typeof command !== 'object') return message('Choose a battle action.');
@@ -492,21 +525,27 @@ export function battleAction(state, command, rng = Math.random) {
       lines,
       'foe',
     );
-    return outcome(b, lines, settle(state, b, lines) || residual(state, b, lines));
+    return outcome(b, lines, settle(state, b, lines, expShare) || residual(state, b, lines, expShare));
   };
   if (command.type === 'run') {
     if (b.trainer) return message('A Trainer challenge cannot be fled.');
     clearForm(hero);
     state.battle = null;
-    return outcome(b, ['You and your partner got away safely.'], 'fled');
+    const sleeper = sleeperAt(b.opponentId);
+    if (sleeper) state.flags[sleeper.flag] = true;
+    return outcome(b, [sleeper ? 'You got away. Snorlax wandered off the road.' : 'You and your partner got away safely.'], 'fled');
   }
   if (command.type === 'ball') {
-    if (b.trainer) return message('That Sloppymon already has a Trainer. No ball was used.');
+    if (b.trainer) return message('That Pokémon already has a Trainer. No ball was used.');
     if (!state.flags.dex)
-      return message('Deliver the Viridian Mart parcel to Oak for your Sloppydex and Sloppy Balls.');
-    if (state.bag.balls < 1) return message('No Sloppy Balls left. Buy more at a Sloppy Mart.');
+      return message('Deliver the Viridian Mart parcel to Oak for your Pokédex and Poké Balls.');
+    if (state.bag.balls < 1) return message('No Poké Balls left. Buy more at a Poké Mart.');
     state.bag.balls--;
     b.turn++;
+    if (b.opponentId === ghostId) {
+      lines.push('The ball passes through Marowak’s spirit.');
+      return enemyTurn();
+    }
     // One roll decides the catch. How near a failed roll came says how often the ball rocks
     // before it opens again.
     const chance = catchChance(b.enemy),
@@ -516,7 +555,8 @@ export function battleAction(state, command, rng = Math.random) {
       clearForm(b.enemy);
       const where = joinParty(state, b.enemy);
       state.battle = null;
-      if (b.opponentId === 'snorlax') state.flags.snorlax = true;
+      const sleeper = sleeperAt(b.opponentId);
+      if (sleeper) state.flags[sleeper.flag] = true;
       const site = LEGENDARIES[b.opponentId];
       if (site) state.flags[site.flag] = true;
       note(lines, { kind: 'ball', caught: true, shakes: 3 });
@@ -577,8 +617,8 @@ export function battleAction(state, command, rng = Math.random) {
   for (const isHero of [heroFirst, !heroFirst]) {
     if (isHero) performMove(hero, b.enemy, slot, b.playerStages, b.enemyStages, rng, lines, 'own');
     else performMove(b.enemy, hero, foeSlot, b.enemyStages, b.playerStages, rng, lines, 'foe');
-    const stopped = settle(state, b, lines);
+    const stopped = settle(state, b, lines, expShare);
     if (stopped) return outcome(b, lines, stopped);
   }
-  return outcome(b, lines, residual(state, b, lines));
+  return outcome(b, lines, residual(state, b, lines, expShare));
 }

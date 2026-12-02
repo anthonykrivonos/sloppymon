@@ -88,7 +88,7 @@ export function etch(r, text, x, y, z, h, colour, o = {}) {
       }
     }
   if (I.length)
-    r.put(o.m || 'matte', P, N, colour, I, null, {
+    r.put(o.m || 'matte', P, N, colour, I, o.placement || null, {
       stock: o.stock || colour.stock || 'enamel',
       emission: o.emission,
     });

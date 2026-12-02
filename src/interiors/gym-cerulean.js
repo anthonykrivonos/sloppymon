@@ -238,7 +238,7 @@ export function gymCerulean() {
     base: '#7fb6cf',
     gym: 'Cerulean Gym',
     plate:
-      'Cerulean City Sloppymon Gym. Leader: Misty, the mermaid with a temper like the tide. Winners so far: Blue.',
+      'Cerulean City Pokémon Gym. Leader: Misty, the mermaid with a temper like the tide. Winners so far: Blue.',
   });
 
   basin(r, -6.35, -pier, zN, zS);
@@ -354,7 +354,7 @@ export function gymCerulean() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Misty’s team lives in the water, and water carries a current beautifully. Let Ickatchu off the lead.',
+    'Hiya, champ in the making! Misty’s team lives in the water, and water carries a current beautifully. Let Pikachu off the lead.',
   );
   r.fighter(WHO.luis, -0.5, -0.2, PI / 2);
   r.fighter(WHO.diana, 3.2, -3.5, -0.6);

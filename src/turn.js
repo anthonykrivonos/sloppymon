@@ -1,19 +1,19 @@
 // How a turn of a fight is shown: the rules report it as beats (src/core/battle.js), and each
 // beat is acted out in order, with time enough to see it and to read its line.
 import { ROCK_FROM, ROCK_EACH } from './render/effect-kit.js';
+import { moveTiming } from './moves/scores.js';
 
 /** Seconds from wind-up to release, in flight, and from contact to a settled ball. */
 export const BALL = { release: 0.3, fly: 0.5, shut: 1.7 };
 export const ballLands = (reduced = false) => BALL.fly + (reduced ? 0 : BALL.release);
 /** Seconds after it lands at which a ball that does not hold bursts open again. */
 export const breakout = (shakes) => (ROCK_FROM + ROCK_EACH * shakes) * BALL.shut;
-/** A move: seconds from its start to its landing, and how long the strike itself lasts. */
-export const STRIKE = { command: 0.27, lasts: 0.39, lands: 0.195 };
-/** A wild Sloppymon needs no command. A trainer points before their partner moves. */
+// The trainer's command is separate from the named move's wind-up, flight and recovery.
+export const STRIKE = Object.freeze({ command: 0.27, lasts: 0.39, lands: 0.195 }); // legacy anonymous beats only
+/** A wild Pokémon needs no command. A trainer points before their partner moves. */
 export const moveStarts = (beat, reduced = false) =>
   !reduced && (beat.side !== 'foe' || beat.trainer) ? STRIKE.command : 0;
 
-const lands = (beat) => ['hit', 'status', 'stat', 'heal', 'copy'].includes(beat.result);
 const acting = {
   stuck: 0.8,
   faint: 1.0,
@@ -27,8 +27,19 @@ const acting = {
 /** How long a beat stays on screen: long enough to act it out and to read its line. */
 export function beatSeconds(beat, reduced = false) {
   const read = Math.min(1.7, 0.4 + 0.014 * (beat.text?.length || 0));
-  let act = acting[beat.kind] ?? 0;
-  if (beat.kind === 'move') act = lands(beat) ? 1.05 : 0.9;
+  const act = acting[beat.kind] ?? 0;
+  if (beat.kind === 'move') {
+    const t = moveTiming(beat, reduced),
+      start = moveStarts(beat, reduced);
+    const rest = (beat.text?.length || 0) - (lead(beat)?.length || 0);
+    // Leave room to read the result AFTER the landing, not during the wind-up.
+    return Math.max(
+      reduced ? 0.62 : 1.05,
+      read * (reduced ? 0.68 : 1),
+      start + t.end + 0.04,
+      start + t.land + Math.min(1.45, 0.32 + Math.max(0, rest) * 0.018),
+    );
+  }
   if (beat.kind === 'ball')
     return ballLands(reduced) + (beat.caught ? BALL.shut + 0.75 : breakout(beat.shakes) + 0.6);
   const seconds = Math.max(act, read);
@@ -38,7 +49,8 @@ export function beatSeconds(beat, reduced = false) {
 /** Seconds into a beat at which its result shows: the bars move, a ball gives its answer. */
 export function impact(beat, reduced = false) {
   if (beat.kind === 'move')
-    return moveStarts(beat, reduced) + (beat.result === 'hit' ? STRIKE.lands : 0.1);
+    return moveStarts(beat, reduced) + (beat.move ? moveTiming(beat, reduced).land : STRIKE.lands);
+  if (beat.kind === 'heal' && beat.cause === 'drain') return reduced ? 0.12 : 0.32;
   if (beat.kind === 'ball')
     return ballLands(reduced) + (beat.caught ? BALL.shut : breakout(beat.shakes));
   if (beat.kind === 'send' || beat.kind === 'switch') return beat.kind === 'switch' ? 0.5 : 0.12;
@@ -46,7 +58,15 @@ export function impact(beat, reduced = false) {
   return 0;
 }
 /** What the text box says while a beat's own line would give its ending away. */
-export const lead = (beat) => (beat.kind === 'ball' ? 'You threw a Sloppy Ball!' : null);
+export function lead(beat) {
+  if (beat.kind === 'ball') return 'You threw a Poké Ball!';
+  if (beat.result === 'study') return `Animation study: ${beat.move}.`;
+  const actor = (beat.side === 'foe' ? beat.foe : beat.own)?.species;
+  if (beat.kind === 'move' && actor && beat.move) return `${actor} used ${beat.move}.`;
+  if (beat.kind === 'heal' && beat.cause === 'drain' && actor)
+    return `Energy returned to ${actor}.`;
+  return null;
+}
 /**
  * Splits the beats of a turn. While the fight goes on, all of them are acted out. When it is
  * over, the closing lines (experience, prize money, a badge) are told afterwards instead.

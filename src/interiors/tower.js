@@ -1,12 +1,14 @@
-// Sloppymon Tower in Lavender: rows of graves either side of a carpet, mist over the floor, a
+// Pokémon Tower in Lavender: rows of graves either side of a carpet, mist over the floor, a
 // window of coloured glass above the memorial, candles, and the stairs up in the corner.
+// Preserve the existing import path for room inspectors. The floor factory runs only on demand.
+export { towerFloor } from './tower-upper.js';
 import { fireVolume } from './plume.js';
 import { Room, PI, TAU, arc, ring, dice } from './kit.js';
 import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, pokeball } from './props.js';
 import { masonry } from './gymkit.js';
 import { stairwell } from './homes.js';
-import { fighters } from './trainers.js';
+import { floorTablet } from './tower-signs.js';
 
 const STONE = '#bdb6d2',
   DEEP = '#54428a',
@@ -85,10 +87,11 @@ export function grave(r, x, z, i) {
     r.glow(ink('#ffc46b', 'raw'), x + 0.26, 0.34, z + 0.4, 0.42, { k: 0.3, m: 'halo:flame' });
   }
   r.shadow(x, z, 0.9, 0.52, { a: 0.3 });
-  r.solid(x, z, 0.9, 0.52);
+  // Headstones block an NPC conversation across them, not inspection of the stone itself.
+  r.solid(x, z, 0.9, 0.52, true);
 }
 // A bank of mist: soft pale blots that hang over the floor.
-function mist(r, layer, seed, n) {
+export function mist(r, layer, seed, n) {
   const rnd = dice(seed);
   for (let i = 0; i < n; i++) {
     const x = -6.2 + rnd() * 12.4,
@@ -132,7 +135,7 @@ export function wisp(r, x, y, z, o = {}) {
   r.glow(ink('#a47cff', 'raw'), x, y + 0.3, z + 0.1, 1.4, { k: 0.3, m: 'halo:flame' });
 }
 
-/** Sloppymon Tower. */
+/** Pokémon Tower. */
 export function tower() {
   const r = new Room(),
     north = -5.3,
@@ -281,6 +284,7 @@ export function tower() {
 
   for (const x of [-5.4, -2.9, 2.9]) wisp(r, x, 2.9, north);
   stairwell(r, 5.2, hw, north, -2.9, 5.2, WALL, 1, { to: 2 });
+  floorTablet(r, 1, 6.1, 2.98, -2.9);
   // urns in the corners
   for (const [x, z] of [
     [-6.3, -4.5],
@@ -334,31 +338,14 @@ export function tower() {
     parts['glow:wisp'].position.y = 2.98 * (1 - (0.94 + 0.08 * f));
     parts['glow:wisp'].updateMatrix();
   });
-  // company and things to use
-  r.company(
-    'Channeler',
-    'channeler',
-    -4.6,
-    -3.2,
-    0.6,
-    'Kyaaah! …Oh. A living one. Forgive me. The mist plays tricks.',
-  );
-  r.company(
-    'Gastly',
-    'Gastly',
-    -3.35,
-    -0.35,
-    0.4,
-    'Gastly hangs in the mist like a held breath. When you step closer it is somewhere else.',
-  );
-  r.company(
-    'Cubone',
-    'Cubone',
-    1.75,
-    -3.15,
-    PI,
-    'Cubone stands before the great stone and does not look round. Its club is held in both hands.',
-  );
+  // The lobby is for the living. The established mourner has come downstairs; the other
+  // noncombatant Channeler is on 2F. Do not reveal an identified wild ghost in reception.
+  const resident=(id,name,role,x,z,rot,text)=>{r.company(name,role,x,z,rot,text);r.cast.at(-1).id=id;};
+  resident('tower:reception','Receptionist','clerk',2.3,3.68,-.75,'Welcome. The stairs are on the east side of the hall.');
+  resident('tower:lobby-woman','Mourner','beauty',-3.48,-2.24,.4,'We brought flowers from the garden.');
+  resident('room:tower:2:mourner-gentleman','Mourner','gentleman',-2.86,1.65,.5,'I used to walk here with Growlithe.');
+  resident('tower:lobby-girl','Mourner','lass',3.17,-2.36,-.35,'I still remember the sound of his feet.');
+  floorTablet(r, 1, 1.64, 2.08, north + 0.04, true);
   r.use(
     'Read the stone',
     -2.6,
@@ -392,7 +379,7 @@ export function tower() {
     5.6,
     0.6,
     'Gravestone',
-    'For a Marowak, guardian of this hill. “She never ran.”',
+    'A sprig of lavender rests on the stone.',
     { reach: 1.2, h: 1.6 },
   );
   r.use(
@@ -400,21 +387,23 @@ export function tower() {
     0.9,
     -3.8,
     'Memorial',
-    'In memory of every Sloppymon that walked beside us. — The people of Lavender Town.',
+    'In memory of every Pokémon that walked beside us. — The people of Lavender Town.',
     { h: 2.8 },
   );
-  r.stairs('Go upstairs', 6.1, -2.7, 2, [-6.1, -2.0], { h: 2.6 });
+  r.stairs('Go upstairs to 2F · east', 6.1, -2.7, 2, [6.05,-1.85], { h: 2.6, announce:true });
 
+  const obj = r.build();
+  obj.userData.towerFloor = 1;
   return {
-    obj: r.build(),
-    npc: { x: 0, z: -2.6 },
+    obj,
+    npc: { x: 4.8, z: -2.95 },
     solids: r.solids,
     bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
   };
 }
 
-// The great grave on the top floor: Marowak's, with her bone laid across it.
-function memorial(r, x, z) {
+// The summit offering stone is 3D staging, not an asserted cartridge grave coordinate.
+export function memorial(r, x, z) {
   r.slab(ink('#9d95b8'), x, 0, z, 2.2, 0.2, 1.3, { cr: 0.1, r: 0.04 });
   r.slab(ink('#cbc5dc'), x, 0.18, z, 1.8, 0.18, 1.0, { cr: 0.1, r: 0.04 });
   r.box(ink(STONE), x, 0.34, z - 0.1, 1.0, 1.25, 0.3, { r: 0.05 });
@@ -441,166 +430,4 @@ function memorial(r, x, z) {
     );
   r.shadow(x, z, 2.2, 1.3, { a: 0.32 });
   r.solid(x, z, 2.2, 1.3);
-}
-/** The floors above the hall: 2 and 3 are graves in the mist, among them channelers whom the
- * ghosts have taken hold of; 4 is the top, where Team Rocket has not quite left. */
-export function towerFloor(n) {
-  const r = new Room(),
-    north = -5.3,
-    hw = 7,
-    who = fighters('tower');
-  shell(r, { w: hw * 2, north, h: 5.2, dadoH: 1.2, wall: WALL });
-  masonry(r, hw, north, 6.6, 1.29, 5.2, { col: '#bfb2dd', h: 0.65, w: 1.5 });
-  tiles(r, {
-    x0: -hw,
-    x1: hw,
-    z0: north,
-    z1: 6.6,
-    size: 1,
-    cols: n === 4 ? ['#e0d7ef', '#d2c8e6'] : ['#d3c8e6', '#c3b7dc'],
-    grout: '#a898cf',
-  });
-  // the way down in the west corner; the way up, where there is one, in the east
-  stairwell(r, -hw, -5.2, north, -2.9, 5.2, WALL, -1, { down: true, to: n - 1 });
-  r.stairs('Go downstairs', -6.1, -2.7, n - 1, [6.1, -2.0], { h: 2.6 });
-  if (n < 4) {
-    stairwell(r, 5.2, hw, north, -2.9, 5.2, WALL, 1, { to: n + 1 });
-    r.stairs('Go upstairs', 6.1, -2.7, n + 1, [-6.1, -2.0], { h: 2.6 });
-  }
-  for (const x of [-3.4, -1.1, 1.1, 3.4]) wisp(r, x, 3.0, north);
-  if (n === 2) {
-    let i = 0;
-    for (const z of [2.8, 1.0, -0.8]) for (const x of [-4.2, -2.0, 2.0, 4.2]) grave(r, x, z, i++);
-    r.fighter(who.hope, 0, -3.3, 0);
-    r.fighter(who.carly, 3.1, 0.1, -0.7);
-    r.company(
-      'Mourner',
-      'gentleman',
-      -3.1,
-      1.9,
-      2.4,
-      'My Growlithe is in the third row. Fourteen years. I come on Thursdays and tell him about the garden.',
-    );
-    r.use(
-      'Read the headstone',
-      2.0,
-      1.0,
-      'Headstone',
-      'A ball cut in the stone, and under it: “Faster than anything on Route 7. Rest now.”',
-      { reach: 1.3, h: 1.4 },
-    );
-  } else if (n === 3) {
-    let i = 3;
-    for (const [x, z] of [
-      [-4.3, 2.6],
-      [-2.2, 1.6],
-      [2.3, 2.7],
-      [4.4, 1.4],
-      [-3.6, -0.6],
-      [-1.9, -1.9],
-      [2.0, -0.9],
-      [4.0, -1.8],
-      [0.2, 3.3],
-    ])
-      grave(r, x, z, i++);
-    r.fighter(who.laurel, -0.4, -0.2, 0.3);
-    r.fighter(who.ruth, 3.1, 0.3, -0.8);
-    r.company(
-      'Gastly',
-      'Gastly',
-      -3.0,
-      0.6,
-      0.8,
-      'A Gastly hangs over a headstone like smoke that has made up its mind. It looks at you, then through you.',
-    );
-    r.company(
-      'Haunter',
-      'Haunter',
-      1.2,
-      -3.4,
-      0,
-      'Haunter licks the air where you were about to step. It seems to think this is very funny.',
-    );
-    r.use(
-      'Listen',
-      0,
-      2.0,
-      'A voice',
-      '“…be gone… intruders…” It comes from the stairs above, and it sounds less angry than sad.',
-      { reach: 1.4, h: 1.0 },
-    );
-  } else {
-    // the top: a carpet to the great grave, the white ring no ghost can cross
-    r.rect(ink(GOLD, 'up'), 0, -0.6, 2.3, 7.6, FLOOR + 0.003);
-    r.rect(ink('#6a4fb0', 'up'), 0, -0.6, 2.06, 7.6, FLOOR + 0.0045);
-    memorial(r, 0, north + 0.95);
-    for (const s of [-1, 1]) {
-      grave(r, s * 4.4, 2.2, s > 0 ? 1 : 4);
-      grave(r, s * 4.4, 0.2, s > 0 ? 2 : 0);
-      r.cyl(ink('#fffaf0'), s * 1.5, 0, north + 1.5, 0.05, 0.5, { seg: 6, b: 0 });
-      r.lathe(
-        ink('#ffd98a', 'raw', 1.8),
-        s * 1.5,
-        0.5,
-        north + 1.5,
-        [
-          [0, 0],
-          [0.04, 0.04, 's'],
-          [0.025, 0.1, 's'],
-          [0, 0.16],
-        ],
-        { seg: 6, m: 'glow' },
-      );
-      r.glow(ink('#ffc46b', 'raw'), s * 1.5, 0.6, north + 1.6, 0.5, { k: 0.3, m: 'halo:flame' });
-    }
-    [
-      ['#f6f1ff', 1.5],
-      [GOLD, 1.38],
-      ['#f6f1ff', 1.3],
-      ['#e0d7ef', 1.1],
-    ].forEach(([c, R], i) =>
-      r.floor(ink(c, 'up'), arc(0, 1.6, R, 0, TAU, 40), FLOOR + 0.006 + i * 0.0012),
-    );
-    r.glow(ink('#fff6dc', 'raw'), 0, FLOOR + 0.05, 1.6, 2.2, { face: 'up', k: 0.26 });
-    r.fighter(who['rocket-1'], -2.4, -1.7, 0.5);
-    r.fighter(who['rocket-2'], 2.5, -2.0, -0.5);
-    r.use(
-      'Stand in the white ring',
-      0,
-      1.6,
-      'The white ring',
-      'The mist stops at its edge as if at glass. Inside, the air is warm, and your Sloppymon breathe easier.',
-      { reach: 1.2, h: 0.9 },
-    );
-    r.use(
-      'Look at the great grave',
-      0,
-      north + 0.95,
-      'Memorial',
-      'A mother’s bone club lies across the stone, and fresh flowers. Something small has left a second, smaller bone beside it.',
-      { reach: 1.9, h: 2.4 },
-    );
-  }
-  mist(r, 'shade:mistA', 5 + n, n === 3 ? 13 : 8);
-  mist(r, 'shade:mistB', 12 + n, n === 3 ? 11 : 6);
-  const flame = r.own('halo:flame');
-  r.own('shade:mistA');
-  r.own('shade:mistB');
-  r.own('glow:wisp');
-  r.tick((t, parts) => {
-    parts['shade:mistA'].position.x = Math.sin(t * 0.11) * 1.4;
-    parts['shade:mistB'].position.x = Math.cos(t * 0.09) * -1.2;
-    parts['shade:mistA'].updateMatrix();
-    parts['shade:mistB'].updateMatrix();
-    const f = 0.8 + 0.2 * Math.sin(t * 9) * Math.sin(t * 5.7);
-    flame.opacity = f;
-    parts['glow:wisp'].scale.set(1, 0.94 + 0.08 * f, 1);
-    parts['glow:wisp'].position.y = 2.98 * (1 - (0.94 + 0.08 * f));
-    parts['glow:wisp'].updateMatrix();
-  });
-  return {
-    obj: r.build(),
-    solids: r.solids,
-    bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
-  };
 }

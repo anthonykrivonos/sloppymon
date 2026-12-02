@@ -268,7 +268,7 @@ export function dojo() {
   return room(r, { x: 3.1, z: -3.2 }, hw, north);
 }
 
-/** Celadon Mansion: tea with the old lady and her Sloppymon. */
+/** Celadon Mansion: tea with the old lady and her Pokémon. */
 export function teaMansion(b, floor = 1) {
   if (floor > 1) return mansionUpstairs(floor);
   const r = new Room(),
@@ -426,7 +426,7 @@ export function teaMansion(b, floor = 1) {
   return room(r, { x: -1.4, z: -1.0 }, hw, north);
 }
 
-/** The Sloppymon Laboratory on Cinnabar: where fossils are read before they are woken. */
+/** The Pokémon Laboratory on Cinnabar: where fossils are read before they are woken. */
 export function pokeLab() {
   const r = new Room(),
     north = -5.3,
@@ -614,7 +614,7 @@ export function pokeLab() {
     -2.9,
     -3.1,
     0.5,
-    'We read a fossil here, grain by grain. The machine out on the square does the waking: we only tell it what to dream of.',
+    'We read a fossil here, grain by grain. The machine out on the square does the waking: we only tell it what to dream of.', 'fossil-reader',
   );
   r.company(
     'Scientist',
@@ -622,7 +622,7 @@ export function pokeLab() {
     2.9,
     0.8,
     -0.8,
-    'Amber is the hardest. Whatever is inside has been angry for a very long time.',
+    'Amber is the hardest. Whatever is inside has been angry for a very long time.', 'amber-researcher',
   );
   r.use(
     'Look at the machine',
@@ -739,7 +739,7 @@ export function nameRater() {
     0,
     north,
     'Certificates',
-    'Twelve framed judgements. “Sparky: adequate.” “Fluffy: for a Gyarados, brave.” “Ickatchu: could not be bettered.”',
+    'Twelve framed judgements. “Sparky: adequate.” “Fluffy: for a Gyarados, brave.” “Pikachu: could not be bettered.”',
     { reach: 2.3, h: 3.2 },
   );
   r.use(
@@ -802,7 +802,7 @@ export function copycat() {
   bed(r, 4.0, north + 1.2, { wood: WHITE, quilt: '#f58ab0' });
   wardrobe(r, 1.9, north + 0.3, { wood: WHITE, door: '#ffdcea' });
   cabinet(r, -3.9, north + 0.24, 1.6, 1.5, WHITE, (i, x, y, z) =>
-    doll(r, x, y, z, ['Ickatchu', 'clefairy', 'jigglypuff', 'seel'][i % 4], 0.62),
+    doll(r, x, y, z, ['pikachu', 'clefairy', 'jigglypuff', 'seel'][i % 4], 0.62),
   );
   roundRug(r, -0.6, 0.9, 1.8, ['#e86f9f', '#fff0f6', '#ffd45c'], { radii: [0.86, 0.5] });
   doll(r, -1.6, 0.06, 1.5, 'clefairy', 1.6, 0.5);
@@ -830,7 +830,7 @@ export function copycat() {
     -3.9,
     north + 0.24,
     'Dolls',
-    'A doll for every Sloppymon she has ever copied. One place on the shelf is labelled Sloppy DOLL, and is empty.',
+    'A doll for every Pokémon she has ever copied. One place on the shelf is labelled POKé DOLL, and is empty.',
     { h: 1.9 },
   );
   r.use(
@@ -1039,7 +1039,7 @@ export function warden() {
     3.3,
     -1.4,
     'Boulders',
-    'Three boulders, each as big as an armchair. Behind them a Sloppy Ball glints. It would take real strength to shift them.',
+    'Three boulders, each as big as an armchair. Behind them a Poké Ball glints. It would take real strength to shift them.',
     { reach: 2.0, h: 1.6 },
   );
   r.use(
@@ -1187,6 +1187,7 @@ export function guru(b) {
     0.8,
     'Magikarp goes round the tub, and round, and now and then tries the side to see whether it has changed.',
   );
+  r.cast.at(-1).supportY = 0.105; // size staging: lower fins inside the tub, above its inner base
   table(r, -2.4, 0.9, 1.6, 0.9, 0.72, { top: WOOD, leg: WOOD_DARK, cr: 0.1 });
   r.box(ink('#3f8fb8'), -2.7, 0.72, 0.9, 0.5, 0.2, 0.3, { r: 0.03, m: 'gloss' });
   r.box(ink(STEEL), -2.7, 0.92, 0.9, 0.2, 0.03, 0.04, { r: 0.01, m: 'gloss' });
@@ -1237,7 +1238,7 @@ export function guru(b) {
     -2.4,
     0.9,
     'Tackle box',
-    'Floats like little Sloppy Balls, hooks without barbs, and a note: “Be patient. They are.”',
+    'Floats like little Poké Balls, hooks without barbs, and a note: “Be patient. They are.”',
     { reach: 1.5, h: 1.3 },
   );
   pool(r, 0.4, 0.2, 2.6, '#eaf6ff', 0.08);
@@ -1245,7 +1246,7 @@ export function guru(b) {
 }
 
 // The upper floors of Celadon Mansion: 2 the studio of those who make games, 3 the room on the
-// roof, where a Sloppy Ball waits on the table.
+// roof, where a Poké Ball waits on the table.
 function mansionUpstairs(n) {
   const r = new Room(),
     north = -4.4,
@@ -1308,7 +1309,7 @@ function mansionUpstairs(n) {
       -2.2,
       north + 1.55,
       PI,
-      'I am the one who taught every Sloppymon in Kanto to stand still while you look at it. It took longer than the battles.',
+      'I am the one who taught every Pokémon in Kanto to stand still while you look at it. It took longer than the battles.',
     );
     r.company(
       'Artist',
@@ -1316,7 +1317,7 @@ function mansionUpstairs(n) {
       0.6,
       north + 1.55,
       PI,
-      'I drew you, you know. The cap took four tries. Ickatchu took one: Ickatchu knows what it looks like.',
+      'I drew you, you know. The cap took four tries. Pikachu took one: Pikachu knows what it looks like.',
     );
     r.company(
       'Writer',
@@ -1332,7 +1333,7 @@ function mansionUpstairs(n) {
       1.8,
       2.1,
       0,
-      'Fill your Sloppydex, every page of it, and come back: I have a certificate here with a space for your name. Do not give up at a hundred and fifty.',
+      'Fill your Pokédex, every page of it, and come back: I have a certificate here with a space for your name. Do not give up at a hundred and fifty.',
     );
     r.use(
       'Look at the sketches',
@@ -1362,10 +1363,10 @@ function mansionUpstairs(n) {
     plant(r, -5.3, 3.8, { kind: 'broad', s: 1.0, pot: WHITE, band: GOLD });
     plant(r, 5.3, 3.8, { kind: 'flower', s: 1.0, pot: WHITE });
     r.use(
-      'Look at the Sloppy Ball',
+      'Look at the Poké Ball',
       0,
       0.2,
-      'A Sloppy Ball',
+      'A Poké Ball',
       'It rocks once when you come near. The note beside it: “Eevee. It could become almost anything. Whoever takes it should not be in a hurry to decide.”',
       { reach: 1.5, h: 1.6 },
     );

@@ -16,7 +16,7 @@ import * as rooms from '../src/interiors.js';
 const ready = () => {
   const game = createGame();
   game.flags.dex = true;
-  game.party = [createMonster('Ickatchu', 60)];
+  game.party = [createMonster('Pikachu', 60)];
   return game;
 };
 const win = (game) => {
@@ -51,18 +51,18 @@ test('a place can name an ordinary trainer, and only a sound one', () => {
 test('an ordinary trainer fights once, pays out and remembers', () => {
   registerTrainer({ id: 'test-camper', name: 'Camper Liam', team: [['Geodude', 9]], payout: 180 });
   const novice = createGame();
-  expect(interact(novice, 'test-camper').text).toMatch(/Sloppydex/);
+  expect(interact(novice, 'test-camper').text).toMatch(/Pokédex/);
   expect(novice.battle).toBeNull();
   const game = ready(),
     money = game.money;
   interact(game, 'test-camper');
   expect(game.battle.trainer).toBe('Camper Liam');
   expect(game.battle.enemy.species).toBe('Geodude');
-  // A trainer's Sloppymon cannot be caught and the fight cannot be fled.
+  // A trainer's Pokémon cannot be caught and the fight cannot be fled.
   expect(battleAction(game, { type: 'ball' }, () => 0).text).toMatch(/already has a Trainer/);
   expect(battleAction(game, { type: 'run' }, () => 0).text).toMatch(/cannot be fled/);
   expect(game.battle.enemy.species).toBe('Geodude');
-  // Electric moves do nothing to Geodude, so Ickatchu wins this one with Quick Attack.
+  // Electric moves do nothing to Geodude, so Pikachu wins this one with Quick Attack.
   const quick = game.party[0].moves.findIndex((m) => m.type === 'normal');
   for (let turn = 0; turn < 40 && game.battle; turn++)
     battleAction(game, { type: 'move', index: quick }, () => 0.5);
@@ -125,7 +125,7 @@ test('everyone in the world who carries a team is a trainer the rules accept', (
       ).toBe(true);
   }
 });
-test('a trainer may hand over a Sloppymon to whoever beats them, once', () => {
+test('a trainer may hand over a Pokémon to whoever beats them, once', () => {
   const master = {
     id: 'test-master',
     name: 'Karate Master Koichi',
@@ -145,7 +145,7 @@ test('a trainer may hand over a Sloppymon to whoever beats them, once', () => {
     said = battleAction(game, { type: 'move', index: 0 }, () => 0.5).text;
   expect(game.battle).toBeNull();
   expect(said).toMatch(/entrusted you with Hitmonchan/);
-  expect(game.party.map((m) => m.species)).toEqual(['Ickatchu', 'Hitmonchan']);
+  expect(game.party.map((m) => m.species)).toEqual(['Pikachu', 'Hitmonchan']);
   expect(game.party[1].level).toBe(20);
   expect(game.dex.caught).toContain('Hitmonchan');
   // The match cannot be had again, and neither can the gift.

@@ -3,7 +3,7 @@
 // R: column of cloud water; G: thin cirrus. The field is static; only two offsets change.
 import * as T from 'three';
 import { rand32 } from '../atlas.js';
-import { accessGLSL, bindSkyAccess, skyAccessTexture } from './sky-access.js';
+import { accessGLSL, bindSkyAccess, shelterMaps } from './sky-access.js';
 import { windowUniforms, windowFlux, windowSunGLSL } from './window-sun.js';
 const SIDE = 256,
   SPAN = 768,
@@ -117,7 +117,7 @@ export const beamUniforms = () => ({
   kantoBeam: { value: activeBeam },
   kantoShear: { value: activeSlope },
   kantoCloudWater: { value: cloudTexture() },
-  kantoSkyAccess: { value: skyAccessTexture },
+  kantoShelter: { value: shelterMaps },
 });
 let installed = false;
 /** Native Three materials, including a kit's own onBeforeCompile hooks, keep their own light
@@ -131,7 +131,7 @@ export function installLightMasks() {
     T.ShaderChunk.lights_pars_begin += `\n${columnGLSL}\n${beamGLSL}\n${accessGLSL}\n${windowSunGLSL}\n`;
     // Only the indirect sky component is occluded by crowns. Sun, lamps and emissions still
     // use their actual paths; the tops of the trees themselves are open to the sky.
-    T.ShaderChunk.lights_fragment_end += `\n float kantoOpenSky=openDome(cameraPosition+geometryPosition*mat3(viewMatrix),geometryNormal);\n reflectedLight.indirectDiffuse*=kantoOpenSky;reflectedLight.indirectSpecular*=mix(1.,kantoOpenSky,.72);\n`;
+    T.ShaderChunk.lights_fragment_end += `\n float kantoVisibleSky;vec3 kantoSkyReturn=skyTransfer(cameraPosition+geometryPosition*mat3(viewMatrix),geometryNormal,kantoVisibleSky);\n float kantoOpenSky=dot(kantoSkyReturn,vec3(.2126,.7152,.0722));reflectedLight.indirectDiffuse*=kantoSkyReturn;reflectedLight.indirectSpecular*=mix(1.,kantoVisibleSky,.72);\n`;
     T.ShaderChunk.lights_fragment_begin = windowFlux(
       src.replace(
         anchor,
@@ -150,18 +150,21 @@ export function enableWeather(scene, look) {
     after = scene.onAfterRender;
   // Nested renders (probes or thumbnails) do not leak this scene's sun into a room.
   const saved = new Float32Array(4),
-    tilt = new Float32Array(4);
+    tilt = new Float32Array(4),
+    priorMaps = [null, null, null];
   scene.onBeforeRender = function (...args) {
     before.apply(this, args);
     saved.set(activeBeam);
     tilt.set(activeSlope);
     activeBeam.set(look.cloudBeam);
     activeSlope.set(look.cloudSlope);
-    activeSlope[2] = bindSkyAccess(scene) ? 1 : 0;
+    for (let i = 0; i < 3; i++) priorMaps[i] = shelterMaps[i];
+    activeSlope[2] = bindSkyAccess(scene, args[0]) ? 1 : 0;
   };
   scene.onAfterRender = function (...args) {
     activeBeam.set(saved);
     activeSlope.set(tilt);
+    for (let i = 0; i < 3; i++) shelterMaps[i] = priorMaps[i];
     after.apply(this, args);
   };
   scene.addEventListener('dispose', () => {

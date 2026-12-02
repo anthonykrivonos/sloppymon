@@ -1,0 +1,59 @@
+.pk-hall-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  background: #243747;
+  color: #fff1c6;
+  border-bottom: 4px double #cfaf5a;
+}
+.pk-hall-head > svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+.pk-hall-head h3 {
+  margin: 0.12em 0 0;
+  font-size: 1.35em;
+}
+.pk-hall-head small,
+.pk-hall-team small {
+  font-size: 0.7em;
+  letter-spacing: 0.06em;
+}
+.pk-hall-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.6em 0;
+  font-weight: 800;
+}
+.pk-hall-line span {
+  font-weight: normal;
+}
+.pk-hall-team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pk-hall-team li {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem;
+  border: 1px solid #9e957c;
+  border-left: 4px solid #b98e30;
+  background: #fff9e8;
+  color: #253341;
+}
+.pk-hall-team li > div:last-child {
+  display: grid;
+}
+.pk-hall-mon,
+.pk-hall-mon svg {
+  display: block;
+  width: 2.55rem;
+  height: 2.55rem;
+}

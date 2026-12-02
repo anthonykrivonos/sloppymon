@@ -20,8 +20,10 @@ import {
 } from './props.js';
 import { stairwell } from './homes.js';
 import { lift, vaultDoor, rocketBanner } from './silph.js';
-import { arrow, stop } from './gym-viridian.js';
+import { b1ReturnLanding } from './spinner-floor.js';
+import { landing } from '../spinners/board.js';
 import { fighters } from './trainers.js';
+import { entranceSteps, hideoutWing } from './hideout-wings.js';
 
 const RED = '#e8483f',
   GOLD = '#f2c14e',
@@ -329,6 +331,7 @@ function slot(r, x, z, col, i) {
 /** The Rocket Game Corner. */
 export function gameCorner(b, floor = 1) {
   if (floor === 2) return hideout();
+  if (floor > 2) return hideoutWing(floor);
   const r = new Room(),
     north = -5.3,
     hw = 7;
@@ -435,9 +438,11 @@ export function gameCorner(b, floor = 1) {
     'I came in for an hour. My Poliwag has learned to pull the lever for me. That was a mistake.',
   );
   // Behind the poster, a switch; behind the switch, the stairs down.
-  r.stairs('Press the switch behind the poster', 5.7, north, 2, [6.1, -2.0], {
-    reach: 1.9,
-    h: 3.4,
+  r.use('Check the poster', 5.48, north, 'Game Corner poster', 'A corner of the poster is loose.', {
+    action: 'hideout-switch', reach: 1.9, h: 2.8,
+  });
+  r.stairs('Descend the hidden stairs', 6.19, -3.15, 2, [6.1, -2.0], {
+    hideoutWhen: 'stairs', announce: true, reach: 1.35, h: 1.3,
   });
   r.use(
     'Play the machine',
@@ -459,9 +464,9 @@ export function gameCorner(b, floor = 1) {
   pool(r, 0, -1, 3.2, '#ffe9b0', 0.1, 2.4);
   const blink = r.own('glow:blink');
   r.tick((t) => blink.color.setScalar(0.72 + 0.28 * Math.sin(t * 2.2)));
-  return done(r, { x: 0, z: -4.75 }, hw, north, [
+  return entranceSteps(done(r, { x: 0, z: -4.75 }, hw, north, [
     { x: 0, z: (north - 3.53) / 2, w: 4.8, d: -3.53 - north },
-  ]);
+  ]));
 }
 
 /** The Prize Exchange beside the Game Corner. */
@@ -493,17 +498,17 @@ export function prizeCorner() {
     [
       '#b98cd9',
       'Abra',
-      'A Sloppy Ball on velvet. The card says ABRA. It has teleported out of its case twice this week.',
+      'A Poké Ball on velvet. The card says ABRA. It has teleported out of its case twice this week.',
     ],
     [
       '#ffb3c8',
       'Clefairy',
-      'A Sloppy Ball with a pink ribbon. The card says CLEFAIRY, and somebody has drawn a moon on it.',
+      'A Poké Ball with a pink ribbon. The card says CLEFAIRY, and somebody has drawn a moon on it.',
     ],
     [
       '#59b8f5',
       'Porygon',
-      'A Sloppy Ball under two locks. The card says PORYGON. The price has more figures than the card has room for.',
+      'A Poké Ball under two locks. The card says PORYGON. The price has more figures than the card has room for.',
     ],
   ];
   prizes.forEach(([c, name, text], i) => {
@@ -878,7 +883,7 @@ export function hotel() {
     5.6,
     -2.2,
     'Stairs',
-    'Red carpet, brass rods, and a sign: “Rooms 1–21. Quiet after nine, please: Sloppymon are sleeping.”',
+    'Red carpet, brass rods, and a sign: “Rooms 1–21. Quiet after nine, please: Pokémon are sleeping.”',
     { reach: 1.4, h: 2.5 },
   );
   pool(r, 0, -1.2, 2.8, '#fff0c4', 0.1);
@@ -912,11 +917,8 @@ function hideout() {
   vaultDoor(r, 3.0, north);
   rocketBanner(r, -1.3, 1.5, 4.0, north, 1.2);
   rocketBanner(r, 0.6, 1.5, 4.0, north, 1.2);
-  // a track of the plates that spin whoever steps on them (switched off, like the lights)
-  for (let x = -4.5; x <= 2.5; x += 1) arrow(r, x, 2.5, 'E');
-  for (let z = 1.5; z >= -0.5; z -= 1) arrow(r, 3.5, z, 'N');
-  stop(r, 3.5, 2.5);
-  stop(r, 3.5, -1.5);
+  // B1F has no active arrows. The west landing is reached from the B2F maze or the lift.
+  b1ReturnLanding(r);
   // crates, sacks of coins from upstairs, a table for counting them
   for (const [x, z] of [
     [-5.8, -3.6],
@@ -965,16 +967,8 @@ function hideout() {
   r.fighter(who['rocket-1'], -3.6, 0.9, 0.6);
   r.fighter(who['rocket-2'], 0.6, -2.9, 0);
   r.fighter(who['rocket-3'], 4.7, 1.0, -0.9);
-  r.use(
-    'Try the door',
-    3.0,
-    north,
-    'The boss’s office',
-    'Locked. A note is pinned to it: “Gone to see about a gym. Touch nothing. — G.”',
-    {
-      h: 2.9,
-    },
-  );
+  const to=landing(3,'entry');
+  r.stairs('Down to B2F',3.8,-3.65,3,[to.x,to.z],{ announce:true,reach:1.5,h:2.1 });
   r.use(
     'Look at the coins',
     -1.6,
@@ -983,17 +977,10 @@ function hideout() {
     'Stacks of Game Corner coins, sorted by how badly they are bent. The machines upstairs do not pay out by accident.',
     { reach: 1.6, h: 1.4 },
   );
-  r.use(
-    'Call the lift',
-    -3.9,
-    north,
-    'Lift',
-    'It wants a key. Scratched into the plate: “LIFT KEY — ask the one who drops things.”',
-    { h: 2.9 },
-  );
+  r.stairs('Enter the lift', -3.9, -4.45, 7, [0,1.2], { announce: true, reach: 1.55, h: 2.1 });
   pool(r, 0, 0.5, 3.4, '#e6eefc', 0.07, 2.4);
   return {
-    obj: r.build(),
+    label: 'Rocket Hideout · B1F', obj: r.build(),
     solids: r.solids,
     bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
   };

@@ -12,6 +12,7 @@ import {
 } from '../src/atlas.js';
 import { bake } from '../src/setpieces.js';
 import { fieldBook } from '../src/fieldbook.js';
+import { interiorFor } from '../src/interiors.js';
 import {
   BADGES,
   createGame,
@@ -123,7 +124,7 @@ for (const [choice, species, other] of [
     expect(querySite(g, f, a).visible).toBe(false);
     expect(querySite(g, f, b).visible).toBe(false);
     expect(useSite(g, f, b).item).toBeUndefined();
-    expect(useSite(g, f, lab).text).toContain('Sloppydex');
+    expect(useSite(g, f, lab).text).toContain('Pokédex');
     expect(f.moonRevived).toBeUndefined();
     register(g);
     [g, f] = reload(packet(g, f));
@@ -203,7 +204,7 @@ test('a trainer carrying two specimens can revive both separately, including aft
 });
 
 for (const alreadyHasFlute of [false, true]) {
-  test(`Silph Scope → tower identification → Mr. Fuji’s single gift ${alreadyHasFlute ? 'after' : 'before'} the Rockets`, () => {
+  test(`no outdoor Fuji or bell rewards, including after reload (already owns Flute: ${alreadyHasFlute})`, () => {
     let g = register(),
       f = {};
     g.flags.flute = g.flags.jessie = alreadyHasFlute;
@@ -212,30 +213,24 @@ for (const alreadyHasFlute of [false, true]) {
       potions = g.bag.potions;
     expect(querySite(g, f, fuji).visible).toBe(false);
     expect(useSite(g, f, fuji).item).toBeUndefined();
-    expect(useSite(g, f, bell).text).toContain('CELADON');
+    expect(useSite(g, f, bell).text).toContain('Silph Scope');
     expect(f).toEqual({});
-    expect(useSite(g, f, scope).item).toBe('Silph Scope');
     expect(useSite(g, f, scope).item).toBeUndefined();
-    expect(querySite(g, f, bell).prompt).toContain('Silph Scope');
-    expect(useSite(g, f, bell).seen).toBe('Marowak');
-    expect(g.dex.seen.filter((n) => n === 'Marowak')).toHaveLength(1);
-    expect(g.dex.caught).not.toContain('Marowak');
-    expect(querySite(g, f, fuji).visible).toBe(true);
+    expect(f.silphScope).toBeUndefined(); // The street notice is not an item dispenser.
+    expect(querySite(g, f, bell).prompt).toContain('notice');
     expect(useSite(g, f, bell).seen).toBeUndefined();
+    expect(g.dex.seen).not.toContain('Marowak');
+    expect(querySite(g, f, fuji).visible).toBe(false);
     [g, f] = reload(packet(g, f));
-    const thanks = useSite(g, f, fuji);
-    expect(thanks.speaker).toBe('Mr. Fuji');
-    expect(thanks.item).toBe('Potion');
-    expect(thanks.quantity).toBe(2);
-    expect(thanks.text).toContain(alreadyHasFlute ? 'recovered the Sloppy Flute' : 'still missing');
-    expect(g.bag.potions).toBe(potions + 2);
+    expect(useSite(g, f, fuji).item).toBeUndefined();
+    expect(g.bag.potions).toBe(potions);
     [g, f] = reload(packet(g, f));
     const done = packet(g, f);
     for (const id of [scope, bell, fuji]) expect(useSite(g, f, id).ok).not.toBe(true);
     expect(packet(g, f)).toBe(done);
     expect(g.flags).toEqual(flags);
     expect(objectiveTarget(g)).toBe(goal);
-    expect(!!interact(g, 'snorlax').started).toBe(alreadyHasFlute);
+    expect(interact(g, 'snorlax').started).toBeUndefined(); // Inspecting is not Bag → Use.
   });
 }
 
@@ -259,10 +254,24 @@ for (const [species, biome, level] of [
     } else g.badges.push('Soul Badge');
     const start = () => {
       const r = useSite(g, f, s);
-      expect(r).toMatchObject({ interactionId: id, encounter: { species, biome, level } });
-      expect(r.text).toContain(species);
+      let interactionId;
+      if (species === 'Mewtwo') {
+        // Only the exterior trigger changed: the seal is a doorway, not a battle request.
+        expect(r.encounter).toBeUndefined();
+        expect(r.interactionId).toBeUndefined();
+        expect(r.room.id).toBe('cerulean-cave');
+        expect(interiorFor(r.room, 1).cast.filter(r.room.present)).toHaveLength(0);
+        const cast = interiorFor(r.room, 2).cast.filter(r.room.present);
+        expect(cast).toHaveLength(1);
+        expect(cast[0]).toMatchObject({ species, encounter: id });
+        interactionId = cast[0].encounter;
+      } else {
+        expect(r).toMatchObject({ interactionId: id, encounter: { species, biome, level } });
+        expect(r.text).toContain(species);
+        interactionId = r.interactionId;
+      }
       expect(g.battle).toBeNull();
-      expect(interact(g, r.interactionId).started).toBe(true);
+      expect(interact(g, interactionId).started).toBe(true);
       expect(g.battle.enemy.species).toBe(species);
       expect(g.battle.enemy.level).toBe(level);
       expect(g.battle.biome).toBe(biome);
@@ -277,6 +286,11 @@ for (const [species, biome, level] of [
     const done = packet(g, f);
     expect(querySite(g, f, s).prompt).not.toContain('Call');
     expect(useSite(g, f, s).encounter).toBeUndefined();
+    if (species === 'Mewtwo') {
+      const { room } = useSite(g, f, s);
+      expect(interiorFor(room, 2).cast.filter(room.present)).toHaveLength(0);
+      expect(interact(g, id).started).toBeUndefined();
+    }
     expect(packet(g, f)).toBe(done);
     expect(own(g, species)).toHaveLength(1);
   });

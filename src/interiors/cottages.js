@@ -1,5 +1,5 @@
 // The other houses: Blue's, where Daisy sits by the Town Map; the Trainer School with its
-// blackboard; the plant keeper's house in Cerulean; the Sloppymon Fan Club; and Mr. Fuji's
+// blackboard; the plant keeper's house in Cerulean; the Pokémon Fan Club; and Mr. Fuji's
 // House of Memories in Lavender.
 import { Room, PI, TAU, arc, sheer } from './kit.js';
 import { shell, planks, ink, dye } from './shell.js';
@@ -326,7 +326,7 @@ function school() {
       [-1.75, y + 0.02],
     ]);
   });
-  // a Ickatchu in chalk, and a ball
+  // a Pikachu in chalk, and a ball
   chalk('#f7e27a', arc(0.2, 2.1, 0.26, 0, TAU, 18));
   chalk('#2f6b50', arc(0.2, 2.1, 0.225, 0, TAU, 18));
   for (const s of [-1, 1]) {
@@ -457,14 +457,14 @@ function school() {
     2.3,
     -1.7,
     PI,
-    'Teacher says a Sloppymon you caught yourself listens better than one you were given. My Rattata does not listen at all.',
+    'Teacher says a Pokémon you caught yourself listens better than one you were given. My Rattata does not listen at all.',
   );
   r.use(
     'Read the blackboard',
     -1.6,
     north,
     'Blackboard',
-    'The five conditions: sleep, poison, paralysis, burn, freeze. Under them, underlined twice: A Sloppymon Center cures them all.',
+    'The five conditions: sleep, poison, paralysis, burn, freeze. Under them, underlined twice: A Pokémon Center cures them all.',
     { h: 3.0 },
   );
   r.use(
@@ -472,7 +472,7 @@ function school() {
     1.5,
     north,
     'Blackboard',
-    'A chalk Ickatchu, rather good, and a Sloppy Ball with a note beside it: Weaken it first!',
+    'A chalk Pikachu, rather good, and a Poké Ball with a note beside it: Weaken it first!',
     { h: 3.0 },
   );
   r.use(
@@ -480,7 +480,7 @@ function school() {
     -1.9,
     -0.6,
     'A pupil’s notebook',
-    '“Page 1. A trainer may carry six Sloppymon. The rest wait in storage, at the PC of any Center.”',
+    '“Page 1. A trainer may carry six Pokémon. The rest wait in storage, at the PC of any Center.”',
     { reach: 1.3, h: 1.1 },
   );
   r.use(
@@ -764,14 +764,14 @@ function garden() {
 }
 
 export { doll };
-// A poster of a Sloppymon's face on the far wall.
+// A poster of a Pokémon's face on the far wall.
 export function poster(r, x, y, z, kind) {
-  const bg = { Ickatchu: '#bfe6ff', clefairy: '#fff0c4', jigglypuff: '#d9f2d0', seel: '#ffd0d9' }[
+  const bg = { pikachu: '#bfe6ff', clefairy: '#fff0c4', jigglypuff: '#d9f2d0', seel: '#ffd0d9' }[
       kind
     ],
-    col = { Ickatchu: '#f7d038', clefairy: '#ffb3c8', jigglypuff: '#ffb9d0', seel: '#f4f8fd' }[kind];
+    col = { pikachu: '#f7d038', clefairy: '#ffb3c8', jigglypuff: '#ffb9d0', seel: '#f4f8fd' }[kind];
   picture(r, x, y, 1.0, 1.25, { z, frame: WHITE, paper: bg }, (put) => {
-    if (kind === 'Ickatchu')
+    if (kind === 'pikachu')
       for (const s of [-1, 1]) {
         put(col, [
           [s * 0.1, 0.12],
@@ -805,7 +805,7 @@ export function poster(r, x, y, z, kind) {
         arc(s * 0.11, 0.02, kind === 'jigglypuff' ? 0.075 : 0.04, 0, TAU, 12),
       );
       put(WHITE, arc(s * 0.11 + 0.012, 0.035, 0.016, 0, TAU, 8));
-      if (kind === 'Ickatchu') put('#e8483f', arc(s * 0.2, -0.12, 0.055, 0, TAU, 10));
+      if (kind === 'pikachu') put('#e8483f', arc(s * 0.2, -0.12, 0.055, 0, TAU, 10));
     }
     put(DARK, arc(0, -0.1, 0.03, PI, TAU, 8));
   });
@@ -830,7 +830,7 @@ function fanClub() {
       north + 0.006,
     );
   }
-  ['Ickatchu', 'clefairy', 'jigglypuff', 'seel'].forEach((k, i) =>
+  ['pikachu', 'clefairy', 'jigglypuff', 'seel'].forEach((k, i) =>
     poster(r, [-3.9, -2.55, 2.55, 3.9][i], 1.95, north, k),
   );
   // the chairman's armchair, and sofas for the members either side of a low table
@@ -864,10 +864,10 @@ function fanClub() {
   roundTable(r, 0, 0.5, 0.62, 0.42, { top: WHITE, foot: WOOD_DARK });
   r.at(0, 0.42, 0.5, 0, () => teaSet(r, 0, 0, 0));
   // toys everywhere
-  doll(r, -2.9, 0.45, -1.1, 'Ickatchu', 1.15, PI / 2);
+  doll(r, -2.9, 0.45, -1.1, 'pikachu', 1.15, PI / 2);
   doll(r, 2.9, 0.45, -0.2, 'clefairy', 1.15, -PI / 2);
   cabinet(r, -4.0, north + 0.24, 1.5, 1.2, WHITE, (i, x, y, z) =>
-    doll(r, x, y, z, ['Ickatchu', 'seel', 'clefairy', 'jigglypuff'][i % 4], 0.62),
+    doll(r, x, y, z, ['pikachu', 'seel', 'clefairy', 'jigglypuff'][i % 4], 0.62),
   );
   cabinet(r, 4.0, north + 0.24, 1.5, 1.2, WHITE, (i, x, y, z) =>
     i % 2 ? pokeball(r, x, y + 0.1, z, 0.1, { seg: 10 }) : trophy(r, x, y, z, 1.1),
@@ -896,7 +896,7 @@ function fanClub() {
     -1.7,
     1.4,
     0.5,
-    'Clefairy wears a ribbon and the patience of a Sloppymon that has been hugged all morning.',
+    'Clefairy wears a ribbon and the patience of a Pokémon that has been hugged all morning.',
   );
   r.company(
     'Seel',
@@ -935,7 +935,7 @@ function fanClub() {
     -4.0,
     north + 0.24,
     'Toy cabinet',
-    'A doll of every member’s partner, sewn by hand. The Ickatchu is the most worn.',
+    'A doll of every member’s partner, sewn by hand. The Pikachu is the most worn.',
     { h: 1.7 },
   );
   r.use(
@@ -1040,7 +1040,7 @@ function memories() {
   r.solid(0, north + 0.28, 3.0, 0.56);
   windowN(r, -3.0, 1.95, 1.1, 1.05, { z: north, curtain: '#b79be0', bars: 2 });
   bookcase(r, 3.2, north + 0.23, 1.7, 1.95, { wood: WOOD, seed: 21 });
-  // beds and bowls for the Sloppymon that live here, toys on the rugs
+  // beds and bowls for the Pokémon that live here, toys on the rugs
   roundRug(r, -2.4, 0.4, 1.5, ['#9a7fc9', '#efe6fb', '#c9b4ea'], { radii: [0.84, 0.48] });
   petBed(r, -2.9, -0.4, '#f7b9c4');
   petBed(r, -2.0, 1.5, '#b9d9f7', 0.85);
@@ -1100,7 +1100,7 @@ function memories() {
     1.75,
     -2.45,
     -0.4,
-    'Every Sloppymon is somebody’s whole world. When that somebody is gone, they may come here.',
+    'Every Pokémon is somebody’s whole world. When that somebody is gone, they may come here.',
   );
   r.company(
     'Cubone',
@@ -1131,7 +1131,7 @@ function memories() {
     0.95,
     north + 0.28,
     'Shelf of remembrance',
-    'Three small portraits, each with flowers and a candle. No names. Mr. Fuji says the Sloppymon know who they are.',
+    'Three small portraits, each with flowers and a candle. No names. Mr. Fuji says the Pokémon know who they are.',
     { h: 2.0 },
   );
   r.use(
@@ -1151,7 +1151,7 @@ function memories() {
     3.2,
     north + 0.23,
     'Bookcase',
-    'Books on the care of Sloppymon who have known hard days.',
+    'Books on the care of Pokémon who have known hard days.',
     { h: 2.2 },
   );
   return done(r, { x: 0, z: -1.9 }, m);

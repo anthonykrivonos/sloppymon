@@ -2,17 +2,21 @@
   "name": "kanto-yellow-field-edition",
   "version": "1.0.0",
   "private": true,
-  "description": "An unofficial, handcrafted 3D Sloppymon Yellow browser adventure.",
+  "description": "SloppyMon, an unofficial 3D Kanto adventure inspired by Pokémon Yellow.",
   "type": "module",
   "scripts": {
     "dev": "bun tools/serve.js --dev",
     "start": "bun tools/serve.js",
     "build": "bun tools/build.js",
-    "test": "bun test tests src/art/actors/actors.test.js src/render/surfaces/coat.test.js",
+    "test": "bun test tests src",
     "qa:browser": "bun tools/qa-server.js",
+    "package:review": "bun tools/release-package.js",
     "check": "bun run test && bun tools/build.js"
   },
   "dependencies": {
     "three": "0.181.2"
+  },
+  "devDependencies": {
+    "acorn": "8.15.0"
   }
 }

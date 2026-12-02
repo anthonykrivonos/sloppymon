@@ -1,0 +1,145 @@
+category	game_id	game_floor	game_label	canonical_cue	evidence	yellow_map_or_analogue	reference_url
+town	pallet		Pallet Town	MUSIC_PALLET_TOWN	documented	PALLET_TOWN	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L3
+town	viridian		Viridian City	MUSIC_CITIES1	documented	VIRIDIAN_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L4
+town	pewter		Pewter City	MUSIC_CITIES1	documented	PEWTER_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L5
+town	cerulean		Cerulean City	MUSIC_CITIES2	documented	CERULEAN_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L6
+town	vermilion		Vermilion City	MUSIC_VERMILION	documented	VERMILION_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L8
+town	celadon		Celadon City	MUSIC_CELADON	documented	CELADON_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L9
+town	fuchsia		Fuchsia City	MUSIC_CITIES2	documented	FUCHSIA_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L10
+town	saffron		Saffron City	MUSIC_CITIES1	documented	SAFFRON_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L13
+town	lavender		Lavender Town	MUSIC_LAVENDER	documented	LAVENDER_TOWN	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L7
+town	cinnabar		Cinnabar Island	MUSIC_CINNABAR	documented	CINNABAR_ISLAND	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L11
+town	indigo		Indigo Plateau	MUSIC_INDIGO_PLATEAU	documented	INDIGO_PLATEAU	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L12
+route/area	Route 1		Route 1	MUSIC_ROUTES1	documented	ROUTE_1	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L15
+route/area	Route 2		Route 2	MUSIC_ROUTES1	documented	ROUTE_2	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L16
+route/area	Viridian Forest		Viridian Forest	MUSIC_DUNGEON2	documented map identity; adapted geometry	VIRIDIAN_FOREST	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L54
+route/area	Route 3		Route 3	MUSIC_ROUTES3	documented	ROUTE_3	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L17
+route/area	Mt. Moon		Mt. Moon	MUSIC_DUNGEON3	documented map identity; adapted geometry	MT_MOON_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L62
+route/area	Route 4		Route 4	MUSIC_ROUTES3	documented	ROUTE_4	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L18
+route/area	Route 24 · Nugget Bridge		Route 24 · Nugget Bridge	MUSIC_ROUTES2	documented	ROUTE_24	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L38
+route/area	Route 25 · Cerulean Cape		Route 25 · Cerulean Cape	MUSIC_ROUTES2	documented	ROUTE_25	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L39
+route/area	Route 5		Route 5	MUSIC_ROUTES3	documented	ROUTE_5	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L19
+route/area	Route 6		Route 6	MUSIC_ROUTES3	documented	ROUTE_6	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L20
+route/area	Route 7		Route 7	MUSIC_ROUTES3	documented	ROUTE_7	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L21
+route/area	Route 8		Route 8	MUSIC_ROUTES3	documented	ROUTE_8	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L22
+route/area	Route 9		Route 9	MUSIC_ROUTES3	documented	ROUTE_9	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L23
+route/area	Rock Tunnel		Rock Tunnel	MUSIC_DUNGEON3	documented map identity; adapted geometry	ROCK_TUNNEL_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L85
+route/area	Route 10		Route 10	MUSIC_ROUTES3	documented	ROUTE_10	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L24
+route/area	Power Plant		Power Plant	MUSIC_DUNGEON1	documented map identity; adapted geometry	POWER_PLANT	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L86
+route/area	Route 11		Route 11	MUSIC_ROUTES4	documented	ROUTE_11	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L25
+route/area	Route 12 · Silence Bridge		Route 12 · Silence Bridge	MUSIC_ROUTES4	documented	ROUTE_12	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L26
+route/area	Route 13		Route 13	MUSIC_ROUTES4	documented	ROUTE_13	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L27
+route/area	Route 14		Route 14	MUSIC_ROUTES4	documented	ROUTE_14	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L28
+route/area	Route 15		Route 15	MUSIC_ROUTES4	documented	ROUTE_15	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L29
+route/area	Route 16		Route 16	MUSIC_ROUTES3	documented	ROUTE_16	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L30
+route/area	Route 17 · Cycling Road		Route 17 · Cycling Road	MUSIC_ROUTES3	documented	ROUTE_17	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L31
+route/area	Route 18		Route 18	MUSIC_ROUTES3	documented	ROUTE_18	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L32
+route/area	Safari Zone		Safari Zone	MUSIC_SAFARI_ZONE	documented map identity; adapted geometry	SAFARI_ZONE_CENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L223
+route/area	Route 19		Route 19	MUSIC_ROUTES3	documented	ROUTE_19	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L33
+route/area	Route 20 · Seafoam		Route 20 · Seafoam	MUSIC_ROUTES3	documented	ROUTE_20	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L34
+route/area	Route 21		Route 21	MUSIC_ROUTES3	documented	ROUTE_21	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L35
+route/area	Route 22		Route 22	MUSIC_ROUTES3	documented	ROUTE_22	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L36
+route/area	Route 23		Route 23	MUSIC_INDIGO_PLATEAU	documented	ROUTE_23	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L37
+route/area	Victory Road		Victory Road	MUSIC_DUNGEON3	documented map identity; adapted geometry	VICTORY_ROAD_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L111
+interior	home	1	Red’s house	MUSIC_PALLET_TOWN	documented	REDS_HOUSE_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L40
+interior	home	2	Red’s house	MUSIC_PALLET_TOWN	documented	REDS_HOUSE_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L41
+interior	rival-home	1	Blue’s house	MUSIC_PALLET_TOWN	documented	BLUES_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L42
+interior	oak-lab	1	Oak’s Laboratory	MUSIC_OAKS_LAB	documented	OAKS_LAB	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L43
+interior	gym-viridian	1	Viridian Gym	MUSIC_GYM	documented	VIRIDIAN_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L48
+interior	center-viridian	1	Pokémon Center	MUSIC_POKECENTER	documented	VIRIDIAN_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L44
+interior	mart-viridian	1	Poké Mart	MUSIC_POKECENTER	documented	VIRIDIAN_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L45
+interior	viridian-school	1	Trainer School	MUSIC_CITIES1	documented	VIRIDIAN_SCHOOL_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L46
+interior	viridian-house	1	The name-giver’s house	MUSIC_CITIES1	documented	VIRIDIAN_NICKNAME_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L47
+interior	gym-pewter	1	Pewter Gym	MUSIC_GYM	documented	PEWTER_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L57
+interior	center-pewter	1	Pokémon Center	MUSIC_POKECENTER	documented	PEWTER_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L61
+interior	mart-pewter	1	Poké Mart	MUSIC_POKECENTER	documented	PEWTER_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L59
+interior	museum	1	Pewter Museum of Science	MUSIC_CITIES1	documented	MUSEUM_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L55
+interior	museum	2	Pewter Museum of Science	MUSIC_CITIES1	documented	MUSEUM_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L56
+interior	pewter-house-north	1	The Nidoran house	MUSIC_CITIES1	documented	PEWTER_NIDORAN_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L58
+interior	pewter-house-south	1	A Pewter house	MUSIC_CITIES1	inferred analogue; no exact one-to-one room	PEWTER_SPEECH_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L60
+interior	gym-cerulean	1	Cerulean Gym	MUSIC_GYM	documented	CERULEAN_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L68
+interior	center-cerulean	1	Pokémon Center	MUSIC_POKECENTER	documented	CERULEAN_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L67
+interior	mart-cerulean	1	Poké Mart	MUSIC_POKECENTER	documented	CERULEAN_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L70
+interior	cerulean-home	1	The plant keeper’s house	MUSIC_CITIES2	documented	CERULEAN_MELANIES_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L66
+interior	cerulean-badge-house	1	The badge collector’s house	MUSIC_CITIES1	documented	CERULEAN_BADGE_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L233
+interior	cerulean-trashed-house	1	The burgled house	MUSIC_CITIES2	documented	CERULEAN_TRASHED_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L65
+interior	bike-shop	1	Bike Shop	MUSIC_CITIES2	documented	BIKE_SHOP	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L69
+interior	cerulean-house-south	1	A Cerulean house	MUSIC_CITIES2	inferred analogue; no exact one-to-one room	CERULEAN_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L6
+interior	day-care	1	Pokémon Day Care	MUSIC_CITIES1	documented	DAYCARE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L75
+interior	underground-5	1	Underground Path · Route 5	MUSIC_CITIES1	documented	UNDERGROUND_PATH_ROUTE_5	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L74
+interior	underground-5	2	Underground Path · Route 5	MUSIC_ROUTES1	documented	UNDERGROUND_PATH_NORTH_SOUTH	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L122
+interior	gym-vermilion	1	Vermilion Gym	MUSIC_GYM	documented	VERMILION_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L95
+interior	center-vermilion	1	Pokémon Center	MUSIC_POKECENTER	documented	VERMILION_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L92
+interior	mart-vermilion	1	Poké Mart	MUSIC_POKECENTER	documented	VERMILION_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L94
+interior	fan-club	1	Pokémon Fan Club	MUSIC_VERMILION	documented	POKEMON_FAN_CLUB	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L93
+interior	vermilion-trade-house	1	The trader’s house	MUSIC_VERMILION	documented	VERMILION_TRADE_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L199
+interior	vermilion-rod-house	1	The fishing guru’s house	MUSIC_CITIES2	documented	VERMILION_OLD_ROD_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L166
+interior	vermilion-pidgey-house	1	The Pidgey house	MUSIC_VERMILION	documented	VERMILION_PIDGEY_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L96
+interior	underground-6	1	Underground Path · Route 6	MUSIC_CITIES1	documented	UNDERGROUND_PATH_ROUTE_6	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L77
+interior	underground-6	2	Underground Path · Route 6	MUSIC_ROUTES1	documented	UNDERGROUND_PATH_NORTH_SOUTH	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L122
+interior	gym-celadon	1	Celadon Gym	MUSIC_GYM	documented	CELADON_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L137
+interior	center-celadon	1	Pokémon Center	MUSIC_POKECENTER	documented	CELADON_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L136
+interior	mart-celadon	1	Poké Mart	MUSIC_POKECENTER	inferred analogue; no exact one-to-one room	CELADON_MART_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L125
+interior	department	1	Celadon Department Store	MUSIC_POKECENTER	documented cue across compressed floors	CELADON_MART_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L125
+interior	department	2	Celadon Department Store	MUSIC_POKECENTER	documented cue across compressed floors	CELADON_MART_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L126
+interior	department	3	Celadon Department Store	MUSIC_POKECENTER	documented cue across compressed floors	CELADON_MART_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L127
+interior	department	4	Celadon Department Store	MUSIC_POKECENTER	documented cue across compressed floors	CELADON_MART_ROOF	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L129
+interior	celadon-mansion	1	Celadon Mansion	MUSIC_CELADON	documented cue across compressed floors	CELADON_MANSION_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L131
+interior	celadon-mansion	2	Celadon Mansion	MUSIC_CELADON	documented cue across compressed floors	CELADON_MANSION_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L132
+interior	celadon-mansion	3	Celadon Mansion	MUSIC_CELADON	documented cue across compressed floors	CELADON_MANSION_ROOF	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L134
+interior	celadon-house-north	1	A Celadon house	MUSIC_CELADON	inferred analogue; no exact one-to-one room	CELADON_CITY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L9
+interior	game-corner	1	Rocket Game Corner	MUSIC_GAME_CORNER	documented	GAME_CORNER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L138
+interior	game-corner	2	Rocket Game Corner	MUSIC_DUNGEON1	documented	ROCKET_HIDEOUT_B1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L202
+interior	game-corner	3	B2F sorting works	MUSIC_DUNGEON1	documented	ROCKET_HIDEOUT_B2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L203
+interior	game-corner	4	B3F relay works	MUSIC_DUNGEON1	documented	ROCKET_HIDEOUT_B3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L204
+interior	game-corner	5	B4F west storeroom	MUSIC_DUNGEON1	documented; same cartridge map as the east office	ROCKET_HIDEOUT_B4F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L205
+interior	game-corner	6	B4F east office	MUSIC_DUNGEON1	documented; same cartridge map as the west storeroom	ROCKET_HIDEOUT_B4F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L205
+interior	game-corner	7	Hideout lift	MUSIC_DUNGEON1	documented	ROCKET_HIDEOUT_ELEVATOR	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L206
+interior	prize-corner	1	Prize Exchange	MUSIC_CELADON	documented	GAME_CORNER_PRIZE_ROOM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L140
+interior	celadon-chief-house	1	The chief’s house	MUSIC_CELADON	documented	CELADON_CHIEF_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L142
+interior	celadon-diner	1	Celadon Diner	MUSIC_CELADON	documented	CELADON_DINER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L141
+interior	celadon-hotel	1	Celadon Hotel	MUSIC_CELADON	documented	CELADON_HOTEL	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L143
+interior	gym-fuchsia	1	Fuchsia Gym	MUSIC_GYM	documented	FUCHSIA_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L160
+interior	center-fuchsia	1	Pokémon Center	MUSIC_POKECENTER	documented	FUCHSIA_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L157
+interior	mart-fuchsia	1	Poké Mart	MUSIC_POKECENTER	documented	FUCHSIA_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L155
+interior	fuchsia-good-rod	1	The Good Rod angler’s house	MUSIC_CITIES2	documented	FUCHSIA_GOOD_ROD_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L167
+interior	safari	1	Safari Warden’s Lodge	MUSIC_CITIES2	inferred analogue; no exact one-to-one room	WARDENS_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L158
+interior	gym-saffron	1	Saffron Gym	MUSIC_GYM	documented	SAFFRON_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L181
+interior	center-saffron	1	Pokémon Center	MUSIC_POKECENTER	documented	SAFFRON_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L185
+interior	mart-saffron	1	Poké Mart	MUSIC_POKECENTER	documented	SAFFRON_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L183
+interior	silph	1	Silph Company	MUSIC_SILPH_CO	documented cue across compressed floors	SILPH_CO_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L184
+interior	silph	2	Silph Company	MUSIC_SILPH_CO	documented cue across compressed floors	SILPH_CO_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L210
+interior	silph	3	Silph Company	MUSIC_SILPH_CO	documented cue across compressed floors	SILPH_CO_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L211
+interior	silph	4	Silph Company	MUSIC_SILPH_CO	documented cue across compressed floors	SILPH_CO_4F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L212
+interior	fighting-dojo	1	Fighting Dojo	MUSIC_CITIES1	documented	FIGHTING_DOJO	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L180
+interior	copycat-house	1	Copycat’s house	MUSIC_CITIES1	documented	COPYCATS_HOUSE_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L178
+interior	saffron-pidgey-house	1	A Saffron house	MUSIC_CITIES1	documented	SAFFRON_PIDGEY_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L182
+interior	mr-psychic-house	1	Mr. Psychic’s house	MUSIC_CITIES1	documented	MR_PSYCHICS_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L186
+interior	underground-7	1	Underground Path · Route 7	MUSIC_CITIES1	documented	UNDERGROUND_PATH_ROUTE_7	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L80
+interior	underground-7	2	Underground Path · Route 7	MUSIC_ROUTES1	documented	UNDERGROUND_PATH_WEST_EAST	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L124
+interior	center-lavender	1	Pokémon Center	MUSIC_POKECENTER	documented	LAVENDER_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L144
+interior	mart-lavender	1	Poké Mart	MUSIC_POKECENTER	documented	LAVENDER_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L153
+interior	tower	1	Memorial hall	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L145
+interior	tower	2	Rival’s gallery	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L146
+interior	tower	3	Rows of stone	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L147
+interior	tower	4	Offering gallery	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_4F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L148
+interior	tower	5	Purified zone	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_5F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L149
+interior	tower	6	The last stair	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_6F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L150
+interior	tower	7	Summit memorial	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_7F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L151
+interior	lavender-home	1	House of Memories	MUSIC_LAVENDER	documented	MR_FUJIS_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L152
+interior	lavender-name-rater	1	The Name Rater’s house	MUSIC_CITIES2	documented	NAME_RATERS_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L232
+interior	lavender-cubone-house	1	The Cubone house	MUSIC_LAVENDER	documented	LAVENDER_CUBONE_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L154
+interior	underground-8	1	Underground Path · Route 8	MUSIC_CITIES1	documented	UNDERGROUND_PATH_ROUTE_8	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L83
+interior	underground-8	2	Underground Path · Route 8	MUSIC_ROUTES1	documented	UNDERGROUND_PATH_WEST_EAST	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L124
+interior	route12-super-rod	1	The Super Rod angler’s house	MUSIC_CELADON	documented	ROUTE_12_SUPER_ROD_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L192
+interior	gym-cinnabar	1	Cinnabar Gym	MUSIC_GYM	documented	CINNABAR_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L169
+interior	center-cinnabar	1	Pokémon Center	MUSIC_POKECENTER	documented	CINNABAR_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L174
+interior	mart-cinnabar	1	Poké Mart	MUSIC_POKECENTER	documented	CINNABAR_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L175
+interior	mansion	1	Pokémon Mansion	MUSIC_CINNABAR_MANSION	documented cue across compressed floors	POKEMON_MANSION_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L168
+interior	mansion	2	Pokémon Mansion	MUSIC_CINNABAR_MANSION	documented cue across compressed floors	POKEMON_MANSION_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L217
+interior	mansion	3	Pokémon Mansion	MUSIC_CINNABAR_MANSION	documented cue across compressed floors	POKEMON_MANSION_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L218
+interior	pokemon-lab	1	Pokémon Lab	MUSIC_CINNABAR	documented	CINNABAR_LAB	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L170
+interior	league	1	Indigo League	MUSIC_INDIGO_PLATEAU	inferred analogue; no exact one-to-one room	INDIGO_PLATEAU_LOBBY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L177
+interior	league-center	1	League Pokémon Center	MUSIC_INDIGO_PLATEAU	inferred analogue; no exact one-to-one room	INDIGO_PLATEAU_LOBBY	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L177
+interior	cerulean-cave	1	Cerulean Cave	MUSIC_DUNGEON1	documented cue across adapted cave floors	CERULEAN_CAVE_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L231
+interior	cerulean-cave	2	Cerulean Cave	MUSIC_DUNGEON1	documented cue across adapted cave floors	CERULEAN_CAVE_B1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L230

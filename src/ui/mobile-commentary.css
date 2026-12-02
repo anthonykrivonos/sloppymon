@@ -1,0 +1,108 @@
+/* On handhelds, text and its action occupy separate rows. Keep the controls anchored
+   to the safe area, and size the commentary from its actual (possibly wrapped) text. */
+@media (any-pointer: coarse), (max-width: 650px), (max-width: 950px) and (max-height: 550px) {
+  #interface.gb-ui:has(> .pk-field:not([hidden])):has(> .pk-toast:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(calc(56px + env(safe-area-inset-top, 0px)), 1fr) minmax(0, max-content) auto calc(var(--base) + 94px);
+  }
+  #interface.gb-ui:has(> .pk-toast:not([hidden])) > .pk-field:not([hidden]) {
+    display: contents;
+  }
+  #interface.gb-ui:has(> .pk-toast:not([hidden])) > .pk-field:not([hidden]) > .pk-touch {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  #interface.gb-ui:has(> .pk-toast:not([hidden])) > .pk-field:not([hidden]) > .fu-prompt {
+    grid-area: 3 / 1;
+    position: static;
+    transform: none;
+    justify-self: center;
+    align-self: end;
+    min-block-size: 44px;
+  }
+  #interface.gb-ui:has(> .pk-field:not([hidden])) > .pk-toast:not([hidden]) {
+    grid-area: 2 / 1;
+    position: static;
+    transform: none;
+    justify-self: center;
+    align-self: end;
+    width: min(54ch, calc(100% - 2 * var(--side)));
+    min-block-size: 0;
+    max-block-size: 100%;
+    margin: 0 0 8px;
+    padding: .55em .85em;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    pointer-events: auto;
+  }
+  /* An arrival caption must also leave the fixed Menu button visible. */
+  #interface.gb-ui .pk-placeboard {
+    max-inline-size: calc(100% - 108px - 2 * var(--side));
+    overflow-wrap: anywhere;
+  }
+  /* Modal speech hides the pad intentionally. Put its own advance button below the
+     words instead of overlaying the last lines, including when the player enlarges type. */
+  #interface.gb-ui .pk-speechbox {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, auto) auto;
+    gap: 6px;
+    max-block-size: calc(100% - 24px);
+    min-block-size: 0;
+    padding: 18px 12px 8px;
+  }
+  #interface.gb-ui .pk-speechbox #fu-speech {
+    grid-area: 1 / 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  #interface.gb-ui .pk-speechbox .pk-more {
+    grid-area: 2 / 1;
+    position: static;
+    justify-self: end;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  /* The fight guide is the commentary row; move/party/item choices are a distinct
+     row below it. Changing narration doesn't move buttons under an absolute text box. */
+  #interface.gb-ui .fu-command-box:not(.busy) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, auto);
+    gap: 4px;
+    max-block-size: calc(100% - var(--base) - max(46px, env(safe-area-inset-top, 0px)));
+  }
+  #interface.gb-ui .fu-command-box:not(.busy) .pk-btext { grid-area: 1 / 1; }
+  #interface.gb-ui .fu-command-box:not(.busy) .pk-choices {
+    grid-area: 2 / 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) and (max-width: 950px) {
+  #interface.gb-ui .fu-command-box:not(.busy) .pk-btext {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .6em;
+    padding: 4px 10px;
+    min-height: 0;
+  }
+  #interface.gb-ui .fu-command-box:not(.busy) .pk-bcaption { flex: none; }
+  #interface.gb-ui .fu-command-box:not(.busy) .pk-bline { font-size: 15px; }
+}
+@media (orientation: landscape) and (max-height: 450px) and (min-width: 480px) {
+  /* Spinner floors have a special low hint between the stick and A/B. Keep it there
+     while giving the whole control band clearance below the commentary. */
+  #interface.gb-ui.spinner-hint[data-input-hints='touch']:has(> .pk-field:not([hidden])):has(> .pk-toast:not([hidden])) {
+    grid-template-rows: minmax(calc(56px + env(safe-area-inset-top, 0px)), 1fr) minmax(0, max-content) minmax(86px, max-content) var(--base);
+  }
+}

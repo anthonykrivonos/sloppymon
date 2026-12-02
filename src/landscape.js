@@ -2,22 +2,36 @@
 // once and moved along with the player. The parts are in src/render/.
 import * as T from 'three';
 import { daylightOf } from './render/light.js';
-import { surveyGround, makeTerrain } from './render/ground.js';
+import { prepareShelter, registerShelter } from './render/sky-access.js';
+import { surveyGround, makeTerrain, terrainCells } from './render/ground.js';
+import { terrainWindow } from './render/terrain-window.js';
 import { makeWater } from './render/water.js';
 import { makeSky } from './render/sky.js';
 import { makeGrass } from './render/grass.js';
-import { height, rand32 } from './atlas.js';
+import { height } from './atlas.js';
+import { rangeMaps, coarseAltitude } from './render/range-relief.js';
+import { lodgeMaps, lodgeShader } from './render/lodge-detail.js';
+import { rangeMesh } from './render/range-mesh.js';
 // Two rings of mountains beyond the land, higher to the north-west.
-function horizons(scene) {
+export function horizons(scene) {
   // They take the light of the hour like the land, but always as mountains seen from far off:
   // little difference between their sunny and their shaded side, and a good part of the haze
   // of the horizon, however near the player comes to the edge of the map.
-  const ranges = new T.MeshLambertMaterial({
-    color: '#c2c9c8',
-    vertexColors: true,
+  // The terrain enters the physical sky probe. A Lambert-only backdrop lost most sky fill
+  // on slopes facing away from the sun, leaving little but the haze colour behind the lodge.
+  const ranges = new T.MeshStandardMaterial({
+    color: '#ffffff',
+    roughness: 0.97,
+    metalness: 0,
+    ...rangeMaps(),
+    normalMapType: T.ObjectSpaceNormalMap,
+    // Reflectance is in the survey map; a buffer of white vertex colours carried no signal.
     side: T.DoubleSide,
   });
+  const local = lodgeMaps(coarseAltitude),
+    lamp = scene.userData.look?.lightDir ?? new T.Vector3(0, 1, 0);
   ranges.onBeforeCompile = (s) => {
+    lodgeShader(s, local, lamp);
     // Crests rise above the dense ground layer; the shaded folds must not flatten out into
     // a single fog-coloured cutout. Use optical path length rather than a minimum veil.
     s.vertexShader =
@@ -28,70 +42,44 @@ function horizons(scene) {
       );
     s.fragmentShader =
       'varying float ridgeHeight;\n' +
-      s.fragmentShader.replace(
-        '#include <fog_fragment>',
-        `float air=1.-exp(-fogDensity*max(vFogDepth,0.)*.74);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,clamp(air*(1.-.38*smoothstep(10.,100.,ridgeHeight)),.20,.82));`,
-      );
+      s.fragmentShader
+        .replace(
+          '#include <lights_fragment_end>',
+          '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= diffuseColor.a;',
+        )
+        .replace(
+          '#include <fog_fragment>',
+          `#ifdef USE_FOG
+          float air=1.-exp(-fogDensity*max(vFogDepth,0.)*.62);
+          float oldAir=clamp(air*(1.-.46*smoothstep(10.,100.,ridgeHeight)),.14,.84);
+          // Integrate the valley aerosol over the actual ray instead of applying a minimum
+          // grey floor to every cleft and crest. The horizontal limit is the local density.
+          float lo=max(cameraPosition.y,0.),hi=max(ridgeHeight,0.),dz=hi-lo,H=13.;
+          float layer=abs(dz)>.02?H*(exp(-lo/H)-exp(-hi/H))/dz:exp(-lo/H);
+          float pathAir=1.-exp(-fogDensity*length(vViewPosition)*(.055+.60*layer));
+          gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,mix(oldAir,pathAir,layerWeight));
+          #endif`,
+        );
   };
-  const rng = rand32(71);
-  for (let layer = 0; layer < 2; layer++) {
-    const n = 320,
-      pos = [],
-      color = [],
-      ind = [];
-    const c = new T.Color();
-    for (let i = 0; i <= n; i++) {
-      const a = (i / n) * Math.PI * 2,
-        R = layer ? 360 : 305,
-        dx = Math.cos(a),
-        dz = Math.sin(a),
-        nw = (1 - dz) / 2;
-      let topY =
-        (layer ? 35 : 16) +
-        nw * (layer ? 67 : 46) +
-        18 * Math.sin(a * 7 + Math.sin(a * 3) * 1.4 + layer * 0.88) +
-        10 * Math.sin(a * 13 - 0.7 + layer * 2.6) +
-        6 * Math.cos(a * 25 + Math.sin(a * 10)) +
-        3.1 * Math.sin(a * 53 + layer) +
-        rng() * 2.4;
-      for (let j = 0; j < 9; j++) {
-        const f = j / 8,
-          fold =
-            Math.sin(a * 29 + f * 2.9 + 1.12 * Math.sin(a * 9)) + 0.42 * Math.sin(a * 51 - f * 2.7),
-          rad = R - (1 - f) * 43 + fold * (4 + 8 * (1 - f));
-        pos.push(
-          60 + dx * rad,
-          -15 + (topY + 15) * f + fold * Math.sin(Math.PI * f) * 6,
-          45 + dz * rad,
-        );
-        c.set(layer ? '#96adb3' : '#759597');
-        c.lerp(
-          new T.Color(layer ? '#d0d7ce' : '#aabbab'),
-          f * 0.5 + Math.max(0, Math.sin(i * 1.7 + j * 0.71)) * 0.22,
-        );
-        if (f > 0.85 && topY > (layer ? 98 : 79)) c.lerp(new T.Color('#d5dbcb'), 0.33);
-        color.push(c.r, c.g, c.b);
-      }
-      if (i < n)
-        for (let j = 0; j < 8; j++) {
-          const k = i * 9 + j;
-          ind.push(k, k + 9, k + 1, k + 9, k + 10, k + 1);
-        }
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-    g.setAttribute('color', new T.Float32BufferAttribute(color, 3));
-    g.setIndex(ind);
-    g.computeVertexNormals();
-    scene.add(new T.Mesh(g, ranges));
+  const layers = [rangeMesh(0), rangeMesh(1)];
+  for (const [layer, { geometry }] of layers.entries()) {
+    const mesh = new T.Mesh(geometry, ranges);
+    mesh.name = layer ? 'Kanto · high range' : 'Kanto · foothills';
+    scene.add(mesh);
   }
+  return (frustum) => {
+    for (const layer of layers) layer.select(frustum);
+  };
 }
 export function createLandscape(scene, low = false) {
   // For the finishing pass: the far background of this scene is a sky, to be graded with it.
   (scene.userData.look ??= {}).sky = true;
   const survey = surveyGround();
-  scene.add(makeTerrain(survey, low));
-  horizons(scene);
+  registerShelter(scene, survey, low);
+  const terrain = makeTerrain(survey, low),
+    chooseGround = terrainWindow(terrain.geometry, terrainCells);
+  scene.add(terrain);
+  const chooseRange = horizons(scene);
   const water = makeWater(survey, scene, low),
     sky = makeSky(),
     grass = makeGrass(survey, low),
@@ -107,14 +95,27 @@ export function createLandscape(scene, low = false) {
       glow: new T.Color('#fff1d2'),
     };
   scene.add(water.mesh, sky.mesh, ...grass.meshes);
+  const clip = new T.Matrix4(),
+    frustum = new T.Frustum(),
+    prior = scene.onBeforeRender;
+  scene.onBeforeRender = function (r, s, camera, ...args) {
+    prior.call(this, r, s, camera, ...args);
+    clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(clip, camera.coordinateSystem, camera.reversedDepth);
+    chooseGround(frustum);
+    chooseRange(frustum);
+    grass.select(frustum);
+  };
   return {
     /** Once a frame. `sun` points to the light, `fog` is the colour of the haze; `reduced` is
      * true when the player asked for reduced motion: nothing then sways, laps or glitters. */
-    update(x, z, clock, camera, sun, day, dusk, fog, reduced = false) {
+    update(x, z, clock, camera, sun, day, dusk, fog, reduced = false, brush = null) {
       // The shadows follow the camera that draws this frame.
       const daylight = daylightOf(scene),
         look = daylight ? daylight.look : noon;
       if (daylight) {
+        // Capture the planted prototypes before distance culling substitutes their far silhouettes.
+        prepareShelter(scene);
         const y = height(x, z);
         daylight.cover(camera, x, y, z);
         daylight.weather(x, y, z, reduced ? 40 : clock);
@@ -123,7 +124,7 @@ export function createLandscape(scene, low = false) {
         noon.glowAt.copy(sun);
         noon.level.setScalar(0.34 + 0.66 * day);
       }
-      grass.update(x, z, clock, reduced, look);
+      grass.update(x, z, clock, reduced, look, brush);
       sky.update(camera, clock, look, fog, reduced);
       water.update(clock, look, fog, reduced);
     },

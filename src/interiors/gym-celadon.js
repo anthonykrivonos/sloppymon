@@ -209,7 +209,7 @@ export function gymCeladon() {
     base: '#8fbf86',
     gym: 'Celadon Gym',
     plate:
-      'Celadon City Sloppymon Gym. Leader: Erika, the princess who loves all that grows. Winners so far: Blue.',
+      'Celadon City Pokémon Gym. Leader: Erika, the princess who loves all that grows. Winners so far: Blue.',
   });
 
   // the stone path: up from the door, round the middle bed, on to the terrace
@@ -310,7 +310,7 @@ export function gymCeladon() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Erika’s Sloppymon are grass, and they scatter powders: sleep, poison, numbness. Fire burns through, and anything with wings stays above the pollen.',
+    'Hiya, champ in the making! Erika’s Pokémon are grass, and they scatter powders: sleep, poison, numbness. Fire burns through, and anything with wings stays above the pollen.',
   );
   r.fighter(WHO.kay, -2.6, 2.0, 0.6);
   r.fighter(WHO.bridget, 2.4, -1.2, -0.9);

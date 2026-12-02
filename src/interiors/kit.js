@@ -305,7 +305,7 @@ export class Room {
     return this;
   }
   /** A box on the floor that the player cannot walk through: centre x, z and size w, d. */
-  solid(x, z, w, d) {
+  solid(x, z, w, d, blocksTalk = false) {
     let x0 = Infinity,
       x1 = -Infinity,
       z0 = Infinity,
@@ -323,7 +323,13 @@ export class Room {
       z1 = Math.max(z1, _v.z);
     }
     const r = (v) => Math.round(v * 1000) / 1000;
-    this.solids.push({ x: r((x0 + x1) / 2), z: r((z0 + z1) / 2), w: r(x1 - x0), d: r(z1 - z0) });
+    this.solids.push({
+      x: r((x0 + x1) / 2),
+      z: r((z0 + z1) / 2),
+      w: r(x1 - x0),
+      d: r(z1 - z0),
+      ...(blocksTalk && { blocksTalk: true }),
+    });
     return this;
   }
   // A place in the room, through whatever at() is in force: [x, z, turn].
@@ -336,12 +342,12 @@ export class Room {
   /**
    * Someone else in the room. who: a trainer role ('lass', 'sailor' …) or, with a capital, a
    * species ('Chansey'). They face south unless turned; text is what they say, or what looking
-   * at the Sloppymon tells.
+   * at the Pokémon tells.
    */
-  company(name, who, x, z, rot, text) {
+  company(name, who, x, z, rot, text, castSlot) {
     const [px, pz, turn] = this.spotAt(x, z, rot || 0),
       kind = /^[A-Z]/.test(who) ? { species: who } : { role: who };
-    this.cast.push({ name, ...kind, x: px, z: pz, rot: turn, text });
+    this.cast.push({ name, ...kind, x: px, z: pz, rot: turn, text, ...(castSlot ? { castSlot } : {}) });
     return this;
   }
   /**

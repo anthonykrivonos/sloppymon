@@ -1,19 +1,26 @@
 import * as T from 'three';
-import { makeCreature, makePerson, animateActor } from './art/actors.js';
+import { makeCreature, animateActor } from './art/actors.js';
+import { performer } from './cast/performer.js';
+import { opposingCast,storyCard } from './cast/identity.js';
 import { makeProp } from './art/scenery.js';
-import { gymSet } from './arena.js';
+import { gymSet, hallAir } from './arena.js';
 import { piece, cube, made } from './setpieces.js';
 import { rand32, clamp } from './atlas.js';
 import { fitCreature } from './scale.js';
-import { spots, lens } from './stage.js';
+import { encounterLayout, shotCorners, duelShot } from './duel-frame.js';
 import { lightHall } from './render/light.js';
 import { roomMaterial } from './render/surfaces.js';
 import { trainerFor } from './core/game.js';
 import { createEffects } from './render/effects.js';
-import { BALL, STRIKE, ballLands, breakout, moveStarts } from './turn.js';
+import { BALL, ballLands, breakout } from './turn.js';
+import { scoredBeat, directMove } from './moves/stage.js';
 import { actTrainer, ballHand } from './trainer-acting.js';
 const cyl = new T.CylinderGeometry(1, 1, 1, 32),
   rock = new T.IcosahedronGeometry(1, 0);
+const invCast = new T.Matrix4(),
+  jointTransform = new T.Matrix4(),
+  silhouette = new T.Box3(),
+  jointBounds = new T.Box3();
 function shadowTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -106,7 +113,7 @@ function stageEnv(biome, indoor, town, bout) {
     for (let i = 0; i < 200; i++) {
       const x = (rng() - 0.5) * 32,
         z = (rng() - 0.5) * 21;
-      if (Math.abs(z) < 2.6 && Math.abs(x) < 3.4) continue;
+      if (Math.abs(z) < 4.4 && Math.abs(x) < 6.7) continue;
       const mat = ['#acba7e', '#c7ce90', '#96ad74', '#e2dc9f'][i % 4];
       piece(g, rock, mat, x, 0.045, z, 0.08 + rng() * 0.17, 0.08 + rng() * 0.16, 0.12);
     }
@@ -119,8 +126,6 @@ function stageEnv(biome, indoor, town, bout) {
   if (glow) result.add(glow);
   return result;
 }
-// A Sloppymon comes out of its ball a little small and springs to its size.
-const spring = (k) => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
 export class BattleView {
   constructor(low = false) {
     this.scene = new T.Scene();
@@ -133,7 +138,7 @@ export class BattleView {
     this.shadows = [shadow(1.05), shadow(1.1)];
     // Everything that takes part in a fight hangs on one group. Indoors it stands in the hall
     // of this view's own scene; outdoors the world lends its scene and the group is set down
-    // where the player met the Sloppymon, so the fight happens in the place itself.
+    // where the player met the Pokémon, so the fight happens in the place itself.
     this.cast = new T.Group();
     this.scene.add(this.cast);
     this.field = null;
@@ -142,6 +147,7 @@ export class BattleView {
     this.shadows.forEach((s) => this.cast.add(s));
     // What a move, a ball, an arrival and a fall look like: src/render/effects.js.
     this.effects = createEffects(this.cast);
+    this.lowMoveDetail = low;
     lightHall(this.scene, low);
     // The beat being acted out (see play), who lies beaten, and whether the fight is won.
     this.beat = null;
@@ -149,8 +155,8 @@ export class BattleView {
     this.won = false;
     this.active = false;
     this.encounterAge = 0;
-    this.framed = null; // the height the camera is framed for
-    this.red = makePerson('red');
+    this.shot = null; // resting two-shot, cached until a switch or aspect change
+    this.red = performer(storyCard('red'));
     this.red.position.set(-3.1, 0.005, -1.64);
     this.red.rotation.y = 1.09;
     this.cast.add(this.red);
@@ -159,17 +165,18 @@ export class BattleView {
     this.redShadow.position.set(-3.1, 0.035, -1.64);
     this.cast.add(this.redShadow, this.trainerShadow);
   }
-  /** Puts a Sloppymon on one side: `which` is 'a' for the player's, 'b' for the opponent's. */
-  setActor(which, name) {
+  /** Puts a Pokémon on one side: `which` is 'a' for the player's, 'b' for the opponent's. */
+  setActor(which, name, keepFrame = false) {
     if (this[which]?.userData.fieldName !== name) {
       if (this[which]) this.cast.remove(this[which]);
       const m = makeCreature(name);
       m.userData.fieldName = name;
-      // Sizes follow the Sloppydex, drawn closer together than in the field so both fit the stage.
-      const fit = fitCreature(m, name, 'battle');
+      const fit = fitCreature(m, name);
+      m.userData.fit = fit;
+      if (!keepFrame) this.shot = null;
       m.userData.battleHeight = fit.height;
       m.userData.fitScale = fit.scale;
-      this.shadows[which === 'a' ? 0 : 1].scale.setScalar(clamp(fit.radius / 0.62, 0.42, 2.3));
+      this.shadows[which === 'a' ? 0 : 1].scale.setScalar(fit.radius / 0.84);
       this[which] = m;
       this.cast.add(m);
     }
@@ -180,6 +187,11 @@ export class BattleView {
    * { scene, x, y, z, yaw, ground(x, z) } — its own scene, where this view's origin goes, how it
    * is turned, and the height of the ground (or the water) at any point. */
   enter(state, biome, room, field = null) {
+    if (!this.active || field !== this.field || !this.layout) {
+      this.layout = field?.layout || encounterLayout(state);
+      this.shot = null;
+    }
+    const spots = this.layout;
     if (field !== this.field) {
       (this.field ? this.field.scene : this.scene).remove(this.cast);
       (field ? field.scene : this.scene).add(this.cast);
@@ -201,6 +213,8 @@ export class BattleView {
       };
       this.red.visible = this.redShadow.visible = !field;
     }
+    this.red.position.set(spots.red[0], this.lift.red + 0.005, spots.red[1]);
+    this.redShadow.position.set(spots.red[0], this.lift.red + 0.035, spots.red[1]);
     if (field) return this.join(state);
     const bout = room
       ? { room: room.id, trainer: String(state.battle.trainer || '').toLowerCase() }
@@ -215,52 +229,47 @@ export class BattleView {
       this.key = k;
       this.env = stageEnv(biome, !!room, room?.town, bout);
       this.scene.add(this.env);
-      this.scene.background.set(room ? '#b7baa8' : '#b8d3ce');
-      this.scene.fog.color.copy(this.scene.background);
+      const air = room && hallAir(room.town, bout);
+      this.scene.background.set(air ? air.background : '#b8d3ce');
+      this.scene.fog = air
+        ? new T.Fog(air.fog, air.near, air.far)
+        : new T.FogExp2(this.scene.background, 0.026);
     }
     this.join(state);
   }
-  /** Puts the two Sloppymon and the opposing trainer on the stage as the rules have them now:
+  /** Puts the two Pokémon and the opposing trainer on the stage as the rules have them now:
    * at the start of a fight, and again after each turn has been acted out. */
   join(state) {
-    const fresh = !this.active;
-    if (fresh) {
-      this.encounterAge = 0;
-      this.framed = null;
-    }
+    const fresh = !this.active,
+      spots = this.layout;
+    if (fresh) this.encounterAge = 0;
     const id = state.battle.opponentId,
       who = state.battle.trainer,
-      // An ordinary trainer brings the model they have in the world; the story's trainers
-      // are known by name.
-      role =
-        trainerFor(id)?.role ||
-        {
-          brock: 'brock',
-          misty: 'misty',
-          'lt. surge': 'surge',
-          erika: 'erika',
-          koga: 'koga',
-          sabrina: 'sabrina',
-          blaine: 'blaine',
-          giovanni: 'giovanni',
-          lorelei: 'lorelei',
-          bruno: 'bruno',
-          agatha: 'agatha',
-          lance: 'lance',
-        }[String(who).toLowerCase()] ||
-        (/jessie/.test(id)
-          ? 'jessie'
-          : /blue|champion/.test(id)
-            ? 'blue'
-            : /bug/.test(id)
-              ? 'bugcatcher'
-              : 'hiker');
-    if (who && this.trainerRole !== role) {
+      cards=opposingCast(id,who,trainerFor(id));
+    this.performers=new Set(cards.map(c=>c.id));
+    const [lead,partner]=cards;
+    if (lead && this.trainerActor?.userData.castId !== lead.id) {
       if (this.trainerActor) this.cast.remove(this.trainerActor);
-      this.trainerActor = makePerson(role);
+      this.trainerActor = performer(lead);
       this.trainerActor.rotation.y = -1.0;
       this.cast.add(this.trainerActor);
-      this.trainerRole = role;
+      this.trainerRole = lead.role;
+    }
+    if(partner && !this.partnerActor) {
+      this.partnerActor=performer(partner,{detail:.6,ensemble:true});this.partnerShadow=shadow(.61);
+      this.cast.add(this.partnerActor,this.partnerShadow);
+    }
+    if(this.partnerActor){
+      this.partnerActor.visible=this.partnerShadow.visible=!!partner;
+      if(partner){
+        const mark=[[.79,-.39],[.87,.01],[.14,-.92],[-.80,-.57]].map(([dx,dz])=>[spots.trainer[0]+dx,spots.trainer[1]+dz]).find(([x,z])=>{
+          const p=this.cast.localToWorld(new T.Vector3(x,0,z));
+          return (!this.field?.mateFree||this.field.mateFree(p.x,p.z)) && ['a','b'].every(s=>Math.hypot(x-spots[s][0],z-spots[s][1])>(spots.reserve?.[s]?.radius||.55)+.48);
+        });
+        if(mark){const [x,z]=mark,p=this.cast.localToWorld(new T.Vector3(x,0,z)),y=this.field?this.field.ground(p.x,p.z)-this.field.y:0;
+          this.partnerActor.position.set(x,y+.005,z);this.partnerActor.rotation.y=-.86;this.partnerShadow.position.set(x,y+.034,z);}
+        else {this.partnerActor.visible=this.partnerShadow.visible=false;this.performers.delete(partner.id);} // Leave the real trail actor in place.
+      }
     }
     if (this.trainerActor) {
       this.trainerActor.visible = !!who;
@@ -270,31 +279,43 @@ export class BattleView {
     this.trainerShadow.position.set(spots.trainer[0], 0.035 + this.lift.trainer, spots.trainer[1]);
     const own = state.party[state.battle.active],
       foe = state.battle.enemy;
-    this.setActor('a', own.species);
-    this.setActor('b', foe.species);
+    this.setActor('a', own.form?.species || own.species);
+    this.setActor('b', foe.form?.species || foe.species);
     // Whoever is still standing after the last turn starts the next one on its feet.
     this.down = { a: own.hp <= 0, b: foe.hp <= 0 };
     this.a.visible = !this.down.a;
     this.b.visible = !this.down.b;
     this.won = false;
     this.active = true;
-    // A new fight opens with the Sloppymon coming out; a wild one is simply there.
+    // A new fight opens with the Pokémon coming out; a wild one is simply there.
     this.beat = fresh ? { kind: 'arrive', trainer: !!who, age: 0, done: {} } : null;
   }
   /**
    * Acts out one beat of a turn (see src/core/battle.js and src/turn.js): a move and how it
-   * came out, a fall, a Sloppymon sent out, a switch, a thrown ball, a potion. The beat says how
+   * came out, a fall, a Pokémon sent out, a switch, a thrown ball, a potion. The beat says how
    * both sides stand after it. { kind: 'cheer' } closes a fight that was won.
    */
-  play(beat) {
+  play(beat, clock = null) {
+    this.effects.clearMove();
     // An impatient player may act before their send-out light has finished.
     if (this.beat?.kind === 'arrive')
       for (const m of [this.a, this.b]) {
         m.visible = true;
         m.scale.setScalar(m.userData.fitScale);
       }
-    this.beat = { ...beat, age: 0, done: {} };
+    this.beat = {
+      ...beat,
+      age: 0,
+      clock: scoredBeat(beat) ? clock : null,
+      began: clock?.(),
+      done: {},
+    };
     if (beat.kind === 'cheer') this.won = true;
+  }
+  skipBallDetail() {
+    if (this.beat?.kind !== 'ball') return;
+    this.beat.skipDetail = true;
+    if (this.beat.done.shut) this.effects.skipRelease();
   }
   leave() {
     this.active = false;
@@ -314,88 +335,63 @@ export class BattleView {
   }
   update(t, dt, aspect, reduced, fieldRed = null) {
     this.cam.aspect = aspect;
-    this.cam.fov = aspect < 0.88 ? 55 : 40;
-    this.cam.updateProjectionMatrix();
-    const beat = this.beat;
-    if (beat) beat.age += dt;
+    const beat = this.beat,
+      prev = beat?.age || 0,
+      cues = {};
+    if (beat) beat.age = beat.clock ? Math.max(prev, beat.clock() - beat.began) : prev + dt;
     const red = fieldRed || this.red;
+    if(this.partnerActor?.visible)animateActor(this.partnerActor,t+.27,0,beat?.kind==='cheer'?'lose':'battle');
     this.redCue = actTrainer(red, t + 0.4, beat, 'own', reduced);
     this.foeCue = this.trainerActor?.visible
       ? actTrainer(this.trainerActor, t + 0.92, beat, 'foe', reduced)
       : null;
-    const A = new T.Vector3(spots.a[0], this.lift.a, spots.a[1]),
+    const spots = this.layout,
+      A = new T.Vector3(spots.a[0], this.lift.a, spots.a[1]),
       B = new T.Vector3(spots.b[0], this.lift.b, spots.b[1]),
       base = { a: A, b: B },
       tall = (w) => this[w].userData.battleHeight,
-      // Moves leave from and land on the middle of each body, whatever its size.
-      mid = (w) => base[w].clone().add(new T.Vector3(0, tall(w) * 0.55, 0)),
+      // Target a point in the animal, not the midpoint of a box inflated by its wings or horn.
+      mid = (w) => {
+        const [x, y, z] = this[w].userData.fit.focus,
+          a = spots.yaw + (w === 'b' ? Math.PI : 0);
+        return base[w]
+          .clone()
+          .add(
+            new T.Vector3(x * Math.cos(a) + z * Math.sin(a), y, -x * Math.sin(a) + z * Math.cos(a)),
+          );
+      },
+      atBody = (kind, w, options = {}) =>
+        this.effects.play(kind, { to: mid(w), size: tall(w), ground: base[w].y, ...options }),
       // Things happen once, at their moment in the beat.
       once = (key, at, fn) => {
         if (beat.age < at || beat.done[key]) return;
         beat.done[key] = true;
         fn();
       },
-      // Out of the ball: unseen, then small, then sprung to its size.
+      // A flash masks the cut. Every visible frame has the same physical scale.
       emerge = (w, from) => {
-        const k = clamp((beat.age - from) / 0.24);
-        this[w].visible = k > 0;
-        this[w].scale.setScalar(this[w].userData.fitScale * (reduced ? 1 : 0.3 + 0.7 * spring(k)));
+        this[w].visible = beat.age >= from;
       },
-      arrive = (w, at) =>
-        once('light:' + w, at, () =>
-          this.effects.play('send', { to: mid(w), size: tall(w), duration: 0.5 }),
-        );
+      arrive = (w, at) => once('light:' + w, at, () => atBody('send', w, { duration: 0.5 }));
     this.a.position.copy(A);
     this.b.position.copy(B);
     this.a.rotation.y = Math.atan2(B.x - A.x, B.z - A.z);
     this.b.rotation.y = this.a.rotation.y + Math.PI;
     // Each side strikes when its move comes and reels when it is struck. Whoever was put down
-    // stays down, and the player's Sloppymon jumps for joy over a win.
+    // stays down, and the player's Pokémon jumps for joy over a win.
     const mood = {
       a: this.down.a ? 'faint' : this.won ? 'happy' : 'idle',
       b: this.down.b ? 'faint' : 'idle',
     };
     if (beat) {
-      const me = beat.side === 'foe' ? 'b' : 'a',
-        you = me === 'a' ? 'b' : 'a';
-      if (beat.kind === 'move') {
-        const start = moveStarts(beat, reduced),
-          u = (beat.age - start) / STRIKE.lasts,
-          self = beat.on === 'self' || beat.result === 'heal',
-          to = self ? me : you;
-        if (u >= 0 && u < 1 && beat.result !== 'fail') {
-          mood[me] = 'attack';
-          if (!reduced && !self) this[me].position.lerp(base[you], Math.sin(u * Math.PI) * 0.16);
-        }
-        if (beat.result === 'hit' && !this.down[you]) {
-          if (u > 0.5 && u < 1.9) mood[you] = 'hurt';
-          if (!reduced && u > 0.55 && u < 1)
-            this[you].position.y += Math.abs(Math.sin(u * 27)) * 0.095;
-        }
-        if (beat.result !== 'fail')
-          once('strike', start, () => {
-            const target = mid(to),
-              from = mid(me);
-            // A miss goes wide of its mark; a move on oneself comes down from above.
-            if (beat.result === 'miss')
-              target.add(new T.Vector3(0.2, 0.35, me === 'a' ? -1.2 : 1.2));
-            if (self) from.y += tall(me) * 0.7;
-            this.effects.play(beat.result === 'heal' ? 'heal' : beat.type, {
-              from,
-              to: target,
-              size: tall(to),
-              fromSize: tall(me),
-              duration: STRIKE.lasts,
-            });
-          });
+      const me = beat.side === 'foe' ? 'b' : 'a';
+      if (scoredBeat(beat)) {
+        directMove(this, beat, prev, reduced, base, mid, tall, mood, cues, once);
       } else if (beat.kind === 'faint') {
         this.down[me] = true;
-        mood[me] = 'faint';
-        once('fall', 0.3, () =>
-          this.effects.play('faint', { to: mid(me), size: tall(me), duration: 0.7 }),
-        );
-        // It is gone once the light has taken it.
-        if (beat.age > 0.82) this[me].visible = false;
+        mood[me] = reduced ? 'idle' : 'faint';
+        if (!reduced) once('fall', 0.3, () => atBody('faint', me, { duration: 0.7 }));
+        if (beat.age > (reduced ? 0.22 : 0.82)) this[me].visible = false;
       } else if (beat.kind === 'send') {
         once('out', 0, () => {
           this.setActor(me, (me === 'a' ? beat.own : beat.foe).species);
@@ -411,7 +407,6 @@ export class BattleView {
         if (!beat.done.out) {
           arrive('a', 0);
           const k = clamp(beat.age / 0.3);
-          this.a.scale.setScalar(this.a.userData.fitScale * (reduced ? 1 : 1 - 0.75 * k));
           this.a.visible = k < 1;
         }
         once('out', 0.4, () => {
@@ -437,40 +432,28 @@ export class BattleView {
             duration: BALL.fly,
           }),
         );
-        once('shut', lands, () =>
-          this.effects.play('catch', {
+        once('shut', lands, () => {
+          beat.lidLead = this.effects.play('catch', {
             to: mid('b'),
             size: tall('b'),
             ground: B.y,
             duration: BALL.shut,
             shakes: beat.shakes,
             held: beat.caught,
-          }),
-        );
+            skipDetail: beat.skipDetail,
+          });
+        });
         // The red light takes it into the ball; if the ball does not hold, it bursts out again.
         if (beat.age > lands + 0.15 * BALL.shut) this.b.visible = false;
-        if (!beat.caught && beat.age > opens) {
-          const k = clamp((beat.age - opens) / 0.2);
-          this.b.visible = true;
-          this.b.scale.setScalar(this.b.userData.fitScale * (reduced ? 1 : 0.3 + 0.7 * spring(k)));
-        }
+        const bodyAt = opens + (beat.skipDetail ? 0 : beat.lidLead || 0);
+        if (!beat.caught && beat.age > bodyAt) this.b.visible = true;
       } else if (beat.kind === 'item') {
         if (beat.index === undefined || beat.index === beat.active)
-          once('mend', 0.1, () =>
-            this.effects.play('heal', { to: mid('a'), size: tall('a'), duration: 0.8 }),
-          );
+          once('mend', 0.1, () => atBody('heal', 'a', { duration: 0.8 }));
       } else if (beat.kind === 'heal') {
-        once('mend', 0, () =>
-          this.effects.play('heal', { to: mid(me), size: tall(me), duration: 0.7 }),
-        );
+        once('mend', 0, () => atBody('heal', me, { duration: 0.7 }));
       } else if (beat.kind === 'hurt') {
         if (beat.age < 0.45 && !this.down[me]) mood[me] = 'hurt';
-        if (beat.cause === 'poison')
-          once('sting', 0, () => {
-            const from = mid(me);
-            from.y += tall(me) * 0.6;
-            this.effects.play('poison', { from, to: mid(me), size: tall(me), duration: 0.3 });
-          });
       } else if (beat.kind === 'arrive') {
         const release = reduced ? 0 : BALL.release;
         arrive('a', release);
@@ -481,54 +464,93 @@ export class BattleView {
         }
       }
     }
-    this.effects.update(t, dt, reduced);
+    this.effects.update(t, dt, reduced, beat?.clock ? beat.age - prev : null);
     this.shadows[0].position.set(this.a.position.x, 0.031 + this.lift.a, this.a.position.z);
     this.shadows[1].position.set(this.b.position.x, 0.031 + this.lift.b, this.b.position.z);
     this.shadows[0].visible = this.a.visible;
     this.shadows[1].visible = this.b.visible;
-    animateActor(this.a, t, 0, mood.a);
-    animateActor(this.b, t + 1.4, 0, mood.b);
+    animateActor(this.a, t, 0, mood.a, cues.a);
+    animateActor(this.b, t + 1.4, 0, mood.b, cues.b);
     this.encounterAge += dt;
-    // The camera makes room for a tall Sloppymon and comes closer for two small ones. When a new
-    // one is sent out it eases to its new place instead of jumping there.
-    const tallest = Math.max(tall('a'), tall('b'));
-    this.framed =
-      this.framed === null || reduced
-        ? tallest
-        : this.framed + (tallest - this.framed) * (1 - Math.exp(-dt * 4.5));
-    const scaleRoom = Math.max(0, this.framed - 1.6),
-      // Two small Sloppymon are watched from a little closer.
-      small = clamp((1.2 - this.framed) / 0.6);
-    // A tall, narrow screen sees less to either side, so the camera stands further back until
-    // both Sloppymon are in frame.
-    let distance =
-      (aspect < 0.9 ? Math.max(1.27, 0.79 / aspect) : 1) +
-      scaleRoom * 0.17 -
-      small * 0.13 +
-      (reduced ? 0 : 0.13 * Math.exp(-this.encounterAge * 3));
-    // A hard hit shakes the picture; the effects say how hard.
-    const shake = reduced ? 0 : Math.sin(t * 61) * 0.04 * this.effects.shake;
-    this.cam.position.set(
-      (lens[0] + Math.sin(t * 0.18) * 0.15) * distance + shake,
-      lens[1] * distance + shake * 0.5,
-      lens[2] * distance,
-    );
-    this.aim.set(0.1, (aspect < 0.85 ? 0.48 : 0.33) + scaleRoom * 0.36 - small * 0.08, -0.2);
+    // Fit real footprints and vertical outlines independently. Cut on a send-out rather
+    // than easing through the giant replacement. Reduced motion uses the identical still lens.
+    if (!this.shot || this.shot.aspect !== aspect) {
+      // Reserve a borrowable silhouette before Transform; do not cut the lens at contact.
+      const fit = (w) =>
+        this[w].userData.fieldName === 'Ditto' ? spots.reserve[w] : this[w].userData.fit;
+      const pts = shotCorners(spots, fit('a'), fit('b'), this.lift);
+      this.shot = { ...duelShot(pts, aspect), pts, aspect };
+    }
+    let shot = this.shot;
+    // A toppled rock snake or joy jump changes silhouette, not size. Union the posed
+    // render bounds with the two-shot for these short beats; don't scan vertices per frame.
+    if (beat?.kind === 'faint' || this.down.a || this.down.b || this.won) {
+      const pts = [...shot.pts];
+      this.cast.updateWorldMatrix(true, true);
+      invCast.copy(this.cast.matrixWorld).invert();
+      for (const actor of [this.a, this.b])
+        if (actor.visible && (this.won || this.down[actor === this.a ? 'a' : 'b'])) {
+          silhouette.makeEmpty();
+          actor.traverse((m) => {
+            if (!m.isMesh || m.userData.actorCoat || !m.geometry.boundingBox) return;
+            jointTransform.multiplyMatrices(invCast, m.matrixWorld);
+            silhouette.union(jointBounds.copy(m.geometry.boundingBox).applyMatrix4(jointTransform));
+          });
+          if (!silhouette.isEmpty())
+            for (const x of [silhouette.min.x, silhouette.max.x])
+              for (const y of [silhouette.min.y, silhouette.max.y])
+                for (const z of [silhouette.min.z, silhouette.max.z])
+                  pts.push(new T.Vector3(x, y, z));
+        }
+      shot = duelShot(pts, aspect);
+    }
+    this.cam.position.copy(shot.eye);
+    this.aim.copy(shot.aim);
+    this.cam.fov = shot.fov;
+    // On an extreme matchup a move gets a brief optical insert on the small actor. The
+    // two-shot still shows both at their true size; with reduced motion it stays put.
+    const little = tall('a') < tall('b') ? 'a' : 'b',
+      other = little === 'a' ? 'b' : 'a';
+    if (
+      !reduced &&
+      beat?.kind === 'move' &&
+      beat.move !== 'Transform' &&
+      (beat.side === 'foe' ? 'b' : 'a') === little &&
+      tall(little) <= 0.6 &&
+      tall(other) > 7 * tall(little)
+    ) {
+      this.aim.copy(mid(little));
+      const distance = this.cam.position.distanceTo(this.aim),
+        half = (shot.fov * Math.PI) / 360,
+        wanted = Math.atan((tall(little) * 4.1) / Math.max(0.2, distance));
+      this.cam.fov = (360 / Math.PI) * Math.max(half * 0.22, Math.min(half, wanted));
+    }
+    this.cam.updateProjectionMatrix();
+    if (!reduced) this.cam.position.x += Math.sin(t * 61) * 0.012 * this.effects.shake;
     if (this.field) {
-      // Outdoors the same framing is set down in the world, level with the two fighters and
-      // never below the ground it stands over.
-      const level = (this.lift.a + this.lift.b) / 2;
-      this.cam.position.y += level;
-      this.aim.y += level;
       this.cast.updateMatrixWorld(true);
       this.cast.localToWorld(this.cam.position);
       this.cast.localToWorld(this.aim);
       this.cam.position.y = Math.max(
         this.cam.position.y,
-        this.field.ground(this.cam.position.x, this.cam.position.z) + 0.55,
+        this.field.ground(this.cam.position.x, this.cam.position.z) + 0.24,
       );
     }
     this.cam.lookAt(this.aim);
+    // A narrow command/arrival shot otherwise loses both members beyond the right
+    // edge. Widen only the lens for a paired cast; never move the validated eye, grow a
+    // combatant, or change the regular action and free-roam cameras.
+    if(this.partnerActor?.visible && aspect<.9 && (!beat || ['arrive','text','cheer'].includes(beat.kind))){
+      this.cam.updateMatrixWorld(true);
+      let tan=Math.tan(this.cam.fov*Math.PI/360);
+      const eye=this.cam.matrixWorldInverse,p=new T.Vector3();
+      for(const g of [this.trainerActor,this.partnerActor]){
+        g.getWorldPosition(p).applyMatrix4(eye);
+        const depth=Math.max(.2,-p.z-.24),h=g.userData.height*g.scale.y;
+        tan=Math.max(tan,(Math.abs(p.x)+.33)/(depth*aspect*.90),(p.y+h)/(depth*.78));
+      }
+      this.cam.fov=Math.min(120,Math.atan(tan)*360/Math.PI);this.cam.updateProjectionMatrix();
+    }
     return this.cam;
   }
 }

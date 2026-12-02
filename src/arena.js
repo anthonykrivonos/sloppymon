@@ -4,6 +4,7 @@
 // of src/interiors/ and handed to the battle view as vertex-coloured meshes, which it bakes.
 import { buildings } from './atlas.js';
 import { Hall } from './interiors/hall.js';
+import { caveHall } from './interiors/cerulean-cave.js';
 import {
   pewterHall,
   ceruleanHall,
@@ -47,6 +48,7 @@ const league = [
 /** The hall for a fight in the town `town`, in the room and against the opponent of `bout`:
  * [the function that draws it, its air]. */
 function design(town, bout) {
+  if (bout?.room === 'cerulean-cave') return [caveHall, { wall: '#202b31', near: 9, far: 34 }];
   const who = bout?.trainer || '',
     b = bout?.room ? buildings.find((x) => x.id === bout.room) : null;
   if (b?.kind === 'league' || (!b && town === 'indigo'))

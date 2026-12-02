@@ -906,7 +906,7 @@ export function emblem(f, id, x, y, r, ground = ink, mark = cream) {
 }
 const BALL_RED = '#bb473d',
   BALL_INK = '#30393e';
-/** The Sloppy Ball as a sign: `top` is its upper half, `rim` the ring around it. */
+/** The Poké Ball as a sign: `top` is its upper half, `rim` the ring around it. */
 export function fieldBall(f, x, y, z, r, rim = BALL_INK, top = BALL_RED) {
   disc(f, rim, x, y, z, r, 0.16, 24);
   disc(f, white, x, y, z + 0.092, r * 0.9, 0.05, 24);

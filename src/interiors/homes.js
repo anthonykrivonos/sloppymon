@@ -852,7 +852,7 @@ export function home() {
     2.52,
     north + 0.23,
     'Bookshelf',
-    'Mom’s cookbooks, and your old picture books about the Sloppymon of far-off lands.',
+    'Mom’s cookbooks, and your old picture books about the Pokémon of far-off lands.',
     { h: 2.2 },
   );
   r.use(

@@ -24,3 +24,21 @@ export function groundContact(x, z) {
 export function actorContact(x, z) {
   return Math.max(groundContact(x, z), deckHeight(x, z, 2.2) ?? 0.1);
 }
+// Gradient of the terrain underneath a wide stance, not the normal of a decorative rock.
+export function footingSlope(x, z, r) {
+  return [
+    (actorContact(x + r, z) - actorContact(x - r, z)) / (2 * r),
+    (actorContact(x, z + r) - actorContact(x, z - r)) / (2 * r),
+  ];
+}
+// Pick a legal follower mark at actual body size rather than putting Pikachu inside a
+// wall, chair or doorway. The first mark is the original trail position. No navigation changes.
+export function partnerMark(x, z, face, free) {
+  for (const turn of [0, -0.92, 0.92, -1.62, 1.62, Math.PI]) {
+    const a = face + turn,
+      xx = x - Math.sin(a) * 0.86 + 0.52 * Math.cos(a),
+      zz = z - Math.cos(a) * 0.86 - 0.52 * Math.sin(a);
+    if (free(xx, zz) && free((x + xx) / 2, (z + zz) / 2)) return [xx, zz];
+  }
+  return null;
+}

@@ -1,5 +1,5 @@
 // Professor Oak's laboratory: his computer and the research machines along the far wall, the
-// table with the Sloppy Balls, tall bookcases, and the two rows of low bookcases across the room.
+// table with the Poké Balls, tall bookcases, and the two rows of low bookcases across the room.
 import { Room, PI, TAU, arc, sheer } from './kit.js';
 import { shell, tiles, ink, dye } from './shell.js';
 import { vent } from './joinery.js';
@@ -23,7 +23,7 @@ const TEAL = '#45a593',
   STEEL = '#e9eef1',
   WOOD = '#c58a52';
 
-/** A desk with a big monitor, keyboard, drawers, lamp and papers; dex adds the two Sloppydexes. */
+/** A desk with a big monitor, keyboard, drawers, lamp and papers; dex adds the two Pokédexes. */
 export function desk(r, x, z, o = {}) {
   r.at(x, 0, z, 0, () => {
     table(r, 0, 0, 2.3, 0.85, 0.78, {
@@ -94,7 +94,7 @@ export function desk(r, x, z, o = {}) {
       0.007,
       { seg: 5, steps: 13 },
     );
-    // the two Sloppydexes
+    // the two Pokédexes
     for (const dx of o.dex === false ? [] : [0.82, 1.0]) {
       r.box(ink('#e8483f'), dx, 0.78, 0.12, 0.14, 0.035, 0.22, {
         r: 0.012,
@@ -341,7 +341,7 @@ export function lab() {
   windowN(r, -4.45, 3.0, 1.7, 1.1, { z: north, bars: 3, cross: false });
   windowN(r, 3.6, 3.35, 2.6, 0.8, { z: north, bars: 4, cross: false });
   picture(r, 0.55, 2.55, 1.5, 1.9, { z: north, frame: WOOD, paper: '#fffaf0' }, (put) => {
-    // how a Sloppymon grows: three stages joined by arrows
+    // how a Pokémon grows: three stages joined by arrows
     [
       ['#7fd08a', -0.42, 0.52, 0.16],
       ['#59b8f5', 0, 0.02, 0.22],
@@ -415,13 +415,9 @@ export function lab() {
     }),
   );
 
-  // the table with the three Sloppy Balls, to the professor's left
+  // Yellow has one starter ball. Its separate mesh disappears when Blue takes it.
   table(r, 2.9, -2.35, 2.5, 0.95, 0.8, { top: WHITE, leg: '#b9c2cc', cr: 0.1, m: 'gloss' });
-  for (let i = 0; i < 3; i++) {
-    const x = 2.2 + i * 0.7;
-    r.puck(ink(TEAL), x, 0.8, -2.35, 0.14, 0.03, { r: 0.012, seg: 14, m: 'gloss' });
-    pokeball(r, x, 0.98, -2.35, 0.15, { seg: 14 });
-  }
+  r.puck(ink(TEAL), 2.9, 0.8, -2.35, 0.14, 0.03, { r: 0.012, seg: 14, m: 'gloss' });
   r.box(ink('#fff6d8'), 3.85, 0.8, -2.2, 0.22, 0.16, 0.02, { r: 0, rx: -0.3 });
 
   // the low bookcases across the room, with a way through the middle
@@ -511,6 +507,8 @@ export function lab() {
   pool(r, -4.45, -3.2, 1.8, '#dff6ff', 0.1, 1.2);
   const pulse = r.own('glow:pulse');
   r.tick((t) => pulse.color.setScalar(0.7 + 0.3 * Math.sin(t * 2.1)));
+  // Blue waits by the table only until the first lab battle is settled.
+  r.company('Blue', 'blue', 1.45, -3.25, -0.5, 'I wonder which Pokémon is in there.');
   // company and things to use
   r.company(
     'Aide',
@@ -518,7 +516,7 @@ export function lab() {
     -2.7,
     -1.5,
     0.9,
-    'The professor forgets lunch whenever a new Sloppydex entry comes in. So we eat his.',
+    'The professor forgets lunch whenever a new Pokédex entry comes in. So we eat his.', 'aide-research',
   );
   r.company(
     'Aide',
@@ -526,7 +524,7 @@ export function lab() {
     4.5,
     2.7,
     -0.5,
-    'Every Sloppymon you catch tells the Sloppydex a little more. Weaken them first: a tired Sloppymon holds still for the ball.',
+    'Every Pokémon you catch tells the Pokédex a little more. Weaken them first: a tired Pokémon holds still for the ball.', 'aide-field',
   );
   r.use(
     'Look at the computer',
@@ -541,23 +539,23 @@ export function lab() {
     -1.55,
     north + 0.52,
     'Research machine',
-    'A Sloppy Ball turns slowly in the capsule, lit from below. The dials say that whatever is inside is asleep, and dreaming.',
+    'A Poké Ball turns slowly in the capsule, lit from below. The dials say that whatever is inside is asleep, and dreaming.',
     { h: 2.6 },
   );
   r.use(
-    'Look at the Sloppy Balls',
+    'Look at the research table',
     2.9,
     -2.35,
     'The professor’s table',
-    'Three Sloppy Balls on their stands, all empty. The professor says their Sloppymon have gone out into Kanto to choose trainers of their own.',
-    { h: 1.5 },
+    'There is an empty cradle for a Poké Ball.',
+    { h: 1.5, action: 'pallet-table' },
   );
   r.use(
     'Look at the books',
     3.6,
     north + 0.24,
     'Bookcases',
-    'Shelf after shelf of field journals. One spine reads: “Ickatchu: on the refusal to stay in a ball.”',
+    'Shelf after shelf of field journals. One spine reads: “Pikachu: on the refusal to stay in a ball.”',
     { h: 2.5 },
   );
   r.use(
@@ -573,7 +571,7 @@ export function lab() {
     0.55,
     north,
     'Chart',
-    'How a Sloppymon grows: three shapes joined by arrows. Beside the last arrow the professor has pencilled a question mark.',
+    'How a Pokémon grows: three shapes joined by arrows. Beside the last arrow the professor has pencilled a question mark.',
     { h: 3.7 },
   );
 

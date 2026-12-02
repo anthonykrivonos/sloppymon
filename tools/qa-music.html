@@ -1,0 +1,425 @@
+<!doctype html><meta charset="utf-8" /><title>Yellow cue routing · isolated review</title>
+<button id="run">Run staged music checks</button>
+<p id="progress">Uses only this dedicated loopback QA origin. This replaces its QA fixture save.</p>
+<iframe id="game" width="460" height="300" title="Actual game"></iframe>
+<pre id="out"></pre>
+<script type="module">
+  // Test fixture host only. index.html, app.js, controls, engine and Web Audio below are the real build.
+  // Frame stepping is the repository's existing QA clock; turn timers and AudioContext use real time.
+  const frame = document.querySelector('#game'),
+    run = document.querySelector('#run'),
+    status = document.querySelector('#progress'),
+    out = document.querySelector('#out');
+  const slot = 'kanto.field.journey.v1',
+    prefs = 'kanto.field.preferences.v1';
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const win = () => frame.contentWindow,
+    doc = () => frame.contentDocument,
+    diag = () => win().kantoDiagnostics?.();
+  const step = (n = 1) => {
+    for (let i = 0; i < n; i++) win().kantoQAFrame?.();
+  };
+  async function until(test, label, timeout = 16000) {
+    const start = performance.now();
+    while (!test()) {
+      if (performance.now() - start > timeout)
+        throw Error(
+          'Timeout: ' +
+            label +
+            '; ' +
+            JSON.stringify(diag()?.music || doc()?.body?.innerText?.slice(0, 110)),
+        );
+      step();
+      await pause(20);
+    }
+  }
+  const nav = (url) =>
+    new Promise((ok) => {
+      frame.onload = ok;
+      frame.src = url;
+    });
+  const button = (op, val) =>
+    [...doc().querySelectorAll('[data-fu="' + op + '"]')].find(
+      (b) =>
+        !b.closest('[hidden],[inert]') && !b.disabled && (val == null || b.dataset.val === val),
+    );
+  function act(op, val) {
+    const b = button(op, val);
+    if (!b)
+      throw Error('Missing button ' + op + ':' + val + ' on ' + doc().body.innerText.slice(0, 140));
+    b.click();
+  }
+  const rows = [];
+  function check(name, expected, actual) {
+    const passed = JSON.stringify(expected) === JSON.stringify(actual);
+    rows.push({ name, expected, actual, passed });
+    out.textContent = JSON.stringify(rows, null, 2);
+    if (!passed) {
+      const d = diag();
+      throw Error(name + ': expected ' + expected + ', got ' + actual + '; ' + JSON.stringify({
+        location:d?.location,xy:[d?.x,d?.z],mode:d?.mode,frames:d?.frames,music:d?.music,
+        screen:doc().body?.innerText?.slice(0,180),visible:doc().visibilityState,
+      }));
+    }
+  }
+  function cue(name, expected) {
+    step(2);
+    check(name, expected, diag().music.bgm?.id || null);
+  }
+  const played = (id, lane = 'bgm') =>
+    diag().music.recent.some((c) => c.id === id && c.lane === lane);
+  async function load(q = '', mutate = null, stayTitle = false) {
+    // Release the departing fixture's WebGL context instead of depending on browser GC across dozens of loads.
+    doc().querySelector('#world')?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+    await nav('about:blank');
+    const r = await fetch('/fixtures/at?' + q, { cache: 'no-store' });
+    if (!r.ok) throw Error(await r.text());
+    const p = await r.json();
+    if (mutate) {
+      const g = JSON.parse(p.game);
+      mutate(g, p);
+      p.game = JSON.stringify(g);
+    }
+    localStorage.setItem(slot, JSON.stringify(p));
+    localStorage.removeItem(slot + '.previous');
+    localStorage.setItem(prefs, JSON.stringify({ mute: false, reduced: true }));
+    localStorage.setItem('kanto.yellow.text-speed', 'instant');
+    await nav('/replay.html?cue-check');
+    await until(() => !!diag()?.ready, 'title ready');
+    step(2);
+    if (!stayTitle) {
+      act('continue');
+      await until(() => diag()?.playing, 'continue');
+      step(5);
+    }
+  }
+  async function interact(near) {
+    await until(() => diag()?.near === near, 'prompt ' + near);
+    const b = doc().querySelector('.fu-prompt:not([hidden])');
+    if (!b) throw Error('No visible prompt');
+    b.click();
+    step(2);
+  }
+  async function finishDialog() {
+    for (let i = 0; i < 30 && button('advance'); i++) act('advance');
+    step(3);
+  }
+  const lastEnemy = (g) => {
+    const b = g.battle;
+    b.enemy = b.remaining.at(-1) || b.enemy;
+    b.remaining = [];
+    b.defeated = b.total - 1;
+    b.enemy.hp = 1;
+  };
+  async function winLast(label, q, bed, victory, report, after, badge = null) {
+    status.textContent = label;
+    await load(q + '&party=Starmie&level=95', lastEnemy);
+    cue(label + ' continued: no encounter replay', bed);
+    check(
+      label + ' has not replayed pre-battle music',
+      false,
+      diag().music.recent.some((x) => /^MUSIC_MEET_/.test(x.id || '')),
+    );
+    act('fight');
+    act('move', '0');
+    await until(() => !!button('advance'), label + ' completed turn', 25000);
+    check(label + ' faint/defeat cue', true, played(victory));
+    cue(label + ' readable report', report);
+    if (badge) check(label + ' badge effect', true, played(badge, 'event'));
+    await finishDialog();
+    cue(label + ' dismiss returns to map', after);
+  }
+  function toneWav() {
+    const bytes = new ArrayBuffer(44 + 16000),
+      v = new DataView(bytes);
+    const text = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
+    text(0, 'RIFF');
+    v.setUint32(4, bytes.byteLength - 8, true);
+    text(8, 'WAVEfmt ');
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true);
+    v.setUint32(28, 16000, true);
+    v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true);
+    text(36, 'data');
+    v.setUint32(40, 16000, true);
+    for (let i = 0; i < 8000; i++)
+      v.setInt16(44 + i * 2, Math.round(1100 * Math.sin((i * 2 * Math.PI * 180) / 8000)), true);
+    return bytes;
+  }
+  async function optionsPack() {
+    act('open', 'settings');
+    await until(() => diag()?.music.bgm?.started, 'gesture/unlock');
+    check(
+      'title has running Web Audio',
+      true,
+      diag().music.context === 'running' && diag().music.bgm.started,
+    );
+    act('audio', 'off');
+    check('mute silences current music bus', false, diag().music.bgm.started);
+    act('audio', 'on');
+    await until(() => diag().music.bgm?.started, 'unmute');
+    check('unmute restores same selected cue', 'MUSIC_TITLE_SCREEN', diag().music.bgm.id);
+    // Represent a local selection without opening an OS picker in the unattended QA frame. No file is sent anywhere.
+    const w = win(),
+      old = w.HTMLInputElement.prototype.click;
+    w.HTMLInputElement.prototype.click = function () {
+      if (this.type !== 'file') return old.call(this);
+    };
+    try {
+      act('music-files');
+    } finally {
+      w.HTMLInputElement.prototype.click = old;
+    }
+    const resources = w.performance.getEntriesByType('resource').length,
+      stateBefore = JSON.stringify(Object.entries(w.localStorage).sort());
+    const select = (loop) => {
+      const d = new w.DataTransfer();
+      d.items.add(
+        new w.File(
+          [JSON.stringify({ version: 1, cues: [{ id: 'title', file: 'test.wav', loop }] })],
+          'cues.json',
+        ),
+      );
+      d.items.add(new w.File([toneWav()], 'test.wav', { type: 'audio/wav' }));
+      const input = doc().querySelector('#local-music-files');
+      input.files = d.files;
+      input.dispatchEvent(new w.Event('change', { bubbles: true }));
+    };
+    select([0.1, 0.9]);
+    await until(() => diag().music.bgm?.source === 'local-pack', 'local pack');
+    check('synthetic test WAV started on real title buffer', true, diag().music.bgm.started);
+    select([0.1, 1.1]);
+    await until(() => doc().body.innerText.includes('Not loaded:'), 'invalid pack rejection');
+    check('bad loop preserves previous pack', 1, diag().music.packCues);
+    check(
+      'file selection made no resource request',
+      resources,
+      w.performance.getEntriesByType('resource').length,
+    );
+    check(
+      'file selection did not store media or change the save',
+      true,
+      stateBefore === JSON.stringify(Object.entries(w.localStorage).sort()),
+    );
+    act('music-reset');
+    check('pack can be removed in Options', 0, diag().music.packCues);
+    act('back');
+  }
+  run.onclick = async () => {
+    if (!['localhost', '127.0.0.1'].includes(location.hostname) || location.port === '4173') return;
+    run.disabled = true;
+    rows.length = 0;
+    let error = null;
+    try {
+      status.textContent = 'Title, pack and recap';
+      await load('', null, true);
+      cue('title before gesture', 'MUSIC_TITLE_SCREEN');
+      check('game does not create AudioContext on entry', 'locked', diag().music.context);
+      await optionsPack();
+      act('prologue');
+      step(2);
+      cue('Oak warns', 'MUSIC_MEET_PROF_OAK');
+      doc().querySelector('.pro-next').click();
+      step(2);
+      cue('Oak catches wild Pikachu', 'MUSIC_WILD_BATTLE');
+      step(43);
+      check(
+        'scripted capture sound; no player Dex page',
+        true,
+        played('SFX_CAUGHT_MON', 'event') && !played('SFX_DEX_PAGE_ADDED', 'event'),
+      );
+      doc().querySelector('.pro-next').click();
+      step(2);
+      cue('two-beat preview returns to title, without a live lab or a starter', 'MUSIC_TITLE_SCREEN');
+      check('preview gives no live Eevee or Pikachu receipt', false, played('SFX_GET_KEY_ITEM', 'event')); // live lab is checked by qa-pallet.js
+      act('continue');
+      step(4);
+      status.textContent = 'Town Map travel';
+      for (const [id, expected] of [
+        ['pallet', 'MUSIC_PALLET_TOWN'],
+        ['viridian', 'MUSIC_CITIES1'],
+        ['pewter', 'MUSIC_CITIES1'],
+        ['cerulean', 'MUSIC_CITIES2'],
+        ['vermilion', 'MUSIC_VERMILION'],
+        ['celadon', 'MUSIC_CELADON'],
+        ['fuchsia', 'MUSIC_CITIES2'],
+        ['saffron', 'MUSIC_CITIES1'],
+        ['lavender', 'MUSIC_LAVENDER'],
+        ['cinnabar', 'MUSIC_CINNABAR'],
+        ['indigo', 'MUSIC_INDIGO_PLATEAU'],
+      ]) {
+        win().dispatchEvent(
+          new (win().KeyboardEvent)('keydown', { code: 'KeyM', key: 'm', bubbles: true }),
+        );
+        const d = doc().querySelector('#fu-destinations');
+        d.value = id;
+        d.dispatchEvent(new (win().Event)('change', { bubbles: true }));
+        act('travel', id);
+        cue('actual map travel: ' + id, expected);
+      }
+      status.textContent = 'Routes, service and passage';
+      for (const [q, id] of [
+        ['x=5&z=60', 'MUSIC_ROUTES1'],
+        ['x=132&z=-107', 'MUSIC_ROUTES2'],
+        ['x=-42&z=39', 'MUSIC_ROUTES3'],
+        ['x=0&z=138&badges=5', 'MUSIC_SURFING'],
+        ['room=game-corner&floor=2', 'MUSIC_DUNGEON1'],
+        ['room=cerulean-cave&champion=1&floor=2', 'MUSIC_DUNGEON1'],
+      ]) {
+        await load(q);
+        cue(q, id);
+      }
+      await load('room=underground-5&rx=3.7&rz=0.23');
+      cue('tunnel lobby', 'MUSIC_CITIES1');
+      await until(
+        () => /descend|stair|passage/i.test(doc().querySelector('.fu-prompt')?.textContent),
+        'passage stair',
+      );
+      doc().querySelector('.fu-prompt').click();
+      step(3);
+      cue('taking stairs into tunnel', 'MUSIC_ROUTES1');
+      await load('room=center-viridian&rx=0&rz=-1.40');
+      cue('Center interior', 'MUSIC_POKECENTER');
+      await interact('center-viridian');
+      const offer = doc().querySelector('[data-care=heal]');
+      check('actual nurse offers treatment before any machine cue', true, !!offer && !played('SFX_HEALING_MACHINE','event'));
+      offer.click();
+      await until(() => played('SFX_HEALING_MACHINE','event'), 'accepted treatment seats party');
+      check(
+        'one machine cue for this fixture’s single party member',
+        true,
+        played('SFX_HEALING_MACHINE', 'event'),
+      );
+      await until(() => played('MUSIC_PKMN_HEALED', 'event'), 'healing after machine');
+      check('healing interrupts map', null, diag().music.bgm);
+      await until(() => !diag().music.event, 'healing ends');
+      cue('healing resumes Center', 'MUSIC_POKECENTER');
+      await load('x=-42&z=41');
+      await interact('blue-route22');
+      check('optional rival challenge switches to encounter', true, played('MUSIC_MEET_RIVAL'));
+      await until(() => diag().music.bgm?.id === 'MUSIC_TRAINER_BATTLE', 'rival battle');
+      cue('rival uses trainer fight', 'MUSIC_TRAINER_BATTLE');
+      await load('x=56&z=-83.4');
+      await interact('jessie');
+      check(
+        'Jessie and James have their Yellow-specific encounter',
+        true,
+        played('MUSIC_MEET_JESSIE_JAMES'),
+      );
+      await until(() => diag().music.bgm?.id === 'MUSIC_TRAINER_BATTLE', 'Rocket battle');
+      cue('Rocket duo uses ordinary trainer battle', 'MUSIC_TRAINER_BATTLE');
+      await winLast(
+        'Wild',
+        'x=5&z=60&battle=wild:route1:Rattata',
+        'MUSIC_WILD_BATTLE',
+        'MUSIC_DEFEATED_WILD_MON',
+        'MUSIC_DEFEATED_WILD_MON',
+        'MUSIC_ROUTES1',
+      );
+      await winLast(
+        'Brock',
+        'room=gym-pewter&battle=gym-pewter',
+        'MUSIC_GYM_LEADER_BATTLE',
+        'MUSIC_DEFEATED_GYM_LEADER',
+        'MUSIC_DEFEATED_GYM_LEADER',
+        'MUSIC_GYM',
+        'SFX_LEVEL_UP',
+      );
+      await winLast(
+        'Lance',
+        'room=league&league=3&battle=league',
+        'MUSIC_GYM_LEADER_BATTLE',
+        'MUSIC_DEFEATED_TRAINER',
+        'MUSIC_DEFEATED_TRAINER',
+        'MUSIC_INDIGO_PLATEAU',
+      );
+      await winLast(
+        'Champion',
+        'room=league&league=4&battle=league',
+        'MUSIC_FINAL_BATTLE',
+        'MUSIC_DEFEATED_GYM_LEADER',
+        'MUSIC_HALL_OF_FAME',
+        'MUSIC_INDIGO_PLATEAU',
+      );
+      for (const [id, bed] of [
+        ['0', 'MUSIC_TRAINER_BATTLE'],
+        ['1', 'MUSIC_TRAINER_BATTLE'],
+        ['2', 'MUSIC_TRAINER_BATTLE'],
+      ]) {
+        await load('room=league&league=' + id + '&battle=league');
+        cue('League step ' + id, bed);
+      }
+      status.textContent = 'Capture vs escape';
+      await load('x=5&z=60&battle=wild:route1:Rattata', (g) => {
+        g.battle.enemy.hp = 1;
+        g.battle.enemy.status = 'sleep';
+      });
+      act('bbag');
+      const b = button('ball');
+      if (!b) throw Error('No ball button');
+      b.click();
+      await until(() => !!button('advance') || !!button('bbag'), 'ball resolves', 20000);
+      for (let retry = 0; !button('advance') && retry < 5; retry++) {
+        act('bbag');
+        act('ball');
+        await until(() => !!button('advance') || !!button('bbag'), 'ball retry');
+      }
+      await until(() => played('SFX_DEX_PAGE_ADDED', 'event'), 'new registration');
+      check(
+        'new catch emits caught and dex page, not wild defeat',
+        true,
+        played('SFX_CAUGHT_MON', 'event') && !played('MUSIC_DEFEATED_WILD_MON'),
+      );
+      await finishDialog();
+      cue('capture restores route', 'MUSIC_ROUTES1');
+      await load('x=5&z=60&battle=wild:route1:Rattata');
+      act('run');
+      await until(() => !!button('advance'), 'fled');
+      cue('escape restores route without winning', 'MUSIC_ROUTES1');
+      check(
+        'escape had no victory or capture',
+        false,
+        diag().music.recent.some((x) => /DEFEATED|CAUGHT_MON/.test(x.id || '')),
+      );
+      status.textContent = 'Blackout';
+      await load('x=5&z=60&battle=wild:plateau:Rhydon&party=Metapod&level=5', (g) => {
+        g.party[0].hp = 1;
+        g.lastCenter = { x: 0, z: 99 };
+      });
+      for (let i = 0; i < 5 && !button('advance'); i++) {
+        act('fight');
+        act('move', '0');
+        await until(() => !!button('advance') || !!button('fight'), 'last HP turn');
+      }
+      await until(() => !!button('advance'), 'blackout report');
+      cue('blackout restores the actual rest location', 'MUSIC_PALLET_TOWN');
+      check(
+        'blackout has no false victory',
+        false,
+        diag().music.recent.some((x) => /DEFEATED/.test(x.id || '')),
+      );
+    } catch (e) {
+      error = String(e.message || e);
+    } finally {
+      const verdict = {
+        kind: 'staged-browser-cue-routing',
+        counts: {
+          pass: rows.filter((r) => r.passed).length,
+          fail: rows.filter((r) => !r.passed).length,
+        },
+        error,
+        rows,
+      };
+      window.cueReview = verdict;
+      out.textContent = JSON.stringify(verdict, null, 2);
+      status.textContent = error ? 'FAILED: ' + error : 'PASSED';
+      document.title = (error ? 'FAILED' : 'PASSED') + ' · Yellow cue review';
+      await nav('about:blank');
+      await fetch('/shots/qa-music-cues.txt', { method: 'PUT', body: out.textContent });
+      run.disabled = false;
+    }
+  };
+</script>

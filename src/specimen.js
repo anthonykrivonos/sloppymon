@@ -1,17 +1,18 @@
 import * as T from 'three';
 import { makeCreature, animateActor } from './art/actors.js';
 import { SPECIES, BIOMES } from './core/content.js';
-import { pokedexHeight } from './scale.js';
+import { fitCreature, pokedexHeight, yellowHeight } from './scale.js';
 import { setupPicture } from './render/light.js';
 import { warmSurfaces } from './render/surfaces.js';
 import { lightSpecimen } from './studio-light.js';
+import { scrollReading } from './ui/reader.js';
 const ordered =
-  'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Ickatchu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'
+  'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'
     .split(' ')
     .map((s) => s.replace('_', ' ').replace('’', "'"));
 const notes = {
-  Ickatchu:
-    'A twitch of the ears comes before the spark. When Ickatchu is curious, watch the tip of its tail: it rises before the rest of its body moves.',
+  Pikachu:
+    'A twitch of the ears comes before the spark. When Pikachu is curious, watch the tip of its tail: it rises before the rest of its body moves.',
   Pidgey:
     'Pidgey keeps close to the trail edge. If disturbed, it kicks dust across its tracks before lifting into the trees.',
   Rattata:
@@ -30,7 +31,7 @@ const notes = {
   Mewtwo:
     'The cave is unusually still. Its long tail makes precise corrections while the rest of its body appears weightless.',
 };
-/** National Sloppydex number, 1–151; 0 for a name outside the Kanto register. */
+/** National Pokédex number, 1–151; 0 for a name outside the Kanto register. */
 export const registerNumber = (s) =>
   ordered.findIndex(
     (k) =>
@@ -67,7 +68,7 @@ export class Specimens {
       this.renderer.setClearColor(0, 0);
       // The same picture settings as the game, so a model has the colours it has in the field.
       setupPicture(this.renderer);
-      warmSurfaces(this.renderer); // the Sloppydex viewer has its own WebGL context
+      warmSurfaces(this.renderer); // the Pokédex viewer has its own WebGL context
       this.renderer.shadowMap.enabled = false;
       this.scene = new T.Scene();
       lightSpecimen(this.scene);
@@ -82,12 +83,15 @@ export class Specimens {
     if (this.modelName === name) return;
     if (this.actor) this.scene.remove(this.actor);
     this.actor = makeCreature(name);
+    this.fit = fitCreature(this.actor, name);
     this.scene.add(this.actor);
     this.modelName = name;
-    const bb = new T.Box3().setFromObject(this.actor);
+    const bb = new T.Box3().setFromObject(this.actor, true);
     this.center = bb.getCenter(new T.Vector3());
     const dims = bb.getSize(new T.Vector3());
-    this.radius = Math.max(0.19, dims.y * 0.5, dims.x * 0.52, dims.z * 0.44);
+    this.bounds = dims;
+    // Even a portrait/thumbnail changes only the eye, never the animal's metres.
+    this.radius = 0.5 * Math.hypot(dims.x, dims.y, dims.z);
   }
   draw(w, h, thumb = false, time = 0) {
     const r = this.renderer;
@@ -97,8 +101,17 @@ export class Specimens {
     const aspect = w / h;
     this.camera.aspect = aspect;
     const d =
-      (this.radius / (Math.tan((0.5 * this.camera.fov * Math.PI) / 180) * Math.min(1, aspect))) *
-      (thumb ? 1.19 : 1.3);
+      (this.radius /
+        Math.sin(Math.atan(Math.tan((this.camera.fov * Math.PI) / 360) * Math.min(1, aspect)))) *
+      (thumb ? 1.04 : 1.1);
+    this.camera.far = Math.max(50, d + this.radius * 2);
+    if (!thumb && this.bar) {
+      // Screen-plane scale bar, calibrated at the model centre, not at the near feet.
+      const pxPerM = h / (2 * d * Math.tan((this.camera.fov * Math.PI) / 360));
+      const length = [2, 1, 0.5, 0.25, 0.1, 0.05, 0.01].find((m) => m * pxPerM <= w * 0.27) || 0.01;
+      this.bar.style.width = length * pxPerM + 'px';
+      this.bar.textContent = length >= 1 ? length + ' m' : Math.round(length * 100) + ' cm';
+    }
     this.camera.position.set(
       this.center.x + d * Math.sin(yaw) * Math.cos(pitch),
       this.center.y + d * Math.sin(pitch),
@@ -158,25 +171,39 @@ export class Specimens {
     d.setAttribute('aria-modal', 'true');
     d.setAttribute('aria-label', name + ' model study');
     d.innerHTML =
-      '<article class="sp-card"><header><span>Sloppymon &nbsp; / &nbsp; MODEL VIEW</span><button aria-label="Close specimen viewer">×</button></header><div class="sp-layout"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>DRAG TO ROTATE</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>RECORDED HABITAT</b><span></span></div></div></div></article>';
+      '<article class="sp-card"><header><span>POKéDEX / MODEL VIEW</span><button type="button" aria-label="Close specimen viewer">×</button></header><div class="sp-layout" data-scroll tabindex="0" role="region" aria-label="Specimen and field notes"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>DRAG TO ROTATE</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>RECORDED HABITAT</b><span></span></div></div></div></article>';
     document.getElementById('game').append(d);
     const sel = (s) => d.querySelector(s);
     sel('h2').textContent = name;
     sel('.sp-number').textContent =
       'KANTO REGISTER    /    Nº ' + String(registerNumber(name)).padStart(3, '0');
-    sel('.sp-types').textContent = [...spec.types, `${pokedexHeight(name).toFixed(1)} m`].join(
-      '  ·  ',
-    );
+    this.bar = document.createElement('span');
+    this.bar.className = 'sp-measure';
+    this.bar.title = 'Scale at model centre; inspection camera zooms to fit.';
+    sel('.sp-view').append(this.bar);
+    sel('.sp-view small').textContent = 'INSPECTION ZOOM · DRAG TO ROTATE';
+    const rule = {
+      centreline: 'curved body length',
+      'length-z': 'resting length',
+      stature: 'neutral stature',
+    }[this.fit.mode];
+    sel('.sp-types').textContent = [
+      ...spec.types,
+      `Dex ${yellowHeight(name)} (${pokedexHeight(name).toFixed(1)} m)`,
+      `Model: ${rule}`,
+    ].join('  ·  ');
     const habitat = Object.values(BIOMES)
       .filter((b) => b.pool.some(([n, w]) => n === name && w > 0))
       .map((b) => b.name);
     sel('.sp-note').textContent =
       notes[name] ||
-      `This ${spec.types.join(' and ')}-type Sloppymon is part of the original Kanto field register.${spec.evolution ? ' Under the right conditions it can evolve into ' + spec.evolution.species + '.' : ''}`;
+      `This ${spec.types.join(' and ')}-type Pokémon is part of the original Kanto field register.${spec.evolution ? ' Under the right conditions it can evolve into ' + spec.evolution.species + '.' : ''}`;
     sel('.sp-meta span').textContent =
       habitat.join('  ·  ') || 'Special encounter, training or evolution';
     sel('.sp-frame').append(this.renderer.domElement);
-    const close = () => this.close();
+    const close = () => this.close(),
+      reader = sel('.sp-layout'),
+      exit = sel('button');
     sel('button').onclick = close;
     sel('button').focus();
     this.keys = (e) => {
@@ -186,7 +213,16 @@ export class Specimens {
         close();
       } else if (e.key === 'Tab') {
         e.preventDefault();
-        sel('button').focus();
+        const canRead = reader.scrollHeight > reader.clientHeight + 1;
+        (canRead && document.activeElement === exit ? reader : exit).focus({ preventScroll: true });
+      } else if (
+        !e.altKey &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        scrollReading(reader, e.code, e.shiftKey, document.activeElement === reader)
+      ) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
       } else if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -198,19 +234,26 @@ export class Specimens {
       last = 0;
     const v = sel('.sp-frame');
     v.onpointerdown = (e) => {
-      ptr = [e.clientX, e.clientY];
-      v.setPointerCapture(e.pointerId);
+      if (ptr || e.button !== 0) return;
+      ptr = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try {
+        v.setPointerCapture(e.pointerId);
+      } catch {}
     };
     v.onpointermove = (e) => {
-      if (ptr) {
-        this.yaw -= (e.clientX - ptr[0]) * 0.012;
-        this.pitch = Math.max(-0.4, Math.min(0.9, this.pitch + (e.clientY - ptr[1]) * 0.009));
-        ptr = [e.clientX, e.clientY];
+      if (ptr?.id === e.pointerId) {
+        this.yaw -= (e.clientX - ptr.x) * 0.012;
+        this.pitch = Math.max(-0.4, Math.min(0.9, this.pitch + (e.clientY - ptr.y) * 0.009));
+        ptr.x = e.clientX;
+        ptr.y = e.clientY;
       }
     };
-    v.onpointerup = v.onpointercancel = () => {
-      ptr = null;
-    };
+    v.onpointerup =
+      v.onpointercancel =
+      v.onlostpointercapture =
+        (e) => {
+          if (ptr?.id === e.pointerId) ptr = null;
+        };
     const render = (t) => {
       if (!this.dialog) return;
       const rect = v.getBoundingClientRect(),
@@ -221,7 +264,7 @@ export class Specimens {
         Math.max(1, Math.round(rect.width)),
         Math.max(1, Math.round(rect.height)),
         false,
-        t / 1000,
+        reduce ? 0 : t / 1000,
       );
       this.frame = requestAnimationFrame(render);
     };
@@ -234,8 +277,14 @@ export class Specimens {
     window.removeEventListener('keydown', this.keys, true);
     this.dialog.remove();
     this.dialog = null;
+    this.bar = null;
     this.root.inert = false;
-    this.focus?.focus?.();
+    const opener = this.focus?.isConnected
+      ? this.focus
+      : [...this.root.querySelectorAll('[data-fu=inspect]')].find(
+          (n) => n.dataset.val === this.modelName && !n.closest('[hidden],[inert]'),
+        );
+    opener?.focus({ preventScroll: true });
     this.queue();
   }
 }

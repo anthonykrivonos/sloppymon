@@ -1,5 +1,5 @@
 // The plan of every settlement: its buildings, streets, street furniture and townspeople.
-// Each town follows its plan in Sloppymon Yellow: the same buildings in the same places relative
+// Each town follows its plan in Pokémon Yellow: the same buildings in the same places relative
 // to each other, the same squares, fences and gardens. Positions are metres from the town's
 // centre: east is +dx, south is +dz. Every door faces south, as in the games. src/atlas.js reads
 // these plans and adds the path to each door, the level ground under each building and the
@@ -26,7 +26,7 @@
 // share one sheet; exhibits can have their own readable plaques without another draw per label.
 // A local person has { id, name, role, dx, dz, rot, text }. A trainer also has a team and an
 // after-win line. The wayfarers below use world x,z instead; their ids are permanent save keys.
-// With `species: 'Chansey'` it is a Sloppymon on show instead: `text` says what it does.
+// With `species: 'Chansey'` it is a Pokémon on show instead: `text` says what it does.
 // A turn of 0 faces south, towards the usual camera; half a turn (3.14) faces north.
 
 const centre = (town, dx, dz, more) => ({
@@ -34,7 +34,7 @@ const centre = (town, dx, dz, more) => ({
   kind: 'center',
   dx,
   dz,
-  label: 'Sloppymon Center',
+  label: 'Pokémon Center',
   service: 'center',
   role: 'nurse',
   w: 9.6,
@@ -46,7 +46,7 @@ const mart = (town, dx, dz, more) => ({
   kind: 'mart',
   dx,
   dz,
-  label: 'Sloppy Mart',
+  label: 'Poké Mart',
   service: 'mart',
   role: 'clerk',
   w: 9.2,
@@ -222,7 +222,7 @@ export const plans = {
         dx: -3.8,
         dz: -11.8,
         rot: 1.8,
-        text: 'Route 1 starts just beyond these houses. The broad trail is quiet; Sloppymon favour the taller grass along its edges.',
+        text: 'Route 1 starts just beyond these houses. The broad trail is quiet; Pokémon favour the taller grass along its edges.',
       },
       person(
         'pallet-girl',
@@ -231,7 +231,7 @@ export const plans = {
         -13.4,
         1.6,
         0.9,
-        'I am raising Sloppymon too. When they are big and strong, they will look after me.',
+        'I am raising Pokémon too. When they are big and strong, they will look after me.',
       ),
       person(
         'pallet-technician',
@@ -240,13 +240,13 @@ export const plans = {
         13.6,
         14.4,
         -0.9,
-        'Isn’t science something? A whole Sloppymon can travel down a wire and step out of a PC on the far side of Kanto.',
+        'Isn’t science something? A whole Pokémon can travel down a wire and step out of a PC on the far side of Kanto.',
       ),
     ],
   },
   // Viridian City. The road from Pallet runs north through the middle and on to the forest; the
   // road to the League leaves west. Everything stands east of the main street, as in the game:
-  // the Sloppymon Center first, the Mart across the wide street, the Trainer School and a house
+  // the Pokémon Center first, the Mart across the wide street, the Trainer School and a house
   // up the road, and the Gym alone in the north-east corner. West of the street are the fenced
   // wood and, in the south-west, the pond lot.
   viridian: {
@@ -270,7 +270,7 @@ export const plans = {
         -19.05,
         'The name-giver’s house',
         'gentleman',
-        'Choosing a name is half the joy of a new Sloppymon. My Spearow answers to Speary, and to nothing else.',
+        'Choosing a name is half the joy of a new Pokémon. My Spearow answers to Speary, and to nothing else.',
         { look: 'house2', lane: [6.2, -12.4] },
       ),
     ],
@@ -297,7 +297,7 @@ export const plans = {
       [-17.3, 3.9, -9.5, 3.4, 1.35],
       // Bare ground under the basin keeps the lawn from growing through the water.
       [-11.6, 8, -7.4, 8, 2.85],
-      // The small square before the Sloppymon Center, the first thing seen from Route 1.
+      // The small square before the Pokémon Center, the first thing seen from Route 1.
       [3.4, 17.4, 14.6, 17.4, 2.2],
     ],
     props: [
@@ -314,7 +314,7 @@ export const plans = {
         14.9,
         -12.3,
         -0.02,
-        'Viridian City Sloppymon Gym. The Leader’s name has been painted over. Beneath it you can still read the title: Master of the Earth.',
+        'Viridian City Pokémon Gym. The Leader’s name has been painted over. Beneath it you can still read the title: Master of the Earth.',
       ),
       sign('Route 1', -3.9, 17.8, 0.15, 'South: Route 1 to Pallet Town.'),
       sign(
@@ -376,7 +376,7 @@ export const plans = {
         0.35,
         -22.8,
         -1.63,
-        'Ahh, I have had my coffee, so the road north is yours. Remember: wear a wild Sloppymon down first, and throw the ball when it can hardly stand.',
+        'Ahh, I have had my coffee, so the road north is yours. Remember: wear a wild Pokémon down first, and throw the ball when it can hardly stand.',
       ),
       person(
         'viridian-granddaughter',
@@ -427,7 +427,7 @@ export const plans = {
   },
   // Pewter City. The road from the forest comes up from the south to the crossing; Route 3 leaves
   // east. The Museum stands at the top of the north street, the Gym and the Mart face each other
-  // across it, the Sloppymon Center is south-west behind a row of trees, and the fenced garden
+  // across it, the Pokémon Center is south-west behind a row of trees, and the fenced garden
   // with the town sign fills the south-east. One house in the north-east, one in the south-west.
   pewter: {
     r: 27,
@@ -453,7 +453,7 @@ export const plans = {
         -14.6,
         'The Nidoran house',
         'youngster',
-        'Nidoran, sit! ... He never does. They say a Sloppymon you raise from a trade listens less than one you caught yourself.',
+        'Nidoran, sit! ... He never does. They say a Pokémon you raise from a trade listens less than one you caught yourself.',
         { look: 'house2', lane: [20.6, 3.2] },
       ),
       house(
@@ -462,7 +462,7 @@ export const plans = {
         14.2,
         'A Pewter house',
         'gentleman',
-        'A Sloppymon learns a new move as it grows, but it can only hold four. Choosing which one to forget is the hard part of raising it.',
+        'A Pokémon learns a new move as it grows, but it can only hold four. Choosing which one to forget is the hard part of raising it.',
         { look: 'house1', lane: [-18, 20.6] },
       ),
     ],
@@ -484,7 +484,7 @@ export const plans = {
         -11,
         -2.15,
         -0.02,
-        'Pewter City Sloppymon Gym. Leader: Brock, the trainer as steady as bedrock.',
+        'Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as bedrock.',
       ),
       sign(
         'Museum of Science',
@@ -504,7 +504,7 @@ export const plans = {
         [8.6, 17.6, 0.8, 3],
         [13.2, 17.4, 0.85, 5.5],
       ]),
-      // The row of trees between the Gym street and the Sloppymon Center.
+      // The row of trees between the Gym street and the Pokémon Center.
       ...each('oak', [
         [-20.6, 4.5, 0.85, 0.3],
         [-16.6, 4.3, 0.9, 1.9],
@@ -591,7 +591,7 @@ export const plans = {
     ],
   },
   // Cerulean City. Four roads meet at the crossing: Nugget Bridge to the north, Mt. Moon to the
-  // west, Saffron to the south, Rock Tunnel to the east. North-west of it stand the Sloppymon
+  // west, Saffron to the south, Rock Tunnel to the east. North-west of it stand the Pokémon
   // Center and the plant keeper's house; north-east the Gym and the house Team Rocket broke
   // into; along the south the Bike Shop, a house and the Mart in a row, with the long row of
   // trees behind them; the badge collector lives out west.
@@ -651,21 +651,19 @@ export const plans = {
       ),
       // Beyond the town’s last row of birches, the Day Care and the north tunnel entrance
       // face the same country lane on opposite sides of Route 5.
-      house(
-        'day-care',
-        -9,
-        25,
-        'Sloppymon Day Care',
-        'gentleman',
-        'The Growlithe out back knows the sound of its trainer’s bicycle. Every other bicycle can rattle right past. I keep just one boarder, and that place is spoken for.',
-        { look: 'daycare', w: 9, d: 7, lane: [-9, 31.65] },
-      ),
+      house('day-care', -9, 25, 'Pokémon Day Care', 'gentleman', null, {
+        look: 'daycare',
+        service: 'day-care',
+        w: 9,
+        d: 7,
+        lane: [-9, 31.65],
+      }),
       underground(
         5,
         10.65,
         23.5,
         'clerk',
-        'The blue line on my map runs under Saffron and comes up on Route 6. The stairs are closed today; the road outside still goes all the way to Vermilion.',
+        'See the blue line? Down those stairs and across to the Route 6 stairway. You’ll come out just north of Vermilion, without crossing Saffron.',
         [3.6, 26.65],
       ),
     ],
@@ -687,7 +685,7 @@ export const plans = {
         5,
         -3.4,
         -0.02,
-        'Cerulean City Sloppymon Gym. Leader: Misty, the mermaid who never backs down.',
+        'Cerulean City Pokémon Gym. Leader: Misty, the mermaid who never backs down.',
       ),
       sign('Route 24', 3.3, -15.3, 0.1, 'North: Nugget Bridge and Route 25, out to the cape.'),
       sign('Route 4', -24.6, -8.6, 0.3, 'West: Route 4 and Mt. Moon, to Pewter City.'),
@@ -830,7 +828,7 @@ export const plans = {
   },
   // Vermilion City. The road from Saffron comes in at the north; Route 11 leaves east; the main
   // street runs on south to the rope gate and the pier of the S.S. Anne. In the north row the
-  // Sloppymon Center and the fishing guru's house; in the middle row the Fan Club and the trade
+  // Pokémon Center and the fishing guru's house; in the middle row the Fan Club and the trade
   // house west of the street and the Mart east of it; by the water the Gym in the south-west
   // behind its small tree and the Pidgey house in the south-east. North-east, the fenced lot
   // where a Machop stamps the ground flat. The streets and the quay are bare, trodden ground.
@@ -846,11 +844,11 @@ export const plans = {
         look: 'house4',
         dx: -17.7,
         dz: -9.95,
-        label: 'Sloppymon Fan Club',
+        label: 'Pokémon Fan Club',
         role: 'hiker',
         w: 8,
         d: 6,
-        text: 'Welcome to the Sloppymon Fan Club! I am the chairman. Have I told you about my Rapidash? No? Then sit down, sit down. This will take a while.',
+        text: 'Welcome to the Pokémon Fan Club! I am the chairman. Have I told you about my Rapidash? No? Then sit down, sit down. This will take a while.',
         lane: [-17.7, -3.5],
       },
       house(
@@ -885,7 +883,7 @@ export const plans = {
         8,
         -23,
         'gentleman',
-        'When it rains you can hear every footstep all the way from Route 5. Quiet down there today. For Cerulean, take the road north through Saffron.',
+        'When it rains you can hear footsteps all the way from Route 5. Follow the blue tiles to its stairway for the Day Care and Cerulean City.',
         [8, -16.95],
       ),
     ],
@@ -905,18 +903,18 @@ export const plans = {
     props: [
       sign('Vermilion City', 1.4, -15.6, 0.2),
       sign(
-        'Sloppymon Fan Club',
+        'Pokémon Fan Club',
         -13.5,
         -4.7,
         0.1,
-        'Vermilion Sloppymon Fan Club. Visitors welcome. If the chairman begins a story about Rapidash, pull up a chair.',
+        'Vermilion Pokémon Fan Club. Visitors welcome. If the chairman begins a story about Rapidash, pull up a chair.',
       ),
       sign(
         'Leader: Lt. Surge',
         -14.6,
         9.1,
         -0.02,
-        'Vermilion City Sloppymon Gym. Leader: Lt. Surge, the lightning lieutenant.',
+        'Vermilion City Pokémon Gym. Leader: Lt. Surge, the lightning lieutenant.',
       ),
       sign(
         'Vermilion Harbour',
@@ -930,7 +928,7 @@ export const plans = {
         0.2,
         -22.6,
         0.2,
-        'North: Route 6 to Saffron City. The Underground Path office is east of the road. For Cerulean, use the surface road through the city.',
+        'North: Route 6 to Saffron City. For Route 5 and Cerulean, take the stairs in the Underground Path office east of the road.',
       ),
       sign(
         'Route 11',
@@ -1026,7 +1024,7 @@ export const plans = {
   },
   // Celadon City. One broad avenue runs through it from Route 16 in the west to Route 7 in the
   // east. Along its north side stand the Department Store, the Celadon Mansion, a house and the
-  // Sloppymon Center. South of it lie the pond, the Game Corner with the prize exchange beside it
+  // Pokémon Center. South of it lie the pond, the Game Corner with the prize exchange beside it
   // and the Mart; the Gym is in the south-west behind its small tree. Along the south road the
   // diner is west of the chief’s house, and the hotel east of it, as on the Yellow map.
   celadon: {
@@ -1073,7 +1071,7 @@ export const plans = {
         9.25,
         'Rocket Game Corner',
         'clerk',
-        'Welcome to the Rocket Game Corner! A thousand Sloppy Dollars buys fifty coins. The machines are honest. Mostly.',
+        'Welcome to the Rocket Game Corner! A thousand Poké Dollars buys fifty coins. The machines are honest. Mostly.',
         { look: 'gamecorner', w: 12, d: 9, lane: [7.6, 16.4] },
       ),
       house(
@@ -1082,7 +1080,7 @@ export const plans = {
         7.5,
         'Prize Exchange',
         'clerk',
-        'This is the prize exchange. Bring coins, take home a Sloppymon. The Porygon costs more coins than most people win in a lifetime.',
+        'This is the prize exchange. Bring coins, take home a Pokémon. The Porygon costs more coins than most people win in a lifetime.',
         { look: 'prizecorner', lane: [17.35, 15.4] },
       ),
       house(
@@ -1144,7 +1142,7 @@ export const plans = {
         -18.6,
         19.55,
         -0.02,
-        'Celadon City Sloppymon Gym. Leader: Erika, the princess of everything that grows.',
+        'Celadon City Pokémon Gym. Leader: Erika, the princess of everything that grows.',
       ),
       sign(
         'Game Corner',
@@ -1204,7 +1202,7 @@ export const plans = {
         -11.4,
         -3.6,
         0.8,
-        'Six floors of shopping and a vending machine on the roof! I came in for one Sloppy Ball and I have been here since breakfast.',
+        'Six floors of shopping and a vending machine on the roof! I came in for one Poké Ball and I have been here since breakfast.',
       ),
       person(
         'celadon-gym-admirer',
@@ -1222,7 +1220,7 @@ export const plans = {
         -4.2,
         2.9,
         0,
-        'I sit here every afternoon and watch the city go by. Celadon never hurries, you know. Even its Sloppymon take their time.',
+        'I sit here every afternoon and watch the city go by. Celadon never hurries, you know. Even its Pokémon take their time.',
       ),
       person(
         'celadon-gambler',
@@ -1283,7 +1281,7 @@ export const plans = {
   // the north-west, Route 15 in from the east, and the Safari Zone road leaves north past the
   // warden's gate. The public zoo has three walks: the town pens, the western shore and nursery,
   // and the Slowpoke marsh on the Safari approach. Every exhibit has its own board. The Gym is
-  // north-west of the crossing, where Route 18 arrives; the Sloppymon Center faces the landing on
+  // north-west of the crossing, where Route 18 arrives; the Pokémon Center faces the landing on
   // the southern point; the Mart has the dry lot on the eastern shore, because the west is beach.
   fuchsia: {
     r: 34.2,
@@ -1317,7 +1315,7 @@ export const plans = {
     streets: [
       [0, 0, 1, 16, 2.6],
       [0, -16.5, 0, 0, 2.3],
-      // The visitors' walk along the zoo, and the alley between the Sloppymon Center and the Mart.
+      // The visitors' walk along the zoo, and the alley between the Pokémon Center and the Mart.
       [0, -8.1, 20.5, -8.1, 1.9],
       [13.8, 5.55, 13.8, -3.4, 0.9],
       [-6, 10.2, 0.65, 10.3, 0.92],
@@ -1345,7 +1343,7 @@ export const plans = {
         -12.1,
         -7.65,
         -0.02,
-        'Fuchsia City Sloppymon Gym. Leader: Koga, the ninja master of poisons.',
+        'Fuchsia City Pokémon Gym. Leader: Koga, the ninja master of poisons.',
       ),
       sign(
         'Safari Zone',
@@ -1376,42 +1374,42 @@ export const plans = {
         -34.85,
         -18.65,
         0,
-        'Kangaskhan · Parent Sloppymon. The adult carries its young in a belly pouch until the youngster can travel on its own.',
+        'Kangaskhan · Parent Pokémon. The adult carries its young in a belly pouch until the youngster can travel on its own.',
       ),
       sign(
         'Voltorb',
         13.7,
         -9.55,
         0,
-        'Voltorb · Ball Sloppymon. The smooth red and white shell is easily mistaken for a lost Sloppy Ball. Please leave it where it is.',
+        'Voltorb · Ball Pokémon. The smooth red and white shell is easily mistaken for a lost Poké Ball. Please leave it where it is.',
       ),
       sign(
         'Chansey',
         5.05,
         -9.55,
         0,
-        'Chansey · Egg Sloppymon. The soft egg it carries is remarkably nutritious. Chansey chooses whom to share it with.',
+        'Chansey · Egg Pokémon. The soft egg it carries is remarkably nutritious. Chansey chooses whom to share it with.',
       ),
       sign(
         'Slowpoke',
         6.55,
         -43.55,
         1.57,
-        'Slowpoke · Dopey Sloppymon. A fisher patient enough to let its sweet-tipped tail serve as bait.',
+        'Slowpoke · Dopey Pokémon. A fisher patient enough to let its sweet-tipped tail serve as bait.',
       ),
       sign(
         'Kabuto',
         -28.78,
         -12.98,
         1.57,
-        'Kabuto · Shellfish Sloppymon. Restored from a Dome Fossil. The eyes beneath its shell once watched the floor of an ancient sea.',
+        'Kabuto · Shellfish Pokémon. Restored from a Dome Fossil. The eyes beneath its shell once watched the floor of an ancient sea.',
       ),
       sign(
         'Lapras',
         -27.65,
         -7.35,
         1.57,
-        'Lapras · Transport Sloppymon. Wild groups keep in touch by song across long stretches of open water.',
+        'Lapras · Transport Pokémon. Wild groups keep in touch by song across long stretches of open water.',
       ),
       // Room for the two town exhibits, a family enclosure above the shellfish pen, and a
       // marsh enclosure on dry ground: no fence crosses the trail or the edge of the pond.
@@ -1539,7 +1537,7 @@ export const plans = {
         -29.3,
         -18.65,
         -0.6,
-        'Some Sloppymon live nowhere but the Safari Zone. I have swum round the whole of Kanto to make sure of it.',
+        'Some Pokémon live nowhere but the Safari Zone. I have swum round the whole of Kanto to make sure of it.',
       ),
     ],
   },
@@ -1547,7 +1545,7 @@ export const plans = {
   // south, Route 7 from the west, Route 8 from the east, each through a gap in the city rail
   // with a guard beside it. Silph Co. and the Mart face the avenue at the crossing; the Fighting
   // Dojo and the Gym stand side by side in the north-east; Copycat's house is in the north-west;
-  // the Sloppymon Center is south-west and Mr. Psychic's house south-east. The heart of the city is
+  // the Pokémon Center is south-west and Mr. Psychic's house south-east. The heart of the city is
   // paved along the two avenues; planted verges separate the quieter side streets from them.
   saffron: {
     r: 31,
@@ -1582,7 +1580,7 @@ export const plans = {
         -18.5,
         'Copycat’s house',
         'lass',
-        'Hi! Do you like Sloppymon? ... Hi! Do you like Sloppymon? Hee hee. I only stop copying people when somebody brings me a doll.',
+        'Hi! Do you like Pokémon? ... Hi! Do you like Pokémon? Hee hee. I only stop copying people when somebody brings me a doll.',
         { look: 'copycat', lane: [-19.5, -12.7] },
       ),
       house(
@@ -1610,7 +1608,7 @@ export const plans = {
         -26.4,
         9.9,
         'lass',
-        'The route tiles are green at this end and lavender at the other. The passage is closed, so I am taking my parcel through Saffron instead.',
+        'Green tiles mean Route 7. I follow the lavender tiles to the Route 8 stairway when I take parcels to Lavender Town.',
         [-26.4, 15.4],
       ),
     ],
@@ -1637,14 +1635,14 @@ export const plans = {
         16.4,
         -13.45,
         -0.02,
-        'Saffron City Sloppymon Gym. Leader: Sabrina, the mistress of psychic Sloppymon.',
+        'Saffron City Pokémon Gym. Leader: Sabrina, the mistress of psychic Pokémon.',
       ),
       sign(
         'Silph Co.',
         -5.2,
         -2.05,
         0.05,
-        'Silph Co. head office. Makers of the Sloppy Ball, and of nearly everything else in a trainer’s bag.',
+        'Silph Co. head office. Makers of the Poké Ball, and of nearly everything else in a trainer’s bag.',
       ),
       sign('Route 5', -3.9, -24.3, 0.2, 'North: Route 5 to Cerulean City.'),
       sign('Route 6', 3.7, 17.6, -0.2, 'South: Route 6 to Vermilion City and its harbour.'),
@@ -1747,7 +1745,7 @@ export const plans = {
         -12.6,
         -2.4,
         0.4,
-        'If you work for Silph, show me your pass. If you don’t, my Sloppymon will show you the way back out.',
+        'If you work for Silph, show me your pass. If you don’t, my Pokémon will show you the way back out.',
         {
           team: [
             ['Koffing', 20],
@@ -1806,8 +1804,8 @@ export const plans = {
     ],
   },
   // Lavender Town. Rock Tunnel's road comes down from the north, Route 8 in from the west, and
-  // the road to Silence Bridge leaves south. The Sloppymon Tower fills the north-east with its
-  // bell before the door; the Sloppymon Center is north-west; Mr. Fuji's house stands in the
+  // the road to Silence Bridge leaves south. The Pokémon Tower fills the north-east with its
+  // bell before the door; the Pokémon Center is north-west; Mr. Fuji's house stands in the
   // middle with the Mart south of it; the Name Rater and the Cubone house are in the south-west.
   lavender: {
     r: 29,
@@ -1819,11 +1817,11 @@ export const plans = {
         kind: 'tower',
         dx: 9,
         dz: -8,
-        label: 'Sloppymon Tower',
+        label: 'Pokémon Tower',
         role: 'channeler',
         w: 10,
         d: 8,
-        text: 'Every stone here bears the name of a Sloppymon that somebody loved. Please keep your voice down on the stairs.',
+        text: 'Every stone here bears the name of a Pokémon that somebody loved. Please keep your voice down on the stairs.',
         lane: [9, -0.4],
       },
       {
@@ -1832,11 +1830,11 @@ export const plans = {
         look: 'house1',
         dx: 9.5,
         dz: 7.1,
-        label: 'House of Memories',
+        label: 'Volunteer Pokémon House',
         role: 'lass',
         w: 7,
         d: 6,
-        text: 'Mr. Fuji takes in the Sloppymon that have nobody left. That is why the town calls this the House of Memories.',
+        text: 'Mr. Fuji cares for Pokémon here in Lavender Town.',
       },
       house(
         'lavender-name-rater',
@@ -1844,7 +1842,7 @@ export const plans = {
         9,
         'The Name Rater’s house',
         'gentleman',
-        'I am the Name Rater. Ickatchu... a classic, and it suits yours. I would not change a letter of it.',
+        'I am the Name Rater. Pikachu... a classic, and it suits yours. I would not change a letter of it.',
         { look: 'namerater', lane: [-7.5, 14.8] },
       ),
       house(
@@ -1861,7 +1859,7 @@ export const plans = {
         -26,
         -6,
         'guard',
-        'My last job each evening is to count the lights back to Route 7. Nobody goes down while one is out. For Celadon, follow the surface road west through Saffron.',
+        'My last job each evening is to count the lights back to Route 7. Take the stairs marked 7, then follow the road west to Celadon.',
         [-26, 1.15],
       ),
       house(
@@ -1890,11 +1888,11 @@ export const plans = {
     props: [
       sign('Lavender Town', -3.5, 3.2, 0.2),
       sign(
-        'Sloppymon Tower',
+        'Pokémon Tower',
         5.6,
         -2.6,
         0.1,
-        'Sloppymon Tower. Here rest the Sloppymon that walked beside us. Tread softly.',
+        'Pokémon Tower. Here rest the Pokémon that walked beside us. Tread softly.',
       ),
       sign('Route 10', -1.2, -19.6, 0.2, 'North: Route 10 to Rock Tunnel and Cerulean City.'),
       sign(
@@ -1962,7 +1960,7 @@ export const plans = {
         -3.2,
         6.4,
         1,
-        'People come to Lavender from all over Kanto to say goodbye. The tower holds the graves of more Sloppymon than anybody has counted.',
+        'People come to Lavender from all over Kanto to say goodbye. The tower holds the graves of more Pokémon than anybody has counted.',
       ),
       person(
         'lavender-scope',
@@ -1985,8 +1983,8 @@ export const plans = {
     ],
   },
   // Cinnabar Island. The sea lanes from Pallet and Seafoam land on the north shore and the ferry
-  // leaves from the south. The burned Sloppymon Mansion is north-west and the Gym north-east of the
-  // island square; along the south side stand the Sloppymon Lab, the Sloppymon Center and the Mart,
+  // leaves from the south. The burned Pokémon Mansion is north-west and the Gym north-east of the
+  // island square; along the south side stand the Pokémon Lab, the Pokémon Center and the Mart,
   // west to east, as in the game.
   cinnabar: {
     buildings: [
@@ -1998,19 +1996,19 @@ export const plans = {
         kind: 'mansion',
         dx: -10,
         dz: -9.5,
-        label: 'Sloppymon Mansion',
+        label: 'Pokémon Mansion',
         role: 'hiker',
         w: 10,
         d: 8,
-        text: 'The fire took the upper floors years ago. The journals are still in there somewhere: page after page about a Sloppymon that was made, not born.',
+        text: 'The fire took the upper floors years ago. The journals are still in there somewhere: page after page about a Pokémon that was made, not born.',
       },
       house(
         'pokemon-lab',
         -12.4,
         5.5,
-        'Sloppymon Lab',
+        'Pokémon Lab',
         'scientist',
-        'This is the Sloppymon Lab. Bring us a fossil and we give you back the Sloppymon that left it. The machine out on the square does the difficult part.',
+        'This is the Pokémon Lab. Bring us a fossil and we give you back the Pokémon that left it. The machine out on the square does the difficult part.',
         { look: 'pokemonlab', w: 12, d: 8, lane: [-12.4, 12.5] },
       ),
     ],
@@ -2031,14 +2029,14 @@ export const plans = {
         -4.5,
         15.1,
         0.2,
-        'For fossil restoration, follow the lane between the laboratory’s flask sign and the Sloppymon Center. The turquoise bench stands in the square, northeast of the lab.',
+        'For fossil restoration, follow the lane between the laboratory’s flask sign and the Pokémon Center. The turquoise bench stands in the square, northeast of the lab.',
       ),
       sign(
         'Leader: Blaine',
         6.4,
         -3.95,
         -0.02,
-        'Cinnabar Island Sloppymon Gym. Leader: Blaine, the hot-headed master of riddles.',
+        'Cinnabar Island Pokémon Gym. Leader: Blaine, the hot-headed master of riddles.',
       ),
       sign(
         'Route 21',
@@ -2095,7 +2093,7 @@ export const plans = {
     ],
   },
   // Indigo Plateau. Victory Road climbs to the foot of one long approach, lined with statues and
-  // low terrace rails as in the game; the League stands alone at its head, with its Sloppymon
+  // low terrace rails as in the game; the League stands alone at its head, with its Pokémon
   // Center beside the way up.
   indigo: {
     buildings: [
@@ -2116,7 +2114,7 @@ export const plans = {
         kind: 'center',
         dx: -12,
         dz: 5,
-        label: 'League Sloppymon Center',
+        label: 'League Pokémon Center',
         service: 'center',
         role: 'nurse',
         w: 9,
@@ -2185,7 +2183,7 @@ const wayfarer = (id, name, role, [x, z, rot], team, text, after) => ({
   after,
 });
 export const wayfarers = [
-  // Route 1 • the first practice partners, after Oak entrusts Red with a Sloppydex.
+  // Route 1 • the first practice partners, after Oak entrusts Red with a Pokédex.
   wayfarer(
     'trail-01-pip',
     'Bug Catcher Pip',
@@ -2273,7 +2271,7 @@ export const wayfarers = [
       ['Pidgey', 8],
     ],
     'Spearow takes the high path and Pidgey takes the low one. Which will you watch?',
-    'I was watching the high path. Your Sloppymon was watching both.',
+    'I was watching the high path. Your Pokémon was watching both.',
   ),
   wayfarer(
     'trail-03-milo',
@@ -2537,7 +2535,7 @@ export const wayfarers = [
       ['Rattata', 15],
     ],
     'I drew this bend on my map just for battles. Help me find out if I drew it wide enough.',
-    'Wide enough for two Sloppymon. Not wide enough for my big ideas.',
+    'Wide enough for two Pokémon. Not wide enough for my big ideas.',
   ),
   wayfarer(
     'trail-09-vi',
@@ -2602,10 +2600,10 @@ export const wayfarers = [
     'youngster',
     [214.9, -32.4, 1.44],
     [
-      ['Ickatchu', 16],
+      ['Pikachu', 16],
       ['Sandshrew', 16],
     ],
-    'Ickatchu likes these power lines. Sandshrew keeps all four feet firmly below them.',
+    'Pikachu likes these power lines. Sandshrew keeps all four feet firmly below them.',
     'Two good instincts. Next time I need to pick which one to follow.',
   ),
   wayfarer(
@@ -2896,7 +2894,7 @@ export const wayfarers = [
       ['Parasect', 20],
     ],
     'Out on this path we practice with our own teams. Inside the reserve my battle belt stays packed.',
-    'That’s enough practice for us. I’d like to see one Sloppymon today that never sees me.',
+    'That’s enough practice for us. I’d like to see one Pokémon today that never sees me.',
   ),
   // Sea routes • Fuchsia's launch and Cinnabar's NE and north banks. No one is spawned afloat
   // or stranded on Seafoam; Pallet's opening walk is not ambushed by a late-game team.

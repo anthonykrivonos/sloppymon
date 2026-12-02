@@ -1,4 +1,7 @@
 import { sites, querySite } from './expeditions.js';
+import { readInduction } from './hall-record.js';
+import { hideoutHint } from './core/hideout.js';
+import { readSurvey } from './trail-survey.js';
 const bools = [
   'moonRevived',
   'oldAmber',
@@ -12,9 +15,12 @@ const bools = [
   'thankedFuji',
 ];
 export function fieldBook(raw) {
-  const f = { bond: 90, discoveries: [] };
+  const f = { bond: 90, discoveries: [], survey: readSurvey(raw?.survey) };
   if (!raw || typeof raw !== 'object') return f;
   for (const k of bools) if (raw[k] === true) f[k] = true;
+  if ([2, 3, 6].includes(raw.hideoutLiftFrom)) f.hideoutLiftFrom = raw.hideoutLiftFrom;
+  const induction = readInduction(raw.induction);
+  if (induction) f.induction = induction;
   if (['helix', 'dome'].includes(raw.moonFossil)) f.moonFossil = raw.moonFossil;
   if (Number.isFinite(raw.bond)) f.bond = Math.max(0, Math.min(255, Math.floor(raw.bond)));
   const ids = new Set(sites.map((s) => s.id));
@@ -53,15 +59,14 @@ export function studyList(g, f) {
       !!f.amberRevived,
     ],
     [
-      'The Lavender bell',
-      f.thankedFuji
-        ? 'Cubone is at peace. Mr. Fuji recorded your visit.'
-        : f.towerQuiet
-          ? 'Visit Mr. Fuji’s garden, southwest of the tower bell.'
-          : f.silphScope
-            ? 'Use the Silph Scope at the bell outside Sloppymon Tower.'
-            : 'Investigate the loose Game Corner poster on Celadon’s east side.',
-      !!f.thankedFuji,
+      'Mr. Fuji and Pokémon Tower',
+      g.flags.fujiHome
+        ? g.flags.flute ? 'Play the Poké Flute from your Bag beside a sleeping Snorlax.' : 'Speak to Mr. Fuji inside the Volunteer Pokémon House.'
+        : g.flags.towerRockets ? 'Speak to Mr. Fuji by the memorial at the top of Pokémon Tower.'
+        : g.flags.towerSpirit || f.towerQuiet ? 'Take the south stair on 6F and follow the aisle on 7F.'
+        : f.silphScope ? 'Take the Silph Scope to the last staircase, on the south side of Pokémon Tower 6F.'
+        : hideoutHint(g),
+      !!(g.flags.fujiHome && g.flags.flute),
     ],
     [
       'Legendary perches',
@@ -86,18 +91,18 @@ export function noteDiscovery(g, f, x, z) {
   return changed;
 }
 export function pikaNote(g, f, location) {
-  const p = g.party.find((m) => m.species === 'Ickatchu');
+  const p = g.party.find((m) => m.species === 'Pikachu');
   if (!p) return '';
   if (p.hp < p.maxHp / 3)
-    return 'Ickatchu leans against your boot. A stop at the Sloppymon Center would do you both good.';
+    return 'Pikachu leans against your boot. A stop at the Pokémon Center would do you both good.';
   if (f.bond > 174)
-    return 'Ickatchu taps your hand with its paw and rests its forehead against yours. It knows it’s home, even this far from Pallet.';
-  if (g.badges.length > 3) return 'Ickatchu looks up at your badge case, then beams at you.';
+    return 'Pikachu taps your hand with its paw and rests its forehead against yours. It knows it’s home, even this far from Pallet.';
+  if (g.badges.length > 3) return 'Pikachu looks up at your badge case, then beams at you.';
   if (location === 'Viridian Forest')
-    return 'Ickatchu freezes. One ear follows the sound of wings overhead; the other stays pointed at you.';
+    return 'Pikachu freezes. One ear follows the sound of wings overhead; the other stays pointed at you.';
   if (/Cinnabar|Seafoam|coast|Route 2[01]/i.test(location))
-    return 'Sea spray catches on Ickatchu’s whiskers. It blinks, shakes itself dry, and points at the waves.';
+    return 'Sea spray catches on Pikachu’s whiskers. It blinks, shakes itself dry, and points at the waves.';
   if (f.bond > 111)
-    return 'Ickatchu circles you once and offers a paw. Its red cheeks give a soft, contented crackle.';
-  return 'Ickatchu’s ears tilt toward you. It gives a bright “pika!” and falls into step at your side.';
+    return 'Pikachu circles you once and offers a paw. Its red cheeks give a soft, contented crackle.';
+  return 'Pikachu’s ears tilt toward you. It gives a bright “pika!” and falls into step at your side.';
 }

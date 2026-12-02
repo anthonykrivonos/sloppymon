@@ -1,5 +1,5 @@
 // Contact sheet of the game's own 3D models, lit like the in-game specimen viewer.
-// /models?page=0|1|2  the 151 species in Sloppydex order      /models?page=people  the trainer cast
+// /models?page=0|1|2  the 151 species in Pokédex order      /models?page=people  the trainer cast
 // &size=160 tile width   &view=front|side|back|top   &only=Zapdos,Mewtwo  a few models, large
 import * as T from 'three';
 import { makeCreature, makePerson, animateActor } from '../src/art/actors.js';

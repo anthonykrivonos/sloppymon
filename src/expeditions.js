@@ -6,7 +6,7 @@
  * core interact so that fleeing, capture, victory, blackout and mid-battle saves have one owner.
  */
 import { LEGENDARIES, legendaryUnlocked } from './core/content.js';
-import { createMonster, joinParty, record } from './core/state.js';
+import { createMonster, joinParty } from './core/state.js';
 export { makeRelic } from './art/relics.js';
 
 const point = (id, name, kind, x, z, rot, area, hint, extra = {}) =>
@@ -60,7 +60,7 @@ export const sites = Object.freeze([
     203.9,
     0.85,
     'Cinnabar Island',
-    'Look for the turquoise laboratory machine on the island square, in front of the Sloppymon Center.',
+    'Look for the turquoise laboratory machine on the island square, in front of the Pokémon Center.',
   ),
   point(
     'ss-ticket',
@@ -94,17 +94,17 @@ export const sites = Object.freeze([
   ),
   point(
     'silph-scope',
-    'Game Corner poster',
+    'Game Corner notice', // Keep the v1 outdoor discovery ID, not its obsolete item award.
     'poster',
     83,
     -3.55,
     -0.95,
     'Celadon City',
-    'At the east end of Celadon’s shopping street, inspect the peeling Game Corner poster beside Route 7.',
+    'An outdoor notice points to the Rocket Game Corner. Its guarded poster is inside the arcade.',
   ),
   point(
     'tower-bell',
-    'Sloppymon Tower memorial bell',
+    'Pokémon Tower memorial bell',
     'bell',
     224,
     -13.8,
@@ -113,14 +113,14 @@ export const sites = Object.freeze([
     'Take Route 8 east to Lavender. The brass bell stands just south of the tower entrance.',
   ),
   point(
-    'mr-fuji',
-    'Mr. Fuji',
+    'mr-fuji', // Keep the old discovery ID, not the outdoor giver or its model.
+    'Lavender garden',
     'fuji',
     219.3,
     -6.35,
     -1.0,
     'Lavender Town',
-    'From the tower bell walk southwest, to the garden beside the House of Memories.',
+    'An old garden plot near the Volunteer Pokémon House.',
   ),
   point(
     'legendary-zapdos',
@@ -175,12 +175,26 @@ export const sites = Object.freeze([
     'From Cerulean, cross Nugget Bridge. Turn left at its north bank, before the path bends east.',
     {
       sign: 'The cave warden’s seal admits only a trainer recorded in the Hall of Fame.',
-      call: 'You lift the warden’s seal. In the dark beyond the cave mouth, Mewtwo opens its eyes.',
+      roomId: 'cerulean-cave',
     },
   ),
 ]);
 const byId = new Map(sites.map((s) => [s.id, s]));
 const resolve = (site) => byId.get(typeof site === 'string' ? site : site?.id);
+const seal = byId.get('legendary-mewtwo');
+// An expedition doorway is not a second building on the atlas: the original seal owns its
+// location, discovery id and approach. Old saves with a battle and no room stay outdoors.
+const cave = Object.freeze({
+  id: seal.roomId,
+  kind: 'cavern',
+  town: 'cerulean',
+  label: 'Cerulean Cave',
+  door: { x: seal.x + 1.45 * Math.sin(seal.rot), z: seal.z + 1.45 * Math.cos(seal.rot) },
+});
+export function expeditionRoom(game, id) {
+  if (id !== cave.id || !legendaryUnlocked(game, seal)) return null;
+  return { ...cave, present: (c) => c.encounter !== seal.id || !shrineSettled(game, seal) };
+}
 const fossils = {
   helix: { item: 'Helix Fossil', species: 'Omanyte' },
   dome: { item: 'Dome Fossil', species: 'Kabuto' },
@@ -199,12 +213,6 @@ const atDock = 'The S.S. Anne’s rope gate is at the south end of Vermilion’s
 const atGrove =
   'Look along the east wall of Pewter Museum, just off Route 3, for the ribboned saplings.';
 const atLab = 'Take it to the turquoise revival machine on the west side of Cinnabar’s square.';
-const atBell =
-  'Follow Route 8 east from Saffron to Lavender. Try the brass bell just outside Sloppymon Tower.';
-const atPoster =
-  'A shipping label says GAME CORNER, CELADON. Check the poster at the east end of Celadon’s shopping street.';
-const atFuji =
-  'Mr. Fuji has gone home. From the bell head southwest to the garden at the House of Memories.';
 const atShrines =
   'Three old perches mark my chart: copper at the end of the Power Plant spur, ice on Route 20’s middle island, and embers above the Victory Road arch.';
 const view = (prompt, visible = true) => ({ prompt: visible ? prompt : '', visible });
@@ -223,6 +231,7 @@ export function querySite(game, field, site) {
   const s = resolve(site),
     f = field ?? {};
   if (!s) return view('', false);
+  if (s === seal) return view(shrineClosed(game, s) ? `Read the ${s.name}` : 'Enter Cerulean Cave');
   if (s.species)
     return view(
       shrineSettled(game, s) || shrineClosed(game, s) ? `Read the ${s.name}` : `Call ${s.species}`,
@@ -249,19 +258,11 @@ export function querySite(game, field, site) {
     case 'ss-anne-captain':
       return view(f.cut ? 'Talk to the captain' : 'Help the S.S. Anne captain', !!f.anneBoarded);
     case 'silph-scope':
-      return view(
-        f.silphScope ? 'Read the Game Corner manifest' : 'Check behind the Game Corner poster',
-      );
+      return view('Read the Game Corner notice');
     case 'tower-bell':
-      return view(
-        f.towerQuiet
-          ? 'Ring the memorial bell'
-          : f.silphScope
-            ? 'Look through the Silph Scope'
-            : 'Listen to the tower bell',
-      );
+      return view('Read the tower entrance notice');
     case 'mr-fuji':
-      return view('Talk to Mr. Fuji', !!f.towerQuiet);
+      return view('', false);
     default:
       return view('', false);
   }
@@ -280,7 +281,7 @@ function revive(game, f) {
   if (!game.flags.dex)
     return say(
       speaker,
-      'I need your Sloppydex to register a restored partner. Professor Oak can issue one in Pallet Town; I will not take your specimen yet.',
+      'I need your Pokédex to register a restored partner. Professor Oak can issue one in Pallet Town; I will not take your specimen yet.',
     );
   const mon = createMonster(sample.species, 25);
   if (!mon)
@@ -305,11 +306,15 @@ export function useSite(game, field, site, _rng = Math.random) {
   if (!s || !f || typeof f !== 'object' || Array.isArray(f))
     return { text: 'There is no field record to open here.' };
   if (game.battle) return { text: 'Finish the current battle before investigating the site.' };
+  if (s === seal) {
+    const room = expeditionRoom(game, s.roomId);
+    return room ? { room, text: 'The survey hatch opens onto the spillway.' } : say(s.name, s.sign);
+  }
   if (s.species) {
     if (shrineSettled(game, s))
       return say(
         s.name,
-        `The inscription now records your meeting with ${s.species}. ${s.id === 'legendary-mewtwo' ? 'The cave is still.' : 'The perch is quiet.'}`,
+        `The inscription now records your meeting with ${s.species}. The perch is quiet.`,
       );
     const closed = shrineClosed(game, s);
     return closed
@@ -423,50 +428,13 @@ export function useSite(game, field, site, _rng = Math.random) {
         { ok: true, item: 'HM01 Cut' },
       );
     case 'silph-scope':
-      if (f.silphScope)
-        return say(
-          'Freight manifest',
-          f.towerQuiet
-            ? 'The last entry has been crossed out: “One lens, returned to use.”'
-            : atBell,
-        );
-      f.silphScope = true;
-      return say(
-        'Game Corner cache',
-        `The Game Corner poster peels back from a false panel. Behind it: a Silph Scope and a freight note, “Apparition, Lavender.” ${atBell}`,
-        { ok: true, item: 'Silph Scope' },
-      );
+      return say('Game Corner notice', 'The arcade entrance is on the south side. The Prize Corner is next door.');
     case 'tower-bell':
-      if (f.towerQuiet)
-        return say(
-          'Memorial bell',
-          f.thankedFuji
-            ? 'One clear note rings out. Cubone rests beneath the flowers; its mother is at peace.'
-            : atFuji,
-        );
-      if (!f.silphScope)
-        return say(
-          'Memorial bell',
-          `The bell stirs without a breeze. A small Cubone gazes at a shape you can’t make out. ${atPoster}`,
-        );
-      f.towerQuiet = true;
-      record(game.dex, 'Marowak');
-      return say(
-        'Silph Scope',
-        `Through the lens you see Marowak, Cubone’s mother. You ring the bell once. She touches noses with her child and the mist lifts. Marowak is recorded as seen. ${atFuji}`,
-        { ok: true, seen: 'Marowak' },
-      );
+      return say('Tower notice', game.flags.fujiHome ? 'Please leave the memorial undisturbed.'
+        : f.silphScope ? 'Mr. Fuji went upstairs. The entrance is just beyond the bell.'
+        : 'A ghost has been seen on the upper stairs. A Silph Scope can identify it.');
     case 'mr-fuji':
-      if (!f.towerQuiet)
-        return say('Garden note', `“Keeping watch at Sloppymon Tower. — Mr. Fuji” ${atBell}`);
-      if (f.thankedFuji) return say('Mr. Fuji', `Cubone is sleeping again. ${atShrines}`);
-      f.thankedFuji = true;
-      game.bag.potions += 2;
-      return say(
-        'Mr. Fuji',
-        `For helping Cubone, take two Potions from my rescue kit. ${game.flags.flute ? 'I see you recovered the Sloppy Flute. Keep it; its tune belongs on the road.' : 'The Sloppy Flute is still missing. Two people in white and a talkative Meowth were last seen between the arches at Mt. Moon.'}`,
-        { ok: true, item: 'Potion', quantity: 2 },
-      );
+      return say('Lavender garden', 'The garden is empty.');
     default:
       return { text: 'The site is quiet.' };
   }

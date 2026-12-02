@@ -2,6 +2,7 @@
 // walk, a run and the moods. The builder uses it to stand each person naturally; the animation
 // uses it every frame.
 import { FALL } from './kit.js';
+import { redClothPose } from './hero/cloth-load.js';
 
 export const DEG = Math.PI / 180,
   TURN = Math.PI * 2,
@@ -80,6 +81,10 @@ export function humanRig(p) {
     face: shape(by.head, 'blink'),
     hands: [shape(by.forearmL, 'grasp'), shape(by.forearmR, 'grasp')],
     trouserLegs: [shape(by.legL, 'bendSin'), shape(by.legR, 'bendSin')],
+    clothPose: data.sewnFieldKit
+      ? redClothPose(shape(by.torso, 'redHemBias'), shape(by.armL, 'redCuffBias'),
+          shape(by.armR, 'redCuffBias'))
+      : null,
     chest: [by.torso[0].scale.x, by.torso[0].scale.z],
     manner: data.manner || 'plain',
     thigh,
@@ -698,12 +703,16 @@ export function poseHuman(p, state) {
     weight(R.hands[i], 'point', i === domin ? point : 0);
     weight(R.hands[i], 'grasp', i === domin ? grasp : 0);
   });
+  R.clothPose?.(twist, lean - by.armL[0].rotation.x, lean - by.armR[0].rotation.x,
+    amp, cycle, G.stance);
   const close =
     key === 'faint' ? smooth(since / 0.45) : Math.max(squint, blinkAt(tt + phase * 2.17, phase));
   weight(R.face, 'blink', close);
   weight(R.face, 'blinkArc', 4 * close * (1 - close));
   weight(R.face, 'speech', mouth);
   weight(R.face, 'smile', smile);
+  // Only Red's fitted portrait implements this secondary lip/cheek shape. Use the cue's own clock.
+  R.face?.poseRedSpeech?.(key, since, mouth);
   if (R.face?.morphTargetDictionary?.glance !== undefined) {
     // Small refixations, with a long hold and a brief transfer, rather than constantly wandering eyes.
     const elapsed=tt+phase, slot=Math.floor(elapsed/2.9), f=smooth((elapsed-slot*2.9)/.092),

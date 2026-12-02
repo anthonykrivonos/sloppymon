@@ -1,6 +1,7 @@
 // A save remembers a room trainer by this id; never reuse or rename it. Levels follow the
 // game's own curve. `text` is said before the fight and `after` once it is won. The optional
 // arguments are the floor and a one-time gift delivered by the battle rules.
+import { towerTrainers } from '../story/tower-plan.js';
 const t = (id, name, role, team, text, after, floor = 1, gift) => ({
   id,
   name,
@@ -30,7 +31,7 @@ const LIST = {
       'Youngster Ren',
       'youngster',
       [['Geodude', 6]],
-      'Rock and Ground together! Let us see what your Ickatchu’s sparks do against that.',
+      'Rock and Ground together! Let us see what your Pikachu’s sparks do against that.',
       'Sparks sink straight into the floor here, and still you found a way. Brock will like you.',
     ),
   ],
@@ -61,8 +62,8 @@ const LIST = {
       'Sailor Dwayne',
       'sailor',
       [
-        ['Ickatchu', 11],
-        ['Ickatchu', 12],
+        ['Pikachu', 11],
+        ['Pikachu', 12],
       ],
       'The Lieutenant’s gate is my watch. Nobody passes without a fight, landlubber!',
       'He hid two switches under these bins to lock his gate. Today it stands open. He must be in a good mood.',
@@ -71,9 +72,9 @@ const LIST = {
       'gym-vermilion:tucker',
       'Gentleman Tucker',
       'gentleman',
-      [['Ickatchu', 13]],
-      'I served under the Lieutenant. Allow me to show you what his drills taught my Ickatchu.',
-      'A Ground Sloppymon does not feel a thunderbolt at all. Lt. Surge calls that cheating. I call it preparation.',
+      [['Pikachu', 13]],
+      'I served under the Lieutenant. Allow me to show you what his drills taught my Pikachu.',
+      'A Ground Pokémon does not feel a thunderbolt at all. Lt. Surge calls that cheating. I call it preparation.',
     ),
     t(
       'gym-vermilion:vince',
@@ -85,7 +86,7 @@ const LIST = {
         ['Voltorb', 13],
       ],
       'Hear that hum? That is my amp, and it is about to get loud!',
-      'Now listen to the other hum. That is Raichu warming up. One Sloppymon, and it hits like six.',
+      'Now listen to the other hum. That is Raichu warming up. One Pokémon, and it hits like six.',
     ),
   ],
   'gym-celadon': [
@@ -98,7 +99,7 @@ const LIST = {
         ['Bellsprout', 14],
       ],
       'Oh! A boy? Then Erika has let you in, and I shall have to test your manners.',
-      'Only girls train here, mostly. Erika let you in because your Ickatchu was polite to the flowers.',
+      'Only girls train here, mostly. Erika let you in because your Pikachu was polite to the flowers.',
     ),
     t(
       'gym-celadon:bridget',
@@ -143,7 +144,7 @@ const LIST = {
         ['Sandslash', 18],
         ['Arbok', 19],
       ],
-      'My whip cracks, my Sloppymon strike. Master Koga taught me the rest.',
+      'My whip cracks, my Pokémon strike. Master Koga taught me the rest.',
       'Koga’s Venonat scatter powder that puts a whole team to sleep. Wings and strong minds get through.',
     ),
     t(
@@ -364,75 +365,7 @@ const LIST = {
       3,
     ),
   ],
-  tower: [
-    t(
-      'tower:hope',
-      'Channeler Hope',
-      'channeler',
-      [['Gastly', 14]],
-      'Be gone… spirit… be gone…!',
-      'Oh! Where am I? I must have been dreaming on my feet. Thank you for waking me.',
-      2,
-    ),
-    t(
-      'tower:carly',
-      'Channeler Carly',
-      'channeler',
-      [
-        ['Gastly', 14],
-        ['Gastly', 15],
-      ],
-      'Kekeke… the stones are whispering your name…',
-      'It has let go of me. The higher you climb, the thicker the mist, and the stronger they hold.',
-      2,
-    ),
-    t(
-      'tower:laurel',
-      'Channeler Laurel',
-      'channeler',
-      [
-        ['Gastly', 15],
-        ['Haunter', 16],
-      ],
-      'Zombies… no… do not come nearer… aaah!',
-      'I am myself again. Something upstairs is grieving. You can feel it through the floor.',
-      3,
-    ),
-    t(
-      'tower:ruth',
-      'Channeler Ruth',
-      'channeler',
-      [['Haunter', 17]],
-      'Leave… this… place…',
-      'That was not my voice. Rest on the white ring on the top floor: no ghost can cross it.',
-      3,
-    ),
-    t(
-      'tower:rocket-1',
-      'Team Rocket Grunt',
-      'rocket',
-      [
-        ['Zubat', 16],
-        ['Koffing', 17],
-      ],
-      'A kid, up here? This tower is Team Rocket business. Scram!',
-      'We only wanted the skulls. They sell. …Do not look at me like that.',
-      4,
-    ),
-    t(
-      'tower:rocket-2',
-      'Team Rocket Grunt',
-      'rocket',
-      [
-        ['Rattata', 16],
-        ['Raticate', 17],
-        ['Zubat', 17],
-      ],
-      'The old man got away from us and his ghost friend has been throwing things ever since. Somebody has to pay for my nerves!',
-      'I am leaving. This place gives me the creeps, and so do you.',
-      4,
-    ),
-  ],
+  tower: towerTrainers,
   hideout: [
     t(
       'hideout:guard',
@@ -455,7 +388,7 @@ const LIST = {
         ['Zubat', 15],
       ],
       'How did you get down here? Nobody finds the switch!',
-      'The plates on the floor used to spin you into the wall. The boss had them switched off. He kept walking into them.',
+      'The arrows below still run. Look for a brake before you choose a lane.',
       2,
     ),
     t(
@@ -479,8 +412,8 @@ const LIST = {
         ['Grimer', 16],
         ['Rattata', 16],
       ],
-      'The boss is out, so today I am the boss. And the boss says: get lost!',
-      'He left a note on his door and took the good Sloppymon with him. Typical.',
+      'The boss has an office downstairs. You haven’t been invited.',
+      'The lift goes to his wing. Those stairs don’t.',
       2,
     ),
   ],
@@ -532,7 +465,8 @@ export function fighters(place) {
 export function roster(place, floor = 1) {
   return (LIST[place] || [])
     .filter((x) => x.floor === floor)
-    .map(({ id, name, team, role, gift }) => ({
+    .map(({ id, name, team, role, gift, payout }) => ({
+      ...(payout && { payout }),
       id,
       name,
       team,

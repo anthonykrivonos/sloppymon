@@ -424,7 +424,7 @@ export function museum() {
     2.5,
     -4.6,
     'Moon Stone',
-    'A meteorite found on Mt. Moon. Some Sloppymon change at its touch. Nobody yet knows why.',
+    'A meteorite found on Mt. Moon. Some Pokémon change at its touch. Nobody yet knows why.',
     { h: 2.0 },
   );
   r.use(
@@ -459,7 +459,7 @@ export function museum() {
     -4.9,
     2.8,
     'Front desk',
-    '“Admission ₽50. Children and Ickatchu free.” The till is open and the attendant has gone to lunch.',
+    '“Admission ₽50. Children and Pikachu free.” The till is open and the attendant has gone to lunch.',
     { h: 1.5 },
   );
 
@@ -601,7 +601,7 @@ export function museumFloor() {
     2.2,
     -1.6,
     -1.2,
-    'A stone that fell on Mt. Moon, long before there were trainers to pick it up. Certain Sloppymon change when they touch one. We do not let them touch this one.',
+    'A stone that fell on Mt. Moon, long before there were trainers to pick it up. Certain Pokémon change when they touch one. We do not let them touch this one.',
   );
   r.company(
     'Girl',

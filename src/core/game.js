@@ -1,7 +1,7 @@
 /** Public entry point: all state is plain, JSON-saveable data. Actions mutate it and return {text, ...}.
  * dex.seen / dex.caught: unique arrays of species names, including gifts/evolutions. flags.dex unlocks the journal.
  * battle.active is a party index, enemy is a monster, remaining is the opposing bench, total/defeated count that team.
- * battleAction returns {text, ok:true, events, outcome?}; terminal outcomes: 'won', 'caught', 'fled', 'blackout'.
+ * battleAction returns {text, ok:true, events, outcome?}; terminal outcomes: 'won', 'caught', 'fled', 'blackout', or 'lost' (new-start lab duel only).
  * encounter(state, biome, rng?, visibleSpecies?) uses an ordinary visible species at the habitat’s level; legendary actors always use their gated site rules.
  * BADGES lists badge names in order; STORY_FLAGS maps exact save keys to defaults; objectiveTarget(state) returns a map interaction ID or null.
  * Monster types are lowercase, xp is progress toward xpNext, status is null, 'sleep', 'paralysis', or 'poison'.
@@ -19,7 +19,9 @@ import {
   trainerFor,
 } from './content.js';
 import { POTION_HEAL, SPAWN, createMonster, joinParty, message, rest } from './state.js';
-import { startBattle, startLegendary, startTrainer } from './battle.js';
+import { startLegendary, startTrainer } from './battle.js';
+import { rocketId, sleeperAt, sleepers } from './lavender-sites.js';
+import { palletGoal, palletPending } from '../story/pallet.js';
 export {
   BADGES,
   BIOMES,
@@ -56,6 +58,7 @@ export {
 } from './state.js';
 export { battleAction, catchChance, encounter, estimateDamage } from './battle.js';
 export { deserialize, serialize } from './save.js';
+export { boardPartner, collectPartner, walkDayCare } from './daycare.js';
 
 const gifts = {
   'gift-bulbasaur': {
@@ -90,9 +93,10 @@ export const INTERACTION_IDS = [
   'museum',
   'guide',
   'pc',
+  'day-care',
   ...Object.keys(gifts),
   'jessie',
-  'snorlax',
+  ...sleepers.map((s) => s.id),
   ...Object.keys(LEGENDARIES),
   'trainer-bugcatcher',
   'trainer-hiker',
@@ -103,22 +107,24 @@ export const INTERACTION_IDS = [
 const nextGym = (state) => GYMS.find((g) => !state.badges.includes(g.badge));
 /** Canonical service/NPC ID for the next story marker. The opening 'mart' is in Viridian. */
 export function objectiveTarget(state) {
+  if (palletPending(state.flags)) return palletGoal[state.flags.pallet][0];
   if (!state.flags.dex) return state.flags.parcel ? 'oak' : 'mart';
   return nextGym(state)?.id ?? (state.flags.champion ? null : 'league');
 }
 export function objective(state) {
+  if (palletPending(state.flags)) return palletGoal[state.flags.pallet][1];
   const target = objectiveTarget(state);
   if (target === 'mart')
-    return 'Walk north on Route 1 to the Viridian Sloppy Mart. A parcel is waiting for Professor Oak.';
+    return 'Walk north on Route 1 to the Viridian Poké Mart. A parcel is waiting for Professor Oak.';
   if (target === 'oak')
-    return 'Return the parcel to Professor Oak in Pallet Town for your Sloppydex and Sloppy Balls.';
+    return 'Return the parcel to Professor Oak in Pallet Town for your Pokédex and Poké Balls.';
   const gym = GYMS.find((gym) => gym.id === target);
   if (gym) return `Challenge ${gym.name} at ${gym.city} Gym for the ${gym.badge}. ${gym.hint}`;
   if (target === null) {
     const total = speciesNames.length;
     return state.dex.caught.length >= total
-      ? `Kanto Champion and field researcher! Your Sloppydex holds all ${total} species.`
-      : `Kanto Champion! Your Sloppydex holds ${state.dex.caught.length} of ${total} species. ${state.flags.mew ? 'Explore new habitats and train partners to evolve.' : 'Professor Oak saw a curious visitor in his lab. Return to Pallet Town.'}`;
+      ? `Kanto Champion and field researcher! Your Pokédex holds all ${total} species.`
+      : `Kanto Champion! Your Pokédex holds ${state.dex.caught.length} of ${total} species. ${state.flags.mew ? 'Explore new habitats and train partners to evolve.' : 'Professor Oak saw a curious visitor in his lab. Return to Pallet Town.'}`;
   }
   const next = LEAGUE[state.flags.leagueStep] ?? LEAGUE[0];
   return `Travel to Indigo Plateau and speak to the League attendant. Your next challenge is ${next.name}.`;
@@ -128,10 +134,10 @@ function gift(state, id) {
   if (state.flags[g.flag])
     return message(`${g.species} already chose you. Look after each other on the road!`);
   const friendly =
-    g.species === 'Bulbasaur' && state.party.some((m) => m.species === 'Ickatchu' && m.level >= 7);
+    g.species === 'Bulbasaur' && state.party.some((m) => m.species === 'Pikachu' && m.level >= 7);
   if (!state.flags.dex || (!friendly && state.badges.length < g.badges))
     return message(
-      `${g.line} Come back with ${BADGES[g.badges - 1]}${g.species === 'Bulbasaur' ? ' or a Lv. 7 Ickatchu' : ''} and a Sloppydex.`,
+      `${g.line} Come back with ${BADGES[g.badges - 1]}${g.species === 'Bulbasaur' ? ' or a Lv. 7 Pikachu' : ''} and a Pokédex.`,
     );
   const mon = createMonster(
     g.species,
@@ -164,14 +170,14 @@ export function buy(state, item, quantity = 1) {
       : ''
   ];
   if (key !== 'balls' && key !== 'potions')
-    return message('The mart stocks Sloppy Balls and Potions.');
+    return message('The mart stocks Poké Balls and Potions.');
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99)
     return message('Choose a quantity from 1 to 99.');
   const stock = SHOP[key],
     cost = stock.price * quantity;
   if (state.money < cost)
     return message(
-      `You need ₽${cost} for that purchase. Defeat wild Sloppymon or Trainers to earn money.`,
+      `You need ₽${cost} for that purchase. Defeat wild Pokémon or Trainers to earn money.`,
     );
   state.money -= cost;
   state.bag[key] += quantity;
@@ -184,11 +190,16 @@ export function buy(state, item, quantity = 1) {
 export function interact(state, id) {
   if (state.battle) return message('Finish the current battle first.');
   if (typeof id !== 'string') return message('There is nothing to interact with here.');
+  if (id === 'pallet-duel' && state.flags.pallet === 'duel') return startTrainer(state, 'blue');
+  if (palletPending(state.flags)) return message(objective(state));
+  if (state.flags.pallet && id === 'blue') return message('Blue has already left the laboratory.');
+  if (state.flags.pallet && id === 'blue-route22' && (state.flags.route22Lost || state.badges.length))
+    return message('Blue has moved on from this training spot.');
   if (id === 'mom') {
     rest(state);
     state.lastCenter = { ...SPAWN };
     return message(
-      'Mom set a place for you and Ickatchu. Your party’s HP, status and move PP are restored. Home is your new rest point.',
+      'Mom set a place for you and Pikachu. Your party’s HP, status and move PP are restored. Home is your new rest point.',
       { healed: true },
     );
   }
@@ -196,7 +207,7 @@ export function interact(state, id) {
     rest(state);
     state.lastCenter = { x: state.player.x, z: state.player.z };
     return message(
-      'The Sloppymon Center restored your party’s HP and move PP and cleared all status conditions. You will return here if you black out.',
+      'The Pokémon Center restored your party’s HP and move PP and cleared all status conditions. You will return here if you black out.',
       { healed: true },
     );
   }
@@ -211,7 +222,7 @@ export function interact(state, id) {
     if (!state.flags.dex)
       return message('Oak’s parcel is in your bag. His lab is in Pallet Town, south of Route 1.');
     return message(
-      `Sloppy Mart • Sloppy Ball ₽${SHOP.balls.price} • Potion ₽${SHOP.potions.price} (restores ${POTION_HEAL} HP).`,
+      `Poké Mart • Poké Ball ₽${SHOP.balls.price} • Potion ₽${SHOP.potions.price} (restores ${POTION_HEAL} HP).`,
       { shop: true },
     );
   }
@@ -238,40 +249,44 @@ export function interact(state, id) {
       state.flags.dex = true;
       state.bag.balls += 8;
       return message(
-        'Oak unpacked your parcel: fresh field journals! You received a Sloppydex and 8 Sloppy Balls. Weaken wild Sloppymon to catch them. Scout Route 2 for a Mankey before Pewter Gym.',
+        'Oak unpacked your parcel: fresh field journals! You received a Pokédex and 8 Poké Balls. Weaken wild Pokémon to catch them. Scout Route 2 for a Mankey before Pewter Gym.',
         { quest: 'dex', ok: true },
       );
     }
     return message(
       state.flags.dex
-        ? `Oak checks your Sloppydex: ${state.dex.seen.length} seen, ${state.dex.caught.length} caught. ${objective(state)}`
-        : 'Oak: Ickatchu has been waiting at the door all morning. Walk together to the Viridian Sloppy Mart, north of town, and collect my parcel.',
+        ? `Oak checks your Pokédex: ${state.dex.seen.length} seen, ${state.dex.caught.length} caught. ${objective(state)}`
+        : state.flags.pallet ? 'Route 1 is just north of the laboratory. Pikachu can go with you now.'
+        : 'Oak: Pikachu has been waiting at the door all morning. Walk together to the Viridian Poké Mart, north of town, and collect my parcel.',
     );
   }
   if (id === 'museum')
     return message(
-      'Pewter Museum • The stone cross-section shows why sparks disappear into Ground Sloppymon. A Route 2 Mankey’s Low Kick, or a Grass move, works on Brock’s team.',
+      'Pewter Museum • The stone cross-section shows why sparks disappear into Ground Pokémon. A Route 2 Mankey’s Low Kick, or a Grass move, works on Brock’s team.',
     );
   if (id === 'guide') return message(objective(state));
+  if (id === 'day-care')
+    return message('Welcome to the Route 5 Pokémon Day Care.', { dayCare: true });
   if (id === 'pc')
     return message(
-      `Storage link connected. ${state.box.length} Sloppymon in storage. Switch partners from the party menu.`,
+      `Storage link connected. ${state.box.length} Pokémon in storage. Switch partners from the party menu.`,
       { storage: true },
     );
   if (Object.hasOwn(gifts, id)) return gift(state, id);
   if (Object.hasOwn(LEGENDARIES, id)) return startLegendary(state, LEGENDARIES[id]);
-  if (id === 'snorlax') {
-    if (state.flags.snorlax) return message('Only a warm, Snorlax-shaped patch of grass remains.');
-    if (!state.flags.flute)
-      return message(
-        'Snorlax is sound asleep. Jessie and James were seen carrying a Sloppy Flute. Find the Rockets and bring it back.',
-      );
-    return startBattle(state, 'snorlax', [createMonster('Snorlax', 22)]);
+  const sleeper = sleeperAt(id);
+  if (sleeper) {
+    if (state.flags[sleeper.flag]) return message('Snorlax has left this spot.');
+    return message(state.flags.flute
+      ? 'Snorlax is asleep. Use the Poké Flute from your Bag here.'
+      : 'Snorlax is fast asleep. It doesn’t stir.');
   }
+  if (id === rocketId && !state.flags.towerSpirit)
+    return message('A ghost still bars the last stair in Pokémon Tower.');
   const gym = GYMS.find((g) => g.id === id);
   if (gym) {
     if (!state.flags.dex)
-      return message(`Register your Sloppydex with Oak first. ${objective(state)}`);
+      return message(`Register your Pokédex with Oak first. ${objective(state)}`);
     if (state.badges.includes(gym.badge))
       return message(`${gym.name} recognizes your ${gym.badge}. ${objective(state)}`);
     const next = nextGym(state);
@@ -298,11 +313,11 @@ export function interact(state, id) {
     if (state.flags[t.flag])
       return message(
         id === 'jessie'
-          ? 'The Rockets slipped away. Their Sloppy Flute can wake the sleeping Snorlax.'
+          ? 'The Rockets have already left this spot.'
           : `${t.name} tips their cap. Your match is already in the journal.`,
       );
     if (id !== 'blue' && !state.flags.dex)
-      return message(`Bring a Sloppydex before this challenge. ${objective(state)}`);
+      return message(`Bring a Pokédex before this challenge. ${objective(state)}`);
     return startTrainer(state, id);
   }
   if (isChallenger(id)) {
@@ -310,7 +325,7 @@ export function interact(state, id) {
     if (state.beaten.includes(id))
       return message(`${t.name} nods. That match is already yours.`, { beaten: true });
     if (!state.flags.dex)
-      return message(`Bring a Sloppydex before this challenge. ${objective(state)}`);
+      return message(`Bring a Pokédex before this challenge. ${objective(state)}`);
     return startTrainer(state, id);
   }
   return message('The road is quiet here. Check your journal for the next stop.');

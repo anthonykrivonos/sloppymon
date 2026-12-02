@@ -1,4 +1,5 @@
 import { LEGENDARIES, MOVES, SPECIES } from './content.js';
+import { hideoutFlags } from './hideout.js';
 
 export const VERSION = 1;
 export const PARTY_LIMIT = 6;
@@ -65,7 +66,7 @@ function currentMoves(spec, level) {
     .map((slot) => slot.filter((m) => m.level <= level).at(-1)?.name)
     .filter(Boolean);
 }
-export function createMonster(species, level = 5) {
+export function createMonster(species, level = 5, palletPartner = false) {
   if (!Object.hasOwn(SPECIES, species) || !Number.isFinite(level)) return null;
   level = clamp(Math.trunc(level), 1, 100);
   const spec = SPECIES[species];
@@ -87,18 +88,27 @@ export function createMonster(species, level = 5) {
     xpNext: xpForNext(level),
     status: null,
     sleepTurns: 0,
-    moves: currentMoves(spec, level).map((name) => moveSlot(name)),
+    ...(palletPartner && species === 'Pikachu' && { palletPartner: true }),
+    moves: (palletPartner && species === 'Pikachu' && level <= 6
+      ? ['Thunder Shock', 'Growl', ...(level === 6 ? ['Tail Whip'] : [])]
+      : currentMoves(spec, level)).map((name) => moveSlot(name)),
   };
 }
 // Exact save keys and initial values. Optional events never gate the badges or the League.
 export const STORY_FLAGS = Object.freeze({
+  ...hideoutFlags,
   parcel: false,
-  dex: false, // Carrying Oak’s parcel / delivered and registered the Sloppydex.
+  dex: false, // Carrying Oak’s parcel / delivered and registered the Pokédex.
   blue: false,
   blueRoute22: false, // Optional rival wins affect Blue’s Champion team.
-  jessie: false,
-  flute: false,
-  snorlax: false, // Won against the Rockets / holds flute / cleared Snorlax.
+  jessie: false, // Existing Mt. Moon / Silph encounter; not the Tower duo.
+  towerRival: false, // Only the distinct 2F encounter, never inferred from reaching an upper floor.
+  towerSpirit: false,
+  towerRockets: false,
+  fujiHome: false,
+  flute: false, // Unique key item; keep earlier editions’ already-owned Flutes.
+  snorlax: false, // Existing Route 16 site, independent of Route 12.
+  snorlax12: false,
   giftBulbasaur: false,
   giftCharmander: false,
   giftSquirtle: false,
@@ -116,12 +126,13 @@ export function createGame() {
     version: VERSION,
     player: { ...SPAWN, facing: 0 },
     lastCenter: { ...SPAWN },
-    party: [createMonster('Ickatchu', 5)],
+    party: [createMonster('Pikachu', 5)],
     box: [],
+    dayCare: null,
     bag: { balls: 0, potions: 3 },
     money: 500,
     badges: [],
-    dex: { seen: ['Ickatchu'], caught: ['Ickatchu'] },
+    dex: { seen: ['Pikachu'], caught: ['Pikachu'] },
     flags: { ...STORY_FLAGS },
     beaten: [], // ids of the ordinary trainers already defeated
     battle: null,
@@ -159,11 +170,17 @@ export function blackout(state) {
   return `Your team blacked out. You woke at your last healing spot with your whole party restored${fee ? `; travel cost ₽${fee}` : ''}.`;
 }
 /** XP is progress toward the next level, not lifetime XP. The traveling team shares battle experience. */
-export function grantXp(state, mon, amount, lines) {
-  if (mon.level >= 100) return;
+export function grantXp(
+  state,
+  mon,
+  amount,
+  lines,
+  { evolve = true, maxLevel = 100, onEvolution } = {},
+) {
+  if (mon.level >= maxLevel) return;
   mon.xp += Math.max(0, Math.trunc(amount));
   let leveled = false;
-  while (mon.level < 100 && mon.xp >= xpForNext(mon.level)) {
+  while (mon.level < maxLevel && mon.xp >= xpForNext(mon.level)) {
     mon.xp -= xpForNext(mon.level);
     const old = mon.species,
       oldHP = mon.hp,
@@ -171,8 +188,8 @@ export function grantXp(state, mon, amount, lines) {
       oldMoves = mon.moves;
     let next = old;
     const evo = SPECIES[old].evolution;
-    if (evo && mon.level + 1 >= evo.level) next = evo.species;
-    const grown = createMonster(next, mon.level + 1);
+    if (evolve && evo && mon.level + 1 >= evo.level) next = evo.species;
+    const grown = createMonster(next, mon.level + 1, mon.palletPartner);
     for (const m of grown.moves) {
       const previous = oldMoves.find((p) => p.name === m.name);
       if (previous) m.pp = previous.pp;
@@ -182,7 +199,7 @@ export function grantXp(state, mon, amount, lines) {
       .map((m) => m.name);
     const xp = mon.xp;
     Object.assign(mon, grown, {
-      xp: grown.level === 100 ? 0 : xp,
+      xp: grown.level === maxLevel ? 0 : xp,
       hp: oldHP > 0 ? Math.min(grown.maxHp, oldHP + Math.max(0, grown.maxHp - oldMax)) : 0,
       status: mon.status,
       sleepTurns: mon.sleepTurns,
@@ -190,6 +207,7 @@ export function grantXp(state, mon, amount, lines) {
     if (old !== next) {
       record(state.dex, next, true);
       lines.push(`${old} evolved into ${next}!`);
+      onEvolution?.(old, next, mon.level); // transient observation, never part of the save
     }
     if (learned.length) lines.push(`${next} learned ${learned.join(' and ')}.`);
     leveled = true;
@@ -200,16 +218,16 @@ export function switchLead(state, index) {
   if (state.battle) return message('Use Switch in battle.');
   const mon = Number.isInteger(index) && state.party[index];
   if (!mon) return message('Choose a partner in your party.');
-  if (!mon.hp) return message(`${mon.species} needs a Sloppymon Center first.`);
+  if (!mon.hp) return message(`${mon.species} needs a Pokémon Center first.`);
   if (index === 0) return message(`${mon.species} is already leading.`);
   [state.party[0], state.party[index]] = [mon, state.party[0]];
   return message(`${mon.species} is now your lead partner.`, { ok: true });
 }
 export function applyPotion(state, index) {
-  if (state.bag.potions <= 0) return message('No Potions left. The Sloppy Mart sells more.');
+  if (state.bag.potions <= 0) return message('No Potions left. The Poké Mart sells more.');
   const mon = Number.isInteger(index) && state.party[index];
   if (!mon) return message('Choose a partner in your party.');
-  if (!mon.hp) return message('A fainted partner needs a Sloppymon Center.');
+  if (!mon.hp) return message('A fainted partner needs a Pokémon Center.');
   if (mon.hp >= mon.maxHp) return message(`${mon.species} already has full HP.`);
   const hp = Math.min(POTION_HEAL, mon.maxHp - mon.hp);
   state.bag.potions--;
@@ -228,7 +246,7 @@ export function swapBox(
 ) {
   if (state.battle) return message('The storage link is offline during battle.');
   if (!Number.isInteger(boxIndex) || !state.box[boxIndex])
-    return message('Choose a Sloppymon in storage.');
+    return message('Choose a Pokémon in storage.');
   if (partyIndex !== -1 && (!Number.isInteger(partyIndex) || !state.party[partyIndex]))
     return message('Choose a party slot to swap.');
   const incoming = state.box[boxIndex];

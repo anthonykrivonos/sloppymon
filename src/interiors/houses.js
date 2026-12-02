@@ -255,7 +255,7 @@ const STORIES = {
       w[0],
       w[1],
       'Hole in the wall',
-      'Dug clean through from outside. The edges are scored by claws: a Sloppymon did this, and somebody told it to.',
+      'Dug clean through from outside. The edges are scored by claws: a Pokémon did this, and somebody told it to.',
       { reach: 2.0, h: 1.9 },
     );
   },
@@ -462,7 +462,7 @@ export function plainHouse(b, at = -1) {
       -3.5,
       north + 0.23,
       'Bookshelf',
-      'Novels with cracked spines, and one very new book: “Your First Sloppymon”.',
+      'Novels with cracked spines, and one very new book: “Your First Pokémon”.',
       { h: 2.2 },
     );
     r.use(
@@ -528,7 +528,7 @@ export function plainHouse(b, at = -1) {
       4.0,
       north + 1.2,
       'Bed',
-      'Made with hospital corners. A Sloppy Doll is tucked in on the pillow side.',
+      'Made with hospital corners. A Poké Doll is tucked in on the pillow side.',
       { reach: 1.5, h: 1.0 },
     );
     r.use(

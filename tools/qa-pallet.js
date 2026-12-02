@@ -1,0 +1,206 @@
+// Browser player inputs, no state assignments or warps. A dedicated outcome replay can
+// fix the battle rolls during the synchronous move command; the general smoke test does not.
+export async function playPalletOpening(api, requested = null) {
+  const lose = requested === 'loss', integrated = new URLSearchParams(location.search).has('entry-check');
+  const {
+    doc,
+    diag,
+    w,
+    walk,
+    walkInRoom,
+    e,
+    openGame,
+    click,
+    tap,
+    until,
+    find,
+    assert,
+    pass,
+    close,
+    key,
+    down,
+  } = api;
+  const save = () => JSON.parse(JSON.parse(localStorage.getItem(key)).game);
+  const scene = () => doc().querySelector('.prologue');
+  const hold = async (key, test, message) => {
+    down(key);
+    try {
+      await until(test, message, 25000);
+    } finally {
+      down(key, 'keyup');
+    }
+  };
+  const reload = async () => {
+    await openGame();
+    click('continue');
+    await until(() => diag()?.playing, 'Continue a Pallet checkpoint');
+  };
+  const say = () => doc().querySelector('#pk-fullspeech').textContent;
+  const verify = (ok, msg) => {
+    assert(ok, msg);
+    pass(msg);
+  };
+  await until(() => diag().room === 'home' && !diag().following, 'Render the empty bedroom party');
+  verify(
+    diag().room === 'home' && diag().floor === 2 && !diag().party.length && !diag().following,
+    'Bedroom 2F: no partner and no follower',
+  );
+  await reload();
+  verify(
+    diag().floor === 2 && save().flags.pallet === 'grass',
+    'Continue before receiving any Pokémon',
+  );
+  tap('KeyP');
+  verify(
+    doc().body.innerText.includes('No Pokémon are traveling with you yet'),
+    'Empty party is safe to open',
+  );
+  close();
+  await walkInRoom({ x: -2.3, z: -2.2 }, 1.1);
+  await e(/Use the PC/);
+  verify(save().bag.potions === 1, 'Optional PC Potion collected once');
+  close();
+  await walkInRoom({ x: 4.15, z: -0.5 }, 1);
+  await e(/downstairs/);
+  verify(diag().floor === 1, 'Walked downstairs');
+  await walkInRoom({ x: 0, z: 4.74 }, 1);
+  await e(/outside/);
+  await walk(0, 95);
+  await walk(0, 80);
+  await hold('KeyW', () => !!scene(), 'Cross the northern grass');
+  verify(
+    save().flags.pallet === 'catch' &&
+      !diag().party.length &&
+      scene().querySelector('h2').textContent.includes('Oak'),
+    'Oak intervenes at the north grass; the player owns no Pikachu',
+  );
+  await reload();
+  await until(() => !!scene(), 'Capture checkpoint after reload');
+  scene().querySelector('.pro-next').click();
+  verify(
+    scene().querySelector('.pro-line').textContent.includes('catches it'),
+    'Oak catches Pikachu, not the player',
+  );
+  if (lose) scene().querySelector('.pro-skip').click();
+  else scene().querySelector('.pro-next').click();
+  verify(
+    diag().room === 'oak-lab' && save().flags.pallet === 'table' && !diag().party.length,
+    'Escort to the laboratory with the starter still unclaimed',
+  );
+  close();
+  await reload();
+  assert(diag().room === 'oak-lab', 'Lab checkpoint');
+  await walkInRoom({ x: 2.9, z: -1.48 }, 0.92);
+  await e(/Take the Poké Ball/);
+  verify(
+    save().flags.pallet === 'gift' && !diag().party.length && /Eevee/.test(say()),
+    'Blue takes the table ball containing Eevee; no premature starter',
+  );
+  close();
+  await reload();
+  await walkInRoom({ x: 0.3, z: -1.6 }, 1);
+  await e(/Talk to Professor Oak/);
+  let g = save();
+  verify(
+    g.party.length === 1 &&
+      g.party[0].species === 'Pikachu' &&
+      g.party[0].level === 5 &&
+      !diag().following,
+    'Oak gives Pikachu Lv. 5; it is not following before the duel',
+  );
+  close();
+  await walk(0, 0.1);
+  await hold('KeyS', () => diag().mode === 'battle', 'Step towards the lab exit');
+  verify(
+    diag().room === 'oak-lab' && diag().foe === 'Eevee' && save().battle.enemy.level === 5,
+    'Leaving starts Blue’s mandatory Lv. 5 Eevee battle inside the lab',
+  );
+  if (integrated) {
+    const slate = doc().querySelector('dialog.be-plane[open]');
+    verify(slate?.dataset.motion === 'still' && /Blue/i.test(slate.querySelector('#be-name')?.textContent) && slate.querySelector('.be-go').getBoundingClientRect().height >= 44, 'Fresh lab battle: one labeled reduced-motion entrance with a phone-sized Enter button');
+    verify(diag().music.recent.some(c => c.id === 'MUSIC_MEET_RIVAL'), 'Live rival meeting cue is attached to the new duel');
+    slate.querySelector('.be-go').click();
+    verify(!doc().querySelector('.be-plane') && save().battle.turn === 0, 'Skip enters battle without advancing turn zero');
+  }
+  await reload();
+  if (integrated) verify(!doc().querySelector('.be-plane') && save().battle.turn === 0, 'Continue does not replay the saved turn-zero entrance');
+  verify(
+    diag().mode === 'battle' && diag().room === 'oak-lab' && diag().foe === 'Eevee',
+    'Continue a live lab battle',
+  );
+  let turns = 0, landed = false;
+  const samples = [], sample = () => {
+    const line = doc().querySelector('.pk-bannounce')?.textContent;
+    const hp = +doc().querySelector('.pk-plate.foe [role=meter]')?.getAttribute('aria-valuenow');
+    if (line && (line !== samples.at(-1)?.line || hp !== samples.at(-1)?.hp)) samples.push({line,hp});
+  };
+  const observer = integrated && new (w().MutationObserver)(sample);
+  if (observer) observer.observe(doc().querySelector('#interface'), {subtree:true,childList:true,attributes:true,attributeFilter:['aria-valuenow']});
+  while (diag().mode === 'battle') {
+    await until(
+      () => diag().mode !== 'battle' || find('fight'),
+      'Wait for the battle command menu',
+    );
+    if (diag().mode !== 'battle') break;
+    click('fight');
+    const move = [...doc().querySelectorAll('button[data-fu=move]')].find((b) =>
+      new RegExp(lose ? 'Growl' : 'Thunder Shock', 'i').test(b.textContent),
+    );
+    assert(move && !move.disabled, 'A legal opening move is available');
+    const rng = w().Math.random;
+    try {
+      if (requested === 'win' || requested === 'loss') w().Math.random = () => 0.35;
+      move.click();
+    } finally {
+      w().Math.random = rng;
+    }
+    await until(() => diag().mode !== 'battle' || find('fight'), 'The turn resolves');
+    if (integrated) {
+      verify(!doc().querySelector('.be-plane'), 'No entrance on turn ' + (turns + 1));
+      for (let i = 1; i < samples.length; i++) if (/^Pikachu used Thunder Shock\.$/i.test(samples[i-1].line) && samples[i].hp < samples[i-1].hp) landed = true;
+    }
+    if (++turns > 33) throw Error('No decision in 33 player turns');
+  }
+  if (observer) {
+    observer.disconnect();
+    verify(diag().music.recent.some(c => c.id === 'YELLOW_RIVAL_ALTERNATE_START'), 'Blue’s departure uses its own cue when the actual lab cast changes');
+    verify(landed, 'Named Thunder Shock was declared before the opposing HP plate fell at its actual hit');
+    await fetch('/shots/lab-impact.txt', {method:'PUT',body:JSON.stringify(samples)});
+  }
+  g = save();
+  verify(
+    g.flags.pallet === 'walking' &&
+      (!requested || g.flags.blue === !lose) &&
+      g.party.length === 1 &&
+      g.party[0].hp > 0 &&
+      diag().room === 'oak-lab',
+    `Lab ${g.flags.blue ? 'win' : 'loss'} progresses without blackout or duplicate partner (${turns} turns)`,
+  );
+  await reload();
+  await until(() => diag().following, 'Pikachu visible in the lab');
+  verify(
+    diag().following && save().flags.pallet === 'walking',
+    'Pikachu follows after the duel; reload does not replay it',
+  );
+  await walkInRoom({ x: 0, z: 4.74 }, 1);
+  await e(/outside/);
+  verify(
+    diag().mode === 'field' && diag().location === 'Pallet Town',
+    'The lab exit opens on Pallet Town',
+  );
+  await walk(0, 108);
+  await walk(0, 99);
+}
+export async function deliverPalletParcel({ walk, walkInRoom, e, diag, close, tap, click }) {
+  await walk(0, 107.8);
+  await walk(10, 107.8);
+  await e(/Enter .*Laboratory/);
+  await walkInRoom({ x: 0.3, z: -1.6 }, 1);
+  await e(/Talk to Professor Oak/);
+  if (!diag().dex || diag().parcel) throw Error('Parcel not delivered inside the lab');
+  close();
+  await walkInRoom({ x: 0, z: 4.74 }, 1);
+  await e(/outside/);
+  tap('KeyM');
+  click('travel', 'pallet');
+}

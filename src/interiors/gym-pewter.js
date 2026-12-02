@@ -129,7 +129,7 @@ export function gymPewter() {
     base: '#8f8474',
     gym: 'Pewter Gym',
     plate:
-      'Pewter City Sloppymon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.',
+      'Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.',
   });
 
   // the court of packed earth in the middle, and the gravel beds either side
@@ -184,7 +184,7 @@ export function gymPewter() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Brock’s Sloppymon are rock and ground: your Ickatchu’s sparks will not so much as tickle them. A Mankey from Route 2 kicks low, and that they feel.',
+    'Hiya, champ in the making! Brock’s Pokémon are rock and ground: your Pikachu’s sparks will not so much as tickle them. A Mankey from Route 2 kicks low, and that they feel.',
   );
   r.fighter(WHO.liam, -2.95, 0.3, PI / 2);
   r.fighter(WHO.ren, 2.95, -1.3, -PI / 2);

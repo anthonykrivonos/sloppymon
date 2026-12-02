@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>SloppyMon · move workbench</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #18231e;
+      color: #edf2dc;
+      font: 15px/1.4 system-ui;
+    }
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 14px;
+    }
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      font: 700 22px Georgia;
+      margin: 0;
+    }
+    header span,
+    .eyebrow {
+      font:
+        600 12px ui-monospace,
+        monospace;
+      letter-spacing: 0.06em;
+      color: #bbcab0;
+    }
+    p {
+      margin: 6px 0;
+    }
+    #frame {
+      height: clamp(205px, 53vh, 540px);
+      border: 2px solid #96a884;
+      border-radius: 7px;
+      overflow: hidden;
+      margin: 10px 0 5px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0.55rem 0;
+      align-items: end;
+    }
+    label {
+      display: grid;
+      gap: 2px;
+      font-size: 12px;
+    }
+    button,
+    select {
+      font: inherit;
+      padding: 0.4rem;
+      color: #17291d;
+      background: #e1ebcc;
+      border: 1px solid #8b9e86;
+      border-radius: 3px;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #fcce68;
+    }
+    #line {
+      background: #e7edd2;
+      color: #223526;
+      padding: 8px 12px;
+      border-radius: 3px;
+      min-height: 2.5em;
+    }
+    #warn {
+      color: #ffdf99;
+    }
+    details {
+      margin-top: 12px;
+    }
+    button[aria-pressed='true'] {
+      background: #b0d497;
+    }
+    #access {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    #access input {
+      width: 20px;
+      height: 20px;
+    }
+    @media (max-width: 540px) {
+      main {
+        padding: 8px;
+      }
+      header span {
+        display: none;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      #frame {
+        height: 35vh;
+      }
+      .controls {
+        gap: 5px;
+      }
+      select {
+        max-width: 92vw;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>SloppyMon · Move workbench</h1>
+      <span>PRIVATE REVIEW / NOT THE FIGHT MENU</span>
+    </header>
+    <div class="controls">
+      <label>Named score<select id="name"></select></label
+      ><label
+        >Fixture condition<select id="option">
+          <option>normal</option>
+          <option>miss</option>
+          <option>immune</option>
+          <option>faint</option>
+          <option>recoil faint</option>
+          <option>capped</option>
+          <option>full HP</option>
+          <option>already asleep</option>
+          <option>copy fail</option>
+          <option>stuck</option>
+        </select></label
+      ><label
+        >Side<select id="side">
+          <option>own</option>
+          <option>foe</option>
+        </select></label
+      ><label id="access"><input type="checkbox" id="calm" />Reduced motion</label>
+    </div>
+    <p id="warn">Loading the game's battle renderer…</p>
+    <div id="frame"><canvas aria-label="Staged SloppyMon battle"></canvas></div>
+    <p class="eyebrow" id="phase"></p>
+    <p id="line" aria-live="polite"></p>
+    <div class="controls">
+      <label>Actual beat<select id="beat"></select></label><button id="play">Play beat</button
+      ><button data-at="wind">Wind-up</button><button data-at="flight">Travel</button
+      ><button data-at="contact">Contact</button><button data-at="tail">Recovery</button>
+    </div>
+    <p id="desc"></p>
+    <details>
+      <summary>What is being tested?</summary>
+      <p>
+        Uses the shipping 3D actors, scale fitting, battle view, move director, materials and
+        effects. Learned examples and the no-PP fallback run the real turn resolver in a separate
+        in-memory game. A defined-only move is explicitly staged with a fixture slot. Reference-only
+        entries are visual studies: no rules, HP change or playable slots. A fixture condition
+        affects only moves to which that rule applies. Nothing is saved.
+      </p>
+    </details>
+    <output id="audit"></output>
+  </main>
+  <script type="module" src="/move-sampler.js"></script>
+</html>

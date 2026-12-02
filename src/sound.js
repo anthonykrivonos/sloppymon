@@ -1,12 +1,13 @@
-// Original score and field recordings synthesized in real time; no game audio files.
+// Built-in synthesized arrangement/stand-in and original effects; no cartridge audio files.
+import { CuePlayer } from './music/player.js';
+import { loadLocalPack } from './music/local-pack.js';
 const mtof = (n) => 440 * 2 ** ((n - 69) / 12);
 export class FieldSound {
   constructor() {
     this.muted = false;
     this.ctx = null;
-    this.step = 0;
-    this.next = 0;
-    this.mode = 'pallet';
+    this.music = new CuePlayer(this);
+    this.packVersion = 0;
     this.lastFoot = 0;
     this.lastBird = 0;
   }
@@ -27,7 +28,6 @@ export class FieldSound {
         echoGain.gain.value = 0.15;
         this.echo.connect(echoGain);
         echoGain.connect(this.main);
-        this.next = this.ctx.currentTime + 0.14;
         this.noise = this.ctx.createBuffer(1, this.ctx.sampleRate * 1.1, this.ctx.sampleRate);
         const arr = this.noise.getChannelData(0);
         let b = 0;
@@ -44,8 +44,20 @@ export class FieldSound {
   setMute(v) {
     this.muted = v;
     if (this.ctx) this.main.gain.setTargetAtTime(v ? 0 : 0.56, this.ctx.currentTime, 0.06);
+    this.music.tick();
   }
-  note(n, start, dur, amp = 0.07, kind = 'triangle', slide = 0) {
+  async importPack(files) {
+    const version = ++this.packVersion;
+    const pack = await loadLocalPack(files, this.ctx);
+    if (version !== this.packVersion) return false;
+    this.music.setPack(pack);
+    return true;
+  }
+  resetPack() {
+    this.packVersion++;
+    this.music.setPack(new Map());
+  }
+  note(n, start, dur, amp = 0.07, kind = 'triangle', slide = 0, bus = null) {
     if (!this.ctx || this.muted) return;
     const ctx = this.ctx,
       o = ctx.createOscillator(),
@@ -61,8 +73,8 @@ export class FieldSound {
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     o.connect(f);
     f.connect(g);
-    g.connect(this.main);
-    g.connect(this.echo);
+    g.connect(bus || this.main);
+    if (!bus) g.connect(this.echo);
     o.start(start);
     o.stop(start + dur + 0.02);
     o.onended = () => {
@@ -71,7 +83,7 @@ export class FieldSound {
       g.disconnect();
     };
   }
-  rustle(at, dur = 0.1, freq = 600, amp = 0.16) {
+  rustle(at, dur = 0.1, freq = 600, amp = 0.16, bus = null) {
     if (!this.ctx || this.muted) return;
     const s = this.ctx.createBufferSource(),
       f = this.ctx.createBiquadFilter(),
@@ -85,7 +97,7 @@ export class FieldSound {
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     s.connect(f);
     f.connect(g);
-    g.connect(this.main);
+    g.connect(bus || this.main);
     s.start(at);
     s.stop(at + dur + 0.01);
     s.onended = () => {
@@ -94,73 +106,13 @@ export class FieldSound {
       g.disconnect();
     };
   }
-  tick(mode, walk, time, indoors) {
-    if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
-    const now = this.ctx.currentTime;
-    if (mode !== this.mode) {
-      this.mode = mode;
-      this.step = 0;
-      this.next = now + 0.2;
-    }
-    if (this.next < now - 0.2) this.next = now + 0.06;
-    const combat = mode === 'battle',
-      forest = mode === 'forest',
+  tick(cue, mode, walk, time, indoors) {
+    this.music.select(cue);
+    if (!this.ctx || this.muted || this.ctx.state !== 'running' || !mode) return;
+    const now = this.ctx.currentTime,
+      combat = mode === 'battle',
       sea = mode === 'coast' || mode === 'island',
       bare = mode === 'cave' || mode === 'plateau';
-    const chords = combat
-      ? [
-          [50, 53, 57, 62],
-          [46, 50, 53, 58],
-          [48, 52, 55, 60],
-          [45, 49, 52, 57],
-        ]
-      : forest
-        ? [
-            [53, 57, 60, 64],
-            [50, 53, 57, 62],
-            [48, 55, 60, 64],
-            [55, 59, 62, 65],
-          ]
-        : sea
-          ? [
-              [55, 59, 62, 69],
-              [52, 55, 59, 64],
-              [48, 52, 55, 62],
-              [50, 54, 57, 64],
-            ]
-          : [
-              [50, 54, 57, 64],
-              [45, 52, 57, 61],
-              [47, 50, 54, 61],
-              [43, 50, 55, 59],
-            ];
-    const beat = combat ? 0.205 : bare ? 0.47 : 0.39;
-    while (this.next < now + 0.24) {
-      const k = this.step % 16,
-        p = chords[Math.floor(this.step / 16) % 4],
-        at = this.next;
-      if (k % 4 === 0)
-        this.note(p[0] - 12, at, combat ? 0.42 : 1.42, combat ? 0.071 : 0.054, 'sine');
-      if (k % 2 === 0)
-        this.note(
-          p[[1, 2, 3, 2, 1, 3, 2, 0][k / 2]],
-          at + 0.012,
-          bare ? 0.94 : 0.66,
-          0.043,
-          'triangle',
-        );
-      if ([1, 5, 8, 11, 14].includes(k) && (!bare || k === 5))
-        this.note(
-          p[[1, 2, 3, 2, 1][[1, 5, 8, 11, 14].indexOf(k)]] + 12,
-          at,
-          0.56,
-          combat ? 0.056 : 0.039,
-          'sine',
-        );
-      if (combat && k % 4 === 2) this.rustle(at, 0.09, 1250, 0.16);
-      this.step++;
-      this.next += beat;
-    }
     if (walk > 0.15 && time - this.lastFoot > (walk > 0.82 ? 0.27 : 0.38)) {
       this.lastFoot = time;
       this.rustle(now, 0.092, sea ? 1080 : indoors ? 435 : 770, indoors ? 0.48 : 0.34);
@@ -175,7 +127,7 @@ export class FieldSound {
       }
     }
   }
-  // Brief cursor, selection and cancel sounds must not cover dialogue or a Sloppymon's call.
+  // Brief cursor, selection and cancel sounds must not cover dialogue or a Pokémon's call.
   menu(kind) {
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime + 0.008;

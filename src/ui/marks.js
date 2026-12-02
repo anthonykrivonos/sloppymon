@@ -117,7 +117,7 @@ export const COLORS = {
   dark: '#61585f',
 };
 const families = {
-  electric: 'Ickatchu raichu magnemite magneton voltorb electrode electabuzz jolteon zapdos',
+  electric: 'pikachu raichu magnemite magneton voltorb electrode electabuzz jolteon zapdos',
   grass:
     'bulbasaur ivysaur venusaur oddish gloom vileplume bellsprout weepinbell victreebel exeggcute exeggutor tangela',
   water:
@@ -157,7 +157,7 @@ export function partnerArt(m) {
 function fallbackArt(m) {
   const n = slug(speciesName(m)),
     t = typeOf(m);
-  if (n === 'Ickatchu')
+  if (n === 'pikachu')
     return `<svg class="fu-partner-art" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 8c7 1 16 9 18 17a25 25 0 0 1 14-1c1-8 8-18 15-22 3 11 .2 22-7 29 4 4 6 9 5 13 4 3 1 7-4 9-4 5-11 7-18 6-8 0-15-3-18-9-5-2-6-5-3-8-.4-4 2-10 5-13C9 23 6 15 7 8Z" fill="#f9cf57" stroke="#423c30" stroke-width="2" stroke-linejoin="round"/><path d="M7.6 8.6c4.5 1.5 8.1 4 11.7 8.1l-7.1 5.1C9.9 18 8.1 12.8 7.6 8.6ZM53.6 3q2.1 7.4-.5 15.2l-8-.9C47.9 10.8 51 6.1 53.6 3Z" fill="#403c35"/><ellipse cx="22" cy="37.8" rx="2.7" ry="3.5" fill="#39372d"/><ellipse cx="41.2" cy="36.8" rx="2.8" ry="3.6" fill="#39372d"/><g fill="#fff5d8"><circle cx="22.7" cy="36.7" r=".9"/><circle cx="42" cy="35.7" r="1"/></g><ellipse cx="15.5" cy="44.7" rx="4.1" ry="3" fill="#d67b52"/><ellipse cx="47.3" cy="43.4" rx="4.1" ry="3.1" fill="#d67b52"/><path d="m29.5 41.4 4.2-.3-1.9 2Z" fill="#423c30"/><path d="M26.4 45.5q3.3 2.9 5.3-.4 2.4 2.7 5.1-.6" fill="none" stroke="#423c30" stroke-width="1.4" stroke-linecap="round"/></svg>`;
   return `<span class="fu-partner-emblem" style="--element:${COLORS[t] || COLORS.normal}">${icon(typeIcon(t))}</span>`;
 }

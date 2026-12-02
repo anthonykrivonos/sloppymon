@@ -7,6 +7,7 @@ import { spots, lens } from '../src/stage.js';
 const bouts = [
   ['pewter', { room: 'gym-pewter', trainer: 'brock' }],
   ['cerulean', { room: 'gym-cerulean', trainer: 'misty' }],
+  ['cerulean', { room: 'cerulean-cave', trainer: '' }],
   ['vermilion', { room: 'gym-vermilion', trainer: 'lt. surge' }],
   ['celadon', { room: 'gym-celadon', trainer: 'erika' }],
   ['fuchsia', { room: 'gym-fuchsia', trainer: 'koga' }],

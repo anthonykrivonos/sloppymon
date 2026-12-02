@@ -13,6 +13,7 @@ import {
   serialize,
 } from '../src/core/game.js';
 import { buildings, towns } from '../src/atlas.js';
+import { expeditionRoom } from '../src/expeditions.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 // QA_PORT moves the review server, so that two checkouts can be reviewed side by side.
 // QA_NO_BUILD=1 serves the dist/ that is there: the model sheet does not need a new one.
@@ -30,9 +31,22 @@ async function bundle(file) {
   if (!result.success) throw new Error(result.logs.map(String).join('\n'));
   return result.outputs[0].text();
 }
-const bundles = { '/models.js': 'models.js', '/tour.js': 'tour.js', '/qa.js': 'qa.js' };
+const bundles = {
+  '/qa-center.js': 'qa-center.js',
+  '/models.js': 'models.js',
+  '/tour.js': 'tour.js',
+  '/qa.js': 'qa.js',
+  '/wild-trail.js': 'wild-trail.js',
+};
 await Promise.all(Object.values(bundles).map(bundle)); // fail at start, not on first use
-const pages = { '/': 'qa.html', '/tour': 'tour.html', '/models': 'models.html' };
+const pages = {
+  '/': 'qa.html',
+  '/tour': 'tour.html',
+  '/center-scene': 'qa-center.html',
+  '/models': 'models.html',
+  '/music': 'qa-music.html',
+  '/wild-trail': 'wild-trail.html',
+};
 const shots = path.join(root, '.playtest/tour');
 
 function baseGame() {
@@ -62,12 +76,12 @@ function stagedSave(q) {
   } else if (league)
     s.flags.leagueStep = Math.max(0, Math.min(LEAGUE.length - 1, num('league', 0)));
   const level = num('level', 12),
-    party = (q.get('party') || 'Ickatchu')
+    party = (q.get('party') || 'Pikachu')
       .split(',')
       .slice(0, 6)
       .map((name) => createMonster(name, level))
       .filter(Boolean);
-  s.party = party.length ? party : [createMonster('Ickatchu', level)];
+  s.party = party.length ? party : [createMonster('Pikachu', level)];
   for (const mon of s.party)
     for (const list of [s.dex.seen, s.dex.caught])
       if (!list.includes(mon.species)) list.push(mon.species);
@@ -82,7 +96,8 @@ function stagedSave(q) {
     if (!s.battle) throw new Error(`No battle for "${battle}": ${r.text}`);
   }
   const room = q.get('room');
-  if (room && !buildings.some((b) => b.id === room)) throw new Error(`Unknown room "${room}"`);
+  if (room && !buildings.some((b) => b.id === room) && !expeditionRoom(s, room))
+    throw new Error(`Unknown or locked room "${room}"`);
   return {
     game: serialize(s),
     visited: towns.map((t) => t.id),
@@ -98,6 +113,18 @@ const server = Bun.serve({
   port,
   async fetch(req) {
     const url = new URL(req.url);
+    if (url.pathname === '/replay.html') {
+      const artifact = url.searchParams.has('standalone') ? 'Pokemon-Yellow.html' : 'index.html';
+      const html = await Bun.file(path.join(root, 'dist', artifact)).text();
+      return new Response(
+        html.replace('</head>', '<script src="./qa-frame-clock.js"></script></head>'),
+        { headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store' } },
+      );
+    }
+    if (url.pathname === '/qa-frame-clock.js')
+      return new Response(Bun.file(path.join(root, 'tools/qa-frame-clock.js')), {
+        headers: { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' },
+      });
     if (pages[url.pathname])
       return new Response(Bun.file(path.join(root, 'tools', pages[url.pathname])));
     if (bundles[url.pathname])

@@ -1,5 +1,13 @@
 // A real DOM/WebGL playthrough. Run on the isolated QA origin only; never touches the main game's save.
 import { roomFree } from '../src/roomwalk.js';
+import { releaseChecks } from './release-checks.js';
+import { checkRouteServices } from './qa-services.js';
+import { playPalletOpening, deliverPalletParcel } from './qa-pallet.js';
+import { checkLegacyPallet } from './qa-pallet-legacy.js';
+const options = new URLSearchParams(location.search),
+  stepped = options.has('stepped'),
+  standalone = options.has('standalone');
+let ticks = 0;
 const key = 'kanto.field.journey.v1',
   frame = document.querySelector('iframe'),
   status = document.querySelector('#status'),
@@ -28,11 +36,17 @@ async function until(test, msg, ms = 90000) {
   const start = now();
   while (!test()) {
     if (now() - start > ms) throw Error(msg + '; ' + JSON.stringify(diag()));
+    if (stepped) w().kantoQAFrame?.();
     await sleep(20);
   }
 }
 async function nextFrame() {
   const drawn = diag().frames;
+  if (stepped && w().kantoQAFrame) {
+    w().kantoQAFrame();
+    if (++ticks % 8 === 0) await sleep(0);
+    if (diag().frames !== drawn) return;
+  }
   await until(() => diag().frames !== drawn, 'The game stopped drawing frames');
 }
 const down = (code, type = 'keydown') =>
@@ -60,7 +74,8 @@ function click(op, val) {
   el.dispatchEvent(new (w().MouseEvent)('click', { bubbles: true, cancelable: true, view: w() }));
 }
 async function openGame() {
-  frame.src = '/index.html?test=' + Date.now();
+  const page = stepped ? 'replay.html' : standalone ? 'Pokemon-Yellow.html' : 'index.html';
+  frame.src = `/${page}?test=${Date.now()}${standalone ? '&standalone' : ''}`;
   await until(
     () => diag()?.mode === 'title' && diag().frames > 1,
     'WebGL title did not render',
@@ -103,7 +118,13 @@ async function walk(x, z) {
     held.forEach((k) => down(k, 'keyup'));
   }
 }
-async function e() {
+async function e(expected) {
+  // Act on a label a player can actually see. The first E before the first field paint
+  // only discovers a fresh prompt; it must not activate an unseen encounter or service.
+  await until(() => {
+    const p = doc().querySelector('.fu-prompt');
+    return visible(p) && (!expected || expected.test(p.textContent));
+  }, `No visible field action${expected ? ': ' + expected : ''}`);
   tap('KeyE');
   await nextFrame();
 }
@@ -165,23 +186,18 @@ async function walkInRoom(to, within) {
 const speech = () => doc().querySelector('#fu-speech')?.textContent || '';
 const close = () => tap('Escape');
 async function test() {
-  assert(
-    location.hostname === '127.0.0.1' && location.port !== '4173',
-    'Run with bun run qa:browser on its isolated origin.',
-  );
   localStorage.removeItem(key);
+  localStorage.removeItem(key + '.previous');
   localStorage.setItem('kanto.field.preferences.v1', JSON.stringify({ mute: true, reduced: true }));
+  if (options.has('entry-check')) localStorage.setItem('kanto.yellow.enhanced-events', 'on');
   await openGame();
   assert(diag().webgl2, 'WebGL2 context');
   pass('3D title rendered');
   click('new');
   await until(() => diag()?.playing, 'Start button');
-  assert(diag().party[0] === 'Ickatchu', 'Ickatchu lead');
-  await e();
-  assert(/Viridian/i.test(speech()), 'Oak opening objective: ' + speech());
-  close();
-  pass('Ickatchu, Oak and Pallet dialogue');
-  show('Walking Route 1 to the Viridian Sloppy Mart…');
+  const openingAPI = { w, doc, diag, walk, walkInRoom, e, openGame, click, tap, until, find, assert, pass, close, key, down };
+  await playPalletOpening(openingAPI, options.get('pallet') || null);
+  show('Walking Route 1 to the Viridian Poké Mart…');
   for (const [x, z] of [
     [0, 84],
     [-2, 76],
@@ -216,15 +232,14 @@ async function test() {
   dest.value = 'pallet';
   dest.dispatchEvent(new (w().Event)('change', { bubbles: true }));
   click('travel', 'pallet');
-  await e();
-  assert(diag().dex && !diag().parcel, 'Parcel delivery unlocks Dex');
-  close();
-  pass('Map, travel locks, return trip and Sloppydex reward');
+  await deliverPalletParcel(openingAPI);
+  pass('Map, travel locks, return trip and Pokédex reward inside the lab');
+  if (options.has('pallet')) return steps;
   tap('KeyP');
   assert(doc().querySelector('#fu-sheet-name').textContent === 'Traveling party', 'Party view');
-  click('inspect', 'Ickatchu');
+  click('inspect', 'Pikachu');
   await until(() => visible(doc().querySelector('.sp-frame canvas')), '3D specimen model');
-  assert(doc().querySelector('.sp-number').textContent.includes('025'), 'Ickatchu registration');
+  assert(doc().querySelector('.sp-number').textContent.includes('025'), 'Pikachu registration');
   doc().querySelector('.sp-card button').click();
   close();
   tap('KeyV');
@@ -235,7 +250,7 @@ async function test() {
   click('continue');
   await until(() => diag()?.playing && diag().dex, 'Continue existing save');
   pass('Party, photo controls and save reload');
-  show('Approaching the first visible wild Sloppymon…');
+  show('Approaching the first visible wild Pokémon…');
   for (const p of [
     [0, 84],
     [2.6, 79.1],
@@ -243,14 +258,18 @@ async function test() {
     await walk(...p);
   await e();
   await until(() => diag().mode === 'battle', 'Visible wild encounter');
-  const foe = diag().foe;
-  assert(foe, 'Active opponent');
+  const foe = diag().foe,
+    disposition = diag().foeTemperament;
+  assert(foe && disposition, 'Visible opponent has its individual field temperament');
   const html = doc().querySelector('.fu-command-box');
   assert(visible(html), 'Battle HUD');
   await openGame();
   click('continue');
   await until(() => diag()?.mode === 'battle', 'Resume wild battle');
-  assert(diag().foe === foe, 'Retained wild opponent');
+  assert(
+    diag().foe === foe && diag().foeTemperament === disposition,
+    'Retained wild opponent and field temperament',
+  );
   click('run');
   await until(() => diag().mode === 'field', 'Escape battle');
   close();
@@ -262,7 +281,7 @@ async function test() {
     'Visible encounter prompt after return',
   );
   click('interact');
-  await until(() => diag().mode === 'battle', 'Re-encounter visible Sloppymon');
+  await until(() => diag().mode === 'battle', 'Re-encounter visible Pokémon');
   const savedRandom = w().Math.random;
   try {
     w().Math.random = () => 0.025;
@@ -283,8 +302,15 @@ async function test() {
   assert(diag().party.length === 1, 'Deposit into storage');
   click('withdraw', 0);
   assert(diag().party.length === 2, 'Withdraw into empty party slot');
+  const caught = JSON.parse(JSON.parse(localStorage.getItem(key)).game).party[1];
+  assert(
+    caught.temperament === disposition && caught.species === foe,
+    'Field disposition survived capture and PC storage',
+  );
   close();
-  pass('Caught a wild Sloppymon with a fixed roll, deposited and withdrew it');
+  pass(
+    'Caught the visible individual, retained its temperament through storage and withdrawal (fixed catch roll)',
+  );
   frame.src = 'about:blank';
   await until(() => !diag(), 'Unloading field');
   const fixture = await fetch('/fixtures/brock').then((r) => r.json());
@@ -292,14 +318,14 @@ async function test() {
   await openGame();
   click('continue');
   await until(() => diag()?.playing, 'Load staged gym fixture');
-  await e();
+  await e(/Enter .*Gym/i);
   assert(diag().room === 'gym-pewter', 'Gym entrance');
   await walkInRoom(diag().roomPlan.npc, 2.45);
   await e();
   await until(() => diag().mode === 'battle', 'Brock challenge');
   assert(find('run')?.disabled, 'No running from a trainer');
   click('bbag');
-  assert(find('ball')?.disabled, 'No catching a trainer’s Sloppymon');
+  assert(find('ball')?.disabled, 'No catching a trainer’s Pokémon');
   click('bback');
   let turns = 0;
   while (diag().mode === 'battle') {
@@ -317,14 +343,14 @@ async function test() {
     if (++turns > 40) throw Error('Brock fight did not end in 40 turns');
   }
   assert(diag().badges.includes('Boulder Badge'), 'Brock awards Boulder Badge');
-  pass('Staged gym entrance, multi-Sloppymon trainer battle and badge');
+  pass('Staged gym entrance, multi-Pokémon trainer battle and badge');
   frame.src = 'about:blank';
   await until(() => !diag(), 'Unloading gym');
   localStorage.setItem(key, JSON.stringify(await fetch('/fixtures/fossil').then((r) => r.json())));
   await openGame();
   click('continue');
   await until(() => diag()?.playing, 'Load fossil fixture');
-  await e();
+  await e(/Helix Fossil/);
   assert(/Helix Fossil/.test(speech()), 'Discovered physical fossil: ' + speech());
   close();
   tap('Enter');
@@ -336,12 +362,24 @@ async function test() {
   );
   close();
   click('open', 'save');
-  // This origin holds only this runner’s fixture. A successful explicit Save must write it
-  // synchronously, before a timer or pagehide can autosave and mask a missing handler.
-  localStorage.removeItem(key);
-  click('save-now');
+  // Observe the explicit synchronous write without deleting the primary under the game:
+  // another tab changing that slot is a conflict, not an invitation to overwrite it.
+  const storeProto = w().Storage.prototype,
+    set = storeProto.setItem;
+  let wrote = false;
+  try {
+    storeProto.setItem = function (k, v) {
+      const r = set.call(this, k, v);
+      if (k === key) wrote = true;
+      return r;
+    };
+    click('save-now');
+  } finally {
+    storeProto.setItem = set;
+  }
   assert(
-    /game was saved/i.test(speech()) &&
+    wrote &&
+      /game was saved/i.test(speech()) &&
       JSON.parse(localStorage.getItem(key))?.field?.moonFossil === 'helix',
     'Manual save persisted the collected fossil',
   );
@@ -364,7 +402,7 @@ async function test() {
   localStorage.setItem(key, JSON.stringify(shopSave));
   await openGame();
   click('continue');
-  await until(() => diag()?.room === 'mart-viridian', 'Reload inside the Sloppy Mart');
+  await until(() => diag()?.room === 'mart-viridian', 'Reload inside the Poké Mart');
   const counter = diag().roomPlan.npc;
   await walkInRoom({ x: counter.x, z: counter.z + 1.8 }, 1.2);
   await walk(counter.x, counter.z + 1.8);
@@ -382,8 +420,34 @@ async function test() {
     bought.bag.potions === wallet.bag.potions + 2 && bought.money === wallet.money - total,
     'Two Potions and exact cost in the save',
   );
-  pass('Sloppy Mart quote, quantity, wallet and saved inventory');
+  pass('Poké Mart quote, quantity, wallet and saved inventory');
+  if (options.has('release'))
+    await releaseChecks({
+      frame,
+      w,
+      doc,
+      diag,
+      until,
+      openGame,
+      pass,
+      assert,
+      click,
+      tap,
+      find,
+      close,
+      speech,
+      visible,
+      key,
+    });
   return steps;
+}
+async function buildHash(artifact) {
+  const r = await fetch('/' + artifact, { cache: 'no-store' });
+  if (!r.ok) throw Error('Cannot read tested build');
+  return Array.from(
+    new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer())),
+    (b) => b.toString(16).padStart(2, '0'),
+  ).join('');
 }
 run.onclick = async () => {
   if (run.disabled) return;
@@ -391,7 +455,63 @@ run.onclick = async () => {
   run.disabled = true;
   document.body.dataset.result = 'running';
   try {
-    await test();
+    assert(
+      location.hostname === '127.0.0.1' && location.port !== '4173',
+      'Use the isolated QA origin.',
+    );
+    const review = options.has('release'),
+      services = options.has('services'),
+      artifact = standalone ? 'Pokemon-Yellow.html' : 'app.js',
+      assets = standalone ? [artifact] : [artifact, 'app.css'],
+      hashes = () => Promise.all(assets.map(buildHash)),
+      before = await hashes();
+    if (options.get('pallet') === 'legacy') await checkLegacyPallet({key,openGame,click,diag,until,assert,pass,tap,doc});
+    else if (!services || review) await test();
+    if (services)
+      await checkRouteServices({
+        key,
+        frame,
+        w,
+        doc,
+        diag,
+        assert,
+        until,
+        openGame,
+        walk,
+        e,
+        tap,
+        click,
+        close,
+        pass,
+        show,
+        find,
+        nextFrame,
+      });
+    const after = await hashes();
+    assert(
+      before.every((hash, i) => hash === after[i]),
+      'Tested artifact changed during the playtest',
+    );
+    const evidence = {
+      artifact,
+      artifactSha256: before[0],
+      appSha256: standalone ? await buildHash('app.js') : before[0],
+      ...(!standalone && { appCssSha256: before[1] }),
+      replay: stepped ? 'fixed 30 Hz inputs' : 'native animation frames',
+      ...(['win','loss'].includes(options.get('pallet')) && {labBattleRoll: 'fixed 0.35 during move resolution only'}),
+      browser: navigator.userAgent,
+      viewport: [innerWidth, innerHeight],
+      gameViewport: [w().innerWidth, w().innerHeight],
+      webgl2: diag()?.webgl2,
+      steps: [...steps],
+    };
+    const name =
+      [options.has('pallet') && `pallet-${['loss','legacy'].includes(options.get('pallet')) ? options.get('pallet') : 'win'}`, review && 'release', services && 'services'].filter(Boolean).join('-') || 'standard';
+    const r = await fetch(`/shots/${name}-checks${standalone ? '-standalone' : ''}.txt`, {
+      method: 'PUT',
+      body: JSON.stringify(evidence, null, 2),
+    });
+    assert(r.ok, 'The isolated QA server could not retain evidence');
     show(`PASS • ${steps.length} browser checks`);
     document.body.dataset.result = 'pass';
   } catch (e) {

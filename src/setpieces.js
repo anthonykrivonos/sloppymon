@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { groundPoolBatch } from './render/lamp-bank.js';
 import {
   buildings,
   people,
@@ -20,6 +21,8 @@ import {
 import { sites } from './expeditions.js';
 import { makeBuilding, makeProp } from './art/scenery.js';
 import { makeGroundPool } from './render/lamp-pool.js';
+import { fieldDepth, foliageView } from './render/field-batches.js';
+import { carryCrownChart, crownMaterial } from './render/canopy-material.js';
 import { surface, sceneryMaterial } from './render/surfaces.js';
 const box = new T.BoxGeometry(1, 1, 1);
 const materials = new Map();
@@ -146,13 +149,15 @@ export function bake(group) {
   if (surf) geo.setAttribute('surf', new T.BufferAttribute(surf, 4));
   if (flow) geo.setAttribute('flow', new T.BufferAttribute(flow, 3));
   if (glow) geo.setAttribute('glow', new T.BufferAttribute(glow, 1));
+  carryCrownChart(geo, parts);
   geo.setIndex(new T.BufferAttribute(indices, 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
   return geo;
 }
-export function made(group, material = bakedMat) {
-  const mesh = new T.Mesh(bake(group), material);
+export function made(group, material) {
+  const g = bake(group);
+  const mesh = new T.Mesh(g, material ?? (g.attributes.crownUv ? crownMaterial() : bakedMat));
   mesh.receiveShadow = mesh.castShadow = true;
   return mesh;
 }
@@ -383,9 +388,9 @@ export function createSets(scene, low) {
           : b.kind === 'gym'
             ? t.name.split(' ')[0] + ' Gym'
             : b.kind === 'center'
-              ? 'Sloppymon Center'
+              ? 'Pokémon Center'
               : b.kind === 'mart'
-                ? 'Sloppy Mart'
+                ? 'Poké Mart'
                 : 'Indigo League',
         b.door.x + 0.3 * b.w,
         b.door.z + 0.1,
@@ -601,11 +606,16 @@ export function createSets(scene, low) {
     [70, 144, 14],
   ])
     place('dock' + len, () => makeProp('pier', { length: len }), x, z, 1, 0, 1.02);
-  const walkway = new T.Group();
+  // A pier on the other side of Kanto must not force every bridge into this eye or shadow map.
+  const decks = new Map();
+  let plankPart = 0;
   for (const b of crossings) {
+    const key = Math.floor(b.x / 28) + ',' + Math.floor(b.z / 28);
+    if (!decks.has(key)) decks.set(key, new T.Group());
+    const walkway = decks.get(key);
     const plank = makeProp('plank', {
       length: b.len / Math.cos(Math.atan(b.lean)),
-      variant: walkway.children.length,
+      variant: plankPart++,
     });
     plank.position.set(b.x, b.y, b.z);
     walkway.add(plank);
@@ -621,9 +631,10 @@ export function createSets(scene, low) {
         const post = makeProp('bridgepost', { height: head - foot });
         post.position.set(x, foot, z);
         walkway.add(post);
+        plankPart++;
       }
   }
-  scene.add(made(walkway));
+  for (const deck of decks.values()) scene.add(made(deck));
   scene.add(letterBoards(signs));
   // Short white garden fences frame the opening, without obstructing the through road.
   for (const [x, z, n] of [
@@ -635,31 +646,37 @@ export function createSets(scene, low) {
     [4.8, 81, 3],
   ])
     for (let j = 0; j < n; j++) pp('fence', x + j * 2.08, z, 0.83, 0);
-  for (const cell of cells.values()) {
-    const { matrices, key, ix, iz, range } = cell,
-      m = new T.InstancedMesh(
-        cache.get(key),
-        melts.test(key) ? softMat : bakedMat,
-        matrices.length,
-      );
-    for (let i = 0; i < matrices.length; i++) m.setMatrixAt(i, matrices[i]);
-    const close = m.geometry,
-      far = cache.get('far:' + key);
-    m.computeBoundingSphere();
+  const depth = fieldDepth(scene, low),
+    plants = new Map();
+  for (const { matrices, key, ix, iz, range } of cells.values()) {
+    const close = cache.get(key),
+      far = cache.get('far:' + key),
+      material = close.attributes.crownUv
+        ? crownMaterial(true)
+        : melts.test(key)
+          ? softMat
+          : bakedMat,
+      x = (ix + 0.5) * 42,
+      z = (iz + 0.5) * 42;
+    for (const m of matrices) depth.add(close, far, m);
     if (far) {
-      const bound = m.boundingSphere.clone();
-      m.geometry = far;
+      if (!plants.has(key)) plants.set(key, { key, near: close, far, material, rows: [] });
+      const { rows } = plants.get(key);
+      for (const matrix of matrices)
+        rows.push({ matrix, cx: x, cz: z, range: range + (low ? -16 : 8) });
+    } else {
+      const m = new T.InstancedMesh(close, material, matrices.length);
+      matrices.forEach((matrix, i) => m.setMatrixAt(i, matrix));
       m.computeBoundingSphere();
-      m.boundingSphere.union(bound);
-      m.geometry = close;
+      m.receiveShadow = true;
+      m.visible = false;
+      scene.add(m);
+      buckets.push({ m, x, z, range });
     }
-    m.receiveShadow = true;
-    m.castShadow = true;
-    m.visible = false;
-    scene.add(m);
-    buckets.push({ m, close, far, x: (ix + 0.5) * 42, z: (iz + 0.5) * 42, range });
   }
   cells.clear();
+  depth.finish();
+  const plantFocus = foliageView(scene, plants, low);
   function blocked(x, z, pad = 0.38, y = null) {
     const near = obstacles.get(Math.floor(x / 10) + ',' + Math.floor(z / 10));
     if (!near) return false;
@@ -698,6 +715,7 @@ export function createSets(scene, low) {
     },
     haloPaint = new T.SpriteMaterial({ ...lit, opacity: 0 }),
     poolPaint = new T.MeshBasicMaterial({ ...lit, opacity: 0 }),
+    pools = [],
     lamplight = new T.Group();
   lamplight.visible = false;
   scene.add(lamplight);
@@ -707,8 +725,17 @@ export function createSets(scene, low) {
       pool = makeGroundPool(lamp.x, lamp.z, 4.2, poolPaint);
     halo.position.set(lamp.x, ground + 3 * lamp.scale, lamp.z);
     halo.scale.setScalar(2.1);
-    pool.renderOrder = 2;
-    lamplight.add(halo, pool);
+    lamplight.add(halo);
+    pools.push(pool);
+  }
+  const bank = groundPoolBatch(pools, poolPaint);
+  if (bank) {
+    lamplight.add(bank.mesh);
+    const prior = scene.onBeforeRender;
+    scene.onBeforeRender = function (r, s, camera, ...args) {
+      prior.call(this, r, s, camera, ...args);
+      if (lamplight.visible) bank.select(camera);
+    };
   }
   let lastX = Infinity,
     lastZ = Infinity;
@@ -719,20 +746,12 @@ export function createSets(scene, low) {
     lamplight.visible = glowing > 0.01;
     haloPaint.opacity = glowing * 0.7;
     poolPaint.opacity = glowing * 0.42;
+    plantFocus(x, z);
     if (Math.hypot(x - lastX, z - lastZ) < 3) return;
     lastX = x;
     lastZ = z;
-    for (const b of buckets) {
-      const d = Math.hypot(x - b.x, z - b.z);
-      // The same instance buffer and bounds serve both meshes. A hysteresis band prevents
-      // leaves from flipping between meshes whenever the camera moves a few centimetres.
-      if (b.far) {
-        const threshold = (low ? 23 : 36) + (b.m.geometry === b.close ? 3 : -2);
-        b.m.geometry = d < threshold ? b.close : b.far;
-      }
-      b.m.visible = d < b.range + (low ? -16 : 8);
-      b.m.castShadow = d < 62;
-    }
+    depth.update(x, z);
+    for (const b of buckets) b.m.visible = Math.hypot(x - b.x, z - b.z) < b.range + (low ? -16 : 8);
   }
-  return { blocked, update, airSources };
+  return { blocked, update, airSources, signs }; // battle staging avoids the drawn signboards
 }

@@ -179,7 +179,8 @@ export function roomLight(scene, low) {
     sun.castShadow = !!a;
     key.castShadow = !a;
     sun.visible = !!a;
-    second.visible = !!b;
+    // Keep the optional fill slots in the program. A second pane or a small fixture
+    // changes flux, not the shader compiled the first time a player opens that door.
     if (a) {
       sky.position.set(a.n.x * 1.7 - 0.32 * a.p.x, 1.12, a.n.z * 1.7);
       sky.color.set('#fff3df');
@@ -202,7 +203,6 @@ export function roomLight(scene, low) {
     }
     // If no small fitting is modelled, use broad ceiling bounce, not a sharp extra point.
     lamp.position.copy(practical);
-    lamp.visible = !!next.fixture && !!a;
     look.aperture = key.position;
     look.lightDir ??= new T.Vector3();
     look.lightDir.subVectors(key.position, roomOrigin).normalize();
@@ -247,7 +247,7 @@ export function roomLight(scene, low) {
     } else look.solarRay = null;
     key.intensity = a ? (17 + 8 * Math.sqrt(a.area)) * day : 19 * level;
     second.intensity = b ? (9 + 4.5 * Math.sqrt(b.area)) * day : 0;
-    lamp.intensity = (0.82 + 1.4 * dark) * level;
+    lamp.intensity = a && plan.fixture ? (0.82 + 1.4 * dark) * level : 0;
     // Broad room-side return: the sunlit floor and opposite plaster return light even when
     // the window is behind the person being photographed. No rim following the camera.
     sky.intensity = (a ? 1.45 : 0.86) + 0.22 * dark * level;

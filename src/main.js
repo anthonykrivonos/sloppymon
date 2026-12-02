@@ -1,11 +1,20 @@
+import { bindHideout } from './hideout.js';
+import { b1Walk, SPIN_LAYOUT } from './spinners/board.js';
+import { blockedRideAction, createSpinner, manualSpinnerStep } from './spinners/motion.js';
+import { futureSpinner, spinnerEnvelope, spinnerStand, usesSpinnerLayout } from './spinners/save.js';
 import './shell.css';
 import './specimen.css';
 import './navigation.css';
 import { Specimens } from './specimen.js';
+import { createEvolutionView } from './presentation/evolution-view.js';
+import { createBattleEntry } from './presentation/battle-entry.js';
 import { Opening } from './opening.js';
+// PALLET HOOKS: story owns the opening; movement, rendering, saves and battle stay shared.
+import { hidePalletPerson, newPalletJourney, palletPending } from './story/pallet.js';
+import { palletPlay } from './story/pallet-play.js';
 import './opening.css';
 import { navigatorHUD } from './navigation.js';
-import { sites, querySite, useSite } from './expeditions.js';
+import { sites, querySite, useSite, expeditionRoom } from './expeditions.js';
 import { fieldBook, studyList, noteDiscovery, pikaNote } from './fieldbook.js';
 atlas.sites = sites;
 atlas.shore = shore; // the map panel draws its coast from the real shoreline
@@ -13,10 +22,34 @@ import './interface.css';
 import { createUI } from './interface.js';
 import { recordFor } from './ui/register.js';
 import { World } from './world.js';
+import { prepareDeparture } from './render/departure.js';
 import { getSurfaceQuality, setSurfaceQuality } from './render/surfaces.js';
+import { expSharePreference } from './ui/exp-share.js';
 import { FieldSound } from './sound.js';
+import { bindLavender, readLavenderLegacy } from './lavender.js';
+import { TOWER_LAYOUT } from './story/tower-plan.js';
+import { towerLocation, towerStand } from './story/tower-save.js';
+import { sleeperAt } from './core/lavender-sites.js';
+import {
+  mapCue,
+  onGangway,
+  battleCue,
+  encounterCue,
+  victoryCue,
+  badgeCue,
+  rewardCues,
+  SCENE_CUES,
+} from './music/cues.js';
+import { journeyStore, fromNewerEdition } from './journey-store.js';
+import { registerInduction } from './hall-record.js';
+import { lockGameSurface } from './ui/game-surface.js';
+import { centerVisit } from './center/visit.js';
+import { registeredCenter, counterPos } from './center/treatment.js';
+import { createObserver, fileSurvey, trailQuestions } from './trail-survey.js';
+import { studySight } from './survey-sight.js';
+import { indexFieldPrompts, pickFieldPrompt } from './field-prompts.js';
 import { shownSize } from './scale.js';
-import { padAt } from './roomwalk.js';
+import { padAt, roomSpeechClear } from './roomwalk.js';
 import { BALL, beatSeconds, impact, lead, moveStarts, script, showBeat } from './turn.js';
 import * as rooms from './interiors.js';
 import {
@@ -38,6 +71,7 @@ import {
   createGame,
   serialize,
   deserialize,
+  VERSION,
   interact,
   encounter,
   battleAction,
@@ -45,17 +79,30 @@ import {
   switchLead,
   swapBox,
   deposit,
+  boardPartner,
+  collectPartner,
+  walkDayCare,
   usePotion,
   objective,
   GYMS,
   registerTrainer,
+  trainerFor,
 } from './core/game.js';
 const $ = (s) => document.querySelector(s),
   canvas = $('#world'),
   root = $('#interface'),
   boot = $('#boot');
-const SAVE = 'kanto.field.journey.v1',
-  SETTINGS = 'kanto.field.preferences.v1';
+lockGameSurface(document.getElementById('game'));
+const SETTINGS = 'kanto.field.preferences.v1';
+const expShare = expSharePreference();
+const saves = journeyStore(
+  () => window.localStorage,
+  decodeSave,
+  (raw) => fromNewerEdition(raw, VERSION),
+);
+let freshJourney = false,
+  returningFromBlackout = false,
+  interrupted = false;
 let world,
   ui,
   specimens,
@@ -67,7 +114,18 @@ let roomFloor = 1, // which floor of the building the player is on
   groundSpeed = 0,
   onPad = false,
   battleField = null; // where the current outdoor fight is staged
-const sound = new FieldSound();
+const sound = new FieldSound(),
+  spinner = createSpinner(),
+  observer = createObserver();
+// Presentation-only state: never serialize a transient sound or use one to advance a battle.
+let stagedBattleMusic = null,
+  reportMusic = null,
+  packMessage = '',
+  packPicker;
+const berth = sites.find((s) => s.id === 'ss-anne-berth'),
+  helm = sites.find((s) => s.id === 'ss-anne-captain');
+const inNotebookView = (e) => studySight(world, game.player, e);
+const noteLocation = (e) => placeAt(e.x, e.z).name;
 let game = createGame(),
   field = fieldBook(),
   playing = false,
@@ -97,11 +155,37 @@ let game = createGame(),
   reduced = matchMedia('(prefers-reduced-motion:reduce)').matches,
   failedSave = false,
   speedMotion = 0;
+const pallet = palletPlay({ game: () => game, room: () => room, openRoom: enterRoom,
+  redraw: () => { world.roomSet(room, roomFloor); setPrompt(null); },
+  capture: done => opening.open(done), battle: enterBattle, say: dialog,
+  receiveCue: () => sound.music.events(['SFX_GET_KEY_ITEM']),
+  toast: s => ui.toast(s), persist: () => { save(); sync(); } });
 const keys = new Set(),
   snap = {};
 let activeGamepad = false,
   padA = false,
   lastSeconds = 0;
+let centerReturn = null; // Only a presentation receipt; core.blackout already restored this team.
+const centerCare = centerVisit({ root, world: () => world, room: () => room, at: () => roomPos,
+  game: () => game, reduced: () => reduced, lock(on) { locked = on; keys.clear(); stick = {x:0,z:0}; heldSprint = false; setPrompt(null); },
+  restore() { const r = interact(game, 'center'); if (!r.healed) return false; sync(); return save(); },
+  // One guarded sequence: a machine sound per occupied socket, then one completion cue.
+  // For blackouts the rules already healed the party, but the treatment still has its cue.
+  cue() {
+    sound.music.events(rewardCues('center', { healed: true }, game.party.length));
+    // Consume a recovery presentation as soon as it plays, not on a later Done button.
+    // Closing/reloading between the restored-party receipt and Done cannot play it twice.
+    if (centerReturn) { centerReturn = null; save(); }
+  },
+  returned(recovery, accepted) { if (recovery) centerReturn = null; if (accepted) save(); sync(); },
+});
+function admitCenterReturn() {
+  const b = centerReturn && registeredCenter(game, buildings);
+  if (!b || b.id !== centerReturn) { centerReturn = null; return false; }
+  if (room?.id !== b.id) enterRoom(b, true);
+  roomPos = {...counterPos}; facing = Math.PI;
+  return centerCare.begin(true);
+}
 function prefs() {
   try {
     const d = JSON.parse(localStorage.getItem(SETTINGS) || 'null');
@@ -118,12 +202,13 @@ function prefsSave() {
     localStorage.setItem(SETTINGS, JSON.stringify({ mute, reduced }));
   } catch {}
 }
-function readSave() {
+function decodeSave(raw) {
   try {
-    const packet = JSON.parse(localStorage.getItem(SAVE) || 'null');
-    if (!packet) return null;
+    const packet = JSON.parse(raw);
+    if (!packet || futureSpinner(packet) || (packet.room === 'tower' && packet.towerLayout > TOWER_LAYOUT)) return null;
     const g = deserialize(packet.game);
     if (!g) return null;
+    readLavenderLegacy(g, packet.field);
     return {
       g,
       field: fieldBook(packet.field),
@@ -135,54 +220,87 @@ function readSave() {
       room: typeof packet.room === 'string' ? packet.room : null,
       floor: Number.isInteger(packet.floor) ? packet.floor : 1,
       roomPos: packet.roomPos,
+      spinnerLayout: packet.spinnerLayout,
+      spinnerRetry: usesSpinnerLayout(packet.room, packet.floor) && packet.spinnerLayout === SPIN_LAYOUT && packet.spinnerRetry === true,
+      ...towerLocation(packet,g),
+      centerReturn: !g.battle && packet.centerReturn === packet.room && registeredCenter(g, buildings)?.id === packet.room ? packet.room : null,
       ...(Number.isFinite(packet.facing) && { facing: packet.facing }),
     };
   } catch {
     return null;
   }
 }
-function save() {
-  if (!playing) return false;
-  saveAt = clock;
-  try {
-    localStorage.setItem(
-      SAVE,
-      JSON.stringify({
-        game: serialize(game),
-        field,
-        visited: [...visited],
-        day: daySeconds,
-        playTime,
-        room: room?.id || null,
-        roomPos: room ? roomPos : null,
-        floor: room ? roomFloor : 1,
-        facing,
-      }),
+function showTitle() {
+  const slot = saves.inspect();
+  if (!slot.value?.room && !slot.value?.g.battle)
+    prepareDeparture(world, slot.value?.g.player ?? game.player);
+  ui.title(!!slot.value, slot.occupied);
+  if (slot.status === 'damaged')
+    ui.toast(
+      'The saved journey could not be read. NEW GAME requires confirmation before replacing it.',
     );
+  if (slot.status === 'newer')
+    ui.toast('A newer edition saved this journey. Open that edition to continue it.');
+  if (slot.status === 'unavailable')
+    ui.toast('Local storage is unavailable. This journey may not survive a reload.');
+}
+function saveWarning() {
+  return failedSave === 'conflict'
+    ? 'Another tab changed the saved journey. This tab did not overwrite it. Reload to continue the saved copy.'
+    : 'Your game could not be saved. Free space or allow local storage, then try again.';
+}
+function save(manual = false) {
+  if (!playing || interrupted) return false;
+  saveAt = clock;
+  // Rules have already sent a defeated party to its rest point, even if the gym is still
+  // on screen for the final faint. Never pair that new world position with the old room.
+  const arrival = returningFromBlackout && centerReturn ? registeredCenter(game, buildings) : null;
+  const location = returningFromBlackout ? arrival : room;
+  const status = saves.write(
+    {
+      game: serialize(game),
+      field,
+      visited: [...visited],
+      day: daySeconds,
+      playTime,
+      room: location?.id ?? null,
+      ...(location?.id === 'tower' && {towerLayout:TOWER_LAYOUT}),
+      roomPos: arrival ? counterPos : location ? roomPos : null,
+      floor: arrival ? 1 : location ? roomFloor : 1,
+      facing: arrival ? Math.PI : facing,
+      ...spinnerEnvelope(location?.id,roomFloor,roomPos,facing,spinner),
+      ...(centerReturn && {centerReturn}),
+    },
+    freshJourney,
+    manual === true,
+  );
+  if (status === 'saved') {
     failedSave = false;
+    freshJourney = false;
     return true;
-  } catch {
-    if (!failedSave)
-      ui?.toast(
-        'This browser could not save. Free local storage or allow site data to keep this journey.',
-      );
-    failedSave = true;
-    return false;
   }
+  const notify = failedSave !== status;
+  failedSave = status;
+  if (notify) ui?.toast(saveWarning());
+  return false;
 }
 function details() {
-  const loc = placeAt(game.player.x, game.player.z);
+  const loc = placeAt(game.player.x, game.player.z),
+    roomLabel = world?.room?.label || room?.label;
   return {
-    place: room?.label || loc.name,
+    place: roomLabel || loc.name,
     objective: objective(game),
     muted: mute,
+    expShare: expShare.enabled,
+    packCount: sound.music.pack.size,
+    packMessage,
     reduced,
     visited: [...visited],
     biome: loc.biome || 'town',
     fps: Math.round(world.fps),
     photo,
     heading: world.yaw,
-    room: room?.label || null,
+    room: roomLabel || null,
     day: daySeconds,
     playTime,
     field,
@@ -197,10 +315,12 @@ function sync() {
 }
 function setPrompt(h) {
   near = h;
-  const s = h?.prompt || '';
-  if (s !== snap.prompt) {
+  const s = h?.prompt || '', spinnerHint = !!s && !!world?.room?.spinner;
+  if (s !== snap.prompt || spinnerHint !== snap.spinnerHint) {
+    root.classList.toggle('spinner-hint', spinnerHint);
     ui.prompt(s);
     snap.prompt = s;
+    snap.spinnerHint = spinnerHint;
   }
 }
 function dialog(name, text, actor = null) {
@@ -213,29 +333,37 @@ const noun = {
   oak: 'Professor Oak',
   mom: 'Mom',
   'gift-bulbasaur': 'Garden keeper',
-  center: 'Nurse Joy',
+  center: 'the Pokémon Center nurse',
   mart: 'Mart clerk',
+  'day-care': 'Day Care keeper',
   museum: 'Museum curator',
   league: 'League attendant',
   jessie: 'Team Rocket',
 };
 function sourceName(b) {
+  if(b.id === 'tower') return 'Channeler';
   return noun[b.service] || GYMS.find((g) => g.id === b.service)?.name || b.label;
 }
 function start(mode) {
   stopTurn();
   if (playing) return;
-  const s = mode === 'continue' ? readSave() : null;
+  const slot = mode === 'continue' ? saves.inspect() : null;
+  const s = slot?.value;
+  freshJourney = mode === 'new';
+  returningFromBlackout = false;
   if (mode === 'continue' && !s) {
     ui.toast('That save could not be read. Begin a new game instead.');
     return;
   }
-  game = s?.g || createGame();
+  game = s?.g || newPalletJourney(); // PALLET: old saves do not replay the opening.
+  world.palletFlags = game.flags;
   field = s?.field || fieldBook();
+  observer.reset();
   visited = new Set(['pallet', ...(s?.visited || [])]);
   daySeconds = s?.day || 0;
   playTime = s?.playTime ?? Math.max(0, daySeconds); // Older journeys stored just the game clock.
   facing = s?.facing ?? Math.PI;
+  centerReturn = s?.centerReturn ?? null;
   playing = true;
   photo = false;
   heldSprint = false;
@@ -250,7 +378,7 @@ function start(mode) {
   ui.play();
   world.resetCamera();
   if (s?.room) {
-    const b = buildings.find((b) => b.id === s.room);
+    const b = buildings.find((b) => b.id === s.room) || expeditionRoom(game, s.room);
     if (b) {
       enterRoom(b, true);
       // Back on the floor the save was made on, when the building still has it.
@@ -269,17 +397,23 @@ function start(mode) {
         world.canMove(s.roomPos.x, s.roomPos.z, true)
       )
         roomPos = { x: s.roomPos.x, z: s.roomPos.z };
+      if (b.id === 'tower') roomPos = towerStand(world.room, roomFloor, s.roomPos);
+      else if (usesSpinnerLayout(b.id, roomFloor))
+        roomPos = spinnerStand(b.id, roomFloor, world.room, s.roomPos, s.spinnerLayout, game.flags, field);
+      facing = s.facing ?? facing;
     }
   }
   ui.photo(false);
   prefs();
   sound.unlock();
-  if (game.battle) enterBattle(game.battle.log.at(-1));
-  else {
-    updatePlace(true);
-    if (!s) ui.toast('Ickatchu is at your side. Talk to Oak, then follow Route 1 north.');
-  }
-  save();
+  pallet.resume(!s); // Restore the room before resuming a saved fight; do not replay its entry.
+  if (game.battle) enterBattle(game.battle.log.at(-1), null, false);
+  else updatePlace(true);
+  const stored = save();
+  if(s?.spinnerRetry && !game.battle) ui.toast('Back at the safe footing before the arrow. Choose a lane.');
+  if (slot?.status === 'recovered' && stored)
+    ui.toast('Restored the previous good save. Your journey can continue.');
+  if (centerReturn) admitCenterReturn(); // CENTER: resume presentation only; core already healed.
   sync();
 }
 function updatePlace(force = false) {
@@ -301,25 +435,39 @@ function updatePlace(force = false) {
     sync();
   }
 }
-function enterRoom(b, quiet = false) {
+function enterRoom(b, quiet = false, floor = 1, at = { x: 0, z: 3 }) {
+  spinner.reset();
   room = b;
-  roomFloor = 1;
-  roomPos = { x: 0, z: 3 };
+  roomFloor = floor;
+  roomPos = at;
   world.roomKind = b.kind;
-  world.roomSet(b);
-  facing = Math.PI;
+  world.roomSet(b, floor);
   setPrompt(null);
   if (!quiet) {
+    facing = Math.PI; // A freshly entered door faces inward; Continue keeps the saved heading.
     sound.fx('enter');
     ui.area(b.label, townById[b.town].name);
     save();
     sync();
   }
 }
-// A stair or a lift carries the player to another floor of the same building.
+// An ordinary stair stays in its building. A passage's far stair changes station as well:
+// save the correct outdoor anchor before the destination lobby or its doormat can save.
 function changeFloor(spot) {
+  if(spinner.active)return;
+  spinner.reset();
+  if (spot.destination) {
+    const end = buildings.find((b) => b.id === spot.destination);
+    if (!end) return ui.toast('That stairway is closed. Use the other end of the passage.');
+    room = end;
+    world.roomKind = end.kind;
+    game.player.x = end.door.x;
+    game.player.z = end.door.z + 0.38;
+  }
   roomFloor = spot.floor;
   world.roomSet(room, roomFloor);
+  if (spot.facing != null) facing = spot.facing;
+  if (spot.announce) ui.area(world.room.label);
   const at = spot.arrive || { x: 0, z: 3 };
   roomPos = { x: at.x, z: at.z };
   onPad = true;
@@ -327,9 +475,11 @@ function changeFloor(spot) {
   sound.fx('enter');
   save();
   sync();
+  hideout.arrived(); // Tower encounters respond to footsteps or an explicit interaction.
 }
 function leaveRoom(blackout = false) {
-  if (!room) return;
+  if (!room || (spinner.active&&!blackout)) return;
+  spinner.reset();
   const b = room;
   room = null;
   roomFloor = 1;
@@ -343,8 +493,8 @@ function leaveRoom(blackout = false) {
   updatePlace(true);
   save();
 }
-function nearest() {
-  if (!playing || game.battle || locked || photo) {
+function nearest(offered) {
+  if (!playing || game.battle || locked || photo || spinner.active) {
     setPrompt(null);
     return;
   }
@@ -352,39 +502,47 @@ function nearest() {
   const candidates = [];
   const add = (kind, v, x, z, rad, prompt, h, penalty = 0) => {
     const d = Math.hypot(x - p.x, z - p.z);
-    if (d < rad) candidates.push({ kind, v, x, z, h, prompt, d: d + penalty });
+    if (d >= rad) return;
+    if (
+      room &&
+      (kind === 'service' || kind === 'company' || (kind==='spot' && usesSpinnerLayout(room.id,roomFloor))) &&
+      !roomSpeechClear(world.room, p, { x, z })
+    )
+      return;
+    candidates.push({ kind, v, x, z, h, prompt, d: d + penalty });
   };
   if (room) {
     // The person of the house and the doormat are on the floor that has them.
     const n = world.room.npc,
       mat = world.room.exit;
-    if (n) add('service', room, n.x, n.z, 2.6, `Talk to ${sourceName(room)}`, 2.05);
+    if (n && !(room.service === 'center' && centerCare.blocked())) add('service', room, n.x, n.z, 2.6, `Talk to ${sourceName(room)}`, 2.05);
     if (mat) add('exit', room, mat.x, mat.z, 1.32, 'Step outside', 0.66);
     // Others in the room, and things in it that can be used or read.
     for (const c of world.room.cast || [])
-      add(
+      if(!c.castOnly) add(
         'company',
         c,
         c.x,
         c.z,
         2.2,
-        c.species ? `Look at ${c.name}` : `Talk to ${c.name}`,
+        c.prompt || (c.species ? `Look at ${c.name}` : `Talk to ${c.name}`),
         c.species ? shownSize(c.species) + 0.6 : 2.05,
         0.2,
       );
     for (const s of world.room.spots || [])
       add('spot', s, s.x, s.z, s.reach || 1.6, s.prompt, s.h ?? 1.3, 0.1);
   } else {
-    for (const n of people) {
-      if (n.id === 'snorlax' && game.flags.snorlax) continue;
+    const fixed = localPrompts(p.x, p.z);
+    for (const n of fixed.people) {
+      if (hidePalletPerson(game.flags, n.id) || (n.sleepFlag && game.flags[n.sleepFlag])) continue;
       add(
         'person',
         n,
         n.x,
         n.z,
-        // A Sloppymon on show is looked at over the fence of its pen.
-        n.species && n.id !== 'snorlax' ? 4.2 : 2.8,
-        n.id === 'snorlax'
+        // A Pokémon on show is looked at over the fence of its pen.
+        n.species && !n.sleepFlag ? 4.2 : 2.8,
+        n.sleepFlag
           ? 'Inspect sleeping Snorlax'
           : n.species
             ? `Look at ${n.name}`
@@ -392,37 +550,56 @@ function nearest() {
         n.species ? shownSize(n.species) + 0.6 : 2.0,
       );
     }
-    for (const b of buildings)
+    for (const b of fixed.buildings)
       add('building', b, b.door.x, b.door.z, 2.28, `Enter ${b.label}`, 1.45);
-    for (const s of sites) {
+    for (const s of fixed.sites) {
       if (Math.hypot(s.x - p.x, s.z - p.z) > 2.35) continue;
       const v = querySite(game, field, s);
       if (v.visible) add('site', s, s.x, s.z, 2.35, v.prompt, 1.68);
     }
     for (const e of world.nearWild || []) {
-      if (e.hidden > world.time) continue;
-      add('wild', e, e.x, e.z, 2.85, `Encounter ${e.species}`, 1.37);
+      if (e.hidden > world.wildTime) continue;
+      add(
+        'wild',
+        e,
+        e.x,
+        e.z,
+        2.85,
+        `Encounter ${e.species} · ${e.temperament}`,
+        shownSize(e.species) + 0.36,
+      );
     }
-    for (const s of props) {
-      if (s.kind === 'sign') add('sign', s, s.x, s.z, 1.65, `Read ${s.label || 'sign'}`, 1.88, 0.2);
-    }
-    for (const f of ferries)
+    for (const s of fixed.signs)
+      add('sign', s, s.x, s.z, 1.65, `Read ${s.label || 'sign'}`, 1.88, 0.2);
+    for (const f of fixed.ferries)
       add('ferry', f, f.x, f.z, 2.35, `Board ferry to ${townById[f.to].name}`, 1.3);
     const b = world.buddyPos;
-    if (b && world.buddy.visible) add('buddy', null, b.x, b.z, 1.65, 'Check on Ickatchu', 1.26, 4.6);
+    if (b && world.buddy.visible) add('buddy', null, b.x, b.z, 1.65, 'Check on Pikachu', 1.26, 4.6);
   }
-  candidates.sort((a, b) => a.d - b.d);
-  setPrompt(candidates[0] || null);
+  const { shown, confirmed } = pickFieldPrompt(candidates, offered);
+  setPrompt(shown);
+  return confirmed;
 }
 const ferries = [
   { x: 0, z: 116, to: 'cinnabar' },
   { x: -5, z: 219, to: 'pallet' },
   { x: 70, z: 140, to: 'cinnabar' },
 ];
-// `toward` is where the opponent was met: a wild Sloppymon, a trainer or a shrine. Outdoors the
+const localPrompts = indexFieldPrompts(people, buildings, sites, props, ferries);
+// `toward` is where the opponent was met: a wild Pokémon, a trainer or a shrine. Outdoors the
 // fight is staged on that side of the player, in the world itself.
-function enterBattle(text, toward) {
+function enterBattle(text, toward, fresh = true) {
   if (!game.battle) return;
+  const waking = !!sleeperAt(game.battle.opponentId);
+  reportMusic = null;
+  stagedBattleMusic = battleCue(game.battle);
+  sound.music.clearEvents();
+  if (fresh) {
+    const meet = encounterCue(game.battle, trainerFor(game.battle.opponentId)?.role);
+    if (meet) sound.music.previewUntilInput(meet);
+    if (waking) sound.music.events(['SFX_POKEFLUTE']);
+  }
+  sound.music.select(stagedBattleMusic);
   keys.clear();
   stick = { x: 0, z: 0 };
   heldSprint = false;
@@ -435,9 +612,7 @@ function enterBattle(text, toward) {
   toward ??=
     people.find((p) => p.id === game.battle.opponentId && here(p)) ||
     sites.find((s) => s.id === game.battle.opponentId && here(s));
-  battleField = room
-    ? null
-    : world.battleSpot(game.player.x, game.player.z, facing, toward, !!game.battle.trainer);
+  battleField = room ? null : world.battleSpot(game.player.x, game.player.z, facing, toward, game); // size-aware battle blocking
   world.battle.enter(
     game,
     game.battle.biome || placeAt(game.player.x, game.player.z).biome || 'route1',
@@ -445,10 +620,29 @@ function enterBattle(text, toward) {
     battleField,
   );
   ui.battle(game, text);
-  sound.fx('battle');
+  if (fresh && !waking) sound.fx('battle');
   save();
   sync();
+  battleEntry.show(game.battle, {
+    fresh,
+    reduced,
+    low: world.low,
+    location: ((room?.id === 'game-corner' || room?.id === 'tower') && world.room?.label) || room?.label || toward?.area || placeAt(game.player.x, game.player.z).name,
+  });
 }
+// LAVENDER: room-cast visibility, the atomic trip home, and the ordinary Bag action.
+const lavender = bindLavender({
+  buildings, game: () => game, field: () => field, where: () => [room?.id, roomFloor, roomPos],
+  battle: enterBattle, dialog, home: enterRoom, save, sync,
+  keyItem: (receipt) => sound.music.events(rewardCues('fuji-home', receipt), true),
+});
+const hideout = bindHideout({
+  building: buildings.find(b => b.id === 'game-corner'), where: () => [room?.id, roomFloor],
+  game: () => game, field: () => field, battle: enterBattle, dialog, floorTo: changeFloor,
+  refresh: () => { world.roomSet(room, roomFloor); setPrompt(null); }, save, sync,
+  // Both are ground pickups; Yellow uses its ordinary found-item cue, not Fuji’s gift cue.
+  keyItem: () => sound.music?.events(['SFX_GET_ITEM_1'], true),
+});
 // Ordinary trainers: the people of the trails and towns who carry a team, and those the rooms
 // name for their buildings. Each can be challenged once; the game's rules keep the score.
 for (const p of people)
@@ -463,6 +657,7 @@ function challenge(who, actor) {
   dialog(who.name, r.text, actor);
 }
 function service(id, name, fallback, toward, actor) {
+  if (id === 'center' && room?.kind === 'center' && actor === world.room?.patron) { centerCare.begin(); return; }
   if (toward?.team) return challenge(toward, actor);
   if (fallback) {
     dialog(name, fallback, actor);
@@ -473,11 +668,26 @@ function service(id, name, fallback, toward, actor) {
     enterBattle(r.text, toward);
     return;
   }
-  if (r.shop) {
-    ui.panel('shop', game);
-    currentModal = 'shop';
+  if (id === 'oak' && !r.quest && !r.gift) {
+    const filed = fileSurvey(field.survey, game, () => save());
+    if (filed !== null) {
+      sync();
+      return dialog(
+        name,
+        filed
+          ? 'Oak sets your four pages side by side. “Same trail, different choices. That’s the part a Pokédex count can’t tell us.” He signs the wildlife notebook and presses the Pallet field stamp into the paper.'
+          : `Oak keeps the four notes together, but the report hasn’t been filed. ${saveWarning()}`,
+        actor,
+      );
+    }
+  }
+  if (r.shop || r.dayCare) {
+    currentModal = r.dayCare ? 'daycare' : 'shop';
+    ui.panel(currentModal, game);
   } else {
-    sound.fx(r.healed ? 'heal' : r.gift ? 'catch' : r.quest ? 'badge' : 'talk');
+    const cues = rewardCues(id, r, game.party.length);
+    if (cues.length) sound.music.events(cues);
+    else sound.fx('talk');
     dialog(name, r.text, actor);
   }
   save();
@@ -489,14 +699,17 @@ function talk() {
     dispatch('close');
     return;
   }
-  nearest();
-  if (!near) {
-    ui.toast('Approach a person, door, sign or wild Sloppymon.');
-    return;
+  const requested = nearest(near);
+  if (!requested) {
+    if (!near) ui.toast('Approach a person, door, sign or wild Pokémon.');
+    return; // A different or newly arrived prompt needs its own press.
   }
-  const { kind, v } = near;
+  if (pallet.act(requested)) return; // PALLET: only handles local opening actions.
+  const { kind, v } = requested;
+  if (lavender.act(kind, v)) return;
   if (kind === 'building') return enterRoom(v);
   if (kind === 'exit') return leaveRoom();
+  if (hideout.act(kind, v)) return;
   if (kind === 'person')
     return service(
       v.id,
@@ -505,10 +718,12 @@ function talk() {
       v,
       !v.species && world.npcs.find((n) => n.id === v.id)?.obj,
     );
-  if (kind === 'company')
+  if (kind === 'company') {
+    if (v.encounter) return service(v.encounter, v.name, null, v);
     return v.team ? challenge(v, v.obj) : dialog(v.name, v.text, !v.species && v.obj);
+  }
   if (kind === 'spot') {
-    // A Sloppymon Center's computer opens the storage boxes; anything else is read.
+    // A Pokémon Center's computer opens the storage boxes; anything else is read.
     if (v.action === 'storage') return dispatch('storage-pc');
     if (v.action === 'floor') return changeFloor(v);
     return dialog(v.name || room.label, v.text);
@@ -522,15 +737,16 @@ function talk() {
       world.room?.patron,
     );
   if (kind === 'wild') {
-    const r = encounter(game, v.biome, Math.random, v.species);
+    const r = encounter(game, v.biome, Math.random, v.species, v.temperament);
     if (game.battle) {
-      v.hidden = world.time + 38;
+      v.hidden = world.wildTime + 38;
       enterBattle(r.text, v);
     }
     return;
   }
   if (kind === 'site') {
     const r = useSite(game, field, v);
+    if (r.room) return enterRoom(r.room);
     if (r.encounter) {
       const start = interact(game, r.interactionId || v.id);
       if (game.battle) {
@@ -539,7 +755,9 @@ function talk() {
       }
       dialog(v.name, start.text);
     } else {
-      sound.fx(r.gift ? 'catch' : r.ok ? 'badge' : 'talk');
+      const cues = rewardCues(v.id, r);
+      if (cues.length) sound.music.events(cues);
+      else sound.fx('talk');
       dialog(r.speaker || v.name, r.text);
     }
     setPrompt(null);
@@ -564,7 +782,7 @@ function talk() {
         : t
           ? townLore[t.id]
           : v.label === 'ROUTE 1'
-            ? 'North: Viridian City and the Sloppy Mart. South: Pallet Town and Oak’s Laboratory.'
+            ? 'North: Viridian City and the Poké Mart. South: Pallet Town and Oak’s Laboratory.'
             : v.label === 'MT. MOON'
               ? 'Cross under the stone arches to reach Cerulean City.'
               : 'The northern trail runs through Viridian Forest to Pewter City.',
@@ -578,11 +796,13 @@ function talk() {
     }
     world.cheer();
     save();
-    return dialog('Ickatchu', pikaNote(game, field, placeAt(game.player.x, game.player.z).name));
+    return dialog('Pikachu', pikaNote(game, field, placeAt(game.player.x, game.player.z).name));
   }
 }
 function travel(id, byFerry = false) {
   if (!playing || game.battle || locked) return;
+  if(spinner.active)return ui.toast('Finish the spinner ride before travelling.');
+  if (palletPending(game.flags)) return ui.toast(objective(game)); // PALLET: no map bypass.
   if (!Object.hasOwn(townById, id) || (!byFerry && !visited.has(id))) {
     ui.toast('Discover this town on foot first.');
     return;
@@ -604,9 +824,13 @@ function travel(id, byFerry = false) {
 // A turn is acted out beat by beat (src/turn.js): each move, fall, switch and thrown ball has
 // its own moment on the stage and its own line in the text box, and the status plates follow.
 // The rules have already finished the turn and the game is saved; this is only the telling.
+const evolutionView = createEvolutionView(root),
+  battleEntry = createBattleEntry(root);
 let turnTimers = [];
 const later = (seconds, fn) => turnTimers.push(setTimeout(fn, seconds * 1000));
 function stopTurn() {
+  battleEntry.close();
+  evolutionView.reset();
   turnTimers.forEach(clearTimeout);
   turnTimers = [];
   locked = false;
@@ -628,27 +852,41 @@ const voice = (beat) =>
         heal: 'heal',
       }[beat.kind] || null;
 function fight(cmd) {
-  if (!playing || !game.battle || locked || !cmd) return;
-  const beforeBadges = game.badges.length,
+  if (!playing || !game.battle || locked || battleEntry.active || !cmd) return;
+  const bout = game.battle,
+    beforeBadges = game.badges.length,
+    wasChampion = game.flags.champion,
+    newDexPage = !game.dex.caught.includes(game.battle.enemy.species),
     // What the status plates show while the turn is told: the fight as it stood before it.
     shown = { party: structuredClone(game.party), battle: structuredClone(game.battle) };
-  const result = battleAction(game, cmd);
+  const result = battleAction(game, cmd, Math.random, { expShare: expShare.enabled });
   if (!result.ok) {
     ui.battle(game, result.text);
     return;
   }
+  sound.music.endPreview();
+  returningFromBlackout = result.outcome === 'blackout';
+  if (returningFromBlackout) centerReturn = registeredCenter(game, buildings)?.id ?? null;
+  if (result.outcome === 'won') registerInduction(field, game, wasChampion, playTime);
+  if (game.badges.length > beforeBadges) field.bond = Math.min(255, field.bond + 8);
   save();
+  evolutionView.record(bout, result);
   locked = true;
   const { acted, told } = script(result.beats, !game.battle),
     won = result.outcome === 'won' || result.outcome === 'caught',
-    plates = (text) =>
-      ui.battle({ ...game, party: shown.party, battle: shown.battle }, text, { busy: true });
+    levelGain = shown.party.some((m, i) => (game.party[i]?.level || 0) > m.level),
+    finalFaint = acted.findLast((b) => b.kind === 'faint' && b.side === 'foe'),
+    plates = (text, beat) =>
+      ui.battle({ ...game, party: shown.party, battle: shown.battle }, text, {
+        busy: true,
+        ball: beat.kind === 'ball',
+      });
   let at = 0;
   for (const beat of acted) {
     beat.trainer = !!shown.battle.trainer;
     later(at, () => {
-      world.battle.play(beat);
-      plates(lead(beat) || beat.text);
+      world.battle.play(beat, () => performance.now() / 1000);
+      plates(lead(beat) || beat.text, beat);
     });
     const sounds = voice(beat);
     if (sounds)
@@ -664,8 +902,18 @@ function fight(cmd) {
     // The bars move when the blow lands; a ball gives its answer when it has settled.
     later(at + impact(beat, reduced), () => {
       showBeat(shown, beat);
-      plates(beat.text);
-      if (beat.kind === 'ball' && beat.caught) sound.fx('catch');
+      plates(beat.text, beat);
+      if (beat === finalFaint) {
+        if (result.outcome === 'won') {
+          stagedBattleMusic = victoryCue(shown.battle);
+          sound.music.select(stagedBattleMusic);
+        }
+        if (levelGain) sound.music.events(['SFX_LEVEL_UP']);
+      }
+      if (beat.kind === 'ball' && beat.caught)
+        sound.music.events(
+          newDexPage ? ['SFX_CAUGHT_MON', 'SFX_DEX_PAGE_ADDED'] : ['SFX_CAUGHT_MON'],
+        );
     });
     at += beatSeconds(beat, reduced);
   }
@@ -685,36 +933,83 @@ function fight(cmd) {
       );
       ui.battle(game, told);
     } else {
+      stagedBattleMusic = null;
+      const labExit = room?.id === 'oak-lab' && shown.battle.opponentId === 'blue' && game.flags.pallet === 'walking';
+      reportMusic =
+        result.outcome !== 'won' || labExit
+          ? null
+          : !wasChampion && game.flags.champion
+            ? SCENE_CUES['champion-induction']
+            : victoryCue(shown.battle);
+      if (reportMusic) sound.music.select(reportMusic);
+      if (result.outcome === 'won' && trainerFor(shown.battle.opponentId)?.gift)
+        sound.music.events(['SFX_GET_ITEM_1'], true);
       world.battle.leave();
+      if ((won && room?.present) || labExit) world.roomSet(room, roomFloor);
+      if (labExit) sound.music.previewUntilInput(SCENE_CUES['rival-exit']);
       ui.battle(null);
       if (result.outcome === 'blackout') {
         if (room) leaveRoom(true);
         world.resetCamera();
+        returningFromBlackout = false;
       }
       if (game.badges.length > beforeBadges) {
-        field.bond = Math.min(255, field.bond + 8);
         world.cheer();
-        sound.fx('badge');
+        const id = badgeCue(shown.battle.opponentId);
+        if (id) sound.music.events([id], true);
       }
       travelSteps = -7;
       nextEncounter = 12 + Math.random() * 18;
       ui.close();
+      if (centerReturn && admitCenterReturn()) { sync(); save(); return; }
       dialog(
-        game.flags.champion && result.outcome === 'won'
+        !wasChampion && game.flags.champion && result.outcome === 'won'
           ? 'Hall of Fame'
           : game.badges.length > beforeBadges
             ? 'Badge earned'
             : result.outcome === 'caught'
-              ? 'Sloppydex updated'
+              ? 'Pokédex updated'
               : 'Battle report',
         told,
       );
     }
     sync();
     save();
+    if (!game.battle) evolutionView.show(bout, reduced, world.low);
   });
 }
+function chooseLocalMusic() {
+  sound.unlock(); // Called only by the Options button; never request audio on page load.
+  if (!packPicker) {
+    packPicker = document.createElement('input');
+    packPicker.type = 'file';
+    packPicker.multiple = true;
+    packPicker.accept = '.json,.wav';
+    packPicker.hidden = true;
+    packPicker.id = 'local-music-files';
+    packPicker.onchange = async () => {
+      const files = Array.from(packPicker.files || []);
+      packPicker.value = '';
+      if (!files.length) return;
+      try {
+        if (!(await sound.importPack(files))) return;
+        packMessage = 'Local pack active for this tab.';
+      } catch (err) {
+        packMessage = 'Not loaded: ' + String(err.message || 'invalid pack').slice(0, 120);
+      }
+      sync();
+    };
+    document.body.append(packPicker);
+  }
+  packPicker.click(); // No form, remote URL, upload or storage write.
+}
 function dispatch(action, payload) {
+  if (interrupted) return;
+  if (centerCare.active) { if (action === 'interact') centerCare.input(); return; }
+  if (action === 'skip-ball-detail') {
+    if (locked) world.battle.skipBallDetail();
+    return;
+  }
   if (action === 'menu-sound') {
     if (!mute) {
       if (sound.ctx?.state !== 'running') sound.unlock();
@@ -724,15 +1019,27 @@ function dispatch(action, payload) {
   }
   if (action === 'prologue' && !playing) {
     sound.unlock();
-    opening.open(!!readSave());
+    opening.open(); // Title preview, never a save or a substitute for New Game.
     return;
   }
   if (action === 'new' || action === 'continue') return start(action);
+  if (action === 'music-files') return chooseLocalMusic();
+  if (action === 'music-reset') {
+    sound.resetPack();
+    packMessage = 'Built-in stand-in restored.';
+    sync();
+    return;
+  }
   if (action === 'sound') {
     mute = !mute;
     sound.unlock();
     sound.setMute(mute);
     prefsSave();
+    sync();
+    return;
+  }
+  if (action === 'exp-share') {
+    expShare.set(payload);
     sync();
     return;
   }
@@ -752,6 +1059,7 @@ function dispatch(action, payload) {
     return;
   }
   if (action === 'close') {
+    reportMusic = null;
     if (photo) {
       photo = false;
       ui.photo(false);
@@ -759,6 +1067,7 @@ function dispatch(action, payload) {
     } else {
       ui.close();
       currentModal = '';
+      lavender.finishEscort();
     }
     sync();
     return;
@@ -767,16 +1076,16 @@ function dispatch(action, payload) {
   if (action === 'battle') return fight(payload);
   if (game.battle || locked) return;
   if (action === 'save') {
-    const written = save();
+    const written = save(true);
     if (written) sound.fx('save');
-    dialog(
-      'Save',
-      written
-        ? 'Your game was saved.'
-        : 'Your game could not be saved. Free space or allow local storage, then try again.',
-    );
+    dialog('Save', written ? (spinner.active?'Game saved at the safe footing before this arrow.':'Your game was saved.') : saveWarning());
     return;
   }
+  if(spinner.active && blockedRideAction(true,action,ui.isModal())) {
+    if(action==='travel')ui.toast('Finish the spinner ride before travelling.');
+    return;
+  }
+  if (action === 'play-flute') return lavender.play();
   if (action === 'cry') {
     sound.cry(recordFor(payload));
     return;
@@ -795,6 +1104,21 @@ function dispatch(action, payload) {
     ui.photo(photo);
     setPrompt(null);
     sync();
+    return;
+  }
+  if (action === 'care-board' || action === 'care-collect') {
+    if (room?.service !== 'day-care' || currentModal !== 'daycare' || !ui.isModal()) return;
+    // A receipt transfers ownership. If browser storage refuses it, put every party slot
+    // and every coin back where it was; never report a successful handover without a save.
+    const before = { party: [...game.party], dayCare: game.dayCare, money: game.money };
+    const result = action === 'care-board' ? boardPartner(game, payload) : collectPartner(game);
+    let text = result.text;
+    if (result.ok && !save()) {
+      Object.assign(game, before);
+      text = `I couldn’t save the receipt. No Pokémon or money changed hands. ${saveWarning()}`;
+    }
+    sync();
+    dialog(sourceName(room), text, world.room.patron);
     return;
   }
   if (action === 'storage-pc') {
@@ -853,7 +1177,7 @@ function movement(dt) {
       if (Math.abs(a[3]) > 0.16) world.pitch = clamp(world.pitch + a[3] * dt * 0.9, 0.05, 1.06);
     }
     const b = !!gamepad.buttons[0]?.pressed;
-    if (b && !padA) dispatch('interact');
+    if (b && !padA) battleEntry.active ? battleEntry.close() : dispatch('interact');
     padA = b;
   }
   if (!playing || game.battle || locked || ui.isModal() || photo) return;
@@ -862,6 +1186,19 @@ function movement(dt) {
   ax +=
     (+keys.has('KeyD') || +keys.has('ArrowRight')) - (+keys.has('KeyA') || +keys.has('ArrowLeft'));
   az += (+keys.has('KeyS') || +keys.has('ArrowDown')) - (+keys.has('KeyW') || +keys.has('ArrowUp'));
+  const board = world.room?.spinner;
+  if (board && spinner.active) {
+    const moved = spinner.advance(roomPos, dt, (x, z) => world.canMove(x, z), reduced, ax, az);
+    facing = moved.face;
+    groundSpeed = moved.travelled / Math.max(0.001, dt);
+    if (moved.done) {
+      const brake = board.brakes[spinner.inspect().last.stop.join(',')];
+      ui.toast(moved.blocked ? 'Track stopped. Walk back or choose another lane.' : `${brake || 'Brake'} · choose your next step.`);
+      save();
+    }
+    return; // No voluntary step, interaction, Day Care distance or battle during transport.
+  }
+  if (board && !spinner.mayWalk(ax, az)) return;
   let len = Math.hypot(ax, az);
   if (len < 0.04) return;
   const surface = room ? roomPos : game.player,
@@ -876,10 +1213,27 @@ function movement(dt) {
     surf = game.badges.includes('Soul Badge');
   let prevX = surface.x,
     prevZ = surface.z;
-  if (world.canMove(surface.x + dx, surface.z, surf)) surface.x += dx;
-  if (world.canMove(surface.x, surface.z + dz, surf)) surface.z += dz;
+  if (board) {
+    if (manualSpinnerStep(board, spinner, surface, dx, dz, (x, z) => world.canMove(x, z), facing)) {
+      setPrompt(null);
+      save(); // Last player-controlled footing, not the destination or a half-completed gate.
+      return;
+    }
+  } else {
+    const canCross = room?.id !== 'game-corner' || roomFloor !== 2 || b1Walk(surface, {x: surface.x + dx, z: surface.z});
+    if (canCross && world.canMove(surface.x + dx, surface.z, surf)) surface.x += dx;
+    if (world.canMove(surface.x, surface.z + dz, surf)) surface.z += dz;
+  }
   const dist = Math.hypot(surface.x - prevX, surface.z - prevZ);
   if (dist > 1e-4) {
+    if (pallet.step(surface, prevX, prevZ)) return; // PALLET: grass boundary / lab exit.
+    walkDayCare(game, dist);
+    if (room?.id === 'tower') {
+      // Hide an occluded conversation on the crossing frame, not at the next 10 Hz HUD poll.
+      // The separate check at button press still confirms the actual offered target.
+      if (near?.kind === 'company' && !roomSpeechClear(world.room, surface, near)) setPrompt(null);
+      if (lavender.step({x:prevX,z:prevZ}, surface, world.room)) return;
+    }
     const want = Math.atan2(surface.x - prevX, surface.z - prevZ);
     facing += Math.atan2(Math.sin(want - facing), Math.cos(want - facing)) * Math.min(1, dt * 16);
     speedMotion = run ? 1.52 : 0.9;
@@ -937,7 +1291,7 @@ function controls() {
   window.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const editing = /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName);
-    if (editing) return;
+    if (editing || root.inert || ui.isModal()) return;
     if (e.code === 'Escape') {
       e.preventDefault();
       if (photo || ui.isModal() || game.battle) dispatch('close');
@@ -1007,7 +1361,7 @@ function controls() {
   window.addEventListener('pagehide', save);
   let drag = null;
   canvas.addEventListener('pointerdown', (e) => {
-    if (!playing || game.battle || ui.isModal()) return;
+    if (!playing || game.battle || ui.isModal() || drag || e.button !== 0) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
     try {
       canvas.setPointerCapture(e.pointerId);
@@ -1026,6 +1380,7 @@ function controls() {
   };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('lostpointercapture', up);
   canvas.addEventListener(
     'wheel',
     (e) => {
@@ -1037,23 +1392,63 @@ function controls() {
   );
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 }
-function fail(e) {
-  console.error(e);
+function recoveryScreen(title, message) {
+  interrupted = true;
+  stopTurn();
+  sound.setMute(true);
+  for (const el of boot.parentElement.children) if (el !== boot) el.inert = true;
   boot.hidden = false;
+  boot.setAttribute('role', 'alertdialog');
+  boot.setAttribute('aria-modal', 'true');
+  boot.setAttribute('aria-labelledby', 'recovery-title');
   boot.replaceChildren();
   const h = document.createElement('h1');
-  h.textContent = 'Sloppymon Yellow could not start';
+  h.id = 'recovery-title';
+  h.textContent = title;
   const p = document.createElement('p');
-  p.textContent = /webgl|context/i.test(String(e))
-    ? 'Kanto needs WebGL 2. Enable hardware acceleration in your browser, then reload.'
-    : 'A game resource did not load. Reload the page or restart the local server.';
+  p.textContent = message;
   const b = document.createElement('button');
   b.textContent = 'Reload adventure';
   b.onclick = () => location.reload();
   boot.append(h, p, b);
+  b.focus();
 }
+function fail(e) {
+  console.error(e);
+  if (interrupted) return;
+  recoveryScreen(
+    playing ? 'The adventure was interrupted' : 'SloppyMon could not start',
+    /webgl|context/i.test(String(e))
+      ? 'Kanto needs WebGL 2. Enable hardware acceleration in your browser, then reload.'
+      : 'A game resource did not load. Reload the page to try again.',
+  );
+}
+canvas.addEventListener('webglcontextlost', (event) => {
+  event.preventDefault();
+  if (interrupted) return;
+  const message = !playing
+    ? 'Reload the adventure to restart the 3D display.'
+    : save(true)
+      ? 'Your journey was saved. Reload the adventure, then choose CONTINUE.'
+      : `The current session could not be saved. ${saveWarning()}`;
+  recoveryScreen('The 3D display was interrupted', message);
+});
+// Only the recovery button owns unmodified keys while the game is stopped.
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (!interrupted || event.ctrlKey || event.altKey || event.metaKey) return;
+    event.stopImmediatePropagation();
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      boot.querySelector('button')?.focus();
+    }
+  },
+  true,
+);
 function loop(ms) {
   try {
+    if (interrupted) return;
     if (document.hidden) {
       stamp = ms;
       requestAnimationFrame(loop);
@@ -1065,14 +1460,32 @@ function loop(ms) {
     clock += dt;
     if (opening?.active) {
       opening.frame(dt, reduced);
-      sound.tick('pallet', 0, clock, opening.phase > 1);
+      sound.tick(
+        SCENE_CUES[opening.musicScene],
+        null,
+        0,
+        clock,
+        true,
+      );
       requestAnimationFrame(loop);
       return;
     }
+    let wildActive = false;
     if (playing) {
       daySeconds += dt;
       playTime += raw;
       movement(dt);
+      wildActive =
+        !palletPending(game.flags) && !room && !game.battle && !world.battle.active && !locked && !photo && !ui.isModal();
+      if (wildActive) {
+        const chaser = world.stepWildlife(game.player, dt);
+        if (chaser)
+          ui.toast((touch) =>
+            touch
+              ? `${chaser.species} is giving chase! Hold B to run, or stop and tap A to meet it.`
+              : `${chaser.species} is giving chase! Hold Shift to run, or stop and press E to meet it.`,
+          );
+      }
       if (clock > lastSeconds + 0.1) {
         lastSeconds = clock;
         updatePlace();
@@ -1085,6 +1498,7 @@ function loop(ms) {
     lastView = {
       state: game,
       field,
+      wildActive,
       title: !playing,
       local: room ? roomPos : game.player,
       move: speedMotion,
@@ -1096,14 +1510,38 @@ function loop(ms) {
       marker: near && near.kind !== 'buddy' && !ui.isModal() ? near : null,
       daySeconds,
     };
-    world.render(lastView, dt, raw);
-    if (playing)
+    if (centerCare.active) centerCare.frame(dt, daySeconds);
+    else world.render(lastView, dt, raw);
+    if (wildActive) {
+      const type = observer.step(field.survey, world.nearWild, dt, inNotebookView, noteLocation);
+      if (type) {
+        const page = field.survey.pages[type];
+        if (save())
+          ui.toast(
+            `Field note: ${page.species} ${trailQuestions[type].verb}. Trainer Card → Wildlife notebook.`,
+          );
+      }
+    } else observer.reset();
+    if (playing) {
+      const place = placeAt(game.player.x, game.player.z);
+      const cue =
+        (evolutionView.active && SCENE_CUES.evolution) || stagedBattleMusic ||
+        reportMusic ||
+        mapCue(
+          place,
+          room,
+          roomFloor,
+          world.waterborne,
+          onGangway(field, game.player, berth, helm),
+        );
       sound.tick(
-        game.battle ? 'battle' : placeAt(game.player.x, game.player.z).biome || 'pallet',
+        cue,
+        stagedBattleMusic ? 'battle' : place.biome || 'town',
         speedMotion,
         clock,
         !!room,
       );
+    } else sound.tick(SCENE_CUES.title, null, 0, clock, true);
     requestAnimationFrame(loop);
   } catch (e) {
     fail(e);
@@ -1113,7 +1551,18 @@ function loop(ms) {
 function diagnostics() {
   return {
     ready: !!world,
+    camera: world
+      ? {
+          eye: world.cam.position.toArray(),
+          target: world.target.toArray(),
+          yaw: world.yaw,
+          pitch: world.pitch,
+        }
+      : null,
+    inputHints: ui?.touchHints() ? 'touch' : 'keys',
+    centerCare: centerCare.inspect(),
     playing,
+    music: sound.music.status(),
     frames: world?.frames || 0,
     mode: world?.battle.active ? 'battle' : !playing ? 'title' : room ? 'interior' : 'field',
     x: +game.player.x.toFixed(2),
@@ -1123,6 +1572,10 @@ function diagnostics() {
     near: near?.v?.id || near?.v?.species || near?.kind,
     room: room?.id || null,
     floor: room ? roomFloor : null,
+    spinner: world?.room?.spinner ? {...spinner.inspect(), reduced, modelYaw:world.red.rotation.y} : null,
+    // Read-only: these are actual mesh visibility values, not projected quest flags.
+    hideoutPieces: room?.id === 'game-corner' ? Object.fromEntries(world.room.obj.children
+      .filter(o => o.userData.hideoutPart).map(o => [o.userData.hideoutPart, o.visible])) : null,
     // The floor plan of the room the player is in, for the playtest to find its way.
     roomPlan:
       room && world?.room
@@ -1139,6 +1592,21 @@ function diagnostics() {
     parcel: !!game.flags.parcel,
     dex: !!game.flags.dex,
     foe: game.battle?.enemy.species || null,
+    foeTemperament: game.battle?.enemy.temperament || null,
+    wildlife:
+      !world || room || game.battle
+        ? []
+        : world.nearWild.map((e) => ({
+            key: e.key,
+            species: e.species,
+            temperament: e.temperament,
+            behavior: e.behavior,
+            x: +e.x.toFixed(3),
+            z: +e.z.toFixed(3),
+            homeX: e.baseX,
+            homeZ: e.baseZ,
+          })),
+    following: !!(playing && world?.buddy.visible && !world.battle.active && !opening?.active),
     party: game.party.map((m) => m.species),
     badges: [...game.badges],
     photo,
@@ -1162,14 +1630,12 @@ function diagnostics() {
     ui = createUI(root, dispatch, atlas);
     specimens = new Specimens(root);
     bearing = navigatorHUD($('#game'));
-    opening = new Opening(world, root, sound, (begin) => {
-      if (begin) start('new');
-      else {
-        ui.title(!!readSave());
-        sync();
-      }
+    opening = new Opening(world, root, sound, () => {
+      sound.music.clearEvents();
+      showTitle();
+      sync();
     });
-    ui.title(!!readSave());
+    showTitle();
     sync();
     controls();
     Object.defineProperty(window, 'kantoDiagnostics', { value: diagnostics });

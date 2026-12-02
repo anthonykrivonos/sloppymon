@@ -63,8 +63,8 @@ describe('field journal, shops and roster', () => {
     expect(s.version).toBe(VERSION);
     expect(s.player).toMatchObject({ x: 0, z: 99 });
     expect(s.party).toHaveLength(1);
-    expect(s.party[0]).toMatchObject({ species: 'Ickatchu', level: 5 });
-    expect(s.dex).toEqual({ seen: ['Ickatchu'], caught: ['Ickatchu'] });
+    expect(s.party[0]).toMatchObject({ species: 'Pikachu', level: 5 });
+    expect(s.dex).toEqual({ seen: ['Pikachu'], caught: ['Pikachu'] });
     expect(s.battle).toBeNull();
     expect(objective(s)).toMatch(/Viridian/);
     expect(interact(s, 'oak').text).toMatch(/parcel/i);
@@ -75,7 +75,7 @@ describe('field journal, shops and roster', () => {
     interact(s, 'mart');
     expect(s.flags.parcel).toBe(true);
     expect(s.bag.balls).toBe(0);
-    expect(interact(s, 'oak').text).toMatch(/8 Sloppy Balls/);
+    expect(interact(s, 'oak').text).toMatch(/8 Poké Balls/);
     interact(s, 'oak');
     expect(s.bag.balls).toBe(8);
     expect(s.flags.dex).toBe(true);
@@ -84,11 +84,11 @@ describe('field journal, shops and roster', () => {
     expect(interact(s, 'museum').text).toMatch(/Mankey/);
     expect(interact(s, 'not-on-map').text.length).toBeGreaterThan(0);
   });
-  test('the Sloppy Mart charges exactly once, rejects invalid or unaffordable purchases', () => {
+  test('the Poké Mart charges exactly once, rejects invalid or unaffordable purchases', () => {
     const s = registered(),
       before = s.money;
     expect(interact(s, 'mart').shop).toBe(true);
-    expect(buy(s, 'Sloppy Ball', 2).ok).toBe(true);
+    expect(buy(s, 'Poké Ball', 2).ok).toBe(true);
     expect(s.money).toBe(before - 2 * SHOP.balls.price);
     expect(s.bag.balls).toBe(10);
     expect(buy(s, 'potion').ok).toBe(true);
@@ -135,7 +135,7 @@ describe('field journal, shops and roster', () => {
   });
   test('every field-guide species has a reachable catch, gift, or evolution', () => {
     const reachable = new Set([
-      'Ickatchu',
+      'Pikachu',
       'Snorlax',
       'Bulbasaur',
       'Charmander',
@@ -199,7 +199,7 @@ describe('field journal, shops and roster', () => {
     s.flags.champion = true;
     expect(objectiveTarget(s)).toBeNull();
   });
-  test('early counter, Sloppydex uniqueness, six-member party, storage swaps and deposit guard', () => {
+  test('early counter, Pokédex uniqueness, six-member party, storage swaps and deposit guard', () => {
     const s = registered();
     encounter(s, 'route2', () => 0.99);
     expect(s.battle.enemy.species).toBe('Mankey');
@@ -216,7 +216,7 @@ describe('field journal, shops and roster', () => {
     }
     expect(s.party).toHaveLength(6);
     expect(s.box).toHaveLength(1);
-    expect(s.dex.caught).toEqual(['Ickatchu', 'Mankey', 'Pidgey']);
+    expect(s.dex.caught).toEqual(['Pikachu', 'Mankey', 'Pidgey']);
     expect(swapBox(s, 0, 1).ok).toBe(true);
     expect(s.box[0].species).toBe('Mankey');
     expect(deposit(s, 0).ok).toBe(true);
@@ -254,7 +254,7 @@ describe('field journal, shops and roster', () => {
 describe('turn resolution and campaign events', () => {
   test('type chart handles double weaknesses, dual-type immunities and STAB; moves spend PP against an immunity', () => {
     expect(typeEffectiveness('electric', 'Onix')).toBe(0);
-    expect(typeEffectiveness('ground', 'Ickatchu')).toBe(2);
+    expect(typeEffectiveness('ground', 'Pikachu')).toBe(2);
     expect(typeEffectiveness('ground', 'Pidgey')).toBe(0);
     expect(typeEffectiveness('water', 'Rhydon')).toBe(4);
     expect(typeEffectiveness('ice', 'Dragonite')).toBe(4);
@@ -333,7 +333,7 @@ describe('turn resolution and campaign events', () => {
   test('shared XP evolves and records partners, keeps fainted partners fainted', () => {
     const s = registered();
     s.party = [
-      createMonster('Ickatchu', 20),
+      createMonster('Pikachu', 20),
       createMonster('Caterpie', 6),
       createMonster('Rattata', 5),
     ];
@@ -348,7 +348,7 @@ describe('turn resolution and campaign events', () => {
     expect(caterpie.hp).toBeGreaterThan(0);
     expect(s.party[2].hp).toBe(0);
   });
-  test('gifts are one-time, badge gated and stored when full; Rockets unlock the catchable sleeping Snorlax', () => {
+  test('gifts are one-time, badge gated and stored when full; the shared Rocket battle never awards a Flute', () => {
     const s = registered();
     expect(interact(s, 'gift-squirtle').gift).toBeUndefined();
     expect(interact(s, 'snorlax').started).not.toBe(true);
@@ -366,13 +366,10 @@ describe('turn resolution and campaign events', () => {
     interact(s, 'jessie');
     expect(s.battle.trainer).toBe('Jessie & James');
     winFixture(s);
-    expect(s.flags.flute).toBe(true);
-    expect(interact(s, 'snorlax').started).toBe(true);
-    action(s, 'run');
+    expect(s.flags.jessie).toBe(true);
+    expect(s.flags.flute).toBe(false);
+    expect(deserialize(serialize(s)).flags.flute).toBe(false);
     expect(s.flags.snorlax).toBe(false);
-    interact(s, 'snorlax');
-    expect(action(s, 'ball').outcome).toBe('caught');
-    expect(s.flags.snorlax).toBe(true);
     expect(interact(s, 'snorlax').started).not.toBe(true);
   });
 });
@@ -432,7 +429,7 @@ describe('saves', () => {
     expect(out.money).toBe(s.money);
     expect(out.flags.champion).toBe(false);
     expect(out.player).toMatchObject({ x: 0, z: 99 });
-    expect(out.dex.caught).toEqual(['Ickatchu']);
-    expect(out.party[0]).toEqual(createMonster('Ickatchu', 5));
+    expect(out.dex.caught).toEqual(['Pikachu']);
+    expect(out.party[0]).toEqual(createMonster('Pikachu', 5));
   });
 });

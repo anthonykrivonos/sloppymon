@@ -1,0 +1,300 @@
+/* These two black panels move; the game surface does not. The diagonal negative space
+   between their inner edges is always clear, including on narrow and short screens. */
+.be-plane {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  color: #e0f8d0;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: manipulation;
+  --be-rise: clamp(32px, 9dvh, 84px);
+  --be-x: max(18px, env(safe-area-inset-left));
+  --be-right: max(18px, env(safe-area-inset-right));
+  font:
+    600 16px/1.2 ui-monospace,
+    monospace;
+}
+.be-plane::backdrop {
+  background: transparent;
+}
+.be-covered .pk-fight,
+.be-covered .pk-placeboard {
+  visibility: hidden;
+}
+.be-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: #000;
+  box-sizing: border-box;
+}
+.be-north {
+  top: 0;
+  padding: calc(max(12px, env(safe-area-inset-top)) + 8px) var(--be-right)
+    calc(var(--be-rise) + 14px) var(--be-x);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--be-rise)), 0 100%);
+}
+.be-south {
+  bottom: 0;
+  padding: calc(var(--be-rise) + 14px) var(--be-right) max(16px, env(safe-area-inset-bottom))
+    var(--be-x);
+  clip-path: polygon(0 var(--be-rise), 100% 0, 100% 100%, 0 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.be-category,
+.be-bill small {
+  font:
+    400 clamp(11px, 1.8vw, 15px)/1.2 PocketInk,
+    ui-monospace,
+    monospace;
+  color: #a7d992;
+}
+.be-category {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.be-category::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 7px;
+  transform: skewX(-27deg);
+  background: #88c070;
+  margin-right: 8px;
+}
+.be-plane h2 {
+  margin: 6px 0 0;
+  font:
+    900 italic clamp(34px, 9.8vw, 83px)/1.04 system-ui,
+    sans-serif;
+  letter-spacing: -0.04em;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.be-copy {
+  position: relative;
+  z-index: 1;
+  max-width: min(85%, 1000px);
+}
+.be-rails {
+  position: absolute;
+  right: calc(var(--be-right) + 5px);
+  top: max(15px, env(safe-area-inset-top));
+  width: 37px;
+  height: 18px;
+  background: repeating-linear-gradient(120deg, transparent 0 6px, #49715b 6px 10px);
+}
+.be-plane[data-kind='champion'] .be-rails,
+.be-plane[data-kind='league'] .be-rails {
+  width: 64px;
+  background: repeating-linear-gradient(120deg, transparent 0 8px, #a7d992 8px 13px);
+}
+.be-plane[data-kind='wild'] {
+  --be-rise: clamp(31px, 7.5dvh, 72px);
+}
+.be-plane[data-kind='gym'] .be-category::before,
+.be-plane[data-kind='champion'] .be-category::before {
+  box-shadow:
+    5px 0 #000,
+    9px 0 #88c070;
+  margin-right: 17px;
+}
+.be-bill {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.be-bill small {
+  font-size: clamp(9px, 1.75vw, 12px);
+  letter-spacing: 0.025em;
+}
+.be-bill strong {
+  font:
+    700 clamp(17px, 3.7vw, 32px)/1.13 system-ui,
+    sans-serif;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.be-bill span {
+  font-size: clamp(12px, 2.5vw, 18px);
+  color: #c7d9c0;
+}
+.be-controls {
+  position: absolute;
+  z-index: 2;
+  right: var(--be-right);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.be-south {
+  padding-right: calc(var(--be-right) + clamp(150px, 25vw, 240px));
+}
+@media (max-width: 580px) and (orientation: portrait) {
+  .be-south {
+    padding-right: calc(var(--be-right) + 114px);
+    min-height: calc(var(--be-rise) + 114px);
+  }
+}
+.be-plane button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 11px;
+  border: 1px solid #88c070;
+  border-radius: 0;
+  background: #142419;
+  color: #e0f8d0;
+  font:
+    700 clamp(12px, 2vw, 15px)/1.1 ui-monospace,
+    monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.be-plane .be-go {
+  color: #081820;
+  background: #e0f8d0;
+}
+.be-plane button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.be-plane [hidden] {
+  display: none !important;
+}
+.be-plane[data-phase='enter'] .be-north {
+  animation: be-north-in var(--be-in) cubic-bezier(0.18, 0.79, 0.2, 1) both;
+}
+.be-plane[data-phase='enter'] .be-south {
+  animation: be-south-in var(--be-in) cubic-bezier(0.18, 0.79, 0.2, 1) both;
+}
+.be-plane[data-phase='leave'] .be-north {
+  animation: be-north-out var(--be-out) ease-in both;
+}
+.be-plane[data-phase='leave'] .be-south {
+  animation: be-south-out var(--be-out) ease-in both;
+}
+@keyframes be-north-in {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes be-south-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes be-north-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes be-south-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+.be-plane[data-motion='low'] .be-rails,
+.be-plane[data-motion='still'] .be-rails {
+  display: none;
+}
+.be-plane[data-motion='still'] .be-band {
+  animation: none;
+  transform: none;
+}
+@media (max-width: 580px) and (orientation: portrait) {
+  .be-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .be-plane .be-south {
+    align-items: center;
+  }
+  .be-plane h2 {
+    font-size: clamp(32px, 9vw, 49px);
+  }
+}
+/* Trainers stand near the outer edges on the wide duel shot. A shallower header keeps
+   Red's cap and the opposing trainer's face below the diagonal in that shot. */
+@media (min-width: 800px) and (min-height: 550px) {
+  .be-north {
+    --be-rise: clamp(48px, 6.8dvh, 72px);
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-bottom: 36px;
+  }
+  .be-plane h2 {
+    font-size: clamp(38px, 5vw, 62px);
+    margin-top: 4px;
+  }
+}
+@media (max-height: 475px) and (orientation: landscape) {
+  .be-plane {
+    --be-rise: clamp(22px, 6.8dvh, 34px);
+  }
+  .be-north {
+    padding-top: max(7px, env(safe-area-inset-top));
+    padding-bottom: calc(var(--be-rise) + 4px);
+  }
+  .be-south {
+    padding-top: calc(var(--be-rise) + 4px);
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .be-category,
+  .be-bill small {
+    font-size: 10px;
+  }
+  .be-plane h2 {
+    font-size: clamp(24px, 8dvh, 35px);
+    margin-top: 0;
+  }
+  .be-bill strong {
+    font-size: 16px;
+  }
+  .be-bill span {
+    font-size: 11px;
+  }
+  .be-bill {
+    gap: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .be-plane .be-band {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .be-plane .be-band {
+    background: CanvasText;
+    color: Canvas;
+  }
+  .be-plane :is(.be-category, h2, .be-bill small, .be-bill strong, .be-bill span) {
+    color: Canvas;
+  }
+  .be-plane button {
+    border: 2px solid ButtonText;
+  }
+}

@@ -495,7 +495,7 @@ const kinds = {
     box(k.f, c, 0, 3.16, 0.46, 3.4, 0.16, 0.95);
     box(k.f, white, 0, 3.06, 0.48, 3.52, 0.08, 1.0);
     roundSign(k.f, 0, k.h + 0.7, 0.3, 0.8, c, 'flask');
-    plaque(k.f, o.label || 'Sloppymon Lab', 0, 3.11, 0.968, 3.32, 0.26, '#354d60', 0.34);
+    plaque(k.f, o.label || 'Pokémon Lab', 0, 3.11, 0.968, 3.32, 0.26, '#354d60', 0.34);
     // Skylights and a dish on the roof.
     for (const x of [-3.4, -1.7, 1.7, 3.4])
       lit(box(g, stock('glass', '#8fd6f2'), x, k.h + 0.62, -0.6, 1.2, 0.1, 2.6), 0.6);

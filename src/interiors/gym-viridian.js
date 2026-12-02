@@ -161,7 +161,7 @@ export function gymViridian() {
     base: '#8f9a7a',
     gym: 'Viridian Gym',
     plate:
-      'Viridian City Sloppymon Gym. Leader: the name has been filed off the brass. Winners so far: Blue.',
+      'Viridian City Pokémon Gym. Leader: the name has been filed off the brass. Winners so far: Blue.',
   });
   r.box(ink(GOLD, 'south'), 0, 4.2, north + 0.012, hw * 2, 0.1, 0.024, { r: 0, m: 'gloss' });
 
@@ -263,7 +263,7 @@ export function gymViridian() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! The last badge. The leader here has been away for years, and nobody will say his name. Ground Sloppymon, mostly: water and grass go through them like rain through dry earth.',
+    'Hiya, champ in the making! The last badge. The leader here has been away for years, and nobody will say his name. Ground Pokémon, mostly: water and grass go through them like rain through dry earth.',
   );
   r.fighter(WHO.yuji, -4.2, 3.2, 0.8);
   r.fighter(WHO.atsushi, 3.5, -2.7, -0.7);

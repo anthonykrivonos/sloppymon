@@ -1,5 +1,5 @@
 // Red's room: the floor above the kitchen. The bed, the television with the console before it,
-// the PC on its desk, and Ickatchu's basket, which no other version of this room has.
+// the PC on its desk, and Pikachu's basket, which no other version of this room has.
 import { Room, TAU, arc } from './kit.js';
 import { shell, planks, FLOOR } from './shell.js';
 import {
@@ -64,7 +64,7 @@ export function redsRoom() {
   cushion(r, 1.25, -1.35, '#f7d038', -0.4);
   // books and trophies, a wardrobe, posters, toys
   bookcase(r, 2.45, north + 0.24, 1.3, 1.9, { wood: WOOD, seed: 6 });
-  poster(r, -0.55, 2.25, north, 'Ickatchu');
+  poster(r, -0.55, 2.25, north, 'pikachu');
   wardrobe(r, -4.62, 1.7, { ry: Math.PI / 2, wood: WOOD });
   floorBall(r, -1.5, 1.7, 0.95, { y: FLOOR + 0.004, stock: 'linen', feature: 0.002 });
   petBed(r, -3.3, -0.7, '#f7d038', 0.85);
@@ -86,14 +86,14 @@ export function redsRoom() {
     0.6,
     -2.15,
     'Console',
-    'A plumber is frozen in mid-jump on the screen. You could go on from here… but Ickatchu is tapping its foot by the stairs.',
+    'A plumber is frozen in mid-jump on the screen. You could go on from here… but Pikachu is tapping its foot by the stairs.',
     { reach: 1.3, h: 0.7 },
   );
   r.use(
     'Look at the basket',
     -3.3,
     -0.7,
-    'Ickatchu’s basket',
+    'Pikachu’s basket',
     'A yellow blanket with a scorch mark in the shape of a small lightning bolt. Somebody had a dream.',
     { reach: 1.4, h: 0.8 },
   );

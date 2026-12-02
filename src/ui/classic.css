@@ -1,0 +1,233 @@
+@import './pocket-font.css';
+@import './mobile-commentary.css';
+/* A four-shade handheld interface with tile borders and a triangular list cursor. Scope the
+   palette to the interface only: do not put a filter over the full-colour world or title logo. */
+.pk-ui.gb-ui {
+  --ink: #081820;
+  --ink2: #346856;
+  --paper: #e0f8d0;
+  --mist: #88c070;
+  --line: #346856;
+  --red: #346856;
+  --bright: #88c070;
+  --yellow: #88c070;
+  --cyan: #346856;
+  --font: ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font);
+  font-weight: 600;
+}
+.gb-ui .pk-box,
+.gb-ui .pk-plate,
+.gb-ui .pk-field-open button,
+.gb-ui .pk-placeboard,
+.gb-ui .pk-action-pop,
+.gb-ui .pk-choice,
+.gb-ui .pk-start-hint {
+  border: 5px double var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  text-shadow: none;
+}
+.gb-ui
+  :is(
+    .pk-sheet,
+    .pk-start,
+    .pk-plate,
+    .pk-btext,
+    .pk-choices,
+    .pk-speechbox,
+    .pk-placeboard,
+    .pk-toast,
+    .pk-title-choices,
+    .pk-field-open,
+    .fu-prompt,
+    .pk-thumb-buttons,
+    .fu-stick,
+    .pk-photo button
+  ) {
+  filter: url(#sloppy-lcd);
+}
+.gb-ui .pk-title .pk-title-choices {
+  background: var(--paper);
+  border: 6px double var(--ink);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.gb-ui
+  :is(.pk-sheet, .pk-start, .pk-choices, .pk-btext, .pk-plate, .pk-speechbox, .pk-title-choices)
+  :is(
+    button,
+    select,
+    h2,
+    h3,
+    h4,
+    .pk-speaker,
+    .pk-bcaption,
+    .pk-level,
+    .pk-badge-case header,
+    .pk-trainer-pass header
+  ),
+.gb-ui .pk-field-open button,
+.gb-ui .fu-prompt kbd,
+.gb-ui .pk-start header,
+.gb-ui .pk-more,
+.gb-ui .pk-start-hint,
+.gb-ui .pk-edition {
+  font-family: PocketInk, ui-monospace, monospace;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.gb-ui .pk-edition {
+  color: #e0f8d0;
+  text-shadow:
+    1px 1px #081820,
+    -1px 0 #081820,
+    0 -1px #081820;
+}
+.gb-ui .pk-start header,
+.gb-ui .pk-sheet .pk-sheet-head,
+.gb-ui .pk-pass-top,
+.gb-ui .pk-hall-head,
+.gb-ui .pk-map-display header,
+.gb-ui .sv-letterhead {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 0;
+  border-bottom: 3px double var(--paper);
+}
+.gb-ui .pk-row,
+.gb-ui .pk-chip,
+.gb-ui .pk-tabs button,
+.gb-ui .pk-party-slot,
+.gb-ui .pk-badge-case,
+.gb-ui .pk-command,
+.gb-ui .pk-save-summary,
+.gb-ui .pk-atlas,
+.gb-ui .pk-pc-box,
+.gb-ui .pk-cell,
+.gb-ui .pk-summary-art,
+.gb-ui .pk-stat-list,
+.gb-ui .pk-pass-data,
+.gb-ui .pk-lcd,
+.gb-ui .pk-trainer-pass,
+.gb-ui .sv-book,
+.gb-ui .pk-back,
+.gb-ui select,
+.gb-ui kbd {
+  border-radius: 0;
+}
+.gb-ui .pk-body,
+.gb-ui .pk-menu .pk-sheet,
+.gb-ui .pk-start,
+.gb-ui .pk-command-grid,
+.gb-ui .pk-btext,
+.gb-ui .pk-choices,
+.gb-ui .sv-book {
+  background: var(--paper);
+  color: var(--ink);
+}
+.gb-ui .pk-row.pk-current,
+.gb-ui .pk-title-choices .pk-current,
+.gb-ui .pk-start-list .pk-current,
+.gb-ui .pk-chip.pk-current,
+.gb-ui .pk-tabs .on,
+.gb-ui .pk-party-slot.chosen {
+  background: var(--mist);
+  color: var(--ink);
+}
+.gb-ui .pk-cursor {
+  box-sizing: border-box;
+  width: 9px;
+  height: 13px;
+  border: 0;
+  background: var(--ink);
+  clip-path: polygon(
+    0 0,
+    33% 0,
+    33% 18%,
+    66% 18%,
+    66% 36%,
+    100% 36%,
+    100% 64%,
+    66% 64%,
+    66% 82%,
+    33% 82%,
+    33% 100%,
+    0 100%
+  );
+}
+.gb-ui button:focus-visible,
+.gb-ui select:focus-visible,
+.gb-ui [role='button']:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: -3px;
+}
+.gb-ui
+  :is(
+    .pk-start-tip,
+    .pk-footnote,
+    .pk-party-tail,
+    .pk-save-summary,
+    .pk-question,
+    .pk-speechbox p,
+    .pk-bline,
+    .sv-copy p
+  ) {
+  font-family: var(--font);
+}
+.gb-ui .pk-thumb-buttons button,
+.gb-ui .fu-stick {
+  background: #88c070;
+  color: #081820;
+  border: 3px solid #081820;
+  box-shadow:
+    inset 0 0 0 2px #e0f8d0,
+    2px 2px 0 #346856;
+  font-family: PocketInk, monospace;
+}
+.gb-ui .pk-brand {
+  margin: 0;
+  max-width: min(88vw, 520px);
+  filter: none;
+  line-height: 1;
+  text-shadow: none;
+}
+.gb-ui .pk-brand .word {
+  font:
+    400 clamp(36px, 6.3vw, 86px)/1.1 PocketInk,
+    monospace;
+  letter-spacing: -0.05em;
+  color: #ffd73d;
+  -webkit-text-stroke: 1px #18397e;
+  paint-order: stroke fill;
+  text-shadow: 3px 3px #18397e;
+}
+.gb-ui .pk-brand img {
+  display: block;
+  width: min(40vw, 510px);
+  max-width: 100%;
+  height: auto;
+  max-height: 27vh;
+  object-fit: contain;
+  object-position: left center;
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  .gb-ui .pk-brand img {
+    width: min(85vw, 385px);
+    max-height: 21vh;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .gb-ui .pk-brand {
+    max-width: 38vw;
+  }
+  .gb-ui .pk-brand img {
+    width: 100%;
+    max-height: 56vh;
+  }
+  .gb-ui .pk-brand .word {
+    font-size: clamp(24px, 4.55vw, 40px);
+  }
+}

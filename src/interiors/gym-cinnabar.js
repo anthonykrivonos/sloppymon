@@ -215,7 +215,7 @@ export function gymCinnabar() {
     base: '#c08a76',
     gym: 'Cinnabar Gym',
     plate:
-      'Cinnabar Island Sloppymon Gym. Leader: Blaine, the quiz master with the fiery head. Winners so far: Blue.',
+      'Cinnabar Island Pokémon Gym. Leader: Blaine, the quiz master with the fiery head. Winners so far: Blue.',
   });
 
   barrier(r, 1.3, hw, 3.1, 4.7);
@@ -319,7 +319,7 @@ export function gymCinnabar() {
     -2.3,
     -0.85,
     'Quiz machine',
-    'QUESTION: A Sloppy Ball works better on a Sloppymon that has been weakened. — TRUE. The lamp turns green, and a lock that was open anyway clicks.',
+    'QUESTION: A Poké Ball works better on a Pokémon that has been weakened. — TRUE. The lamp turns green, and a lock that was open anyway clicks.',
     { reach: 1.3, h: 2.1 },
   );
   r.use(

@@ -128,12 +128,27 @@
   padding: 4px 8px;
 }
 .pk-sheet[data-page='shop'],
+.pk-sheet[data-page='daycare'],
 .pk-sheet[data-page='save'],
 .pk-sheet[data-page='settings'] {
   width: min(640px, 100%);
 }
 .pk-sheet[data-page='shop'] .pk-sheet-head {
   background: #397e97;
+}
+.pk-sheet[data-page='daycare'] .pk-sheet-head {
+  background: #476451;
+}
+.pk-sheet[data-page='daycare'] .pk-row {
+  width: 100%;
+  min-height: 44px;
+}
+.pk-sheet[data-page='daycare'] .pk-row > span {
+  flex-wrap: wrap;
+}
+.pk-sheet[data-page='daycare'] .pk-row small {
+  flex-basis: 100%;
+  font-weight: 550;
 }
 .pk-shop-money {
   margin-left: auto;
@@ -214,7 +229,8 @@
 .pk-total > b {
   margin: 0;
 }
-.pk-quantity > b {
+.pk-quantity > output {
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   min-width: 3ch;
   text-align: center;
@@ -222,6 +238,12 @@
 .pk-ui .pk-quantity button {
   min-width: 37px;
   font-size: 1em;
+}
+.pk-quantity [aria-disabled='true'] {
+  color: #5b6670;
+  background: #e4e7e5;
+  border-style: dashed;
+  cursor: default;
 }
 .pk-save-summary,
 .pk-key-legend {
@@ -560,5 +582,36 @@
   .pk-dex-ledger {
     height: 40vh;
     min-height: 115px;
+  }
+}
+/* A four-choice saved title fits even a 568 × 320 screen at full thumb height. */
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 950px) {
+  .pk-ui .pk-title-copy {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    left: max(4%, env(safe-area-inset-left));
+    display: grid;
+    grid-template-areas: 'brand menu' 'edition menu' 'hint menu';
+    gap: 0 clamp(12px, 4vw, 38px);
+    align-items: center;
+    justify-items: start;
+  }
+  .pk-title-copy h1 {
+    grid-area: brand;
+    align-self: end;
+  }
+  .pk-title-copy .pk-edition {
+    grid-area: edition;
+  }
+  .pk-title-copy .pk-start-hint {
+    grid-area: hint;
+    align-self: start;
+  }
+  .pk-title-copy .pk-title-choices {
+    grid-area: menu;
+  }
+  .pk-title-choices .pk-row {
+    font-size: 14px;
   }
 }

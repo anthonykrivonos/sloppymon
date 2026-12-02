@@ -8,7 +8,7 @@ import { buildings, people, routes, shore, insideBuilding } from '../src/atlas.j
 import { BIOMES, GYMS, SPECIES } from '../src/core/game.js';
 import { registerNumber } from '../src/specimen.js';
 const bounds = (g) => new T.Box3().setFromObject(g);
-test('every battle species constructs a finite, nonempty, animated 3D actor; Ickatchu has its own articulated model', () => {
+test('every battle species constructs a finite, nonempty, animated 3D actor; Pikachu has its own articulated model', () => {
   for (const s of Object.keys(SPECIES)) {
     const a = makeCreature(s),
       bb = bounds(a);
@@ -20,7 +20,7 @@ test('every battle species constructs a finite, nonempty, animated 3D actor; Ick
     animateActor(a, 3.1, 1, 'attack');
     expect(a.position.toArray()).toEqual([7, 2, -1]);
   }
-  const p = makeCreature('Ickatchu');
+  const p = makeCreature('Pikachu');
   let names = [];
   p.traverse((o) => names.push(o.name));
   expect(names.some((n) => n.includes('tail'))).toBe(true);
@@ -64,13 +64,13 @@ test('every non-sea trail centerline remains traversable before Surf, southern s
   expect(walkableGround(-3, 153, true)).toBe(true);
   expect(walkableGround(999, 999, true)).toBe(false);
 });
-test('the specimen viewer gives every species its own Sloppydex number, 1 to 151', () => {
+test('the specimen viewer gives every species its own Pokédex number, 1 to 151', () => {
   const numbers = Object.keys(SPECIES).map(registerNumber);
   expect(new Set(numbers).size).toBe(151);
   expect(Math.min(...numbers)).toBe(1);
   expect(Math.max(...numbers)).toBe(151);
   expect(registerNumber('Bulbasaur')).toBe(1);
-  expect(registerNumber('Ickatchu')).toBe(25);
+  expect(registerNumber('Pikachu')).toBe(25);
   expect(registerNumber('Nidoran♂')).toBe(32);
   expect(registerNumber('Mew')).toBe(151);
   expect(registerNumber('MissingNo.')).toBe(0);

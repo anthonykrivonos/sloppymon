@@ -1,3 +1,5 @@
+import { hideoutBlock } from './hideout.js';
+import { oldTowerSquads, oldChannelerAwards } from '../story/tower-plan.js';
 import {
   BADGES,
   BIOMES,
@@ -21,6 +23,10 @@ import {
   rest,
 } from './state.js';
 import { copyForm, freshStages } from './battle.js';
+import { ghostId, rocketId, sleeperAt } from './lavender-sites.js';
+import { knownTemperament } from './temperament.js';
+import { validPalletParty } from '../story/pallet.js';
+import { CARE_METRES_PER_XP, careCeiling } from './daycare.js';
 
 export const serialize = (state) => JSON.stringify(state);
 const object = (obj) => obj !== null && typeof obj === 'object' && !Array.isArray(obj);
@@ -39,7 +45,8 @@ function restoreMonster(raw) {
     raw.level > 100
   )
     return null;
-  const mon = createMonster(raw.species, raw.level);
+  const mon = createMonster(raw.species, raw.level, raw.palletPartner === true);
+  if (knownTemperament(raw.temperament)) mon.temperament = raw.temperament;
   mon.hp = integer(raw.hp, mon.maxHp, 0, mon.maxHp);
   mon.xp = integer(raw.xp, 0, 0, Math.max(0, mon.xpNext - 1));
   mon.status = ['sleep', 'paralysis', 'poison'].includes(raw.status) ? raw.status : null;
@@ -98,14 +105,13 @@ function restoreBattle(raw, state, rawParty) {
     biome = null;
   if (isWild) {
     if (remaining.length) return null;
-    if (id === 'snorlax') {
-      if (
-        !state.flags.flute ||
-        state.flags.snorlax ||
-        enemy.species !== 'Snorlax' ||
-        enemy.level !== 22
-      )
-        return null;
+    const sleeper = sleeperAt(id);
+    if (sleeper) {
+      // A v1 save may be partway through the old Lv.22 Route 16 encounter.
+      if (!state.flags.flute || state.flags[sleeper.flag] || enemy.species !== 'Snorlax' ||
+          !(enemy.level === 30 || (id === 'snorlax' && enemy.level === 22))) return null;
+    } else if (id === ghostId) {
+      if (state.flags.towerSpirit || enemy.species !== 'Marowak' || enemy.level !== 30) return null;
     } else if (Object.hasOwn(LEGENDARIES, id)) {
       const site = LEGENDARIES[id];
       if (
@@ -132,28 +138,23 @@ function restoreBattle(raw, state, rawParty) {
   } else {
     const t = trainerFor(id, state.flags);
     if (!t || (!state.flags.dex && id !== 'blue') || (t.flag && state.flags[t.flag])) return null;
+    if (hideoutBlock(state, id)) return null;
+    if (id === rocketId && !state.flags.towerSpirit) return null;
     if (t.challenger && state.beaten.includes(id)) return null;
     if (t.badge && GYMS.find((g) => !state.badges.includes(g.badge))?.id !== id) return null;
     const step = LEAGUE.findIndex((entry) => entry.id === id);
     if (step >= 0 && (state.badges.length !== BADGES.length || step !== state.flags.leagueStep))
       return null;
     trainer = t.name;
-    total = t.team.length;
     defeated = raw.defeated;
-    if (
-      !Number.isInteger(defeated) ||
-      defeated < 0 ||
-      defeated >= total ||
-      remaining.length !== total - defeated - 1
-    )
-      return null;
+    if (!Number.isInteger(defeated) || defeated < 0) return null;
     const squad = [enemy, ...remaining];
-    if (
-      !squad.every(
-        (m, i) => m.species === t.team[defeated + i][0] && m.level === t.team[defeated + i][1],
-      )
-    )
-      return null;
+    const match = [t.team, Object.hasOwn(oldTowerSquads,id) && oldTowerSquads[id]].find(team =>
+      team && team.length === defeated + squad.length && squad.every((m,i) =>
+        m.species === team[defeated+i][0] && m.level === team[defeated+i][1]));
+    if (!match) return null;
+    total = match.length; // A valid older fight keeps its actual order, HP, PP and turn.
+    if (match !== t.team && Object.hasOwn(oldChannelerAwards,id)) trainer=oldChannelerAwards[id][0];
   }
   const participants = Array.isArray(raw.participants)
     ? [
@@ -196,7 +197,7 @@ function restoreBattle(raw, state, rawParty) {
     log,
   };
 }
-/** Unsupported, unparsable, or party-less saves return null. Damaged optional fields are rebuilt;
+/** An empty party is valid only in a whitelisted pre-gift Pallet stage. Damaged optional fields are rebuilt;
  * an invalid battle is discarded without rewards. Derived stats, move power, payouts and teams never come from a save.
  */
 export function deserialize(raw) {
@@ -211,7 +212,7 @@ export function deserialize(raw) {
     !object(data) ||
     data.version !== VERSION ||
     !Array.isArray(data.party) ||
-    !data.party.length ||
+    !validPalletParty(data) ||
     data.party.length > PARTY_LIMIT
   )
     return null;
@@ -220,6 +221,26 @@ export function deserialize(raw) {
   if (party.some((mon) => !mon)) return null;
   const state = createGame();
   state.party = party;
+  // Missing in older v1 saves. A corrupt occupant must not evaporate on the next autosave.
+  if (data.dayCare != null) {
+    const { mon: rawMon, startLevel, metres } = data.dayCare;
+    const mon = restoreMonster(rawMon);
+    if (!mon) return null;
+    state.dayCare = {
+      mon,
+      startLevel:
+        Number.isInteger(startLevel) && startLevel >= 1 && startLevel <= mon.level
+          ? startLevel
+          : mon.level,
+      metres:
+        mon.level < careCeiling(mon) &&
+        Number.isFinite(metres) &&
+        metres >= 0 &&
+        metres < CARE_METRES_PER_XP
+          ? metres
+          : 0,
+    };
+  }
   state.box = Array.isArray(data.box)
     ? data.box.slice(0, 10000).map(restoreMonster).filter(Boolean)
     : [];
@@ -249,6 +270,10 @@ export function deserialize(raw) {
       if (key !== 'leagueStep' && typeof data.flags[key] === 'boolean')
         state.flags[key] = data.flags[key];
     }
+  if (data.flags?.pallet !== undefined) {
+    state.flags.pallet = data.flags.pallet;
+    for (const k of ['palletPotion', 'route22Lost']) if (data.flags[k] === true) state.flags[k] = true;
+  }
   state.flags.leagueStep =
     state.badges.length === BADGES.length
       ? integer(data.flags?.leagueStep, 0, 0, LEAGUE.length)
@@ -256,7 +281,7 @@ export function deserialize(raw) {
   state.flags.champion = state.flags.leagueStep === LEAGUE.length;
   if (state.badges.length) state.flags.dex = true;
   if (state.flags.dex) state.flags.parcel = false;
-  if (state.flags.jessie) state.flags.flute = true;
+  // The field item is a saved possession, never inferred from any battle win.
   // Wins over ordinary trainers. Their ids are kept even when a place that named one is gone.
   state.beaten = Array.isArray(data.beaten)
     ? [...new Set(data.beaten.filter((id) => typeof id === 'string' && TRAINER_ID.test(id)))].slice(
@@ -273,8 +298,9 @@ export function deserialize(raw) {
     ...state.box.map((m) => m.species),
   ])
     record(state.dex, species, true);
+  if (state.dayCare) record(state.dex, state.dayCare.mon.species, true);
   state.battle = restoreBattle(data.battle, state, data.party);
-  if (!state.party.some((mon) => mon.hp > 0)) {
+  if (state.party.length && !state.party.some((mon) => mon.hp > 0)) {
     rest(state);
     Object.assign(state.player, state.lastCenter);
   }

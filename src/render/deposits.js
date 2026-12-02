@@ -4,12 +4,13 @@
 // bright-and-dark pair. Each layer has the same footprint, NOT the same distribution of stones.
 import * as T from 'three';
 import { rand32 } from '../atlas.js';
+import { trailBeds } from './trail-bed.js';
 const N = 384,
   SPAN = 1.92,
   cell = SPAN / N,
   wrap = (i) => ((i % N) + N) % N;
 export function depositTile() {
-  const bytes = new Uint8Array(N * N * 4 * 3);
+  const bytes = new Uint8Array(N * N * 4 * 5);
   for (let layer = 0; layer < 3; layer++) {
     const rand = rand32(521 + layer * 3457),
       h = new Float32Array(N * N),
@@ -123,8 +124,9 @@ export function depositTile() {
         bytes[o + 3] = pack(a[k]);
       }
   }
-  const t = new T.DataArrayTexture(bytes, N, N, 3);
-  t.name = 'Earth, jointed stone, beach grit';
+  trailBeds(bytes, N, SPAN);
+  const t = new T.DataArrayTexture(bytes, N, N, 5);
+  t.name = 'Loose earth, bedrock, sand, hardpack and settled litter';
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.minFilter = T.LinearMipmapLinearFilter;
   t.magFilter = T.LinearFilter;

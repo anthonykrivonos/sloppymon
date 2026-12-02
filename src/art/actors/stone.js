@@ -40,7 +40,7 @@ import {
   frame,
   surf,
   torus,
-  paintedSpine,
+  spineTape,
   fringe,
   blade,
   tuft,
@@ -269,7 +269,12 @@ function onix(g) {
     0.008,
     '#5f6160',
   );
-  return { h: 2.39, gait: 'crawl' };
+  // Last boulder's outer cap, then each stone centre, skull centre, snout (not the horn).
+  const end = list[0],
+    prev = list[1],
+    d = end.slice(0, 3).map((v, i) => v - prev[i]);
+  const tip = d.map((v, i) => end[i] + (v / Math.hypot(...d)) * end[3]);
+  return { h: 2.39, gait: 'crawl', tape: spineTape(list, h, r, tip) };
 }
 // Diglett and Dugtrio.
 function dig(g, n) {

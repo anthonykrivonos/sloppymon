@@ -29,7 +29,7 @@ export function wall(r, x0, z0, x1, z1) {
     m: 'gloss',
   });
   r.shadow(xc, zc, w, d, { a: 0.26, soft: 0.22 });
-  r.solid(xc, zc, w, d);
+  r.solid(xc, zc, w, d, true); // Speak to a trainer only after entering their chamber.
 }
 // A line of wall along x at depth z, or along z at x, broken by gaps [from, to].
 function run(r, alongX, at, from, to, gaps) {
@@ -117,7 +117,7 @@ export function gymSaffron() {
     base: '#9a86c9',
     gym: 'Saffron Gym',
     plate:
-      'Saffron City Sloppymon Gym. Leader: Sabrina, the mistress of the mind. Winners so far: Blue.',
+      'Saffron City Pokémon Gym. Leader: Sabrina, the mistress of the mind. Winners so far: Blue.',
     x: 1.62,
     z: 4.25,
   });
@@ -229,7 +229,7 @@ export function gymSaffron() {
   // company: one trainer in three of the chambers; two of them give the way away
   guide(
     r,
-    'Hiya, champ in the making! Sabrina knows your next move before you make it. Her Sloppymon have thin skins, though: hit hard and hit first. They do not care for bugs, either.',
+    'Hiya, champ in the making! Sabrina knows your next move before you make it. Her Pokémon have thin skins, though: hit hard and hit first. They do not care for bugs, either.',
     -1.35,
     3.0,
   );

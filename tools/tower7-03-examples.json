@@ -1,0 +1,193 @@
+{
+  "sourceSHA256": "4ccb20f7df9b5f4088a16ccf4eeeda19d2ba9afb253e5a46c31e5c4a826cbf15",
+  "fixtureOnly": true,
+  "examples": {
+    "ghost": {
+      "game": "{\"version\":1,\"player\":{\"x\":225,\"z\":-17.15,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":170,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":0,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":33,\"hp\":71,\"maxHp\":71,\"attack\":46,\"defense\":29,\"special\":42,\"speed\":69,\"xp\":0,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":9,\"potions\":3},\"money\":500,\"badges\":[],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Marowak\"],\"caught\":[\"Pikachu\",\"Blastoise\"]},\"flags\":{\"hideoutOpen\":false,\"liftKey\":false,\"cornerGuard\":false,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":{\"kind\":\"wild\",\"opponentId\":\"tower-spirit\",\"trainer\":null,\"biome\":null,\"active\":0,\"enemy\":{\"species\":\"Marowak\",\"types\":[\"ground\"],\"level\":30,\"hp\":80,\"maxHp\":80,\"attack\":57,\"defense\":75,\"special\":39,\"speed\":36,\"xp\":0,\"xpNext\":132,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Earthquake\",\"type\":\"ground\",\"power\":95,\"category\":\"physical\",\"accuracy\":100,\"pp\":9,\"maxPp\":10},{\"name\":\"Headbutt\",\"type\":\"normal\",\"power\":70,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Leer\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Rock Slide\",\"type\":\"rock\",\"power\":75,\"category\":\"physical\",\"accuracy\":90,\"pp\":15,\"maxPp\":15}]},\"remaining\":[],\"total\":1,\"defeated\":0,\"turn\":1,\"participants\":[0],\"playerStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"enemyStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"log\":[\"The Silph Scope reveals the ghost of Cubone’s mother: Marowak!\",\"The ball passes through Marowak’s spirit.\",\"Marowak used Earthquake. Blastoise lost 17 HP.\"]}}",
+      "field": {
+        "silphScope": true
+      },
+      "room": "tower",
+      "floor": 3,
+      "roomPos": {
+        "x": 6,
+        "z": -2.4
+      },
+      "facing": 1.75,
+      "day": 433,
+      "playTime": 1805,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "rocketsStart": {
+      "game": "{\"version\":1,\"player\":{\"x\":225,\"z\":-17.15,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":170,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":62,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":14,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":33,\"hp\":71,\"maxHp\":71,\"attack\":46,\"defense\":29,\"special\":42,\"speed\":69,\"xp\":81,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":9,\"potions\":3},\"money\":570,\"badges\":[],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Marowak\",\"Arbok\"],\"caught\":[\"Pikachu\",\"Blastoise\"]},\"flags\":{\"hideoutOpen\":false,\"liftKey\":false,\"cornerGuard\":false,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":true,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":{\"kind\":\"trainer\",\"opponentId\":\"tower-rockets\",\"trainer\":\"Rocket\",\"biome\":null,\"active\":0,\"enemy\":{\"species\":\"Arbok\",\"types\":[\"poison\"],\"level\":27,\"hp\":73,\"maxHp\":73,\"attack\":54,\"defense\":46,\"special\":44,\"speed\":52,\"xp\":0,\"xpNext\":120,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Sludge\",\"type\":\"poison\",\"power\":70,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Leer\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Dig\",\"type\":\"ground\",\"power\":65,\"category\":\"physical\",\"accuracy\":100,\"pp\":15,\"maxPp\":15}]},\"remaining\":[{\"species\":\"Meowth\",\"types\":[\"normal\"],\"level\":27,\"hp\":62,\"maxHp\":62,\"attack\":33,\"defense\":27,\"special\":30,\"speed\":57,\"xp\":0,\"xpNext\":120,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Slash\",\"type\":\"normal\",\"power\":75,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Agility\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]},{\"species\":\"Weezing\",\"types\":[\"poison\"],\"level\":27,\"hp\":76,\"maxHp\":76,\"attack\":57,\"defense\":73,\"special\":54,\"speed\":41,\"xp\":0,\"xpNext\":120,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Sludge\",\"type\":\"poison\",\"power\":70,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Body Slam\",\"type\":\"normal\",\"power\":85,\"category\":\"physical\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Poison Powder\",\"type\":\"poison\",\"power\":0,\"category\":\"status\",\"accuracy\":85,\"pp\":15,\"maxPp\":15},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30}]}],\"total\":3,\"defeated\":0,\"turn\":0,\"participants\":[0],\"playerStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"enemyStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"log\":[\"Rocket sent out Arbok (Lv. 27). Go, Blastoise!\"]}}",
+      "field": {
+        "silphScope": true
+      },
+      "room": "tower",
+      "floor": 4,
+      "roomPos": {
+        "x": -6.1,
+        "z": -2
+      },
+      "facing": 1.75,
+      "day": 433,
+      "playTime": 1805,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "rocketsMid": {
+      "game": "{\"version\":1,\"player\":{\"x\":225,\"z\":-17.15,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":170,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":127,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":13,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":34,\"hp\":72,\"maxHp\":72,\"attack\":47,\"defense\":30,\"special\":44,\"speed\":71,\"xp\":22,\"xpNext\":148,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":9,\"potions\":3},\"money\":570,\"badges\":[],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Marowak\",\"Arbok\",\"Meowth\"],\"caught\":[\"Pikachu\",\"Blastoise\"]},\"flags\":{\"hideoutOpen\":false,\"liftKey\":false,\"cornerGuard\":false,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":true,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":{\"kind\":\"trainer\",\"opponentId\":\"tower-rockets\",\"trainer\":\"Rocket\",\"biome\":null,\"active\":0,\"enemy\":{\"species\":\"Meowth\",\"types\":[\"normal\"],\"level\":27,\"hp\":62,\"maxHp\":62,\"attack\":33,\"defense\":27,\"special\":30,\"speed\":57,\"xp\":0,\"xpNext\":120,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Slash\",\"type\":\"normal\",\"power\":75,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Agility\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]},\"remaining\":[{\"species\":\"Weezing\",\"types\":[\"poison\"],\"level\":27,\"hp\":76,\"maxHp\":76,\"attack\":57,\"defense\":73,\"special\":54,\"speed\":41,\"xp\":0,\"xpNext\":120,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Sludge\",\"type\":\"poison\",\"power\":70,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Body Slam\",\"type\":\"normal\",\"power\":85,\"category\":\"physical\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Poison Powder\",\"type\":\"poison\",\"power\":0,\"category\":\"status\",\"accuracy\":85,\"pp\":15,\"maxPp\":15},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30}]}],\"total\":3,\"defeated\":1,\"turn\":1,\"participants\":[0],\"playerStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"enemyStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"log\":[\"Rocket sent out Arbok (Lv. 27). Go, Blastoise!\",\"Blastoise used Surf. Arbok lost 73 HP.\",\"Arbok fainted.\",\"Blastoise gained 65 XP.\",\"Pikachu reached Lv. 34.\",\"Rocket sent out Meowth (Lv. 27).\"]}}",
+      "field": {
+        "silphScope": true
+      },
+      "room": "tower",
+      "floor": 4,
+      "roomPos": {
+        "x": -6.1,
+        "z": -2
+      },
+      "facing": 1.75,
+      "day": 433,
+      "playTime": 1805,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "tower:hope": {
+      "game": "{\"version\":1,\"player\":{\"x\":225,\"z\":-17.15,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":0,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":33,\"hp\":71,\"maxHp\":71,\"attack\":46,\"defense\":29,\"special\":42,\"speed\":69,\"xp\":0,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":500,\"badges\":[],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Gastly\"],\"caught\":[\"Pikachu\",\"Blastoise\"]},\"flags\":{\"hideoutOpen\":false,\"liftKey\":false,\"cornerGuard\":false,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":{\"kind\":\"trainer\",\"opponentId\":\"tower:hope\",\"trainer\":\"Channeler Hope\",\"biome\":null,\"active\":0,\"enemy\":{\"species\":\"Gastly\",\"types\":[\"ghost\",\"poison\"],\"level\":14,\"hp\":34,\"maxHp\":34,\"attack\":16,\"defense\":15,\"special\":35,\"speed\":29,\"xp\":0,\"xpNext\":68,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Lick\",\"type\":\"ghost\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Confusion\",\"type\":\"psychic\",\"power\":50,\"category\":\"special\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Hypnosis\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":70,\"pp\":10,\"maxPp\":10}]},\"remaining\":[],\"total\":1,\"defeated\":0,\"turn\":0,\"participants\":[0],\"playerStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"enemyStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"log\":[\"Channeler Hope sent out Gastly (Lv. 14). Go, Blastoise!\"]}}",
+      "field": {},
+      "room": "tower",
+      "floor": 2,
+      "roomPos": {
+        "x": 0,
+        "z": 1
+      },
+      "facing": 1.75,
+      "day": 433,
+      "playTime": 1805,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "tower:carly": {
+      "game": "{\"version\":1,\"player\":{\"x\":225,\"z\":-17.15,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":0,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":33,\"hp\":71,\"maxHp\":71,\"attack\":46,\"defense\":29,\"special\":42,\"speed\":69,\"xp\":0,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":500,\"badges\":[],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Gastly\"],\"caught\":[\"Pikachu\",\"Blastoise\"]},\"flags\":{\"hideoutOpen\":false,\"liftKey\":false,\"cornerGuard\":false,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":{\"kind\":\"trainer\",\"opponentId\":\"tower:carly\",\"trainer\":\"Channeler Carly\",\"biome\":null,\"active\":0,\"enemy\":{\"species\":\"Gastly\",\"types\":[\"ghost\",\"poison\"],\"level\":14,\"hp\":34,\"maxHp\":34,\"attack\":16,\"defense\":15,\"special\":35,\"speed\":29,\"xp\":0,\"xpNext\":68,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Lick\",\"type\":\"ghost\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Confusion\",\"type\":\"psychic\",\"power\":50,\"category\":\"special\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Hypnosis\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":70,\"pp\":10,\"maxPp\":10}]},\"remaining\":[{\"species\":\"Gastly\",\"types\":[\"ghost\",\"poison\"],\"level\":15,\"hp\":36,\"maxHp\":36,\"attack\":17,\"defense\":16,\"special\":37,\"speed\":31,\"xp\":0,\"xpNext\":72,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Lick\",\"type\":\"ghost\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Confusion\",\"type\":\"psychic\",\"power\":50,\"category\":\"special\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Hypnosis\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":70,\"pp\":10,\"maxPp\":10}]}],\"total\":2,\"defeated\":0,\"turn\":0,\"participants\":[0],\"playerStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"enemyStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"log\":[\"Channeler Carly sent out Gastly (Lv. 14). Go, Blastoise!\"]}}",
+      "field": {},
+      "room": "tower",
+      "floor": 2,
+      "roomPos": {
+        "x": 0,
+        "z": 1
+      },
+      "facing": 1.75,
+      "day": 433,
+      "playTime": 1805,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "tower:laurel": {
+      "game": "{\"version\":1,\"player\":{\"x\":225,\"z\":-17.15,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":0,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":33,\"hp\":71,\"maxHp\":71,\"attack\":46,\"defense\":29,\"special\":42,\"speed\":69,\"xp\":0,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":500,\"badges\":[],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Gastly\"],\"caught\":[\"Pikachu\",\"Blastoise\"]},\"flags\":{\"hideoutOpen\":false,\"liftKey\":false,\"cornerGuard\":false,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":{\"kind\":\"trainer\",\"opponentId\":\"tower:laurel\",\"trainer\":\"Channeler Laurel\",\"biome\":null,\"active\":0,\"enemy\":{\"species\":\"Gastly\",\"types\":[\"ghost\",\"poison\"],\"level\":15,\"hp\":36,\"maxHp\":36,\"attack\":17,\"defense\":16,\"special\":37,\"speed\":31,\"xp\":0,\"xpNext\":72,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Lick\",\"type\":\"ghost\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Confusion\",\"type\":\"psychic\",\"power\":50,\"category\":\"special\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Hypnosis\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":70,\"pp\":10,\"maxPp\":10}]},\"remaining\":[{\"species\":\"Haunter\",\"types\":[\"ghost\",\"poison\"],\"level\":16,\"hp\":42,\"maxHp\":42,\"attack\":23,\"defense\":21,\"special\":44,\"speed\":37,\"xp\":0,\"xpNext\":76,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Lick\",\"type\":\"ghost\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Confusion\",\"type\":\"psychic\",\"power\":50,\"category\":\"special\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Hypnosis\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":70,\"pp\":10,\"maxPp\":10}]}],\"total\":2,\"defeated\":0,\"turn\":0,\"participants\":[0],\"playerStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"enemyStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"log\":[\"Channeler Laurel sent out Gastly (Lv. 15). Go, Blastoise!\"]}}",
+      "field": {},
+      "room": "tower",
+      "floor": 3,
+      "roomPos": {
+        "x": 0,
+        "z": 1
+      },
+      "facing": 1.75,
+      "day": 433,
+      "playTime": 1805,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "tower:ruth": {
+      "game": "{\"version\":1,\"player\":{\"x\":225,\"z\":-17.15,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":0,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":33,\"hp\":71,\"maxHp\":71,\"attack\":46,\"defense\":29,\"special\":42,\"speed\":69,\"xp\":0,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":500,\"badges\":[],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Haunter\"],\"caught\":[\"Pikachu\",\"Blastoise\"]},\"flags\":{\"hideoutOpen\":false,\"liftKey\":false,\"cornerGuard\":false,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":{\"kind\":\"trainer\",\"opponentId\":\"tower:ruth\",\"trainer\":\"Channeler Ruth\",\"biome\":null,\"active\":0,\"enemy\":{\"species\":\"Haunter\",\"types\":[\"ghost\",\"poison\"],\"level\":17,\"hp\":44,\"maxHp\":44,\"attack\":24,\"defense\":22,\"special\":46,\"speed\":39,\"xp\":0,\"xpNext\":80,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Night Shade\",\"type\":\"ghost\",\"power\":1,\"category\":\"physical\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Confusion\",\"type\":\"psychic\",\"power\":50,\"category\":\"special\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Hypnosis\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":70,\"pp\":10,\"maxPp\":10}]},\"remaining\":[],\"total\":1,\"defeated\":0,\"turn\":0,\"participants\":[0],\"playerStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"enemyStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"log\":[\"Channeler Ruth sent out Haunter (Lv. 17). Go, Blastoise!\"]}}",
+      "field": {},
+      "room": "tower",
+      "floor": 3,
+      "roomPos": {
+        "x": 0,
+        "z": 1
+      },
+      "facing": 1.75,
+      "day": 433,
+      "playTime": 1805,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "hall": {
+      "game": "{\"version\":1,\"player\":{\"x\":10,\"z\":107.83,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":31,\"hp\":67,\"maxHp\":67,\"attack\":43,\"defense\":28,\"special\":40,\"speed\":65,\"xp\":0,\"xpNext\":136,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]},{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":32,\"hp\":97,\"maxHp\":97,\"attack\":62,\"defense\":73,\"special\":64,\"speed\":59,\"xp\":0,\"xpNext\":140,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Mankey\",\"types\":[\"fighting\"],\"level\":33,\"hp\":74,\"maxHp\":74,\"attack\":62,\"defense\":33,\"special\":33,\"speed\":56,\"xp\":0,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Submission\",\"type\":\"fighting\",\"power\":80,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Slash\",\"type\":\"normal\",\"power\":75,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Leer\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Rock Slide\",\"type\":\"rock\",\"power\":75,\"category\":\"physical\",\"accuracy\":90,\"pp\":15,\"maxPp\":15}]},{\"species\":\"Venusaur\",\"types\":[\"grass\",\"poison\"],\"level\":34,\"hp\":103,\"maxHp\":103,\"attack\":65,\"defense\":66,\"special\":78,\"speed\":64,\"xp\":0,\"xpNext\":148,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Petal Dance\",\"type\":\"grass\",\"power\":85,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10},{\"name\":\"Body Slam\",\"type\":\"normal\",\"power\":85,\"category\":\"physical\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Sleep Powder\",\"type\":\"grass\",\"power\":0,\"category\":\"status\",\"accuracy\":75,\"pp\":10,\"maxPp\":10},{\"name\":\"Poison Powder\",\"type\":\"poison\",\"power\":0,\"category\":\"status\",\"accuracy\":85,\"pp\":15,\"maxPp\":15}]},{\"species\":\"Charizard\",\"types\":[\"fire\",\"flying\"],\"level\":35,\"hp\":104,\"maxHp\":104,\"attack\":69,\"defense\":64,\"special\":69,\"speed\":80,\"xp\":0,\"xpNext\":152,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Flamethrower\",\"type\":\"fire\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Slash\",\"type\":\"normal\",\"power\":75,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Leer\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Wing Attack\",\"type\":\"flying\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25}]},{\"species\":\"Pidgeot\",\"types\":[\"normal\",\"flying\"],\"level\":36,\"hp\":111,\"maxHp\":111,\"attack\":68,\"defense\":64,\"special\":60,\"speed\":75,\"xp\":0,\"xpNext\":156,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Drill Peck\",\"type\":\"flying\",\"power\":80,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Agility\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[{\"species\":\"Mewtwo\",\"types\":[\"psychic\"],\"level\":45,\"hp\":157,\"maxHp\":157,\"attack\":110,\"defense\":92,\"special\":150,\"speed\":128,\"xp\":0,\"xpNext\":192,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Psychic\",\"type\":\"psychic\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10},{\"name\":\"Barrier\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Recover\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":5,\"maxPp\":5},{\"name\":\"Amnesia\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]}],\"dayCare\":null,\"bag\":{\"balls\":7,\"potions\":4},\"money\":7815,\"badges\":[\"Boulder Badge\",\"Cascade Badge\",\"Thunder Badge\",\"Rainbow Badge\",\"Soul Badge\",\"Marsh Badge\",\"Volcano Badge\",\"Earth Badge\"],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Mankey\",\"Venusaur\",\"Charizard\",\"Pidgeot\",\"Mewtwo\"],\"caught\":[\"Pikachu\",\"Blastoise\",\"Mankey\",\"Venusaur\",\"Charizard\",\"Pidgeot\",\"Mewtwo\"]},\"flags\":{\"hideoutOpen\":false,\"liftKey\":false,\"cornerGuard\":false,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":true,\"jessie\":false,\"towerSpirit\":true,\"towerRockets\":true,\"fujiHome\":true,\"flute\":true,\"snorlax\":true,\"snorlax12\":true,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":true,\"mew\":false,\"leagueStep\":5,\"champion\":true},\"beaten\":[\"trail-nugget-01\"],\"battle\":null}",
+      "field": {
+        "bond": 160,
+        "discoveries": [
+          "legendary-mewtwo"
+        ],
+        "cut": true,
+        "ssTicket": true,
+        "induction": {
+          "seconds": 4431,
+          "team": [
+            {
+              "species": "Pikachu",
+              "level": 31
+            },
+            {
+              "species": "Blastoise",
+              "level": 32
+            },
+            {
+              "species": "Mankey",
+              "level": 33
+            },
+            {
+              "species": "Venusaur",
+              "level": 34
+            },
+            {
+              "species": "Charizard",
+              "level": 35
+            },
+            {
+              "species": "Pidgeot",
+              "level": 36
+            }
+          ]
+        },
+        "silphScope": true
+      },
+      "room": "tower",
+      "floor": 4,
+      "roomPos": {
+        "x": 0,
+        "z": -2
+      },
+      "facing": 1.75,
+      "day": 433,
+      "playTime": 1805,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    }
+  }
+}

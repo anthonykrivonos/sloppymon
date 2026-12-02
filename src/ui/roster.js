@@ -1,6 +1,8 @@
 import { BIOMES, GYMS, SPECIES } from '../core/content.js';
 import { POTION_HEAL } from '../core/state.js';
+import { knownTemperament } from '../core/temperament.js';
 import { register, recordFor } from './register.js';
+import { yellowHeight } from '../scale.js';
 import { credits } from './marks.js';
 import {
   ball,
@@ -31,7 +33,7 @@ export function partyPage(state, local) {
   const list = state.party || [],
     ix = Math.max(0, Math.min(local.member || 0, list.length - 1)),
     m = list[ix];
-  if (!m) return prompt('No Sloppymon are traveling with you yet.');
+  if (!m) return prompt('No Pokémon are traveling with you yet.');
   const where = local.section || '';
   if (where === 'summary') {
     const rec = recordFor(m.species),
@@ -60,7 +62,7 @@ export function partyPage(state, local) {
             .join('')}</dl>`
         : tab === 'moves'
           ? `<ul class="pk-moves-list">${(m.moves || []).map((v) => `<li>${typeBadge(v.type)}<strong>${esc(v.name)}</strong><span>${v.pp}/${v.maxPp} PP</span></li>`).join('')}</ul>`
-          : `<div class="pk-summary-fields"><p><small>Species</small><strong>${esc(rec?.category || 'Unknown')} Sloppymon</strong></p><p><small>Condition</small><strong>${esc(m.hp === 0 ? 'Fainted' : m.status || 'Healthy')}</strong></p>${meter(m)}${expStrip(m)}<p><small>To next level</small><strong>${m.level >= 100 ? '—' : Math.max(0, num(m.xpNext) - num(m.xp)) + ' EXP'}</strong></p></div>`
+          : `<div class="pk-summary-fields"><p><small>Species</small><strong>${esc(rec?.category || 'Unknown')} Pokémon</strong></p>${knownTemperament(m.temperament) ? `<p><small>Field temperament</small><strong>${esc(m.temperament)}</strong></p>` : ''}<p><small>Condition</small><strong>${esc(m.hp === 0 ? 'Fainted' : m.status || 'Healthy')}</strong></p>${meter(m)}${expStrip(m)}<p><small>To next level</small><strong>${m.level >= 100 ? '—' : Math.max(0, num(m.xpNext) - num(m.xp)) + ' EXP'}</strong></p></div>`
     }</div></div>`;
   }
   const plates = Array.from({ length: 6 }, (_, i) => {
@@ -79,11 +81,11 @@ export function partyPage(state, local) {
   }).join('');
   const submenu =
     where === 'actions'
-      ? `<div class="pk-action-pop pk-box" data-exclusive="true" aria-label="Sloppymon actions">${menuRow('summary', 'SUMMARY')}${menuRow('lead', 'SWITCH', ix, { disabled: ix === 0 || !m.hp, title: ix === 0 ? 'Already leading the party' : 'Switch to the lead position' })}${menuRow('party-item', 'ITEM')}${menuRow('back', 'CANCEL')}</div>`
+      ? `<div class="pk-action-pop pk-box" data-exclusive="true" role="group" aria-label="Pokémon actions">${menuRow('summary', 'SUMMARY')}${menuRow('lead', 'SWITCH', ix, { disabled: ix === 0 || !m.hp, title: ix === 0 ? 'Already leading the party' : 'Switch to the lead position' })}${menuRow('party-item', 'ITEM')}${menuRow('back', 'CANCEL')}</div>`
       : where === 'item'
-        ? `<div class="pk-action-pop pk-box" data-exclusive="true" aria-label="Use an item">${menuRow('heal', `Potion ×${num(state.bag?.potions)}`, ix, { disabled: !state.bag?.potions || !m.hp || m.hp >= m.maxHp })}${menuRow('back', 'CANCEL')}</div>`
+        ? `<div class="pk-action-pop pk-box" data-exclusive="true" role="group" aria-label="Use an item">${menuRow('heal', `Potion ×${num(state.bag?.potions)}`, ix, { disabled: !state.bag?.potions || !m.hp || m.hp >= m.maxHp })}${menuRow('back', 'CANCEL')}</div>`
         : '';
-  return `<div class="pk-party-stage"><div class="pk-party-grid" data-cols="2">${plates}</div>${submenu}</div><div class="pk-party-tail"><strong>Choose a Sloppymon.</strong><div>${inspect(m.species)}${btn('sub', `${icon('box')} PC`, 'box', { cls: 'pk-chip', title: 'Open Sloppymon storage' })}</div></div>`;
+  return `<div class="pk-party-stage"><div class="pk-party-grid" data-cols="2"${submenu ? ' inert' : ''}>${plates}</div>${submenu}</div><div class="pk-party-tail"${submenu ? ' inert' : ''}><strong>Choose a Pokémon.</strong><div>${inspect(m.species)}${btn('sub', `${icon('box')} PC`, 'box', { cls: 'pk-chip', title: 'Open Pokémon storage' })}</div></div>`;
 }
 const habitatOf = (name) =>
   Object.values(BIOMES)
@@ -101,9 +103,9 @@ export function dexPage(state, local) {
     isSeen = seen.has(e.name),
     tab = local.section || '';
   if (tab === 'entry' || tab === 'area')
-    return `<div class="pk-dex-entry"><div class="pk-dex-camera"><div class="pk-leds"><i></i><i></i><i></i></div><div class="pk-lcd"><span>No. ${dexNo(e.id)}</span>${partnerArt({ species: e.name, types: SPECIES[e.name]?.types })}</div>${inspect(e.name)}</div><div class="pk-dex-copy"><small class="pk-eyebrow">KANTO No. ${dexNo(e.id)}</small><h3>${esc(e.name)}</h3><strong class="pk-category">${esc(e.category)} Sloppymon</strong><div>${types({ name: e.name })}</div><dl class="pk-measure"><div><dt>HEIGHT</dt><dd>${num(e.height).toFixed(1)} m</dd></div><div><dt>WEIGHT</dt><dd>${e.kg.toFixed(1)} kg</dd></div></dl><p class="pk-dex-description">${tab === 'area' ? `<b>KNOWN AREA</b><br>${esc(habitatOf(e.name).join(' · ') || 'No regular wild habitat recorded. Look for a gift, evolution, or special encounter.')}` : esc(e.description)}</p><div class="pk-tools">${btn('dex-area', tab === 'area' ? 'ENTRY' : 'AREA', undefined, { cls: 'pk-chip', ...dataInitial })}${btn('cry', `${icon('volume')} CRY`, e.name, { cls: 'pk-chip' })}</div></div></div>`;
+    return `<div class="pk-dex-entry"><div class="pk-dex-camera"><div class="pk-leds"><i></i><i></i><i></i></div><div class="pk-lcd"><span>No. ${dexNo(e.id)}</span>${partnerArt({ species: e.name, types: SPECIES[e.name]?.types })}</div>${inspect(e.name)}</div><div class="pk-dex-copy"><small class="pk-eyebrow">KANTO No. ${dexNo(e.id)}</small><h3>${esc(e.name)}</h3><strong class="pk-category">${esc(e.category)} Pokémon</strong><div>${types({ name: e.name })}</div><dl class="pk-measure"><div><dt>HEIGHT</dt><dd>${yellowHeight(e.name)} · ${num(e.height).toFixed(1)} m</dd></div><div><dt>WEIGHT</dt><dd>${e.kg.toFixed(1)} kg</dd></div></dl><p class="pk-dex-description">${tab === 'area' ? `<b>KNOWN AREA</b><br>${esc(habitatOf(e.name).join(' · ') || 'No regular wild habitat recorded. Look for a gift, evolution, or special encounter.')}` : esc(e.description)}</p><div class="pk-tools">${btn('dex-area', tab === 'area' ? 'ENTRY' : 'AREA', undefined, { cls: 'pk-chip', ...dataInitial })}${btn('cry', `${icon('volume')} CRY`, e.name, { cls: 'pk-chip' })}</div></div></div>`;
   const pick = local.dex || e.name;
-  return `<div class="pk-dex-counter"><div class="pk-lens"><i></i></div><strong>KANTO</strong><span>SEEN <b>${seen.size}</b></span><span>OWN <b>${owned.size}</b></span></div><div class="pk-dex-ledger" data-scroll aria-label="Kanto Sloppydex">${register
+  return `<div class="pk-dex-counter"><div class="pk-lens"><i></i></div><strong>KANTO</strong><span>SEEN <b>${seen.size}</b></span><span>OWN <b>${owned.size}</b></span></div><div class="pk-dex-ledger" data-scroll role="group" aria-label="Kanto Pokédex">${register
     .map((m) => {
       const know = seen.has(m.name),
         caught = owned.has(m.name);
@@ -114,11 +116,11 @@ export function dexPage(state, local) {
         {
           cls: `pk-dex-row ${know ? 'recorded' : ''}`,
           title: `No. ${dexNo(m.id)}, ${know ? m.name + ', ' + (caught ? 'owned' : 'seen') : 'not recorded'}`,
-          extra: m.name === pick ? 'data-initial' : '',
+          extra: m.name === pick ? 'data-initial tabindex="0"' : 'tabindex="-1"',
         },
       );
     })
-    .join('')}</div>${prompt('Choose a recorded Sloppymon to read its entry.')}`;
+    .join('')}</div>${prompt('Choose a recorded Pokémon to read its entry.')}`;
 }
 const badgePaint = [
   '#a8a9b6',
@@ -145,7 +147,7 @@ export function badgeIcon(index, earned) {
 }
 export function trainerPage(state, info, local) {
   const badges = state.badges || [];
-  return `<div class="pk-trainer-pass"><div class="pk-pass-top">${ball()} <strong>KANTO LEAGUE</strong><span>TRAINER CARD</span></div><div class="pk-pass-data"><div class="pk-trainer-crest" aria-hidden="true"><svg viewBox="0 0 88 88"><path fill="#d9414f" stroke="#283443" stroke-width="4" d="M12 48c0-23 10-35 32-35s31 14 32 35L56 56l-37-1Z"/><path fill="#fff8e3" stroke="#283443" stroke-width="4" d="M33 16q12-6 25 2l3 28-28 5Z"/><path fill="#536578" stroke="#283443" stroke-width="4" d="M11 49q35-12 65-5l10 10q-9 7-31 4l-41 3Z"/><path fill="#c73c4b" d="m36 34 15-5 4 5-16 5Z"/></svg></div><h3>${esc(trainerName(state, info))}</h3><dl><div><dt>MONEY</dt><dd>${credits(state.money)}</dd></div><div><dt>SloppyDEX</dt><dd>${state.dex?.caught?.length || 0} owned</dd></div><div><dt>PLAY TIME</dt><dd>${duration(info.playTime ?? info.day)}</dd></div></dl></div><div class="pk-badge-case"><header>GYM BADGES <b>${badges.length} / 8</b></header><ol>${GYMS.map((g, i) => `<li class="${badges.includes(g.badge) ? 'won' : ''}" title="${esc(g.badge + ' · ' + g.name)}">${badgeIcon(i, badges.includes(g.badge))}<small>${esc(g.badge.replace(' Badge', ''))}</small></li>`).join('')}</ol></div></div><div class="pk-party-tail"><span>${esc(labelOf(info.place))}</span>${btn('open', 'Adventure notes', 'notes', { cls: 'pk-chip' })}</div>`;
+  return `<div class="pk-trainer-pass"><div class="pk-pass-top">${ball()} <strong>KANTO LEAGUE</strong><span>TRAINER CARD</span></div><div class="pk-pass-data"><div class="pk-trainer-crest" aria-hidden="true"><svg viewBox="0 0 88 88"><path fill="#d9414f" stroke="#283443" stroke-width="4" d="M12 48c0-23 10-35 32-35s31 14 32 35L56 56l-37-1Z"/><path fill="#fff8e3" stroke="#283443" stroke-width="4" d="M33 16q12-6 25 2l3 28-28 5Z"/><path fill="#536578" stroke="#283443" stroke-width="4" d="M11 49q35-12 65-5l10 10q-9 7-31 4l-41 3Z"/><path fill="#c73c4b" d="m36 34 15-5 4 5-16 5Z"/></svg></div><h3>${esc(trainerName(state, info))}</h3><dl><div><dt>MONEY</dt><dd>${credits(state.money)}</dd></div><div><dt>POKéDEX</dt><dd>${state.dex?.caught?.length || 0} owned</dd></div><div><dt>PLAY TIME</dt><dd>${duration(info.playTime ?? info.day)}</dd></div></dl></div><div class="pk-badge-case"><header>GYM BADGES <b>${badges.length} / 8</b></header><ol>${GYMS.map((g, i) => `<li class="${badges.includes(g.badge) ? 'won' : ''}" title="${esc(g.badge + ' · ' + g.name)}">${badgeIcon(i, badges.includes(g.badge))}<small>${esc(g.badge.replace(' Badge', ''))}</small></li>`).join('')}</ol></div></div><div class="pk-party-tail"><span>${esc(labelOf(info.place))}</span><div>${state.flags?.champion ? btn('open', 'Hall of Fame', 'hall', { cls: 'pk-chip' }) : ''}${btn('open', 'Adventure notes', 'notes', { cls: 'pk-chip' })}${btn('open', 'Wildlife notebook', 'notebook', { cls: 'pk-chip' })}</div></div>`;
 }
 export function keyItems(state, info) {
   const f = info.field || {},
@@ -159,14 +161,15 @@ export function keyItems(state, info) {
   if (state.flags?.flute)
     list.push([
       'flute',
-      'Sloppy Flute',
+      'Poké Flute',
       'A clear, high note can wake the Snorlax on the road. Use it beside Snorlax.',
     ]);
   if (f.ssTicket)
     list.push(['ticket', 'S.S. Ticket', 'A ticket to board the S.S. Anne in Vermilion.']);
   if (f.cut) list.push(['cut', 'HM01 · Cut', 'The captain’s technique cuts the marked saplings.']);
+  if (state.flags?.liftKey) list.push(['lift-key', 'Lift Key', 'Operates the lift under the Game Corner.']);
   if (f.silphScope)
-    list.push(['scope', 'Silph Scope', 'Makes a hidden presence visible at Sloppymon Tower.']);
+    list.push(['scope', 'Silph Scope', 'Makes a hidden presence visible at Pokémon Tower.']);
   if (f.moonFossil && !f.moonRevived)
     list.push([
       'fossil',
@@ -186,7 +189,7 @@ export function bagPage(state, info, local) {
             [
               'potions',
               'Potion',
-              `Restores up to ${POTION_HEAL} HP to one conscious Sloppymon.`,
+              `Restores up to ${POTION_HEAL} HP to one conscious Pokémon.`,
               num(qty.potions),
             ],
           ]
@@ -194,25 +197,25 @@ export function bagPage(state, info, local) {
           ? [
               [
                 'balls',
-                'Sloppy Ball',
-                'Throw it at a wild Sloppymon in battle. A weakened Sloppymon is easier to catch.',
+                'Poké Ball',
+                'Throw it at a wild Pokémon in battle. A weakened Pokémon is easier to catch.',
                 num(qty.balls),
               ],
             ]
           : keyItems(state, info);
   const entry = data.find((v) => v[0] === local.item) || data[0];
   if (local.section === 'use')
-    return `<p class="pk-question">Use a Potion on which Sloppymon?</p><div class="pk-targets">${state.party.map((m, i) => menuRow('heal', `${esc(m.species)} <small>${m.hp} / ${m.maxHp} HP</small>`, i, { disabled: !m.hp || m.hp >= m.maxHp, extra: i === 0 ? 'data-initial' : '' })).join('')}</div>`;
+    return `<p class="pk-question">Use a Potion on which Pokémon?</p><div class="pk-targets">${state.party.map((m, i) => menuRow('heal', `${esc(m.species)} <small>${m.hp} / ${m.maxHp} HP</small>`, i, { disabled: !m.hp || m.hp >= m.maxHp, extra: i === 0 ? 'data-initial' : '' })).join('')}</div>`;
   return `${tabs(
     'pocket',
     [
       ['items', 'ITEMS'],
-      ['balls', 'Sloppy BALLS'],
+      ['balls', 'POKé BALLS'],
       ['key', 'KEY ITEMS'],
     ],
     p,
-  )}<div class="pk-bag-layout"><div class="pk-pocket-art">${icon(p === 'items' ? 'bag' : p === 'balls' ? 'ball' : 'key')}<strong>${p === 'items' ? 'Items' : p === 'balls' ? 'Sloppy Balls' : 'Key items'}</strong></div><div class="pk-item-list">${data.map(([id, name, desc, n]) => menuRow('item', `<b>${esc(name)}</b><small>×${n ?? 1}</small>`, id, { cls: id === entry[0] ? 'chosen' : '', extra: id === entry[0] ? 'data-initial' : '' })).join('')}</div></div><div class="pk-item-text"><span>${esc(entry[2])}</span>${entry[0] === 'potions' ? btn('use-item', 'USE', 'potions', { cls: 'pk-chip', disabled: !qty.potions || !state.party.some((m) => m.hp > 0 && m.hp < m.maxHp) }) : entry[0] === 'map' ? btn('open', 'USE', 'map', { cls: 'pk-chip' }) : ''}</div>`;
+  )}<div class="pk-bag-layout"><div class="pk-pocket-art">${icon(p === 'items' ? 'bag' : p === 'balls' ? 'ball' : 'key')}<strong>${p === 'items' ? 'Items' : p === 'balls' ? 'Poké Balls' : 'Key items'}</strong></div><div class="pk-item-list">${data.map(([id, name, desc, n]) => menuRow('item', `<b>${esc(name)}</b><small>×${n ?? 1}</small>`, id, { cls: id === entry[0] ? 'chosen' : '', extra: id === entry[0] ? 'data-initial' : '' })).join('')}</div></div><div class="pk-item-text"><span>${esc(entry[2])}</span>${entry[0] === 'potions' ? btn('use-item', 'USE', 'potions', { cls: 'pk-chip', disabled: !qty.potions || !state.party.some((m) => m.hp > 0 && m.hp < m.maxHp) }) : entry[0] === 'map' ? btn('open', 'USE', 'map', { cls: 'pk-chip' }) : entry[0] === 'flute' ? btn('play-flute', 'USE', undefined, { cls: 'pk-chip' }) : ''}</div>`;
 }
 export function notesPage(state, info) {
-  return `<p class="pk-question">${esc(info.objective || 'Explore Kanto with Ickatchu.')}</p>${(info.studies || []).map(([title, hint, done]) => `<div class="pk-noteline">${ball(done ? '' : 'empty')}<span><b>${esc(title)}</b><small>${esc(hint)}</small></span></div>`).join('')}`;
+  return `<p class="pk-question">${esc(info.objective || 'Explore Kanto with Pikachu.')}</p>${(info.studies || []).map(([title, hint, done]) => `<div class="pk-noteline">${ball(done ? '' : 'empty')}<span><b>${esc(title)}</b><small>${esc(hint)}</small></span></div>`).join('')}`;
 }

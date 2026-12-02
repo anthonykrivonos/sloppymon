@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test';
 import * as T from 'three';
 import { createSets, walkableGround } from '../src/setpieces.js';
-import { buildings, people, towns } from '../src/atlas.js';
+import { buildings, localStreets, people, towns } from '../src/atlas.js';
 import { sites } from '../src/expeditions.js';
 import { fieldBook, noteDiscovery, studyList } from '../src/fieldbook.js';
 import { createGame } from '../src/core/game.js';
@@ -72,13 +72,30 @@ test('actual solid-object and shoreline layout connects every mainland door and 
   // Everyone outdoors can be walked up to; on Cinnabar, as with its doors, once Surf is learned.
   const island = towns.find((t) => t.id === 'cinnabar'),
     onIsland = (p) => Math.hypot(p.x - island.x, p.z - island.z) < island.r + 6;
-  // A Sloppymon on show stands in its pen and is looked at over the fence, from up to 4 m.
+  // A Pokémon on show stands in its pen and is looked at over the fence, from up to 4 m.
   for (const p of people) {
     const near = p.species ? 3.8 : 2.2;
     expect(surf(p.x, p.z, near), p.id + ' via Surf').toBe(true);
     expect(foot(p.x, p.z, near), p.id + ' on foot').toBe(!onIsland(p));
   }
   for (const s of sites) expect(surf(s.x, s.z, 2), s.id).toBe(true);
+});
+test('a walking lane stays clear on both sides from the road to each route-service door', () => {
+  const sets = obstacles();
+  for (const b of buildings.filter((v) => v.look === 'underground' || v.id === 'day-care')) {
+    const lane = localStreets.find((s) => s.ax === b.door.x && s.az === b.door.z),
+      dx = lane.bx - lane.ax,
+      dz = lane.bz - lane.az,
+      len = Math.hypot(dx, dz);
+    for (let i = 0; i <= 40; i++)
+      for (const off of [-0.45, 0, 0.45]) {
+        const x = lane.ax + (dx * i) / 40 + (off * dz) / len,
+          z = lane.az + (dz * i) / 40 - (off * dx) / len;
+        expect(walkableGround(x, z, false) && !sets.blocked(x, z), `${b.id}: ${x}, ${z}`).toBe(
+          true,
+        );
+      }
+  }
 });
 test('optional fieldwork, partner bond and chart discoveries survive save normalization; unknown keys do not', () => {
   const g = createGame(),

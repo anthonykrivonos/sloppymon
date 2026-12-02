@@ -1,9 +1,10 @@
-// The Sloppymon Center: the red counter with the healing machine, the PC in the far right corner,
-// a lounge on the left, a waiting bench on the right, and the Sloppy Ball in the floor.
+// The Pokémon Center: the red counter with the healing machine, the PC in the far right corner,
+// a lounge on the left, a waiting bench on the right, and the Poké Ball in the floor.
 import { Room, PI, TAU, arc, roundRect } from './kit.js';
 import { shell, tiles, ink, dye } from './shell.js';
 import { vent } from './joinery.js';
 import { recoveryUnit as healer } from './instruments.js';
+import { machine } from '../center/treatment.js';
 import { etch } from './inscription.js';
 import { centerGuests } from './people.js';
 import { wallShelves } from './mart.js';
@@ -152,7 +153,7 @@ function noticeBoard(r, x, z0, z1, y0, y1) {
   }
 }
 
-/** The room of every Sloppymon Center. */
+/** The room of every Pokémon Center. */
 export function center(b) {
   const r = new Room(),
     north = -4.6,
@@ -190,7 +191,7 @@ export function center(b) {
     r.box(ink(RED, s < 0 ? 'west' : 'east'), s * (hw - 0.012), 4.02, 1, 0.024, 0.1, 11.2, { r: 0 });
 
   counter(r, -2.45);
-  healer(r, -1.95, 1.01, -2.47);
+  healer(r, machine.x, machine.y, machine.z);
   // the bell, a tray of leaflets and a flower on the counter
   r.lathe(
     ink('#f2c14e'),
@@ -209,7 +210,7 @@ export function center(b) {
   );
   r.ball(ink('#f2c14e'), 1.25, 1.1, -2.3, 0.016, 0.016, 0.016, { seg: 6, rings: 4, m: 'gloss' });
   r.slab(ink('#d7dde6'), 2.25, 1.01, -2.45, 0.62, 0.035, 0.42, { cr: 0.05, r: 0.012, m: 'gloss' });
-  for (let i = 0; i < 3; i++) pokeball(r, 2.07 + i * 0.18, 1.115, -2.45, 0.075, { seg: 10 });
+  // Leave the service tray empty. Only the actual party goes through the recovery unit.
   r.at(2.9, 1.01, -2.45, 0, () => plant(r, 0, 0, { kind: 'flower', s: 0.36, solid: false }));
 
   backUnit(r, north);
@@ -319,17 +320,18 @@ export function center(b) {
 
   pool(r, 0, -0.6, 3.2, '#fff2d2', 0.09, 2.0);
   pool(r, -4.55, 1.3, 2.3, '#fff2d2', 0.07);
-  // company and things to use. Chansey stands at the end of the counter: behind it, only the
-  // top of her head would show.
+  // Yellow: Chansey stands beside the nurse; a small staff-side riser keeps her face visible.
+  r.slab(dye('rubber', '#5e6560'), 1.3, 0.045, -3.55, 1.04, 0.25, 0.96, {cr:0.07, r:0.02});
   r.company(
     'Chansey',
     'Chansey',
-    3.95,
-    -2.75,
+    1.3,
+    -3.55,
     -0.5,
-    'Chansey waits at the end of the counter with an egg-shaped smile, ready to carry the next tray of Sloppy Balls to the machine.',
+    'Chansey waits at the end of the counter with an egg-shaped smile, ready to carry the next tray of Poké Balls to the machine.',
   );
-  r.use('Use the PC', 5.45, north + 0.36, 'Sloppymon Storage System', null, {
+  r.cast.at(-1).standY = 0.295;
+  r.use('Use the PC', 5.45, north + 0.36, 'Pokémon Storage System', null, {
     action: 'storage',
     h: 2.0,
   });
@@ -354,7 +356,7 @@ export function center(b) {
     -5.6,
     north + 0.23,
     'Bookcase',
-    'Magazines for waiting trainers. This month: “Is your Ickatchu getting enough walks?”',
+    'Magazines for waiting trainers. This month: “Is your Pikachu getting enough walks?”',
     { h: 2.2 },
   );
   const pulse = r.own('glow:pulse');

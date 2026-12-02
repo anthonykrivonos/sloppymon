@@ -14,7 +14,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | Page      | What it does                                                                                |
 | --------- | ------------------------------------------------------------------------------------------- |
 | `/`       | Plays the game in a frame with real key presses and clicks: choose **Run playtest**.        |
-| `/tour`   | Stages a save at each of 128 places, rooms and battles and photographs what the game draws. |
+| `/tour`   | Stages saves at selected places, rooms and battles and photographs what the game draws. |
 | `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game.                 |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
@@ -29,11 +29,15 @@ rations frames.
 frame on the canvas: animation, effects and camera advance, the game itself does not. It is how
 motion is judged where a covered window draws one frame a second: start a move, step 0.1 s, look.
 
+## Pallet opening (new journeys only)
+
+On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each start empty, walk to Oak, play the lab battle using legal moves (fixed battle rolls in the two outcome-specific checks; the general playtest accepts either natural outcome), continue through several save points, and deliver the parcel. `/?stepped&pallet=legacy` loads a synthetic completed save from the pre-patch package and checks the team, induction and room after Continue. Select **Run playtest** on each. Use a disposable origin: the QA harness replaces that origin’s test save. These are targeted browser replays, **not** a full campaign. The `createGame()` rules fixtures below start after the original project’s starter handoff; the playable New Game uses `newPalletJourney()`.
+
 ## Automated tests
 
 `bun run check` runs the tests below and then builds the game and the single-file edition.
 
-- **Campaign.** A scripted player starts with a level 5 Ickatchu and uses only the game's own commands:
+- **Campaign.** A scripted player starts with a level 5 Pikachu and uses only the game's own commands:
   fight, catch, switch, heal, shop. It beats the rival, all eight gyms, the Elite Four and the
   Champion on two fixed random seeds, and saves and reloads before every major fight. It never edits
   stats, items or results. This is a simulation of the rules, not a recording of somebody walking
@@ -64,43 +68,59 @@ motion is judged where a covered window draws one frame a second: start a move, 
     release of the ball from the moving palm. A wild foe never waits for a trainer command.
   - The resolution scaler gives up detail only for a device that is really slow, wins it back after
     a smooth stretch, and ignores a browser that is rationing frames.
-- **Rooms.** Each of the 65 buildings has a room; a walk over its floor by the game's own rule
+- **Rooms.** Each of the 72 buildings has a room; a walk over its floor by the game's own rule
   reaches the doormat, the person inside, anyone else in the room and everything in it that can
   be used. Room geometry is sound and within its drawing budget.
 - **Models.** Every species and trainer builds with finite, grounded geometry and animates without
-  moving its root. Every species has its own Sloppydex number.
-- **Canon sizes.** Every species has its Sloppydex height, and in the field its model measures that
-  height to within 2% (its length or wingspan for fish, bats and crawlers). A battle keeps the order
-  of sizes and draws them closer together.
+  moving its root. Every species has its own Pokédex number.
+- **Pokédex sizes.** `tests/scale.test.js` compares all 151 names to the English Yellow
+  display and independently measures neutral skin/tapes at the five shipping mesh levels.
+  `tests/duel-size.test.js` checks physical scale, spacing, effect anchors and frusta in battle.
+  [Measurement conventions, scope and limits](docs/YELLOW-SIZES.md).
 
 ## Browser playtest
 
 The `/` page plays these ten checkpoints in the production build, with WebGL 2:
 
 1. Draw the live 3D title and start a new journey.
-2. Find Ickatchu and speak to Oak.
+2. Play from the upstairs bedroom through Oak’s grass capture, Blue taking Eevee, Oak’s gift and the compulsory laboratory battle.
 3. Walk Route 1 on the movement keys, enter the Viridian Mart, collect the parcel, leave by the mat.
-4. Be refused travel to an unvisited town; return to Pallet by the map and receive the Sloppydex.
-5. Open the party, inspect Ickatchu's 3D model, enter and leave photo mode, reload and continue.
-6. Walk up to a visible wild Sloppymon, enter battle, reload into the same fight, and escape.
-7. Catch a wild Sloppymon through the battle interface, deposit it and withdraw it. The catch uses a
+4. Be refused travel to an unvisited town; return to Pallet by the map and receive the Pokédex.
+5. Open the party, inspect Pikachu's 3D model, enter and leave photo mode, reload and continue.
+6. Walk up to a visible wild Pokémon, enter battle, reload into the same fight, and escape.
+7. Catch a wild Pokémon through the battle interface, deposit it and withdraw it. The catch uses a
    fixed lucky roll so that it always succeeds.
-8. From a save staged at Pewter Gym's door: walk in, beat both of Brock's Sloppymon, receive the badge.
+8. From a save staged at Pewter Gym's door: walk in, beat both of Brock's Pokémon, receive the badge.
 9. From a save staged in Mt. Moon: take the Helix Fossil, find it in the Bag’s Key Items, explicitly save, reload, travel to Cinnabar and revive Omanyte.
 10. At the Viridian Mart counter, select two Potions and check the quoted cost, the money spent and the inventory in the saved game.
 
-Checkpoints 8–10 start from staged saves; nobody walks there from Pallet. Gyms two to eight and
-the League are covered by the campaign simulation above, not by the browser.
+Checkpoints 8–10 start from staged saves; nobody walks there from Pallet. Add `?release` to the QA home page for eight further checkpoints: all six opponents in the staged Champion battle, winning team on the Trainer Card after reload, a normal postgame win, reloading during a gym blackout, primary-save recovery, quota and stale-tab protection, damaged-save replacement confirmation, and actual WebGL context loss followed by a playable reload. These never touch port 4173. Gyms two to eight and the earlier Elite Four fights are covered by simulation rather than a browser playthrough from Pallet.
+
+`?release&stepped` runs the same app bundle, WebGL renderer, controls and battle timers with a QA-only fixed 30 Hz animation clock. Use it for deterministic walking in a frame-rationed browser, not to measure smoothness or FPS. On success the runner stores the tested app hash, browser and checkpoints in `.playtest/tour/release-checks.txt`. The shipped `index.html` and standalone file do not load the test clock or fixtures. `bun run package:review <new-folder>` builds and reads back the allowlisted static and offline deliverables with SHA-256 checksums; it does not deploy.
+
+## Integrated Celadon and Lavender route
+
+After a production build, choose a fresh unused loopback port (48000–65535): `LAVENDER_PORT=49521 bun tools/qa-lavender-server.js`. On its disposable origin choose **Run private Celadon and Lavender checks**. `/` runs the desktop 21-group route: try the Tower without a Scope, earn the Lift Key and Silph Scope through separate floor pickups, bring it back, then play the Fuji and sleeper path including legacy checks. `/?merged&touch` adds hit-tested touch-only controls (use a 390×844 game iframe), Enhanced entries, denied writes and retries at the two floor items and Fuji, logical cue checks, and legacy in-progress fights. No keyboard or position fallback is used on that route. The evidence file is `.playtest/lavender/browser-run.json`. These replace a QA save; do not run them on a live or continuous campaign origin.
+
+## Integrated route services, touch and fieldwork
+
+On a disposable QA origin, `/?release&services&stepped` exercises all four tunnel crossings, their return doors and reloads, plus Route 5 check-in, training by walking, pickup, a refused save, a damaged primary and a stale second session. A captured resident keeps its temperament through Day Care; the Hall record must remain the team actually inducted. Append `&standalone` for the self-contained HTML served over loopback. Touch coordinates are emulated, not a physical-device test.
+
+The Wildlife notebook credits sustained, on-camera behaviour, not captures, party contents or an initial temperament roll. Speak to Oak in Pallet with four distinct field notes and a Pokédex to file the survey. Loading a legacy save never backfills notes. The signed sheet is cosmetic and repeat-safe.
+
+## Individual wild behaviour and ground cover
+
+On a **disposable loopback QA origin**, open `/wild-trail` and choose **Walk Route 1**. This stages a legacy post-starter Pallet field checkpoint (not a fresh playthrough), presses the movement keys from Pallet, watches the same resident notice the player and close the gap, pauses in the party menu, then sprints away. It checks that catching up does not force combat and that the resident returns home. `?reduced` repeats the pursuit without the plant-motion effect; `?label=<name>` writes matched field frames under `.playtest/tour`. The production game has no QA routes or simulated clock. Ordinary visible encounters preserve an individual's field temperament through battle saves, capture and PC storage; battle stats are unchanged. Geometry and simulation tests also exercise all placed residents against the actual collision map.
 
 ## What was looked at
 
-The tour sheets were reviewed by eye while this build was made:
+Historical visual review of the pre-Pallet-patch source (not a fresh review of this candidate):
 
 - all 11 towns from two sides, 38 trail and landmark views, dusk and night;
 - nine interiors;
 - wild battles in four settings, all eight gym arenas, the five League fights, and four legendary
   encounters;
-- the five scenes of the opening.
+- the five scenes of the former optional opening (the new preview has only two; the lab is playable).
 
 The first pass found defects that the tests above now guard against: a museum hanging over a slope,
 a Mart doorstep in the sea, a 50° ramp at Nugget Bridge, a fence across a front door, mirrored

@@ -1,5 +1,5 @@
 // What a move looks like in a fight: a forked bolt, a stream of flame, a jet and its splash,
-// leaves, shards of ice, thrown rocks … and the Sloppy Ball, a Sloppymon coming out and going down.
+// leaves, shards of ice, thrown rocks … and the Poké Ball, a Pokémon coming out and going down.
 //
 //   const fx = createEffects(stage);          stage: the Object3D the fight stands on
 //   fx.play('fire', { from, to, size, duration });
@@ -34,6 +34,11 @@ import {
   clear,
 } from './effect-kit.js';
 import { recipes, effectKinds } from './effect-recipes.js';
+import { drawMove, drawCondition, MOVE_BUDGET } from '../moves/draw.js';
+import { COLS, ROWS, leaseMarks, releaseMarks } from '../moves/marks.js';
+import { enhancedEvents, stillEvents } from '../presentation/event-edition.js';
+import { LID_TIME, EGRESS_LEAD, escapeLid } from '../presentation/ball-release.js';
+import { getSurfaceQuality } from './surfaces/quality.js';
 import { FOCUS_MARK_LAYER, pictureTags } from './optics.js';
 
 export { effectKinds };
@@ -132,6 +137,7 @@ void main() {
 const spriteFragment = /* glsl */ `
 uniform vec3 uLight;
 uniform float uDirect;
+uniform sampler2D uGlyph;
 varying vec2 vUv;
 varying vec4 vCol;
 varying vec4 vInfo;
@@ -212,11 +218,17 @@ void main() {
 		if ( uv.x < 0.38 ) d = min( d, abs( uv.y ) - 0.58 * smoothstep( - 1.0, 0.38, uv.x ) );
 		a = smoothstep( 0.1, - 0.12, d + ( n - 0.5 ) * 0.3 );
 		core = smoothstep( 0.0, - 0.4, d ) * param;
-	} else {
+	} else if ( picture < 12.5 ) {
 		// a leaf, or a feather: two halves, a rib and a light edge
 		float d = abs( uv.y ) - 0.46 * ( 1.0 - uv.x * uv.x );
 		a = smoothstep( 0.05, - 0.03, d );
 		tint = vec3( uv.y > 0.0 ? 1.14 : 0.8 ) + smoothstep( 0.08, 0.0, abs( uv.y ) ) * 0.4 + smoothstep( - 0.14, 0.0, d ) * 0.35;
+	} else {
+		// Original move drawings share this branch and atlas, including the focus-mark pass.
+		vec2 grid = vec2(${COLS}.0, ${ROWS}.0);
+		vec2 cell = vec2(mod(param, grid.x), grid.y - 1.0 - floor(param / grid.x));
+		vec4 ink = texture2D(uGlyph, (cell + uv * .5 + .5) / grid);
+		a = ink.a; tint = vec3(.08 + 1.08 * ink.r); core = .78 * ink.g;
 	}
 	float alpha = clamp( vCol.a * a, 0.0, 1.0 );
 	if ( alpha < 0.004 ) discard;
@@ -351,7 +363,7 @@ function pieceForms() {
   return g;
 }
 
-// ---- the Sloppy Ball ----------------------------------------------------------------------------
+// ---- the Poké Ball ----------------------------------------------------------------------------
 function ballMesh(uniforms) {
   const position = [],
     normal = [],
@@ -440,8 +452,13 @@ function ballMesh(uniforms) {
  * space, in metres, y up. Returns { play, update, busy, shake, dispose }.
  */
 export function createEffects(parent) {
+  let wantsMarks = false,
+    movingScore = false;
+  const namedSprites = [],
+    namedPieces = [];
   const uniforms = {
     uTime: { value: 0 },
+    uGlyph: { value: null },
     uLight: { value: new T.Color(1, 1, 1) },
     uDirect: { value: 0 },
     uOpen: { value: 0 },
@@ -459,7 +476,7 @@ export function createEffects(parent) {
   ['iStart', 'iVel', 'iAcc', 'iSize', 'iSpin', 'iWob', 'iCol0', 'iCol1'].forEach((name, i) =>
     quad.setAttribute(name, new T.InterleavedBufferAttribute(rows, 4, i * 4)),
   );
-  quad.instanceCount = SPRITES;
+  quad.instanceCount = 0;
   const sprites = new T.Mesh(
     quad,
     new T.ShaderMaterial({
@@ -484,6 +501,7 @@ export function createEffects(parent) {
   sprites.renderOrder = 30;
   sprites.visible = false;
   sprites.onBeforeRender = (renderer) => {
+    if (wantsMarks && !uniforms.uGlyph.value) uniforms.uGlyph.value = leaseMarks();
     uniforms.uDirect.value = renderer.getRenderTarget() === null ? 1 : 0;
   };
   // The same sprites once more, to mark where they are (see MARK in the shader).
@@ -505,6 +523,7 @@ export function createEffects(parent) {
       blendDstAlpha: T.OneFactor,
     }),
   );
+  marks.onBeforeRender = sprites.onBeforeRender;
   marks.layers.set(FOCUS_MARK_LAYER);
   marks.material.forceSinglePass = true;
   marks.frustumCulled = false;
@@ -518,7 +537,7 @@ export function createEffects(parent) {
   ['jStart', 'jVel', 'jAcc', 'jScale', 'jAxis', 'jTint'].forEach((name, i) =>
     forms.setAttribute(name, new T.InterleavedBufferAttribute(stack, 4, i * 4)),
   );
-  forms.instanceCount = PIECES;
+  forms.instanceCount = 0;
   const stone = new T.MeshLambertMaterial({ color: '#ffffff' });
   stone.onBeforeCompile = (shader) => pieceShader(shader, uniforms, true);
   stone.customProgramCacheKey = () => 'kanto-pieces';
@@ -540,6 +559,7 @@ export function createEffects(parent) {
     nextPiece = 0,
     plays = 0,
     act = null; // what the ball is doing
+  const releaseRows = []; // at most seven optional sprite slots for the current capture
   const jolts = []; // [moment, strength] of each hit, for the shake
   let dirty0 = Infinity,
     dirty1 = -1,
@@ -589,6 +609,7 @@ export function createEffects(parent) {
     table[k + 31] = c1[3];
     dirty0 = Math.min(dirty0, next);
     dirty1 = Math.max(dirty1, next);
+    quad.instanceCount = Math.max(quad.instanceCount, next + 1);
     next = (next + 1) % SPRITES;
     until = Math.max(until, birth + life);
   }
@@ -626,6 +647,7 @@ export function createEffects(parent) {
     heap[k + 23] = o.own || 0;
     pdirty0 = Math.min(pdirty0, nextPiece);
     pdirty1 = Math.max(pdirty1, nextPiece);
+    forms.instanceCount = Math.max(forms.instanceCount, nextPiece + 1);
     nextPiece = (nextPiece + 1) % PIECES;
     until = Math.max(until, birth + life);
     piecesUntil = Math.max(piecesUntil, birth + life);
@@ -639,18 +661,42 @@ export function createEffects(parent) {
     buffer.needsUpdate = true;
   }
 
+  // Discard just the old score on interruption (switch, a new beat or motion preference).
+  function clearMove() {
+    for (const [ids, data, wide, buffer] of [
+      [namedSprites, table, WIDE, rows],
+      [namedPieces, heap, DEEP, stack],
+    ]) {
+      if (!ids.length) continue;
+      let lo = Infinity,
+        hi = -1;
+      for (const i of ids) {
+        data[i * wide + 7] = 0;
+        lo = Math.min(lo, i);
+        hi = Math.max(hi, i);
+      }
+      buffer.addUpdateRange(lo * wide, (hi - lo + 1) * wide);
+      buffer.needsUpdate = true;
+      ids.length = 0;
+    }
+    movingScore = false;
+  }
   /**
-   * Starts an effect. o: { from, to, size, duration }.
+   * Starts an effect. Returns the visual delay (seconds) from an escaping lid's first movement
+   * to the body's appearance; zero for every other play. Never delays a rule or combat beat.
+   * o: { from, to, size, duration }.
    *   from, to   Vector3: the middle of the user's body and of the target's
    *   size       the target's height in metres (0.5 to 2.8)
    *   duration   how long the game shows it, in seconds (0.39 for a move)
    * Optional: fromSize, the user's height (taken as the target's when left out); ground, the
    * height of the ground under the target (else 0.55 × size below its middle). For 'catch':
-   * shakes, how many times the ball rocks (0 to 3, else 3), and held: false when the Sloppymon
+   * shakes, how many times the ball rocks (0 to 3, else 3), and held: false when the Pokémon
    * breaks out after them, so the ball bursts open instead of clicking shut.
    */
   function play(kind, o = {}) {
-    const recipe = recipes[kind] || recipes.normal,
+    if (kind === 'catch') releaseRows.length = 0;
+    const named = kind === 'move-score' || kind === 'move-condition',
+      recipe = recipes[kind],
       D = Math.max(0.12, o.duration ?? 0.39),
       size = clamp(o.size ?? 1, 0.3, 3.2),
       B = o.to ? [o.to.x, o.to.y, o.to.z] : [0, 0.5, 0],
@@ -686,7 +732,10 @@ export function createEffects(parent) {
         floor: o.ground ?? B[1] - 0.55 * size,
         shakes: Math.round(clamp(o.shakes ?? 3, 0, 3)),
         held: o.held !== false,
-        calm,
+        enhanced: kind === 'catch' && o.held === false && enhancedEvents(),
+        low: o.low ?? getSurfaceQuality().low,
+        still: kind === 'catch' && (o.skipDetail || stillEvents(calm || getSurfaceQuality().reducedMotion)),
+        calm: o.reduced ?? calm,
         rnd,
         R,
         near: (c, r) => add(c, within(), r),
@@ -699,6 +748,10 @@ export function createEffects(parent) {
         // fewer of everything under reduced motion
         n: (count) => Math.max(1, Math.round(count * (calm ? 0.5 : 1))),
         sprite,
+        releaseSprite: (o) => {
+          releaseRows.push(next);
+          sprite(o);
+        },
         piece,
         jolt: (t, strength) => jolts.push([clock + t, strength]),
         // a flight from p to q in T seconds that rises h above the straight line on the way
@@ -715,7 +768,7 @@ export function createEffects(parent) {
           };
         },
       };
-    e.floorFrom = A[1] - 0.55 * e.fromSize;
+    e.floorFrom = o.fromGround ?? A[1] - 0.55 * e.fromSize;
     if (kind === 'ball' || kind === 'catch') {
       act = {
         kind,
@@ -728,19 +781,42 @@ export function createEffects(parent) {
         calm,
         shakes: e.shakes,
         held: e.held,
+        drawRelease: e.enhanced && !e.still,
       };
       pokeball.visible = true;
     }
-    recipe(e);
+    if (named) {
+      clearMove();
+      wantsMarks = true;
+      movingScore = !e.calm;
+      const offset = o.offset || 0,
+        cap = e.calm ? MOVE_BUDGET.reduced : o.low ? MOVE_BUDGET.low : MOVE_BUDGET.normal;
+      e.sprite = (row) => {
+        if (namedSprites.length < cap) {
+          namedSprites.push(next);
+          sprite({ ...row, t: (row.t || 0) + offset });
+        }
+      };
+      e.piece = (row) => {
+        if (!e.calm && namedPieces.length < MOVE_BUDGET.solids) {
+          namedPieces.push(nextPiece);
+          piece({ ...row, t: (row.t || 0) + offset });
+        }
+      };
+      if (kind === 'move-condition') drawCondition(e, o.beat);
+      else drawMove(e, o.beat, !!o.low);
+    } else if (recipe) recipe(e);
+    else return;
     send(rows, dirty0, dirty1, SPRITES, WIDE);
     send(stack, pdirty0, pdirty1, PIECES, DEEP);
     dirty0 = pdirty0 = Infinity;
     dirty1 = pdirty1 = -1;
     sprites.visible = marks.visible = clock < until;
     pieces.visible = clock < piecesUntil;
+    return e.enhanced && !e.still ? EGRESS_LEAD : 0;
   }
 
-  // The Sloppy Ball is the one thing moved by hand, frame by frame.
+  // The Poké Ball is the one thing moved by hand, frame by frame.
   function moveBall() {
     const a = act,
       t = clock - a.t0,
@@ -781,16 +857,28 @@ export function createEffects(parent) {
     p.set(a.B[0] + roll * BALL, y, a.B[2]);
     rot.set(0, 0, -roll);
     uniforms.uOpen.value = open * 1.15;
-    // It lies shut a moment longer; or, when the Sloppymon breaks out, it is gone in the burst.
-    if (a.held ? t > D + 0.3 : u > ROCK_FROM + ROCK_EACH * a.shakes) act = null;
+    // It lies shut a moment longer; or, when the Pokémon breaks out, it is gone in the burst.
+    const afterRelease = t - D * (ROCK_FROM + ROCK_EACH * a.shakes);
+    if (a.drawRelease && afterRelease >= 0) {
+      uniforms.uOpen.value = escapeLid(afterRelease);
+      // The empty shell tips clear of the emerging feet, not the camera.
+      const slip = ease(clamp((afterRelease - 0.055) / 0.17));
+      p.x += 1.8 * BALL * slip;
+      p.z += 0.65 * BALL * slip;
+      rot.z -= 0.28 * slip;
+    }
+    if (a.held ? t > D + 0.3 : afterRelease > (a.drawRelease ? LID_TIME : 0)) act = null;
   }
 
   // Empties the tables and starts the clock again. What is in the tables was timed by the old
   // clock, so none of it may stay: it would come to life a second time.
   function rest() {
-    clock = until = piecesUntil = 0;
+    clock = until = piecesUntil = next = nextPiece = 0;
+    quad.instanceCount = forms.instanceCount = namedSprites.length = namedPieces.length = 0;
+    movingScore = false;
     uniforms.uTime.value = 0;
     table.fill(0);
+    releaseRows.length = 0;
     heap.fill(0);
     rows.clearUpdateRanges();
     stack.clearUpdateRanges();
@@ -802,9 +890,10 @@ export function createEffects(parent) {
   /** Call every frame with the time that has passed. Under `reduced` there are no flashes and
    * nothing shakes. (`seconds` is not used: the effects count time themselves from `dt`, so
    * that they stand still while the game does.) */
-  function update(seconds, dt = 0, reduced = false) {
+  function update(seconds, dt = 0, reduced = false, scoreDelta = null) {
+    if (reduced && movingScore) clearMove();
     calm = !!reduced;
-    clock += Math.min(Math.max(dt, 0), 0.1);
+    clock += scoreDelta === null ? Math.min(Math.max(dt, 0), 0.1) : Math.max(0, scoreDelta);
     uniforms.uTime.value = clock;
     if (act) moveBall();
     pokeball.visible = !!act;
@@ -812,7 +901,9 @@ export function createEffects(parent) {
     sprites.visible = marks.visible = live;
     pieces.visible = clock < piecesUntil;
     if (!live && !act) {
-      jolts.length = 0;
+      jolts.length = namedSprites.length = namedPieces.length = 0;
+      next = nextPiece = quad.instanceCount = forms.instanceCount = 0;
+      movingScore = false;
       // Small numbers keep their fractions: after ten minutes of fights the clock starts again.
       if (clock > 600) rest();
     }
@@ -829,6 +920,21 @@ export function createEffects(parent) {
   const api = {
     play,
     update,
+    clearMove,
+    skipRelease() {
+      if (act?.drawRelease) {
+        act.drawRelease = false;
+        moveBall();
+        pokeball.visible = !!act;
+      }
+      for (const row of releaseRows) {
+        const life = row * WIDE + 7;
+        table[life] = 0;
+        rows.addUpdateRange(life, 1);
+      }
+      if (releaseRows.length) rows.needsUpdate = true;
+      releaseRows.length = 0;
+    },
     get busy() {
       return clock < until || !!act;
     },
@@ -842,6 +948,10 @@ export function createEffects(parent) {
     /** Takes everything off the screen at once, as when a fight is left. */
     clear: rest,
     dispose() {
+      if (uniforms.uGlyph.value) {
+        releaseMarks();
+        uniforms.uGlyph.value = null;
+      }
       parent.remove(sprites, marks, pieces, pokeball);
       marks.material.dispose();
       for (const m of [sprites, pieces, pokeball]) {

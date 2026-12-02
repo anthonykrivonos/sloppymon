@@ -257,7 +257,7 @@ export function gymVermilion() {
     base: '#8e99a6',
     gym: 'Vermilion Gym',
     plate:
-      'Vermilion City Sloppymon Gym. Leader: Lt. Surge, the lightning lieutenant. Winners so far: Blue.',
+      'Vermilion City Pokémon Gym. Leader: Lt. Surge, the lightning lieutenant. Winners so far: Blue.',
   });
   r.box(ink(YELLOW, 'south'), 0, 4.15, north + 0.012, hw * 2, 0.12, 0.024, { r: 0 });
 
@@ -342,7 +342,7 @@ export function gymVermilion() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Lt. Surge has one Sloppymon, a Raichu that served beside him. Electricity does little to electricity; ground does not feel it at all.',
+    'Hiya, champ in the making! Lt. Surge has one Pokémon, a Raichu that served beside him. Electricity does little to electricity; ground does not feel it at all.',
   );
   r.fighter(WHO.dwayne, -3.3, 0.85, PI / 2);
   r.fighter(WHO.tucker, 3.3, -0.55, -PI / 2);

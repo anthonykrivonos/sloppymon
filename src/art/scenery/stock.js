@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { surface, sceneryMaterial } from '../../render/surfaces.js';
 import { groundScenery } from './contact.js';
+import { crownMaterial } from '../../render/canopy-material.js';
 import { pigment } from './pigment.js';
 
 const X = [1, 0, 0],
@@ -140,7 +141,7 @@ export function finishScenery(root, fallback = 'paint') {
     const r = specs.get(o) ?? inherited;
     if (o.isMesh) {
       o.geometry = finishGeometry(o, r);
-      o.material = sceneryMaterial();
+      o.material = o.geometry.attributes.crownUv ? crownMaterial() : sceneryMaterial();
     }
     for (const child of o.children) visit(child, r);
   }

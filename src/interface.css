@@ -716,6 +716,8 @@
 .pk-choices:has(.pk-bpartners) {
   max-height: 28vh;
   overflow-y: auto;
+  justify-content: flex-start; /* Centering a tall list clips its first row above scrollTop 0. */
+  overscroll-behavior: contain;
 }
 /* Title and hidden-until-needed field controls. */
 .pk-title-copy {
@@ -991,27 +993,26 @@
     font-size: 14px;
   }
 }
-@media (pointer: coarse),
+@media (any-pointer: coarse),
   (hover: none) and (max-width: 950px),
-  (max-width: 600px) and (orientation: portrait) {
+  (max-width: 600px) and (orientation: portrait),
+  (max-width: 950px) and (max-height: 480px) and (orientation: landscape) {
   .pk-touch {
     display: block;
   }
   .pk-ui .fu-prompt {
     bottom: calc(var(--base) + 94px);
   }
-  .pk-field-open button {
-    min-height: 40px;
-  }
+  .pk-ui .fu-touch-run,
   .pk-ui .pk-more {
-    width: 42px;
-    height: 42px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 @media (orientation: landscape) and (max-height: 550px) {
   .pk-ui {
-    --base: 8px;
-    --side: 13px;
+    --base: max(8px, env(safe-area-inset-bottom));
+    --side: max(13px, env(safe-area-inset-left), env(safe-area-inset-right));
     --height: 79px;
   }
   .pk-start header {
@@ -1086,6 +1087,53 @@
   .fu-stick {
     width: 58px;
     height: 58px;
+  }
+}
+/* Give the cartridge controls a thumb-sized target without sacrificing a whole row
+   on short screens. Only the list scrolls; the Start lid and help stay in place. */
+@media (any-pointer: coarse), (max-width: 650px), (max-width: 950px) and (max-height: 550px) {
+  .pk-ui
+    :is(
+      .pk-start-list,
+      .pk-title-choices,
+      .pk-action-pop,
+      .pk-shop-list,
+      .pk-tabs,
+      .pk-move-foot,
+      .pk-bpartners,
+      .pk-bagcommands,
+      .pk-field-open,
+      .pk-photo
+    )
+    button,
+  .pk-ui .pk-sheet :is(.pk-back, .pk-chip, select),
+  .pk-ui .pk-body .pk-dex-row,
+  .pk-ui .pk-fight :is(.pk-command, .pk-move),
+  .pk-ui .fu-prompt {
+    min-height: 44px;
+  }
+  .pk-ui .pk-quantity .pk-chip {
+    min-width: 44px;
+  }
+  .pk-ui .pk-speechbox {
+    padding-right: 65px;
+  }
+  .pk-start {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+  }
+  .pk-start header,
+  .pk-start-tip {
+    flex: none;
+  }
+  .pk-start-list {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .pk-ui .pk-menu {
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
   }
 }
 @media (prefers-reduced-motion: reduce) {

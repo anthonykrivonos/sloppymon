@@ -1,4 +1,4 @@
-// The Sloppy Mart: the blue counter in the far left corner with the clerk behind it, walls of
+// The Poké Mart: the blue counter in the far left corner with the clerk behind it, walls of
 // goods, a drinks cooler and two aisles of shelves.
 import { Room, PI, TAU, arc, outline, dice, sheer } from './kit.js';
 import { shell, tiles, ink } from './shell.js';
@@ -230,7 +230,7 @@ function sign(r, x, y, z, R) {
   });
 }
 
-/** The room of every Sloppy Mart. */
+/** The room of every Poké Mart. */
 export function mart() {
   const r = new Room(),
     north = -4.4,
@@ -404,7 +404,7 @@ export function mart() {
     0.55,
     north + 0.25,
     'Shelves',
-    'Potions in purple, Antidotes in yellow, Repel in green cans. The clerk sells Sloppy Balls and Potions over the counter; the rest is on order.',
+    'Potions in purple, Antidotes in yellow, Repel in green cans. The clerk sells Poké Balls and Potions over the counter; the rest is on order.',
     { h: 2.4 },
   );
   r.use(
@@ -420,7 +420,7 @@ export function mart() {
     -2.6,
     1.6,
     'This week’s offer',
-    'A pyramid of Sloppy Balls with a golden one on top. A small card says: “Not for sale. The clerk built it and is proud of it.”',
+    'A pyramid of Poké Balls with a golden one on top. A small card says: “Not for sale. The clerk built it and is proud of it.”',
     { h: 1.7 },
   );
   r.use(

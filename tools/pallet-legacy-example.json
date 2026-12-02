@@ -1,0 +1,54 @@
+{
+  "game": "{\"version\":1,\"player\":{\"x\":10,\"z\":107.83,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":31,\"hp\":67,\"maxHp\":67,\"attack\":43,\"defense\":28,\"special\":40,\"speed\":65,\"xp\":0,\"xpNext\":136,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]},{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":32,\"hp\":97,\"maxHp\":97,\"attack\":62,\"defense\":73,\"special\":64,\"speed\":59,\"xp\":0,\"xpNext\":140,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Mankey\",\"types\":[\"fighting\"],\"level\":33,\"hp\":74,\"maxHp\":74,\"attack\":62,\"defense\":33,\"special\":33,\"speed\":56,\"xp\":0,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Submission\",\"type\":\"fighting\",\"power\":80,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Slash\",\"type\":\"normal\",\"power\":75,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Leer\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Rock Slide\",\"type\":\"rock\",\"power\":75,\"category\":\"physical\",\"accuracy\":90,\"pp\":15,\"maxPp\":15}]},{\"species\":\"Venusaur\",\"types\":[\"grass\",\"poison\"],\"level\":34,\"hp\":103,\"maxHp\":103,\"attack\":65,\"defense\":66,\"special\":78,\"speed\":64,\"xp\":0,\"xpNext\":148,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Petal Dance\",\"type\":\"grass\",\"power\":85,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10},{\"name\":\"Body Slam\",\"type\":\"normal\",\"power\":85,\"category\":\"physical\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Sleep Powder\",\"type\":\"grass\",\"power\":0,\"category\":\"status\",\"accuracy\":75,\"pp\":10,\"maxPp\":10},{\"name\":\"Poison Powder\",\"type\":\"poison\",\"power\":0,\"category\":\"status\",\"accuracy\":85,\"pp\":15,\"maxPp\":15}]},{\"species\":\"Charizard\",\"types\":[\"fire\",\"flying\"],\"level\":35,\"hp\":104,\"maxHp\":104,\"attack\":69,\"defense\":64,\"special\":69,\"speed\":80,\"xp\":0,\"xpNext\":152,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Flamethrower\",\"type\":\"fire\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Slash\",\"type\":\"normal\",\"power\":75,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Leer\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Wing Attack\",\"type\":\"flying\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25}]},{\"species\":\"Pidgeot\",\"types\":[\"normal\",\"flying\"],\"level\":36,\"hp\":111,\"maxHp\":111,\"attack\":68,\"defense\":64,\"special\":60,\"speed\":75,\"xp\":0,\"xpNext\":156,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Drill Peck\",\"type\":\"flying\",\"power\":80,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Agility\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[{\"species\":\"Mewtwo\",\"types\":[\"psychic\"],\"level\":45,\"hp\":157,\"maxHp\":157,\"attack\":110,\"defense\":92,\"special\":150,\"speed\":128,\"xp\":0,\"xpNext\":192,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Psychic\",\"type\":\"psychic\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10},{\"name\":\"Barrier\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Recover\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":5,\"maxPp\":5},{\"name\":\"Amnesia\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]}],\"dayCare\":null,\"bag\":{\"balls\":7,\"potions\":4},\"money\":7815,\"badges\":[\"Boulder Badge\",\"Cascade Badge\",\"Thunder Badge\",\"Rainbow Badge\",\"Soul Badge\",\"Marsh Badge\",\"Volcano Badge\",\"Earth Badge\"],\"dex\":{\"seen\":[\"Pikachu\",\"Blastoise\",\"Mankey\",\"Venusaur\",\"Charizard\",\"Pidgeot\",\"Mewtwo\"],\"caught\":[\"Pikachu\",\"Blastoise\",\"Mankey\",\"Venusaur\",\"Charizard\",\"Pidgeot\",\"Mewtwo\"]},\"flags\":{\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":true,\"jessie\":false,\"flute\":false,\"snorlax\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":true,\"mew\":false,\"leagueStep\":5,\"champion\":true},\"beaten\":[\"trail-nugget-01\"],\"battle\":null}",
+  "field": {
+    "bond": 160,
+    "discoveries": [
+      "legendary-mewtwo"
+    ],
+    "cut": true,
+    "ssTicket": true,
+    "induction": {
+      "seconds": 4431,
+      "team": [
+        {
+          "species": "Pikachu",
+          "level": 31
+        },
+        {
+          "species": "Blastoise",
+          "level": 32
+        },
+        {
+          "species": "Mankey",
+          "level": 33
+        },
+        {
+          "species": "Venusaur",
+          "level": 34
+        },
+        {
+          "species": "Charizard",
+          "level": 35
+        },
+        {
+          "species": "Pidgeot",
+          "level": 36
+        }
+      ]
+    }
+  },
+  "visited": [
+    "pallet",
+    "indigo",
+    "cerulean"
+  ],
+  "day": 4431,
+  "playTime": 4431,
+  "room": "oak-lab",
+  "floor": 1,
+  "roomPos": {
+    "x": 0.55,
+    "z": -0.8
+  },
+  "facing": 3.14
+}

@@ -79,7 +79,7 @@ function level(options) {
   const d = Number(options?.detail);
   return Number.isFinite(d) ? Math.round(Math.min(1, Math.max(0.3, d)) * 20) / 20 : 1;
 }
-function instantiate(kind, name, fn, detail = 1) {
+function template(kind, name, fn, detail) {
   const id = kind + ':' + name;
   let base = cache.get(id);
   if (!base) {
@@ -95,10 +95,28 @@ function instantiate(kind, name, fn, detail = 1) {
     }
     base = low;
   }
+  return base;
+}
+function instantiate(base, kind, name) {
   const g = base.clone(true);
   g.userData.phase = (++stamp * 2.3999632) % 6.2831853;
   if (kind === 'creature' && habits[name]) g.userData.habit = habits[name].join(' / ');
   return g;
+}
+function creatureTemplate(key, detail) {
+  return Object.hasOwn(models, key)
+    ? template('creature', key, (g) => models[key](usePalette(g, hides[key]), key), detail)
+    : template('creature', 'field sprite', trailSprite, detail);
+}
+function personTemplate(key, detail) {
+  return template('person', key, (g, d) => buildPerson(g, key, d), detail);
+}
+// Read-only masters for the loading screen. Never parent, pose, scale or assign a live phase
+// to one of these; actual instances still clone and get their phases in gameplay order.
+export function fieldActorTemplate(name, isPerson, detail) {
+  return isPerson
+    ? personTemplate(personKey(norm(name)), level({ detail }))
+    : creatureTemplate(norm(name) || 'unknown', level({ detail }));
 }
 /**
  * Independent articulated instance; geometry and paint are shared across matching models.
@@ -108,9 +126,9 @@ function instantiate(kind, name, fn, detail = 1) {
 export function makeCreature(name, options) {
   const key = norm(name) || 'unknown',
     detail = level(options);
-  if (Object.hasOwn(models, key))
-    return instantiate('creature', key, (g) => models[key](usePalette(g, hides[key]), key), detail);
-  const g = instantiate('creature', 'field sprite', trailSprite, detail);
+  const known = Object.hasOwn(models, key),
+    g = instantiate(creatureTemplate(key, detail), 'creature', known ? key : 'field sprite');
+  if (known) return g;
   g.name = key;
   g.userData.species = key;
   g.userData.fallback = true;
@@ -119,7 +137,7 @@ export function makeCreature(name, options) {
 /** A trainer/NPC standing on the XZ plane, looking toward +Z. `options.detail` as for creatures. */
 export function makePerson(role = 'red', options) {
   const key = personKey(norm(role));
-  return instantiate('person', key, (g, detail) => buildPerson(g, key, detail), level(options));
+  return instantiate(personTemplate(key, level(options)), 'person', key);
 }
 function pose(g) {
   let p = poses.get(g);
@@ -197,6 +215,16 @@ function pose(g) {
     g.traverse((o) => {
       const d = o.morphTargetDictionary;
       if (!o.isMesh || o.userData.actorCoat || !d) return;
+      // Size staging: Golbat's lower jaw can extend below its feet in a dive. Its neutral
+      // hull omits the animated lip; retain just the vertices displaced by this morph.
+      if (g.userData.species === 'golbat' && d.jaw !== undefined && !gapeFloor.has(o.geometry)) {
+        const delta = o.geometry.morphAttributes.position[d.jaw],
+          moved = [];
+        for (let i = 0; i < delta.count; i++)
+          if (Math.abs(delta.getX(i)) + Math.abs(delta.getY(i)) + Math.abs(delta.getZ(i)) > 1e-5)
+            moved.push(i);
+        gapeFloor.set(o.geometry, { jaw: d.jaw, indices: new Uint32Array(moved) });
+      }
       if (d.lid !== undefined || d.jaw !== undefined)
         p.faces.push([o.morphTargetInfluences, d.lid, d.lidArc, d.jaw, o.userData.sleepy]);
       if (d.breath !== undefined || d.cheek !== undefined)
@@ -283,7 +311,9 @@ function outermost(geometry) {
 }
 // The height row of each node's matrix in the root's space, by depth; and the lowest points found:
 // of what bears the body, and of all of it.
-const ROWS = new Float64Array(4 * 24);
+const ROWS = new Float64Array(4 * 24),
+  gapeFloor = new WeakMap(),
+  lipPoint = new THREE.Vector3();
 let lowBearing = 0,
   lowAll = 0,
   hanging = null,
@@ -308,6 +338,12 @@ function under(o, depth, loose) {
       const y = ra * pts[i] + rb * pts[i + 1] + rc * pts[i + 2] + rd;
       if (y < low) low = y;
     }
+    const lip = gapeFloor.get(o.geometry);
+    if (lip && o.morphTargetInfluences[lip.jaw] > 0.01)
+      for (const i of lip.indices) {
+        const q = o.getVertexPosition(i, lipPoint);
+        low = Math.min(low, ra * q.x + rb * q.y + rc * q.z + rd);
+      }
     if (low < lowAll) lowAll = low;
     if (!loose && low < lowBearing) lowBearing = low;
     return;
@@ -408,7 +444,7 @@ export function gaitFor(g, speed) {
  * A mood runs from the moment it is first given: `attack` gathers and strikes, `hurt` is knocked
  * back and steadies, `happy` jumps, and `faint` goes down and stays down until the mood changes.
  */
-export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
+export function animateActor(g, timeSeconds, motion = 0, mood = 'idle', moveCue = null) {
   if (!g?.userData?.actor) return g;
   const t = Number.isFinite(timeSeconds) ? timeSeconds : 0,
     phase = g.userData.phase || 0,
@@ -495,7 +531,7 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
     H = box[4] - box[1],
     // how much of its travelling a body does: none of it once it is down
     going = walking * (1 - fall),
-    // Ickatchu drops to all fours to keep up: the body lies forward and rocks with each bound, up
+    // Pikachu drops to all fours to keep up: the body lies forward and rocks with each bound, up
     // in front as the hind feet drive it off, down as the fore paws land
     four = kind === 'bound' ? smooth(walking * 2.4) * (1 - fall) : 0,
     level = four,
@@ -717,6 +753,27 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
         going * 0.07 * Math.sin(step - k0 * 0.62) +
         pounce * 0.023;
     }
+    if (moveCue) {
+      // Not every species has fists or even legs. The body take works on all rigs; use the
+      // available paired limbs, numbered heads or coils as well, before solving the floor.
+      const joints = moveCue.joints,
+        d =
+          joints[k] ||
+          (k.startsWith('head')
+            ? joints.head
+            : k.startsWith('coil')
+              ? joints.coil
+              : k.startsWith('leg')
+                ? joints['leg' + k.slice(-1)]
+                : null);
+      if (d) {
+        ax += d[0] * moveCue.amount;
+        ay += d[1] * moveCue.amount;
+        az += d[2] * moveCue.amount;
+      }
+      if (moveCue.kicks && (k === 'legL' || k === 'legR' || k.startsWith('legB')))
+        ax += moveCue.kicks[k.endsWith('L') ? 0 : 1];
+    }
     j.position.set(px, py, pz);
     j.rotation.set(ax, ay, az, 'YXZ');
     j.scale.y = ys;
@@ -774,19 +831,19 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
       const k = sleepy ? (hit ? 1 - 0.38 * reel : 1) : lids;
       if (lid !== undefined) weights[lid] = k;
       if (arc !== undefined) weights[arc] = 4 * k * (1 - k);
-      if (jaw !== undefined) weights[jaw] = Math.max(mouth, p.life?.jaw || 0);
+      if (jaw !== undefined) weights[jaw] = Math.max(mouth, p.life?.jaw || 0, moveCue?.jaw || 0);
     }
   }
   if (p.rig) poseHuman(p, { tt, G, key, since, turn: step, phase: g.userData.phase || 0 });
   // On the ground the floor decides the height: whatever the legs and the lean do, the lowest
   // foot stands on it, and a body that has fallen lies on it. A leap is added on top. A person's
   // legs are placed by their own reckoning and a flyer is in the air, until they fall.
-  const grounded = human || fly ? fall : walking || key || p.life?.active ? 1 : 0,
+  const grounded = human || fly ? fall : walking || key || moveCue || p.life?.active ? 1 : 0,
     // a flyer that dives to strike or reels from a blow is kept off the floor too
-    swoop = fly && !human && (atk || hit || p.life.active);
+    swoop = fly && !human && (atk || hit || moveCue || p.life.active);
   if (p.body && (grounded || leap || swoop)) {
     // in a strike or a recoil the tail and the wings count as well: nothing goes under
-    const whole = Math.max(fall, atk || hit || p.life?.active ? 1 : 0),
+    const whole = Math.max(fall, atk || hit || moveCue || p.life?.active ? 1 : 0),
       low = grounded || swoop ? floorUnder(g, p, whole) / (g.children[0]?.scale.y || 1) : 0;
     // (one that is coming down out of the air settles as it falls, but never goes under)
     p.body.position.y += leap - (low < 0 ? 1 : grounded) * low;

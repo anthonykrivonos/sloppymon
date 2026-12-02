@@ -42,7 +42,7 @@ import {
   frame,
   surf,
   torus,
-  paintedSpine,
+  spineTape,
   fringe,
   blade,
   tuft,
@@ -599,7 +599,17 @@ function caterpie(g) {
       '#e4533f',
       10,
     );
-  return { h: 0.76, gait: 'crawl' };
+  return {
+    h: 0.76,
+    gait: 'crawl',
+    tape: spineTape(
+      seg.map(([y, z]) => [0, y, z]),
+      h,
+      r,
+      [0, 0.18, -0.61],
+      [0, -0.085, r[2] * 0.86 + 0.06],
+    ),
+  };
 }
 function metapod(g) {
   const c = '#84c552',
@@ -951,7 +961,17 @@ function weedle(g) {
   ell(h, 0, -0.03, r[2] * 0.92, 0.085, 0.075, 0.075, '#ee5f74');
   eyes(h, O, r, { lon: 0.72, lat: 0.16, w: 0.022, h: 0.03, style: 'dark', iris: '#201c1e' });
   fang(h, [0, r[1] * 0.8, 0.0], [0, r[1] + 0.2, -0.02], 0.046, '#f6f1e0');
-  return { h: 0.65, gait: 'crawl' };
+  return {
+    h: 0.65,
+    gait: 'crawl',
+    tape: spineTape(
+      seg.map(([y, z]) => [0, y, z]),
+      h,
+      r,
+      [0, 0.21, -0.67],
+      [0, -0.03, r[2] * 0.92 + 0.075],
+    ),
+  };
 }
 function kakuna(g) {
   const c = '#ecc23a',

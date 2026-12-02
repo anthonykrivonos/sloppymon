@@ -129,7 +129,7 @@ export function gymFuchsia() {
     base: '#8e7fa8',
     gym: 'Fuchsia Gym',
     plate:
-      'Fuchsia City Sloppymon Gym. Leader: Koga, the master of poison and of patience. Winners so far: Blue.',
+      'Fuchsia City Pokémon Gym. Leader: Koga, the master of poison and of patience. Winners so far: Blue.',
   });
 
   // the walls of glass: east past the first, back west along the passage, then north

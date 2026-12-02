@@ -29,6 +29,10 @@ import { DEG, clamp, mix, smooth, rigOf, humanRig, poseHuman, standing } from '.
 import { redPortrait } from './hero/red.js';
 import { redGroom } from './hero/groom.js';
 import { redCap, redDenim, redVest } from './hero/cloth.js';
+import { redArmPigment, redSleeve } from './hero/sleeves.js';
+import { redRucksack } from './hero/rucksack.js';
+import { extraRoles, extraBuilds } from '../../cast/cuts.js';
+import { classCoat, classHat } from './class-workwear.js';
 // Wardrobe stock and living tissues. Size is physical (metres), not a texture repeat per joint.
 // Pigments can be shared; a red leather upper, canvas cap and rubber adjuster never share a finish.
 const stock = Object.fromEntries(
@@ -84,7 +88,6 @@ const inkOf = (c) => c?.color ?? c,
 // costume inks before baking, whereas the portrait writes its colours in linear RGB directly.
 // Counter that ink treatment on human tissue so the jaw, neck, shoulders and hands match.
 const complexions = {
-  red: '#dcbaa2',
   blue: '#d5ab8e',
   oak: '#ccb099',
   mom: '#d6b299',
@@ -118,6 +121,7 @@ function complexion(dye, type) {
   return { ...wear('#' + c.getHexString(), type), portraitDye: dye };
 }
 const roles = {
+  ...extraRoles,
   // hair, outerwear, undershirt, trousers, shoes, hairstyle
   red: ['#473d3e', '#a64537', '#323d46', '#435363', '#984c40', 'cap'],
   blue: ['#92603e', '#635268', '#53465f', '#9b896d', '#715744', 'spikes'],
@@ -287,6 +291,7 @@ const plain = {
   },
   brawn = { arms: 9, elbow: 17, wide: 3.2, toe: 12, reach: 3 },
   builds = {
+    ...extraBuilds,
     red: young,
     blue: { ...young, h: 1.68 },
     misty: { ...young, taper: 0.03, hips: 0.03 },
@@ -2467,12 +2472,12 @@ export function buildPerson(g, key, detail = 1) {
       'agatha',
       'beauty',
       'channeler',
-      'mom',
+      'mom', 'daisy','melanie','copycat','jenny','picnicker','householder',
     ),
     kid = is('red', 'youngster', 'bugcatcher', 'lass', 'misty', 'blue'),
     B = buildOf(rkey, female),
     brown = is('brock', 'surge', 'bruno', 'hiker', 'fisher', 'sailor', 'swimmer', 'blackbelt'),
-    skin = complexion(
+    skin = red ? wear(redArmPigment, 'youngSkin') : complexion(
       complexions[rkey] ??
         (brown ? '#bb9372' : is('fuji') ? '#caac93' : female ? '#daba9f' : '#d5b39a'),
       kid
@@ -2484,7 +2489,7 @@ export function buildPerson(g, key, detail = 1) {
     sh = B.sh,
     wa = B.wa,
     rr = [kid ? 0.176 : 0.166, kid ? 0.194 : 0.184, kid ? 0.157 : 0.148],
-    short = is('misty', 'bugcatcher', 'youngster', 'swimmer'),
+    short = is('misty', 'bugcatcher', 'youngster', 'swimmer','camper','picnicker'),
     skirt = is(
       'lass',
       'nurse',
@@ -2495,7 +2500,7 @@ export function buildPerson(g, key, detail = 1) {
       'beauty',
       'mom',
       'lorelei',
-      'channeler',
+      'channeler', 'jenny','daisy','copycat','householder',
     ),
     coat = is('oak', 'blaine', 'scientist'),
     tank = is('misty', 'surge', 'bruno', 'swimmer', 'blackbelt'),
@@ -2804,7 +2809,7 @@ export function buildPerson(g, key, detail = 1) {
     for (let j = 0; j <= 44; j++) edge.push(hem((TAU * j) / 44, 0.012));
     thread(tor, edge, 0.0021, blendInk(sc, '#675e51', 0.21));
   }
-  if (red) redVest(tor, detail, sh, wa);
+  if (red) redRucksack(tor, detail, redVest(tor, detail, sh, wa));
   else if (coat || is('brock', 'giovanni', 'hiker', 'ace', 'gentleman', 'lorelei', 'lance'))
     tailored(tor, rkey, sh, wa, outer, coat);
   if (!red && !is('giovanni') && !skirt && !coat) {
@@ -3081,7 +3086,8 @@ export function buildPerson(g, key, detail = 1) {
       tie,
     );
   }
-  if (red || is('hiker', 'ace', 'bugcatcher')) straps(tor, red ? '#bd955d' : '#a2946a', red);
+  if (is('hiker', 'ace', 'bugcatcher')) straps(tor, '#a2946a', false);
+  if(!red)classCoat(tor,rkey);
   // The head is sculpted with a jaw that narrows to the chin, a nose, lips and ears.
   const hk = B.head,
     hr = [0.09 * hk, 0.113 * hk, 0.1 * hk],
@@ -3100,8 +3106,8 @@ export function buildPerson(g, key, detail = 1) {
   if (red) {
     redGroom(hairRoot, hr, detail);
     redCap(hairRoot, detail);
-  } else haircut(hairRoot, style, hair, rr, rkey);
-  if (is('lorelei', 'blaine', 'scientist', 'gentleman', 'agatha')) {
+  } else {haircut(hairRoot, style, hair, rr, rkey);classHat(hairRoot,rkey);}
+  if (is('lorelei', 'blaine', 'scientist', 'gentleman', 'agatha','supernerd','curator','elder')) {
     for (const s of sides) {
       const f = frame(h, s * hr[0] * 0.366, hr[1] * 0.018, hr[2] * 0.99, 0, s * 0.13);
       torus(
@@ -3254,7 +3260,7 @@ export function buildPerson(g, key, detail = 1) {
         skin,
         12,
       );
-    else if (!long)
+    else if (!long && !red)
       pipe(
         U,
         [
@@ -3264,11 +3270,12 @@ export function buildPerson(g, key, detail = 1) {
         skin,
         12,
       );
-    if (!long) {
+    if (!long && !red) {
       bend(U, 0.046, skin);
       bend(W, 0.046, gauntlet ? wear('#5f5665', 'glove') : skin);
     }
-    tube(
+    if (red) redSleeve(U, W, s, ARM, detail);
+    else tube(
       W,
       (long
         ? []
@@ -3295,7 +3302,7 @@ export function buildPerson(g, key, detail = 1) {
         wear('#494252', 'glove'),
         12,
       );
-    if (!tank) {
+    if (!tank && !red) {
       tube(
         U,
         [
@@ -3336,7 +3343,7 @@ export function buildPerson(g, key, detail = 1) {
         );
       }
     }
-    if (!tank) {
+    if (!tank && !red) {
       const cuff = blendInk(sc, '#695d51', 0.16),
         band = long ? W : U,
         y = long ? -0.247 : -0.117,
@@ -3580,6 +3587,7 @@ export function buildPerson(g, key, detail = 1) {
     : is('agatha', 'fuji', 'blaine', 'oak', 'gentleman')
       ? 'elder'
       : 'plain';
+  if (red) g.userData.sewnFieldKit = true;
   g.userData.stride = is('erika', 'agatha', 'channeler', 'mom') ? 0.42 : skirt ? 0.8 : 1;
   g.userData.carry = carry;
   g.userData.drape = coat || is('erika', 'agatha', 'channeler', 'mom') ? 1 : skirt ? 0.7 : 0;

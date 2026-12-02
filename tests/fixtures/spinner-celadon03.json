@@ -1,0 +1,256 @@
+{
+  "base": "4ccb20f7df9b5f4088a16ccf4eeeda19d2ba9afb253e5a46c31e5c4a826cbf15",
+  "fixtureOnly": true,
+  "examples": {
+    "B1-rail-position": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":76,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":13,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":29,\"hp\":63,\"maxHp\":63,\"attack\":41,\"defense\":26,\"special\":38,\"speed\":61,\"xp\":112,\"xpNext\":128,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1100,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":false,\"cornerGuard\":true,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125
+      },
+      "room": "game-corner",
+      "floor": 2,
+      "roomPos": {
+        "x": -2.68,
+        "z": -0.5
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B2-transit-hall": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":76,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":13,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":29,\"hp\":63,\"maxHp\":63,\"attack\":41,\"defense\":26,\"special\":38,\"speed\":61,\"xp\":112,\"xpNext\":128,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1100,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":false,\"cornerGuard\":true,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125
+      },
+      "room": "game-corner",
+      "floor": 3,
+      "roomPos": {
+        "x": 1.75,
+        "z": 0
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B3-before-key": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":76,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":13,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":29,\"hp\":63,\"maxHp\":63,\"attack\":41,\"defense\":26,\"special\":38,\"speed\":61,\"xp\":112,\"xpNext\":128,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1100,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":false,\"cornerGuard\":true,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125
+      },
+      "room": "game-corner",
+      "floor": 4,
+      "roomPos": {
+        "x": 5.8,
+        "z": -2.35
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "cab-before-key": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":76,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":13,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":29,\"hp\":63,\"maxHp\":63,\"attack\":41,\"defense\":26,\"special\":38,\"speed\":61,\"xp\":112,\"xpNext\":128,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1100,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":false,\"cornerGuard\":true,\"keyGuard\":false,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3
+      },
+      "room": "game-corner",
+      "floor": 7,
+      "roomPos": {
+        "x": 1.8,
+        "z": -1.7
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B4-west-before-pickup": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":160,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":11,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":30,\"hp\":65,\"maxHp\":65,\"attack\":42,\"defense\":27,\"special\":39,\"speed\":63,\"xp\":104,\"xpNext\":132,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1730,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\",\"Koffing\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":false,\"cornerGuard\":true,\"keyGuard\":true,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3
+      },
+      "room": "game-corner",
+      "floor": 5,
+      "roomPos": {
+        "x": 0.72,
+        "z": -1.35
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B4-west-after-pickup": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":160,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":11,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":30,\"hp\":65,\"maxHp\":65,\"attack\":42,\"defense\":27,\"special\":39,\"speed\":63,\"xp\":104,\"xpNext\":132,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1730,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\",\"Koffing\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":true,\"cornerGuard\":true,\"keyGuard\":true,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3
+      },
+      "room": "game-corner",
+      "floor": 5,
+      "roomPos": {
+        "x": 0.72,
+        "z": -1.35
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B3-after-key": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":160,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":11,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":30,\"hp\":65,\"maxHp\":65,\"attack\":42,\"defense\":27,\"special\":39,\"speed\":63,\"xp\":104,\"xpNext\":132,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1730,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\",\"Koffing\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":true,\"cornerGuard\":true,\"keyGuard\":true,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3
+      },
+      "room": "game-corner",
+      "floor": 4,
+      "roomPos": {
+        "x": 5.8,
+        "z": -2.35
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B2-old-lift": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":160,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":11,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":30,\"hp\":65,\"maxHp\":65,\"attack\":42,\"defense\":27,\"special\":39,\"speed\":63,\"xp\":104,\"xpNext\":132,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1730,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\",\"Koffing\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":true,\"cornerGuard\":true,\"keyGuard\":true,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3
+      },
+      "room": "game-corner",
+      "floor": 3,
+      "roomPos": {
+        "x": -0.5,
+        "z": -3.85
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "cab-after-key": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":65,\"hp\":187,\"maxHp\":187,\"attack\":122,\"defense\":144,\"special\":125,\"speed\":116,\"xp\":160,\"xpNext\":272,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":11,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":30,\"hp\":65,\"maxHp\":65,\"attack\":42,\"defense\":27,\"special\":39,\"speed\":63,\"xp\":104,\"xpNext\":132,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":1730,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\",\"Koffing\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":true,\"cornerGuard\":true,\"keyGuard\":true,\"hideoutPair\":false,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3
+      },
+      "room": "game-corner",
+      "floor": 7,
+      "roomPos": {
+        "x": 1.8,
+        "z": -1.7
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B4-Giovanni-mid-turn": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":66,\"hp\":190,\"maxHp\":190,\"attack\":124,\"defense\":146,\"special\":127,\"speed\":117,\"xp\":114,\"xpNext\":276,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":7,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":33,\"hp\":71,\"maxHp\":71,\"attack\":46,\"defense\":29,\"special\":42,\"speed\":69,\"xp\":9,\"xpNext\":144,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":2480,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\",\"Koffing\",\"Ekans\",\"Meowth\",\"Onix\",\"Rhyhorn\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":true,\"cornerGuard\":true,\"keyGuard\":true,\"hideoutPair\":true,\"hideoutBoss\":false,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":{\"kind\":\"trainer\",\"opponentId\":\"hideout-giovanni\",\"trainer\":\"Giovanni\",\"biome\":null,\"active\":0,\"enemy\":{\"species\":\"Rhyhorn\",\"types\":[\"ground\",\"rock\"],\"level\":24,\"hp\":76,\"maxHp\":76,\"attack\":49,\"defense\":54,\"special\":23,\"speed\":20,\"xp\":0,\"xpNext\":108,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Body Slam\",\"type\":\"normal\",\"power\":85,\"category\":\"physical\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Leer\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Dig\",\"type\":\"ground\",\"power\":65,\"category\":\"physical\",\"accuracy\":100,\"pp\":15,\"maxPp\":15}]},\"remaining\":[{\"species\":\"Persian\",\"types\":[\"normal\"],\"level\":29,\"hp\":81,\"maxHp\":81,\"attack\":49,\"defense\":44,\"special\":47,\"speed\":76,\"xp\":0,\"xpNext\":128,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Slash\",\"type\":\"normal\",\"power\":75,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Agility\",\"type\":\"psychic\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":20,\"maxPp\":20},{\"name\":\"Swift\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":20,\"maxPp\":20}]}],\"total\":3,\"defeated\":1,\"turn\":1,\"participants\":[0],\"playerStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"enemyStages\":{\"attack\":0,\"defense\":0,\"special\":0,\"speed\":0},\"log\":[\"Giovanni sent out Onix (Lv. 25). Go, Blastoise!\",\"Blastoise used Surf. Onix lost 56 HP. Super effective!\",\"Onix fainted.\",\"Blastoise gained 56 XP.\",\"Pikachu learned Thunder.\",\"Pikachu reached Lv. 33.\",\"Giovanni sent out Rhyhorn (Lv. 24).\"]}}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3
+      },
+      "room": "game-corner",
+      "floor": 6,
+      "roomPos": {
+        "x": 1.25,
+        "z": -2.2
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B4-office-before-pickup": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":66,\"hp\":190,\"maxHp\":190,\"attack\":124,\"defense\":146,\"special\":127,\"speed\":117,\"xp\":239,\"xpNext\":276,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":5,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":34,\"hp\":72,\"maxHp\":72,\"attack\":47,\"defense\":30,\"special\":44,\"speed\":71,\"xp\":31,\"xpNext\":148,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":5351,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\",\"Koffing\",\"Ekans\",\"Meowth\",\"Onix\",\"Rhyhorn\",\"Persian\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":true,\"cornerGuard\":true,\"keyGuard\":true,\"hideoutPair\":true,\"hideoutBoss\":true,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3
+      },
+      "room": "game-corner",
+      "floor": 6,
+      "roomPos": {
+        "x": 1.25,
+        "z": -2.65
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    },
+    "B4-office-after-pickup": {
+      "game": "{\"version\":1,\"player\":{\"x\":73.6,\"z\":9.6,\"facing\":0},\"lastCenter\":{\"x\":0,\"z\":99},\"party\":[{\"species\":\"Blastoise\",\"types\":[\"water\"],\"level\":66,\"hp\":190,\"maxHp\":190,\"attack\":124,\"defense\":146,\"special\":127,\"speed\":117,\"xp\":239,\"xpNext\":276,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Surf\",\"type\":\"water\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":5,\"maxPp\":15},{\"name\":\"Bite\",\"type\":\"normal\",\"power\":60,\"category\":\"physical\",\"accuracy\":100,\"pp\":25,\"maxPp\":25},{\"name\":\"Harden\",\"type\":\"normal\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Ice Beam\",\"type\":\"ice\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":10,\"maxPp\":10}]},{\"species\":\"Pikachu\",\"types\":[\"electric\"],\"level\":34,\"hp\":72,\"maxHp\":72,\"attack\":47,\"defense\":30,\"special\":44,\"speed\":71,\"xp\":31,\"xpNext\":148,\"status\":null,\"sleepTurns\":0,\"moves\":[{\"name\":\"Thunderbolt\",\"type\":\"electric\",\"power\":90,\"category\":\"special\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Quick Attack\",\"type\":\"normal\",\"power\":40,\"category\":\"physical\",\"accuracy\":100,\"pp\":30,\"maxPp\":30},{\"name\":\"Thunder Wave\",\"type\":\"electric\",\"power\":0,\"category\":\"status\",\"accuracy\":100,\"pp\":15,\"maxPp\":15},{\"name\":\"Thunder\",\"type\":\"electric\",\"power\":110,\"category\":\"special\",\"accuracy\":75,\"pp\":10,\"maxPp\":10}]}],\"box\":[],\"dayCare\":null,\"bag\":{\"balls\":8,\"potions\":3},\"money\":5351,\"badges\":[],\"dex\":{\"seen\":[\"Blastoise\",\"Pikachu\",\"Raticate\",\"Zubat\",\"Koffing\",\"Ekans\",\"Meowth\",\"Onix\",\"Rhyhorn\",\"Persian\"],\"caught\":[\"Blastoise\",\"Pikachu\"]},\"flags\":{\"hideoutOpen\":true,\"liftKey\":true,\"cornerGuard\":true,\"keyGuard\":true,\"hideoutPair\":true,\"hideoutBoss\":true,\"parcel\":false,\"dex\":true,\"blue\":false,\"blueRoute22\":false,\"jessie\":false,\"towerSpirit\":false,\"towerRockets\":false,\"fujiHome\":false,\"flute\":false,\"snorlax\":false,\"snorlax12\":false,\"giftBulbasaur\":false,\"giftCharmander\":false,\"giftSquirtle\":false,\"museumFossil\":false,\"bugcatcher\":false,\"hiker\":false,\"swimmer\":false,\"route2Scouted\":false,\"articuno\":false,\"zapdos\":false,\"moltres\":false,\"mewtwo\":false,\"mew\":false,\"leagueStep\":0,\"champion\":false},\"beaten\":[],\"battle\":null}",
+      "field": {
+        "bond": 125,
+        "hideoutLiftFrom": 3,
+        "silphScope": true
+      },
+      "room": "game-corner",
+      "floor": 6,
+      "roomPos": {
+        "x": 1.25,
+        "z": -2.65
+      },
+      "facing": 0.6,
+      "day": 481,
+      "playTime": 2111,
+      "visited": [
+        "pallet",
+        "celadon",
+        "lavender"
+      ]
+    }
+  }
+}

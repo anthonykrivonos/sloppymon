@@ -49,7 +49,7 @@
   display: none;
 }
 .sp-card header:before {
-  content: 'Sloppymon  /  Model view';
+  content: 'Pokémon  /  Model view';
   font-weight: 800;
   font-size: 18px;
 }
@@ -103,6 +103,19 @@
   inset: 3% 0 8%;
   cursor: grab;
   touch-action: none;
+}
+.sp-measure {
+  position: absolute;
+  left: 8%;
+  bottom: 11%;
+  pointer-events: none;
+  border: solid #344e56;
+  border-width: 0 1px 2px;
+  color: #253b43;
+  background: #f7f8eedb;
+  font: 700 10px/1.35 system-ui;
+  text-align: center;
+  white-space: nowrap;
 }
 .sp-frame:active {
   cursor: grabbing;

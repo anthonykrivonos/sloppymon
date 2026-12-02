@@ -2,12 +2,17 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 // A static, self-contained edition that also works when a user opens a downloaded file.
 export async function standalone(dir) {
-  const [html, css, js, icon, notice] = await Promise.all(
-    ['index.html', 'app.css', 'app.js', 'fieldmark.svg', 'NOTICE.txt'].map((n) =>
-      readFile(path.join(dir, n), 'utf8'),
+  const [html, css, js, icon, notice, plates] = await Promise.all(
+    ['index.html', 'app.css', 'app.js', 'fieldmark.svg', 'NOTICE.txt', 'event-plates.json'].map(
+      (n) => readFile(path.join(dir, n), 'utf8'),
     ),
   );
   const page = html
+    .replace(
+      '</body>',
+      () =>
+        `<script type="application/json" id="ev-local-plates">${plates.replaceAll('<', '\\u003c')}</script></body>`,
+    )
     .replace('</head>', `<!--\n${notice.replaceAll('--', '—')}\n-->\n</head>`)
     .replace('./fieldmark.svg', 'data:image/svg+xml,' + encodeURIComponent(icon))
     .replace(

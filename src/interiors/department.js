@@ -435,8 +435,8 @@ export function department() {
     'Look at the dolls',
     -4.6,
     2.9,
-    'Sloppy Dolls',
-    'Ickatchu and Clefairy, stitched smiles and all. The tag says they are good for distracting wild Sloppymon.',
+    'Poké Dolls',
+    'Pikachu and Clefairy, stitched smiles and all. The tag says they are good for distracting wild Pokémon.',
     { h: 1.5 },
   );
   r.use(
@@ -444,7 +444,7 @@ export function department() {
     -1.72,
     cz,
     'Stones',
-    'Fire, Water, Thunder, Leaf and Moon: five stones under glass, each waiting for the one Sloppymon it was meant for.',
+    'Fire, Water, Thunder, Leaf and Moon: five stones under glass, each waiting for the one Pokémon it was meant for.',
     { reach: 1.5, h: 1.6 },
   );
 
@@ -706,7 +706,7 @@ export function storeFloor(n) {
           -3.4 + (i - (2 - row) / 2) * 0.8,
           (row + 1) * 0.42,
           1.4 + (2 - row) * 0.42,
-          ['Ickatchu', 'clefairy', 'jigglypuff', 'seel'][(i + row) % 4],
+          ['pikachu', 'clefairy', 'jigglypuff', 'seel'][(i + row) % 4],
           1.25,
           (i - 1) * 0.2,
         );
@@ -724,7 +724,7 @@ export function storeFloor(n) {
       3.2,
       0.75,
       0,
-      'Welcome to gifts. Dolls on your left, stones behind you. A doll makes a wild Sloppymon forget to chase you. A stone changes a Sloppymon for good, so do think first.',
+      'Welcome to gifts. Dolls on your left, stones behind you. A doll makes a wild Pokémon forget to chase you. A stone changes a Pokémon for good, so do think first.',
     );
     r.company(
       'Grandfather',
@@ -747,7 +747,7 @@ export function storeFloor(n) {
       -3.4,
       1.4,
       'Dolls',
-      'A pyramid of Sloppy Dolls. Somebody has turned every Clefairy to face the stairs.',
+      'A pyramid of Poké Dolls. Somebody has turned every Clefairy to face the stairs.',
       { reach: 1.9, h: 1.9 },
     );
   }

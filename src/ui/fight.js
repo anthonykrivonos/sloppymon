@@ -1,3 +1,4 @@
+import { enhancedEvents, stillEvents } from '../presentation/event-edition.js';
 import {
   ball,
   btn,
@@ -21,7 +22,7 @@ const summary = (m) =>
 const commands = [
   ['fight', 'FIGHT', 'electric'],
   ['bbag', 'BAG', 'bag'],
-  ['switch', 'Sloppymon', 'ball'],
+  ['switch', 'POKéMON', 'ball'],
   ['run', 'RUN', 'run'],
 ];
 const balls = (b) =>
@@ -31,7 +32,20 @@ const balls = (b) =>
 export function fightView(root, dispatch, cursor, info) {
   const doc = root.ownerDocument,
     win = doc.defaultView;
-  root.innerHTML = `<section class="pk-plate foe" aria-label="Opponent"></section><section class="pk-plate ally" aria-label="Your Sloppymon"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="Battle choices"></section></div>`;
+  root.innerHTML = `<section class="pk-plate foe" aria-label="Opponent"></section><section class="pk-plate ally" aria-label="Your Pokémon"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="Battle choices"></section></div>`;
+  const skip = doc.createElement('button');
+  skip.type = 'button';
+  skip.textContent = 'Skip ball detail';
+  skip.className = 'ev-skip-ball';
+  skip.hidden = true;
+  root.querySelector('.pk-btext').append(skip);
+  let skipped = false;
+  function skipDetail() {
+    skipped = true;
+    skip.hidden = true;
+    dispatch('skip-ball-detail');
+  }
+  skip.onclick = skipDetail;
   const el = (s) => root.querySelector(s),
     foe = el('.foe'),
     ally = el('.ally'),
@@ -88,8 +102,8 @@ export function fightView(root, dispatch, cursor, info) {
         }
       }
     }
-    plate(foe, e, true, b.trainer ? String(b.trainer) : 'Wild Sloppymon', b.trainer ? balls(b) : '');
-    plate(ally, h, false, 'Your Sloppymon', '');
+    plate(foe, e, true, b.trainer ? String(b.trainer) : 'Wild Pokémon', b.trainer ? balls(b) : '');
+    plate(ally, h, false, 'Your Pokémon', '');
   }
   function say(s) {
     line = words(s);
@@ -107,14 +121,14 @@ export function fightView(root, dispatch, cursor, info) {
           : mode === 'potion'
             ? 'POTION'
             : mode === 'switch'
-              ? 'Sloppymon'
+              ? 'POKéMON'
               : 'BATTLE';
     if (mode === 'command') say(`What will ${speciesName(m).toUpperCase()} do?`);
     else if (mode === 'moves') say('Which move will you use?');
     else if (mode === 'bag') say('Choose an item.');
     else
       say(
-        mode === 'potion' ? 'Use a Potion on which Sloppymon?' : 'Which Sloppymon will you send out?',
+        mode === 'potion' ? 'Use a Potion on which Pokémon?' : 'Which Pokémon will you send out?',
       );
   }
   function draw(force = false) {
@@ -127,6 +141,7 @@ export function fightView(root, dispatch, cursor, info) {
     frame.classList.toggle('busy', busy);
     if (busy) {
       caption.textContent = 'BATTLE';
+      if (doc.activeElement !== root) root.focus({ preventScroll: true });
       return;
     }
     let html = '';
@@ -145,7 +160,7 @@ export function fightView(root, dispatch, cursor, info) {
       });
       html = `<div class="pk-moves" data-cols="2">${slots.join('')}</div><div class="pk-move-foot"><span class="pk-move-help"></span>${btn('bback', 'Back')}</div>`;
     } else if (mode === 'bag')
-      html = `<div class="pk-bagcommands">${menuRow('ball', `Sloppy Ball <small>×${num(bag.balls)}</small>`, undefined, { disabled: !!b.trainer || !bag.balls, title: b.trainer ? 'Trainer Sloppymon cannot be caught' : 'Throw a Sloppy Ball' })}${menuRow('potion', `Potion <small>×${num(bag.potions)}</small>`, undefined, { disabled: !bag.potions || !party.some((m) => m.hp > 0 && m.hp < m.maxHp) })}${menuRow('bback', 'Cancel')}</div>`;
+      html = `<div class="pk-bagcommands">${menuRow('ball', `Poké Ball <small>×${num(bag.balls)}</small>`, undefined, { disabled: !!b.trainer || !bag.balls, title: b.trainer ? 'Trainer Pokémon cannot be caught' : 'Throw a Poké Ball' })}${menuRow('potion', `Potion <small>×${num(bag.potions)}</small>`, undefined, { disabled: !bag.potions || !party.some((m) => m.hp > 0 && m.hp < m.maxHp) })}${menuRow('bback', 'Cancel')}</div>`;
     else
       html = `<div class="pk-bpartners" data-cols="2">${party.map((m, i) => menuRow('btarget', `<span class="pk-small-art">${partnerArt(m)}</span><span>${summary(m)}</span>`, i, { disabled: !m.hp || (mode === 'switch' ? i === b.active : m.hp >= m.maxHp) })).join('')}${menuRow('bback', 'Cancel')}</div>`;
     if (last !== html || force) {
@@ -177,6 +192,7 @@ export function fightView(root, dispatch, cursor, info) {
   function command(type, index) {
     if (busy) return;
     mode = 'command';
+    skipped = false;
     dispatch('battle', index == null ? { type } : { type, index });
   }
   return {
@@ -192,6 +208,13 @@ export function fightView(root, dispatch, cursor, info) {
     region: choices,
     focus: moveHelp,
     show(s, msg, opts = {}) {
+      skip.hidden = !(
+        opts.busy &&
+        opts.ball &&
+        !skipped &&
+        enhancedEvents() &&
+        !stillEvents(info().reduced)
+      );
       if (!s || !s.battle) {
         active = false;
         busy = false;
@@ -268,6 +291,7 @@ export function fightView(root, dispatch, cursor, info) {
       return true;
     },
     skip() {
+      if (!skip.hidden) skipDetail();
       out.finish();
     },
   };

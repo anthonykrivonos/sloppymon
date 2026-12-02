@@ -420,7 +420,7 @@ function helm(g) {
   }
   disc(w, brass, 0, 0, 0.015, 0.104, 0.12);
   disc(w, ink, 0, 0, 0.085, 0.058, 0.035);
-  fieldFigure(g, 'sailor', -0.24, -0.12, 1.635, 2100).rotation.y = 0.36;
+  fieldFigure(g, 'captain', -0.24, -0.12, 1.635, 2100).rotation.y = 0.36;
 }
 function brush(g) {
   for (let i = 0; i < 3; i++) {
@@ -699,51 +699,73 @@ function brazier(g) {
   }
 }
 function caveSeal(g) {
-  base(g, '#746b80', 1.16, 0.16, 0.63);
-  const shade = ['#70677f', '#817c91', '#91879c', '#76758a'];
-  // A real opening between the two columns, darkened at the rear; the violet inlay is the old warden's seal.
-  stamp(
-    g,
-    'relic:cave-shadow',
-    [
-      [-0.72, 0],
-      [-0.65, 0.74],
-      [-0.35, 1.16],
-      [0.12, 1.36],
-      [0.59, 0.98],
-      [0.75, 0.5],
-      [0.76, 0],
-    ],
-    '#414253',
-    0,
-    0.14,
-    -0.27,
-    1.19,
-    1.14,
-  );
-  for (let i = 0; i < 9; i++) {
-    const a = (i * PI) / 8,
-      m = rock(
-        g,
-        shade[i % 4],
-        0.91 * Math.cos(a),
-        0.42 + 1.16 * Math.sin(a),
-        -0.035,
-        0.38,
-        0.4,
-        0.43,
-        0.13 * i,
-      );
-    m.rotation.z = a * 0.47;
+  // A section through the riverbank: deep jamb, chipped reveal, brow and the sloping back
+  // are successive sections of ONE outcrop. Do not stand a ring of loose rocks on a plinth.
+  const cut = cache('relic:bank-cut', () => {
+    const f = forge(),
+      count = 32;
+    const rings = [
+      [0.62, 1.5, -0.58],
+      [0.66, 1.53, 0.15],
+      [0.7, 1.58, 0.42],
+      [0.83, 1.72, 0.46],
+      [0.86, 1.76, 0.38],
+      [1.12, 1.9, 0.19],
+      [1.34, 1.97, -0.12],
+      [1.41, 1.75, -0.54],
+      [1.37, 0.94, -0.96],
+      [1.27, 0.31, -1.33],
+      [1.12, 0.028, -1.54],
+    ].map(([w, h, z], j) =>
+      Array.from({ length: count + 1 }, (_, i) => {
+        const a = (PI * i) / count,
+          s = Math.sin(a),
+          c = Math.cos(a),
+          grain = 0.044 * Math.sin(7 * a + 0.26 * j) + 0.029 * Math.cos(13 * a + 0.5 * j);
+        return [
+          w * c + s * (0.087 * Math.cos(2 * a) + grain),
+          h * s ** 0.75 * (1 + 0.052 * Math.sin(3 * a) + grain),
+          z + 0.105 * Math.sin(3 * a + 0.32 * j) + grain,
+        ];
+      }),
+    );
+    for (let j = 1; j < rings.length; j++)
+      for (let i = 0; i < count; i++) {
+        const pigment = (i, j) =>
+          0.58 +
+          0.14 * Math.sin(i * 0.49 + j * 0.24) +
+          0.1 * Math.cos(i * 0.91 - j * 0.8) +
+          (j === 4 ? 0.18 : 0);
+        f.quad(
+          rings[j - 1][i],
+          rings[j][i],
+          rings[j][i + 1],
+          rings[j - 1][i + 1],
+          pigment(i, j - 1),
+          pigment(i, j),
+          pigment(i + 1, j),
+          pigment(i + 1, j - 1),
+        );
+      }
+    return f.done(36);
+  });
+  mesh(g, cut, stock('rock', '#978d79', { finish: 0.33 }), 0, 0, 0);
+  box(g, stock('rock', '#303c39'), 0, 0.76, -0.55, 1.23, 1.52, 0.16);
+  // A riveted survey hatch in the throat of the old arch. The seal is on the steel leaf,
+  // not hovering in the entrance. The worn tread faces the north-bank approach.
+  const steel = stock('metal', '#4f625f'),
+    edge = stock('metal', '#867d66');
+  const hatch = group(g, -0.57, 0.15, 0.17, 0.14);
+  box(hatch, steel, 0.53, 0.56, 0, 1.05, 1.13, 0.065);
+  for (const y of [0.13, 0.94]) {
+    box(hatch, edge, 0.52, y, 0.053, 0.96, 0.078, 0.035);
+    for (const x of [0.11, 0.36, 0.85]) rivet(hatch, x, y, 0.083, 0.025, brass);
   }
-  for (let s of [-1, 1]) rock(g, shade[s + 1], s * 0.85, 0.37, 0.21, 0.48, 0.37, 0.41, s * 0.32);
-  gem(g, lilac, 0, 1.62, 0.315, 0.23, 0.32, 0.108, 0.8);
-  gem(g, '#ddc8d8', 0, 1.68, 0.381, 0.11, 0.17, 0.055, 0.8);
-  const disk = group(g, 0.008, 0.82, 0.035);
-  ring(disk, '#ad98b8', 0, 0, 0, 0.29, 0.125);
-  disk.rotation.y = -0.27;
-  gem(disk, '#be9cc7', 0, 0, 0, 0.11, 0.17, 0.079, 0.6);
-  box(g, '#c1afb9', -0.65, 0.66, 0.476, 0.2, 0.064, 0.039);
+  ring(hatch, brass, 0.76, 0.54, 0.08, 0.13, 0.027);
+  for (const y of [0.25, 0.85]) cyl(hatch, edge, 0, y, 0.03, 0.044, 0.18, 10);
+  for (let i = 0; i < 3; i++)
+    box(g, stock('stone', '#817e73'), 0, 0.045 + i * 0.036, 0.91 - i * 0.21, 1.16, 0.09, 0.24);
+  plaque(hatch, 'Survey', 0.47, 0.74, 0.047, 0.46, 0.13, '#a99b75');
 }
 const exhibitStock = {
   helix: 'rock',

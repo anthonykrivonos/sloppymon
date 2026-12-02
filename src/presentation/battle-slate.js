@@ -1,0 +1,76 @@
+import { BIOMES, GYMS, LEAGUE, LEGENDARIES } from '../core/content.js';
+import { ghostId, rocketId, sleeperAt } from '../core/lavender-sites.js';
+
+// Classification, not a story script. Read the live bout's identity and its first visible
+// opponent, never its pending roster, reward, catch roll, text log or future outcome.
+export function battleSlate(bout, location = '') {
+  if (!bout?.enemy?.species || !['trainer', 'wild'].includes(bout.kind)) return null;
+  const species = bout.enemy.species,
+    level = Number.isInteger(bout.enemy.level) ? `Lv. ${bout.enemy.level}` : '',
+    partner = [species, level].filter(Boolean).join(' · '),
+    id = bout.opponentId;
+  if (bout.kind === 'wild') {
+    const rare = Object.hasOwn(LEGENDARIES, id) || id === ghostId,
+      stationary = !!sleeperAt(id);
+    return {
+      kind: rare || stationary ? 'event' : 'wild',
+      category: rare ? 'Special encounter' : stationary ? 'Stationary encounter' : 'Wild encounter',
+      name: species,
+      // At a town boundary the player and a roaming wild actor can be on opposite sides.
+      // Use that encounter's own habitat; a stationary scripted event uses its real context.
+      location: stationary
+        ? 'Poké Flute encounter'
+        : rare
+          ? location
+          : BIOMES[bout.biome]?.name || location,
+      detail: level,
+    };
+  }
+  const gym = GYMS.find((g) => g.id === id),
+    league = LEAGUE.find((g) => g.id === id),
+    name = bout.trainer;
+  if (!name) return null;
+  if (gym)
+    return {
+      kind: 'gym',
+      category: 'Gym Leader',
+      name,
+      location: `${gym.city} Gym`,
+      detail: partner,
+    };
+  if (league)
+    return {
+      kind: id === 'league-champion' ? 'champion' : 'league',
+      category: id === 'league-champion' ? 'Champion battle' : 'Elite Four',
+      name,
+      location: 'Indigo League',
+      detail: partner,
+    };
+  const rival = id === 'blue' || id === 'blue-route22' || id === 'blue-tower',
+    rocket = id === 'jessie' || id === rocketId || id === 'hideout-pair' || name === 'Jessie & James';
+  return {
+    kind: rival ? 'rival' : rocket ? 'rocket' : 'trainer',
+    category: rival ? 'Rival battle' : rocket ? 'Team Rocket' : 'Trainer battle',
+    name,
+    location,
+    detail: partner,
+  };
+}
+
+// The view boundary deliberately uses object identity, not turn === 0: a brand-new fight and
+// a restored pre-first-turn save both have turn zero, but only the former may run the wipe.
+export function entryGate() {
+  const seen = new WeakSet();
+  return (bout, fresh) => {
+    if (!bout || typeof bout !== 'object' || seen.has(bout)) return false;
+    seen.add(bout);
+    return fresh === true;
+  };
+}
+export function entryTiming(kind, low) {
+  return {
+    enter: low ? 170 : 245,
+    hold: kind === 'wild' ? 1200 : kind === 'league' || kind === 'champion' ? 2200 : 1750,
+    leave: low ? 160 : 230,
+  };
+}

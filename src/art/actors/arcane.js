@@ -42,6 +42,7 @@ import {
   surf,
   torus,
   paintedSpine,
+  spineTape,
   fringe,
   blade,
   tuft,
@@ -742,7 +743,7 @@ function snake(g, n) {
           [0, 0.66, 0.08, 0.062],
         ],
     up = pts.length - 5;
-  paintedSpine(
+  const spine = paintedSpine(
     g,
     pts,
     (k) => {
@@ -914,7 +915,12 @@ function snake(g, n) {
       0.005,
       '#d8566a',
     );
-  return { h: ar ? 1.49 : 0.88, gait: 'crawl' };
+  // Ekans' terminal rattle is above the last ring. The forked tongue is not the snout.
+  return {
+    h: ar ? 1.49 : 0.88,
+    gait: 'crawl',
+    tape: spineTape(spine, h, r, ar ? null : [0.274, 0.238, -0.238]),
+  };
 }
 function ghost(g, n) {
   const gas = n === 'gastly',

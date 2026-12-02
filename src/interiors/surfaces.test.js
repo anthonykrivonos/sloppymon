@@ -151,7 +151,7 @@ test('Koichi awards exactly his one named partner, including with a full party a
   for (const full of [false, true]) {
     const s = createGame();
     s.flags.dex = true;
-    s.party = [createMonster('Ickatchu', 65)];
+    s.party = [createMonster('Pikachu', 65)];
     if (full) while (s.party.length < 6) s.party.push(createMonster('Pidgey', 5));
     interact(s, master.id);
     for (let i = 0; i < 40 && s.battle; i++) battleAction(s, { type: 'move', index: 0 }, () => 0.5);

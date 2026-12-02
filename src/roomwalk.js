@@ -14,6 +14,23 @@ export function roomFree(room, x, z) {
   for (const c of room.cast || []) if (Math.hypot(x - c.x, z - c.z) < reachOf(c)) return false;
   return true;
 }
+/** A conversation must not cross a puzzle partition. Counters still permit service. Only
+ * consider a marked wall intersecting the segment between these two people, not a nearby wall.
+ * The separating axes of a line and an axis-aligned box are x, z and the line's normal. */
+export function roomSpeechClear(room, from, to) {
+  const dx = (to.x - from.x) / 2,
+    dz = (to.z - from.z) / 2;
+  for (const wall of room.solids || []) {
+    if (!wall.blocksTalk) continue;
+    const x = from.x + dx - wall.x,
+      z = from.z + dz - wall.z;
+    const w = wall.w / 2,
+      d = wall.d / 2;
+    if (Math.abs(x) > Math.abs(dx) + w || Math.abs(z) > Math.abs(dz) + d) continue;
+    if (Math.abs(dx * z - dz * x) <= Math.abs(dx) * d + Math.abs(dz) * w) return false;
+  }
+  return true;
+}
 /** The warp pad under x, z, or null. A room lists its pads as { x, z, to: { x, z }, r }: stepping
  * onto one carries the player to `to`, as in Saffron Gym. */
 export function padAt(room, x, z) {

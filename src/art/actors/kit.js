@@ -565,6 +565,23 @@ export function paintedSpine(g, pts, facing, paint, ribs = 0.041) {
     skin.setAttribute('lay', new THREE.Float32BufferAttribute(lay, 3));
     add(g, skin, c);
   }
+  return curve;
+}
+// The measuring tape is laid on the sculpt's actual rest backbone. A continuous hide uses
+// its own Catmull-Rom curve; segment-built animals use their centres. Neither crest nor
+// tongue increases the length. Points stay in the unposed body's coordinate frame.
+export function spineTape(path, head, radii, tailTip = null, muzzleTip = null) {
+  const points = path.getPoints
+    ? path.getPoints((path.points.length - 1) * 12).map((p) => p.toArray())
+    : path.map((p) => p.slice(0, 3));
+  head.updateMatrix();
+  const nose = muzzleTip ? vec(muzzleTip) : spot(O, radii, 0, 0)[0];
+  return [
+    ...(tailTip ? [tailTip] : []),
+    ...points,
+    head.position.toArray(),
+    nose.applyMatrix4(head.matrix).toArray(),
+  ];
 }
 const mix = (a, b, t) => [
   a[0] + (b[0] - a[0]) * t,
@@ -2077,7 +2094,12 @@ function bake(g, q, name, gait) {
   mesh.name = g.name + ' paint';
   mesh.castShadow = true;
   mesh.receiveShadow = true;
-  if (asides.length) mesh.userData.aside = asides;
+  if (asides.length) {
+    mesh.userData.aside = asides;
+    // Shared once per geometry, so offline checks can remeasure the actual eligible skin
+    // at each LOD, not compare a published number with its cached copy.
+    if (name) geo.userData.sizeExclusions = asides;
+  }
   g.add(mesh);
   return mesh;
 }
@@ -2115,26 +2137,86 @@ function coatActor(root, meshes, detail) {
   Object.defineProperty(root.userData, 'coats', { configurable: true, value: shells });
   return root;
 }
-// Decimation used to move an extreme sole by up to two percent of body height. Fit the thin
-// skin between the same two planes while keeping the full model's skeleton and fitted transform.
-function registerExtents(root, meshes, rest) {
+// Register the neutral low-detail skin to the full sculpt (not to GPU culling/morph bounds).
+// Feet, crown and wing tips are separate planes. Registering only the very highest point
+// left e.g. Geodude's body 1.6% short when its hand, rather than its head, was highest.
+function registerExtents(root, meshes, rest, reference) {
   const b = new THREE.Box3().setFromObject(root, true),
-    k = (rest[4] - rest[1]) / (b.max.y - b.min.y || 1),
-    dy = rest[1] - k * b.min.y;
-  if (Math.abs(k - 1) + Math.abs(dy) < 1e-8) return;
-  const fit = new THREE.Matrix4().makeScale(1, k, 1);
-  fit.elements[13] = dy;
-  const m = new THREE.Matrix4(),
-    lin = new THREE.Matrix3(),
-    nor = new THREE.Matrix3(),
-    pt = v();
+    pt = v(),
+    targetCrown = rest[1] + reference.userData.stature / reference.children[0].scale.y;
+  let crown = b.max.y,
+    looseTop = -Infinity;
+  if (targetCrown < rest[4] - 1e-6) {
+    crown = -Infinity;
+    for (const o of meshes) {
+      let off = false;
+      for (let j = o.parent; j; j = j.parent)
+        if (j.userData.rigJoint && LIMB.test(j.name)) {
+          off = true;
+          break;
+        }
+      const p = o.geometry.attributes.position,
+        ranges = o.geometry.userData.sizeExclusions || [];
+      for (let i = 0, k = 0; i < p.count; i++) {
+        while (k < ranges.length && i >= ranges[k][1]) k++;
+        const y = o.getVertexPosition(i, pt).applyMatrix4(o.matrixWorld).y;
+        if (off || (k < ranges.length && i >= ranges[k][0])) looseTop = Math.max(looseTop, y);
+        else crown = Math.max(crown, y);
+      }
+    }
+  }
+  const split = crown > b.min.y + 1e-6 && crown < b.max.y - 1e-6 && targetCrown < rest[4] - 1e-6,
+    kx = (rest[3] - rest[0]) / (b.max.x - b.min.x),
+    kz = (rest[5] - rest[2]) / (b.max.z - b.min.z),
+    map = (k, dy) => {
+      const m = new THREE.Matrix4().makeScale(kx, k, kz);
+      m.setPosition(rest[0] - kx * b.min.x, dy, rest[2] - kz * b.min.z);
+      return m;
+    },
+    lower =
+      Number.isFinite(crown) && crown > b.min.y + 1e-6
+        ? (targetCrown - rest[1]) / (crown - b.min.y)
+        : (rest[4] - rest[1]) / (b.max.y - b.min.y),
+    maps = [map(lower, rest[1] - lower * b.min.y)],
+    // On a thinned Growlithe its ear and highest tuft can swap order. Register the tuft's
+    // own tip separately, above its attachment, rather than stretching the entire dog.
+    cap = !split && targetCrown < rest[4] - 1e-6 && looseTop > b.min.y + 1e-6,
+    splitAt = cap
+      ? looseTop - Math.min(0.15 * (b.max.y - b.min.y), 0.5 * (looseTop - b.min.y))
+      : crown;
+  if (split || cap) {
+    const y = rest[1] + lower * (splitAt - b.min.y),
+      upper = (rest[4] - y) / ((cap ? looseTop : b.max.y) - splitAt);
+    maps.push(map(upper, y - upper * splitAt));
+  }
   for (const o of meshes) {
     const geo = o.geometry,
       { position: p, normal: n, flow: d } = geo.attributes;
-    m.copy(o.matrixWorld).invert().multiply(fit).multiply(o.matrixWorld);
-    lin.setFromMatrix4(m);
-    nor.getNormalMatrix(m);
-    for (let i = 0; i < p.count; i++) {
+    const transforms = maps.map((fit) => {
+        const m = o.matrixWorld.clone().invert().multiply(fit).multiply(o.matrixWorld);
+        return {
+          m,
+          lin: new THREE.Matrix3().setFromMatrix4(m),
+          nor: new THREE.Matrix3().getNormalMatrix(m),
+        };
+      }),
+      high = split || cap ? new Uint8Array(p.count) : null,
+      ranges = geo.userData.sizeExclusions || [];
+    let loose = false;
+    if (cap)
+      for (let j = o.parent; j; j = j.parent)
+        if (j.userData.rigJoint && LIMB.test(j.name)) {
+          loose = true;
+          break;
+        }
+    for (let i = 0, k = 0; i < p.count; i++) {
+      while (k < ranges.length && i >= ranges[k][1]) k++;
+      if (high)
+        high[i] = +(
+          (!cap || loose || (k < ranges.length && i >= ranges[k][0])) &&
+          pt.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).y > splitAt
+        );
+      const { m, lin, nor } = transforms[high?.[i] || 0];
       pt.fromBufferAttribute(p, i).applyMatrix4(m);
       p.setXYZ(i, pt.x, pt.y, pt.z);
       pt.fromBufferAttribute(n, i).applyMatrix3(nor).normalize();
@@ -2144,7 +2226,7 @@ function registerExtents(root, meshes, rest) {
     }
     for (const a of geo.morphAttributes.position || [])
       for (let i = 0; i < a.count; i++) {
-        pt.fromBufferAttribute(a, i).applyMatrix3(lin);
+        pt.fromBufferAttribute(a, i).applyMatrix3(transforms[high?.[i] || 0].lin);
         a.setXYZ(i, pt.x, pt.y, pt.z);
       }
     geo.computeBoundingBox();
@@ -2189,7 +2271,7 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
     });
     body.userData.rest = like.children[0].children[0].userData.rest.slice();
     if (kind === 'creature') {
-      registerExtents(root, meshes, body.userData.rest);
+      registerExtents(root, meshes, body.userData.rest, like);
       pigmentBody(root, meshes, body.userData.rest, name);
     }
     scale.scale.copy(like.children[0].scale);
@@ -2201,7 +2283,7 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
   const box = new THREE.Box3().setFromObject(root, true),
     height = result.h || 1,
     s = height / Math.max(0.01, box.max.y - box.min.y);
-  // The stature is the height of the body standing naturally, as a Sloppydex measures it: up to
+  // The stature is the height of the body standing naturally, as a Pokédex measures it: up to
   // the top of the head, ears, horn or crest, but without raised arms or claws, wings, tails,
   // or anything marked `aside`.
   let top = -Infinity;
@@ -2229,7 +2311,8 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
   // has fallen onto its side or onto its front (see FALL): the lower way is how it falls.
   body.userData.rest = [...box.min.toArray(), ...box.max.toArray()];
   if (kind === 'creature') pigmentBody(root, meshes, body.userData.rest, name);
-  let side = 0,
+  let radialSq = 0,
+    side = 0,
     front = 0,
     sideTop = 0,
     frontTop = 0;
@@ -2245,6 +2328,7 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
       wing = result.gait !== 'bird' && /^wing/.test(o.parent.name);
     for (let i = 0; i < pos.count; i++) {
       pt.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      radialSq = Math.max(radialSq, pt.x * pt.x + pt.z * pt.z);
       const a = pt.x * ss + pt.y * cs,
         b = pt.y * cf - pt.z * sf;
       side = Math.min(side, a);
@@ -2265,7 +2349,13 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
     species: kind === 'creature' ? name : undefined,
     role: kind === 'person' ? name : undefined,
     height,
-    stature: Math.round(Math.min(height, Math.max(0, (top - box.min.y) * s)) * 1e4) / 1e4,
+    stature:
+      kind === 'creature'
+        ? Math.min(height, Math.max(0, (top - box.min.y) * s))
+        : Math.round(Math.min(height, Math.max(0, (top - box.min.y) * s)) * 1e4) / 1e4,
+    // Copied verbatim to field detail levels; no measuring a different pose or coat.
+    ...(kind === 'creature' ? { baseRadius: Math.sqrt(radialSq) * s } : {}),
+    ...(result.tape ? { tape: result.tape } : {}),
     gait: result.gait || 'walk',
     // how a body without legs travels, where its gait does not say: 'roll', 'hop' or 'glide'
     way: result.way,

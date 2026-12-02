@@ -4,6 +4,7 @@
 // any distance, without a large texture and without grain.
 import * as T from 'three';
 import { swardTile } from './aggregate.js';
+import { trafficAt } from './trail-bed.js';
 import { depositTile, microTile, depositsGLSL } from './deposits.js';
 import { pictureTags } from './optics.js';
 import {
@@ -100,6 +101,7 @@ export function surveyGround() {
     { left, top, width, depth } = field,
     colour = new Uint8Array(N * N * 4),
     form = new Uint8Array(N * N * 4),
+    tread = new Uint8Array(N * N),
     high = new Float32Array(N * N);
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {
@@ -117,7 +119,9 @@ export function surveyGround() {
       colour[k + 1] = c[1];
       colour[k + 2] = c[2];
       colour[k + 3] = Math.round(paved * 255);
-      form[k + 2] = Math.round(clamp(roadDistance(x, z, p, t) / (2 * ROAD) + 0.5) * 255);
+      const edge = roadDistance(x, z, p, t);
+      form[k + 2] = Math.round(clamp(edge / (2 * ROAD) + 0.5) * 255);
+      if (edge < 0.6) tread[j * N + i] = Math.round(255 * trafficAt(x, z, p, t));
       form[k + 3] = Math.round(clamp((sh - COAST[0]) / (COAST[1] - COAST[0])) * 255);
     }
   // The slope of the land between neighbouring texels gives the normal for the light.
@@ -186,6 +190,7 @@ export function surveyGround() {
     colour: map(colour, N, true),
     form: map(form, N, false),
     formData: form,
+    tread,
     heights,
     detail,
     aggregate: depositTile(),
@@ -411,11 +416,34 @@ const groundGLSL = /* glsl */ `
   soilRoughness=mix(soilRoughness,.68+.23*s.a,rockCover);}
  float edge=road+(mid.g-.5)*.95+(fine.g-.5)*.23,trail=(1.-smoothstep(-.22,.32,edge))*smoothstep(-.9,-.3,coast);
  ground*=mix(vec3(1.),vec3(1.07,1.02,.87),(1.-smoothstep(0.,.6,edge))*(1.-beach)*.6);
- if(trail>.001){float wear=1.-smoothstep(-1.55,-.18,road);vec4 s=deposit(spot,dx.xz,dy.xz,0.,1.);
-  vec3 loam=mix(${lin('#b69b78')},${lin('#baae98')},land.a)*(1.+(wide.b-.5)*.28+(mid.r-.5)*.22+grain*.09);
-  float proud=s.a*mix(1.,.65,wear);vec3 flint=mix(${lin('#5c574c')},${lin('#d8ccb5')},s.b);
-  ground=mix(ground,mix(loam,flint,proud),trail);grad=mix(grad,vec3(s.r,0.,s.g)*mix(1.05,.61,wear),trail);
-  soilRoughness=mix(soilRoughness,mix(.91-.10*wear,.67,proud),trail);}
+ if(edge<.91 && coast>-.9){
+  float traffic=1.-smoothstep(-1.5,-.15,road);vec2 fall=vec2(0.);
+  #ifdef KANTO_BEAM
+   if(kantoShear.z>.5){vec4 bed=texture(kantoShelter[2],vMapUv);traffic=bed.a;fall=vec2(bed.g,max(0.,(255.*bed.b-128.)/127.));}
+  #endif
+  // The survey follows actual connecting streets, their widths and their forks. The transition
+  // is mixed soil, not two parallel painted edges. Worn fines and untravelled stones are two
+  // different distributions of physical size and relief, down to the mipmapped footprint.
+  float wear=smoothstep(.08,.91,traffic+.19*(mid.g-.5)+.15*(fine.r-.5));
+  if(trail>.001){float paved=smoothstep(.08,.95,land.a);vec4 loose=vec4(0.),fines=vec4(0.);if(wear<.999||paved>.001)loose=deposit(spot,dx.xz,dy.xz,0.,1.);if(wear>.001&&paved<.999)fines=deposit(spot,dx.xz,dy.xz,3.,1.);
+   vec3 openSoil=mix(${lin('#a99171')},${lin('#82704f')},smoothstep(.04,.57,fall.x));vec3 humus=mix(openSoil,${lin('#b5a994')},land.a);
+   vec3 shale=mix(${lin('#746755')},${lin('#d5c7ae')},loose.b);vec3 looseBed=mix(humus,shale,loose.a);
+   vec3 dust=mix(${lin('#b8a489')},${lin('#b9ad99')},land.a)*(.82+.38*fines.b);dust=mix(dust,mix(${lin('#837866')},${lin('#c5b9a5')},fines.b),fines.a*.69);
+   vec3 earth=mix(looseBed,dust,wear)*(1.+(wide.b-.5)*.20+(mid.r-.5)*.15+grain*.045);
+   vec2 slope=mix(loose.rg,fines.rg,wear);float finish=mix(mix(.94,.68,loose.a),.77-.035*fines.a,wear);
+   // City paving is not a dirt footpath. Retain its former aggregate, relief and finish.
+   if(paved>.001){float swept=1.-smoothstep(-1.55,-.18,road),proud=loose.a*mix(1.,.65,swept);
+    vec3 binder=mix(${lin('#b69b78')},${lin('#baae98')},land.a)*(1.+(wide.b-.5)*.28+(mid.r-.5)*.22+grain*.09);
+    earth=mix(earth,mix(binder,mix(${lin('#5c574c')},${lin('#d8ccb5')},loose.b),proud),paved);
+    slope=mix(slope,loose.rg*mix(1.05,.61,swept),paved);finish=mix(finish,mix(.91-.10*swept,.67,proud),paved);}
+   ground=mix(ground,earth,trail);grad=mix(grad,vec3(slope.x,0.,slope.y),trail);soilRoughness=mix(soilRoughness,finish,trail);}
+  // Last season's leaves catch in grass at the shoulders. The crown survey supplies the fall;
+  // roof lees collect a much smaller amount from the verge. Nothing is emitted or animated.
+  float margin=smoothstep(-1.45,-.24,edge)*(1.-smoothstep(.23,.9,edge))*(1.-wear)*(1.-land.a)*smoothstep(-.9,-.3,coast);
+  float load=margin*smoothstep(.04,.50,fall.x+.38*fall.y)*smoothstep(.20,.68,.68*wide.g+.32*mid.r);
+  if(load>.01){vec4 litter=deposit(spot,dx.xz,dy.xz,4.,1.);float caught=litter.a*load;
+   vec3 leaf=mix(${lin('#63523b')},${lin('#bd9b68')},litter.b);ground=mix(ground,leaf,caught);grad+=vec3(litter.r,0.,litter.g)*load;soilRoughness=mix(soilRoughness,.88,caught);}
+ }
  #ifdef KANTO_MICRO
  float resolved=(1.-smoothstep(.0014,.006,max(length(dx),length(dy))))*max(trail,max(beach,rockCover));
  if(resolved>.008){float kind=trail>.5?0.:rockCover>beach?1.:2.;vec3 gu=kind==1.?vec3(.906,0.,.423):vec3(1,0,0),gv=kind==1.?vec3(-.18,.90,.386):vec3(0,0,1);

@@ -199,6 +199,11 @@ const living = /* glsl */ `
      albedo*=.46+.54*smoothstep(.05,.76,nv);
      rough=.215-.114*finish;sfReflect=1.;spec=.036;
    }else if(sfKind==S_leaf){
+     #ifdef SF_CROWN_PRINT
+     // This scenery-only print already supplied a blade's actual fold, midrib, lay and
+     // pigment in the coverage lookup. Don't overlay a second unrelated leaf/volume.
+     rough=.84-.22*finish;spec=.029;sfWrap=.39;sfThin=.90*(1.-sfData.z);sfBlood=vec3(.88,1.,.56);
+     #else
      // The two sides of a lamina share one chart. No need for three full swatches per leaf.
      float len=sfSize(.11);vec4 vein=vec4(.458,.291,.078,.036);
      if(sfDetail>0.)vein=mix(vein,texture(sfAtlas,vec3(sfBoard(p)*vec2(.85,.63)/len,L_leaf)),sfDetail);
@@ -206,6 +211,7 @@ const living = /* glsl */ `
      albedo*=vec3(.86,.89,.83)+vein.r*vec3(.25,.22,.25)+.043*(speck-.5);
      sfH=len*(vein.g*.019+.0018*speck);rough=.70-.31*finish;spec=.033;
      sfWrap=.45;sfThin=.20+.95*(1.-sfData.z);sfBlood=vec3(.84,1.,.44);
+     #endif
    }else if(sfKind==S_slime){
      float len=sfSize(.038);vec4 gel=sfGrain(p,len),micro=sfGrain(p,len*.29);
      float cell=1.-smoothstep(.19,.43,micro.g);
@@ -366,7 +372,7 @@ export function fieldMaterial(
     low.value = narrowDevice() || device(r).soft ? 1 : 0;
     if (actor) cheap.value = low.value || noCoats() ? 1 : 0;
     if (vapour) {
-      // The HDR alpha is a material/focus tag, not opacity. The canvas used by the Sloppydex,
+      // The HDR alpha is a material/focus tag, not opacity. The canvas used by the Pokédex,
       // on the other hand, composites over a real DOM background and needs source-over alpha.
       mat.blendSrcAlpha = pictureTags.value ? T.ZeroFactor : T.OneFactor;
       mat.blendDstAlpha = pictureTags.value ? T.OneFactor : T.OneMinusSrcAlphaFactor;

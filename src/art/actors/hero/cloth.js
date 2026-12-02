@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { panelGeometry, paint, line, ell, frame, torus } from '../kit.js';
 import { actorMaterial, surface } from '../../../render/surfaces.js';
+import { biasHem, strapU } from './cloth-load.js';
 const tau = 2 * Math.PI,
   pi = Math.PI,
   sin = Math.sin,
@@ -66,7 +67,7 @@ const tint = (hex, k) => colour(hex).map((v) => v * k),
   solid = (hex) => () => colour(hex);
 // Stitching runs along the surface: four sides suffice at a millimetre thick; never extrude
 // full sculpted spheres and round caps at every change of direction in a line of thread.
-function trace(g, fn, count, r, brush) {
+function trace(g, fn, count, r, brush, shape = null) {
   const p = [],
     nn = [],
     ix = [],
@@ -102,7 +103,7 @@ function trace(g, fn, count, r, brush) {
   geo.setAttribute('position', new T.Float32BufferAttribute(p, 3));
   geo.setAttribute('normal', new T.Float32BufferAttribute(nn, 3));
   geo.setIndex(ix);
-  panelGeometry(g, geo, brush);
+  panelGeometry(g, shape ? shape(geo) : geo, brush);
 }
 export function redCap(g, detail) {
   const N = (x, m = 5) => Math.max(m, Math.round(x * detail)),
@@ -248,7 +249,9 @@ function interp(rows, y) {
   return [mix(a[1], b[1], t), mix(a[2], b[2], t)];
 }
 export function redVest(g, detail, sh, wa) {
-  const N = (x, min = 5) => Math.max(min, Math.round(x * detail)),
+  const halves = [],
+    sewn = (geo, brush) => panelGeometry(g, biasHem(geo), brush),
+    N = (x, min = 5) => Math.max(min, Math.round(x * detail)),
     white = dye('#bcb49f'),
     red = dye('#ab4336'),
     binding = dye('#883f34'),
@@ -271,14 +274,20 @@ export function redVest(g, detail, sh, wa) {
     const cut = (front, u, v, lift = 0) => {
       const orientation = front ? 1 : -1,
         a = mix(front ? 0.21 : 0, pi * 0.5, u),
-        base = 0.676 + 0.003 * cos(a * 3 + s * 0.29),
+        flank = sin(a), across = cos(a),
+        base = 0.669 + 0.013 * flank ** 3 + 0.006 * s * flank - 0.005 * sin(3 * a),
         h = 0.925,
         lower = (y) => {
           const [w, d] = interp(rows, y),
-            fold =
-              (0.0039 * cos(7 * a + 5 * y) + 0.0017 * cos(15 * a - 2 * s)) * bell(y - 0.76, 0.11) +
-              0.0035 * bell(y - 0.73 - 0.018 * sin(3 * a), 0.016);
-          return [(w + fold) * sin(a), y, (d + fold) * cos(a)];
+            // The low strap keeps the back taut. Extra length breaks into two oblique
+            // welts on the free flank, rather than stripes running around the whole chest.
+            bias = 0.009 * s * flank + orientation * 0.015 * across,
+            ridge = (q, width) => bell(q, width) - 0.68 * bell(q - 0.016, width * 0.81),
+            fold = (0.0038 + 0.005 * flank) * cos(5 * a + 8 * y) * bell(y - 0.71, 0.061) +
+              0.0125 * flank ** 1.4 * ridge(y - 0.717 - 0.046 * across - bias, 0.014) +
+              0.0098 * flank * ridge(y - 0.787 + 0.047 * across - bias, 0.019) +
+              0.007 * bell(a - 1.08, 0.38) * ridge(y - 0.862 - 0.032 * across, 0.026);
+          return [(w + fold) * flank, y, (d + fold) * across];
         };
       let x, y, z;
       if (v < 0.65) {
@@ -299,32 +308,62 @@ export function redVest(g, detail, sh, wa) {
         z = mix(z0, seamZ, t * t) + (0.048 * u ** 2 + 0.016 * neck) * sin(pi * t);
         if (!front) x *= 1 - neck ** 4 * (1 - t) * 0.1;
       }
-      const shoulder = ease((v - 0.81) / 0.19);
-      return [s * x, y + lift * shoulder, orientation * (z + lift * (1 - shoulder)) - 0.004];
+      const shoulder = ease((v - 0.79) / 0.21),
+        centre = strapU(front, v, 0.5), half = strapU(front, v, 1) - centre,
+        lane = (u - centre) / half,
+        load = ease((v - 0.63) / 0.24) * (0.0076 * bell(lane, 1.06) -
+          0.0037 * bell(Math.abs(lane) - 1.25, 0.44)),
+        relief = lift - load;
+      return [s * (x + relief * flank * (1 - shoulder)), y + relief * shoulder,
+        orientation * (z + relief * across * (1 - shoulder)) - 0.004];
     };
+    halves.push({ side: s, cut });
     for (const front of [true, false]) {
       const flip = s * (front ? 1 : -1) < 0,
         yoke = (u) => 0.819 + 0.079 * (1 - u) ** 2 + (front ? 0.01 : -0.018) * sin(pi * u);
       for (const upper of [false, true]) {
         const at = (u, v) => cut(front, u, upper ? mix(yoke(u), 1, v) : yoke(u) * v);
-        panelGeometry(
-          g,
+        sewn(
           panel(
-            N(16, 8),
-            N(upper ? 8 : 16, 5),
+            // The pack covers the middle back. Keep the same edge samples on
+            // adjoining panels and spend the height rows on the folded lower vest.
+            N(front ? 16 : 13, 5),
+            N(upper ? 6 : 16, upper ? 3 : 5),
             at,
-            (u, v) =>
-              tint(upper ? '#c5bda9' : '#ab4235', 0.94 + 0.05 * v + 0.035 * bell(u - 0.5, 0.14)),
+            (u, v) => tint(upper ? '#c9c1ad' : '#b14434',
+              0.98 + 0.065 * bell(u - 0.71, 0.21) - 0.12 * bell(v - 0.058, 0.052) -
+              (!front && !upper ? 0.19 * (1 - ease((u - 0.39) / 0.43)) * ease((v - 0.06) / 0.19) : 0)),
             flip,
           ),
           upper ? white : red,
         );
       }
-      trace(g, (u) => cut(front, u, yoke(u) - 0.006, 0.0011), N(20, 9), 0.00075, stitch);
-      trace(g, (u) => cut(front, u, 0.009, 0.0011), N(14, 8), 0.0013, binding);
+      trace(g, (u) => cut(front, u, yoke(u) - 0.006, 0.0011), N(14, 5), 0.00075, stitch);
+      // Binding turns over the armhole edge; its sinuous outline stays on the yoke as the
+      // independent cotton sleeve swings underneath it.
+      const armBinding = (u,t) => cut(front, 0.957 + 0.043*u, 0.655 + 0.345*t,
+        0.0015 + 0.0022*sin(pi*u));
+      panelGeometry(g, panel(2,N(12,5),armBinding,(u,t)=>tint(t<0.48?'#9f4537':'#b8aa93',
+        0.87+0.14*sin(pi*u)),flip), binding);
+      // Straight return from the face to the underside: no intermediate width row.
+      sewn(panel(N(14, 5), 1, (u, t) => {
+        const p = cut(front, u, 0, -0.0048 * t); p[1] += 0.0045 * t; return p;
+      }, solid('#813c31'), !flip), binding);
+      trace(g, (u) => cut(front, u, 0.012, 0.0014), N(14, 5), 0.00165, binding, biasHem);
       if (front) {
-        trace(g, (t) => cut(true, 0.004, t, 0.0012), N(30, 12), 0.0022, tape);
-        trace(g, (t) => cut(true, 0.003, t, 0.0028), N(30, 12), 0.0009, brass);
+        // The opening turns inward here. Back the zipper with a continuous knit facing:
+        // seeing the set through the collar is worse than showing the underside of the tee.
+        const facing = (u, v) => {
+          const p = cut(true, 0.011, mix(0.61, 1, v));
+          return [p[0] * (1 - 0.86 * u), p[1] - 0.0013 - 0.007 * u, p[2] - 0.0022 - 0.015 * u];
+        };
+        panelGeometry(
+          g,
+          panel(1, N(9, 4), facing, solid('#35404a'), s > 0),
+          dye('#39444b', 'cloth', 0.00071),
+        );
+        trace(g, (t) => cut(true, 0.004, t, 0.0012), N(16, 6), 0.0022, tape, biasHem);
+        trace(g, (t) => cut(true, 0.003, t, 0.0028), N(16, 6), 0.0009, brass, biasHem);
         const pocket = (u, v) =>
           cut(
             true,
@@ -332,51 +371,10 @@ export function redVest(g, detail, sh, wa) {
             0.16 + 0.09 * u + 0.093 * v,
             0.002 + 0.002 * sin(pi * u) * sin(pi * v),
           );
-        panelGeometry(
-          g,
-          panel(N(11), N(6), pocket, (u, v) => tint('#a03c30', 0.95 + 0.07 * v), flip),
-          red,
-        );
-        trace(g, (u) => pocket(u, 0.98), N(12, 6), 0.0018, binding);
+        sewn(panel(N(8, 4), N(4, 2), pocket, (u, v) => tint('#a03c30', 0.95 + 0.07 * v), flip), red);
+        trace(g, (u) => pocket(u, 0.98), N(10, 4), 0.0018, binding, biasHem);
       }
     }
-    // A flat padded strap bends over the very same panels. No separate tube intersecting the yoke.
-    const strap = (u, t) => {
-      const front = t < 0.5,
-        v = front ? mix(0.16, 1, t * 2) : mix(1, 0.29, (t - 0.5) * 2),
-        centre = 0.48 + 0.43 * (1 - ease((v - 0.15) / 0.55)),
-        w = mix(0.058, 0.116, ease((v - 0.2) / 0.43));
-      let uu = centre + (u - 0.5) * 2 * w;
-      if (!front) uu = mix(uu, 0.3 + 0.7 * uu, ease((v - 0.7) / 0.29));
-      const p = cut(front, uu, v, 0.0028 + 0.0025 * sin(pi * u));
-      if (!front && v < 0.51) p[2] -= 0.051 * ease((0.51 - v) / 0.22);
-      return p;
-    };
-    panelGeometry(
-      g,
-      panel(
-        N(6, 4),
-        N(40, 18),
-        strap,
-        (u, v) => tint('#8d6d4b', 0.85 + 0.14 * sin(pi * u) + 0.045 * cos(18 * u)),
-        s < 0,
-      ),
-      dye('#8e6844', 'cloth', 0.0012),
-    );
-    for (const u of [0.08, 0.92])
-      trace(g, (t) => strap(u, t), N(35, 14), 0.00072, dye('#b18d64', 'cloth', 0.00045));
-    for (const t of [0.09, 0.103])
-      trace(
-        g,
-        (u) => {
-          const p = strap(u, t);
-          p[2] += 0.0021;
-          return p;
-        },
-        5,
-        0.0017,
-        dye('#4e4843', 'metal'),
-      );
   }
   // Rib-knit crewneck: the tapered textured neck ends behind this continuous raised ring.
   const tee = [
@@ -393,25 +391,40 @@ export function redVest(g, detail, sh, wa) {
   const rib = (u, v) => {
     const a = tau * u,
       cs = cos(a),
-      y = mix(0.661, 1.076, v),
+      // Spend the rows on the rolled neck rather than the tees hidden under the vest.
+      y = 1.076 - 0.415 * (1 - v) ** 1.48,
       [rx, rz] = interp(tee, y),
+      tuck = bell(y - 1.032, 0.023) * (1 - Math.max(0, cs) ** 4),
       roll = 0.0018 * bell(y - 1.073, 0.0035),
       fold = 0.0025 * cos(8 * a + 5 * y) * bell(y - 0.758, 0.078);
     return [
-      (rx + roll + fold) * sin(a),
-      y - 0.011 * Math.max(0, cs) ** 2 * ease((y - 1.025) / 0.052),
-      -0.005 + (rz + roll + fold) * cs,
+      (rx * (1 - 0.14 * tuck) + roll + fold) * sin(a),
+      y - 0.008 * tuck - 0.011 * Math.max(0, cs) ** 2 * ease((y - 1.025) / 0.052),
+      -0.005 + (rz * (1 - 0.105 * tuck) + roll + fold) * cs,
     ];
+  };
+  // Keep a closed shirt behind the opening. Its hidden body only needs the fit
+  // stations; reserve the closely spaced rows for the visible rolled collar.
+  const knitRows = (detail >= 0.7
+    ? [0.661, 0.719, 0.874, 0.968, 1.010, 1.030, 1.043, 1.060, 1.071, 1.073, 1.076]
+    : [0.661, 0.874, 0.968, 1.010, 1.043, 1.060, 1.071, 1.076]
+  ).map((y) => 1 - ((1.076 - y) / 0.415) ** (1 / 1.48));
+  const knitV = (t) => {
+    const j = t * (knitRows.length - 1), i = Math.min(knitRows.length - 2, Math.floor(j));
+    return mix(knitRows[i], knitRows[i + 1], j - i);
   };
   panelGeometry(
     g,
-    panel(N(38, 18), N(32, 14), rib, (u, v) =>
-      tint('#35404a', 0.96 + 0.04 * cos(u * tau * 53) * ease((v - 0.96) / 0.04) + 0.035 * (1 - v)),
-    ),
+    panel(N(22, 9), knitRows.length - 1, (u, t) => rib(u, knitV(t)), (u, t) => {
+      const v = knitV(t);
+      return tint('#35404a', 0.96 + 0.04 * cos(u * tau * 53) * ease((v - 0.96) / 0.04) + 0.035 * (1 - v));
+    }),
     dye('#39444b', 'cloth', 0.00071),
   );
-  trace(g, (u) => rib(u, 0.993), N(49, 20), 0.00105, dye('#414c50'));
+  trace(g, (u) => rib(u, 0.993), N(26, 10), 0.00105, dye('#414c50'));
+  return halves;
 }
+export { panel as cutPanel, trace as piping };
 // The two rotation bases are correlated. Three's generic morph box assumes they can each be
 // fully applied at once, inventing 15 cm of leg below the floor. Keep a pose-local instance box
 // for framing/collision; retain the geometry's conservative sphere for frustum culling.

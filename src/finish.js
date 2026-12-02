@@ -2,6 +2,7 @@ import * as T from 'three';
 import './render/grade.js';
 import { prepareWater, rememberWater } from './render/water-view.js';
 import { updateInteriorSky } from './render/light.js';
+import { actorShadowPass } from './render/actor-shadows.js';
 import { fadeSamples } from './dissolve.js';
 import { FOCUS_MARK_LAYER, farDisc, pictureTags } from './render/optics.js';
 // The finishing pass. The scene is drawn once into a floating-point picture, then:
@@ -305,9 +306,11 @@ export class Finish {
     else camera.layers.disable(FOCUS_MARK_LAYER);
     fadeSamples.value = samples;
     pictureTags.value = this.enabled ? 1 : 0;
+    const restore = this.r.shadowMap.enabled && actorShadowPass(scene);
     try {
       this.r.render(scene, camera);
     } finally {
+      if (restore) restore();
       camera.layers.mask = mask;
       fadeSamples.value = old;
       pictureTags.value = priorTags;
@@ -317,6 +320,29 @@ export class Finish {
    * through may be world points or Object3Ds. mode: battle, talk, photo. Optional fourth
    * argument is the authoritative day clock for a room/hall window, even on the direct path. */
   render(scene, camera, focus = null, daySeconds = null) {
+    // Count what Three clears between passes, including shadow maps. Leave its colour-pass
+    // counters untouched: a wide shadow refresh must not make fur disappear for one frame.
+    const info = this.r.info,
+      reset = info.reset;
+    let calls = -info.render.calls,
+      triangles = -info.render.triangles;
+    info.reset = () => {
+      calls += info.render.calls;
+      triangles += info.render.triangles;
+      reset();
+    };
+    try {
+      this.frame(scene, camera, focus, daySeconds);
+    } finally {
+      info.reset = reset;
+      this.stats = {
+        ...info.render,
+        calls: calls + info.render.calls,
+        triangles: triangles + info.render.triangles,
+      };
+    }
+  }
+  frame(scene, camera, focus, daySeconds) {
     const r = this.r;
     if (Number.isFinite(daySeconds)) updateInteriorSky(scene, daySeconds);
     if (!this.enabled) {
@@ -339,7 +365,6 @@ export class Finish {
       Math.min(this.target.samples, r.capabilities.maxSamples),
       focus && camera.isPerspectiveCamera,
     );
-    this.stats = { ...r.info.render };
     const look = scene.userData.look || plain,
       night = Math.min(1, Math.max(0, look.night || 0)),
       { day, night: dark } = this.glow,

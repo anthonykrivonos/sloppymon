@@ -1,23 +1,34 @@
 import * as T from 'three';
 import { makeCreature, makePerson, animateActor, gaitFor } from './art/actors.js';
+import { fieldCard,roomHost,roomGuest,storyCard } from './cast/identity.js';
+import { performer } from './cast/performer.js';
 import { createLandscape } from './landscape.js';
 import { sites, querySite, makeRelic } from './expeditions.js';
 import { createSets, walkableGround, made } from './setpieces.js';
-import { actorContact } from './field-contact.js';
+import { actorContact, groundContact, partnerMark, footingSlope } from './field-contact.js';
 import { Finish } from './finish.js';
 import { createFieldAir } from './field-air.js';
+import { wildIndividual, advanceWildlife, settleWildHomes } from './wild-behavior.js';
+import { wildBrush } from './render/wild-brush.js';
 import { createPacer } from './pacing.js';
-import { clearView } from './camera.js';
+import { clearView, followClearance } from './camera.js';
+import { createFollowArm } from './follow-arm.js';
 import { sightFocus } from './dissolve.js';
 import { roomFree } from './roomwalk.js';
-import { fitCreature } from './scale.js';
+import { spinnerView } from './spinners/view.js';
+import { frameTower } from './tower-view.js';
+import { creatureSize, fieldRadius, fieldCeiling, fitCreature, soleSamples } from './scale.js';
+import { encounterLayout, shotCorners, duelShot, coachRadius } from './duel-frame.js';
 import { setupPicture, createDaylight, lightRoom } from './render/light.js';
 import { setSurfaceQuality, warmSurfaces } from './render/surfaces.js';
 import { BattleView, shadow } from './encounter-scene.js';
-import { spots, lens, chooseStage } from './stage.js';
+import { chooseStage } from './stage.js';
 import { interiorFor } from './interiors.js';
+import { hidePalletPerson, palletPending } from './story/pallet.js';
+import { dressLab } from './story/pallet-lab.js';
 import {
   people,
+  deckHeight,
   routes,
   shore,
   insideBuilding,
@@ -84,27 +95,81 @@ function distantBirds(scene) {
     g.attributes.position.needsUpdate = true;
   };
 }
-function wildlife() {
+// A 5 m rock snake needs ground for the entire coil AND clearance beneath an arch.
+// Check actual terrain/deck planes, not just the centre where the renderer puts its root.
+export function wildFooting(sets, npcs, e, x, z) {
+  const pad = e.pad + 0.045;
+  if (
+    inTown(x, z, 6) ||
+    sets.blocked(x, z, pad) ||
+    (e.aquatic ? shore(x, z) >= -0.75 : !walkableGround(x, z, false)) ||
+    npcs.some((n) => Math.hypot(n.x - x, n.z - z) < e.pad + (n.reach || 0.37))
+  )
+    return false;
+  if (e.cap < 1.55 && e.pad < 0.8) return true;
+  const y = actorContact(x, z),
+    [gx, gz] = footingSlope(x, z, e.pad);
+  if (!e.aquatic && Math.hypot(gx, gz) > 0.36) return false;
+  for (let h = 0.45; h < e.cap + 0.36; h += 0.65)
+    if (sets.blocked(x, z, pad + Math.min(0.65, h * 0.18), y + h)) return false;
+  for (let i = 0; i < 8; i++) {
+    const xx = x + e.pad * Math.sin((i * Math.PI) / 4),
+      zz = z + e.pad * Math.cos((i * Math.PI) / 4);
+    if (
+      !e.aquatic &&
+      (Math.abs(actorContact(xx, zz) - y - gx * (xx - x) - gz * (zz - z)) > 0.072 ||
+        !walkableGround(xx, zz, false))
+    )
+      return false;
+    if (sets.blocked(xx, zz, 0.08, y + e.cap * 0.65) || sets.blocked(xx, zz, 0.08, y + e.cap))
+      return false;
+  }
+  return true;
+}
+const standUp = new T.Vector3(0, 1, 0),
+  standYaw = new T.Quaternion(),
+  standPoint = new T.Vector3();
+export function settleBroadStance(e, x, z) {
+  const q = e.obj.quaternion;
+  if (
+    e.support &&
+    Math.abs(e.support.x - x) + Math.abs(e.support.z - z) < 0.025 &&
+    Math.abs(e.support.a - e.heading) < 0.025
+  ) {
+    q.copy(e.support.q);
+    return e.support.y;
+  }
+  const [gx, gz] = footingSlope(x, z, e.pad);
+  q.setFromUnitVectors(standUp, standPoint.set(-gx, 1, -gz).normalize()).multiply(
+    standYaw.setFromAxisAngle(standUp, e.heading),
+  );
+  let y = -Infinity;
+  for (const pt of soleSamples(e.species)) {
+    const p = standPoint.copy(pt).applyQuaternion(q);
+    y = Math.max(y, actorContact(x + p.x, z + p.z) - p.y);
+  }
+  if (!Number.isFinite(y)) y = actorContact(x, z);
+  e.support = { x, z, a: e.heading, q: q.clone(), y };
+  return y;
+}
+export function trailResidents() {
   const out = [],
     rs = rand32(216);
   let seq = 0;
-  const add = (species, biome, x, z) =>
+  const add = (species, biome, x, z, temperament) =>
     out.push({
       key: 'wild' + seq++,
-      species,
-      biome,
-      baseX: x,
-      baseZ: z,
-      x,
-      z,
-      phase: rs() * 6.28,
-      hidden: 0,
+      ...wildIndividual(species, biome, x, z, rs() * 6.28, temperament),
+      aquatic: shore(x, z) < -0.75,
+      pad: fieldRadius(species),
+      cap: fieldCeiling(species),
     });
-  add('Pidgey', 'route1', 2.85, 78.8);
-  add('Rattata', 'route1', -0.3, 64.1);
-  add('Mankey', 'route2', -7.5, 11.7);
-  add('Caterpie', 'forest', 1.1, -12.6);
-  add('Mankey', 'route2', -27, 36.4);
+  // These trail residents teach the difference. The others draw an individual disposition.
+  add('Pidgey', 'route1', 2.85, 78.8, 'Curious');
+  add('Rattata', 'route1', -0.3, 64.1, 'Bold');
+  add('Mankey', 'route2', -7.5, 11.7, 'Bold');
+  add('Caterpie', 'forest', 1.1, -12.6, 'Timid');
+  add('Mankey', 'route2', -27, 36.4, 'Calm');
   for (const r of routes) {
     const field = BIOMES[r.biome];
     if (!field) continue;
@@ -157,11 +222,14 @@ export class World {
     this.cam = new T.PerspectiveCamera(50, 1, 0.12, 1000);
     this.land = createLandscape(this.scene, this.low);
     this.sets = createSets(this.scene, this.low);
+    const cameraWall = (x, y, z, pad = 0.18) => this.sets.blocked(x, z, pad, y);
+    this.followArm = createFollowArm(cameraWall, actorContact);
+    this.followClearance = followClearance(cameraWall, { height });
     this.fieldAir = createFieldAir(this.scene, this.sets.airSources, this.low);
     this.birds = distantBirds(this.scene);
-    this.red = makePerson('red');
-    this.buddy = makeCreature('Ickatchu');
-    const buddySize = fitCreature(this.buddy, 'Ickatchu');
+    this.red = performer(storyCard('red')); // identity only; unmodified player model
+    this.buddy = makeCreature('Pikachu');
+    const buddySize = fitCreature(this.buddy, 'Pikachu');
     this.sh = shadow(0.62);
     this.psh = shadow(buddySize.radius * 1.5);
     this.scene.add(this.red, this.buddy, this.sh, this.psh);
@@ -169,7 +237,7 @@ export class World {
     this.buddyInit = false;
     this.yaw = 0;
     this.pitch = 0.34;
-    // Close enough that a 0.4 m Ickatchu and the wild Sloppymon read at their canon sizes.
+    // Close enough that a 0.4 m Pikachu and the wild Pokémon read at their canon sizes.
     this.distance = 5.6;
     this.aim = vec();
     this.cameraPoint = vec();
@@ -182,16 +250,21 @@ export class World {
     this.mode = 'title';
     this.room = null;
     this.indoor = new T.Scene();
-    this.indoor.userData.coatBudget = { triangles: 286000, calls: 112 };
+    // Reserve the room's real furniture/actor shadow submissions and the finish passes.
+    // Only extra fibre shells yield this space; never change a cast member's visible body.
+    this.indoor.userData.coatBudget = { triangles: 230000, calls: 106 };
     lightRoom(this.indoor, this.low);
     this.roomCache = new Map();
     this.relics = new Map();
     this.happyUntil = 0;
     this.battle = new BattleView(this.low);
     this.battle.scene.userData.coatBudget = battleCoatBudget;
-    this.wild = wildlife();
+    this.npcs = people.map(p => p.species?{...p}:{...p,cast:fieldCard(p)});
+    this.wildTime = 0;
+    this.brush = wildBrush();
+    this.wildFree = (e, x, z) => wildFooting(this.sets, this.npcs, e, x, z);
+    this.wild = settleWildHomes(trailResidents(), this.wildFree);
     this.nearWild = [];
-    this.npcs = people.map((p) => ({ ...p }));
     this.compass = 0;
     this.target = vec();
     this.timers = {};
@@ -213,6 +286,7 @@ export class World {
     const w = this.canvas.clientWidth || innerWidth,
       h = this.canvas.clientHeight || innerHeight;
     this.renderer.setSize(w, h, false);
+    this.viewHeight = h; // CSS pixels; independent of dynamic render resolution
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
   }
@@ -232,8 +306,10 @@ export class World {
   /** Shows the room of building `b` on the given floor, or the outdoors for null. */
   roomSet(b, floor = 1) {
     this.fieldAir.clear();
+    this.brush.clear();
     if (this.room) {
       this.indoor.remove(this.room.obj, this.room.patron, this.room.ps);
+      if (this.room.palletBall) this.indoor.remove(this.room.palletBall);
       for (const c of this.room.cast || []) this.indoor.remove(c.obj, c.shadow);
       this.room = null;
     }
@@ -241,32 +317,50 @@ export class World {
       const key = `${b.id}:${floor}`;
       if (!this.roomCache.has(key)) {
         const room = interiorFor(b, floor);
+        // Cull rigid layers separately for the eye and for the lamp. Keep the root ticking
+        // and respect the authored bounds policy of camera-facing flames and animated veils.
+        for (const layer of room.obj.children)
+          if (
+            layer.isMesh &&
+            /^room:(matte|gloss|glass)(:|$)/.test(layer.name) &&
+            !layer.geometry.attributes.plumeUV
+          )
+            layer.frustumCulled = true;
         // The person of the house stands on the floor that names a place for them.
-        room.patron = makePerson(b.role);
+        room.patron = room.npc ? performer(roomHost(b)) : makePerson(b.role);
         room.ps = shadow(0.64);
         room.patron.visible = room.ps.visible = !!room.npc;
         if (room.npc) {
           room.patron.position.set(room.npc.x, 0, room.npc.z);
           room.ps.position.set(room.npc.x, 0.084, room.npc.z);
         }
-        // A room may have more company: other people, or Sloppymon at their canon size.
+        // A room may have more company: other people, or Pokémon at their canon size.
+        const storyFloor = floor; // not the model's physical support plane
         for (const c of room.cast || []) {
           // Rooms hold up to eight others; they get the thinner models of the townspeople.
           c.obj = c.species
             ? makeCreature(c.species, { detail: 0.6 })
-            : makePerson(c.role, { detail: 0.6 });
+            : performer(roomGuest(b, storyFloor, c), { detail: 0.6, ensemble: c.castOnly === true });
           const body = c.species ? fitCreature(c.obj, c.species) : null;
           if (body) c.reach = Math.max(0.45, body.radius + 0.2);
-          c.obj.position.set(c.x, 0, c.z);
+          // Room-local support: fish tub, staff platform, or the default tile surface.
+          const floor = c.supportY ?? c.standY ?? (body ? 0.04 : 0);
+          c.obj.position.set(c.x, floor, c.z);
           c.obj.rotation.y = c.rot || 0;
           c.shadow = shadow(body ? clamp(body.radius * 1.5, 0.2, 1.9) : 0.64);
-          c.shadow.position.set(c.x, 0.084, c.z);
+          c.shadow.position.set(c.x, c.supportY ?? ((c.standY || 0) + 0.084), c.z);
         }
         this.roomCache.set(key, room);
       }
-      this.room = this.roomCache.get(key);
+      const cached = this.roomCache.get(key);
+      // The same live cast drives rendering, prompts and collision. Preserve the prototype
+      // so an escaped encounter still waits, without leaving a retired actor or shadow.
+      this.room = b.present ? { ...cached, cast: cached.cast.filter(b.present) } : cached;
+      if (b.id === 'oak-lab') this.room = dressLab(this.room, this.palletFlags);
       this.indoor.add(this.room.obj, this.room.patron, this.room.ps);
+      if (this.room.palletBall) this.indoor.add(this.room.palletBall);
       for (const c of this.room.cast || []) this.indoor.add(c.obj, c.shadow);
+      if (b.roomView) this.room = b.roomView(this.room, floor); // same state for the visible drop and its prompt
     }
     const sc = b ? this.indoor : this.scene;
     sc.add(this.red, this.buddy, this.sh, this.psh, this.marker);
@@ -278,78 +372,169 @@ export class World {
     return (
       walkableGround(x, z, surf) &&
       !this.sets.blocked(x, z) &&
-      !this.npcs.some((n) => n.obj?.visible && Math.hypot(x - n.x, z - n.z) < (n.reach || 0.37))
+      !this.npcs.some((n) => n.obj?.visible && Math.hypot(x - n.x, z - n.z) < (n.reach || 0.37)) &&
+      !this.nearWild.some((e) => {
+        const d = Math.hypot(x - e.x, z - e.z);
+        // If a save opens on an animal, walking *out* of contact is always legal.
+        return (
+          e.obj.visible &&
+          d < e.pad + 0.22 &&
+          d < Math.hypot(this.red.position.x - e.x, this.red.position.z - e.z)
+        );
+      })
     );
   }
   /** Chooses where an outdoor fight is staged. Red stays where he stands; the opponent appears
    * towards `toward` (a point, or straight ahead when there is none); and the stage is turned
-   * until both Sloppymon and the other trainer stand on free ground and the camera sees them.
-   * `trainer` is true when a trainer stands on the far side. */
-  battleSpot(x, z, face, toward, trainer = false) {
-    const afloat = shore(x, z) < -0.7,
-      ground = (px, pz) => (shore(px, pz) < -0.7 ? 0.14 : actorContact(px, pz)),
+   * until both Pokémon and the other trainer stand on free ground and the camera sees them.
+   * Test the real pads and lens. If the site cannot fit, return null: cut to the biome's
+   * clear battle set, never push a giant into a wall or move the player/save. */
+  battleSpot(x, z, face, toward, state) {
+    // A grounded combatant cannot stand on the open sea. Stage the battle on the
+    // shore cutaway, unless Red and both throws really have land/planks underneath.
+    if (shore(x, z) < -0.7 && deckHeight(x, z) === null) return null;
+    const ground = actorContact,
       far = toward && Math.hypot(toward.x - x, toward.z - z) > 0.3,
       heading = far ? Math.atan2(toward.x - x, toward.z - z) : face,
       // Free ground: dry (unless the fight is on the water), clear of buildings, trees and rocks,
       // and not where a bystander or a shrine stands. The one who started the fight makes room.
-      crowd = [...this.npcs, ...sites].filter((o) => o.id !== toward?.id),
-      free = (px, pz) =>
-        (afloat || shore(px, pz) > 0.3) &&
-        !insideBuilding(px, pz, 0.7) &&
-        !this.sets.blocked(px, pz, 0.5) &&
-        !crowd.some((o) => Math.hypot(o.x - px, o.z - pz) < 1.5);
-    const stage = chooseStage(
-      x,
-      z,
-      heading,
-      ({ at }) => {
-        // The camera stands a little further back for large Sloppymon; judge it from there.
-        const [cx, cz] = at([lens[0] * 1.15, lens[2] * 1.15]),
-          cy = ground(cx, cz) + lens[1] * 1.15,
-          solid = (tx, ty, tz) => this.sets.blocked(tx, tz, 0.3, ty),
-          hill = (tx, ty, tz) => height(tx, tz) > ty - 0.18,
-          // How much of the way from a point on the field to the camera is clear.
-          seen = ([lx, lz], up, wall) => {
-            const [px, pz] = at([lx, lz]),
-              from = vec(px, ground(px, pz) + up, pz),
-              reach = Math.hypot(cx - px, cz - pz);
-            return (
-              clearView(from, (cx - px) / reach, (cz - pz) / reach, reach, cy - from.y, wall) /
-              reach
-            );
-          };
-        // A camera inside a rock or behind a wall spoils the fight; a fighter on a flower bed
-        // does not. So the view counts for most, then the ground under the fighters.
-        return (
-          4 * (!insideBuilding(cx, cz, 0.6) && !this.sets.blocked(cx, cz, 0.7, cy)) +
-          3 * (seen([0.1, -0.2], 0.8, solid) > 0.92) +
-          2 * (seen(spots.a, 0.4, solid) > 0.92) +
-          2 * (seen(spots.b, 0.4, solid) > 0.92) +
-          2 * (seen([0.1, -0.2], 0.8, hill) > 0.8) +
-          2 * free(...at(spots.a)) +
-          2 * free(...at(spots.b)) +
-          (!trainer || free(...at(spots.trainer)))
-        );
-      },
-      18,
-    );
-    const [bx, bz] = stage.at(spots.b);
+      crowd = [
+        ...this.npcs,
+        ...sites,
+        ...(this.sets.signs || []).map((p) => ({ ...p, kind: 'sign' })),
+      ]
+        .filter((o) => (!toward?.id || o.id !== toward.id) && Math.hypot(x - o.x, z - o.z) < 28)
+        .map((o) => ({
+          ...o,
+          pad: o.kind === 'sign' ? 1.25 : o.reach || (o.species ? fieldRadius(o.species) : 0.45),
+          floor: ground(o.x, o.z),
+        })),
+      layout = encounterLayout(state),
+      options = (mons) => [...new Set(mons.map((m) => m.species))].map(creatureSize),
+      ours = options(state.party),
+      theirs = options([state.battle.enemy, ...(state.battle.remaining || [])]),
+      free = (px, pz, r, h) => {
+        const floor = ground(px, pz);
+        if (
+          insideBuilding(px, pz, r) ||
+          this.sets.blocked(px, pz, r) ||
+          this.sets.blocked(px, pz, r, floor + h * 0.65) ||
+          this.sets.blocked(px, pz, r, floor + h) ||
+          crowd.some((o) => Math.hypot(o.x - px, o.z - pz) < r + o.pad)
+        )
+          return false;
+        for (let i = 0; i < 8; i++) {
+          const xx = px + r * Math.sin((i * Math.PI) / 4),
+            zz = pz + r * Math.cos((i * Math.PI) / 4);
+          if (
+            (shore(xx, zz) < 0.15 && deckHeight(xx, zz) === null) ||
+            Math.abs(ground(xx, zz) - floor) > Math.min(0.105, 0.026 + 0.065 * h)
+          )
+            return false;
+        }
+        return true;
+      };
+    const judge = ({ at }) => {
+      const lift = {},
+        originGround = ground(...at([0, 0]));
+      for (const id of ['a', 'b']) {
+        const [px, pz] = at(layout[id]),
+          body = layout.reserve[id];
+        if (!free(px, pz, body.radius + 0.08, body.height)) return -1;
+        // Sample the inward step reserved for a strike too.
+        const other = layout[id === 'a' ? 'b' : 'a'],
+          k = Math.min(0.25, (0.4 * body.height) / layout.apart),
+          step = layout[id].map((p, i) => p + (other[i] - p) * k);
+        if (!free(...at(step), body.radius + 0.03, body.height)) return -1;
+        lift[id] = ground(px, pz) - originGround;
+      }
+      if (state.battle.trainer && !free(...at(layout.trainer), 0.4, 1.8)) return -1;
+      // The active and reserve cameras all need safe sightlines, including a rotation
+      // between a phone's portrait and landscape while a turn is in progress.
+      for (const A of ours)
+        for (const B of theirs)
+          for (const aspect of new Set([this.cam.aspect, 390 / 844, 844 / 390])) {
+            const shot = duelShot(shotCorners(layout, A, B, lift), aspect),
+              [cx, cz] = at([shot.eye.x, shot.eye.z]),
+              cy = originGround + shot.eye.y,
+              solid = (tx, ty, tz) =>
+                this.sets.blocked(tx, tz, 0.16, ty) ||
+                crowd.some(
+                  (o) => ty < o.floor + 2.25 && Math.hypot(tx - o.x, tz - o.z) < o.pad + 0.08,
+                ),
+              // A Diglett's face can be only 10 cm above ground. Use the rendered triangle
+              // and centimetre clearance, not the shoulder camera's 18 cm hill padding.
+              hill = (tx, ty, tz) => ground(tx, tz) > ty - 0.012,
+              // How much of the way from a point on the field to the camera is clear.
+              seen = ([lx, lz], up, wall) => {
+                const [px, pz] = at([lx, lz]),
+                  from = vec(px, ground(px, pz) + up, pz),
+                  reach = Math.hypot(cx - px, cz - pz);
+                return (
+                  clearView(from, (cx - px) / reach, (cz - pz) / reach, reach, cy - from.y, wall) /
+                  reach
+                );
+              };
+            // A camera inside a rock or behind a wall spoils the fight; a fighter on a flower bed
+            // does not. So the view counts for most, then the ground under the fighters.
+            if (insideBuilding(cx, cz, 0.2) || solid(cx, cy, cz) || cy < ground(cx, cz) + 0.24)
+              return -1;
+            for (const [i, id] of ['a', 'b'].entries())
+              if (
+                seen(layout[id], [A, B][i].focus[1], solid) < 0.93 ||
+                seen(layout[id], [A, B][i].focus[1], hill) < 0.88
+              )
+                return -1;
+          }
+      return 1;
+    };
+    const nominalRed = layout.red;
+    let stage;
+    // On a narrow trail try a neighbouring patch before cutting away. Red remains fixed
+    // in world coordinates; only the proposed rectangle relative to Red is changed.
+    for (const [dx, dz] of [
+      [0, 0],
+      [-0.9, 0],
+      [0, -1],
+      [0.8, -0.7],
+      [-1.65, -0.7],
+      [0, 1],
+      [1.4, 0.6],
+    ]) {
+      layout.red = [nominalRed[0] + dx, nominalRed[1] + dz];
+      if (
+        ['a', 'b'].some(
+          (id) =>
+            Math.hypot(layout.red[0] - layout[id][0], layout.red[1] - layout[id][1]) <
+            coachRadius(layout.reserve[id]) - 0.001,
+        )
+      )
+        continue;
+      stage = chooseStage(x, z, heading, judge, 1, layout);
+      if (stage.score === 1) break;
+    }
+    if (stage?.score !== 1) return null;
+    const [bx, bz] = stage.at(layout.b);
     return {
       scene: this.scene,
+      layout,
       x: stage.x,
       y: ground(stage.x, stage.z),
       z: stage.z,
       yaw: stage.yaw,
       ground,
-      redYaw: Math.atan2(bx - x, bz - z), // Red turns to face the opponent's Sloppymon
+      // The Rocket pair has two real people. Check the second mark before bringing
+      // the field's James onto it; unlike an actor's silhouette a prop is not passable.
+      mateFree: (x,z)=>walkableGround(x,z,false) && !insideBuilding(x,z,.36) && !this.sets.blocked(x,z,.36) && !this.npcs.some(n=>n.cast?.id!=='person:james'&&n.cast?.id!=='person:jessie'&&Math.hypot(n.x-x,n.z-z)<.74),
+      redYaw: Math.atan2(bx - x, bz - z), // Red turns to face the opponent's Pokémon
       rival: toward?.id, // whoever started the fight has stepped onto the field
     };
   }
   actor(group, kind, isPerson = false, detail = isPerson ? 0.6 : 0.55) {
     group.detail = detail;
-    group.obj = isPerson ? makePerson(kind, { detail }) : makeCreature(kind, { detail });
+    group.obj = isPerson && group.cast ? performer(group.cast,{detail}) : isPerson ? makePerson(kind, { detail }) : makeCreature(kind, { detail });
     this.scene.add(group.obj);
-    // Sloppymon stand at their Sloppydex height beside the 1.6 m trainers. One that stands in the
+    // Pokémon stand at their Pokédex height beside the 1.6 m trainers. One that stands in the
     // way, like the sleeping Snorlax, blocks as much ground as its body covers.
     const body = isPerson ? null : fitCreature(group.obj, kind);
     if (body) group.reach = Math.max(0.37, body.radius + 0.15);
@@ -368,7 +553,7 @@ export class World {
     group.levels.set(group.detail, group.obj);
     this.scene.remove(group.obj);
     if (!group.levels.has(detail)) {
-      const obj = isPerson ? makePerson(kind, { detail }) : makeCreature(kind, { detail });
+      const obj = isPerson && group.cast ? performer(group.cast,{detail}) : isPerson ? makePerson(kind, { detail }) : makeCreature(kind, { detail });
       if (!isPerson) fitCreature(obj, kind);
       group.levels.set(detail, obj);
     }
@@ -388,6 +573,7 @@ export class World {
       }
       if (!obj) {
         obj = made(makeRelic(s.kind));
+        if (s.id === 'ss-anne-captain') obj.userData.castId = storyCard('captain').id;
         obj.position.set(s.x, actorContact(s.x, s.z), s.z);
         obj.rotation.y = s.rot || 0;
         this.scene.add(obj);
@@ -396,50 +582,57 @@ export class World {
       obj.visible = true;
     }
   }
-  wilds(x, z, t, flags, fight, speaker) {
+  stepWildlife(player, dt) {
+    // This is called only by the field simulation, never the renderer, bench or photo step.
+    this.wildTime += dt;
+    const notice = advanceWildlife(
+      this.wild,
+      player,
+      dt,
+      this.wildTime,
+      this.wildFree,
+      inTown(player.x, player.z, 6),
+    );
+    if (!this.low) this.brush.step(this.wild, player, dt);
+    return notice;
+  }
+  wilds(x, z, t, flags, fight, speaker, fieldActive) {
     this.nearWild = [];
-    // While a fight is on, wild Sloppymon keep off the field, and the trainer who is fighting
+    // While a fight is on, wild Pokémon keep off the field, and the trainer who is fighting
     // has stepped onto it.
     const field = fight ? this.battle.aim : null;
     for (const e of this.wild) {
-      let d = Math.hypot(e.baseX - x, e.baseZ - z);
-      if (d > 23 || e.hidden > t || (field && Math.hypot(e.x - field.x, e.z - field.z) < 9)) {
+      const d = Math.hypot(e.x - x, e.z - z);
+      if (
+        palletPending(flags) || d > 23 ||
+        e.hidden > this.wildTime ||
+        (field && Math.hypot(e.x - field.x, e.z - field.z) < 9)
+      ) {
         if (e.obj) e.obj.visible = e.shadow.visible = false;
         continue;
       }
-      let nx = e.baseX + 1.1 * Math.sin(t * 0.28 + e.phase),
-        nz = e.baseZ + 0.73 * Math.sin(t * 0.38 + e.phase);
-      const stopped = this.sets.blocked(nx, nz, 0.16),
-        elapsed = t - e.sampleTime;
-      if (stopped) {
-        nx = e.x;
+      const nx = e.x,
         nz = e.z;
-      }
-      const dx = nx - e.x,
-        dz = nz - e.z;
-      if (elapsed > 0 && elapsed < 0.25) e.speed = Math.hypot(dx, dz) / elapsed;
-      else if (elapsed !== 0)
-        e.speed = stopped
-          ? 0
-          : Math.hypot(0.308 * Math.cos(t * 0.28 + e.phase), 0.2774 * Math.cos(t * 0.38 + e.phase));
-      e.sampleTime = t;
-      e.x = nx;
-      e.z = nz;
       this.fieldActor(e, e.species, false, d);
       e.obj.visible = e.shadow.visible = true;
-      let h = actorContact(nx, nz);
+      const broad = !e.aquatic && e.pad >= 0.8 && !['fly', 'hover'].includes(e.obj.userData.gait);
+      const h = e.aquatic
+        ? Math.max(groundContact(nx, nz) + 0.012, 0.055 - creatureSize(e.species).height * 0.44)
+        : broad
+          ? settleBroadStance(e, nx, nz)
+          : actorContact(nx, nz);
+      if (e.aquatic) e.shadow.visible = false; // immersed feet/fins do not cast a decal on the water
       e.obj.position.set(nx, h, nz);
-      e.obj.rotation.y = Math.atan2(
-        0.31 * Math.cos(t * 0.28 + e.phase),
-        0.277 * Math.cos(t * 0.38 + e.phase),
-      );
-      animateActor(e.obj, t + e.phase, gaitFor(e.obj, e.speed || 0), 'walk');
+      if (!broad) e.obj.rotation.set(0, e.heading, 0);
+      if (broad) e.shadow.quaternion.copy(e.obj.quaternion);
+      const pace = fieldActive ? e.speed : 0;
+      animateActor(e.obj, t + e.phase, gaitFor(e.obj, pace), pace > 0.04 ? 'walk' : 'idle');
       e.shadow.position.set(nx, h + 0.035, nz);
       this.nearWild.push(e);
     }
     for (const n of this.npcs) {
       const d = Math.hypot(n.x - x, n.z - z);
-      if (d > 32 || (n.id === 'snorlax' && flags?.snorlax) || (fight && fight.rival === n.id)) {
+      if (hidePalletPerson(flags, n.id) || d > 32 || (n.sleepFlag && flags?.[n.sleepFlag]) || (fight && (fight.rival === n.id || this.battle.performers?.has(n.cast?.id)))) {
         if (n.obj) n.obj.visible = n.shadow.visible = false;
         continue;
       }
@@ -454,17 +647,22 @@ export class World {
   }
   buddyAt(x, z, h, dt, move, face, inRoom, title, t) {
     const p = this.buddyPos;
+    this.buddyNeedsSpace = false;
     if (title) {
-      p.set(-7.77, height(-7.77, 104.4), 104.4);
+      p.set(-7.77, actorContact(-7.77, 104.4), 104.4);
       this.buddy.rotation.y = -0.63;
       this.buddyInit = false;
     } else {
-      let target = vec(
-        x - Math.sin(face) * 0.86 + 0.52 * Math.cos(face),
-        0,
-        z - Math.cos(face) * 0.86 - 0.52 * Math.sin(face),
-      );
-      if (!this.buddyInit || Math.hypot(p.x - x, p.z - z) > 7) {
+      const pad = fieldRadius('Pikachu'),
+        free = (px, pz) => (inRoom ? roomFree(this.room, px, pz) : !this.sets.blocked(px, pz, pad)),
+        mark = partnerMark(x, z, face, free);
+      if (!mark) {
+        this.buddyNeedsSpace = true;
+        this.buddyInit = false;
+        return;
+      }
+      const target = vec(mark[0], 0, mark[1]);
+      if (!this.buddyInit || Math.hypot(p.x - x, p.z - z) > 7 || !free(p.x, p.z)) {
         p.copy(target);
         this.buddyInit = true;
       }
@@ -479,17 +677,21 @@ export class World {
             Math.atan2(dx, dz),
             Math.min(1, dt * 7.5),
           );
-        p.x += dx * f;
-        p.z += dz * f;
+        const nx = p.x + dx * f,
+          nz = p.z + dz * f;
+        if (free(nx, nz) && free((p.x + nx) / 2, (p.z + nz) / 2)) {
+          p.x = nx;
+          p.z = nz;
+        }
       } else if (!move)
         this.buddy.rotation.y = dirLerp(
           this.buddy.rotation.y,
           Math.atan2(x - p.x, z - p.z),
           Math.min(1, dt * 1.2),
         );
-      p.y = inRoom ? 0.06 : actorContact(p.x, p.z);
+      p.y = inRoom ? 0.04 : actorContact(p.x, p.z);
     }
-    // Ickatchu's pace follows how fast it really moves to keep up.
+    // Pikachu's pace follows how fast it really moves to keep up.
     const was = this.buddy.position,
       pace = title || dt <= 0 ? 0 : Math.hypot(p.x - was.x, p.z - was.z) / dt;
     this.buddyPace =
@@ -527,6 +729,7 @@ export class World {
     const fight = this.battle.active && this.battle.field;
     this.scene.userData.coatBudget = fight ? battleCoatBudget : fieldCoatBudget;
     if (this.battle.active && !fight) {
+      this.wasField = false;
       const c = this.battle.update(t, dt, this.cam.aspect, reduced);
       this.finish.render(
         this.battle.scene,
@@ -549,11 +752,12 @@ export class World {
     const stride = fight || title ? 0 : gaitFor(this.red, data.speed || 0);
     if (!fight) animateActor(this.red, t, stride, 'idle');
     this.buddyAt(x, z, h, dt, fight ? 0 : move, face, inRoom, title, t);
-    // Ickatchu walks behind Red, except while it is the one out on the field fighting.
+    // Pikachu walks behind Red, except while it is the one out on the field fighting.
     const fighting =
-      fight && state.battle && state.party[state.battle.active]?.species === 'Ickatchu';
+      fight && state.battle && state.party[state.battle.active]?.species === 'Pikachu';
     this.buddy.visible = this.psh.visible =
-      (title || state.party.some((p) => p.species === 'Ickatchu' && p.hp > 0)) && !fighting;
+      (title || (!palletPending(state.flags) && state.party.some((p) => p.species === 'Pikachu' && p.hp > 0))) &&
+      !fighting && !this.buddyNeedsSpace;
     const board =
       (!title && !inRoom && shore(x, z) < -0.7 && pathInfo(x, z).d > 2.12) ||
       (!title && !inRoom && shore(x, z) < -0.7 && pathInfo(x, z).route?.water);
@@ -571,11 +775,17 @@ export class World {
       this.surfMesh.scale.set(0.67, 0.19, 1.21);
       this.surfMesh.rotation.y = face;
       this.red.position.y = 0.34;
-      this.buddy.position.set(x - Math.sin(face) * 0.69, 0.34, z - Math.cos(face) * 0.69);
+      this.buddy.position.set(
+        x - Math.sin(face) * 0.69,
+        this.surfMesh.position.y + 0.19 * Math.sqrt(1 - (0.69 / 1.21) ** 2),
+        z - Math.cos(face) * 0.69,
+      );
+      this.psh.visible = false; // no separate patch on the water below a passenger
     } else if (this.surfMesh) this.surfMesh.visible = false;
+    this.centerCare?.perch(this, local); // CENTER: partner waits on the counter until Red moves.
     // The written prompt is enough for objects underfoot. Never hang a bright cursor across
     // Red's face when a pier, sign or quest item is closer to the camera than the trainer.
-    if (marker && !title && Math.hypot(marker.x-x, marker.z-z)>1.85) {
+    if (marker && !title && Math.hypot(marker.x - x, marker.z - z) > 1.85) {
       this.marker.visible = true;
       this.marker.position.set(
         marker.x,
@@ -589,7 +799,8 @@ export class World {
     const fit = 1 - Math.exp(-dt * 8),
       target = this.target,
       desired = vec();
-    let solid = Infinity; // how far behind the player the nearest wall is, outdoors
+    const fieldCamera = !fight && !title && !inRoom;
+    let towerTrack = 0;
     if (fight) {
       const c = this.battle.update(t, dt, this.cam.aspect, reduced, this.red);
       desired.copy(c.position);
@@ -615,7 +826,10 @@ export class World {
         z * 0.46 + Math.cos(ang) * back,
       );
       target.set(x * 0.69, 1.0, z * 0.64 - 1.2);
-      this.cam.fov = 49;
+      this.cam.fov = this.room.spinner && !photo ? spinnerView(desired,target,x,z) : 49;
+      const towerFloor = this.room.obj.userData.towerFloor;
+      if (towerFloor && !photo)
+        towerTrack = frameTower(desired, target, towerFloor, x, z, this.cam.aspect, this.viewHeight);
       animateActor(
         this.room.patron,
         t + 0.8,
@@ -628,42 +842,36 @@ export class World {
       const dist = this.distance * (this.cam.aspect < 0.8 ? 1.16 : 1),
         yaw = this.yaw,
         pitch = this.pitch;
-      const desiredAim = vec(x, h + 1.22, z);
-      if (!this.cameraInit) this.aim.copy(desiredAim);
+      const desiredAim = vec(x, h + 1.22, z),
+        reset = !this.cameraInit || !this.wasField;
+      if (reset) this.aim.copy(desiredAim);
       else this.aim.lerp(desiredAim, fit);
       target.copy(this.aim);
       let horiz = Math.cos(pitch) * dist,
         v = Math.sin(pitch) * dist + 0.32;
       const sx = Math.sin(yaw),
         sz = Math.cos(yaw),
-        // A building, tree or rock stops the camera short of itself, however close that is.
-        wall = clearView(target, sx, sz, horiz, v, (tx, ty, tz) =>
-          this.sets.blocked(tx, tz, 0.18, ty),
-        ),
-        // A hill behind the player only draws the camera part of the way in; it then rides
-        // above the slope (see the height floor below) and looks down at the player.
-        hill = clearView(target, sx, sz, horiz, v, (tx, ty, tz) => height(tx, tz) > ty - 0.18),
-        free = Math.min(wall, Math.max(0.22 * horiz, hill));
-      solid = wall;
-      v *= free / horiz;
-      horiz = free;
-      desired.set(target.x + sx * horiz, target.y + v, target.z + sz * horiz);
-      desired.y = Math.max(desired.y, height(desired.x, desired.z) + 0.47);
+        // A solid stops the eye. A hill draws it partly in, then the height floor below lifts it.
+        clearance = this.followClearance(target, sx, sz, horiz, v),
+        arm = this.followArm.track(target, desiredAim, yaw, horiz, v, clearance, dt, reset);
+      desired.set(target.x + sx * arm, target.y + v * (arm / horiz), target.z + sz * arm);
+      desired.y = this.followArm.floor(desired.y, height(desired.x, desired.z) + 0.47, dt, reset);
       this.cam.fov = photo ? 44 : 51;
     }
     const reach = (p) => Math.hypot(p.x - target.x, p.z - target.z);
-    // Ease around, outward and over hills. But when the camera would be on the far side of a
-    // wall, bring it in at once: easing there would drag the view through the wall.
-    if (
-      !this.cameraInit ||
-      title !== this.wasTitle ||
-      (fight && reduced) ||
-      solid < reach(this.cameraPoint) - 0.3
-    ) {
+    // Field follow has its own dampers; the battle director already fits the physical cast.
+    // A second world-space lerp would snap on sprints and cut through fighters on entry.
+    if (fieldCamera || fight || !this.cameraInit || title !== this.wasTitle) {
       this.cameraPoint.copy(desired);
       this.cameraInit = true;
     } else this.cameraPoint.lerp(desired, 1 - Math.exp(-dt * (title ? 2.4 : 11)));
+    if (towerTrack) {
+      // Carry the same follow lag into the aim; a quick reversal must not swing the lens.
+      target.x += (this.cameraPoint.x - desired.x) * towerTrack;
+      target.z += (this.cameraPoint.z - desired.z) * towerTrack;
+    }
     this.wasTitle = title;
+    this.wasField = fieldCamera;
     // With a wall at the player's back the camera is at their shoulder; show the view, not a head.
     this.red.visible = this.sh.visible =
       title || inRoom || !!fight || reach(this.cameraPoint) > 1.05;
@@ -692,9 +900,10 @@ export class World {
         dusk,
         this.fog.color,
         reduced,
+        title || fight || reduced || this.low ? null : this.brush.strip,
       );
       this.sets.update(x, z, t, reduced, 1 - day);
-      this.wilds(x, z, t, state.flags, fight, !reduced && data.speaker);
+      this.wilds(x, z, t, state.flags, fight, !reduced && data.speaker, data.wildActive);
       this.relicsAt(x, z, state, data.field);
       this.fieldAir.update(x, z, dt, {
         still: reduced,

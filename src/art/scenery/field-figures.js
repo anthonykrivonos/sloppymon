@@ -102,7 +102,7 @@ function frozen(role, limit, height) {
         sf[2] = 0.94;
       }
       if (
-        role === 'sailor' &&
+        role === 'captain' &&
         face &&
         p.getY(i) < -0.088 &&
         p.getZ(i) > 0.028 &&

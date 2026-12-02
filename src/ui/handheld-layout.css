@@ -1,0 +1,524 @@
+/* The map's ink stays at world coordinates. Its taps are independent, unscaled HTML buttons. */
+.gb-ui .pk-map-surface {
+  position: relative;
+  container-type: inline-size;
+}
+.gb-ui .pk-map-surface .fu-at-town {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.gb-ui .pk-map-surface .fu-at-town:is(:focus-visible, .pk-current) {
+  outline: 2px dashed var(--ink) !important;
+  outline-offset: -4px;
+}
+/* On the small map a couple of north/south neighbours are ~35px apart. Keep each pin
+   inside its own 44px button without moving the geography or putting one tap over another. */
+@container (max-width:390px) {
+  .pk-map-surface .fu-at-label {
+    font-size: 14px;
+  }
+  .pk-map-surface [data-val='pewter'] {
+    margin-top: -2px;
+  }
+  .pk-map-surface [data-val='pallet'] {
+    margin-top: 9px;
+  }
+  .pk-map-surface [data-val='viridian'] {
+    margin-top: -5px;
+  }
+  .pk-map-surface [data-val='cerulean'] {
+    margin-top: -10px;
+  }
+  .pk-map-surface [data-val='vermilion'] {
+    margin-top: 10px;
+  }
+}
+.gb-ui .pk-credits h3 {
+  font:
+    22px/1.3 PocketInk,
+    monospace;
+}
+.gb-ui .pk-credits p,
+.gb-ui .pk-notices p {
+  margin: 0.65em 0;
+  max-width: 72ch;
+}
+.gb-ui .pk-notices {
+  overflow-wrap: anywhere;
+}
+.gb-ui .pk-credits dl {
+  border-block: 3px double var(--ink2);
+  padding: 0.45em 0;
+}
+.gb-ui .pk-credits dl div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2em 1em;
+  padding: 0.2em 0;
+}
+.gb-ui .pk-credits dt {
+  font-size: 0.85em;
+}
+.gb-ui .pk-credits dd {
+  margin: 0;
+}
+.gb-ui .pk-body[data-reader]:focus-visible,
+#game .sp-layout:focus-visible {
+  outline: 2px dashed #346856;
+  outline-offset: -4px;
+}
+.gb-ui .pk-sheet[data-page='credits'],
+.gb-ui .pk-sheet[data-page='notices'] {
+  width: min(760px, 100%);
+}
+.gb-ui .sv-book {
+  --ink: #081820;
+  --dim: #346856;
+  border: 3px double var(--ink);
+  border-radius: 0;
+}
+.gb-ui .sv-intro h3,
+.gb-ui .sv-copy h4 {
+  font-family: PocketInk, ui-monospace, monospace;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.gb-ui .sv-intro h3 {
+  font-size: 1.35em;
+}
+.gb-ui .sv-copy h4 {
+  font-size: 1em;
+}
+.gb-ui .sv-signature {
+  border-top: 3px double var(--ink2);
+}
+/* A field text box has its own four inks: its raised speaker tab must not rely on an
+   out-of-bounds SVG filter effect. The scene behind it remains completely unfiltered. */
+.gb-ui .pk-speechbox {
+  filter: none;
+}
+.gb-ui .pk-speaker {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 0;
+  box-shadow: 0 2px 0 var(--ink2);
+}
+/* Labels belong to the emulator pad, not a desktop key legend hovering over the world. */
+.gb-ui .pk-thumb-buttons {
+  padding-top: 18px;
+}
+.gb-ui .pk-thumb-buttons button {
+  position: relative;
+}
+.gb-ui .pk-thumb-buttons button:before {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 3px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  font:
+    700 9px/1.2 ui-monospace,
+    monospace;
+  pointer-events: none;
+}
+.gb-ui .pk-thumb-buttons [data-fu='interact']:before {
+  content: 'INTERACT';
+}
+.gb-ui .pk-thumb-buttons .fu-touch-run:before {
+  content: 'RUN';
+}
+/* Don't frame the entire picture like a keyboard-focused canvas after a phone tap. */
+#game:has(.gb-ui[data-input-hints='touch']) #world:focus-visible {
+  outline: none;
+}
+.gb-ui[data-input-hints='touch'] .pk-sheet :is(button, select),
+.gb-ui[data-input-hints='touch'] .pk-fight button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+.gb-ui .fu-touch-run.held {
+  background: var(--ink);
+  color: var(--paper);
+}
+.gb-ui[data-input-hints='touch'] .pk-touch {
+  display: block;
+}
+.gb-ui[data-input-hints='touch'] .fu-prompt {
+  bottom: calc(var(--base) + 94px);
+}
+/* In a short landscape puzzle view the old prompt covered the lift and Red's feet.
+   Use the empty space between the stick and A/B; don't move either control. */
+@media (orientation: landscape) and (max-height: 450px) and (min-width: 480px) {
+  .gb-ui.spinner-hint[data-input-hints='touch'] .fu-prompt {
+    bottom: var(--base);
+    max-width: calc(100% - 248px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  }
+}
+.gb-ui[data-input-hints='touch'] .pk-field-open button,
+.gb-ui[data-input-hints='touch'] .pk-thumb-buttons button,
+.gb-ui[data-input-hints='touch'] .pk-more {
+  min-width: 44px;
+  min-height: 44px;
+}
+.gb-ui[data-input-hints='touch']:has(.pk-field:not([hidden])) .pk-toast {
+  top: calc(max(12px, env(safe-area-inset-top)) + 53px);
+  bottom: auto;
+}
+/* Model-view and opening overlays live beside the interface. Apply the shell to their
+   controls and paper, never to either full-colour canvas or the separately owned logo. */
+#game .sp-backdrop,
+#game .prologue {
+  font-family: ui-monospace, Menlo, monospace;
+  color: #081820;
+}
+#game .sp-backdrop {
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+#game .sp-card,
+#game .prologue article {
+  background: #e0f8d0;
+  color: #081820;
+  border: 6px double #081820;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 #081820;
+}
+#game .sp-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  max-height: 100%;
+}
+#game .sp-card header {
+  flex: none;
+  background: #081820;
+  color: #e0f8d0;
+  padding: 3px 7px 3px 12px;
+}
+#game .sp-card header:before {
+  content: none;
+}
+#game .sp-card header > span {
+  display: inline;
+  font:
+    16px/1.25 PocketInk,
+    monospace;
+}
+#game .sp-card button,
+#game .prologue button {
+  background: #e0f8d0;
+  color: #081820;
+  border: 3px solid #081820;
+  border-radius: 0;
+  font:
+    15px/1.25 PocketInk,
+    monospace;
+  min-width: 44px;
+  min-height: 44px;
+}
+#game .sp-card button {
+  font-size: 22px;
+}
+#game .prologue button:focus-visible,
+#game .sp-card button:focus-visible {
+  outline: 2px dashed #081820;
+  outline-offset: -5px;
+}
+#game .sp-layout {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#game .sp-view {
+  background: #e0f8d0;
+  border: 3px double #346856;
+  border-radius: 0;
+}
+#game .sp-view:before {
+  border-color: #88c070;
+  background: linear-gradient(0deg, transparent 47%, #88c070 47% 51%, transparent 51%);
+}
+#game .sp-copy small,
+#game .sp-view small,
+#game .sp-types,
+#game .sp-meta b,
+#game .pro-foot span {
+  color: #346856;
+}
+#game .sp-copy h2,
+#game .prologue article h2 {
+  font-family: PocketInk, monospace;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+#game .sp-copy h2 {
+  font-size: clamp(23px, 2.5vw, 35px);
+}
+#game .prologue article h2 {
+  border-radius: 0;
+  background: #081820;
+  color: #e0f8d0;
+}
+#game .pro-foot .pro-next {
+  background: #88c070;
+}
+@media (any-pointer: coarse), (max-width: 650px), (max-width: 950px) and (max-height: 550px) {
+  .gb-ui .pk-sheet :is(button, select),
+  .gb-ui .pk-fight button,
+  .gb-ui .pk-title-choices button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  .gb-ui .pk-sheet .pk-body select[data-fu-select] {
+    /* Picker text fits long destinations at the 16px that avoids iOS focus zoom. */
+    font:
+      700 16px/1.25 ui-monospace,
+      monospace;
+  }
+  .gb-ui .pk-plate-name {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 2px;
+  }
+  .gb-ui .pk-plate-name strong {
+    grid-area: 1/1;
+    overflow-wrap: anywhere;
+  }
+  .gb-ui .pk-plate-name .pk-level {
+    grid-area: 1/2;
+    font-size: 12px;
+  }
+  .gb-ui .pk-status-slot {
+    grid-area: 2/1;
+    line-height: 0;
+  }
+  .gb-ui .pk-status-slot:empty {
+    display: none;
+  }
+  .gb-ui .pk-plate-lid {
+    gap: 4px;
+  }
+  .gb-ui .pk-plate-role {
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .gb-ui .pk-partyballs .pk-ball {
+    width: 12px;
+    height: 12px;
+  }
+  .gb-ui .pk-moves,
+  .gb-ui .pk-bpartners,
+  .gb-ui .pk-command-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gb-ui .pk-move span,
+  .gb-ui .pk-bpartners strong {
+    overflow-wrap: anywhere;
+  }
+  .gb-ui .pk-bpartners .pk-row:has(.pk-small-art) > span {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 4px;
+    width: 100%;
+  }
+  .gb-ui .pk-bpartners .pk-small-art {
+    width: 24px;
+    height: 26px;
+  }
+  .gb-ui .pk-bpartners .pk-row small {
+    font:
+      600 10px/1.25 ui-monospace,
+      monospace;
+  }
+  .gb-ui .pk-box-grid {
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    padding: 5px;
+    gap: 2px;
+  }
+  .gb-ui .pk-cell {
+    min-height: 44px;
+  }
+  .gb-ui .pk-pc-party .pk-row {
+    width: 100%;
+    font-size: 12px;
+  }
+  .gb-ui .pk-pc-party b {
+    overflow-wrap: anywhere;
+  }
+  .gb-ui .pk-pc-box header button {
+    padding: 0;
+  }
+  .gb-ui .pk-pc-layout {
+    grid-template-columns: minmax(290px, 1.7fr) minmax(100px, 1fr);
+  }
+  .gb-ui .pk-sheet-head h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .gb-ui .pk-field-open button,
+  .gb-ui .pk-more,
+  .gb-ui .pk-photo button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #game .sp-copy {
+    justify-content: flex-start;
+  }
+}
+/* The portrait party is one cartridge roster, not six tiny cards. Keep the D-pad in step. */
+@media (max-width: 548px) and (orientation: portrait) {
+  .gb-ui .pk-party-grid {
+    --nav-cols: 1;
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-block: 3px double var(--ink);
+  }
+  .gb-ui .pk-party-grid .pk-party-slot {
+    min-height: 59px;
+    border: 0;
+    border-bottom: 1px solid var(--ink2);
+    border-radius: 0;
+    background: var(--paper);
+    padding: 5px 9px 5px 21px;
+    gap: 10px;
+  }
+  .gb-ui .pk-party-grid .pk-party-slot:is(.chosen, .pk-current) {
+    background: var(--mist);
+  }
+  .gb-ui .pk-party-grid .pk-party-slot.empty {
+    min-height: 44px;
+  }
+  .gb-ui .pk-party-slot .pk-cursor {
+    left: 6px;
+  }
+  .gb-ui .pk-party-art {
+    width: 43px;
+    height: 43px;
+  }
+  .gb-ui .pk-party-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 6px;
+  }
+  .gb-ui .pk-party-copy > strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  .gb-ui .pk-party-copy > small {
+    margin: 0 0 0 auto;
+    font-size: 11px;
+  }
+  .gb-ui .pk-party-copy .pk-vitals {
+    grid-column: 1/-1;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .gb-ui .pk-party-copy .pk-hpnum {
+    min-width: 7ch;
+    text-align: right;
+    font:
+      700 11px/1.2 ui-monospace,
+      monospace;
+  }
+}
+@media (max-width: 548px) {
+  .gb-ui .pk-pc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .gb-ui .pk-pc-party {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .gb-ui .pk-pc-party h3 {
+    grid-column: 1/-1;
+  }
+  .gb-ui .pk-box-grid .pk-cell {
+    max-height: 54px;
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 950px) {
+  .gb-ui .pk-plate {
+    width: min(43vw, 252px);
+  }
+  .gb-ui .fu-command-box:not(.busy) {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  }
+  .gb-ui .pk-choices {
+    padding: 4px 6px;
+  }
+  .gb-ui .pk-choices .pk-row {
+    padding-inline: 1.35em 0.25em;
+  }
+  .gb-ui .pk-choices .pk-cursor {
+    left: 0.3em;
+  }
+  .gb-ui .pk-bpartners strong {
+    font-size: 12px;
+  }
+  .gb-ui .pk-sheet[data-page='map'] .pk-sheet-head {
+    padding-block: 2px;
+  }
+  .gb-ui .pk-sheet[data-page='map'] .pk-body {
+    padding: 4px 8px;
+  }
+  .gb-ui .pk-map-display {
+    position: relative;
+    align-self: center;
+  }
+  .gb-ui .pk-map-display header {
+    display: none;
+  }
+  .gb-ui .pk-map-display footer {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2px;
+  }
+  .gb-ui .pk-town-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.56fr) minmax(150px, 1fr);
+    gap: 10px;
+  }
+  .gb-ui .pk-map-choice {
+    display: flex;
+    margin: 0;
+    gap: 6px;
+  }
+  .gb-ui .pk-map-choice small {
+    font-size: 11px;
+  }
+  #game .sp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  #game .sp-view {
+    margin: 7px;
+    min-height: 166px;
+    height: auto;
+    align-self: stretch;
+  }
+  #game .sp-copy {
+    padding: 10px 10px 10px 0;
+  }
+  #game .sp-note {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}

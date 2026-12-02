@@ -22,7 +22,7 @@ test('cursor, accept and cancel use short distinct cues; mute and unknown comman
   sound.menu('unknown');
   sound.muted = true;
   sound.menu('confirm');
-  sound.cry(recordFor('Ickatchu'));
+  sound.cry(recordFor('Pikachu'));
   expect(notes).toHaveLength(4);
 });
 

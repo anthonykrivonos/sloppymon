@@ -35,7 +35,7 @@ export function plush(r, x, y, z, kind, s = 1, turn = 0) {
     cream = dye('linen', '#e7dfc7'),
     body = dye(
       'velour',
-      { Ickatchu: '#d6b44b', clefairy: '#da9b9c', jigglypuff: '#dfa4ae', seel: '#d3d1c2' }[kind] ||
+      { pikachu: '#d6b44b', clefairy: '#da9b9c', jigglypuff: '#dfa4ae', seel: '#d3d1c2' }[kind] ||
         '#d9c7ac',
     );
   r.at(
@@ -77,7 +77,7 @@ export function plush(r, x, y, z, kind, s = 1, turn = 0) {
           0.0027,
         );
       const soft = (rows, c = body, n = k) => loft(r, c, rows, { sides: n, transport: true });
-      if (kind === 'Ickatchu') {
+      if (kind === 'pikachu') {
         soft([
           [0, 0.015, -0.018, 0.094, 0.087],
           [0, 0.049, -0.026, 0.138, 0.121],

@@ -74,7 +74,7 @@ function family(names, base, regions = {}, swatches = {}) {
   };
   for (const name of names.split(' ')) hides[name] = resolve;
 }
-// Ickatchu/Raichu author each part directly, including the almost bare cheek pouches.
+// Pikachu/Raichu author each part directly, including the almost bare cheek pouches.
 // Starter lines: moist amphibian skin below a plant, fine lizard scales below a flame, and
 // keratin plates on a turtle. The plastron and Blastoise's jaw share a pigment, not a material.
 family(
@@ -350,7 +350,7 @@ family(
   { head: 'bulb', crest: 'bulb', crestTop: 'leaf' },
   { leaf: '5aa64e 6fba5c 3f8a44', lip: '9a7f42' },
 );
-// Skull mask and club are weathered bone; the Sloppymon behind them is not. The soft tongue,
+// Skull mask and club are weathered bone; the Pokémon behind them is not. The soft tongue,
 // newborn in a pouch, calcified egg and living sea-star core likewise keep separate surfaces.
 family(
   'cubone marowak',

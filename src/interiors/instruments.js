@@ -4,6 +4,7 @@ import * as T from 'three';
 import { PI, TAU, arc, sheer, roundRect } from './kit.js';
 import { dye } from './shell.js';
 import { etch } from './inscription.js';
+import { sockets } from '../center/treatment.js';
 const graphite = () => dye('rubber', '#272c2b'),
   steel = () => dye('brushed', '#b3b6ad'),
   light = () => dye('enamel', '#e5e3d8');
@@ -73,12 +74,11 @@ function deck(r, c, x, y, z) {
     outer = roundRect(1.11, 0.58, 0.045, 5);
   outer.forEach(([xx, zz], i) => (i ? shape.lineTo(xx, -zz) : shape.moveTo(xx, -zz)));
   shape.closePath();
-  for (const xx of [-0.322, 0, 0.322])
-    for (const zz of [-0.135, 0.135]) {
-      const hole = new T.Path();
-      hole.absellipse(xx, -zz, 0.112, 0.112, 0, TAU, false, 0);
-      shape.holes.push(hole);
-    }
+  for (const socket of sockets) {
+    const hole = new T.Path();
+    hole.absellipse(socket.x - 0.2, -socket.z, 0.077, 0.077, 0, TAU, false, 0);
+    shape.holes.push(hole);
+  }
   const g = new T.ExtrudeGeometry(shape, {
     depth: 0.013,
     bevelEnabled: true,
@@ -176,10 +176,11 @@ export function recoveryUnit(r, x, y, z) {
   r.slab(body, x - 0.56, y + 0.18, z, 0.47, 0.037, 0.69, { cr: 0.038, r: 0.007 });
   r.slab(metal, tx, y + 0.175, z, 1.14, 0.029, 0.617, { cr: 0.044, r: 0.006 });
   deck(r, dye('enamel', '#414d50'), tx, y + 0.21, z);
-  for (let row = 0; row < 2; row++)
-    for (let i = 0; i < 3; i++) {
-      const sx = tx + (i - 1) * 0.322,
-        sz = z + (row - 0.5) * 0.27;
+  // The six empty cradles are laid out like the Yellow machine: two across, three deep.
+  for (const socket of sockets) {
+    r.at(x + socket.x, y + 0.216, z + socket.z, 0, () => {
+      const sx = 0, sz = 0, y = -0.216;
+      r.floor(graphite(), arc(0, 0, 0.106, 0, TAU, 22), -0.003); // dark empty well above the backing plate
       r.lathe(
         black,
         sx,
@@ -225,18 +226,9 @@ export function recoveryUnit(r, x, y, z) {
           { a0: a, a1: a + 0.41, seg: 5 },
         );
       }
-      if ((i + row) % 2 === 0)
-        captureBall(r, sx, y + 0.251, sz, 0.082, {
-          assembled: true,
-          turn: (row ? -0.24 : 0.17) + i * 0.045,
-        });
-      r.floor(
-        dye('litglass', '#6bbdab', 'raw', 0.96),
-        arc(sx + 0.118, sz + 0.084, 0.0085, 0, TAU, 10),
-        y + 0.229,
-        { m: 'glow:pulse' },
-      );
-    }
+      // Unlit until a real ball occupies this socket. Runtime lamps and balls are removable.
+    }, 0.72);
+  }
   hood(r, tx, y, z);
   // A recessed instrument face with a bonded ECG graticule, not a luminous green box.
   const mx = x - 0.557,
@@ -294,7 +286,7 @@ export function recoveryUnit(r, x, y, z) {
       { m: 'glow:pulse' },
     );
   }
-  etch(r, 'VITAL   03/06', mx, cy + 0.068, face + 0.002, 0.014, trace, { m: 'glow' });
+  etch(r, 'VITAL', mx, cy + 0.068, face + 0.002, 0.014, trace, { m: 'glow' });
   etch(r, 'RECOVERY', mx, y + 0.388, face + 0.002, 0.015, graphite());
   for (let i = 0; i < 3; i++) {
     r.puck(black, mx - 0.108 + i * 0.095, y + 0.216, z + 0.124, 0.031, 0.013, {

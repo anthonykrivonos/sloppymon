@@ -1,4 +1,6 @@
 // Compact, original campaign data. Types are lowercase; species and moves use display names.
+import { HIDEOUT_TRAINERS } from './hideout.js';
+import { towerRival, towerRivalTeam, towerTrainers } from '../story/tower-plan.js';
 const moves = Object.create(null);
 function hit(name, type, power, pp = 20, extra = {}) {
   const special = ['fire', 'water', 'grass', 'electric', 'ice', 'psychic', 'dragon'].includes(type);
@@ -220,7 +222,7 @@ const kits = {
 };
 // name, types, base HP/attack/defense/special/speed, kit, optional field-guide evolution.
 const roster = [
-  ['Ickatchu', 'electric', [35, 55, 30, 50, 90], 'pika'],
+  ['Pikachu', 'electric', [35, 55, 30, 50, 90], 'pika'],
   ['Raichu', 'electric', [60, 90, 55, 90, 100], 'pika'],
   ['Pidgey', 'normal/flying', [40, 45, 40, 35, 56], 'bird', 16, 'Pidgeotto'],
   ['Pidgeotto', 'normal/flying', [63, 60, 55, 50, 71], 'bird', 30, 'Pidgeot'],
@@ -494,7 +496,7 @@ export const BIOMES = {
   power: biome('Power Plant', 19, 26, [
     ['Magnemite', 26],
     ['Voltorb', 22],
-    ['Ickatchu', 17],
+    ['Pikachu', 17],
     ['Electabuzz', 13],
     ['Koffing', 13],
     ['Raichu', 6],
@@ -568,7 +570,7 @@ export const GYMS = [
       city: 'Cerulean',
       type: 'water',
       badge: 'Cascade Badge',
-      hint: 'Take the trail past Mt. Moon. Ickatchu has the spark for this one.',
+      hint: 'Take the trail past Mt. Moon. Pikachu has the spark for this one.',
     },
   ),
   trainer('gym-vermilion', 'Lt. Surge', 750, [['Raichu', 15]], {
@@ -702,6 +704,7 @@ export const TRAINERS = Object.fromEntries(
   [
     ...GYMS,
     ...LEAGUE,
+    ...HIDEOUT_TRAINERS,
     trainer('blue', 'Blue', 200, [['Eevee', 5]], { flag: 'blue' }),
     trainer(
       'blue-route22',
@@ -724,6 +727,10 @@ export const TRAINERS = Object.fromEntries(
       ],
       { flag: 'jessie' },
     ),
+    trainer(towerRival, 'Blue', 1625, towerRivalTeam(), {flag:'towerRival',role:'blue'}),
+    trainer('tower-rockets', 'Rocket', 810, [['Meowth', 27], ['Arbok', 27], ['Weezing', 27]], {
+      flag: 'towerRockets', role: 'jessie',
+    }),
     trainer(
       'trainer-bugcatcher',
       'Bug Catcher Fern',
@@ -788,7 +795,7 @@ export const LEGEND_BY_SPECIES = Object.freeze(
 export const legendaryUnlocked = (state, site) =>
   site.requires === 'champion' ? state.flags.champion : state.badges.includes(site.requires);
 export const SHOP = {
-  balls: { name: 'Sloppy Ball', price: 100 },
+  balls: { name: 'Poké Ball', price: 100 },
   potions: { name: 'Potion', price: 80 },
 };
 // How Blue raised Eevee depends on the optional rivalry. His roster keeps three elements.
@@ -797,7 +804,7 @@ export const SHOP = {
 const CHALLENGERS = {};
 export const TRAINER_ID = /^[a-z0-9][a-z0-9:_-]{1,63}$/;
 /** Adds an ordinary trainer: { id, name, team: [[species, level], …], payout, role, gift }.
- * `role` is the model that stands opposite in the fight. `gift` is { species, level }: a Sloppymon
+ * `role` is the model that stands opposite in the fight. `gift` is { species, level }: a Pokémon
  * handed over once, when that trainer is first beaten. Naming the same id again replaces the
  * entry. */
 export function registerTrainer({ id, name, team, payout, role, gift } = {}) {
@@ -811,7 +818,7 @@ export function registerTrainer({ id, name, team, payout, role, gift } = {}) {
       throw new Error(`${id}: ${species} at level ${level}`);
   }
   if (gift != null) {
-    if (!Object.hasOwn(SPECIES, gift.species)) throw new Error(`${id} gives an unknown Sloppymon`);
+    if (!Object.hasOwn(SPECIES, gift.species)) throw new Error(`${id} gives an unknown Pokémon`);
     if (!Number.isInteger(gift.level) || gift.level < 2 || gift.level > 70)
       throw new Error(`${id} gives ${gift.species} at level ${gift.level}`);
   }
@@ -827,13 +834,19 @@ export function registerTrainer({ id, name, team, payout, role, gift } = {}) {
   };
   return CHALLENGERS[id];
 }
+// Available even to an offline save reader before any floor is instantiated.
+for (const t of towerTrainers) registerTrainer(t);
 export const isChallenger = (id) => Object.hasOwn(CHALLENGERS, id);
 export function trainerFor(id, flags = {}) {
   if (Object.hasOwn(CHALLENGERS, id)) return CHALLENGERS[id];
   if (!Object.hasOwn(TRAINERS, id)) return null;
   const t = TRAINERS[id];
+  if (id === towerRival) return { ...t, team:towerRivalTeam(flags) };
+  if (flags.pallet && id === 'blue') return { ...t, payout: 175 };
+  if (flags.pallet && id === 'blue-route22') return { ...t, team: [['Spearow', 9], ['Eevee', 8]] };
   if (id !== 'league-champion') return t;
-  const wins = Number(!!flags.blue) + Number(!!flags.blueRoute22);
+  // On a Yellow start the lab loss alone decides Vaporeon. Preserve old Champion battles.
+  const wins = flags.pallet && !flags.blue ? 0 : Number(!!flags.blue) + Number(!!flags.blueRoute22);
   const lastThree =
     wins === 2
       ? [

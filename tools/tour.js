@@ -53,7 +53,7 @@ const sets = {
     stop('Cerulean Cape · Bill', at(172.6, -109.6), { yaw: -0.5 }),
     stop('Rock Tunnel arch', at(199.4, -81.4), { yaw: -1.2, distance: 9 }),
     stop('Power Plant spur · lightning rod', at(198.6, -43.2), { yaw: south }),
-    stop('Lavender · Sloppymon Tower and bell', at(223, -12), wide),
+    stop('Lavender · Pokémon Tower and bell', at(223, -12), wide),
     stop('Route 12 · Silence Bridge', at(209.5, 21), wide),
     stop('Vermilion harbour · S.S. Anne', at(143, 73), { yaw: south, ...wide }),
     stop('Route 16 · sleeping Snorlax', at(40.2, 3.4), { yaw: -0.5 }),
@@ -73,8 +73,8 @@ const sets = {
     stop('Viridian Gym from the east', at(23, 17), { yaw: west, distance: 10 }),
     stop('Pewter Gym from the east', at(-4.5, -76.5), { yaw: west, distance: 10 }),
     stop('Cinnabar Gym from the east', at(16.5, 197), { yaw: west, distance: 10 }),
-    stop('Sloppymon Tower from the north', at(225, -38.5), { yaw: south, ...wide }),
-    stop('Fuchsia · Sloppy Mart on the south-east lot', at(88.2, 132), { distance: 10 }),
+    stop('Pokémon Tower from the north', at(225, -38.5), { yaw: south, ...wide }),
+    stop('Fuchsia · Poké Mart on the south-east lot', at(88.2, 132), { distance: 10 }),
     stop('Fuchsia · Safari lodge at the north gate', at(62, 102.4), { distance: 10 }),
     stop('Pallet · Blue’s front door', at(8.4, 95), { distance: 9 }),
     stop('Wall at the player’s back (Lavender)', at(226, -11.45)),
@@ -90,28 +90,28 @@ const sets = {
     ['Oak’s Laboratory', 'oak-lab'],
     ['Red’s house', 'home'],
     ['Blue’s house', 'rival-home'],
-    ['Sloppymon Center', 'center-viridian'],
-    ['Sloppy Mart', 'mart-viridian'],
+    ['Pokémon Center', 'center-viridian'],
+    ['Poké Mart', 'mart-viridian'],
     ['Trainer School', 'viridian-school'],
     ['Pewter Museum', 'museum'],
     ['Pewter Gym', 'gym-pewter'],
     ['Cerulean Gym', 'gym-cerulean'],
     ['plant keeper’s house', 'cerulean-home'],
     ['Vermilion Gym', 'gym-vermilion'],
-    ['Sloppymon Fan Club', 'fan-club'],
+    ['Pokémon Fan Club', 'fan-club'],
     ['Celadon Gym', 'gym-celadon'],
     ['Department Store', 'department'],
     ['Fuchsia Gym', 'gym-fuchsia'],
     ['Safari gate', 'safari'],
     ['Saffron Gym', 'gym-saffron'],
     ['Silph Co.', 'silph'],
-    ['Sloppymon Tower', 'tower'],
+    ['Pokémon Tower', 'tower'],
     ['House of Memories', 'lavender-home'],
     ['Cinnabar Gym', 'gym-cinnabar'],
-    ['Sloppymon Mansion', 'mansion'],
+    ['Pokémon Mansion', 'mansion'],
     ['Viridian Gym', 'gym-viridian'],
     ['Indigo League', 'league'],
-    ['League Sloppymon Center', 'league-center'],
+    ['League Pokémon Center', 'league-center'],
     // The houses and shops the town plans added.
     ['Bike Shop', 'bike-shop'],
     ['Game Corner', 'game-corner'],
@@ -123,47 +123,47 @@ const sets = {
     ['Copycat’s house', 'copycat-house'],
     ['Mr. Psychic’s house', 'mr-psychic-house'],
     ['Name Rater', 'lavender-name-rater'],
-    ['Sloppymon Lab', 'pokemon-lab'],
+    ['Pokémon Lab', 'pokemon-lab'],
     ['a house in Viridian', 'viridian-house'],
     ['a house in Pewter', 'pewter-house-north'],
   ].map(([label, id]) => inside('Interior · ' + label, id)),
   battles: [
-    stop('Wild battle · Route 1', at(2, 70, '&party=Ickatchu&level=5&battle=wild:route1:Pidgey')),
-    stop('Wild battle · forest', at(-4, -25, '&party=Ickatchu&level=8&battle=wild:forest:Caterpie')),
-    stop('Wild battle · cave', at(61, -86.6, '&party=Ickatchu&battle=wild:cave:Geodude')),
-    stop('Wild battle · coast', at(143, 73, '&party=Ickatchu&battle=wild:coast:Tentacool')),
+    stop('Wild battle · Route 1', at(2, 70, '&party=Pikachu&level=5&battle=wild:route1:Pidgey')),
+    stop('Wild battle · forest', at(-4, -25, '&party=Pikachu&level=8&battle=wild:forest:Caterpie')),
+    stop('Wild battle · cave', at(61, -86.6, '&party=Pikachu&battle=wild:cave:Geodude')),
+    stop('Wild battle · coast', at(143, 73, '&party=Pikachu&battle=wild:coast:Tentacool')),
     ...GYMS.map((g, i) => {
       const d = door(g.id);
       return stop(
         `${g.name} · ${g.city} Gym`,
-        `x=${d.x}&z=${d.z}&badges=${i}&level=${14 + i * 4}&party=Ickatchu&battle=${g.id}&room=${g.id}`,
+        `x=${d.x}&z=${d.z}&badges=${i}&level=${14 + i * 4}&party=Pikachu&battle=${g.id}&room=${g.id}`,
       );
     }),
     ...['Lorelei', 'Bruno', 'Agatha', 'Lance', 'Champion Blue'].map((name, i) => {
       const d = door('league');
       return stop(
         `${name} · Indigo League`,
-        `x=${d.x}&z=${d.z}&league=${i}&level=50&party=Ickatchu&battle=league&room=league`,
+        `x=${d.x}&z=${d.z}&league=${i}&level=50&party=Pikachu&battle=league&room=league`,
       );
     }),
     stop(
       'Zapdos · Power Plant',
-      'x=199.5&z=-39.6&badges=5&level=40&party=Ickatchu&battle=legendary-zapdos',
+      'x=199.5&z=-39.6&badges=5&level=40&party=Pikachu&battle=legendary-zapdos',
     ),
     stop(
       'Articuno · Seafoam',
-      'x=38.6&z=181&badges=5&level=40&party=Ickatchu&battle=legendary-articuno',
+      'x=38.6&z=181&badges=5&level=40&party=Pikachu&battle=legendary-articuno',
     ),
     stop(
       'Moltres · Victory Road',
-      'x=-93&z=-41&badges=5&level=40&party=Ickatchu&battle=legendary-moltres',
+      'x=-93&z=-41&badges=5&level=40&party=Pikachu&battle=legendary-moltres',
     ),
     stop(
       'Mewtwo · Cerulean Cave',
-      'x=129.6&z=-106.2&champion=1&level=60&party=Ickatchu&battle=legendary-mewtwo',
+      'x=130.1&z=-107&champion=1&level=60&party=Pikachu&room=cerulean-cave&floor=2&rx=2&rz=-1.8&battle=legendary-mewtwo',
     ),
   ],
-  opening: [0, 1, 2, 3, 4].map((scene) => ({ label: `Opening · scene ${scene + 1}`, scene })),
+  opening: [0, 1].map((scene) => ({ label: `Northern grass preview · scene ${scene + 1}`, scene })),
 };
 
 const w = () => frame.contentWindow,
@@ -271,7 +271,7 @@ async function shoot(s, ctx, x, y) {
     await until(() => doc().querySelector('.prologue'), 'prologue');
     for (let i = 0; i < s.scene; i++) press('.pro-next');
   }
-  // A fight opens with the Sloppymon coming out of their light: let that pass before the picture.
+  // A fight opens with the Pokémon coming out of their light: let that pass before the picture.
   // (The game must have drawn the fight once before its picture can be moved on.)
   if (diag().mode === 'battle') {
     await frames(1);
