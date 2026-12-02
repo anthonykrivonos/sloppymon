@@ -52,6 +52,8 @@ import {
   temperamentName,
   term,
 } from './locales/names/index.js';
+import { copy } from './locales/ui/index.js';
+import { copy as systemCopy } from './locales/system/index.js';
 import { registerInduction } from './hall-record.js';
 import { lockGameSurface } from './ui/game-surface.js';
 import { centerVisit } from './center/visit.js';
@@ -236,18 +238,16 @@ function showTitle() {
     prepareDeparture(world, slot.value?.g.player ?? game.player);
   ui.title(!!slot.value, slot.occupied);
   if (slot.status === 'damaged')
-    ui.toast(
-      'The saved journey could not be read. NEW GAME requires confirmation before replacing it.',
-    );
+    ui.toast(systemCopy('save.damaged'));
   if (slot.status === 'newer')
-    ui.toast('A newer edition saved this journey. Open that edition to continue it.');
+    ui.toast(systemCopy('save.newer'));
   if (slot.status === 'unavailable')
-    ui.toast('Local storage is unavailable. This journey may not survive a reload.');
+    ui.toast(systemCopy('save.unavailable'));
 }
 function saveWarning() {
   return failedSave === 'conflict'
-    ? 'Another tab changed the saved journey. This tab did not overwrite it. Reload to continue the saved copy.'
-    : 'Your game could not be saved. Free space or allow local storage, then try again.';
+    ? systemCopy('save.conflict')
+    : systemCopy('save.failed');
 }
 function save(manual = false) {
   if (!playing || interrupted) return false;
@@ -357,7 +357,7 @@ function start(mode) {
   freshJourney = mode === 'new';
   returningFromBlackout = false;
   if (mode === 'continue' && !s) {
-    ui.toast('That save could not be read. Begin a new game instead.');
+    ui.toast(systemCopy('save.unreadable'));
     return;
   }
   game = s?.g || newPalletJourney(); // PALLET: old saves do not replay the opening.
@@ -415,9 +415,9 @@ function start(mode) {
   if (game.battle) enterBattle(game.battle.log.at(-1), null, false);
   else updatePlace(true);
   const stored = save();
-  if(s?.spinnerRetry && !game.battle) ui.toast('Back at the safe footing before the arrow. Choose a lane.');
+  if(s?.spinnerRetry && !game.battle) ui.toast(systemCopy('save.spinnerRetry'));
   if (slot?.status === 'recovered' && stored)
-    ui.toast('Restored the previous good save. Your journey can continue.');
+    ui.toast(systemCopy('save.restored'));
   if (centerReturn) admitCenterReturn(); // CENTER: resume presentation only; core already healed.
   sync();
 }
@@ -433,7 +433,7 @@ function updatePlace(force = false) {
     if (p.town && !visited.has(p.id)) {
       visited.add(p.id);
       field.bond = Math.min(255, field.bond + 4);
-      ui.toast(`${placeName(p.name)} added to your travel map.`);
+      ui.toast(copy('field.addedToMap', { place: placeName(p.name) }));
       save();
     }
     if (!photo) ui.area(placeName(p.name), p.subtitle);
@@ -463,7 +463,7 @@ function changeFloor(spot) {
   spinner.reset();
   if (spot.destination) {
     const end = buildings.find((b) => b.id === spot.destination);
-    if (!end) return ui.toast('That stairway is closed. Use the other end of the passage.');
+    if (!end) return ui.toast(copy('field.stairClosed'));
     room = end;
     world.roomKind = end.kind;
     game.player.x = end.door.x;
@@ -514,14 +514,16 @@ function nearest(offered) {
       !roomSpeechClear(world.room, p, { x, z })
     )
       return;
-    candidates.push({ kind, v, x, z, h, prompt, d: d + penalty });
+    // A prompt may be given as a function: its text is read from the catalog only once the
+    // thing is in reach, not for everything nearby on every frame.
+    candidates.push({ kind, v, x, z, h, prompt: typeof prompt === 'function' ? prompt() : prompt, d: d + penalty });
   };
   if (room) {
     // The person of the house and the doormat are on the floor that has them.
     const n = world.room.npc,
       mat = world.room.exit;
-    if (n && !(room.service === 'center' && centerCare.blocked())) add('service', room, n.x, n.z, 2.6, `Talk to ${sourceLabel(room)}`, 2.05);
-    if (mat) add('exit', room, mat.x, mat.z, 1.32, 'Step outside', 0.66);
+    if (n && !(room.service === 'center' && centerCare.blocked())) add('service', room, n.x, n.z, 2.6, () => copy('field.talkToKeeper', { name: sourceLabel(room) }), 2.05);
+    if (mat) add('exit', room, mat.x, mat.z, 1.32, () => copy('field.stepOutside'), 0.66);
     // Others in the room, and things in it that can be used or read.
     for (const c of world.room.cast || [])
       if(!c.castOnly) add(
@@ -530,7 +532,11 @@ function nearest(offered) {
         c.x,
         c.z,
         2.2,
-        c.prompt || (c.species ? `Look at ${personName(c.name)}` : `Talk to ${personName(c.name)}`),
+        c.prompt ||
+          (() =>
+            c.species
+              ? copy('field.lookAtCompany', { name: personName(c.name) })
+              : copy('field.talkToCompany', { name: personName(c.name) })),
         c.species ? shownSize(c.species) + 0.6 : 2.05,
         0.2,
       );
@@ -547,16 +553,17 @@ function nearest(offered) {
         n.z,
         // A Pokémon on show is looked at over the fence of its pen.
         n.species && !n.sleepFlag ? 4.2 : 2.8,
-        n.sleepFlag
-          ? 'Inspect sleeping Snorlax'
-          : n.species
-            ? `Look at ${personName(n.name)}`
-            : `Talk to ${personName(n.name)}`,
+        () =>
+          n.sleepFlag
+            ? copy('field.inspectSnorlax')
+            : n.species
+              ? copy('field.lookAtPerson', { name: personName(n.name) })
+              : copy('field.talkToPerson', { name: personName(n.name) }),
         n.species ? shownSize(n.species) + 0.6 : 2.0,
       );
     }
     for (const b of fixed.buildings)
-      add('building', b, b.door.x, b.door.z, 2.28, `Enter ${placeName(b.label)}`, 1.45);
+      add('building', b, b.door.x, b.door.z, 2.28, () => copy('field.enter', { place: placeName(b.label) }), 1.45);
     for (const s of fixed.sites) {
       if (Math.hypot(s.x - p.x, s.z - p.z) > 2.35) continue;
       const v = querySite(game, field, s);
@@ -570,16 +577,16 @@ function nearest(offered) {
         e.x,
         e.z,
         2.85,
-        `Encounter ${speciesName(e.species)} · ${temperamentName(e.temperament)}`,
+        () => copy('field.encounter', { species: speciesName(e.species), temperament: temperamentName(e.temperament) }),
         shownSize(e.species) + 0.36,
       );
     }
     for (const s of fixed.signs)
-      add('sign', s, s.x, s.z, 1.65, `Read ${s.label ? displayName(s.label) : 'sign'}`, 1.88, 0.2); // names: mixed
+      add('sign', s, s.x, s.z, 1.65, () => (s.label ? copy('field.readSign', { sign: displayName(s.label) }) : copy('field.readPlainSign')), 1.88, 0.2); // names: mixed
     for (const f of fixed.ferries)
-      add('ferry', f, f.x, f.z, 2.35, `Board ferry to ${placeName(townById[f.to].name)}`, 1.3);
+      add('ferry', f, f.x, f.z, 2.35, () => copy('field.boardFerry', { town: placeName(townById[f.to].name) }), 1.3);
     const b = world.buddyPos;
-    if (b && world.buddy.visible) add('buddy', null, b.x, b.z, 1.65, 'Check on Pikachu', 1.26, 4.6);
+    if (b && world.buddy.visible) add('buddy', null, b.x, b.z, 1.65, () => copy('field.checkPikachu'), 1.26, 4.6);
   }
   const { shown, confirmed } = pickFieldPrompt(candidates, offered);
   setPrompt(shown);
@@ -679,8 +686,8 @@ function service(id, name, fallback, toward, actor) {
       return dialog(
         name,
         filed
-          ? 'Oak sets your four pages side by side. “Same trail, different choices. That’s the part a Pokédex count can’t tell us.” He signs the wildlife notebook and presses the Pallet field stamp into the paper.'
-          : `Oak keeps the four notes together, but the report hasn’t been filed. ${saveWarning()}`,
+          ? copy('survey.filed')
+          : copy('survey.notFiled', { warning: saveWarning() }),
         actor,
       );
     }
@@ -707,7 +714,7 @@ function talk() {
   }
   const requested = nearest(near);
   if (!requested) {
-    if (!near) ui.toast('Approach a person, door, sign or wild Pokémon.');
+    if (!near) ui.toast(copy('field.approach'));
     return; // A different or newly arrived prompt needs its own press.
   }
   if (pallet.act(requested)) return; // PALLET: only handles local opening actions.
@@ -738,7 +745,7 @@ function talk() {
     return service(
       v.service,
       sourceLabel(v),
-      !v.service ? v.text || townLore[v.town] || 'A peaceful stop on the Kanto trail.' : null,
+      !v.service ? v.text || townLore[v.town] || copy('field.peacefulStop') : null,
       null,
       world.room?.patron,
     );
@@ -775,23 +782,24 @@ function talk() {
     if (!game.badges.includes('Soul Badge'))
       return dialog(
         personName('Ferry captain'),
-        'The southern currents are strong. Bring Koga’s Soul Badge from Fuchsia to borrow a surfboard or take the island ferry.',
+        copy('field.ferryNeedsBadge'),
       );
     return travel(v.to, true);
   }
   if (kind === 'sign') {
     const t = towns.find((t) => t.name === v.label);
     return dialog(
-      v.label ? displayName(v.label) : 'Trail sign', // names: mixed
+      // The words in the comment are how tools/dialogue-audit finds these route-sign fallbacks.
+      v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign'), // names: mixed
       v.text
         ? v.text
         : t
           ? townLore[t.id]
           : v.label === 'ROUTE 1'
-            ? 'North: Viridian City and the Poké Mart. South: Pallet Town and Oak’s Laboratory.'
+            ? copy('field.route1Sign')
             : v.label === 'MT. MOON'
-              ? 'Cross under the stone arches to reach Cerulean City.'
-              : 'The northern trail runs through Viridian Forest to Pewter City.',
+              ? copy('field.mtMoonSign')
+              : copy('field.forestSign'),
     );
   }
   if (kind === 'buddy') {
@@ -807,10 +815,10 @@ function talk() {
 }
 function travel(id, byFerry = false) {
   if (!playing || game.battle || locked) return;
-  if(spinner.active)return ui.toast('Finish the spinner ride before travelling.');
+  if(spinner.active)return ui.toast(copy('field.finishRide'));
   if (palletPending(game.flags)) return ui.toast(objective(game)); // PALLET: no map bypass.
   if (!Object.hasOwn(townById, id) || (!byFerry && !visited.has(id))) {
-    ui.toast('Discover this town on foot first.');
+    ui.toast(copy('field.discoverFirst'));
     return;
   }
   const t = townById[id];
@@ -979,12 +987,12 @@ function fight(cmd) {
       }
       dialog(
         !wasChampion && game.flags.champion && result.outcome === 'won'
-          ? 'Hall of Fame'
+          ? term('hallOfFame')
           : game.badges.length > beforeBadges
-            ? 'Badge earned'
+            ? copy('report.badgeEarned')
             : result.outcome === 'caught'
-              ? 'Pokédex updated'
-              : 'Battle report',
+              ? copy('report.dexUpdated')
+              : copy('report.battleReport'),
         told,
       );
     }
@@ -1008,9 +1016,9 @@ function chooseLocalMusic() {
       if (!files.length) return;
       try {
         if (!(await sound.importPack(files))) return;
-        packMessage = 'Local pack active for this tab.';
+        packMessage = systemCopy('music.packActive');
       } catch (err) {
-        packMessage = 'Not loaded: ' + String(err.message || 'invalid pack').slice(0, 120);
+        packMessage = systemCopy('music.notLoaded', { reason: String(err.message || systemCopy('music.invalidPack')).slice(0, 120) });
       }
       sync();
     };
@@ -1039,7 +1047,7 @@ function dispatch(action, payload) {
   if (action === 'music-files') return chooseLocalMusic();
   if (action === 'music-reset') {
     sound.resetPack();
-    packMessage = 'Built-in stand-in restored.';
+    packMessage = systemCopy('music.restored');
     sync();
     return;
   }
@@ -1084,11 +1092,11 @@ function dispatch(action, payload) {
   if (action === 'save') {
     const written = save(true);
     if (written) sound.fx('save');
-    dialog('Save', written ? (spinner.active?'Game saved at the safe footing before this arrow.':'Your game was saved.') : saveWarning());
+    dialog(systemCopy('save.heading'), written ? (spinner.active?systemCopy('save.savedAtArrow'):systemCopy('save.saved')) : saveWarning());
     return;
   }
   if(spinner.active && blockedRideAction(true,action,ui.isModal())) {
-    if(action==='travel')ui.toast('Finish the spinner ride before travelling.');
+    if(action==='travel')ui.toast(copy('field.finishRideMenu'));
     return;
   }
   if (action === 'play-flute') return lavender.play();
@@ -1098,7 +1106,7 @@ function dispatch(action, payload) {
   }
   if (action === 'inspect') {
     if (!specimens.open(payload))
-      ui.toast('The specimen viewer is unavailable on this device.');
+      ui.toast(copy('field.viewerUnavailable'));
     return;
   }
   if (action === 'interact') return talk();
@@ -1121,7 +1129,7 @@ function dispatch(action, payload) {
     let text = result.text;
     if (result.ok && !save()) {
       Object.assign(game, before);
-      text = `I couldn’t save the receipt. No Pokémon or money changed hands. ${saveWarning()}`;
+      text = systemCopy('save.receiptNotSaved', { warning: saveWarning() });
     }
     sync();
     dialog(sourceLabel(room), text, world.room.patron);
@@ -1201,7 +1209,7 @@ function movement(dt) {
     groundSpeed = moved.travelled / Math.max(0.001, dt);
     if (moved.done) {
       const brake = board.brakes[spinner.inspect().last.stop.join(',')];
-      ui.toast(moved.blocked ? 'Track stopped. Walk back or choose another lane.' : `${brake || 'Brake'} · choose your next step.`);
+      ui.toast(moved.blocked ? copy('field.trackStopped') : copy('field.brakeStop', { brake: brake || copy('field.brake') }));
       save();
     }
     return; // No voluntary step, interaction, Day Care distance or battle during transport.
@@ -1281,7 +1289,7 @@ function movement(dt) {
     shore(surface.x + dx, surface.z + dz) < -0.65 &&
     clock > (snap.water || 0)
   ) {
-    ui.toast('Deep water. Earn the Soul Badge in Fuchsia to surf.');
+    ui.toast(copy('field.deepWater'));
     snap.water = clock + 10;
   }
 }
@@ -1416,7 +1424,7 @@ function recoveryScreen(title, message) {
   const p = document.createElement('p');
   p.textContent = message;
   const b = document.createElement('button');
-  b.textContent = 'Reload adventure';
+  b.textContent = systemCopy('recovery.reload');
   b.onclick = () => location.reload();
   boot.append(h, p, b);
   b.focus();
@@ -1425,21 +1433,21 @@ function fail(e) {
   console.error(e);
   if (interrupted) return;
   recoveryScreen(
-    playing ? 'The adventure was interrupted' : 'SloppyMon could not start',
+    playing ? systemCopy('recovery.interrupted') : systemCopy('recovery.couldNotStart'),
     /webgl|context/i.test(String(e))
-      ? 'Kanto needs WebGL 2. Enable hardware acceleration in your browser, then reload.'
-      : 'A game resource did not load. Reload the page to try again.',
+      ? systemCopy('recovery.needsWebgl')
+      : systemCopy('recovery.resourceFailed'),
   );
 }
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   if (interrupted) return;
   const message = !playing
-    ? 'Reload the adventure to restart the 3D display.'
+    ? systemCopy('recovery.restartDisplay')
     : save(true)
-      ? 'Your journey was saved. Reload the adventure, then choose CONTINUE.'
-      : `The current session could not be saved. ${saveWarning()}`;
-  recoveryScreen('The 3D display was interrupted', message);
+      ? systemCopy('recovery.savedReload')
+      : systemCopy('recovery.notSaved', { warning: saveWarning() });
+  recoveryScreen(systemCopy('recovery.displayInterrupted'), message);
 });
 // Only the recovery button owns unmodified keys while the game is stopped.
 window.addEventListener(
@@ -1490,8 +1498,8 @@ function loop(ms) {
         if (chaser)
           ui.toast((touch) =>
             touch
-              ? `${speciesName(chaser.species)} is giving chase! Hold B to run, or stop and tap A to meet it.`
-              : `${speciesName(chaser.species)} is giving chase! Hold Shift to run, or stop and press E to meet it.`,
+              ? copy('field.chaseTouch', { species: speciesName(chaser.species) })
+              : copy('field.chaseKeys', { species: speciesName(chaser.species) }),
           );
       }
       if (clock > lastSeconds + 0.1) {
@@ -1528,7 +1536,7 @@ function loop(ms) {
         const page = field.survey.pages[type];
         if (save())
           ui.toast(
-            `Field note: ${speciesName(page.species)} ${trailQuestions[type].verb}. Trainer Card → Wildlife notebook.`,
+            copy('field.fieldNote', { species: speciesName(page.species), verb: trailQuestions[type].verb }),
           );
       }
     } else observer.reset();

@@ -382,5 +382,49 @@
     "back": "Back",
     "goBack": "Go back",
     "noDexData": "No data for this $t(names:terms.pokemon) yet."
+  },
+  "field": {
+    "addedToMap": "{{place}} added to your travel map.",
+    "stairClosed": "That stairway is closed. Use the other end of the passage.",
+    "talkToKeeper": "Talk to {{name}}",
+    "stepOutside": "Step outside",
+    "lookAtCompany": "Look at {{name}}",
+    "talkToCompany": "Talk to {{name}}",
+    "inspectSnorlax": "Inspect sleeping $t(names:species.snorlax)",
+    "lookAtPerson": "Look at {{name}}",
+    "talkToPerson": "Talk to {{name}}",
+    "enter": "Enter {{place}}",
+    "encounter": "Encounter {{species}} · {{temperament}}",
+    "readSign": "Read {{sign}}",
+    "readPlainSign": "Read sign",
+    "boardFerry": "Board ferry to {{town}}",
+    "checkPikachu": "Check on $t(names:species.pikachu)",
+    "approach": "Approach a person, door, sign or wild $t(names:terms.pokemon).",
+    "peacefulStop": "A peaceful stop on the $t(names:terms.kanto) trail.",
+    "ferryNeedsBadge": "The southern currents are strong. Bring $t(names:people.koga)’s $t(names:badges.soulBadge) from $t(names:places.fuchsia) to borrow a surfboard or take the island ferry.",
+    "trailSign": "Trail sign",
+    "route1Sign": "North: $t(names:places.viridianCity) and the $t(names:terms.pokeMart). South: $t(names:places.palletTown) and $t(names:places.oaksLaboratory).",
+    "mtMoonSign": "Cross under the stone arches to reach $t(names:places.ceruleanCity).",
+    "forestSign": "The northern trail runs through $t(names:places.viridianForest) to $t(names:places.pewterCity).",
+    "finishRide": "Finish the spinner ride before travelling.",
+    "finishRideMenu": "Finish the spinner ride before travelling.",
+    "discoverFirst": "Discover this town on foot first.",
+    "viewerUnavailable": "The specimen viewer is unavailable on this device.",
+    "trackStopped": "Track stopped. Walk back or choose another lane.",
+    "brakeStop": "{{brake}} · choose your next step.",
+    "brake": "Brake",
+    "deepWater": "Deep water. Earn the $t(names:badges.soulBadge) in $t(names:places.fuchsia) to surf.",
+    "chaseTouch": "{{species}} is giving chase! Hold B to run, or stop and tap A to meet it.",
+    "chaseKeys": "{{species}} is giving chase! Hold Shift to run, or stop and press E to meet it.",
+    "fieldNote": "Field note: {{species}} {{verb}}. $t(names:terms.trainerCard) → Wildlife notebook."
+  },
+  "survey": {
+    "filed": "$t(names:people.oak) sets your four pages side by side. “Same trail, different choices. That’s the part a $t(names:terms.pokedex) count can’t tell us.” He signs the wildlife notebook and presses the $t(names:places.pallet) field stamp into the paper.",
+    "notFiled": "$t(names:people.oak) keeps the four notes together, but the report hasn’t been filed. {{warning}}"
+  },
+  "report": {
+    "badgeEarned": "$t(names:terms.badge) earned",
+    "dexUpdated": "$t(names:terms.pokedex) updated",
+    "battleReport": "Battle report"
   }
 }

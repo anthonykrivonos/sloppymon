@@ -7,7 +7,19 @@
     "owned": "{{owned}} owned",
     "time": "TIME",
     "yes": "YES",
-    "no": "NO"
+    "no": "NO",
+    "damaged": "The saved journey could not be read. NEW GAME requires confirmation before replacing it.",
+    "newer": "A newer edition saved this journey. Open that edition to continue it.",
+    "unavailable": "Local storage is unavailable. This journey may not survive a reload.",
+    "conflict": "Another tab changed the saved journey. This tab did not overwrite it. Reload to continue the saved copy.",
+    "failed": "Your game could not be saved. Free space or allow local storage, then try again.",
+    "unreadable": "That save could not be read. Begin a new game instead.",
+    "spinnerRetry": "Back at the safe footing before the arrow. Choose a lane.",
+    "restored": "Restored the previous good save. Your journey can continue.",
+    "heading": "Save",
+    "savedAtArrow": "Game saved at the safe footing before this arrow.",
+    "saved": "Your game was saved.",
+    "receiptNotSaved": "I couldn’t save the receipt. No $t(names:terms.pokemon) or money changed hands. {{warning}}"
   },
   "music": {
     "source": "Music source",
@@ -15,6 +27,41 @@
     "builtIn": "Built-in synthesized stand-in; not cartridge audio.",
     "choosePack": "Choose local cue pack",
     "useBuiltIn": "Use built-in",
-    "packHint": "Select your rights-cleared WAVs and JSON together. No upload; this tab only."
+    "packHint": "Select your rights-cleared WAVs and JSON together. No upload; this tab only.",
+    "packActive": "Local pack active for this tab.",
+    "notLoaded": "Not loaded: {{reason}}",
+    "invalidPack": "invalid pack",
+    "restored": "Built-in stand-in restored."
+  },
+  "recovery": {
+    "reload": "Reload adventure",
+    "interrupted": "The adventure was interrupted",
+    "couldNotStart": "$t(names:terms.sloppymon) could not start",
+    "needsWebgl": "$t(names:terms.kanto) needs WebGL 2. Enable hardware acceleration in your browser, then reload.",
+    "resourceFailed": "A game resource did not load. Reload the page to try again.",
+    "restartDisplay": "Reload the adventure to restart the 3D display.",
+    "savedReload": "Your journey was saved. Reload the adventure, then choose CONTINUE.",
+    "notSaved": "The current session could not be saved. {{warning}}",
+    "displayInterrupted": "The 3D display was interrupted"
+  },
+  "localPack": {
+    "manifestShape": "Expected a version 1 cue manifest with a cues array.",
+    "cueCount": "Invalid cue count.",
+    "cueId": "Unknown or duplicate cue ID: {{id}}",
+    "basename": "Use a flat local WAV basename.",
+    "loopRange": "Wrong loop mode or range for {{id}}",
+    "notRiff": "Not a complete PCM RIFF/WAVE file.",
+    "truncatedHeader": "Truncated WAV chunk.",
+    "truncatedChunk": "Truncated WAV chunk.",
+    "format": "Use a standard 16-bit PCM WAV.",
+    "dimensions": "Unsupported WAV dimensions.",
+    "multipleChunks": "Multiple PCM chunks.",
+    "samples": "Missing or misaligned PCM samples.",
+    "tooLong": "WAV exceeds four minutes.",
+    "tooLarge": "No audio support or pack exceeds the local size limit.",
+    "badFile": "Invalid or duplicate file.",
+    "oneManifest": "Select one JSON manifest with its WAV files.",
+    "exactFiles": "Select exactly the WAV files listed in the manifest.",
+    "loopTooLong": "Loop exceeds the WAV or the fanfare exceeds 30 seconds: {{id}}"
   }
 }
