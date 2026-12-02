@@ -6,3 +6,4 @@
 # A reason is required. Text a player can read never belongs here: move it to the catalog.
 file	kind	value	reason
 src/moves/scores.js	decl	rows	Animation scores for the move workbench (tools/move-sampler); the descriptions are never shown in the game. Move names in them are IDs.
+src/interiors/guardians.js	decl	works	Stone and metal recipes of the gym statues by town; the first column names the material for the author and is never drawn or read out.

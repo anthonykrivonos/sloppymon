@@ -201,5 +201,12 @@
   },
   "gymkit": {
     "statuePrompt": "Read the statue"
+  },
+  "guardians": {
+    "researchWing": "RESEARCH WING",
+    "kantoLeague": "{{kanto}} {{league}}",
+    "property": "PROPERTY 04",
+    "leagueGym": "{{league}}  {{gym}}",
+    "dragonairPlate": "{{place}} 148"
   }
 }

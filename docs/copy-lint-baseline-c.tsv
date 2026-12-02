@@ -176,17 +176,6 @@ src/core/state.js	2	The storage link is offline during battle.
 src/core/state.js	1	Use Switch in battle.
 src/core/state.js	1	Your party is full. Select a partner to swap.
 src/core/state.js	1	Your team blacked out. You woke at your last healing spot with your whole party restored${…}.
-src/interiors/guardians.js	2	BASALT
-src/interiors/guardians.js	1	DRAGONAIR
-src/interiors/guardians.js	1	FOUNDRY
-src/interiors/guardians.js	1	IRONWOOD
-src/interiors/guardians.js	1	KANTO LEAGUE
-src/interiors/guardians.js	1	LEAGUE GYM
-src/interiors/guardians.js	1	LIMESTONE
-src/interiors/guardians.js	1	RESEARCH WING
-src/interiors/guardians.js	1	SERPENTINE
-src/interiors/guardians.js	1	TUFF
-src/interiors/guardians.js	1	VERDIGRIS
 src/presentation/battle-entry.js	1	${…} · Enhanced intro
 src/presentation/battle-entry.js	2	Hold text
 src/presentation/battle-entry.js	1	Resume intro

@@ -4,6 +4,8 @@ import { PI, TAU, lit, mix } from './kit.js';
 import { dye } from './shell.js';
 import { loft } from './sculpt.js';
 import { etch } from './inscription.js';
+import { placeName, speciesName, term } from '../locales/names/index.js';
+import { copy } from '../locales/world/index.js';
 
 const works = {
   pewter: ['BASALT', '#817d74', '#9c9788', '#575953', 'granite'],
@@ -15,6 +17,18 @@ const works = {
   cinnabar: ['TUFF', '#986d58', '#bc9e80', '#614d45', 'granite'],
   viridian: ['SERPENTINE', '#747e6a', '#a6ac8e', '#495744', 'granite'],
 };
+// The town of a gym as its place ID in src/locales/names: the plate shows that name in capitals.
+const PLACE = {
+  pewter: 'Pewter',
+  cerulean: 'Cerulean',
+  vermilion: 'Vermilion',
+  celadon: 'Celadon',
+  fuchsia: 'Fuchsia',
+  saffron: 'Saffron',
+  cinnabar: 'Cinnabar',
+  viridian: 'Viridian',
+};
+const caps = (text) => text.toUpperCase();
 const ramp = (a, b, t) => {
   t = Math.min(1, Math.max(0, t));
   return mix(a, b, t * t * (3 - 2 * t));
@@ -100,7 +114,11 @@ export function ward(r, x, z, o = {}) {
     stone = dye('granite', museumSwitch ? '#534943' : recipe[3]),
     dark = dye('granite', '#3a3835'),
     brass = dye('brass', '#b39763'),
-    label = museumSwitch ? 'RESEARCH WING' : works[town] ? town.toUpperCase() : 'KANTO LEAGUE';
+    label = museumSwitch
+      ? copy('guardians.researchWing')
+      : works[town]
+        ? caps(placeName(PLACE[town]))
+        : copy('guardians.kantoLeague', { kanto: caps(term('kanto')), league: caps(term('league')) });
   r.at(x, 0, z, o.ry || 0, () => {
     // Creased foot, chamfered die, and two projecting courses. The plate stands clear of the
     // die on four countersunk pins. Cast foundry pieces have an additional metal shoe.
@@ -114,7 +132,17 @@ export function ward(r, x, z, o = {}) {
     r.box(brass, 0, 0.21, 0.334, 0.48, 0.171, 0.018, { r: 0.007 });
     r.panel(dye('enamel', '#484643'), 0, 0.296, 0.445, 0.143, 0.344);
     etch(r, label, 0, 0.307, 0.345, 0.039, brass);
-    etch(r, museumSwitch ? 'PROPERTY 04' : 'LEAGUE  GYM', 0, 0.252, 0.345, 0.022, brass);
+    etch(
+      r,
+      museumSwitch
+        ? copy('guardians.property')
+        : copy('guardians.leagueGym', { league: caps(term('league')), gym: caps(term('gym')) }),
+      0,
+      0.252,
+      0.345,
+      0.022,
+      brass,
+    );
     for (const s of [-1, 1])
       for (const t of [-1, 1])
         r.cyl(brass, s * 0.22, 0.295 + t * 0.066, 0.345, 0.008, 0.003, {
@@ -369,8 +397,8 @@ export function serpent(r, x, z, yaw) {
     ])
       r.slab(col, 0, y, 0, w, h, w, { cr: 0.065, r: 0.012 });
     r.box(gilt, 0, 0.255, 0.49, 0.575, 0.18, 0.024, { r: 0.006 });
-    etch(r, 'DRAGONAIR', 0, 0.332, 0.504, 0.052, jet);
-    etch(r, 'INDIGO 148', 0, 0.28, 0.504, 0.028, jet);
+    etch(r, caps(speciesName('Dragonair')), 0, 0.332, 0.504, 0.052, jet);
+    etch(r, copy('guardians.dragonairPlate', { place: caps(placeName('Indigo')) }), 0, 0.28, 0.504, 0.028, jet);
     const rows = [
       [0.42, 0.765, -0.3, 0.012, 0.014],
       [0.43, 0.77, -0.19, 0.038, 0.035],
