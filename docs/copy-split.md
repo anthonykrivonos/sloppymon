@@ -2,7 +2,7 @@
 
 Phase 1 built the catalogs, the names catalog, the display lookups and the guards
 (docs/LOCALIZATION.md). What remains is the inline English that `bun tools/copy-lint.js` reports:
-**2,182 findings in 87 files**. They are split into four lists that can be worked at the same
+**2,196 findings in 87 files**. They are split into four lists that can be worked at the same
 time in the one working copy, because no two lists share a source file, a catalog file, a lint
 baseline or an allowlist.
 
@@ -11,10 +11,10 @@ the lint and the tests use.
 
 | List | Source files | Writes to (and owns) | Files | Findings | Mention a name | Take a value |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| **A** town interiors | `src/interiors.js`, `src/interiors/**` except the files of B and C | `src/locales/world/interiors.en.json` | 19 | 623 | 153 | 5 |
+| **A** town interiors | `src/interiors.js`, `src/interiors/**` except the files of B and C | `src/locales/world/interiors.en.json` | 19 | 623 | 154 | 5 |
 | **B** outdoor world and story | `src/towns.js`, `src/atlas.js`, `src/world.js`, `src/expeditions.js`, `src/lavender.js`, `src/hideout.js`, `src/setpieces.js`, `src/trail-survey.js`, `src/story/**`, `src/cast/**`, `src/spinners/**`, and the Tower and Hideout rooms: `src/interiors/tower.js`, `tower-upper.js`, `tower-signs.js`, `hideout-wings.js`, `spinner-floor.js` | `src/locales/world/copy.en.json` (outdoors: towns, people, signs), `src/locales/story/copy.en.json` (scenes) | 17 | 666 | 337 | 24 |
-| **C** rules, battle, gyms | `src/core/**`, `src/moves/**`, `src/turn.js`, `src/arena.js`, `src/encounter-scene.js`, `src/presentation/**`, `src/center/**`, and the gym, trainer and League rooms: `src/interiors/gym-*.js`, `gymkit.js`, `trainers.js`, `league.js`, `guardians.js`, `hall*.js` | `src/locales/battle/copy.en.json`, `src/locales/story/quests.en.json` (quest, gift, objective and service text of `src/core`), `src/locales/world/gyms.en.json` (gym rooms and trainer lines) | 24 | 398 | 142 | 64 |
-| **D** interface and system | everything else under `src/`: `src/ui/**`, `src/interface.js`, `src/main.js`, `src/specimen.js`, `src/fieldbook.js`, `src/navigation.js`, `src/music/**`, `src/art/**`, `src/render/**`, `src/opening.js`, …, and `index.html` | `src/locales/ui/copy.en.json`, `src/locales/system/copy.en.json` | 27 | 495 | 126 | 60 |
+| **C** rules, battle, gyms | `src/core/**`, `src/moves/**`, `src/turn.js`, `src/arena.js`, `src/encounter-scene.js`, `src/presentation/**`, `src/center/**`, and the gym, trainer and League rooms: `src/interiors/gym-*.js`, `gymkit.js`, `trainers.js`, `league.js`, `guardians.js`, `hall*.js` | `src/locales/battle/copy.en.json`, `src/locales/story/quests.en.json` (quest, gift, objective and service text of `src/core`), `src/locales/world/gyms.en.json` (gym rooms and trainer lines) | 24 | 401 | 141 | 65 |
+| **D** interface and system | everything else under `src/`: `src/ui/**`, `src/interface.js`, `src/main.js`, `src/specimen.js`, `src/fieldbook.js`, `src/navigation.js`, `src/music/**`, `src/art/**`, `src/render/**`, `src/opening.js`, …, and `index.html` | `src/locales/ui/copy.en.json`, `src/locales/system/copy.en.json` | 27 | 506 | 130 | 62 |
 
 “Findings” are lint findings (one per string, or per text node of an HTML template). “Mention a
 name” are findings whose text contains a name that is in the names catalog and must therefore be
@@ -60,21 +60,18 @@ list is an empty baseline (header line only).
 - A test file that asserts English keeps its expectation. If a test of another list fails while
   that list is mid-edit, re-run once, then report.
 
-## Name displays that phase 1 did not route
+## Files that were held by another task
 
-These files belonged to another task while phase 1 ran, so the bare names they show still come
-from IDs. Lists C and D route them when they take the files over:
-
-| File | What is shown | Lookup to use |
-| --- | --- | --- |
-| `src/presentation/battle-slate.js` | `name: species` and the `partner` line of the entry slate | `speciesName` |
-| `src/presentation/battle-slate.js` | `name = bout.trainer` (trainer banner) | `displayName` (the value comes from the battle state) |
-| `src/presentation/battle-slate.js` | `BIOMES[bout.biome]?.name`, `${gym.city} Gym`, `'Indigo League'` as the location | `placeName` (`placeName(gym.city + ' Gym')` is registered for all eight gyms) |
-| `src/presentation/evolution-view.js` | `${from} → ${to}` and the species in the measure note | `speciesName` |
-| `src/center/visit.js` | `const title = 'Pokémon Center'` (the name above the Center's text) | `placeName('Pokémon Center')` |
-| `src/opening.js` | the speakers `'Professor Oak'` and `'Wild Pikachu'` of the opening cues; `SloppyMon` in the aria-label and the header band | `personName`, a ui message that nests `species.pikachu`, `term('sloppymon')` |
-
-`main.js` already passes the battle-entry slate a display name for `location`.
+`src/center/**`, `src/presentation/**` and `src/opening.js` were owned by the Center / no-skip
+task while most of phase 1 ran. That task has finished; the files are free and belong to list C
+(`center`, `presentation`) and list D (`opening.js`) like any other. Phase 1 then routed their
+bare names: the battle-entry slate (species, trainer banner, gym and League location, the brand
+line), the evolution scene (old and new species), the Center's title and the two speakers of the
+opening cues. What they still hold inline, and is counted in the tables below: the slate
+categories and the labels `Enhanced intro` and `Enhanced scene`, `Hold text`, `Resume intro`,
+the evolution button labels and measure notes, the seven Center status lines, and Oak's two
+opening cues. The removed options (Battle animations, reduced motion, Event scenes
+Standard/Enhanced) have no copy and must not come back.
 
 ## Labels that are still mixed
 
@@ -104,7 +101,7 @@ Agree the shape of the data with D before changing what `v.name`, `v.label` or `
 | `src/interiors/people.js` | 29 | 15 | 0 |
 | `src/interiors/lab.js` | 21 | 8 | 0 |
 | `src/interiors/safari.js` | 20 | 3 | 0 |
-| `src/interiors/center.js` | 17 | 7 | 0 |
+| `src/interiors/center.js` | 17 | 8 | 0 |
 | `src/interiors/upstairs.js` | 15 | 5 | 0 |
 | `src/interiors/homes.js` | 13 | 2 | 0 |
 | `src/interiors/mart.js` | 12 | 3 | 0 |
@@ -112,7 +109,7 @@ Agree the shape of the data with D before changing what `v.name`, `v.label` or `
 | `src/interiors/route-services.js` | 7 | 1 | 5 |
 | `src/interiors/instruments.js` | 2 | 0 | 0 |
 | `src/interiors/kit.js` | 2 | 0 | 0 |
-| **19 files** | **623** | **153** | **5** |
+| **19 files** | **623** | **154** | **5** |
 
 ### List B
 
@@ -156,34 +153,34 @@ Agree the shape of the data with D before changing what `v.name`, `v.label` or `
 | `src/interiors/gym-fuchsia.js` | 11 | 2 | 0 |
 | `src/center/visit.js` | 9 | 0 | 1 |
 | `src/presentation/battle-slate.js` | 9 | 3 | 0 |
+| `src/presentation/evolution-view.js` | 9 | 2 | 4 |
 | `src/interiors/gym-celadon.js` | 8 | 3 | 0 |
 | `src/interiors/gym-cerulean.js` | 8 | 3 | 0 |
 | `src/interiors/gym-pewter.js` | 8 | 4 | 0 |
-| `src/presentation/evolution-view.js` | 7 | 2 | 4 |
 | `src/interiors/gym-saffron.js` | 4 | 2 | 0 |
-| `src/presentation/battle-entry.js` | 3 | 1 | 0 |
+| `src/presentation/battle-entry.js` | 4 | 0 | 1 |
 | `src/turn.js` | 3 | 1 | 2 |
 | `src/core/save.js` | 2 | 0 | 2 |
 | `src/interiors/gymkit.js` | 1 | 0 | 0 |
-| **24 files** | **398** | **142** | **64** |
+| **24 files** | **401** | **141** | **65** |
 
 ### List D
 
 | File | Findings | Mention a name | Take a value |
 | --- | ---: | ---: | ---: |
-| `src/ui/roster.js` | 86 | 21 | 15 |
-| `src/ui/pages.js` | 81 | 12 | 10 |
+| `src/ui/roster.js` | 86 | 22 | 15 |
+| `src/ui/pages.js` | 81 | 13 | 10 |
 | `src/main.js` | 55 | 16 | 12 |
-| `src/interface.js` | 44 | 9 | 1 |
+| `src/interface.js` | 52 | 11 | 3 |
 | `src/ui/control-hints.js` | 31 | 4 | 0 |
-| `src/ui/fight.js` | 29 | 7 | 4 |
+| `src/ui/fight.js` | 29 | 9 | 1 |
 | `src/fieldbook.js` | 28 | 21 | 1 |
-| `src/specimen.js` | 22 | 6 | 1 |
+| `src/specimen.js` | 26 | 7 | 1 |
 | `src/ui/daycare.js` | 20 | 1 | 10 |
 | `src/music/local-pack.js` | 18 | 0 | 0 |
 | `src/ui/atlas.js` | 14 | 1 | 1 |
 | `src/ui/trail-notebook.js` | 14 | 6 | 1 |
-| `src/opening.js` | 12 | 9 | 0 |
+| `src/opening.js` | 11 | 6 | 3 |
 | `src/ui/hall-record.js` | 10 | 1 | 3 |
 | `src/art/relics.js` | 5 | 0 | 0 |
 | `src/navigation.js` | 4 | 2 | 0 |
@@ -198,7 +195,7 @@ Agree the shape of the data with D before changing what `v.name`, `v.label` or `
 | `src/landscape.js` | 1 | 1 | 0 |
 | `src/render/field-batches.js` | 1 | 0 | 0 |
 | `src/ui/register.js` | 1 | 1 | 0 |
-| **27 files** | **495** | **126** | **60** |
+| **27 files** | **506** | **130** | **62** |
 
 `index.html` (list D) is not scanned by the lint: its `<title>`, description, canvas aria-label,
 boot line and `<noscript>` text are five more strings. The tab title is already set from

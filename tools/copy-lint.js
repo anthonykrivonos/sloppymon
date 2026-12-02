@@ -191,7 +191,8 @@ export function lintSource(file, source, allow = { file: new Set(), decl: new Se
         const rule = sink ? 'sink' : isId ? null : classify(text, n.type === 'TemplateLiteral');
         // Markup is reported text node by text node, so that a change to the tags around a
         // sentence, or to the values put into it, does not make the sentence look new.
-        if (rule === 'markup') for (const piece of markupText(text)) push(n, rule, piece);
+        const tagged = /<\/?[a-zA-Z][^>]*>/.test(text);
+        if (rule === 'markup' || (rule === 'sink' && tagged)) for (const piece of markupText(text)) push(n, 'markup', piece);
         else if (rule) push(n, rule, text);
       }
     }

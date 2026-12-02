@@ -10,18 +10,20 @@ import { ballHand } from './trainer-acting.js';
 import { BALL, readSeconds } from './turn.js';
 import { offerContinue, requiredBeat } from './presentation/required-beat.js';
 import { starterBall } from './story/pallet-lab.js';
+import { personName, term } from './locales/names/index.js';
+import { copy } from './locales/ui/index.js';
 
 // Original staging, not a recreation of cartridge frames. New Game reaches this scene on
 // foot, with an empty party. The same short scene can be previewed separately from the title.
 const cuts = [
   [
     'Pallet Town · Northern grass',
-    'Professor Oak',
+    personName('Professor Oak'),
     'Hold on a moment. You haven’t a Pokémon to protect you out here. Come back from the grass.',
   ],
   [
     'Pallet Town · At the edge of Route 1',
-    'Wild Pikachu',
+    copy('opening.wildPikachu'),
     'The grass shakes. A Pikachu darts toward you! Oak throws one Poké Ball and catches it. He takes you back to his laboratory.',
   ],
 ];
@@ -72,10 +74,11 @@ export class Opening {
     d.setAttribute('aria-modal', 'true');
     d.setAttribute(
       'aria-label',
-      afterCatch ? 'SloppyMon · Oak at the northern grass' : 'SloppyMon · Northern grass preview',
+      afterCatch ? `${term('sloppymon')} · Oak at the northern grass` : `${term('sloppymon')} · Northern grass preview`,
     );
     d.innerHTML =
-      '<div class="pro-top"><span>SloppyMon &nbsp;/&nbsp; PALLET TOWN</span></div><article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button type="button" class="pro-next"></button></div></article>';
+      `<div class="pro-top"><span>${term('sloppymon')} &nbsp;/&nbsp; PALLET TOWN</span></div>` +
+      '<article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button type="button" class="pro-next"></button></div></article>';
     document.getElementById('game').appendChild(d);
     this.el = d;
     // One control. It is there from the first frame so that focus has a home, and it answers

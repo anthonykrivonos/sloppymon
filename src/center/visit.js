@@ -1,12 +1,13 @@
 import { planTreatment, treatmentSession } from './treatment.js';
 import { makeStage } from './stage.js';
 import { copy } from '../locales/ui/index.js';
+import { placeName } from '../locales/names/index.js';
 
 // One visit, one timeline, one normal restore. No timer can outlive a visit.
 // The counter has no window of its own: the offer, the treatment status and the return are
 // drawn by the shared Game Boy interface (src/interface.js `service`), in the ordinary text
 // window and the ordinary choice window. This file decides what they say, never how they look.
-const title = 'Pokémon Center';
+const title = placeName('Pokémon Center');
 const choices = Object.freeze([
   Object.freeze({ id: 'heal', label: copy('center.heal') }),
   Object.freeze({ id: 'cancel', label: copy('center.cancel') }),

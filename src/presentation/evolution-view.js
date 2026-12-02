@@ -4,6 +4,7 @@ import { preparePlates } from './evolution-plates.js';
 import { continueReady, offerContinue } from './required-beat.js';
 import { pokedexHeight } from '../scale.js';
 import { recordFor } from '../ui/register.js';
+import { speciesName } from '../locales/names/index.js';
 
 const CHANGE_AT = 1100,
   SETTLED_AT = 2400;
@@ -103,7 +104,7 @@ export function createEvolutionView(root) {
         q('.ev-meta').textContent = `PARTY ${String(slot + 1).padStart(2, '0')}   /   LV. ${level}`;
         q('.ev-index').textContent =
           `FIELD RECORD   ${String(i + 1).padStart(2, '0')} / ${String(changes.length).padStart(2, '0')}`;
-        q('.ev-name').textContent = from;
+        q('.ev-name').textContent = speciesName(from);
         q('.ev-note').textContent = `${number(from)}   ·   Pokédex measure ${size(from)}`;
         // The control names what comes next, and waits until this evolution has been shown.
         next.textContent = i + 1 < changes.length ? 'Next evolution' : 'Return to report';
@@ -126,7 +127,7 @@ export function createEvolutionView(root) {
           bar.textContent = plates.rule.label;
         } else {
           const word = doc.createElement('strong');
-          word.textContent = `${from} → ${to}`;
+          word.textContent = `${speciesName(from)} → ${speciesName(to)}`;
           photos.append(word);
         }
         const reveal = () => {
@@ -135,8 +136,8 @@ export function createEvolutionView(root) {
           dust.replaceChildren();
           settled = true;
           modal.dataset.phase = 'after';
-          q('.ev-name').textContent = to;
-          q('.ev-note').textContent = `${from} → ${to}   ·   Pokédex measure ${size(to)}`;
+          q('.ev-name').textContent = speciesName(to);
+          q('.ev-note').textContent = `${speciesName(from)} → ${speciesName(to)}   ·   Pokédex measure ${size(to)}`;
           offerContinue(next, true);
         };
         timers.push(

@@ -1,5 +1,6 @@
 import './battle-entry.css';
 import { battleSlate, entryGate, entryTiming } from './battle-slate.js';
+import { term } from '../locales/names/index.js';
 
 // A HUD-only wipe on the already-created, saved battle. No scene/camera reference, second
 // renderer, animation-frame loop, game callback, save marker or input that resolves a turn.
@@ -62,7 +63,7 @@ export function createBattleEntry(root) {
       plane.setAttribute('aria-modal', 'true');
       plane.setAttribute('aria-labelledby', 'be-kind be-name');
       plane.setAttribute('aria-describedby', 'be-place be-partner be-edition');
-      plane.innerHTML = `<header class="be-band be-north"><div class="be-copy"><div class="be-category" id="be-kind"></div><h2 id="be-name"></h2></div><i class="be-rails" aria-hidden="true"></i></header><footer class="be-band be-south"><div class="be-bill"><small id="be-edition">SloppyMon · Enhanced intro</small><strong id="be-place"></strong><span id="be-partner"></span></div></footer><div class="be-controls"><button class="be-hold" type="button" aria-pressed="false">Hold text</button></div>`;
+      plane.innerHTML = `<header class="be-band be-north"><div class="be-copy"><div class="be-category" id="be-kind"></div><h2 id="be-name"></h2></div><i class="be-rails" aria-hidden="true"></i></header><footer class="be-band be-south"><div class="be-bill"><small id="be-edition">${term('sloppymon')} · Enhanced intro</small><strong id="be-place"></strong><span id="be-partner"></span></div></footer><div class="be-controls"><button class="be-hold" type="button" aria-pressed="false">Hold text</button></div>`;
       const q = (s) => plane.querySelector(s),
         hold = q('.be-hold');
       q('#be-kind').textContent = slate.category;

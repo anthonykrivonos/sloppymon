@@ -11,6 +11,13 @@ const ordered =
   'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'
     .split(' ')
     .map((s) => s.replace('_', ' ').replace('’', "'"));
+/** The type names on a specimen card, from the names catalog; this card shows them in lower case. */
+export const specimenTypes = (name) => SPECIES[name].types.map((t) => typeName(t).toLowerCase());
+/** The names of the habitats where a species is regularly found in the wild. */
+export const specimenHabitats = (name) =>
+  Object.values(BIOMES)
+    .filter((b) => b.pool.some(([n, w]) => n === name && w > 0))
+    .map((b) => placeName(b.name));
 const notes = {
   Pikachu:
     'A twitch of the ears comes before the spark. When Pikachu is curious, watch the tip of its tail: it rises before the rest of its body moves.',
@@ -187,15 +194,13 @@ export class Specimens {
       'length-z': 'resting length',
       stature: 'neutral stature',
     }[this.fit.mode];
-    const types = spec.types.map((t) => typeName(t).toLowerCase()); // shown in lower case here
+    const types = specimenTypes(name);
     sel('.sp-types').textContent = [
       ...types,
       `Dex ${yellowHeight(name)} (${pokedexHeight(name).toFixed(1)} m)`,
       `Model: ${rule}`,
     ].join('  ·  ');
-    const habitat = Object.values(BIOMES)
-      .filter((b) => b.pool.some(([n, w]) => n === name && w > 0))
-      .map((b) => placeName(b.name));
+    const habitat = specimenHabitats(name);
     sel('.sp-note').textContent =
       notes[name] ||
       `This ${types.join(' and ')}-type Pokémon is part of the original Kanto field register.${spec.evolution ? ' Under the right conditions it can evolve into ' + speciesName(spec.evolution.species) + '.' : ''}`;

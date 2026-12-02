@@ -355,8 +355,8 @@ src/interiors/trainers.js	1	Watch for the thin line of light along the top of ea
 src/interiors/trainers.js	1	We lost to the gym next door, once. We shall not lose to a boy with a mouse!
 src/interiors/trainers.js	1	You are standing on Team Rocket’s takings. Step off them, and into a battle!
 src/interiors/trainers.js	1	You fight tidily. Keep to the path: Erika forgives a lost match sooner than a crushed tulip.
-src/presentation/battle-entry.js	1	<header class="be-band be-north"><div class="be-copy"><div class="be-category" id="be-kind"></div><h2 id="be-name"></h2></div><i class="be-rails" aria-hidden="true"></i></header><footer class="be-band be-south"><div class="be-bill"><small id="be-edition">SloppyMon · Enhanced intro</small><strong id="be-place"></strong><span id="be-partner"></span></div></footer><div class="be-controls"><button class="be-hold" type="button" aria-pressed="false">Hold text</button></div>
-src/presentation/battle-entry.js	1	Hold text
+src/presentation/battle-entry.js	1	${…} · Enhanced intro
+src/presentation/battle-entry.js	2	Hold text
 src/presentation/battle-entry.js	1	Resume intro
 src/presentation/battle-slate.js	1	Champion battle
 src/presentation/battle-slate.js	1	Elite Four
@@ -369,10 +369,12 @@ src/presentation/battle-slate.js	1	Trainer battle
 src/presentation/battle-slate.js	1	Wild encounter
 src/presentation/evolution-view.js	1	${…} · Pokédex measure ${…}
 src/presentation/evolution-view.js	1	${…} → ${…} · Pokédex measure ${…}
-src/presentation/evolution-view.js	1	<article><header><b id="ev-kind">POKÉDEX <i>/</i> EVOLUTION</b><small>Enhanced scene</small></header> <div class="ev-plate" aria-hidden="true"><span class="ev-mark"></span><div class="ev-photos"></div><div class="ev-dust"></div><span class="ev-index"></span><span class="ev-rule" hidden></span></div> <footer><div class="ev-meta"></div><p class="ev-name" aria-live="polite" aria-atomic="true"></p><p class="ev-note"></p> <div class="ev-actions"><button type="button" class="ev-next" aria-disabled="true"></button></div></footer></article>
+src/presentation/evolution-view.js	1	EVOLUTION
+src/presentation/evolution-view.js	1	Enhanced scene
 src/presentation/evolution-view.js	1	FIELD RECORD ${…} / ${…}
 src/presentation/evolution-view.js	1	Next evolution
 src/presentation/evolution-view.js	1	PARTY ${…} / LV. ${…}
+src/presentation/evolution-view.js	1	POKÉDEX
 src/presentation/evolution-view.js	1	Return to report
 src/turn.js	1	Animation study: ${…}.
 src/turn.js	1	Energy returned to ${…}.

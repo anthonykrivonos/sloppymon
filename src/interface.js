@@ -617,7 +617,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         const label = view.more ? words(view.more.label) : 'Continue dialogue';
         more.title = label;
         more.setAttribute('aria-label', label);
-        q('#pk-speaker').textContent = words(view.name) || 'Pokémon';
+        q('#pk-speaker').textContent = words(view.name) || term('pokemon');
         q('#pk-fullspeech').textContent = text;
       }
       if (talkNote.textContent !== note) talkNote.textContent = note;

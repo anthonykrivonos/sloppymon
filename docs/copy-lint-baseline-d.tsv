@@ -39,7 +39,9 @@ src/fieldbook.js	1	The captain is waiting at the brass wheel on the gangway.
 src/fieldbook.js	1	The captain’s favour
 src/fieldbook.js	1	The museum’s amber tray is uncovered.
 src/fieldbook.js	1	Use Cut at the east wall of Pewter Museum.
-src/interface.js	1	${…}<section class="pk-title" aria-label="${…} title screen"><div class="pk-title-copy"><h1 class="pk-brand" aria-label="${…}"><img src="${…}" alt="${…}" width="${…}" height="${…}" draggable="false" decoding="async" /></h1><p class="pk-edition">${…} Special Pikachu Edition</p><div class="pk-title-choices pk-box"></div><small class="pk-start-hint"><kbd>ENTER</kbd> START</small></div></section><section class="pk-field" hidden><div class="pk-field-open">${…}</div><button type="button" class="fu-prompt pk-box" data-fu="interact" hidden><kbd>E</kbd><span></span></button><div class="pk-touch"><div class="fu-stick" aria-hidden="true"><i></i></div><div class="pk-thumb-buttons">${…}<button type="button" class="fu-touch-run" aria-label="Hold to run">B</button></div></div></section><div class="pk-placeboard" hidden>${…}<strong></strong></div><section class="pk-photo" hidden>${…}</section><section class="pk-fight" tabindex="-1" aria-label="Pokémon battle" hidden></section><div class="pk-menu" hidden><section class="pk-start pk-box" role="dialog" aria-modal="true" aria-label="Start menu" hidden><header>${…} START</header><div class="pk-start-list"></div><p class="pk-start-tip"></p></section><section class="pk-sheet pk-box" role="dialog" aria-modal="true" aria-labelledby="fu-sheet-name" hidden><header class="pk-sheet-head"><span class="pk-screen-icon"></span><h2 id="fu-sheet-name"></h2>${…}</header><div class="pk-body"></div></section></div><section class="pk-talk" role="dialog" aria-modal="true" aria-labelledby="pk-speaker" aria-describedby="pk-fullspeech" hidden><div class="pk-talk-choices" hidden><div class="pk-box pk-choices" role="group" aria-label="${…}"></div></div><div class="pk-box pk-speechbox"><b class="pk-speaker" id="pk-speaker"></b><p id="fu-speech" aria-hidden="true"></p><small class="pk-talk-note" hidden></small><span id="pk-fullspeech" class="pk-sr" aria-live="polite" aria-atomic="true"></span><button type="button" data-fu="advance" class="pk-more" title="Continue dialogue" aria-label="Continue dialogue"><span aria-hidden="true">▼</span></button></div></section><aside class="pk-toast pk-box" role="status" aria-atomic="true" hidden><span aria-hidden="true"></span><span class="pk-sr"></span></aside>
+src/interface.js	1	${…} START
+src/interface.js	1	${…} Special Pikachu Edition
+src/interface.js	1	${…} title screen
 src/interface.js	1	.pk-photo button
 src/interface.js	1	A CHOICE
 src/interface.js	1	Adventure notes
@@ -50,11 +52,13 @@ src/interface.js	1	CONTINUE
 src/interface.js	1	Change the way you play.
 src/interface.js	1	Check the Pokémon you have seen and caught.
 src/interface.js	1	Check your Pokémon and change your party.
-src/interface.js	3	Continue dialogue
+src/interface.js	5	Continue dialogue
+src/interface.js	1	ENTER
 src/interface.js	1	EXIT
 src/interface.js	1	Exit photo mode
 src/interface.js	1	Finish dialogue
 src/interface.js	1	Go back
+src/interface.js	1	Hold to run
 src/interface.js	1	Interact
 src/interface.js	1	Look at your Trainer Card and Gym Badges.
 src/interface.js	1	MENU
@@ -70,12 +74,14 @@ src/interface.js	1	Options
 src/interface.js	1	POKéDEX
 src/interface.js	1	POKéMON
 src/interface.js	1	Pokédex
-src/interface.js	1	Pokémon
+src/interface.js	1	Pokémon battle
 src/interface.js	1	Return to your adventure.
 src/interface.js	1	SAVE
+src/interface.js	1	START
 src/interface.js	1	Save
 src/interface.js	1	Save your adventure on this device.
 src/interface.js	1	Start a new game? This will replace the saved adventure.
+src/interface.js	1	Start menu
 src/interface.js	1	TO CHOOSE
 src/interface.js	1	Trainer Card
 src/interface.js	1	Use an item or open the Town Map.
@@ -154,18 +160,17 @@ src/navigation.js	1	Gym
 src/navigation.js	1	Northern grass
 src/navigation.js	1	Professor Oak’s laboratory
 src/navigation.js	1	Viridian Poké Mart
+src/opening.js	1	${…} / PALLET TOWN
+src/opening.js	1	${…} · Northern grass preview
+src/opening.js	1	${…} · Oak at the northern grass
 src/opening.js	1	.pro-foot span
-src/opening.js	1	<div class="pro-top"><span>SloppyMon &nbsp;/&nbsp; PALLET TOWN</span></div><article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button type="button" class="pro-next"></button></div></article>
 src/opening.js	1	Follow Oak to the lab
 src/opening.js	1	Hold on a moment. You haven’t a Pokémon to protect you out here. Come back from the grass.
 src/opening.js	1	Look at the grass
 src/opening.js	1	Pallet Town · At the edge of Route 1
 src/opening.js	1	Pallet Town · Northern grass
 src/opening.js	1	Return to title
-src/opening.js	1	SloppyMon · Northern grass preview
-src/opening.js	1	SloppyMon · Oak at the northern grass
 src/opening.js	1	The grass shakes. A Pikachu darts toward you! Oak throws one Poké Ball and catches it. He takes you back to his laboratory.
-src/opening.js	1	Wild Pikachu
 src/render/field-batches.js	1	Planting
 src/render/lodge-detail.js	1	Kanto · local terrain horizon angles
 src/render/lodge-detail.js	1	Kanto · measured headwall and plantable shelves
@@ -173,20 +178,24 @@ src/render/range-relief.js	1	Kanto · rock and wooded slopes
 src/render/range-relief.js	1	Kanto · surveyed ridge normals
 src/specimen.js	1	.sp-meta span
 src/specimen.js	1	.sp-view small
-src/specimen.js	1	<article class="sp-card"><header><span>POKéDEX / MODEL VIEW</span><button type="button" aria-label="Close specimen viewer">×</button></header><div class="sp-layout" data-scroll tabindex="0" role="region" aria-label="Specimen and field notes"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>DRAG TO ROTATE</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>RECORDED HABITAT</b><span></span></div></div></div></article>
 src/specimen.js	1	A string of giant boulders is not always a ridge. Fine stone powder at the base betrays an Onix that has just moved.
 src/specimen.js	1	A twitch of the ears comes before the spark. When Pikachu is curious, watch the tip of its tail: it rises before the rest of its body moves.
 src/specimen.js	1	An amber flash in the brush often gives it away. The balance in its toes lets it spring before its opponent can settle.
 src/specimen.js	1	Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew
+src/specimen.js	1	Close specimen viewer
+src/specimen.js	1	DRAG TO ROTATE
 src/specimen.js	1	Eevee tests an unfamiliar sound with one ear at a time. The pale collar breaks up its silhouette among dry leaves.
 src/specimen.js	1	Grass folds outward around its resting place. Tall stems spring back only long after it moves on.
 src/specimen.js	1	INSPECTION ZOOM · DRAG TO ROTATE
 src/specimen.js	1	Its whiskers touch the ground before each quick change of direction. Look for paired tooth marks on fallen nuts.
 src/specimen.js	1	KANTO REGISTER / Nº
 src/specimen.js	1	Look under the canopy, where the air is still. The scales on its wings catch the light like pollen.
+src/specimen.js	1	POKéDEX / MODEL VIEW
 src/specimen.js	1	Pidgey keeps close to the trail edge. If disturbed, it kicks dust across its tracks before lifting into the trees.
+src/specimen.js	1	RECORDED HABITAT
 src/specimen.js	1	Scale at model centre; inspection camera zooms to fit.
 src/specimen.js	1	Special encounter, training or evolution
+src/specimen.js	1	Specimen and field notes
 src/specimen.js	1	The cave is unusually still. Its long tail makes precise corrections while the rest of its body appears weightless.
 src/specimen.js	1	The outer arms turn against one another, keeping the central jewel steady even in a strong current.
 src/specimen.js	1	This ${…}-type Pokémon is part of the original Kanto field register.${…}
@@ -253,22 +262,20 @@ src/ui/daycare.js	1	Pickup fee
 src/ui/daycare.js	1	Training complete here. The remaining levels are yours to earn together so your partner can evolve.
 src/ui/daycare.js	1	Training complete.
 src/ui/daycare.js	2	· Lv. ${…} ${…}
-src/ui/fight.js	1	${…} <b>PP</b> ${…} / ${…}
-src/ui/fight.js	1	<b>${…}</b> · No PP remaining
-src/ui/fight.js	1	<div class="pk-plate-exp"></div>
-src/ui/fight.js	1	<div class="pk-plate-lid"><i></i><small class="pk-plate-role"></small><span class="pk-partyballs"></span></div><div class="pk-plate-name"><strong></strong><div class="pk-status-slot"></div><span class="pk-level"></span></div>${…}${…}
-src/ui/fight.js	1	<section class="pk-plate foe" aria-label="Opponent"></section><section class="pk-plate ally" aria-label="Your Pokémon"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="Battle choices"></section></div>
 src/ui/fight.js	2	BAG
 src/ui/fight.js	2	BATTLE
 src/ui/fight.js	1	Back
+src/ui/fight.js	1	Battle choices
 src/ui/fight.js	2	Cancel
 src/ui/fight.js	1	Cannot run from a Trainer battle
 src/ui/fight.js	1	Choose an item.
 src/ui/fight.js	2	FIGHT
 src/ui/fight.js	1	Lv.
 src/ui/fight.js	1	Lv. ${…} · ${…} / ${…} HP
+src/ui/fight.js	1	Opponent
 src/ui/fight.js	2	POKéMON
 src/ui/fight.js	1	POTION
+src/ui/fight.js	1	PP
 src/ui/fight.js	1	RUN
 src/ui/fight.js	1	Throw a Poké Ball
 src/ui/fight.js	1	Trainer Pokémon cannot be caught
@@ -276,7 +283,8 @@ src/ui/fight.js	1	Use a Potion on which Pokémon?
 src/ui/fight.js	1	Which Pokémon will you send out?
 src/ui/fight.js	1	Which move will you use?
 src/ui/fight.js	1	Wild Pokémon
-src/ui/fight.js	1	Your Pokémon
+src/ui/fight.js	2	Your Pokémon
+src/ui/fight.js	1	· No PP remaining
 src/ui/hall-record.js	1	${…} · Champion
 src/ui/hall-record.js	1	First induction
 src/ui/hall-record.js	1	INDIGO PLATEAU · KANTO LEAGUE

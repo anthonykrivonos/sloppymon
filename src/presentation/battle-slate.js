@@ -1,11 +1,15 @@
 import { BIOMES, GYMS, LEAGUE, LEGENDARIES } from '../core/content.js';
 import { ghostId, rocketId, sleeperAt } from '../core/lavender-sites.js';
+import { SPECIES_KEYS, displayName, placeName, speciesName } from '../locales/names/index.js';
 
 // Classification, not a story script. Read the live bout's identity and its first visible
 // opponent, never its pending roster, reward, catch roll, text log or future outcome.
 export function battleSlate(bout, location = '') {
   if (!bout?.enemy?.species || !['trainer', 'wild'].includes(bout.kind)) return null;
-  const species = bout.enemy.species,
+  // IDs come from the live bout; the slate shows their names from the names catalog. `location`
+  // is given as display text by the caller.
+  const id0 = bout.enemy.species,
+    species = Object.hasOwn(SPECIES_KEYS, id0) ? speciesName(id0) : id0,
     level = Number.isInteger(bout.enemy.level) ? `Lv. ${bout.enemy.level}` : '',
     partner = [species, level].filter(Boolean).join(' · '),
     id = bout.opponentId;
@@ -22,7 +26,7 @@ export function battleSlate(bout, location = '') {
         ? 'Poké Flute encounter'
         : rare
           ? location
-          : BIOMES[bout.biome]?.name || location,
+          : BIOMES[bout.biome]?.name ? placeName(BIOMES[bout.biome].name) : location,
       detail: level,
     };
   }
@@ -34,16 +38,16 @@ export function battleSlate(bout, location = '') {
     return {
       kind: 'gym',
       category: 'Gym Leader',
-      name,
-      location: `${gym.city} Gym`,
+      name: displayName(name),
+      location: placeName(`${gym.city} Gym`),
       detail: partner,
     };
   if (league)
     return {
       kind: id === 'league-champion' ? 'champion' : 'league',
       category: id === 'league-champion' ? 'Champion battle' : 'Elite Four',
-      name,
-      location: 'Indigo League',
+      name: displayName(name),
+      location: placeName('Indigo League'),
       detail: partner,
     };
   const rival = id === 'blue' || id === 'blue-route22' || id === 'blue-tower',
@@ -51,7 +55,7 @@ export function battleSlate(bout, location = '') {
   return {
     kind: rival ? 'rival' : rocket ? 'rocket' : 'trainer',
     category: rival ? 'Rival battle' : rocket ? 'Team Rocket' : 'Trainer battle',
-    name,
+    name: displayName(name),
     location,
     detail: partner,
   };

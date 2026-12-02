@@ -32,6 +32,8 @@ import { floorsOf, interiorFor, trainersIn } from '../src/interiors.js';
 import { sites, expeditionRoom } from '../src/expeditions.js';
 import { bagPage, dexPage, keyItems, partyPage, trainerPage } from '../src/ui/roster.js';
 import { bindLavender } from '../src/lavender.js';
+import { specimenHabitats, specimenTypes } from '../src/specimen.js';
+import { battleSlate } from '../src/presentation/battle-slate.js';
 
 const {
   NAME_KEYS,
@@ -281,6 +283,10 @@ describe('a rename in the names catalog', () => {
     'names:terms.sloppymon': 'MudMon',
     'names:terms.pokeBall': 'Catch Ball',
     'names:badges.boulder': 'Pebble',
+    'names:types.electric': 'Spark',
+    'names:places.viridian': 'Verdant',
+    'names:places.pewter': 'Slate',
+    'names:people.surge': 'Volt',
   };
   const lines = () => {
     const state = deserialize(fixture);
@@ -307,6 +313,9 @@ describe('a rename in the names catalog', () => {
       brand: term('sloppymon'),
       professor: personName('Professor Oak'),
       town: placeName('Pallet Town'),
+      wild: battleSlate({ kind: 'wild', opponentId: 'wild', biome: 'forest', enemy: { species: 'Pikachu', level: 5 } }, 'somewhere'),
+      gym: battleSlate({ kind: 'trainer', opponentId: 'gym-pewter', trainer: 'Lt. Surge', enemy: { species: 'Pikachu', level: 6 } }, 'somewhere'),
+      specimen: [...specimenTypes('Pikachu'), ...specimenTypes('Charizard'), ...specimenHabitats('Caterpie')].join(' · '),
     };
   };
   test('shows everywhere, and leaves IDs, models and the save alone', () => {
@@ -323,6 +332,11 @@ describe('a rename in the names catalog', () => {
     expect(before.dialogue).toBe('Mr. Fuji: Cubone’s mother can rest now. Come down to my house with me.');
     expect(before.keyItem).toBe('Oak’s Parcel');
     expect([before.brand, before.professor, before.town]).toEqual(['SloppyMon', 'Professor Oak', 'Pallet Town']);
+    expect([before.wild.name, before.wild.location]).toEqual(['Pikachu', 'Viridian Forest']);
+    expect([before.gym.name, before.gym.location, before.gym.detail]).toEqual(['Lt. Surge', 'Pewter Gym', 'Pikachu · Lv. 6']);
+    // The specimen card shows the catalog's type names in lower case, as it showed the type ids.
+    expect(before.specimen).toBe('electric · fire · flying · Viridian Forest');
+    for (const [id, s] of Object.entries(SPECIES)) expect(specimenTypes(id)).toEqual(s.types);
 
     const undo = overrideCopy(renames);
     try {
@@ -342,6 +356,9 @@ describe('a rename in the names catalog', () => {
       expect(after.dialogue).toBe('Mr. Fugue: Marrow’s mother can rest now. Come down to my house with me.');
       expect(after.keyItem).toBe('Elm’s Parcel');
       expect([after.brand, after.professor, after.town]).toEqual(['MudMon', 'Professor Elm', 'Maple Town']);
+      expect([after.wild.name, after.wild.location]).toEqual(['Sparky', 'Verdant Forest']);
+      expect([after.gym.name, after.gym.location, after.gym.detail]).toEqual(['Lt. Volt', 'Slate Gym', 'Sparky · Lv. 6']);
+      expect(after.specimen).toBe('spark · fire · flying · Verdant Forest');
       // The save made before the rename loads to the same state, with the same IDs, and is
       // written back byte for byte.
       expect(after.state).toEqual(before.state);

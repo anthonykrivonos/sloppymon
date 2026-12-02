@@ -44,15 +44,15 @@ src/atlas.js	786	prose	At the summit, every road in Kanto seems to have led here
 src/cast/wardrobe.js	153	prose	pleat and pen pocket
 src/cast/wardrobe.js	157	prose	fob and narrow placket
 src/cast/wardrobe.js	163	prose	goggle cord and trunks trim
-src/center/visit.js	44	prose	Heal your party?
-src/center/visit.js	45	prose	Receiving party
-src/center/visit.js	46	prose	Placing Poké Balls
-src/center/visit.js	47	prose	Healing party
-src/center/visit.js	48	prose	Returning Poké Balls
-src/center/visit.js	49	prose	Returning party
-src/center/visit.js	50	prose	Party restored · save unavailable
-src/center/visit.js	50	prose	Party restored
-src/center/visit.js	55	prose	${…} in party
+src/center/visit.js	45	prose	Heal your party?
+src/center/visit.js	46	prose	Receiving party
+src/center/visit.js	47	prose	Placing Poké Balls
+src/center/visit.js	48	prose	Healing party
+src/center/visit.js	49	prose	Returning Poké Balls
+src/center/visit.js	50	prose	Returning party
+src/center/visit.js	51	prose	Party restored · save unavailable
+src/center/visit.js	51	prose	Party restored
+src/center/visit.js	56	prose	${…} in party
 src/core/battle.js	59	prose	Finish the current battle first.
 src/core/battle.js	61	prose	Your first partner and first match are waiting in Pallet Town.
 src/core/battle.js	67	prose	${…} sent out ${…} (Lv. ${…}). Go, ${…}!
@@ -401,7 +401,16 @@ src/interface.js	52	prose	Look at your Trainer Card and Gym Badges.
 src/interface.js	53	prose	Save your adventure on this device.
 src/interface.js	54	prose	Change the way you play.
 src/interface.js	55	prose	Return to your adventure.
-src/interface.js	130	sink	${…}<section class="pk-title" aria-label="${…} title screen"><div class="pk-title-copy"><h1 class="pk-brand" aria-label="${…}"><img src="${…}" alt="${…}" width="${…}" height="${…}" draggable="false" decoding="async" /></h1><p class="pk-edition">${…} Special Pikachu Edition</p><div class="pk-title-choices pk-box"></div><small class="pk-start-hint"><kbd>ENTER</kbd> START</small></div></section><section class="pk-field" hidden><div class="pk-field-open">${…}</div><button type="button" class="fu-prompt pk-box" data-fu="interact" hidden><kbd>E</kbd><span></span></button><div class="pk-touch"><div class="fu-stick" aria-hidden="true"><i></i></div><div class="pk-thumb-buttons">${…}<button type="button" class="fu-touch-run" aria-label="Hold to run">B</button></div></div></section><div class="pk-placeboard" hidden>${…}<strong></strong></div><section class="pk-photo" hidden>${…}</section><section class="pk-fight" tabindex="-1" aria-label="Pokémon battle" hidden></section><div class="pk-menu" hidden><section class="pk-start pk-box" role="dialog" aria-modal="true" aria-label="Start menu" hidden><header>${…} START</header><div class="pk-start-list"></div><p class="pk-start-tip"></p></section><section class="pk-sheet pk-box" role="dialog" aria-modal="true" aria-labelledby="fu-sheet-name" hidden><header class="pk-sheet-head"><span class="pk-screen-icon"></span><h2 id="fu-sheet-name"></h2>${…}</header><div class="pk-body"></div></section></div><section class="pk-talk" role="dialog" aria-modal="true" aria-labelledby="pk-speaker" aria-describedby="pk-fullspeech" hidden><div class="pk-talk-choices" hidden><div class="pk-box pk-choices" role="group" aria-label="${…}"></div></div><div class="pk-box pk-speechbox"><b class="pk-speaker" id="pk-speaker"></b><p id="fu-speech" aria-hidden="true"></p><small class="pk-talk-note" hidden></small><span id="pk-fullspeech" class="pk-sr" aria-live="polite" aria-atomic="true"></span><button type="button" data-fu="advance" class="pk-more" title="Continue dialogue" aria-label="Continue dialogue"><span aria-hidden="true">▼</span></button></div></section><aside class="pk-toast pk-box" role="status" aria-atomic="true" hidden><span aria-hidden="true"></span><span class="pk-sr"></span></aside>
+src/interface.js	130	markup	${…} title screen
+src/interface.js	130	markup	Hold to run
+src/interface.js	130	markup	Pokémon battle
+src/interface.js	130	markup	Start menu
+src/interface.js	130	markup	Continue dialogue
+src/interface.js	130	markup	Continue dialogue
+src/interface.js	130	markup	${…} Special Pikachu Edition
+src/interface.js	130	markup	ENTER
+src/interface.js	130	markup	START
+src/interface.js	130	markup	${…} START
 src/interface.js	130	markup	MENU
 src/interface.js	130	prose	Open Start menu
 src/interface.js	130	word	Interact
@@ -429,7 +438,6 @@ src/interface.js	424	sink	Continue dialogue
 src/interface.js	500	sink	Next page
 src/interface.js	500	sink	Finish dialogue
 src/interface.js	617	prose	Continue dialogue
-src/interface.js	620	sink	Pokémon
 src/interface.js	840	sink	No data for this Pokémon yet.
 src/interface.js	1013	prose	.pk-photo button
 src/interiors/center.js	230	prose	POKEMON CENTER
@@ -1425,37 +1433,39 @@ src/navigation.js	6	prose	Northern grass
 src/navigation.js	8	prose	Professor Oak’s laboratory
 src/navigation.js	12	prose	Viridian Poké Mart
 src/navigation.js	14	word	Gym
-src/opening.js	18	prose	Pallet Town · Northern grass
-src/opening.js	20	prose	Hold on a moment. You haven’t a Pokémon to protect you out here. Come back from the grass.
-src/opening.js	23	prose	Pallet Town · At the edge of Route 1
-src/opening.js	24	prose	Wild Pikachu
-src/opening.js	25	prose	The grass shakes. A Pikachu darts toward you! Oak throws one Poké Ball and catches it. He takes you back to his laboratory.
-src/opening.js	75	sink	SloppyMon · Oak at the northern grass
-src/opening.js	75	sink	SloppyMon · Northern grass preview
-src/opening.js	78	sink	<div class="pro-top"><span>SloppyMon &nbsp;/&nbsp; PALLET TOWN</span></div><article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button type="button" class="pro-next"></button></div></article>
-src/opening.js	123	prose	.pro-foot span
-src/opening.js	126	sink	Follow Oak to the lab
-src/opening.js	127	sink	Return to title
-src/opening.js	128	sink	Look at the grass
-src/presentation/battle-entry.js	65	sink	<header class="be-band be-north"><div class="be-copy"><div class="be-category" id="be-kind"></div><h2 id="be-name"></h2></div><i class="be-rails" aria-hidden="true"></i></header><footer class="be-band be-south"><div class="be-bill"><small id="be-edition">SloppyMon · Enhanced intro</small><strong id="be-place"></strong><span id="be-partner"></span></div></footer><div class="be-controls"><button class="be-hold" type="button" aria-pressed="false">Hold text</button></div>
-src/presentation/battle-entry.js	76	sink	Resume intro
-src/presentation/battle-entry.js	76	sink	Hold text
-src/presentation/battle-slate.js	17	prose	Special encounter
-src/presentation/battle-slate.js	17	prose	Stationary encounter
-src/presentation/battle-slate.js	17	prose	Wild encounter
-src/presentation/battle-slate.js	22	prose	Poké Flute encounter
-src/presentation/battle-slate.js	36	prose	Gym Leader
-src/presentation/battle-slate.js	44	prose	Champion battle
-src/presentation/battle-slate.js	44	prose	Elite Four
-src/presentation/battle-slate.js	53	prose	Rival battle
-src/presentation/battle-slate.js	53	prose	Trainer battle
-src/presentation/evolution-view.js	84	sink	<article><header><b id="ev-kind">POKÉDEX <i>/</i> EVOLUTION</b><small>Enhanced scene</small></header> <div class="ev-plate" aria-hidden="true"><span class="ev-mark"></span><div class="ev-photos"></div><div class="ev-dust"></div><span class="ev-index"></span><span class="ev-rule" hidden></span></div> <footer><div class="ev-meta"></div><p class="ev-name" aria-live="polite" aria-atomic="true"></p><p class="ev-note"></p> <div class="ev-actions"><button type="button" class="ev-next" aria-disabled="true"></button></div></footer></article>
-src/presentation/evolution-view.js	103	sink	PARTY ${…} / LV. ${…}
-src/presentation/evolution-view.js	105	sink	FIELD RECORD ${…} / ${…}
-src/presentation/evolution-view.js	107	sink	${…} · Pokédex measure ${…}
-src/presentation/evolution-view.js	109	sink	Next evolution
-src/presentation/evolution-view.js	109	sink	Return to report
-src/presentation/evolution-view.js	139	sink	${…} → ${…} · Pokédex measure ${…}
+src/opening.js	20	prose	Pallet Town · Northern grass
+src/opening.js	22	prose	Hold on a moment. You haven’t a Pokémon to protect you out here. Come back from the grass.
+src/opening.js	25	prose	Pallet Town · At the edge of Route 1
+src/opening.js	27	prose	The grass shakes. A Pikachu darts toward you! Oak throws one Poké Ball and catches it. He takes you back to his laboratory.
+src/opening.js	77	sink	${…} · Oak at the northern grass
+src/opening.js	77	sink	${…} · Northern grass preview
+src/opening.js	80	markup	${…} / PALLET TOWN
+src/opening.js	126	prose	.pro-foot span
+src/opening.js	129	sink	Follow Oak to the lab
+src/opening.js	130	sink	Return to title
+src/opening.js	131	sink	Look at the grass
+src/presentation/battle-entry.js	66	markup	${…} · Enhanced intro
+src/presentation/battle-entry.js	66	markup	Hold text
+src/presentation/battle-entry.js	77	sink	Resume intro
+src/presentation/battle-entry.js	77	sink	Hold text
+src/presentation/battle-slate.js	21	prose	Special encounter
+src/presentation/battle-slate.js	21	prose	Stationary encounter
+src/presentation/battle-slate.js	21	prose	Wild encounter
+src/presentation/battle-slate.js	26	prose	Poké Flute encounter
+src/presentation/battle-slate.js	40	prose	Gym Leader
+src/presentation/battle-slate.js	48	prose	Champion battle
+src/presentation/battle-slate.js	48	prose	Elite Four
+src/presentation/battle-slate.js	57	prose	Rival battle
+src/presentation/battle-slate.js	57	prose	Trainer battle
+src/presentation/evolution-view.js	85	markup	POKÉDEX
+src/presentation/evolution-view.js	85	markup	EVOLUTION
+src/presentation/evolution-view.js	85	markup	Enhanced scene
+src/presentation/evolution-view.js	104	sink	PARTY ${…} / LV. ${…}
+src/presentation/evolution-view.js	106	sink	FIELD RECORD ${…} / ${…}
+src/presentation/evolution-view.js	108	sink	${…} · Pokédex measure ${…}
+src/presentation/evolution-view.js	110	sink	Next evolution
+src/presentation/evolution-view.js	110	sink	Return to report
+src/presentation/evolution-view.js	140	sink	${…} → ${…} · Pokédex measure ${…}
 src/render/field-batches.js	20	word	Planting
 src/render/lodge-detail.js	213	prose	Kanto · measured headwall and plantable shelves
 src/render/lodge-detail.js	214	prose	Kanto · local terrain horizon angles
@@ -1465,27 +1475,31 @@ src/setpieces.js	388	prose	Oak Laboratory
 src/setpieces.js	390	word	Gym
 src/setpieces.js	403	prose	Kanto trail
 src/specimen.js	11	prose	Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew
-src/specimen.js	16	prose	A twitch of the ears comes before the spark. When Pikachu is curious, watch the tip of its tail: it rises before the rest of its body moves.
-src/specimen.js	18	prose	Pidgey keeps close to the trail edge. If disturbed, it kicks dust across its tracks before lifting into the trees.
-src/specimen.js	20	prose	Its whiskers touch the ground before each quick change of direction. Look for paired tooth marks on fallen nuts.
-src/specimen.js	22	prose	An amber flash in the brush often gives it away. The balance in its toes lets it spring before its opponent can settle.
-src/specimen.js	24	prose	Eevee tests an unfamiliar sound with one ear at a time. The pale collar breaks up its silhouette among dry leaves.
-src/specimen.js	25	prose	A string of giant boulders is not always a ridge. Fine stone powder at the base betrays an Onix that has just moved.
-src/specimen.js	27	prose	Look under the canopy, where the air is still. The scales on its wings catch the light like pollen.
-src/specimen.js	29	prose	The outer arms turn against one another, keeping the central jewel steady even in a strong current.
-src/specimen.js	31	prose	Grass folds outward around its resting place. Tall stems spring back only long after it moves on.
-src/specimen.js	33	prose	The cave is unusually still. Its long tail makes precise corrections while the rest of its body appears weightless.
-src/specimen.js	114	sink	cm
-src/specimen.js	172	sink	model study
-src/specimen.js	174	sink	<article class="sp-card"><header><span>POKéDEX / MODEL VIEW</span><button type="button" aria-label="Close specimen viewer">×</button></header><div class="sp-layout" data-scroll tabindex="0" role="region" aria-label="Specimen and field notes"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>DRAG TO ROTATE</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>RECORDED HABITAT</b><span></span></div></div></div></article>
-src/specimen.js	179	sink	KANTO REGISTER / Nº
-src/specimen.js	182	sink	Scale at model centre; inspection camera zooms to fit.
-src/specimen.js	184	prose	.sp-view small
-src/specimen.js	184	sink	INSPECTION ZOOM · DRAG TO ROTATE
-src/specimen.js	201	sink	This ${…}-type Pokémon is part of the original Kanto field register.${…}
-src/specimen.js	201	sink	Under the right conditions it can evolve into
-src/specimen.js	202	prose	.sp-meta span
-src/specimen.js	203	sink	Special encounter, training or evolution
+src/specimen.js	23	prose	A twitch of the ears comes before the spark. When Pikachu is curious, watch the tip of its tail: it rises before the rest of its body moves.
+src/specimen.js	25	prose	Pidgey keeps close to the trail edge. If disturbed, it kicks dust across its tracks before lifting into the trees.
+src/specimen.js	27	prose	Its whiskers touch the ground before each quick change of direction. Look for paired tooth marks on fallen nuts.
+src/specimen.js	29	prose	An amber flash in the brush often gives it away. The balance in its toes lets it spring before its opponent can settle.
+src/specimen.js	31	prose	Eevee tests an unfamiliar sound with one ear at a time. The pale collar breaks up its silhouette among dry leaves.
+src/specimen.js	32	prose	A string of giant boulders is not always a ridge. Fine stone powder at the base betrays an Onix that has just moved.
+src/specimen.js	34	prose	Look under the canopy, where the air is still. The scales on its wings catch the light like pollen.
+src/specimen.js	36	prose	The outer arms turn against one another, keeping the central jewel steady even in a strong current.
+src/specimen.js	38	prose	Grass folds outward around its resting place. Tall stems spring back only long after it moves on.
+src/specimen.js	40	prose	The cave is unusually still. Its long tail makes precise corrections while the rest of its body appears weightless.
+src/specimen.js	121	sink	cm
+src/specimen.js	179	sink	model study
+src/specimen.js	181	markup	Close specimen viewer
+src/specimen.js	181	markup	Specimen and field notes
+src/specimen.js	181	markup	POKéDEX / MODEL VIEW
+src/specimen.js	181	markup	DRAG TO ROTATE
+src/specimen.js	181	markup	RECORDED HABITAT
+src/specimen.js	186	sink	KANTO REGISTER / Nº
+src/specimen.js	189	sink	Scale at model centre; inspection camera zooms to fit.
+src/specimen.js	191	prose	.sp-view small
+src/specimen.js	191	sink	INSPECTION ZOOM · DRAG TO ROTATE
+src/specimen.js	206	sink	This ${…}-type Pokémon is part of the original Kanto field register.${…}
+src/specimen.js	206	sink	Under the right conditions it can evolve into
+src/specimen.js	207	prose	.sp-meta span
+src/specimen.js	208	sink	Special encounter, training or evolution
 src/spinners/board.js	37	prose	West brake
 src/spinners/board.js	38	prose	Inspection brake
 src/spinners/board.js	39	prose	Freight brake
@@ -1957,9 +1971,9 @@ src/ui/fight.js	24	word	FIGHT
 src/ui/fight.js	25	word	BAG
 src/ui/fight.js	26	word	POKéMON
 src/ui/fight.js	27	word	RUN
-src/ui/fight.js	36	sink	<section class="pk-plate foe" aria-label="Opponent"></section><section class="pk-plate ally" aria-label="Your Pokémon"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="Battle choices"></section></div>
-src/ui/fight.js	68	sink	<div class="pk-plate-lid"><i></i><small class="pk-plate-role"></small><span class="pk-partyballs"></span></div><div class="pk-plate-name"><strong></strong><div class="pk-status-slot"></div><span class="pk-level"></span></div>${…}${…}
-src/ui/fight.js	68	sink	<div class="pk-plate-exp"></div>
+src/ui/fight.js	36	markup	Opponent
+src/ui/fight.js	36	markup	Your Pokémon
+src/ui/fight.js	36	markup	Battle choices
 src/ui/fight.js	72	sink	Lv.
 src/ui/fight.js	93	prose	Wild Pokémon
 src/ui/fight.js	94	prose	Your Pokémon
@@ -1979,8 +1993,8 @@ src/ui/fight.js	151	prose	Trainer Pokémon cannot be caught
 src/ui/fight.js	151	prose	Throw a Poké Ball
 src/ui/fight.js	151	word	Cancel
 src/ui/fight.js	153	word	Cancel
-src/ui/fight.js	171	sink	<b>${…}</b> · No PP remaining
-src/ui/fight.js	172	sink	${…} <b>PP</b> ${…} / ${…}
+src/ui/fight.js	171	markup	· No PP remaining
+src/ui/fight.js	172	markup	PP
 src/ui/hall-record.js	8	markup	Only the Champion and their team are inducted here.
 src/ui/hall-record.js	10	markup	INDIGO PLATEAU · KANTO LEAGUE
 src/ui/hall-record.js	10	markup	${…} · Champion
