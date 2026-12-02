@@ -21,7 +21,6 @@ import { notebookPage } from '../src/ui/trail-notebook.js';
 import { createAtlasArt } from '../src/ui/atlas.js';
 import { credits, speciesName } from '../src/ui/marks.js';
 import { pikaNote, studyList, fieldBook } from '../src/fieldbook.js';
-import { verifyManifest } from '../src/music/local-pack.js';
 import { createUI } from '../src/interface.js';
 import { createGame, createMonster } from '../src/core/game.js';
 import { SPECIES } from '../src/core/content.js';
@@ -162,9 +161,9 @@ test('menu titles, options and key items say what they said, and follow the name
     notebook: 'Wildlife notebook',
   });
   const g = createGame();
-  const options = pageBody('settings', g, { packCount: 3 }, {});
-  expect(options).toContain('<p>3 local cues; all others use the stand-in.</p>');
-  expect(pageBody('settings', g, {}, {})).toContain('<p>Built-in synthesized stand-in; not cartridge audio.</p>');
+  const options = pageBody('settings', g, {}, {});
+  // The music is the game's own: Options has no block for choosing another source.
+  expect(options).not.toMatch(/music source|cue pack|stand-in|local cues/i);
   expect(options).not.toMatch(/animation|reduced|motion|skip|Event scenes|Enhanced|Standard/i);
   const save = pageBody('save', g, { place: 'Pallet Town', playTime: 3725 }, {});
   expect(save).toContain('<p class="pk-question">Would you like to save your game?</p>');
@@ -259,7 +258,7 @@ test('the title screen, the Start menu and the text window, in the real interfac
   ui.close();
   // No control anywhere offers to skip, and the removed options have not come back.
   ui.panel('settings', game);
-  expect(rows('.pk-option legend')).toEqual(['Text speed', 'Exp. Share', 'Sound', 'Music source']);
+  expect(rows('.pk-option legend')).toEqual(['Text speed', 'Exp. Share', 'Sound']);
   expect(p.root.innerHTML).not.toMatch(/skip|reduced motion|Battle animations|Event scenes/i);
   ui.panel(null, game);
   // The brand and a species renamed in the catalog reach a newly made interface.
@@ -320,13 +319,6 @@ test('save, recovery and music-pack messages come from the system catalog', () =
     `I couldn’t save the receipt. No ${MON} or money changed hands. Your game could not be saved. Free space or allow local storage, then try again.`,
   );
   expect(systemCopy('recovery.couldNotStart')).toBe('SloppyMon could not start');
-  expect(systemCopy('music.notLoaded', { reason: systemCopy('music.invalidPack') })).toBe('Not loaded: invalid pack');
-  // What the player reads after choosing a bad pack is the reason the loader gives.
-  expect(() => verifyManifest({})).toThrow('Expected a version 1 cue manifest with a cues array.');
-  expect(() => verifyManifest({ version: 1, cues: [] })).toThrow('Invalid cue count.');
-  expect(() => verifyManifest({ version: 1, cues: [{ id: 'NOT_A_CUE', file: 'a.wav' }] })).toThrow(
-    'Unknown or duplicate cue ID: NOT_A_CUE',
-  );
   expect(() => systemCopy('save.receiptNotSaved')).toThrow('Missing value {{warning}}');
 });
 

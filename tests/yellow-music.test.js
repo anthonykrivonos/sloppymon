@@ -16,7 +16,6 @@ import {
   onGangway,
 } from '../src/music/cues.js';
 import { CuePlayer } from '../src/music/player.js';
-import { verifyManifest, readPcm, loadLocalPack } from '../src/music/local-pack.js';
 const equal = (a, b) => expect(a).toEqual(b),
   trainer = (id) => ({ opponentId: id, trainer: 'Trainer' });
 test('all 11 towns, 25 numbered routes and 6 named corridors match Yellow, independently of biome', () => {
@@ -192,85 +191,6 @@ test('named event aliases never turn a potion into a Center healing or every rew
   }
   for (const bad of ['__proto__', 'constructor', 'toString', 'MUSIC_TYPO', 4])
     equal(cueId(bad), null);
-});
-const fake = {
-  createBuffer: (n, len, rate) => ({
-    duration: len / rate,
-    getChannelData: () => new Float32Array(len),
-  }),
-};
-function wav() {
-  const f = Buffer.alloc(44 + 1600);
-  f.write('RIFF');
-  f.writeUInt32LE(f.length - 8, 4);
-  f.write('WAVEfmt ', 8);
-  f.writeUInt32LE(16, 16);
-  f.writeUInt16LE(1, 20);
-  f.writeUInt16LE(1, 22);
-  f.writeUInt32LE(8000, 24);
-  f.writeUInt32LE(16000, 28);
-  f.writeUInt16LE(2, 32);
-  f.writeUInt16LE(16, 34);
-  f.write('data', 36);
-  f.writeUInt32LE(1600, 40);
-  return f;
-}
-const row = (file = 'test.wav', loop = [0.01, 0.1]) => ({ file, loop });
-const mf = (cues) => ({ version: 1, cues: Object.entries(cues).map(([id, r]) => ({ id, ...r })) });
-const files = (m, bytes = wav()) => [
-  new File([JSON.stringify(m)], 'pack.json'),
-  new File([bytes], 'test.wav'),
-];
-test('local packs are flat, bounded, versioned, type-checked and validated against real decoded lengths', async () => {
-  const pack = await loadLocalPack(
-    files(mf({ 'room.center': row(), 'event.healed': row('test.wav', false) })),
-    fake,
-  );
-  equal(pack.size, 2);
-  equal(pack.get('MUSIC_POKECENTER').buffer.duration, 0.1);
-  for (const m of [
-    { version: 2, cues: [] },
-    {
-      version: 1,
-      cues: [
-        { id: 'title', ...row() },
-        { id: 'title', ...row() },
-      ],
-    },
-    mf({}),
-    mf({ typo: row() }),
-    mf({ title: row(), MUSIC_TITLE_SCREEN: row() }),
-    mf({ title: row('https://example.org/test.wav') }),
-    mf({ title: row('../x.wav') }),
-    mf({ title: row('a\\b.wav') }),
-    mf({ title: row('test.wav', false) }),
-    mf({ 'event.healed': row() }),
-    mf({ title: row('test.wav', [0.1, 0.01]) }),
-    mf({ title: row('test.wav', [NaN, 1]) }),
-  ])
-    expect(() => verifyManifest(m)).toThrow();
-  await expect(loadLocalPack(files(mf({ title: row('missing.wav') })), fake)).rejects.toThrow();
-  await expect(
-    loadLocalPack(files(mf({ title: row('test.wav', [0, 0.3]) })), fake),
-  ).rejects.toThrow();
-  await expect(
-    loadLocalPack([...files(mf({ title: row() })), new File(['x'], 'extra.wav')], fake),
-  ).rejects.toThrow();
-  await expect(
-    loadLocalPack(files(mf({ title: row() }), new Uint8Array(50)), fake),
-  ).rejects.toThrow();
-  for (const change of [
-    (b) => b.writeUInt16LE(3, 20),
-    (b) => b.writeUInt16LE(4, 22),
-    (b) => b.writeUInt32LE(192000, 24),
-    (b) => b.writeUInt32LE(1000000, 40),
-  ]) {
-    const b = wav();
-    change(b);
-    expect(() =>
-      readPcm(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), fake),
-    ).toThrow();
-  }
 });
 test('loop/one-shot priority, no restart for shared cues, no stale encounter after input, correct resume to CURRENT map', () => {
   let t = 0;

@@ -729,8 +729,6 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       case 'new':
       case 'continue':
       case 'prologue':
-      case 'music-files':
-      case 'music-reset':
       case 'sound':
       case 'photo':
       case 'interact':

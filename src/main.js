@@ -132,9 +132,7 @@ const sound = new FieldSound(),
   observer = createObserver();
 // Presentation-only state: never serialize a transient sound or use one to advance a battle.
 let stagedBattleMusic = null,
-  reportMusic = null,
-  packMessage = '',
-  packPicker;
+  reportMusic = null;
 const berth = sites.find((s) => s.id === 'ss-anne-berth'),
   helm = sites.find((s) => s.id === 'ss-anne-captain');
 const inNotebookView = (e) => studySight(world, game.player, e);
@@ -292,8 +290,6 @@ function details() {
     objective: objective(game),
     muted: mute,
     expShare: expShare.enabled,
-    packCount: sound.music.pack.size,
-    packMessage,
     visited: [...visited],
     biome: loc.biome || 'town',
     fps: Math.round(world.fps),
@@ -1001,31 +997,6 @@ function fight(cmd) {
     if (!game.battle) evolutionView.show(bout, world.low);
   });
 }
-function chooseLocalMusic() {
-  sound.unlock(); // Called only by the Options button; never request audio on page load.
-  if (!packPicker) {
-    packPicker = document.createElement('input');
-    packPicker.type = 'file';
-    packPicker.multiple = true;
-    packPicker.accept = '.json,.wav';
-    packPicker.hidden = true;
-    packPicker.id = 'local-music-files';
-    packPicker.onchange = async () => {
-      const files = Array.from(packPicker.files || []);
-      packPicker.value = '';
-      if (!files.length) return;
-      try {
-        if (!(await sound.importPack(files))) return;
-        packMessage = systemCopy('music.packActive');
-      } catch (err) {
-        packMessage = systemCopy('music.notLoaded', { reason: String(err.message || systemCopy('music.invalidPack')).slice(0, 120) });
-      }
-      sync();
-    };
-    document.body.append(packPicker);
-  }
-  packPicker.click(); // No form, remote URL, upload or storage write.
-}
 function dispatch(action, payload) {
   if (interrupted) return;
   if (action === 'menu-sound') {
@@ -1044,13 +1015,6 @@ function dispatch(action, payload) {
     return;
   }
   if (action === 'new' || action === 'continue') return start(action);
-  if (action === 'music-files') return chooseLocalMusic();
-  if (action === 'music-reset') {
-    sound.resetPack();
-    packMessage = systemCopy('music.restored');
-    sync();
-    return;
-  }
   if (action === 'sound') {
     mute = !mute;
     sound.unlock();

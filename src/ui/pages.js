@@ -76,7 +76,7 @@ function options(info, local) {
       ['off', copy('options.soundOff')],
     ],
     info.muted ? 'off' : 'on',
-  )}<fieldset class="pk-option"><legend>${systemCopy('music.source')}</legend><p>${info.packCount ? systemCopy('music.localCues', { cues: num(info.packCount) }) : systemCopy('music.builtIn')}</p><div>${btn('music-files', systemCopy('music.choosePack'), undefined, { cls: 'pk-chip' })}${info.packCount ? btn('music-reset', systemCopy('music.useBuiltIn'), undefined, { cls: 'pk-chip' }) : ''}</div><small role="status">${esc(info.packMessage || systemCopy('music.packHint'))}</small></fieldset><div class="pk-tools">${btn('legend', `${icon('key')} ${local.section === 'keys' ? copy('options.hideControls') : copy('options.controls')}`, undefined, { cls: 'pk-chip' })}${!local.titleMode ? btn('photo', `${icon('camera')} ${copy('options.photoMode')}`, undefined, { cls: 'pk-chip' }) : ''}${btn('open', copy('options.credits'), 'credits', { cls: 'pk-chip' })}</div>${
+  )}<div class="pk-tools">${btn('legend', `${icon('key')} ${local.section === 'keys' ? copy('options.hideControls') : copy('options.controls')}`, undefined, { cls: 'pk-chip' })}${!local.titleMode ? btn('photo', `${icon('camera')} ${copy('options.photoMode')}`, undefined, { cls: 'pk-chip' }) : ''}${btn('open', copy('options.credits'), 'credits', { cls: 'pk-chip' })}</div>${
     local.section === 'keys' ? `<dl class="pk-key-legend">${legendRows(info.touchHints)}</dl>` : ''
   }`;
 }

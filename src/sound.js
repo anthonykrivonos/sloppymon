@@ -1,14 +1,12 @@
 // The sound of the game: the music player (the original Yellow soundtrack on chip voices, each
 // song with its quirks; see docs/MUSIC.md) and this edition's own effects, calls and footsteps.
 import { CuePlayer } from './music/player.js';
-import { loadLocalPack } from './music/local-pack.js';
 const mtof = (n) => 440 * 2 ** ((n - 69) / 12);
 export class FieldSound {
   constructor() {
     this.muted = false;
     this.ctx = null;
     this.music = new CuePlayer(this);
-    this.packVersion = 0;
     this.lastFoot = 0;
     this.lastBird = 0;
   }
@@ -46,17 +44,6 @@ export class FieldSound {
     this.muted = v;
     if (this.ctx) this.main.gain.setTargetAtTime(v ? 0 : 0.56, this.ctx.currentTime, 0.06);
     this.music.tick();
-  }
-  async importPack(files) {
-    const version = ++this.packVersion;
-    const pack = await loadLocalPack(files, this.ctx);
-    if (version !== this.packVersion) return false;
-    this.music.setPack(pack);
-    return true;
-  }
-  resetPack() {
-    this.packVersion++;
-    this.music.setPack(new Map());
   }
   note(n, start, dur, amp = 0.07, kind = 'triangle', slide = 0, bus = null) {
     if (!this.ctx || this.muted) return;

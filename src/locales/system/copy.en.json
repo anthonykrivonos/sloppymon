@@ -21,18 +21,6 @@
     "saved": "Your game was saved.",
     "receiptNotSaved": "I couldn’t save the receipt. No $t(names:terms.pokemon) or money changed hands. {{warning}}"
   },
-  "music": {
-    "source": "Music source",
-    "localCues": "{{cues}} local cues; all others use the stand-in.",
-    "builtIn": "Built-in synthesized stand-in; not cartridge audio.",
-    "choosePack": "Choose local cue pack",
-    "useBuiltIn": "Use built-in",
-    "packHint": "Select your rights-cleared WAVs and JSON together. No upload; this tab only.",
-    "packActive": "Local pack active for this tab.",
-    "notLoaded": "Not loaded: {{reason}}",
-    "invalidPack": "invalid pack",
-    "restored": "Built-in stand-in restored."
-  },
   "recovery": {
     "reload": "Reload adventure",
     "interrupted": "The adventure was interrupted",
@@ -44,29 +32,9 @@
     "notSaved": "The current session could not be saved. {{warning}}",
     "displayInterrupted": "The 3D display was interrupted"
   },
-  "localPack": {
-    "manifestShape": "Expected a version 1 cue manifest with a cues array.",
-    "cueCount": "Invalid cue count.",
-    "cueId": "Unknown or duplicate cue ID: {{id}}",
-    "basename": "Use a flat local WAV basename.",
-    "loopRange": "Wrong loop mode or range for {{id}}",
-    "notRiff": "Not a complete PCM RIFF/WAVE file.",
-    "truncatedHeader": "Truncated WAV chunk.",
-    "truncatedChunk": "Truncated WAV chunk.",
-    "format": "Use a standard 16-bit PCM WAV.",
-    "dimensions": "Unsupported WAV dimensions.",
-    "multipleChunks": "Multiple PCM chunks.",
-    "samples": "Missing or misaligned PCM samples.",
-    "tooLong": "WAV exceeds four minutes.",
-    "tooLarge": "No audio support or pack exceeds the local size limit.",
-    "badFile": "Invalid or duplicate file.",
-    "oneManifest": "Select one JSON manifest with its WAV files.",
-    "exactFiles": "Select exactly the WAV files listed in the manifest.",
-    "loopTooLong": "Loop exceeds the WAV or the fanfare exceeds 30 seconds: {{id}}"
-  },
   "notices": {
     "heading": "$t(names:terms.sloppymon): an unofficial $t(names:terms.kanto) parody",
-    "fanProject": "Unofficial, non-commercial parody. The characters, names and world it makes fun of belong to their respective owners. No endorsement by Nintendo, Game Freak or Creatures is implied. There are no ROMs or extracted game models, sprites, music, or voice recordings in this project. The built-in music is a synthesized arrangement/stand-in authored for this browser edition, not the $t(names:terms.gameBoy) compositions or recordings. Cue names identify documented events, not licenses. Optional user-selected, rights-cleared audio stays in the tab and is not bundled or uploaded. The interface and sound effects are original implementations. $t(names:people.red)'s face, eyes and hair use adapted MakeHuman HM08 geometry, targets, and system-pack material data (young_asian_male skin, eyebrow001, short02 and brown eyes), released under Creative Commons CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/. Source: https://github.com/makehumancommunity/makehuman and https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html. Wardrobe, character design adaptation and game animation are authored for this project.",
+    "fanProject": "Unofficial, non-commercial parody. The characters, names and world it makes fun of belong to their respective owners. No endorsement by Nintendo, Game Freak or Creatures is implied. There are no ROMs, extracted game models, sprites, audio recordings or voice recordings in this project. The music is adapted from the soundtrack of the original $t(names:terms.gameBoy) game: its note data, taken from a public disassembly, is played by this project's own synthesizer, and every song is altered for parody. The interface and sound effects are original implementations. $t(names:people.red)'s face, eyes and hair use adapted MakeHuman HM08 geometry, targets, and system-pack material data (young_asian_male skin, eyebrow001, short02 and brown eyes), released under Creative Commons CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/. Source: https://github.com/makehumancommunity/makehuman and https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html. Wardrobe, character design adaptation and game animation are authored for this project.",
     "terrain": "The distant, non-walkable mountain ranges adapt bare-earth elevations from the U.S. Geological Survey National Map 3D Elevation Program (3DEP) in the Yosemite area, California. Source: https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer . Elevations are cropped, rescaled and rearranged for the fictional map. No USGS imagery, hillshade, logo or endorsement is included. The forest-lodge cliff fissures adapt the scalar displacement from Marble Cliff 05 by Amal Kumar (Poly Haven, CC0): https://polyhaven.com/a/marble_cliff_05 and https://polyhaven.com/license. The surface colouring and lighting are computed in the game; no network request is needed to draw the terrain.",
     "engine": "The rendering engine included in the built application is Three.js:",
     "mitTitle": "The MIT License",

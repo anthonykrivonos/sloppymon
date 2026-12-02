@@ -28,12 +28,8 @@ export class CuePlayer {
     this.preview = null;
     this.event = null;
     this.queue = [];
-    this.pack = new Map(); // read by the Options page until the cue-pack interface is removed
     this.lanes = { bgm: null, event: null };
     this.history = [];
-  }
-  setPack() {
-    this.tick();
   }
   select(id) {
     const key = cueId(id);
@@ -126,7 +122,6 @@ export class CuePlayer {
       event: view(this.lanes.event),
       muted: this.sound.muted,
       context: this.sound.ctx?.state || 'locked',
-      packCues: 0,
       recent: this.history.map((change) => ({ ...change })),
     };
   }
