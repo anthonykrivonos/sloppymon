@@ -1,6 +1,8 @@
 // Each image is one original rendering of our own rig in a single, fixed camera direction.
 // The build converts its bounds to actual field metres using fitCreature. Frame a PAIR, not
 // the individual subjects: the projected floor, lens and metres per pixel never move.
+import { copy } from '../locales/battle/index.js';
+
 export function evolutionFraming(plates, aspect = 1.55) {
   const left = Math.min(...plates.map((p) => p.box[0])),
     right = Math.max(...plates.map((p) => p.box[0] + p.box[2])),
@@ -91,7 +93,10 @@ export async function preparePlates(doc, from, to) {
       centers,
       rule: {
         width: (100 * unit) / metres[0],
-        label: unit < 1 ? `${Math.round(unit * 100)} cm` : `${unit} m`,
+        label:
+          unit < 1
+            ? copy('evolutionPlates.ruleCentimetres', { length: Math.round(unit * 100) })
+            : copy('evolutionPlates.ruleMetres', { length: unit }),
       },
     };
   } catch {

@@ -114,5 +114,51 @@
     "threwBall": "You threw a $t(names:terms.pokeBall)!",
     "used": "{{species}} used {{move}}.",
     "drainReturned": "Energy returned to {{species}}."
+  },
+  "battleSlate": {
+    "level": "Lv. {{level}}",
+    "categorySpecial": "Special encounter",
+    "categoryStationary": "Stationary encounter",
+    "categoryWild": "Wild encounter",
+    "fluteEncounter": "$t(names:items.pokeFlute) encounter",
+    "categoryGym": "$t(names:terms.gymLeader)",
+    "categoryChampion": "$t(names:terms.champion) battle",
+    "categoryLeague": "$t(names:terms.eliteFour)",
+    "categoryRival": "Rival battle",
+    "categoryRocket": "$t(names:terms.teamRocket)",
+    "categoryTrainer": "$t(names:terms.trainer) battle"
+  },
+  "battleEntry": {
+    "edition": "$t(names:terms.sloppymon) · Enhanced intro",
+    "hold": "Hold text",
+    "resume": "Resume intro"
+  },
+  "evolutionView": {
+    "dexNumber": "No. {{number}}",
+    "metres": "{{metres}} m",
+    "evolution": "EVOLUTION",
+    "edition": "Enhanced scene",
+    "partySlot": "PARTY {{slot}}   /   LV. {{level}}",
+    "fieldRecord": "FIELD RECORD   {{index}} / {{total}}",
+    "measure": "{{number}}   ·   $t(names:terms.pokedex) measure {{size}}",
+    "measureAfter": "{{from}} → {{to}}   ·   $t(names:terms.pokedex) measure {{size}}",
+    "nextEvolution": "Next evolution",
+    "returnToReport": "Return to report"
+  },
+  "evolutionPlates": {
+    "ruleCentimetres": "{{length}} cm",
+    "ruleMetres": "{{length}} m"
+  },
+  "centerVisit": {
+    "offer": "Heal your party?",
+    "handoff": "Receiving party",
+    "loading": "Placing $t(names:terms.pokeBall)s",
+    "treating": "Healing party",
+    "returning": "Returning $t(names:terms.pokeBall)s",
+    "handover": "Returning party",
+    "doneUnsaved": "Party restored · save unavailable",
+    "done": "Party restored",
+    "inParty": "{{party}} in party",
+    "onMachine": "{{seated}} / {{party}} on machine"
   }
 }

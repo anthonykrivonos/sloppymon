@@ -4,14 +4,16 @@ import { preparePlates } from './evolution-plates.js';
 import { continueReady, offerContinue } from './required-beat.js';
 import { pokedexHeight } from '../scale.js';
 import { recordFor } from '../ui/register.js';
-import { speciesName } from '../locales/names/index.js';
+import { speciesName, term } from '../locales/names/index.js';
+import { copy } from '../locales/battle/index.js';
 
 const CHANGE_AT = 1100,
   SETTLED_AT = 2400;
 /** Milliseconds from the old form to the start of the change, and to the settled new form. */
 export const evolutionTiming = () => ({ change: CHANGE_AT, settled: SETTLED_AT });
-const number = (name) => 'No. ' + String(recordFor(name).id).padStart(3, '0');
-const size = (name) => `${pokedexHeight(name).toFixed(1)} m`;
+const number = (name) =>
+  copy('evolutionView.dexNumber', { number: String(recordFor(name).id).padStart(3, '0') });
+const size = (name) => copy('evolutionView.metres', { metres: pokedexHeight(name).toFixed(1) });
 
 // Every reported evolution is a required beat (docs/REQUIRED-BEATS.md): the old form, the
 // change, the new form. It always moves: there is no still telling, whatever a system or
@@ -82,7 +84,7 @@ export function createEvolutionView(root) {
     try {
       modal.className = 'ev-film';
       modal.setAttribute('aria-labelledby', 'ev-kind');
-      modal.innerHTML = `<article><header><b id="ev-kind">POKÉDEX <i>/</i> EVOLUTION</b><small>Enhanced scene</small></header>
+      modal.innerHTML = `<article><header><b id="ev-kind">${term('pokedex').toUpperCase()} <i>/</i> ${copy('evolutionView.evolution')}</b><small>${copy('evolutionView.edition')}</small></header>
         <div class="ev-plate" aria-hidden="true"><span class="ev-mark"></span><div class="ev-photos"></div><div class="ev-dust"></div><span class="ev-index"></span><span class="ev-rule" hidden></span></div>
         <footer><div class="ev-meta"></div><p class="ev-name" aria-live="polite" aria-atomic="true"></p><p class="ev-note"></p>
         <div class="ev-actions"><button type="button" class="ev-next" aria-disabled="true"></button></div></footer></article>`;
@@ -101,13 +103,24 @@ export function createEvolutionView(root) {
           photos = q('.ev-photos'),
           dust = q('.ev-dust');
         modal.dataset.phase = 'before';
-        q('.ev-meta').textContent = `PARTY ${String(slot + 1).padStart(2, '0')}   /   LV. ${level}`;
-        q('.ev-index').textContent =
-          `FIELD RECORD   ${String(i + 1).padStart(2, '0')} / ${String(changes.length).padStart(2, '0')}`;
+        q('.ev-meta').textContent = copy('evolutionView.partySlot', {
+          slot: String(slot + 1).padStart(2, '0'),
+          level,
+        });
+        q('.ev-index').textContent = copy('evolutionView.fieldRecord', {
+          index: String(i + 1).padStart(2, '0'),
+          total: String(changes.length).padStart(2, '0'),
+        });
         q('.ev-name').textContent = speciesName(from);
-        q('.ev-note').textContent = `${number(from)}   ·   Pokédex measure ${size(from)}`;
+        q('.ev-note').textContent = copy('evolutionView.measure', {
+          number: number(from),
+          size: size(from),
+        });
         // The control names what comes next, and waits until this evolution has been shown.
-        next.textContent = i + 1 < changes.length ? 'Next evolution' : 'Return to report';
+        next.textContent =
+          i + 1 < changes.length
+            ? copy('evolutionView.nextEvolution')
+            : copy('evolutionView.returnToReport');
         offerContinue(next, false);
         photos.replaceChildren();
         dust.replaceChildren();
@@ -137,7 +150,11 @@ export function createEvolutionView(root) {
           settled = true;
           modal.dataset.phase = 'after';
           q('.ev-name').textContent = speciesName(to);
-          q('.ev-note').textContent = `${speciesName(from)} → ${speciesName(to)}   ·   Pokédex measure ${size(to)}`;
+          q('.ev-note').textContent = copy('evolutionView.measureAfter', {
+            from: speciesName(from),
+            to: speciesName(to),
+            size: size(to),
+          });
           offerContinue(next, true);
         };
         timers.push(

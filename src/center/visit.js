@@ -1,6 +1,7 @@
 import { planTreatment, treatmentSession } from './treatment.js';
 import { makeStage } from './stage.js';
 import { copy } from '../locales/ui/index.js';
+import { copy as careCopy } from '../locales/battle/index.js';
 import { placeName } from '../locales/names/index.js';
 
 // One visit, one timeline, one normal restore. No timer can outlive a visit.
@@ -41,23 +42,27 @@ export function centerVisit({
   function refresh(f) {
     if (!tx) return;
     const key = tx.accepted ? f.phase : 'offer';
-    const labels = {
-      offer: 'Heal your party?',
-      handoff: 'Receiving party',
-      loading: 'Placing Poké Balls',
-      treating: 'Healing party',
-      returning: 'Returning Poké Balls',
-      handover: 'Returning party',
-      done: failed ? 'Party restored · save unavailable' : 'Party restored',
-    };
-    const seats = f.slots.filter((s) => s.seated).length;
-    const note =
-      key === 'offer' || key === 'done'
-        ? `${tx.plan.party.length} in party`
-        : `${seats} / ${tx.plan.party.length} on machine`;
-    if (key === phase && note === count) return;
+    const seats = f.slots.filter((s) => s.seated).length,
+      party = tx.plan.party.length,
+      resting = key === 'offer' || key === 'done';
+    // The window changes with the phase and the count beside it. Its text is read from the
+    // catalog only then, not on every frame.
+    const tally = resting ? `${party}` : `${seats}/${party}`;
+    if (key === phase && tally === count) return;
     phase = key;
-    count = note;
+    count = tally;
+    const labels = {
+      offer: careCopy('centerVisit.offer'),
+      handoff: careCopy('centerVisit.handoff'),
+      loading: careCopy('centerVisit.loading'),
+      treating: careCopy('centerVisit.treating'),
+      returning: careCopy('centerVisit.returning'),
+      handover: careCopy('centerVisit.handover'),
+      done: failed ? careCopy('centerVisit.doneUnsaved') : careCopy('centerVisit.done'),
+    };
+    const note = resting
+      ? careCopy('centerVisit.inParty', { party })
+      : careCopy('centerVisit.onMachine', { seated: seats, party });
     // Declining is offered only before the service begins. Once it is accepted there is
     // nothing to choose until every part has been played; then one Continue returns the party.
     ui().service({

@@ -1,6 +1,7 @@
-import { BIOMES, GYMS, LEAGUE, LEGENDARIES } from '../core/content.js';
+import { BIOMES, GYMS, LEAGUE, LEGENDARIES, gymPlace } from '../core/content.js';
 import { ghostId, rocketId, sleeperAt } from '../core/lavender-sites.js';
 import { SPECIES_KEYS, displayName, placeName, speciesName } from '../locales/names/index.js';
+import { copy } from '../locales/battle/index.js';
 
 // Classification, not a story script. Read the live bout's identity and its first visible
 // opponent, never its pending roster, reward, catch roll, text log or future outcome.
@@ -10,7 +11,9 @@ export function battleSlate(bout, location = '') {
   // is given as display text by the caller.
   const id0 = bout.enemy.species,
     species = Object.hasOwn(SPECIES_KEYS, id0) ? speciesName(id0) : id0,
-    level = Number.isInteger(bout.enemy.level) ? `Lv. ${bout.enemy.level}` : '',
+    level = Number.isInteger(bout.enemy.level)
+      ? copy('battleSlate.level', { level: bout.enemy.level })
+      : '',
     partner = [species, level].filter(Boolean).join(' · '),
     id = bout.opponentId;
   if (bout.kind === 'wild') {
@@ -18,12 +21,16 @@ export function battleSlate(bout, location = '') {
       stationary = !!sleeperAt(id);
     return {
       kind: rare || stationary ? 'event' : 'wild',
-      category: rare ? 'Special encounter' : stationary ? 'Stationary encounter' : 'Wild encounter',
+      category: rare
+        ? copy('battleSlate.categorySpecial')
+        : stationary
+          ? copy('battleSlate.categoryStationary')
+          : copy('battleSlate.categoryWild'),
       name: species,
       // At a town boundary the player and a roaming wild actor can be on opposite sides.
       // Use that encounter's own habitat; a stationary scripted event uses its real context.
       location: stationary
-        ? 'Poké Flute encounter'
+        ? copy('battleSlate.fluteEncounter')
         : rare
           ? location
           : BIOMES[bout.biome]?.name ? placeName(BIOMES[bout.biome].name) : location,
@@ -37,15 +44,18 @@ export function battleSlate(bout, location = '') {
   if (gym)
     return {
       kind: 'gym',
-      category: 'Gym Leader',
+      category: copy('battleSlate.categoryGym'),
       name: displayName(name),
-      location: placeName(`${gym.city} Gym`),
+      location: placeName(gymPlace(gym)),
       detail: partner,
     };
   if (league)
     return {
       kind: id === 'league-champion' ? 'champion' : 'league',
-      category: id === 'league-champion' ? 'Champion battle' : 'Elite Four',
+      category:
+        id === 'league-champion'
+          ? copy('battleSlate.categoryChampion')
+          : copy('battleSlate.categoryLeague'),
       name: displayName(name),
       location: placeName('Indigo League'),
       detail: partner,
@@ -54,7 +64,11 @@ export function battleSlate(bout, location = '') {
     rocket = id === 'jessie' || id === rocketId || id === 'hideout-pair' || name === 'Jessie & James';
   return {
     kind: rival ? 'rival' : rocket ? 'rocket' : 'trainer',
-    category: rival ? 'Rival battle' : rocket ? 'Team Rocket' : 'Trainer battle',
+    category: rival
+      ? copy('battleSlate.categoryRival')
+      : rocket
+        ? copy('battleSlate.categoryRocket')
+        : copy('battleSlate.categoryTrainer'),
     name: displayName(name),
     location,
     detail: partner,
