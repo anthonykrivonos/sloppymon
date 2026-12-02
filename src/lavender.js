@@ -6,7 +6,7 @@ import { towerWalkEvent } from './story/tower-step.js';
 import { startBattle } from './core/battle.js';
 import { interact } from './core/game.js';
 import { ghostId, rocketId, sleeperReach, sleepers } from './core/lavender-sites.js';
-import { personName, placeName } from './locales/names/index.js';
+import { itemName, personName, placeName } from './locales/names/index.js';
 import { copy } from './locales/story/index.js';
 
 // A pre-patch bell interaction really did settle the spirit. The old two-Potion thank-you
@@ -199,7 +199,7 @@ export function bindLavender({
       home(house); // same save contains both the new location and rescue; still NO item
     },
     play() {
-      show(fieldFlute(game(), !!where()[0]), 'Poké Flute');
+      show(fieldFlute(game(), !!where()[0]), itemName('Poké Flute'));
     },
   };
 }

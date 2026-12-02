@@ -10,7 +10,7 @@ import { hideoutWing } from '../src/interiors/hideout-wings.js';
 import { spinnerFloor } from '../src/interiors/spinner-floor.js';
 import { towerFloor } from '../src/interiors/tower-upper.js';
 import { tower } from '../src/interiors/tower.js';
-import { fieldFlute, homeGift, towerStair } from '../src/lavender.js';
+import { bindLavender, fieldFlute, homeGift, towerStair } from '../src/lavender.js';
 import { overrideCopy } from '../src/locales/messages.js';
 import { displayName, isName, personName, placeName } from '../src/locales/names/index.js';
 import { copy as storyCopy } from '../src/locales/story/index.js';
@@ -194,5 +194,41 @@ describe('the scripted scenes read from the catalog', () => {
       undo();
     }
     expect(worldCopy('towns.pewterSignLeaderLabel')).toBe('Leader: Brock');
+  });
+  test('Poké Ball, Poké Mart, Poké Flute, Pokédex and Poké Dollars are never typed out', () => {
+    // Only the word Pokémon itself may stand in a message, and here it never does: it is nested too.
+    for (const [file, groups] of [['world', outdoors], ['story', scenes]])
+      for (const [group, entries] of Object.entries(groups))
+        for (const [key, message] of Object.entries(entries))
+          expect(message.replace(/\$t\([^)]*\)/g, ''), `${file}:${group}.${key}`).not.toMatch(/Pok[ée]|POK[ée]|POKE/);
+    const undo = overrideCopy({
+      'names:terms.pokeBall': 'Sloppy Ball',
+      'names:terms.pokeMart': 'Sloppy Mart',
+      'names:terms.pokedex': 'Sloppydex',
+      'names:terms.pokeDollars': 'Sloppy Dollars',
+      'names:items.pokeFlute': 'Sloppy Flute',
+    });
+    try {
+      expect(worldCopy('towns.gameCornerKeeper')).toBe('Welcome to the Rocket Game Corner! A thousand Sloppy Dollars buys fifty coins. The machines are honest. Mostly.');
+      expect(worldCopy('towns.celadonShopper')).toContain('I came in for one Sloppy Ball and');
+      expect(worldCopy('towns.fuchsiaSignVoltorb')).toContain('mistaken for a lost Sloppy Ball.');
+      expect(storyCopy('pallet.tableGoal')).toBe('In Oak’s laboratory, examine the Sloppy Ball on the table to his right.');
+      expect(storyCopy('expeditions.labNeedsPokedex')).toStartWith('I need your Sloppydex to register a restored partner.');
+      // The shop's label and the board lettered over its door are the place ID, shown by lookup.
+      const mart = plans.viridian.buildings.find((b) => b.id === 'mart-viridian').label;
+      expect([mart, placeName(mart), displayName(mart).toUpperCase()]).toEqual(['Poké Mart', 'Sloppy Mart', 'SLOPPY MART']);
+      // Playing the flute from the bag: the box is headed by the item's name, not by its ID.
+      const said = [];
+      bindLavender({
+        buildings: [{ id: 'lavender-home', door: { x: 0, z: 0 } }, { id: 'tower' }],
+        game: () => registered(),
+        field: () => ({}),
+        where: () => [null],
+        dialog: (speaker, text) => said.push(`${speaker}: ${text}`),
+      }).play();
+      expect(said).toEqual(['Sloppy Flute: There’s no Sloppy Flute in your Bag.']);
+    } finally {
+      undo();
+    }
   });
 });

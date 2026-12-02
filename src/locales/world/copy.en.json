@@ -70,7 +70,7 @@
     "vermilionQuaySailorAfter": "I take back what I said about dry land. I could have sworn that quay moved. The captain still needs a hand aboard.",
     "celadonMansionKeeper": "My dears are all in for tea: $t(names:species.meowth), $t(names:species.clefairy) and $t(names:people.nidoran). They speak so nicely, once you have learned to listen.",
     "celadonHouseNorthKeeper": "From my window I can count three floors of the Department Store. I tell the time by its lights going on.",
-    "gameCornerKeeper": "Welcome to the $t(names:places.rocketGameCorner)! A thousand Poké Dollars buys fifty coins. The machines are honest. Mostly.",
+    "gameCornerKeeper": "Welcome to the $t(names:places.rocketGameCorner)! A thousand $t(names:terms.pokeDollars) buys fifty coins. The machines are honest. Mostly.",
     "prizeCornerKeeper": "This is the prize exchange. Bring coins, take home a $t(names:terms.pokemon). The $t(names:species.porygon) costs more coins than most people win in a lifetime.",
     "celadonChiefHouseKeeper": "Hehe. The slot machines pay for everything in this house. Do not ask me who pays for the slot machines.",
     "celadonDinerKeeper": "Hi! We are closed for the moment. The cook lost the kitchen’s coin case at the $t(names:places.gameCorner), and his temper with it.",
