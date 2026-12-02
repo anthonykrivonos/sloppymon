@@ -41,7 +41,7 @@ export function floorBall(r, x, z, R, o = {}) {
 export function wallBall(r, x, y, z, R, o = {}) {
   ballMark((c, pts, l) => r.wall(ink(c, 'south'), pts, z + l * 0.002, { m: o.m }), x, y, R, o);
 }
-export { captureBall as pokeball } from './instruments.js';
+export { captureBall } from './instruments.js';
 
 /** A pot. Returns the height of its rim. */
 export function pot(r, x, z, s = 1, col = WHITE, o = {}) {

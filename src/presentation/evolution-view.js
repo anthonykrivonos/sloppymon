@@ -2,7 +2,7 @@ import './evolution.css';
 import { evolutionQueue } from './event-edition.js';
 import { preparePlates } from './evolution-plates.js';
 import { continueReady, offerContinue } from './required-beat.js';
-import { pokedexHeight } from '../scale.js';
+import { dexHeight } from '../scale.js';
 import { recordFor } from '../ui/register.js';
 import { speciesName, term } from '../locales/names/index.js';
 import { copy } from '../locales/battle/index.js';
@@ -13,7 +13,7 @@ const CHANGE_AT = 1100,
 export const evolutionTiming = () => ({ change: CHANGE_AT, settled: SETTLED_AT });
 const number = (name) =>
   copy('evolutionView.dexNumber', { number: String(recordFor(name).id).padStart(3, '0') });
-const size = (name) => copy('evolutionView.metres', { metres: pokedexHeight(name).toFixed(1) });
+const size = (name) => copy('evolutionView.metres', { metres: dexHeight(name).toFixed(1) });
 
 // Every reported evolution is a required beat (docs/REQUIRED-BEATS.md): the old form, the
 // change, the new form. It always moves: there is no still telling, whatever a system or

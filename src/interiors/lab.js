@@ -7,7 +7,7 @@ import {
   plant,
   bookcase,
   doormat,
-  pokeball,
+  captureBall,
   picture,
   pool,
   windowN,
@@ -257,7 +257,7 @@ function machine(r, x, z) {
       { seg: 22, m: 'glass' },
     );
     r.puck(ink('#9fb0bd'), cx, 1.8, 0, 0.2, 0.08, { r: 0.03, m: 'gloss' });
-    pokeball(r, cx, 1.05, 0, 0.15, { seg: 14 });
+    captureBall(r, cx, 1.05, 0, 0.15, { seg: 14 });
     r.glow(ink('#9ff7ff', 'raw'), cx, 1.0, 0.38, 0.75, { k: 0.2 });
     // cables to the wall
     r.pipe(
@@ -499,7 +499,7 @@ export function lab() {
       0.34,
       { r: 0, ry: 0.15 * i },
     );
-  pokeball(r, -4.55, 0.86, 3.6, 0.08, { seg: 10, top: '#3f8fd6' });
+  captureBall(r, -4.55, 0.86, 3.6, 0.08, { seg: 10, top: '#3f8fd6' });
   r.box(ink('#e8483f'), -4.85, 0.78, 3.82, 0.16, 0.035, 0.24, { r: 0.012, ry: 0.5, m: 'gloss' });
   plant(r, 5.3, 3.7, { kind: 'palm', s: 1.05 });
   plant(r, 5.35, -3.0, { kind: 'broad', s: 0.9, solid: false });

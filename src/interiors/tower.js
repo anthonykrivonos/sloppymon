@@ -5,7 +5,7 @@ export { towerFloor } from './tower-upper.js';
 import { fireVolume } from './plume.js';
 import { Room, PI, TAU, arc, ring, dice } from './kit.js';
 import { shell, tiles, ink, dye, FLOOR } from './shell.js';
-import { doormat, pokeball } from './props.js';
+import { doormat, captureBall } from './props.js';
 import { masonry } from './gymkit.js';
 import { stairwell } from './homes.js';
 import { floorTablet } from './tower-signs.js';
@@ -231,7 +231,7 @@ export function tower() {
       );
     }
   }
-  pokeball(r, 0, 0.42, north + 1.02, 0.1, { seg: 12 });
+  captureBall(r, 0, 0.42, north + 1.02, 0.1, { seg: 12 });
   r.shadow(0, north + 0.8, 3.6, 1.5, { a: 0.3 });
   r.solid(0, north + 0.75, 3.6, 1.5);
 

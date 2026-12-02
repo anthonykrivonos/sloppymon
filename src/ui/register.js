@@ -2,7 +2,7 @@
 // newly written observation. Both texts live in src/locales/ui/dex.en.json, one group per
 // species key; they are read when shown, so a rename in the catalog reaches the entry.
 // Height comes from the same scale table that sizes the actors in the world.
-import { pokedexHeight } from '../scale.js';
+import { dexHeight } from '../scale.js';
 import { copy } from '../locales/ui/index.js';
 const rows = [
   ['Bulbasaur', 6.9, () => copy('bulbasaur.category'), () => copy('bulbasaur.entry')],
@@ -164,7 +164,7 @@ export const register = rows.map(([name, kg, category, description], i) => ({
     return category();
   },
   kg,
-  height: pokedexHeight(name),
+  height: dexHeight(name),
   get description() {
     return description();
   },

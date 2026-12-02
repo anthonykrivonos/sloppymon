@@ -28,8 +28,6 @@ const landmarks = new Set([
 ]);
 const buildingAliases = {
   house: 'cottage',
-  pokecenter: 'center',
-  pokemart: 'mart',
   departmentstore: 'department',
   memorialtower: 'tower',
   laboratory: 'lab',
@@ -39,8 +37,7 @@ const buildingAliases = {
   apartment: 'celadonmansion',
   apartments: 'celadonmansion',
   diner: 'restaurant',
-  cinnabarlab: 'pokemonlab',
-  pokelab: 'pokemonlab',
+  cinnabarlab: 'monlab',
   psychic: 'mrpsychic',
   safariwarden: 'warden',
   fishingguru: 'fishinghut',

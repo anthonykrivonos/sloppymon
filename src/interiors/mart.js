@@ -8,7 +8,7 @@ import {
   bookcase,
   doormat,
   wallBall,
-  pokeball,
+  captureBall,
   picture,
   pool,
   potion,
@@ -282,9 +282,9 @@ export function mart() {
   r.slab(ink('#d7dde6'), -4.75, 1.01, -2.2, 0.7, 0.05, 0.36, { cr: 0.05, r: 0.015, m: 'gloss' });
   r.slab(ink('#d7dde6'), -4.75, 1.06, -2.28, 0.7, 0.07, 0.2, { cr: 0.05, r: 0.015, m: 'gloss' });
   [RED, '#3f8fd6', '#f2c230'].forEach((c, i) =>
-    pokeball(r, -4.97 + i * 0.22, 1.215, -2.28, 0.085, { top: c, seg: 10 }),
+    captureBall(r, -4.97 + i * 0.22, 1.215, -2.28, 0.085, { top: c, seg: 10 }),
   );
-  [0, 1, 2].forEach((i) => pokeball(r, -4.97 + i * 0.22, 1.145, -2.1, 0.085, { seg: 10 }));
+  [0, 1, 2].forEach((i) => captureBall(r, -4.97 + i * 0.22, 1.145, -2.1, 0.085, { seg: 10 }));
   ['#a98cf0', '#ff9a4a', '#ffd84a'].forEach((c, i) => potion(r, -3.75 + i * 0.16, 1.01, -2.2, c));
   r.at(-1.86, 1.01, -2.15, 0, () =>
     plant(r, 0, 0, { kind: 'flower', s: 0.34, solid: false, bloom: ['#ffffff', '#ffd45c'] }),
@@ -346,12 +346,12 @@ export function mart() {
     );
   }
   for (let i = 0; i < 6; i++)
-    pokeball(r, -2.6 + Math.sin(i * 1.047) * 0.3, 1.14, 1.6 + Math.cos(i * 1.047) * 0.3, 0.09, {
+    captureBall(r, -2.6 + Math.sin(i * 1.047) * 0.3, 1.14, 1.6 + Math.cos(i * 1.047) * 0.3, 0.09, {
       seg: 10,
       top: i % 2 ? '#3f8fd6' : RED,
       turn: i * 1.047,
     });
-  pokeball(r, -2.6, 1.17, 1.6, 0.12, { seg: 12, top: '#f2c230' });
+  captureBall(r, -2.6, 1.17, 1.6, 0.12, { seg: 12, top: '#f2c230' });
   r.blot(-2.6, 1.6, 0.9, { a: 0.3 });
   r.solid(-2.6, 1.6, 1.5, 1.5);
   // baskets by the door and boxes of new stock by the west wall

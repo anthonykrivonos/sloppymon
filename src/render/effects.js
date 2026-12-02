@@ -551,8 +551,8 @@ export function createEffects(parent) {
   pieces.frustumCulled = false;
   pieces.castShadow = true;
   pieces.visible = false;
-  const pokeball = ballMesh(uniforms);
-  parent.add(sprites, marks, pieces, pokeball);
+  const thrownBall = ballMesh(uniforms);
+  parent.add(sprites, marks, pieces, thrownBall);
 
   let clock = 0, // seconds since the first frame; see rest()
     until = 0, // when the last sprite or piece will have gone
@@ -777,7 +777,7 @@ export function createEffects(parent) {
         held: e.held,
         drawRelease: e.enhanced,
       };
-      pokeball.visible = true;
+      thrownBall.visible = true;
     }
     if (named) {
       clearMove();
@@ -814,8 +814,8 @@ export function createEffects(parent) {
     const a = act,
       t = clock - a.t0,
       D = a.D,
-      p = pokeball.position,
-      rot = pokeball.rotation;
+      p = thrownBall.position,
+      rot = thrownBall.rotation;
     if (a.kind === 'ball') {
       // thrown: an arc from the hand to the target, turning over and over
       const u = clamp(t / D);
@@ -876,7 +876,7 @@ export function createEffects(parent) {
     rows.needsUpdate = stack.needsUpdate = true;
     act = null;
     jolts.length = 0;
-    sprites.visible = marks.visible = pieces.visible = pokeball.visible = false;
+    sprites.visible = marks.visible = pieces.visible = thrownBall.visible = false;
   }
   /** Call every frame with the time that has passed. (`seconds` is not used: the effects count
    * time themselves from `dt`, so that they stand still while the game does.) `scoreDelta` is
@@ -887,7 +887,7 @@ export function createEffects(parent) {
       typeof scoreDelta === 'number' ? Math.max(0, scoreDelta) : Math.min(Math.max(dt, 0), 0.1);
     uniforms.uTime.value = clock;
     if (act) moveBall();
-    pokeball.visible = !!act;
+    thrownBall.visible = !!act;
     const live = clock < until;
     sprites.visible = marks.visible = live;
     pieces.visible = clock < piecesUntil;
@@ -927,9 +927,9 @@ export function createEffects(parent) {
         releaseMarks();
         uniforms.uGlyph.value = null;
       }
-      parent.remove(sprites, marks, pieces, pokeball);
+      parent.remove(sprites, marks, pieces, thrownBall);
       marks.material.dispose();
-      for (const m of [sprites, pieces, pokeball]) {
+      for (const m of [sprites, pieces, thrownBall]) {
         m.geometry.dispose();
         m.material.dispose();
         m.customDepthMaterial?.dispose();

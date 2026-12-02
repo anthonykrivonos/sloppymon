@@ -56,7 +56,7 @@ export const FOOTPRINT = {
   gamecorner: [12, 9],
   celadonmansion: [10, 8],
   hotel: [10, 8],
-  pokemonlab: [12, 8],
+  monlab: [12, 8],
   gatehouse: [10, 8],
   underground: [6, 5],
 };
@@ -491,7 +491,7 @@ const kinds = {
     }
     litFrom(f, from, 0.7);
   },
-  pokemonlab: (g, o) => {
+  monlab: (g, o) => {
     const c = o.override ? o.roof : '#517b9b',
       k = store(g, o, { w: 12, d: 8, h: 4.0, color: c, double: true, awning: false });
     box(k.f, c, 0, 3.16, 0.46, 3.4, 0.16, 0.95);

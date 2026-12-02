@@ -6,7 +6,7 @@ import { PI, TAU, arc, roundRect, dice } from './kit.js';
 import { FLOOR, ink } from './shell.js';
 import { hallShell, field, rings, path, bag, HW } from './hallkit.js';
 import { masonry, rock } from './gymkit.js';
-import { column, pokeball, floorBall, WHITE } from './props.js';
+import { column, captureBall, floorBall, WHITE } from './props.js';
 import { dragonair, brazier, banner, fameDoor, claw } from './league.js';
 import { menhir } from './gym-pewter.js';
 import { torch } from './gym-cinnabar.js';
@@ -385,7 +385,7 @@ export function championHall(r) {
     r.slab(ink('#d9d3f0'), s * 7.4, 0, -4.5, 0.9, 0.16, 0.9, { cr: 0.1, r: 0.03 });
     r.slab(ink('#fbfaff'), s * 7.4, 0.14, -4.5, 0.74, 0.8, 0.74, { cr: 0.1, r: 0.04 });
     r.slab(ink(GOLD), s * 7.4, 0.94, -4.5, 0.84, 0.07, 0.84, { cr: 0.1, r: 0.03, bottom: true });
-    pokeball(r, s * 7.4, 1.4, -4.5, 0.4, { seg: 16 });
+    captureBall(r, s * 7.4, 1.4, -4.5, 0.4, { seg: 16 });
     r.shadow(s * 7.4, -4.5, 0.9, 0.9, { a: 0.3 });
   }
   standard(r, -4.0, '#59a9ee', 'ice', 0.95);

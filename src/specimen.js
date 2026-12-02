@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { makeCreature, animateActor } from './art/actors.js';
 import { SPECIES, BIOMES } from './core/content.js';
-import { fitCreature, pokedexHeight, yellowHeight } from './scale.js';
+import { fitCreature, dexHeight, yellowHeight } from './scale.js';
 import { setupPicture } from './render/light.js';
 import { warmSurfaces } from './render/surfaces.js';
 import { lightSpecimen } from './studio-light.js';
@@ -202,7 +202,7 @@ export class Specimens {
     const types = specimenTypes(name);
     sel('.sp-types').textContent = [
       ...types,
-      copy('specimen.dexLine', { imperial: yellowHeight(name), metres: pokedexHeight(name).toFixed(1) }),
+      copy('specimen.dexLine', { imperial: yellowHeight(name), metres: dexHeight(name).toFixed(1) }),
       copy('specimen.modelLine', { rule }),
     ].join('  ·  ');
     const habitat = specimenHabitats(name),

@@ -21,7 +21,7 @@ import {
   vase,
   bed,
   wardrobe,
-  pokeball,
+  captureBall,
   WHITE,
 } from './props.js';
 import { kitchen, clock, teaSet } from './homes.js';
@@ -167,7 +167,7 @@ const STORIES = {
         seg: 14,
         m: 'gloss',
       });
-      pokeball(r, w[0] + s * 0.42, 0.97, w[1] + 0.35, 0.12, { seg: 12 });
+      captureBall(r, w[0] + s * 0.42, 0.97, w[1] + 0.35, 0.12, { seg: 12 });
     }
     r.pipe(
       ink('#5b6a78'),

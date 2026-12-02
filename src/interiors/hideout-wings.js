@@ -4,7 +4,7 @@ import { Room } from './kit.js';
 import { spinnerFloor } from './spinner-floor.js';
 import { landing } from '../spinners/board.js';
 import { shell, tiles, ink, FLOOR } from './shell.js';
-import { pokeball, table, stool } from './props.js';
+import { captureBall, table, stool } from './props.js';
 import { stairwell } from './homes.js';
 import { lift, rocketBanner } from './silph.js';
 import { copy } from '../locales/world/index.js';
@@ -70,7 +70,7 @@ export function entranceSteps(room) {
 function pickup(room, tag, x, z) {
   return showPiece(room, tag, (r) => {
     r.blot(x, z, 0.29, { a: 0.27 });
-    pokeball(r, x, 0.36, z, 0.31, { turn: -0.12 });
+    captureBall(r, x, 0.36, z, 0.31, { turn: -0.12 });
   });
 }
 export function hideoutWing(n) {

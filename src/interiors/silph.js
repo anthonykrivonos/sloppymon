@@ -8,7 +8,7 @@ import {
   roundTable,
   doormat,
   pool,
-  pokeball,
+  captureBall,
   windowN,
   showcase,
   terminal,
@@ -205,7 +205,7 @@ function office() {
   );
   r.slab(ink('#33415a'), 0, 0.4, north + 0.45, 1.1, 1.6, 0.2, { cr: 0.08, r: 0.06 });
   r.puck(ink('#f2c14e'), 0.9, 0.87, dz, 0.14, 0.05, { r: 0.015, seg: 14, m: 'gloss' });
-  pokeball(r, 0.9, 1.07, dz, 0.16, { top: '#7b4fc9', seg: 14 });
+  captureBall(r, 0.9, 1.07, dz, 0.16, { top: '#7b4fc9', seg: 14 });
   for (const s of [-1, 1])
     r.ball(ink('#ff7ab8'), 0.9 + s * 0.085, 1.17, dz + 0.085, 0.045, 0.045, 0.045, {
       seg: 8,
@@ -579,7 +579,7 @@ function silphFloor(n) {
       [0.6, '#f2c14e'],
     ])
       showcase(r, x, 0.9, { w: 0.8, d: 0.6 }, (y) =>
-        pokeball(r, x, y + 0.16, 0.9, 0.16, { top, seg: 14 }),
+        captureBall(r, x, y + 0.16, 0.9, 0.16, { top, seg: 14 }),
       );
     vaultDoor(r, 2.9, north);
     warp(r, 5.9, 0.7);

@@ -20,7 +20,7 @@ import {
   pool,
   bed,
   wardrobe,
-  pokeball,
+  captureBall,
   showcase,
   WHITE,
   DARK,
@@ -146,7 +146,7 @@ export function dojo() {
       cr: 0.1,
       r: 0.02,
     });
-    pokeball(r, s * 1.9, 1.11, north + 0.5, 0.15, { seg: 14 });
+    captureBall(r, s * 1.9, 1.11, north + 0.5, 0.15, { seg: 14 });
     r.glow(ink('#fff3c9', 'raw'), s * 1.9, 1.15, north + 0.8, 0.6, { k: 0.2 });
     r.shadow(s * 1.9, north + 0.5, 0.7, 0.7, { a: 0.3 });
     r.solid(s * 1.9, north + 0.5, 0.7, 0.7);
@@ -1003,7 +1003,7 @@ export function warden() {
   rock(r, 3.0, -2.2, 1.25, '#a39a8c', { seed: 3 });
   rock(r, 3.5, -0.7, 1.15, '#b3a999', { seed: 8 });
   rock(r, 4.3, 0.4, 0.9, '#a39a8c', { seed: 12 });
-  pokeball(r, 4.3, 0.17, -2.6, 0.13, { seg: 12, turn: -0.6 });
+  captureBall(r, 4.3, 0.17, -2.6, 0.13, { seg: 12, turn: -0.6 });
   r.glow(ink('#fff3c9', 'raw'), 4.3, 0.1, -2.6, 0.6, { face: 'up', k: 0.22 });
   r.solid(4.2, -2.4, 1.3, 2.4);
   rug(r, -1.4, 1.2, 4.0, 2.8, ['#5f8a57', '#a9cf9a', '#f6efdc'], { cr: 0.3 });
@@ -1356,7 +1356,7 @@ function mansionUpstairs(n) {
     rug(r, 0, 0.4, 4.4, 3.2, ['#7a2c2a', '#b9433f', GOLD], { cr: 0.5 });
     table(r, 0, 0.2, 1.5, 0.95, 0.72, { top: '#c98d55' });
     r.puck(ink(GOLD), 0, 0.74, 0.2, 0.2, 0.04, { r: 0.015, seg: 14, m: 'gloss' });
-    pokeball(r, 0, 0.94, 0.2, 0.18, { seg: 14 });
+    captureBall(r, 0, 0.94, 0.2, 0.18, { seg: 14 });
     r.glow(ink('#fff0c4', 'raw'), 0, 0.98, 0.5, 0.7, { k: 0.22 });
     r.box(ink(WHITE), 0.52, 0.741, 0.36, 0.3, 0.004, 0.2, { r: 0, ry: 0.3 });
     bed(r, 4.7, north + 1.2, { quilt: '#d9a25f' });

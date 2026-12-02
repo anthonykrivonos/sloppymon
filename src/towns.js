@@ -2011,7 +2011,7 @@ export const plans = {
         'SloppyMon Lab',
         'scientist',
         copy('towns.monLabKeeper'),
-        { look: 'pokemonlab', w: 12, d: 8, lane: [-12.4, 12.5] },
+        { look: 'monlab', w: 12, d: 8, lane: [-12.4, 12.5] },
       ),
     ],
     streets: [

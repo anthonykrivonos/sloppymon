@@ -23,7 +23,7 @@ import {
   kantoMap,
   pool,
   vase,
-  pokeball,
+  captureBall,
   WHITE,
   DARK,
 } from './props.js';
@@ -155,7 +155,7 @@ export function rival() {
   // Blue's trophies, and a tall clock
   cabinet(r, 1.55, north + 0.24, 1.5, 1.9, WOOD, (i, x, y, z) =>
     i % 3 === 1
-      ? pokeball(r, x, y + 0.09, z, 0.085, { seg: 10, top: i % 2 ? '#3f8fd6' : '#e8483f' })
+      ? captureBall(r, x, y + 0.09, z, 0.085, { seg: 10, top: i % 2 ? '#3f8fd6' : '#e8483f' })
       : trophy(r, x, y, z, 0.9 + (i % 2) * 0.25, i % 4 ? '#f2c14e' : '#cfd6de'),
   );
   r.slab(ink(WOOD_DARK), 3.05, 0, north + 0.2, 0.56, 2.15, 0.36, { cr: 0.05, r: 0.03 });
@@ -867,10 +867,10 @@ function fanClub() {
     doll(r, x, y, z, ['pikachu', 'seel', 'clefairy', 'jigglypuff'][i % 4], 0.62),
   );
   cabinet(r, 4.0, north + 0.24, 1.5, 1.2, WHITE, (i, x, y, z) =>
-    i % 2 ? pokeball(r, x, y + 0.1, z, 0.1, { seg: 10 }) : trophy(r, x, y, z, 1.1),
+    i % 2 ? captureBall(r, x, y + 0.1, z, 0.1, { seg: 10 }) : trophy(r, x, y, z, 1.1),
   );
   cushion(r, -0.9, 2.2, '#f7cf3d', 0.3);
-  pokeball(r, 0.9, 0.28, 2.3, 0.22, { seg: 14, turn: 0.4 });
+  captureBall(r, 0.9, 0.28, 2.3, 0.22, { seg: 14, turn: 0.4 });
   r.blot(0.9, 2.3, 0.24, { a: 0.22 });
   plant(r, -4.4, 3.8, { kind: 'broad', s: 0.95, pot: '#f7b9c4' });
   plant(r, 4.4, 3.8, { kind: 'broad', s: 0.95, pot: '#f7b9c4', seed: 4 });
@@ -1036,7 +1036,7 @@ function memories() {
   roundRug(r, -2.4, 0.4, 1.5, ['#9a7fc9', '#efe6fb', '#c9b4ea'], { radii: [0.84, 0.48] });
   petBed(r, -2.9, -0.4, '#f7b9c4');
   petBed(r, -2.0, 1.5, '#b9d9f7', 0.85);
-  pokeball(r, -1.5, 0.19, 0.2, 0.13, { seg: 12, turn: -0.5 });
+  captureBall(r, -1.5, 0.19, 0.2, 0.13, { seg: 12, turn: -0.5 });
   r.ball(ink('#ffd84a'), -3.5, 0.2, 1.2, 0.14, 0.14, 0.14, { seg: 10, rings: 6, m: 'gloss' });
   // the table with magazines, and the flute on its cushion
   rug(r, 2.2, 0.9, 3.2, 2.5, ['#7a5fb0', '#b79be0', '#f6efff'], { cr: 0.3 });

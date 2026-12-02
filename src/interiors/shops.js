@@ -12,7 +12,7 @@ import {
   roundRug,
   picture,
   pool,
-  pokeball,
+  captureBall,
   shelfBall,
   vase,
   WHITE,
@@ -524,7 +524,7 @@ export function prizeCorner() {
       r.box(ink(GOLD), x + s * 1.2, 1.0, -2.25, 0.08, 1.3, 0.5, { r: 0.02, m: 'gloss' });
     r.box(ink(GOLD), x, 2.25, -2.25, 2.5, 0.1, 0.5, { r: 0.03, m: 'gloss' });
     r.slab(ink(c), x, 1.01, -2.3, 0.5, 0.06, 0.4, { cr: 0.08, r: 0.02 });
-    pokeball(r, x, 1.19, -2.3, 0.13, { seg: 12 });
+    captureBall(r, x, 1.19, -2.3, 0.13, { seg: 12 });
     r.glow(ink('#fff3c9', 'raw'), x, 1.2, -2.0, 0.6, { k: 0.2 });
     picture(r, x, 2.75, 1.0, 0.7, { z: north, frame: GOLD, paper: '#fffbe6' }, (put) => {
       put(c, arc(-0.25, 0, 0.14, 0, TAU, 12));

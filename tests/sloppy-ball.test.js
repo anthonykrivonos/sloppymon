@@ -4,7 +4,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import * as T from 'three';
 import { Room, tone } from '../src/interiors/kit.js';
-import { ballMark, floorBall, wallBall, shelfBall, pokeball } from '../src/interiors/props.js';
+import { ballMark, floorBall, wallBall, shelfBall, captureBall } from '../src/interiors/props.js';
 import { fieldBall } from '../src/art/scenery/kit.js';
 import { finishScenery } from '../src/art/scenery/stock.js';
 import { ballParts, looseBall } from '../src/art/loose-ball.js';
@@ -136,14 +136,14 @@ test('the furniture ball: one off-white shell, no belt, and a ringed dome that t
   ]) {
     // Seen close, a ball has a small steel hinge at the back of its seam: pale, like the shell.
     const hinge = (q) => q.z < -0.9 && Math.abs(q.y) < 0.25 && Math.abs(q.x) < 0.35;
-    const v = drawn((r) => pokeball(r, 1, 2, 3, R, o)),
+    const v = drawn((r) => captureBall(r, 1, 2, 3, R, o)),
       got = expectPlainBall(v, [1, 2, 3], R, label, undefined, hinge);
     expect(same(got.colour, tone(o.top || '#b22b2e')), label + ': the tint is the disc').toBe(true);
     expect(same(got.shell, tone('#d7d6cb')), label + ': the shell is not tinted').toBe(true);
   }
   // Fewer parts than the ball of two cups, a belt and a four-part button.
-  expect(drawn((r) => pokeball(r, 0, 0, 0, 0.09)).triangles).toBeLessThanOrEqual(624);
-  expect(drawn((r) => pokeball(r, 0, 0, 0, 0.15)).triangles).toBeLessThanOrEqual(1528);
+  expect(drawn((r) => captureBall(r, 0, 0, 0, 0.09)).triangles).toBeLessThanOrEqual(624);
+  expect(drawn((r) => captureBall(r, 0, 0, 0, 0.15)).triangles).toBeLessThanOrEqual(1528);
 });
 
 test('the shelf ball: a plain shell with its ringed dot to the front', () => {

@@ -53,10 +53,10 @@ export const fieldRadius = (name) => fieldPads.get(key(name))?.[0] ?? 0.4;
 export const fieldCeiling = (name) => fieldPads.get(key(name))?.[1] ?? 1;
 
 /** The Sloppydex height of a species in metres, or undefined for a name that is not in it. */
-export const pokedexHeight = (name) =>
+export const dexHeight = (name) =>
   Object.hasOwn(metres, key(name)) ? metres[key(name)] : undefined;
 export function yellowHeight(name) {
-  const h = pokedexHeight(name);
+  const h = dexHeight(name);
   if (h === undefined) return '—';
   const inches = Math.round(h / 0.0254);
   return `${Math.floor(inches / 12)}′${inches % 12}″`;
@@ -81,7 +81,7 @@ export function creatureSize(name) {
       : mode === 'length-z'
         ? (rest[5] - rest[2]) * s
         : stature,
-    nominal = pokedexHeight(id) ?? 1,
+    nominal = dexHeight(id) ?? 1,
     scale = nominal / measure,
     front = rest[5] * s * scale,
     back = -rest[2] * s * scale,

@@ -17,7 +17,7 @@ import {
   doormat,
   floorBall,
   wallBall,
-  pokeball,
+  captureBall,
   roundRug,
   windowN,
   picture,
@@ -291,7 +291,7 @@ export function center(b) {
       m: 'gloss',
     });
     [0, 1, 2].forEach((i) =>
-      pokeball(r, cx, 1.105, cz - 1.1 + i * 0.26, 0.09, {
+      captureBall(r, cx, 1.105, cz - 1.1 + i * 0.26, 0.09, {
         seg: 10,
         top: ['#e8483f', '#3f8fd6', '#f2c230'][i],
         turn: -PI / 2,

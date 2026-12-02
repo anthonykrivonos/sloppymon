@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { Group, Scene } from 'three';
 import {
   fitCreature,
-  pokedexHeight,
+  dexHeight,
   yellowHeight,
   creatureSize,
   fieldRadius,
@@ -33,8 +33,8 @@ test('151 metric records individually match English Yellow feet/inches (rounded 
     const [dex, id, ft, inch, dm] = rows[registerNumber(name) - 1];
     expect(+dex).toBe(registerNumber(name));
     expect(id).toBe(slug(name));
-    expect(pokedexHeight(name), name).toBe(dm / 10);
-    expect(Math.round(pokedexHeight(name) / 0.0254)).toBe(12 * ft + Number(inch));
+    expect(dexHeight(name), name).toBe(dm / 10);
+    expect(Math.round(dexHeight(name) / 0.0254)).toBe(12 * ft + Number(inch));
     expect(yellowHeight(name)).toBe(`${ft}′${inch}″`);
     const [key, lb, kg] = masses[dex - 1];
     expect(key).toBe(id);
@@ -42,7 +42,7 @@ test('151 metric records individually match English Yellow feet/inches (rounded 
     // Yellow stores coarse pounds; these are not exact modern tenths of a kilogram.
     expect(Math.abs(+lb - kg * 2.20462262)).toBeLessThan(0.62);
   }
-  expect(pokedexHeight('Missingno')).toBeUndefined();
+  expect(dexHeight('Missingno')).toBeUndefined();
 });
 for (const detail of [0.3, 0.35, 0.55, 0.6, 1])
   test(`base-skin metre tape at shipping detail ${detail}: all 151`, () => {

@@ -7,7 +7,7 @@ import {
   sofa,
   doormat,
   pool,
-  pokeball,
+  captureBall,
   potion,
   wallBall,
   showcase,
@@ -270,7 +270,7 @@ export function department() {
     r.cyl(ink(WHITE), 1.72, 1.03, cz - 0.9 + i * 0.48, 0.04, 0.004, { seg: 8, b: 0 });
   });
   [0, 1, 2].forEach((i) =>
-    pokeball(r, -0.75 + i * 0.26, 1.105, cz + 0.95, 0.09, {
+    captureBall(r, -0.75 + i * 0.26, 1.105, cz + 0.95, 0.09, {
       seg: 10,
       top: ['#e8483f', '#3f8fd6', '#f2c230'][i],
     }),
