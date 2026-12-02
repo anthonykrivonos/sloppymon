@@ -41,7 +41,7 @@
     "blueMovedOn": "$t(names:people.blue) has moved on from this training spot.",
     "momRest": "$t(names:people.mom) set a place for you and $t(names:species.pikachu). Your party’s HP, status and move PP are restored. Home is your new rest point.",
     "centerRest": "The $t(names:terms.monCenter) restored your party’s HP and move PP and cleared all status conditions. You will return here if you black out.",
-    "parcelHanded": "The clerk hands you a parcel marked OAK, PALLET TOWN. Take it south on $t(names:places.route1) to the professor’s lab.",
+    "parcelHanded": "The clerk hands you a parcel marked $t(names:people.oakCaps), $t(names:places.palletTownCaps). Take it south on $t(names:places.route1) to the professor’s lab.",
     "parcelCarried": "$t(names:people.oak)’s parcel is in your bag. His lab is in $t(names:places.palletTown), south of $t(names:places.route1).",
     "dexReceived": "$t(names:people.oak) unpacked your parcel: fresh field journals! You received a $t(names:terms.dex) and 8 $t(names:terms.ball)s. Weaken wild $t(names:terms.sloppymon) to catch them. Scout $t(names:places.route2) for a $t(names:species.mankey) before $t(names:places.pewterGym).",
     "oakRoute1": "$t(names:places.route1) is just north of the laboratory. $t(names:species.pikachu) can go with you now.",

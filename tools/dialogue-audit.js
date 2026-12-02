@@ -1,4 +1,7 @@
 // bun tools/dialogue-audit.js check | list | show ID | snapshot | compare /outside/authorized.json
+// The inventory is built with neutral names (see dialogue-audit/neutral-names.js): a name is
+// recorded as the catalog entry it comes from, so editing the names catalog changes no row.
+import { neutral } from './dialogue-audit/neutral-names.js'; // first: before any module of the game loads
 import { mkdirSync, readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { buildInventory, root, lockPath, tsv, differences } from './dialogue-audit/inventory.js';
@@ -52,6 +55,7 @@ try {
     if (!r) throw Error('Unknown candidate ID.');
     console.log(JSON.stringify(r, null, 2));
   } else if (action === 'snapshot') {
+    if (!neutral) throw Error('A snapshot is made with neutral names: unset AUDIT_NAMES.');
     mkdirSync(dirname(lockPath), { recursive: true });
     const temp = lockPath + '.' + process.pid + '.tmp';
     try {

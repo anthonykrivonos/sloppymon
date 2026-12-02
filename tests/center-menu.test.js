@@ -13,6 +13,7 @@ import { blackout } from '../src/core/state.js';
 import { buildings } from '../src/atlas.js';
 import { makePage, nameOf } from './fixtures/mini-dom.js';
 
+import * as N from '../src/locales/names/index.js';
 const FRAME = 1 / 60;
 const species = ['Pikachu', 'Eevee', 'Pidgey', 'Mankey', 'Butterfree', 'Spearow'];
 const building = buildings.find((b) => b.id === 'center-viridian');
@@ -139,7 +140,7 @@ test('the offer is the shared text window and the shared choice window, inside t
   expect(c.all('.pk-speechbox')).toHaveLength(1);
   expect(c.q('.pk-speechbox').classList.contains('pk-box')).toBe(true);
   expect(c.q('#pk-fullspeech').getAttribute('aria-live')).toBe('polite');
-  expect(c.view().speaker).toBe('SloppyMon Center');
+  expect(c.view().speaker).toBe(N.placeName('SloppyMon Center'));
   expect(c.view().status).toBe('Heal your party?');
   // The question is printed like speech. Its rows wait for it, and so does every key.
   expect(c.view().printed).toBe('H');
@@ -236,9 +237,9 @@ for (const legacy of [false, true])
       expect(frames).toBeLessThanOrEqual(Math.ceil(length / FRAME) + 1);
       expect(seen.map(([s]) => s)).toEqual([
         'Receiving party',
-        'Placing Sloppy Balls',
+        `Placing ${N.term('ball')}s`,
         'Healing party',
-        'Returning Sloppy Balls',
+        `Returning ${N.term('ball')}s`,
         'Returning party',
         'Party restored',
       ]);
@@ -355,7 +356,7 @@ test('a blackout arrives already healed and charged once: the same window, no of
     const c = counter({ game: reload ? deserialize(JSON.parse(JSON.stringify(saved))) : game });
     expect(c.care.begin(true)).toBe(true);
     expect(c.care.inspect()).toMatchObject({ phase: 'handoff', state: 'pending', blackout: true, paid: true });
-    expect(c.view()).toMatchObject({ speaker: 'SloppyMon Center', status: 'Receiving party', rows: [], more: null });
+    expect(c.view()).toMatchObject({ speaker: N.placeName('SloppyMon Center'), status: 'Receiving party', rows: [], more: null });
     expect(c.reachable()).toEqual([]);
     for (const k of [...KEYS, ...MOVES]) c.page.key(k);
     c.care.route('service', 'cancel');

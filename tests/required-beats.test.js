@@ -33,6 +33,7 @@ import {
 import { splitSpeech } from '../src/ui/handheld.js';
 import { makePage, nameOf } from './fixtures/mini-dom.js';
 
+import * as N from '../src/locales/names/index.js';
 const FRAME = 1 / 60;
 const CONFIRM = ['Enter', 'Space', 'KeyZ', 'KeyE'],
   CANCEL = ['Escape', 'KeyX', 'Backspace'],
@@ -420,7 +421,7 @@ test('each evolution plays old form, change and new form, on every device; Conti
       expect(e.q('.ev-end')).toBeNull();
       expect(e.p.doc.activeElement).toBe(e.q('.ev-next'));
       // The heading names the scene and carries no edition label.
-      expect(e.q('header').textContent).toMatch(/^\S+ \/ EVOLUTION$/);
+      expect(e.q('header').textContent).toBe(`${N.term('dex').toUpperCase()} / EVOLUTION`);
       expect(e.film().querySelectorAll('header small')).toEqual([]);
       expect(e.film().textContent).not.toMatch(/Enhanced/);
       for (const [i, change] of chain().entries()) {
@@ -433,26 +434,26 @@ test('each evolution plays old form, change and new form, on every device; Conti
         expect(e.film().dataset.motion).toBeUndefined();
         expect([e.film().dataset.art, e.film().dataset.detail]).toEqual(['plates', low ? 'low' : 'full']);
         expect(e.q('.ev-photos').querySelectorAll('.ev-exposure')).toHaveLength(2);
-        expect([e.film().dataset.phase, e.name()]).toEqual(['before', change.from]);
+        expect([e.film().dataset.phase, e.name()]).toEqual(['before', N.speciesName(change.from)]);
         expect(e.q('.ev-index').textContent).toContain(`0${i + 1} / 02`);
         for (let ms = 0; ms < t.settled - 1; ms += 100) {
           hammer(e.p, e.film());
           e.p.tap(e.q('.ev-next'));
           e.view.confirm();
           expect(e.view.state).toBe('pending');
-          expect(e.name()).toBe(change.from);
+          expect(e.name()).toBe(N.speciesName(change.from));
           expect(e.film().dataset.phase).toBe(ms < t.change ? 'before' : 'change');
           e.p.win.advance(Math.min(100, t.settled - 1 - ms));
         }
         expect(e.q('.ev-dust').children).toHaveLength(low ? 3 : 7);
         e.p.win.advance(1);
-        expect([e.view.state, e.film().dataset.phase, e.name()]).toEqual(['finished', 'after', change.to]);
+        expect([e.view.state, e.film().dataset.phase, e.name()]).toEqual(['finished', 'after', N.speciesName(change.to)]);
         expect(continueReady(e.q('.ev-next'))).toBe(true);
         // Shown: it waits, and Cancel is still not a way out or a way past the next one.
         e.p.win.advance(60_000);
         for (const k of [...CANCEL, ...OTHER]) e.p.key(k);
         e.p.key('Enter', { repeat: true });
-        expect([e.view.active, e.name()]).toEqual([true, change.to]);
+        expect([e.view.active, e.name()]).toEqual([true, N.speciesName(change.to)]);
         [() => e.p.key('Enter'), () => e.view.confirm()][i]();
         await flush();
       }
@@ -473,16 +474,16 @@ test('an evolution whose photographs cannot be made shows its written receipt fo
     e = evolution({ changes: [change] }),
     t = evolutionTiming();
   await flush();
-  expect([e.film().dataset.art, e.film().dataset.phase, e.name()]).toEqual(['text', 'before', 'Pidgey']);
-  expect(e.q('.ev-photos').textContent).toBe('Pidgey → Pidgeotto');
+  expect([e.film().dataset.art, e.film().dataset.phase, e.name()]).toEqual(['text', 'before', N.speciesName('Pidgey')]);
+  expect(e.q('.ev-photos').textContent).toBe(`${N.speciesName('Pidgey')} → ${N.speciesName('Pidgeotto')}`);
   for (let ms = 0; ms < t.settled - 1; ms += 100) {
     hammer(e.p, e.film());
     e.view.confirm();
-    expect([e.view.state, e.name()]).toEqual(['pending', 'Pidgey']);
+    expect([e.view.state, e.name()]).toEqual(['pending', N.speciesName('Pidgey')]);
     e.p.win.advance(Math.min(100, t.settled - 1 - ms));
   }
   e.p.win.advance(1);
-  expect([e.view.state, e.film().dataset.phase, e.name()]).toEqual(['finished', 'after', 'Pidgeotto']);
+  expect([e.view.state, e.film().dataset.phase, e.name()]).toEqual(['finished', 'after', N.speciesName('Pidgeotto')]);
   e.p.key('Space');
   expect(e.view.active).toBe(false);
 });
@@ -495,28 +496,28 @@ test('an evolution survives a hidden page, a system that starts asking for less 
   expect(e.film().dataset.phase).toBe('change');
   e.p.visibility(true);
   e.p.win.advance(600_000);
-  expect([e.view.state, e.name()]).toEqual(['pending', 'Caterpie']);
+  expect([e.view.state, e.name()]).toEqual(['pending', N.speciesName('Caterpie')]);
   e.p.visibility(false);
   await flush();
   expect(e.film().dataset.phase).toBe('before');
   e.p.win.advance(t.settled - 1);
   expect(e.view.state).toBe('pending');
   e.p.win.advance(1);
-  expect([e.view.state, e.name()]).toEqual(['finished', 'Metapod']);
+  expect([e.view.state, e.name()]).toEqual(['finished', N.speciesName('Metapod')]);
   // Once shown, hiding the page neither replays it nor moves on.
   e.p.visibility(true);
   e.p.visibility(false);
   await flush();
-  expect([e.view.state, e.name(), e.view.active]).toEqual(['finished', 'Metapod', true]);
+  expect([e.view.state, e.name(), e.view.active]).toEqual(['finished', N.speciesName('Metapod'), true]);
   e.p.key('Enter');
   await flush();
-  expect([e.view.state, e.name()]).toEqual(['pending', 'Metapod']);
+  expect([e.view.state, e.name()]).toEqual(['pending', N.speciesName('Metapod')]);
   // The system starts asking for less motion part-way: nobody is listening. The dissolve goes
   // on from where it was and settles at its own time.
   e.p.win.advance(t.change + 100);
   e.p.win.setMedia('(prefers-reduced-motion: reduce)', true);
   await flush();
-  expect([e.view.active, e.film().dataset.art, e.film().dataset.phase, e.name()]).toEqual([true, 'plates', 'change', 'Metapod']);
+  expect([e.view.active, e.film().dataset.art, e.film().dataset.phase, e.name()]).toEqual([true, 'plates', 'change', N.speciesName('Metapod')]);
   expect(e.q('.ev-dust').children).toHaveLength(7);
   e.p.win.advance(t.settled - t.change - 100 - 1);
   expect(e.view.state).toBe('pending');
@@ -524,7 +525,7 @@ test('an evolution survives a hidden page, a system that starts asking for less 
   e.film().close();
   expect([e.film().open, e.view.active]).toEqual([true, true]);
   e.p.win.advance(1);
-  expect([e.view.state, e.name()]).toEqual(['finished', 'Butterfree']);
+  expect([e.view.state, e.name()]).toEqual(['finished', N.speciesName('Butterfree')]);
   e.p.key('KeyZ');
   expect(e.view.active).toBe(false);
   untouched(e.p, false);
@@ -537,7 +538,7 @@ test('a scene that came due on a hidden page waits for the player, and is shown 
   e.p.visibility(false);
   await flush();
   expect(e.view.active).toBe(true);
-  expect(e.name()).toBe('Caterpie');
+  expect(e.name()).toBe(N.speciesName('Caterpie'));
   // It is taken once: showing again, or a later fight, cannot play it a second time.
   e.view.reset();
   expect(e.view.active).toBe(false);
@@ -549,7 +550,7 @@ test('every evolution has its scene, whatever a device stored; it is shown once 
   // "Event scenes: Standard" stored by an older build is not read: the scene still plays.
   const e = evolution({ legacy: true, changes: [chain()[0]] });
   await flush();
-  expect([e.view.active, e.name()]).toEqual([true, 'Caterpie']);
+  expect([e.view.active, e.name()]).toEqual([true, N.speciesName('Caterpie')]);
   e.p.win.advance(evolutionTiming().settled);
   e.p.key('Enter');
   expect(e.view.active).toBe(false);

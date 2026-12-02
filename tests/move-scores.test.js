@@ -11,6 +11,7 @@ import { createEffects } from '../src/render/effects.js';
 import { add, sub, mul, mid } from '../src/render/effect-kit.js';
 import { beatSeconds, impact, moveStarts, lead } from '../src/turn.js';
 import { makeCase, availability, learned } from '../tools/move-cases.js';
+import * as N from '../src/locales/names/index.js';
 const ref = readFileSync(new URL('fixtures/yellow-moves.tsv', import.meta.url), 'utf8')
   .trim()
   .split('\n')
@@ -163,7 +164,7 @@ test('all 82 normally available moves produce real rules beats; Hyper Beam only 
     const c = makeCase(name),
       b = c.beats[c.index];
     expect(b.move, name).toBe(name);
-    expect(lead(b)).toBe(`${b.own.species} used ${name}.`);
+    expect(lead(b)).toBe(`${N.speciesName(b.own.species)} used ${N.moveName(name)}.`);
     expect(b.text.startsWith(lead(b))).toBe(true);
     expect(resolution(b)).toBe('land');
     expect(trace(b).rows.some((r) => r.param === markIndex[scoreFor(name).mark])).toBe(true);

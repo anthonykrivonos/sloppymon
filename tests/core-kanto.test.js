@@ -19,6 +19,7 @@ import {
   switchLead,
 } from '../src/core/game.js';
 
+import * as N from '../src/locales/names/index.js';
 const zero = () => 0;
 const acted = (s, type, index, rng = zero) => battleAction(s, { type, index }, rng);
 function ready(n = 5, champion = false) {
@@ -130,7 +131,7 @@ describe('stationary expedition encounters', () => {
       const locked = ready(site.requires === 'champion' ? 8 : 4);
       const before = serialize(locked);
       expect(interact(locked, site.id).text).toContain(
-        site.requires === 'champion' ? 'Champion' : 'Soul Badge',
+        site.requires === 'champion' ? N.term('champion') : N.badgeName('Soul Badge'),
       );
       expect(encounter(locked, 'route1', zero, site.species).started).not.toBe(true);
       expect(serialize(locked)).toBe(before);
@@ -236,7 +237,7 @@ describe('stationary expedition encounters', () => {
   });
   test('Mew, originally an event SloppyMon, can actually be found by a Champion at Oak’s existing lab', () => {
     const s = ready(8, true);
-    expect(objective(s)).toMatch(/Oak/);
+    expect(objective(s)).toContain(N.personName('Professor Oak'));
     expect(interact(s, 'oak').started).toBe(true);
     expect(s.battle.enemy.species).toBe('Mew');
     acted(s, 'run');

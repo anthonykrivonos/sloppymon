@@ -28,6 +28,7 @@ import * as roomKit from '../src/interiors/kit.js';
 import { BALL, STRIKE, arrivalSeconds, ballLands, beatSeconds, closingSeconds, impact, moveStarts } from '../src/turn.js';
 import { makePage } from './fixtures/mini-dom.js';
 
+import * as N from '../src/locales/names/index.js';
 const KEY = 'kanto.field.preferences.v1',
   OFF = JSON.stringify({ mute: false, reduced: true });
 let undo = null;
@@ -108,7 +109,7 @@ test('the interface on an old device: no motion option, no reduced class, text p
     // Options: the choices that exist, in order. Nothing about animations or motion.
     ui.panel('settings', game);
     const options = p.root.querySelectorAll('.pk-option legend').map((l) => l.textContent);
-    expect(options).toEqual(['Text speed', 'Exp. Share', 'Sound']);
+    expect(options).toEqual(['Text speed', N.itemName('Exp. Share'), 'Sound']);
     expect(p.root.querySelector('[data-fu=event-edition]')).toBeNull();
     expect(p.root.querySelector('[data-fu=anim]')).toBeNull();
     expect(p.root.querySelector('.pk-body').textContent).not.toMatch(/animation|motion|reduced/i);

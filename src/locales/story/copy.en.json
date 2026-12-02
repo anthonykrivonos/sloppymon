@@ -88,7 +88,7 @@
     "museumGardenSpeaker": "Museum garden",
     "groveCutStems": "Two cut stems mark the way to the empty specimen tray.",
     "grovePathClear": "The path is clear. Look for the amber sample just behind the stumps.",
-    "groveNeedsCut": "A specimen tray glints behind the stems. The tag reads “Prune with CUT.” The captain in $t(names:places.vermilion) teaches it. {{directions}}",
+    "groveNeedsCut": "A specimen tray glints behind the stems. The tag reads “Prune with $t(names:moves.cutCaps).” The captain in $t(names:places.vermilion) teaches it. {{directions}}",
     "groveCleared": "You used $t(names:moves.cut). The stems part without disturbing the flower bed. Just behind them sits the museum’s $t(names:items.oldAmber) tray.",
     "amberTangled": "The tray is tangled in saplings. Clear the ribboned grove with $t(names:moves.cut) first.",
     "amberLivesOn": "Our $t(names:items.oldAmber) lives on in your $t(names:species.aerodactyl).",

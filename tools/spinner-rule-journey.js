@@ -19,6 +19,7 @@ import { createSpinner, manualSpinnerStep } from '../src/spinners/motion.js';
 import { b1Walk } from '../src/spinners/board.js';
 import { spinnerEnvelope, spinnerStand, usesSpinnerLayout } from '../src/spinners/save.js';
 import { spinnerRoutes } from './qa-spinners.js';
+import { itemName } from '../src/locales/names/index.js';
 const check = (v, msg) => {
   if (!v) throw Error(msg);
 };
@@ -151,6 +152,8 @@ export async function ruleJourney() {
     for (let v = end; v; v = prev.get(id(...v))) path.unshift(v);
     for (const v of path.slice(1)) await walk(v[0] * grid, v[1] * grid, 0.085);
   }
+  // A prompt that names an item is matched with the item's name read from the catalog.
+  const prompt = (text) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   async function use(pattern, company = false) {
     const obj = (company ? r.cast : r.spots).find((v) =>
       pattern.test(company ? v.id || v.hideoutFight || v.role : v.prompt),
@@ -218,7 +221,7 @@ export async function ruleJourney() {
   await spins.b2Bank();
   await use(/Enter the lift/);
   await use(/Select B4F/);
-  check(n === 7 && msg.includes('Lift Key'), 'Ride opened a locked lift');
+  check(n === 7 && msg.includes(itemName('Lift Key')), 'Ride opened a locked lift'); // the refusal names the key
   saveReload();
   await use(/Leave the lift/);
   check(n === 3, 'Cab returned to wrong floor');
@@ -234,7 +237,7 @@ export async function ruleJourney() {
     'Key automatically granted',
   );
   saveReload();
-  await use(/Pick up the Lift Key/);
+  await use(prompt(`Pick up the ${itemName('Lift Key')}`));
   state('west floor pickup');
   await use(/Up to B3F/);
   await spins.b3Back();
@@ -250,7 +253,7 @@ export async function ruleJourney() {
   saveReload();
   check(!f.silphScope && r.spots.some((s) => s.action === 'hideout-scope'), 'Lost pending Scope');
   state('east boss win; Scope still on floor');
-  await use(/Pick up the Silph Scope/);
+  await use(prompt(`Pick up the ${itemName('Silph Scope')}`));
   saveReload();
   check(
     f.silphScope && !r.spots.some((s) => s.action === 'hideout-scope'),

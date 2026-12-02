@@ -15,6 +15,7 @@ import { floorsOf, interiorFor } from '../src/interiors.js';
 import { roomFree } from '../src/roomwalk.js';
 import { registerInduction } from '../src/hall-record.js';
 
+import * as N from '../src/locales/names/index.js';
 const id = 'legendary-mewtwo',
   cave = 'cerulean-cave',
   seal = sites.find((s) => s.id === id);
@@ -67,9 +68,9 @@ test('the west-bank seal remains discoverable but eight badges and four League w
   const before = serialize(g);
   expect(querySite(g, f, id)).toMatchObject({
     visible: true,
-    prompt: 'Read the Cerulean Cave seal',
+    prompt: `Read the ${N.placeName('Cerulean Cave')} seal`,
   });
-  expect(useSite(g, f, id).text).toContain('Hall of Fame');
+  expect(useSite(g, f, id).text).toContain(N.term('hallOfFame'));
   expect(useSite(g, f, id).room).toBeUndefined();
   expect(useSite(g, f, id).encounter).toBeUndefined();
   expect(expeditionRoom(deserialize(before), cave)).toBeNull();
@@ -123,7 +124,7 @@ test('legacy outcomes, including an old caught-only record, retire the model, it
     g = deserialize(save);
     const f = fieldBook({ induction: hall, discoveries: [id] });
     const { room } = useSite(g, f, id);
-    expect(querySite(g, f, id).prompt).toBe('Enter Cerulean Cave');
+    expect(querySite(g, f, id).prompt).toBe(`Enter ${N.placeName('Cerulean Cave')}`);
     const original = interiorFor(room, 2).cast[0],
       r = presentFloor(room, 2);
     expect(r.cast).toHaveLength(0);

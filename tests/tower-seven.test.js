@@ -27,6 +27,7 @@ import { mapCue, encounterCue } from '../src/music/cues.js';
 import { roomGuest, opposingCast } from '../src/cast/identity.js';
 import { auditTower, tower } from '../tools/tower7-geometry.js';
 import old from '../tools/tower7-03-examples.json';
+import * as N from '../src/locales/names/index.js';
 const fresh = () => {
   const g = createGame();
   interact(g, 'mart');
@@ -286,7 +287,7 @@ test('6F identifies an uncapturable Marowak only with the Scope; 7F approach, ba
   expect(g.flags.fujiHome || g.flags.flute).toBe(false);
   expect(s.l.step({ x: 0, z: 2 }, { x: 0, z: 1.55 }, room(7))).toBe(false);
   s.l.act('company', { role: 'fuji' });
-  expect(s.msg.speaker).toBe('Mr. Fuji');
+  expect(s.msg.speaker).toBe(N.personName('Mr. Fuji'));
   expect(s.trips).toBe(0);
   s.l.finishEscort();
   s.l.finishEscort();

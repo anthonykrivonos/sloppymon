@@ -35,6 +35,7 @@ import { bindHideout } from '../src/hideout.js';
 import { fromNewerEdition, journeyStore, JOURNEY, PREVIOUS } from '../src/journey-store.js';
 import { auditSpinners, projection, sampleRides } from '../tools/spinner-audit.js';
 import old from './fixtures/spinner-celadon03.json';
+import * as N from '../src/locales/names/index.js';
 const b = buildings.find((b) => b.id === 'game-corner'),
   room = (n) => interiorFor(b, n),
   pos = (c, r) => center(c, r),
@@ -411,7 +412,7 @@ test('cab Leave returns to a real B2 landing with or without its key; no spinner
     const before = serialize(g);
     if (!g.flags.liftKey) {
       expect(h.act('spot', { action: 'floor', floor: 6 })).toBe(true);
-      expect(text).toContain('Lift Key');
+      expect(text).toContain(N.itemName('Lift Key'));
     }
     h.act('spot', { action: 'lift-back' });
     expect(dest).toMatchObject({ floor: 3, arrive: landing(3, 'lift') });

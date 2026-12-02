@@ -13,6 +13,7 @@ import {
 import { people, buildings } from '../src/atlas.js';
 import * as rooms from '../src/interiors.js';
 
+import * as N from '../src/locales/names/index.js';
 const ready = () => {
   const game = createGame();
   game.flags.dex = true;
@@ -51,7 +52,7 @@ test('a place can name an ordinary trainer, and only a sound one', () => {
 test('an ordinary trainer fights once, pays out and remembers', () => {
   registerTrainer({ id: 'test-camper', name: 'Camper Liam', team: [['Geodude', 9]], payout: 180 });
   const novice = createGame();
-  expect(interact(novice, 'test-camper').text).toMatch(/Sloppydex/);
+  expect(interact(novice, 'test-camper').text).toContain(N.term('dex'));
   expect(novice.battle).toBeNull();
   const game = ready(),
     money = game.money;
@@ -59,7 +60,7 @@ test('an ordinary trainer fights once, pays out and remembers', () => {
   expect(game.battle.trainer).toBe('Camper Liam');
   expect(game.battle.enemy.species).toBe('Geodude');
   // A trainer's SloppyMon cannot be caught and the fight cannot be fled.
-  expect(battleAction(game, { type: 'ball' }, () => 0).text).toMatch(/already has a Trainer/);
+  expect(battleAction(game, { type: 'ball' }, () => 0).text).toContain(`already has a ${N.term('trainer')}`);
   expect(battleAction(game, { type: 'run' }, () => 0).text).toMatch(/cannot be fled/);
   expect(game.battle.enemy.species).toBe('Geodude');
   // Electric moves do nothing to Geodude, so Pikachu wins this one with Quick Attack.
@@ -144,7 +145,7 @@ test('a trainer may hand over a SloppyMon to whoever beats them, once', () => {
   for (let turn = 0; turn < 40 && game.battle; turn++)
     said = battleAction(game, { type: 'move', index: 0 }, () => 0.5).text;
   expect(game.battle).toBeNull();
-  expect(said).toMatch(/entrusted you with Hitmonchan/);
+  expect(said).toContain(`entrusted you with ${N.speciesName('Hitmonchan')}`);
   expect(game.party.map((m) => m.species)).toEqual(['Pikachu', 'Hitmonchan']);
   expect(game.party[1].level).toBe(20);
   expect(game.dex.caught).toContain('Hitmonchan');

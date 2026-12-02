@@ -13,6 +13,7 @@ import {
 import { grantXp } from '../src/core/state.js';
 import { partyPage } from '../src/ui/roster.js';
 
+import * as N from '../src/locales/names/index.js';
 const open = () => true;
 const rat = (nature = 'Bold') => wildIndividual('Rattata', 'route1', -0.3, 64.1, 2, nature);
 const relative = (e, dx, dz) => ({ x: e.baseX + dx, z: e.baseZ + dz });
@@ -184,7 +185,7 @@ test('field temperament survives mid-battle save, capture, growth, PC and reload
   expect(g.box[0].temperament).toBe('Bold');
   swapBox(g, 0);
   expect(partyPage(g, { member: 1, section: 'summary' })).toContain(
-    'Field temperament</small><strong>Bold',
+    `Field temperament</small><strong>${N.temperamentName('Bold')}`,
   );
   g.party[1].temperament = 'fake';
   expect(deserialize(serialize(g)).party[1]).not.toHaveProperty('temperament');

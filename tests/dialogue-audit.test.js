@@ -73,7 +73,9 @@ test('the production scan matches the checked-in inventory, independent of other
     expect(ids.has(id), id).toBe(true);
   expect(rows.find(r => r[0] === 'field/mr-fuji/tower-quiet/result')[2]).toBe('guard');
   expect(rows.find(r => r[0] === 'lavender/home-fuji/first').slice(2,4)).toEqual(['line', 'Mr. Fuji']);
-  expect(rows.find(r => r[0] === 'celadon/scope/pickup').slice(1,4)).toEqual(['system','line','Silph Scope']);
+  // The inventory is built with neutral names (tools/dialogue-audit/neutral-names.js): a name that
+  // is shown is recorded as the catalog entry it comes from, so no rename moves a row.
+  expect(rows.find(r => r[0] === 'celadon/scope/pickup').slice(1,4)).toEqual(['system','line','‹items.silphScope›']);
   for (const r of rows) {
     expect(r).toHaveLength(7);
     expect(r[3].length).toBeGreaterThan(0);

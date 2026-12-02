@@ -412,7 +412,7 @@ export function gym(g, o) {
     double: true,
   });
   steps(f, 0, 2.53, tint(base, cream, 0.35), 3, 0.26);
-  plaque(f, titleOf(o) || `${key} ${term('gym')}`, -2.04, 1.06, 0.234, 1.58, 0.26, '#394342');
+  plaque(f, titleOf(o) || term('gym'), -2.04, 1.06, 0.234, 1.58, 0.26, '#394342'); // a hall without a label says only what it is
   ({
     pewter: rockHall,
     cerulean: waterHall,

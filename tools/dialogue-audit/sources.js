@@ -12,6 +12,9 @@ const rootFile = (f) => f.replace(/^src\//, '').replace(/\.(?:m?js|json)$/, '');
 // as the literal it replaced: it is inventoried by the English it produces.
 let bound = new Map();
 const fixed = (n) => (n ? staticCopy(n, bound) : undefined);
+// What a call names whatever it says today: the ID given to a name lookup or the key given to
+// copy(). Rows are classified by this, never by the English a name shows.
+const named = (n) => (n?.type === 'CallExpression' && n.arguments[0]?.type === 'Literal' ? n.arguments[0].value : undefined);
 const children = (n) =>
   Object.values(n).flatMap((v) =>
     Array.isArray(v) ? v.filter((k) => k?.type) : v?.type ? [v] : [],
@@ -185,9 +188,9 @@ export function scanSources(root, add) {
           E(
             'dialog',
             ref(a[0]),
-            fn === 'fight' || fixed(a[0]) === 'Save'
+            fn === 'fight' || named(a[0]) === 'save.heading'
               ? 'system'
-              : (fn === 'service' && raw(n).includes('filed')) || fixed(a[0]) === 'Ferry captain'
+              : (fn === 'service' && raw(n).includes('filed')) || named(a[0]) === 'Ferry captain'
                 ? 'fan'
                 : 'narrative',
             a[1],
@@ -195,7 +198,7 @@ export function scanSources(root, add) {
           if (
             file === 'src/main.js' &&
             fn === 'talk' &&
-            fixed(a[0]) === 'Ferry captain' &&
+            named(a[0]) === 'Ferry captain' &&
             fixed(a[1])
           )
             add(

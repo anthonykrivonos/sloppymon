@@ -4,7 +4,6 @@ import {
   buildings,
   people,
   props,
-  townById,
   routes,
   height,
   deckHeight,
@@ -369,7 +368,6 @@ export function createSets(scene, low) {
   };
   for (let i = 0; i < 41; i++) rng();
   for (const b of buildings) {
-    const t = townById[b.town];
     place(
       'b:' + b.id,
       () =>
@@ -400,7 +398,7 @@ export function createSets(scene, low) {
         b.kind === 'lab'
           ? copy('setpieces.labSign')
           : b.kind === 'gym'
-            ? t.name.split(' ')[0] + ' Gym'
+            ? b.label // the gym's own place ID (`Pewter Gym`), never one made from the town's name
             : b.kind === 'center'
               ? 'SloppyMon Center'
               : b.kind === 'mart'

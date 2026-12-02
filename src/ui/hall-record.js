@@ -9,7 +9,7 @@ export function hallPage(game, info) {
   if (!game.flags?.champion)
     return `<p class="pk-question">${esc(copy('hall.notChampion'))}</p>`;
   const record = info.field?.induction;
-  const header = `<header class="pk-hall-head">${ball()}<div><small>${esc(copy('hall.league', { place: placeName('Indigo Plateau').toUpperCase(), region: term('kanto').toUpperCase() }))}</small><h3>${esc(copy('hall.title', { trainer: trainerName(game, info) }))}</h3></div></header>`;
+  const header = `<header class="pk-hall-head">${ball()}<div><small>${esc(copy('hall.league', { place: placeName('Indigo Plateau').toUpperCase(), region: term('kanto').toUpperCase(), league: term('league').toUpperCase() }))}</small><h3>${esc(copy('hall.title', { trainer: trainerName(game, info) }))}</h3></div></header>`;
   if (!record)
     return `${header}<p class="pk-footnote">${esc(copy('hall.oldSave'))}</p>`;
   const team = record.team

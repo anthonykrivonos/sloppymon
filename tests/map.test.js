@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { createAtlasArt, survey } from '../src/ui/atlas.js';
 import { atlas, shore, towns, routes } from '../src/atlas.js';
 
+import * as N from '../src/locales/names/index.js';
 const { bounds } = atlas,
   mapXY = (x, z) => [
     34 + Math.min(1, Math.max(0, (x - bounds.minX) / (bounds.maxX - bounds.minX))) * 550,
@@ -38,7 +39,7 @@ test('the map still draws without a shoreline to survey', () => {
     surveyed = createAtlasArt({ ...atlas, shore })(state, { visited: ['pallet'] }, 'pallet');
   for (const html of [plain, surveyed]) {
     expect(html).toContain('fu-at-land');
-    expect(html).toContain('Pallet');
+    expect(html).toContain(N.placeName('Pallet Town'));
   }
   expect(surveyed.length).toBeGreaterThan(plain.length);
 });

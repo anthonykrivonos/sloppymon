@@ -16,6 +16,7 @@ import {
   switchLead,
 } from '../src/core/game.js';
 
+import * as N from '../src/locales/names/index.js';
 // A real player path: never edit HP, levels, items, flags, trainer teams or battle results.
 // The small pilot consults the same move/party data a player has, then uses the public commands.
 function bestMove(mon, foe) {
@@ -130,7 +131,7 @@ function campaign(seed) {
   const stops = ['forest', 'mountain', 'cave', 'meadow', 'marsh', 'meadow', 'island', 'plateau'];
   for (let i = 0; i < GYMS.length; i++) {
     const gym = GYMS[i];
-    expect(objective(s)).toContain(gym.name);
+    expect(objective(s)).toContain(N.personName(gym.name));
     challenge(gym.id, gym.team, stops[i]);
     expect(s.badges).toEqual(BADGES.slice(0, i + 1));
     const money = s.money;
@@ -151,13 +152,13 @@ function campaign(seed) {
   expect(s.party).toHaveLength(6);
   for (let i = 0; i < LEAGUE.length; i++) {
     const who = LEAGUE[i];
-    expect(objective(s)).toContain(who.name);
+    expect(objective(s)).toContain(N.personName(who.name));
     challenge('league', who.team, 'plateau');
     expect(s.flags.leagueStep).toBe(i + 1);
   }
   expect(s.flags.champion).toBe(true);
   expect(interact(s, 'league').started).not.toBe(true);
-  expect(objective(s)).toContain('Champion');
+  expect(objective(s)).toContain(N.term('champion'));
   expect(deserialize(serialize(s))).toEqual(s);
   expect(practice, 'this compact campaign must not require a grind').toBeLessThanOrEqual(23);
   expect(retries).toBeLessThanOrEqual(7);

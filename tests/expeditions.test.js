@@ -25,6 +25,7 @@ import {
 } from '../src/core/game.js';
 import { joinParty } from '../src/core/state.js';
 
+import * as N from '../src/locales/names/index.js';
 function register(game = createGame()) {
   interact(game, 'mart');
   interact(game, 'oak');
@@ -124,14 +125,14 @@ for (const [choice, species, other] of [
     expect(querySite(g, f, a).visible).toBe(false);
     expect(querySite(g, f, b).visible).toBe(false);
     expect(useSite(g, f, b).item).toBeUndefined();
-    expect(useSite(g, f, lab).text).toContain('Sloppydex');
+    expect(useSite(g, f, lab).text).toContain(N.term('dex'));
     expect(f.moonRevived).toBeUndefined();
     register(g);
     [g, f] = reload(packet(g, f));
     const result = useSite(g, f, lab);
     expect(result.gift).toBe(species);
     expect(result.destination).toBe('party');
-    expect(result.text).toContain(species);
+    expect(result.text).toContain(N.speciesName(species));
     expect(own(g, species)).toHaveLength(1);
     expect(own(g, species)[0]).toEqual(createMonster(species, 25));
     expect(g.dex.caught).toContain(species);
@@ -155,8 +156,8 @@ test('Bill’s ticket → punched berth → captain’s Cut → cleared grove �
   expect(querySite(g, f, amber).visible).toBe(false);
   for (const id of [captain, grove, amber, berth, lab]) expect(useSite(g, f, id).ok).not.toBe(true);
   expect(f).toEqual({});
-  expect(useSite(g, f, berth).text).toContain('Bill');
-  expect(useSite(g, f, grove).text).toContain('Vermilion');
+  expect(useSite(g, f, berth).text).toContain(N.personName('Bill'));
+  expect(useSite(g, f, grove).text).toContain(N.placeName('Vermilion'));
   expect(useSite(g, f, ticket).item).toBe('S.S. Ticket');
   expect(useSite(g, f, ticket).item).toBeUndefined();
   expect(useSite(g, f, captain).ok).not.toBe(true);
@@ -165,7 +166,7 @@ test('Bill’s ticket → punched berth → captain’s Cut → cleared grove �
   expect(querySite(g, f, captain).visible).toBe(true);
   expect(useSite(g, f, captain).item).toBe('HM01 Cut');
   expect(useSite(g, f, captain).item).toBeUndefined();
-  expect(querySite(g, f, grove).prompt).toContain('Cut');
+  expect(querySite(g, f, grove).prompt).toContain(N.moveName('Cut'));
   expect(querySite(g, f, amber).visible).toBe(false);
   expect(useSite(g, f, grove).ok).toBe(true);
   [g, f] = reload(packet(g, f));
@@ -193,11 +194,11 @@ test('a trainer carrying two specimens can revive both separately, including aft
   let g = register(),
     f = {};
   for (const id of [ticket, berth, captain, grove, amber, 'fossil-dome']) useSite(g, f, id);
-  expect(querySite(g, f, lab).prompt).toContain('Dome');
-  expect(useSite(g, f, lab).text).toContain('Old Amber');
+  expect(querySite(g, f, lab).prompt).toContain(N.itemName('Dome Fossil'));
+  expect(useSite(g, f, lab).text).toContain(N.itemName('Old Amber'));
   expect(own(g, 'Kabuto')).toHaveLength(1);
   [g, f] = reload(packet(g, f));
-  expect(querySite(g, f, lab).prompt).toContain('Old Amber');
+  expect(querySite(g, f, lab).prompt).toContain(N.itemName('Old Amber'));
   expect(useSite(g, f, lab).gift).toBe('Aerodactyl');
   expect(own(g, 'Aerodactyl')).toHaveLength(1);
   expect(useSite(g, f, lab).gift).toBeUndefined();
@@ -213,7 +214,7 @@ for (const alreadyHasFlute of [false, true]) {
       potions = g.bag.potions;
     expect(querySite(g, f, fuji).visible).toBe(false);
     expect(useSite(g, f, fuji).item).toBeUndefined();
-    expect(useSite(g, f, bell).text).toContain('Silph Scope');
+    expect(useSite(g, f, bell).text).toContain(N.itemName('Silph Scope'));
     expect(f).toEqual({});
     expect(useSite(g, f, scope).item).toBeUndefined();
     expect(f.silphScope).toBeUndefined(); // The street notice is not an item dispenser.
@@ -267,7 +268,7 @@ for (const [species, biome, level] of [
         interactionId = cast[0].encounter;
       } else {
         expect(r).toMatchObject({ interactionId: id, encounter: { species, biome, level } });
-        expect(r.text).toContain(species);
+        expect(r.text).toContain(N.speciesName(species));
         interactionId = r.interactionId;
       }
       expect(g.battle).toBeNull();

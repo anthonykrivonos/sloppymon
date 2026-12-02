@@ -21,6 +21,7 @@ import {
 import { careFee, CARE_MAX } from '../src/core/daycare.js';
 import { grantXp } from '../src/core/state.js';
 import { dayCarePage } from '../src/ui/daycare.js';
+import * as N from '../src/locales/names/index.js';
 const reload = (s) => deserialize(serialize(s));
 const options = () => {
   const s = createGame();
@@ -49,13 +50,13 @@ test('same-species guests are identifiable by slot and known field temperament, 
   s.party[1].temperament = 'Bold';
   s.party[2].temperament = 'Curious';
   const offered = dayCarePage(s, {});
-  expect(offered).toContain('Party slot 2 · Field temperament: Bold');
-  expect(offered).toContain('Party slot 3 · Field temperament: Curious');
+  expect(offered).toContain(`Party slot 2 · Field temperament: ${N.temperamentName('Bold')}`);
+  expect(offered).toContain(`Party slot 3 · Field temperament: ${N.temperamentName('Curious')}`);
   expect(dayCarePage(s, { section: 'care-confirm', careSlot: 2 })).toContain(
-    'Party slot 3 · Field temperament: Curious',
+    `Party slot 3 · Field temperament: ${N.temperamentName('Curious')}`,
   );
   boardPartner(s, 2);
-  expect(dayCarePage(reload(s), {})).toContain('Field temperament: Curious');
+  expect(dayCarePage(reload(s), {})).toContain(`Field temperament: ${N.temperamentName('Curious')}`);
   expect(dayCarePage(reload(s), {})).not.toContain('Field temperament: Bold');
 });
 
@@ -72,7 +73,7 @@ test('all four lobbies lead to a walkable two-ended passage; both stair landings
       path = interiorFor(b, 2),
       down = lobby.spots.find((s) => s.floor === 2);
     expect(floorsOf(b)).toBe(2);
-    expect(down.prompt).toContain(`Route ${other}`);
+    expect(down.prompt).toContain(N.placeName(`Route ${other}`));
     expect(path.exit).toBeNull();
     expect(path.spots).toHaveLength(2);
     expect(path.label).toContain(start < other ? `${start}–${other}` : `${other}–${start}`);

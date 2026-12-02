@@ -17,6 +17,7 @@ import { bindHideout } from '../src/hideout.js';
 import { buildings } from '../src/atlas.js';
 import { interiorFor, trainersIn, floorsOf } from '../src/interiors.js';
 import { keyItems } from '../src/ui/roster.js';
+import * as N from '../src/locales/names/index.js';
 const addr = buildings.find((b) => b.id === 'game-corner');
 const load = (g) => deserialize(serialize(g)),
   ready = () => {
@@ -209,7 +210,7 @@ test('elevator has the three Yellow stops; no key, no travel; the cabin can be l
     d.reload();
     expect(d.f.hideoutLiftFrom).toBe(from);
     expect(spot(d, 7, 'B4')).toBe(true);
-    expect(d.text[1]).toContain('Lift Key');
+    expect(d.text[1]).toContain(N.itemName('Lift Key'));
     spot(d, 7, 'back');
     expect(d.loc[1]).toBe(from);
   }

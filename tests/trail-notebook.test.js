@@ -5,6 +5,7 @@ import { fieldBook } from '../src/fieldbook.js';
 import { createObserver, fileSurvey, pageCount, readSurvey } from '../src/trail-survey.js';
 import { studySight } from '../src/survey-sight.js';
 import { notebookPage } from '../src/ui/trail-notebook.js';
+import * as N from '../src/locales/names/index.js';
 const bold = { temperament: 'Bold', species: 'Rattata', behavior: 'chase', speed: 3 },
   curious = { temperament: 'Curious', species: 'Rattata', behavior: 'follow', speed: 1.2 },
   timid = { temperament: 'Timid', species: 'Caterpie', behavior: 'flee', speed: 1 },
@@ -136,10 +137,10 @@ test('the notebook presents leads, individual field records and the filed seal d
   for (const e of [bold, curious, timid, calm]) view(o, b, e);
   let html = notebookPage({ field: { survey: b } });
   expect(html).toContain('4 / 4 field notes');
-  expect(html).toContain('Ready for Oak');
-  expect(html).toContain('A Rattata gave chase.');
-  expect(html).toContain('A Rattata followed at a distance.');
+  expect(html).toContain(`Ready for ${N.personName('Oak')}`);
+  expect(html).toContain(`A ${N.speciesName('Rattata')} gave chase.`);
+  expect(html).toContain(`A ${N.speciesName('Rattata')} followed at a distance.`);
   b.filed = true;
   html = notebookPage({ field: { survey: b } });
-  expect(html).toContain('Filed by Professor Oak');
+  expect(html).toContain(`Filed by ${N.personName('Professor Oak')}`);
 });

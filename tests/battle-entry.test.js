@@ -13,6 +13,7 @@ import { createBattleEntry } from '../src/presentation/battle-entry.js';
 import { fieldFlute, towerStair } from '../src/lavender.js';
 import { sleepers, rocketId } from '../src/core/lavender-sites.js';
 
+import * as N from '../src/locales/names/index.js';
 test('all leaders and League members are named from the actual bout; no unseen roster, plot or outcome', () => {
   for (const [n, t] of [...GYMS, ...LEAGUE].entries()) {
     const s = createGame();
@@ -23,10 +24,10 @@ test('all leaders and League members are named from the actual bout; no unseen r
     interact(s, n < 8 ? t.id : 'league');
     const raw = serialize(s),
       slate = battleSlate(s.battle, 'test location');
-    expect(slate.name).toBe(t.name);
+    expect(slate.name).toBe(N.personName(t.name));
     expect(slate.kind).toBe(n < 8 ? 'gym' : n === 12 ? 'champion' : 'league');
-    expect(slate.detail).toContain(s.battle.enemy.species);
-    expect(slate.location).toBe(n < 8 ? t.city + ' Gym' : 'Indigo League');
+    expect(slate.detail).toContain(N.speciesName(s.battle.enemy.species));
+    expect(slate.location).toBe(N.placeName(n < 8 ? t.city + ' Gym' : 'Indigo League')); // the place ID, shown
     expect(Object.keys(slate).sort()).toEqual(['category', 'detail', 'kind', 'location', 'name']);
     expect(serialize(s)).toBe(raw);
   }
@@ -46,7 +47,7 @@ test('ordinary trainer, rival, Rocket, wild and stationary entrants use the actu
     interact(s, id);
     const p = battleSlate(s.battle, 'Field');
     expect(p.kind).toBe(kind);
-    expect(p.name).toBe(s.battle.trainer || s.battle.enemy.species);
+    expect(p.name).toBe(s.battle.trainer ? N.displayName(s.battle.trainer) : N.speciesName(s.battle.enemy.species));
   }
   s.flags.flute = true;
   for (const site of sleepers) {
@@ -54,19 +55,19 @@ test('ordinary trainer, rival, Rocket, wild and stationary entrants use the actu
     Object.assign(s.player, {x:site.x + 1.9, z:site.z});
     expect(interact(s, site.id).started).toBeUndefined();
     expect(fieldFlute(s).started).toBe(true);
-    expect(battleSlate(s.battle, 'Field')).toMatchObject({kind:'event', name:'Snorlax', location:'Sloppy Flute encounter', detail:'Lv. 30'});
+    expect(battleSlate(s.battle, 'Field')).toMatchObject({kind:'event', name:N.speciesName('Snorlax'), location:`${N.itemName('Sloppy Flute')} encounter`, detail:'Lv. 30'});
   }
   s.battle = null; s.flags.towerSpirit = false;
   expect(towerStair(s, {silphScope:true}).started).toBe(true);
-  expect(battleSlate(s.battle, 'SloppyMon Tower')).toMatchObject({kind:'event', name:'Marowak', location:'SloppyMon Tower'});
+  expect(battleSlate(s.battle, 'SloppyMon Tower')).toMatchObject({kind:'event', name:N.speciesName('Marowak'), location:'SloppyMon Tower'});
   s.battle = null;
   encounter(s, 'route1', () => 0.27, 'Rattata');
   // The trainer may stand within a coarse town radius when interacting across Route 1's boundary.
   expect(battleSlate(s.battle, 'Pallet Town')).toEqual({
     kind: 'wild',
     category: 'Wild encounter',
-    name: 'Rattata',
-    location: 'Route 1',
+    name: N.speciesName('Rattata'),
+    location: N.placeName('Route 1'),
     detail: 'Lv. ' + s.battle.enemy.level,
   });
   s.battle = null;

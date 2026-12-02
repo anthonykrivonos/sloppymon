@@ -9,7 +9,10 @@
 //   --map names a JSON list of [from, to] pairs. After a rename of internal IDs, each pair is
 //   applied to the id, speaker and context of the base rows, so that the comparison shows that
 //   only the IDs moved and every digest of delivered English is the same.
+// The inventory is built with neutral names (tools/dialogue-audit/neutral-names.js), so a base
+// from before that (commits up to the ID migration) cannot be compared with the tree any more.
 // Exit code 1 when any delivered row was added, removed or changed.
+import './dialogue-audit/neutral-names.js'; // first: the inventory is built with neutral names
 import { readFileSync } from 'node:fs';
 import { buildInventory } from './dialogue-audit/inventory.js';
 import { root } from './copy-catalog.js';

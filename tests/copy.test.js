@@ -35,6 +35,8 @@ import { bindLavender } from '../src/lavender.js';
 import { specimenHabitats, specimenTypes } from '../src/specimen.js';
 import { battleSlate } from '../src/presentation/battle-slate.js';
 
+import * as N from '../src/locales/names/index.js';
+import { composites } from './composites.js';
 const {
   NAME_KEYS,
   SPECIES_KEYS,
@@ -73,9 +75,9 @@ describe('the message reader', () => {
     },
   );
   test('fills {{value}}, picks plurals and resolves a name from another area', () => {
-    expect(probe.copy('greet.hello', { who: 'Red' })).toBe('Hello Red, meet Pikachu!');
-    expect(probe.copy('greet.caught', { count: 1 })).toBe('1 SloppyMon caught');
-    expect(probe.copy('greet.caught', { count: 3 })).toBe('3 SloppyMon were caught');
+    expect(probe.copy('greet.hello', { who: 'Red' })).toBe(`Hello Red, meet ${N.speciesName('Pikachu')}!`);
+    expect(probe.copy('greet.caught', { count: 1 })).toBe(`1 ${N.term('sloppymon')} caught`);
+    expect(probe.copy('greet.caught', { count: 3 })).toBe(`3 ${N.term('sloppymon')} were caught`);
     expect(probe.copy('greet.plain')).toBe('OAK: That one. a.b');
     expect(probe.has('greet.caught')).toBe(true);
     expect(probe.has('greet.nothing')).toBe(false);
@@ -96,11 +98,16 @@ describe('the message reader', () => {
     expect(() => createMessages('probe3', { a: { b: 1 } })).toThrow('must be a string');
   });
   test('an in-memory override changes what is read and can be undone', () => {
+    const was = speciesName('Pikachu');
+    expect(was).not.toBe('Sparky');
     const undo = overrideCopy({ 'names:species.pikachu': 'Sparky' });
-    expect(probe.copy('greet.hello', { who: 'Red' })).toBe('Hello Red, meet Sparky!');
-    expect(speciesName('Pikachu')).toBe('Sparky');
-    undo();
-    expect(speciesName('Pikachu')).toBe('Pikachu');
+    try {
+      expect(probe.copy('greet.hello', { who: 'Red' })).toBe('Hello Red, meet Sparky!');
+      expect(speciesName('Pikachu')).toBe('Sparky');
+    } finally {
+      undo();
+    }
+    expect(speciesName('Pikachu')).toBe(was);
     expect(() => overrideCopy({ 'names:species.missingno': 'x' })).toThrow('Missing en copy');
   });
 });
@@ -200,12 +207,12 @@ describe('what the game reads', () => {
 });
 
 describe('the names catalog', () => {
-  test('every ID maps to an existing entry, and English names are the IDs they replaced', () => {
+  test('every ID maps to an existing entry that says something; an ID is never assumed to be its name', () => {
     for (const [group, map] of Object.entries(NAME_KEYS))
       for (const [id, path] of Object.entries(map)) {
         expect(names.has(path), `${group} "${id}" → ${path}`).toBe(true);
-        // Bag keys, key-item ids, type and status ids are codes; every other ID is the English name.
-        if (!['items', 'types', 'statuses'].includes(group)) expect(names.copy(path), `${group} "${id}"`).toBe(id);
+        // What the entry says is the catalog's business: only that it says something.
+        expect(names.copy(path).trim().length, `${group} "${id}"`).toBeGreaterThan(0);
       }
     expect(Object.keys(SPECIES_KEYS)).toHaveLength(151);
     expect(Object.keys(MOVE_KEYS)).toHaveLength(165);
@@ -217,57 +224,62 @@ describe('the names catalog', () => {
     expect(MOVE_KEYS['Thunder Shock']).toBe('moves.thunderShock');
     expect(PERSON_KEYS['Bug Catcher Ashby']).toBe('trainers.bugCatcherAshby');
   });
-  test('the display lookups say what the game said before', () => {
-    expect(speciesName('Pikachu')).toBe('Pikachu');
-    expect(moveName('Soft-Boiled')).toBe('Soft-Boiled');
-    expect([itemName('balls'), itemName('potions'), itemName('Sloppy Ball')]).toEqual(['Sloppy Ball', 'Potion', 'Sloppy Ball']);
-    expect(itemName('balls')).toBe(SHOP.balls.name);
-    expect(itemName('potions')).toBe(SHOP.potions.name);
-    expect(['map', 'parcel', 'flute', 'ticket', 'cut', 'lift-key', 'scope', 'helix', 'dome', 'amber'].map(itemName)).toEqual([
-      'Town Map', 'Oak’s Parcel', 'Sloppy Flute', 'S.S. Ticket', 'HM01 · Cut', 'Lift Key', 'Silph Scope', 'Helix Fossil', 'Dome Fossil', 'Old Amber',
-    ]);
-    expect([typeName('electric'), typeName('typeless')]).toEqual(['Electric', 'Typeless']);
-    expect([statusName('sleep'), statusCode('sleep'), statusCode('fainted')]).toEqual(['sleep', 'SLP', 'FNT']);
-    expect(temperaments.map(temperamentName)).toEqual([...temperaments]);
-    expect([badgeName('Boulder Badge'), badgeShortName('Boulder Badge')]).toEqual(['Boulder Badge', 'Boulder']);
-    expect(GYMS.map((g) => badgeShortName(g.badge))).toEqual(GYMS.map((g) => g.badge.replace(' Badge', '')));
-    expect(personName('Professor Oak')).toBe('Professor Oak');
-    expect(personName('Chansey')).toBe('Chansey'); // a SloppyMon standing in a room
-    expect(trainerClassName('Bug Catcher')).toBe('Bug Catcher');
-    expect(placeName('Route 24 · Nugget Bridge')).toBe('Route 24 · Nugget Bridge');
-    expect([term('sloppymon'), term('ball'), term('dex'), term('monCenter'), term('mart'), term('teamRocket'), term('currency')]).toEqual([
-      'SloppyMon', 'Sloppy Ball', 'Sloppydex', 'SloppyMon Center', 'Sloppy Mart', 'Team Rocket', '₽',
-    ]);
+  test('each lookup reads the catalog entry its ID is registered under', () => {
+    const at = (path) => names.copy(path); // what the catalog says today, whatever that is
+    expect(speciesName('Pikachu')).toBe(at('species.pikachu'));
+    expect(moveName('Soft-Boiled')).toBe(at('moves.softBoiled'));
+    // A bag key, the shop's name for it and its English ID are three IDs of one entry.
+    expect([itemName('balls'), itemName('potions'), itemName('Sloppy Ball')]).toEqual([at('items.ball'), at('items.potion'), at('items.ball')]);
+    expect(itemName('balls')).toBe(itemName(SHOP.balls.name));
+    expect(itemName('potions')).toBe(itemName(SHOP.potions.name));
+    expect(['map', 'parcel', 'flute', 'ticket', 'cut', 'lift-key', 'scope', 'helix', 'dome', 'amber'].map(itemName)).toEqual(
+      ['Town Map', 'Oak’s Parcel', 'Sloppy Flute', 'S.S. Ticket', 'HM01 · Cut', 'Lift Key', 'Silph Scope', 'Helix Fossil', 'Dome Fossil', 'Old Amber'].map(itemName),
+    );
+    expect([typeName('electric'), typeName('typeless')]).toEqual([at('types.electric'), at('types.typeless')]);
+    // A status has a name and a three-letter tag, each its own entry.
+    expect([statusName('sleep'), statusCode('sleep'), statusCode('fainted')]).toEqual([at('statuses.sleep'), at('statuses.sleepCode'), at('statuses.faintedCode')]);
+    expect(temperaments.map(temperamentName)).toEqual(temperaments.map((t) => at(names.TEMPERAMENT_KEYS[t])));
+    // A badge has its full name and the one word of the Trainer Card.
+    expect([badgeName('Boulder Badge'), badgeShortName('Boulder Badge')]).toEqual([at('badges.boulderBadge'), at('badges.boulder')]);
+    expect(GYMS.map((g) => badgeShortName(g.badge))).toEqual(GYMS.map((g) => at(names.BADGE_KEYS[g.badge].replace(/Badge$/, ''))));
+    expect(personName('Professor Oak')).toBe(at('people.professorOak'));
+    expect(personName('Chansey')).toBe(at('species.chansey')); // a SloppyMon standing in a room
+    expect(trainerClassName('Bug Catcher')).toBe(at('trainerClasses.bugCatcher'));
+    expect(placeName('Route 24 · Nugget Bridge')).toBe(at('places.route24NuggetBridge'));
+    const terms = ['sloppymon', 'ball', 'dex', 'monCenter', 'mart', 'teamRocket', 'currency'];
+    expect(terms.map(term)).toEqual(terms.map((key) => at(`terms.${key}`)));
     expect(displayName('Bookcase')).toBe('Bookcase'); // not a name: shown as written
-    expect(displayName('Mr. Fuji')).toBe('Mr. Fuji');
+    expect(displayName('Mr. Fuji')).toBe(personName('Mr. Fuji'));
   });
   test('everything the rules and the world can name is registered', () => {
-    for (const id of Object.keys(SPECIES)) expect(speciesName(id)).toBe(id);
-    for (const id of [...Object.keys(MOVES), ...Object.keys(MOVE_SCORES)]) expect(moveName(id)).toBe(id);
-    for (const s of Object.values(SPECIES)) for (const t of s.types) expect(typeof typeName(t)).toBe('string');
-    for (const m of Object.values(MOVES)) expect(typeof typeName(m.type)).toBe('string');
-    for (const g of GYMS) expect(badgeName(g.badge)).toBe(g.badge);
-    for (const b of Object.values(BIOMES)) expect(placeName(b.name)).toBe(b.name);
-    for (const t of [...Object.values(TRAINERS), ...towerTrainers]) expect(personName(t.name)).toBe(t.name);
-    for (const [name] of Object.values(oldChannelerAwards)) expect(personName(name)).toBe(name);
-    for (const t of towns) expect(placeName(t.name)).toBe(t.name);
-    for (const r of routes) expect(placeName(r.name)).toBe(r.name);
-    for (const p of people) expect(personName(p.name), p.id).toBe(p.name);
-    for (const s of sites) expect(placeName(s.area), s.id).toBe(s.area);
-    for (const [x, z] of [[0, 96], [0, 70], [132, -100], [-91, -61], [200, -80]]) expect(typeof placeName(placeAt(x, z).name)).toBe('string');
+    // A lookup throws on an ID that is not registered. What each says is not checked here.
+    const said = (text, what) => expect(typeof text === 'string' && text.trim().length > 0, what).toBe(true);
+    for (const id of Object.keys(SPECIES)) said(speciesName(id), id);
+    for (const id of [...Object.keys(MOVES), ...Object.keys(MOVE_SCORES)]) said(moveName(id), id);
+    for (const s of Object.values(SPECIES)) for (const t of s.types) said(typeName(t), t);
+    for (const m of Object.values(MOVES)) said(typeName(m.type), m.type);
+    for (const g of GYMS) said(badgeName(g.badge), g.badge);
+    for (const b of Object.values(BIOMES)) said(placeName(b.name), b.name);
+    for (const t of [...Object.values(TRAINERS), ...towerTrainers]) said(personName(t.name), t.name);
+    for (const [name] of Object.values(oldChannelerAwards)) said(personName(name), name);
+    for (const t of towns) said(placeName(t.name), t.id);
+    for (const r of routes) said(placeName(r.name), r.name);
+    for (const p of people) said(personName(p.name), p.id);
+    for (const s of sites) said(placeName(s.area), s.id);
+    for (const [x, z] of [[0, 96], [0, 70], [132, -100], [-91, -61], [200, -80]]) said(placeName(placeAt(x, z).name), `${x},${z}`);
     // Whoever keeps a room (main.js `noun`) and every speaker ID the scenes pass to a lookup.
     const keepers = /const noun = \{([\s\S]*?)\};/.exec(readFileSync(join(root, 'src/main.js'), 'utf8'))[1];
     const nouns = [...keepers.matchAll(/:\s*'([^']+)'/g)].map((m) => m[1]);
     expect(nouns.length).toBeGreaterThanOrEqual(9);
-    for (const id of nouns) expect(personName(id)).toBe(id);
+    for (const id of nouns) said(personName(id), id);
     const cave = expeditionRoom({ flags: { champion: true }, dex: { caught: [] } }, 'cerulean-cave');
     for (const b of [...buildings, cave]) {
-      expect(placeName(b.label), b.id).toBe(b.label);
+      said(placeName(b.label), b.id);
       for (let floor = 1; floor <= floorsOf(b); floor++) {
         const room = interiorFor(b, floor);
-        expect(placeName(room.label), `${b.id}:${floor}`).toBe(room.label);
-        for (const c of room.cast) expect(personName(c.name), `${b.id}:${floor} ${c.name}`).toBe(c.name);
-        for (const t of trainersIn(b, floor)) expect(personName(t.name), t.id).toBe(t.name);
+        said(placeName(room.label), `${b.id}:${floor}`);
+        for (const c of room.cast) said(personName(c.name), `${b.id}:${floor} ${c.name}`);
+        for (const t of trainersIn(b, floor)) said(personName(t.name), t.id);
       }
     }
   });
@@ -289,6 +301,10 @@ describe('a rename in the names catalog', () => {
     'names:places.viridian': 'Verdant',
     'names:places.pewter': 'Slate',
     'names:people.surge': 'Volt',
+    'names:people.brock': 'Flint',
+    'names:terms.badge': 'Badge',
+    'names:terms.gym': 'Gym',
+    'names:terms.professor': 'Professor',
   };
   const lines = () => {
     const state = deserialize(fixture);
@@ -321,36 +337,38 @@ describe('a rename in the names catalog', () => {
     };
   };
   test('shows everywhere, and leaves IDs, models and the save alone', () => {
-    const before = lines();
-    expect(before.roster).toContain('<strong>Pikachu</strong>');
-    expect(before.moves).toContain('<strong>Thunder Shock</strong>');
-    expect(before.bag).toContain('<b>Potion</b>');
-    expect(before.balls).toContain('<b>Sloppy Ball</b>');
-    expect(before.card).toContain('<span>Pallet Town</span>');
-    expect(before.card).toContain('title="Boulder Badge · Brock"');
-    expect(before.card).toContain('<small>Boulder</small>');
-    expect(before.dex).toContain('<b>Pikachu</b>');
-    expect(before.battle).toBe('What will PIKACHU do?');
-    expect(before.dialogue).toBe('Mr. Fuji: Cubone’s mother can rest now. Come down to my house with me.');
-    expect(before.keyItem).toBe('Oak’s Parcel');
-    expect([before.brand, before.professor, before.town]).toEqual(['SloppyMon', 'Professor Oak', 'Pallet Town']);
-    expect([before.wild.name, before.wild.location]).toEqual(['Pikachu', 'Viridian Forest']);
-    expect([before.gym.name, before.gym.location, before.gym.detail]).toEqual(['Lt. Surge', 'Pewter Gym', 'Pikachu · Lv. 6']);
+    const before = lines(),
+      was = speciesName('Pikachu');
+    expect(before.roster).toContain(`<strong>${N.speciesName('Pikachu')}</strong>`);
+    expect(before.moves).toContain(`<strong>${N.moveName('Thunder Shock')}</strong>`);
+    expect(before.bag).toContain(`<b>${N.itemName('Potion')}</b>`);
+    expect(before.balls).toContain(`<b>${N.itemName('Sloppy Ball')}</b>`);
+    expect(before.card).toContain(`<span>${N.placeName('Pallet Town')}</span>`);
+    expect(before.card).toContain(`title="${N.badgeName('Boulder Badge')} · ${N.personName('Brock')}"`);
+    expect(before.card).toContain(`<small>${N.badgeShortName('Boulder Badge')}</small>`);
+    expect(before.dex).toContain(`<b>${N.speciesName('Pikachu')}</b>`);
+    expect(before.battle).toBe(`What will ${N.speciesName('Pikachu').toUpperCase()} do?`);
+    expect(before.dialogue).toBe(`${N.personName('Mr. Fuji')}: ${N.speciesName('Cubone')}’s mother can rest now. Come down to my house with me.`);
+    expect(before.keyItem).toBe(N.itemName('Oak’s Parcel'));
+    expect([before.brand, before.professor, before.town]).toEqual([N.term('sloppymon'), N.personName('Professor Oak'), N.placeName('Pallet Town')]);
+    expect([before.wild.name, before.wild.location]).toEqual([N.speciesName('Pikachu'), N.placeName('Viridian Forest')]);
+    expect([before.gym.name, before.gym.location, before.gym.detail]).toEqual([N.personName('Lt. Surge'), N.placeName('Pewter Gym'), `${N.speciesName('Pikachu')} · Lv. 6`]);
     // The specimen card shows the catalog's type names in lower case, as it showed the type ids.
-    expect(before.specimen).toBe('electric · fire · flying · Viridian Forest');
-    for (const [id, s] of Object.entries(SPECIES)) expect(specimenTypes(id)).toEqual(s.types);
+    expect(before.specimen).toBe(`${N.typeName('electric').toLowerCase()} · ${N.typeName('fire').toLowerCase()} · ${N.typeName('flying').toLowerCase()} · ${N.placeName('Viridian Forest')}`);
+    for (const [id, s] of Object.entries(SPECIES)) expect(specimenTypes(id)).toEqual(s.types.map((t) => typeName(t).toLowerCase()));
 
-    const undo = overrideCopy(renames);
+    // The composite names (Professor Oak, Pewter Gym …) are stated too: a renamed name reaches them.
+    const undo = overrideCopy({ ...composites, ...renames });
     try {
       const after = lines();
       expect(after.roster).toContain('<strong>Sparky</strong>');
-      expect(after.roster).not.toContain('>Pikachu<');
+      expect(after.roster).not.toContain(`>${was}<`);
       expect(after.roster).toContain('data-model="Pikachu"'); // the model is still looked up by ID
       expect(after.moves).toContain('<strong>Zap</strong>');
       expect(after.bag).toContain('<b>Tonic</b>');
       expect(after.balls).toContain('<b>Catch Ball</b>');
       expect(after.card).toContain('<span>Maple Town</span>');
-      expect(after.card).toContain('title="Pebble Badge · Brock"');
+      expect(after.card).toContain('title="Pebble Badge · Flint"');
       expect(after.card).toContain('<small>Pebble</small>');
       expect(after.dex).toContain('<b>Sparky</b>');
       expect(after.dex).toContain('data-val="Pikachu"'); // the entry is still chosen by ID
@@ -360,7 +378,7 @@ describe('a rename in the names catalog', () => {
       expect([after.brand, after.professor, after.town]).toEqual(['MudMon', 'Professor Elm', 'Maple Town']);
       expect([after.wild.name, after.wild.location]).toEqual(['Sparky', 'Verdant Forest']);
       expect([after.gym.name, after.gym.location, after.gym.detail]).toEqual(['Lt. Volt', 'Slate Gym', 'Sparky · Lv. 6']);
-      expect(after.specimen).toBe('spark · fire · flying · Verdant Forest');
+      expect(after.specimen).toBe(`spark · ${typeName('fire').toLowerCase()} · ${typeName('flying').toLowerCase()} · Verdant Forest`);
       // The save made before the rename loads to the same state, with the same IDs, and is
       // written back byte for byte apart from the save version.
       expect(after.state).toEqual(before.state);
@@ -371,7 +389,7 @@ describe('a rename in the names catalog', () => {
     } finally {
       undo();
     }
-    expect(lines().roster).toContain('<strong>Pikachu</strong>');
+    expect(lines().roster).toContain(`<strong>${was}</strong>`);
   });
   test('a save written before the catalogs existed loads and is written back unchanged, as version 2', () => {
     const state = deserialize(fixture);
@@ -384,7 +402,7 @@ describe('a rename in the names catalog', () => {
     expect(state.party.map((m) => m.species)).toEqual(['Pikachu', 'Mr. Mime', "Farfetch'd", 'Nidoran♀']);
   });
   test('a scripted line read at run time follows the rename (story:lavender.fujiEscort)', () => {
-    expect(storyCopy('lavender.fujiEscort')).toBe('Cubone’s mother can rest now. Come down to my house with me.');
+    expect(storyCopy('lavender.fujiEscort')).toBe(`${N.speciesName('Cubone')}’s mother can rest now. Come down to my house with me.`);
   });
 });
 

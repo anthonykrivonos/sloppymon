@@ -88,11 +88,11 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
         b?.id === house.id &&
         p === 'grass' &&
         kind === 'spot' &&
-        ['Console', 'Pikachu’s basket'].includes(v.name)
+        ['console', 'basket'].includes(v.thing)
       ) {
         say(
-          v.name === 'Console' ? copy('palletPlay.consoleSpeaker') : copy('palletPlay.basketSpeaker'),
-          v.name === 'Console'
+          v.thing === 'console' ? copy('palletPlay.consoleSpeaker') : copy('palletPlay.basketSpeaker'),
+          v.thing === 'console'
             ? copy('palletPlay.consolePaused')
             : copy('palletPlay.basketBlanket'),
         );

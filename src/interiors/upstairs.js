@@ -89,17 +89,17 @@ export function redsRoom() {
     copy('upstairs.consolePrompt'),
     0.6,
     -2.15,
-    'Console',
+    copy('upstairs.consoleName'),
     copy('upstairs.consoleText'),
-    { reach: 1.3, h: 0.7 },
+    { reach: 1.3, h: 0.7, thing: 'console' }, // src/story/pallet-play.js knows it by this
   );
   r.use(
     copy('upstairs.basketPrompt'),
     -3.3,
     -0.7,
-    'Pikachu’s basket',
+    copy('upstairs.basketName'),
     copy('upstairs.basketText'),
-    { reach: 1.4, h: 0.8 },
+    { reach: 1.4, h: 0.8, thing: 'basket' },
   );
   r.use(
     copy('upstairs.windowPrompt'),

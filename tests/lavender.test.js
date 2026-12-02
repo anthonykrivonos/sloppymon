@@ -22,6 +22,7 @@ import { keyItems, bagPage } from '../src/ui/roster.js';
 import { fieldBook, studyList } from '../src/fieldbook.js';
 import { querySite, useSite } from '../src/expeditions.js';
 import { walkableGround } from '../src/setpieces.js';
+import * as N from '../src/locales/names/index.js';
 const reload = (g) => deserialize(serialize(g));
 function ready() {
   const g = createGame();
@@ -107,7 +108,7 @@ test('early home, locked stair and early old top-floor Fuji cannot complete any 
     d = driver(g, f, ['lavender-home', 1]);
   expect(lavenderPresent(g, 'lavender-home', { role: 'fuji' })).toBe(false);
   d.ui.act('service', {});
-  expect(d.words).toEqual(['Volunteer', expect.stringContaining('SloppyMon Tower')]);
+  expect(d.words).toEqual([N.personName('Volunteer'), expect.stringContaining(N.placeName('SloppyMon Tower'))]);
   expect(homeGift(g).ok).toBeUndefined();
   expect(towerStair(g, f).started).toBeUndefined();
   d.setWhere(['tower', 7]);
@@ -173,7 +174,7 @@ test('the Tower pair is a separate one-time trainer; save the exact team; talk a
   d.ui.step({x:0,z:1.9},{x:0,z:1.6},{});
   expect(d.g.battle).toBeNull();
   d.ui.act('company', { role: 'fuji' });
-  expect(d.words[0]).toBe('Mr. Fuji');
+  expect(d.words[0]).toBe(N.personName('Mr. Fuji'));
   expect(d.trips).toBe(0);
   // If reloaded mid-speech, reconstruct a fresh driver, then talk to the summit actor again.
   const e = driver(reload(d.g));

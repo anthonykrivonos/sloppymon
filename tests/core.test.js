@@ -31,6 +31,7 @@ import {
   usePotion,
 } from '../src/core/game.js';
 
+import * as N from '../src/locales/names/index.js';
 const zero = () => 0;
 function seed(n = 12345) {
   return () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -66,22 +67,22 @@ describe('field journal, shops and roster', () => {
     expect(s.party[0]).toMatchObject({ species: 'Pikachu', level: 5 });
     expect(s.dex).toEqual({ seen: ['Pikachu'], caught: ['Pikachu'] });
     expect(s.battle).toBeNull();
-    expect(objective(s)).toMatch(/Viridian/);
+    expect(objective(s)).toContain(N.placeName('Viridian'));
     expect(interact(s, 'oak').text).toMatch(/parcel/i);
-    expect(interact(s, 'gym-pewter').text).toMatch(/Oak/);
+    expect(interact(s, 'gym-pewter').text).toContain(N.personName('Professor Oak'));
     expect(s.battle).toBeNull();
-    expect(interact(s, 'mart').text).toMatch(/Pallet/i);
+    expect(interact(s, 'mart').text).toContain(N.copy('places.palletTownCaps')); // as lettered on the parcel
     expect(objective(s)).toMatch(/Return the parcel/);
     interact(s, 'mart');
     expect(s.flags.parcel).toBe(true);
     expect(s.bag.balls).toBe(0);
-    expect(interact(s, 'oak').text).toMatch(/8 Sloppy Balls/);
+    expect(interact(s, 'oak').text).toContain(`8 ${N.term('ball')}s`);
     interact(s, 'oak');
     expect(s.bag.balls).toBe(8);
     expect(s.flags.dex).toBe(true);
     expect(s.flags.parcel).toBe(false);
-    expect(objective(s)).toMatch(/Brock/);
-    expect(interact(s, 'museum').text).toMatch(/Mankey/);
+    expect(objective(s)).toContain(N.personName('Brock'));
+    expect(interact(s, 'museum').text).toContain(N.speciesName('Mankey'));
     expect(interact(s, 'not-on-map').text.length).toBeGreaterThan(0);
   });
   test('the Sloppy Mart charges exactly once, rejects invalid or unaffordable purchases', () => {
@@ -328,7 +329,7 @@ describe('turn resolution and campaign events', () => {
     s.party[0].moves.forEach((m) => {
       m.pp = 0;
     });
-    expect(action(s, 'move', 0).text).toMatch(/Struggle/);
+    expect(action(s, 'move', 0).text).toContain(N.moveName('Struggle'));
   });
   test('shared XP evolves and records partners, keeps fainted partners fainted', () => {
     const s = registered();

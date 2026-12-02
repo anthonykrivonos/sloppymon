@@ -28,6 +28,8 @@ import { towns, routes, atlas } from '../src/atlas.js';
 import { makePage } from './fixtures/mini-dom.js';
 import { holdsOldName } from '../tools/scan-old-name.js';
 
+import * as N from '../src/locales/names/index.js';
+import { composites } from './composites.js';
 const root = join(import.meta.dir, '..');
 // The franchise words as the names catalog has them today, so that these tests assert the
 // sentences around them and keep passing when those words are renamed in the catalog.
@@ -41,7 +43,8 @@ let undo = [];
 afterEach(() => {
   for (const f of undo.splice(0).reverse()) f();
 });
-const rename = (changes) => undo.push(overrideCopy(changes));
+// A test that renames names itself also states the composite names (tests/composites.js).
+const rename = (changes) => undo.push(overrideCopy({ ...composites, ...changes }));
 
 test('the static page holds tokens, and the build fills them with the same five sentences', () => {
   const source = read('index.html');
@@ -53,15 +56,17 @@ test('the static page holds tokens, and the build fills them with the same five 
     '__COPY_NOSCRIPT__',
     '__COPY_TITLE__',
   ]);
-  expect(source).not.toMatch(/SloppyMon|Kanto|Pikachu|Pallet|adventure|Loading/);
+  // The shell types no name and no sentence: whatever the catalog says today is not in it.
+  for (const name of [N.term('sloppymon'), N.term('kanto'), N.speciesName('Pikachu'), N.placeName('Pallet')]) expect(source).not.toContain(name);
+  expect(source).not.toMatch(/adventure|Loading/);
   const page = renderShell(source);
   expect(page).not.toMatch(/__COPY_/);
-  expect(page).toContain('<title>SloppyMon</title>');
+  expect(page).toContain(`<title>${N.term('sloppymon')}</title>`);
   expect(page).toContain(
-    'content="Walk from Pallet Town to the Indigo Plateau with Pikachu in this unofficial, handcrafted 3D Kanto adventure."',
+    `content="Walk from ${N.placeName('Pallet Town')} to the ${N.placeName('Indigo Plateau')} with ${N.speciesName('Pikachu')} in this unofficial, handcrafted 3D ${N.term('kanto')} adventure."`,
   );
-  expect(page).toContain('<canvas id="world" tabindex="0" aria-label="3D Kanto landscape"></canvas>');
-  expect(page).toContain('<h1>Loading SloppyMon<span>…</span></h1>');
+  expect(page).toContain(`<canvas id="world" tabindex="0" aria-label="3D ${N.term('kanto')} landscape"></canvas>`);
+  expect(page).toContain(`<h1>Loading ${N.term('sloppymon')}<span>…</span></h1>`);
   expect(page).toContain('<noscript>This adventure needs JavaScript and WebGL 2.</noscript>');
   // A token nobody fills, or a sentence with no place in the page, stops the build.
   expect(() => renderShell(source.replace('__COPY_TITLE__', 'x'))).toThrow('index.html has no __COPY_TITLE__');
@@ -106,7 +111,7 @@ test('each of the 151 Sloppydex entries and categories is a message of its own, 
   // A name inside an entry is a reference, so it follows a rename; so does an edited entry.
   expect(catalogs.ui.growlithe.entry).toContain('$t(names:terms.trainer)');
   expect(recordFor('Growlithe').description).toBe(
-    'It sniffs each footprint in turn before hurrying to catch up with its Trainer.',
+    `It sniffs each footprint in turn before hurrying to catch up with its ${N.term('trainer')}.`,
   );
   rename({ 'names:terms.trainer': 'Keeper', 'ui:pikachu.category': 'Spark Mouse', 'names:species.pikachu': 'Sparky' });
   expect(recordFor('Growlithe').description).toContain('catch up with its Keeper.');
@@ -127,17 +132,17 @@ test('the Day Care counts levels in the singular and the plural, as whole senten
   expect(stay(10, 10)).toContain('<p class="pk-footnote">Arrived at Lv. 10. No levels gained yet.</p>');
   expect(stay(11, 10)).toContain('<p class="pk-footnote">Arrived at Lv. 10. Gained 1 level.</p>');
   expect(stay(13, 10)).toContain('<p class="pk-footnote">Arrived at Lv. 10. Gained 3 levels.</p>');
-  expect(stay(13, 10)).toContain('<b>Mankey</b> · Lv. 13 ');
-  expect(stay(13, 10)).toMatch(/PAY ₽[\d,]+ AND COLLECT/);
+  expect(stay(13, 10)).toContain(`<b>${N.speciesName('Mankey')}</b> · Lv. 13 `);
+  expect(stay(13, 10)).toMatch(new RegExp(`PAY ${N.term('currency').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\d,]+ AND COLLECT`));
   const g = createGame();
   expect(dayCarePage(g, {})).toContain(`<p class="pk-question">I can raise one ${MON}. Who will stay?</p>`);
-  expect(dayCarePage(g, {})).toContain('Pay at pickup: ₽100 plus ₽100 per level gained. Never more than ₽500.');
+  expect(dayCarePage(g, {})).toContain(`Pay at pickup: ${N.term('currency')}100 plus ${N.term('currency')}100 per level gained. Never more than ${N.term('currency')}500.`);
   expect(dayCarePage(g, { section: 'care-confirm', careSlot: 0 })).toContain(
-    'Leave <b>Pikachu</b> (Lv. 5) with the keeper?',
+    `Leave <b>${N.speciesName('Pikachu')}</b> (Lv. 5) with the keeper?`,
   );
   expect(dayCarePage(g, { section: 'care-confirm', careSlot: 0 })).toContain(`<span>LEAVE THIS ${MON.toUpperCase()}</span>`);
   // The currency sign is a term, like any other name.
-  expect(credits(1234567)).toBe('₽1,234,567');
+  expect(credits(1234567)).toBe(`${N.term('currency')}1,234,567`);
   rename({ 'names:terms.currency': '¥' });
   expect(credits(50)).toBe('¥50');
 });
@@ -147,12 +152,12 @@ test('menu titles, options and key items say what they said, and follow the name
     party: 'Traveling party',
     guide: DEX,
     bag: 'Bag',
-    card: 'Trainer Card',
-    hall: 'Hall of Fame',
-    map: 'Town Map',
-    box: `${MON} Storage System`,
+    card: N.term('trainerCard'),
+    hall: N.term('hallOfFame'),
+    map: N.itemName('Town Map'),
+    box: N.term('storageSystem'),
     shop: MART,
-    daycare: 'Route 5 Day Care',
+    daycare: `${N.placeName('Route 5')} ${N.term('dayCare')}`,
     settings: 'Options',
     credits: 'Credits',
     notices: 'Full notices',
@@ -168,7 +173,7 @@ test('menu titles, options and key items say what they said, and follow the name
   const save = pageBody('save', g, { place: 'Pallet Town', playTime: 3725 }, {});
   expect(save).toContain('<p class="pk-question">Would you like to save your game?</p>');
   expect(save).toContain(`<div><dt>${DEX_CAPS}</dt><dd>1 owned</dd></div>`);
-  expect(save).toContain('<div><dt>LOCATION</dt><dd>Pallet Town</dd></div>');
+  expect(save).toContain(`<div><dt>LOCATION</dt><dd>${N.placeName('Pallet Town')}</dd></div>`);
   const shop = pageBody('shop', { ...g, money: 5000 }, {}, { section: 'qty', qty: 3 });
   expect(shop).toContain('>BUY ×3</button>');
   expect(shop).toContain(`<small>For catching wild ${MON}.</small>`);
@@ -177,14 +182,14 @@ test('menu titles, options and key items say what they said, and follow the name
   );
   const keys = () => Object.fromEntries(keyItems({ flags: { parcel: true, flute: true, liftKey: true } }, { field: { ssTicket: true } }).map((r) => [r[0], r[2]]));
   expect(keys()).toEqual({
-    map: 'A map of Kanto. Choose a town you have visited to travel there.',
-    parcel: 'The clerk in Viridian City asked you to deliver this to Professor Oak.',
-    flute: 'A clear, high note can wake the Snorlax on the road. Use it beside Snorlax.',
-    ticket: 'A ticket to board the S.S. Anne in Vermilion.',
-    'lift-key': 'Operates the lift under the Game Corner.',
+    map: `A map of ${N.term('kanto')}. Choose a town you have visited to travel there.`,
+    parcel: `The clerk in ${N.placeName('Viridian City')} asked you to deliver this to ${N.personName('Professor Oak')}.`,
+    flute: `A clear, high note can wake the ${N.speciesName('Snorlax')} on the road. Use it beside ${N.speciesName('Snorlax')}.`,
+    ticket: `A ticket to board the ${N.placeName('S.S. Anne')} in ${N.placeName('Vermilion')}.`,
+    'lift-key': `Operates the lift under the ${N.placeName('Game Corner')}.`,
   });
-  expect(partyPage(g, {})).toContain('title="Pikachu, level 5, ');
-  rename({ 'names:species.snorlax': 'Dozer', 'names:people.oak': 'Elm', 'names:places.viridian': 'Verdant', 'names:terms.sloppymon': 'Critter' });
+  expect(partyPage(g, {})).toContain(`title="${N.speciesName('Pikachu')}, level 5, `);
+  rename({ 'names:species.snorlax': 'Dozer', 'names:people.oak': 'Elm', 'names:places.viridian': 'Verdant', 'names:terms.sloppymon': 'Critter', 'names:terms.professor': 'Professor' });
   expect(keys().flute).toBe('A clear, high note can wake the Dozer on the road. Use it beside Dozer.');
   expect(keys().parcel).toBe('The clerk in Verdant City asked you to deliver this to Professor Elm.');
   expect(partyPage({ ...g, party: [] }, {})).toContain('No Critter are traveling with you yet.');
@@ -196,10 +201,10 @@ test('control hints for a keyboard and for a touch screen', () => {
   expect([keys.interact, keys.run, keys.start]).toEqual(['E', 'Shift', 'ENTER']);
   expect([touch.interact, touch.run, touch.start]).toEqual(['A', 'B', 'TAP']);
   expect(keys.landscape).toBe(
-    '3D Kanto landscape. Use WASD or arrow keys to move, drag to look, E to interact, and hold Shift to run.',
+    `3D ${N.term('kanto')} landscape. Use WASD or arrow keys to move, drag to look, E to interact, and hold Shift to run.`,
   );
   expect(touch.landscape).toBe(
-    '3D Kanto landscape. Drag the left pad to move, tap A to interact, hold B to run, and drag the scenery to look.',
+    `3D ${N.term('kanto')} landscape. Drag the left pad to move, tap A to interact, hold B to run, and drag the scenery to look.`,
   );
   expect(keys.legend).toEqual([
     ['Move / choose', 'WASD / arrows'],
@@ -209,10 +214,10 @@ test('control hints for a keyboard and for a touch screen', () => {
     ['Start menu', 'Enter / Esc'],
     ['Run', 'Hold Shift'],
     ['Camera', 'Drag / scroll'],
-    ['Town Map / Party', 'M / P'],
+    [`${N.itemName('Town Map')} / Party`, 'M / P'],
     ['Photo mode', 'V / F'],
   ]);
-  expect(touch.legend.at(-1)).toEqual(['Town Map', 'MENU → Bag → Key items → Town Map → Use']);
+  expect(touch.legend.at(-1)).toEqual([N.itemName('Town Map'), `MENU → Bag → Key items → ${N.itemName('Town Map')} → Use`]);
   expect(touch.legend.at(-2)).toEqual(['Party', `MENU → ${MON}`]);
   expect(legendRows(true)).toContain('<div><dt>Dialogue</dt><dd>Tap ▼ to continue</dd></div>');
 });
@@ -225,9 +230,9 @@ test('the title screen, the Start menu and the text window, in the real interfac
   const rows = (s) => p.root.querySelectorAll(s).map((n) => n.textContent.trim());
   ui.title(true, true);
   expect(rows('.pk-title-choices button')).toEqual(['CONTINUE', 'NEW GAME', 'OPTIONS', 'OPENING MOVIE']);
-  expect(p.root.querySelector('.pk-title').getAttribute('aria-label')).toBe('SloppyMon title screen');
-  expect(p.root.querySelector('.pk-edition').textContent.trim()).toBe('Special Pikachu Edition');
-  expect(p.root.querySelector('.pk-brand img').getAttribute('alt')).toBe('SloppyMon');
+  expect(p.root.querySelector('.pk-title').getAttribute('aria-label')).toBe(`${N.term('sloppymon')} title screen`);
+  expect(p.root.querySelector('.pk-edition').textContent.trim()).toBe(`Special ${N.speciesName('Pikachu')} Edition`);
+  expect(p.root.querySelector('.pk-brand img').getAttribute('alt')).toBe(N.term('sloppymon'));
   expect(p.root.querySelector('.pk-start-hint').textContent).toBe('ENTER TO CHOOSE');
   // Replacing a saved journey is asked first.
   p.tap(p.root.querySelectorAll('.pk-title-choices button')[1]);
@@ -241,7 +246,7 @@ test('the title screen, the Start menu and the text window, in the real interfac
   ui.play();
   ui.sync(game, {});
   p.key('Enter');
-  expect(rows('.pk-start-list button')).toEqual([DEX_CAPS, MON_CAPS, 'BAG', 'RED', 'SAVE', 'OPTIONS', 'EXIT']);
+  expect(rows('.pk-start-list button')).toEqual([DEX_CAPS, MON_CAPS, 'BAG', N.personName('Red').toUpperCase(), 'SAVE', 'OPTIONS', 'EXIT']);
   expect(p.root.querySelector('.pk-start-tip').textContent).toBe(`Check the ${MON} you have seen and caught.`);
   p.key('Escape');
   // The touch captions used to be written in the style sheet; now the catalog supplies them.
@@ -258,7 +263,7 @@ test('the title screen, the Start menu and the text window, in the real interfac
   ui.close();
   // No control anywhere offers to skip, and the removed options have not come back.
   ui.panel('settings', game);
-  expect(rows('.pk-option legend')).toEqual(['Text speed', 'Exp. Share', 'Sound']);
+  expect(rows('.pk-option legend')).toEqual(['Text speed', N.itemName('Exp. Share'), 'Sound']);
   expect(p.root.innerHTML).not.toMatch(/skip|reduced motion|Battle animations|Event scenes/i);
   ui.panel(null, game);
   // The brand and a species renamed in the catalog reach a newly made interface.
@@ -274,39 +279,39 @@ test('the title screen, the Start menu and the text window, in the real interfac
 
 test('the Hall of Fame, the notebook, the map and the adventure notes keep their sentences', () => {
   expect(hallPage({ flags: {} }, {})).toBe(
-    '<p class="pk-question">Only the Champion and their team are inducted here.</p>',
+    `<p class="pk-question">Only the ${N.term('champion')} and their team are inducted here.</p>`,
   );
   const hall = hallPage(
     { flags: { champion: true } },
     { field: { induction: { seconds: 3600, team: [{ species: 'Pikachu', level: 60 }] } } },
   );
-  expect(hall).toContain('<small>INDIGO PLATEAU · KANTO LEAGUE</small><h3>Red · Champion</h3>');
-  expect(hall).toContain('<small>PARTNER 1 · No. 025</small><b>Pikachu</b><span>Level 60</span>');
-  expect(hall).toContain('These are the partners who defeated Champion Blue.');
+  expect(hall).toContain(`<small>${N.placeName('Indigo Plateau').toUpperCase()} · ${N.term('kanto').toUpperCase()} ${N.term('league').toUpperCase()}</small><h3>${N.personName('Red')} · ${N.term('champion')}</h3>`);
+  expect(hall).toContain(`<small>PARTNER 1 · No. 025</small><b>${N.speciesName('Pikachu')}</b><span>Level 60</span>`);
+  expect(hall).toContain(`These are the partners who defeated ${N.personName('Champion Blue')}.`);
   const pagesOf = { Bold: { species: 'Rattata', place: 'Route 1' } };
   const book = notebookPage({ field: { survey: { pages: pagesOf } } });
-  expect(book).toContain('<span>PALLET FIELD STATION</span>');
-  expect(book).toContain('<p>A Rattata gave chase.</p>');
+  expect(book).toContain(`<span>${N.placeName('Pallet').toUpperCase()} FIELD STATION</span>`);
+  expect(book).toContain(`<p>A ${N.speciesName('Rattata')} gave chase.</p>`);
   expect(book).toContain('<b>1 / 4 field notes</b>');
-  expect(book).toContain('<span>Bring all four observations back to Oak in Pallet Town.</span>');
+  expect(book).toContain(`<span>Bring all four observations back to ${N.personName('Oak')} in ${N.placeName('Pallet Town')}.</span>`);
   const map = createAtlasArt({ towns, routes, bounds: atlas.bounds })({}, { visited: ['pallet'] }, 'pallet');
-  expect(map).toContain('<header>KANTO <span>TOWN MAP</span></header>');
-  expect(map).toContain('title="Travel to Pallet Town"');
-  expect(map).toContain('title="Viridian City, unvisited"');
+  expect(map).toContain(`<header>${N.term('kanto').toUpperCase()} <span>${N.itemName('Town Map').toUpperCase()}</span></header>`);
+  expect(map).toContain(`title="Travel to ${N.placeName('Pallet Town')}"`);
+  expect(map).toContain(`title="${N.placeName('Viridian City')}, unvisited"`);
   const g = createGame();
   g.dex.caught = ['Articuno'];
   expect(studyList(g, fieldBook())[3][1]).toBe(
-    '1 of 4 recorded. Follow the Power Plant spur, Seafoam crossing and Victory Road. A fourth seal opens to a Champion.',
+    `1 of 4 recorded. Follow the ${N.placeName('Power Plant')} spur, ${N.placeName('Seafoam')} crossing and ${N.placeName('Victory Road')}. A fourth seal opens to a ${N.term('champion')}.`,
   );
   expect(pikaNote(g, { bond: 0 }, 'Viridian Forest')).toBe(
-    'Pikachu freezes. One ear follows the sound of wings overhead; the other stays pointed at you.',
+    `${N.speciesName('Pikachu')} freezes. One ear follows the sound of wings overhead; the other stays pointed at you.`,
   );
   // A monster without a species is called Partner on the screen; its stand-in ID does not move.
   expect(speciesName({})).toBe('Partner');
   rename({ 'names:places.pallet': 'Maple', 'names:people.blue': 'Gary', 'ui:marks.partner': 'Friend' });
   expect(notebookPage({ field: { survey: { pages: pagesOf } } })).toContain('<span>MAPLE FIELD STATION</span>');
   expect(hallPage({ flags: { champion: true } }, { field: { induction: { seconds: 1, team: [] } } })).toContain(
-    'defeated Champion Gary.',
+    `defeated ${N.term('champion')} Gary.`,
   );
   expect(speciesName({})).toBe('Friend');
 });
@@ -318,20 +323,22 @@ test('save, recovery and music-pack messages come from the system catalog', () =
   expect(systemCopy('save.receiptNotSaved', { warning: systemCopy('save.failed') })).toBe(
     `I couldn’t save the receipt. No ${MON} or money changed hands. Your game could not be saved. Free space or allow local storage, then try again.`,
   );
-  expect(systemCopy('recovery.couldNotStart')).toBe('SloppyMon could not start');
+  expect(systemCopy('recovery.couldNotStart')).toBe(`${N.term('sloppymon')} could not start`);
   expect(() => systemCopy('save.receiptNotSaved')).toThrow('Missing value {{warning}}');
 });
 
 test('no franchise word is typed out in the interface: each comes from the names catalog', () => {
-  // The catalogs of this list, the static page and the style sheets hold no literal "Sloppy…",
-  // "Sloppydex" or "SloppyMon" in any case: outside a $t(names:…) reference there is none.
+  // The catalogs of this list, the static page and the style sheets type none of the franchise
+  // words of the names catalog, in any case: outside a $t(names:…) reference there is none.
   // The old franchise word is nowhere in the repository at all: tests/no-old-name.test.js.
+  const franchise = [N.term('sloppymon'), N.term('ball'), N.term('dex'), N.term('mart'), N.term('dollars'), N.itemName('Sloppy Flute'), N.itemName('Sloppy Doll')];
+  const typedOut = (text) => franchise.filter((word) => text.toLowerCase().includes(word.toLowerCase()));
   for (const file of ['ui/copy.en.json', 'ui/dex.en.json', 'system/copy.en.json']) {
     const groups = JSON.parse(read(`src/locales/${file}`));
     for (const [group, entries] of Object.entries(groups))
       for (const [key, message] of Object.entries(entries)) {
         const typed = message.replace(/\$t\([^)]*\)/g, '').replace(/{{[^}]*}}/g, '');
-        expect(typed, `${file}:${group}.${key}`).not.toMatch(/Sloppy|SLOPPY/);
+        expect(typedOut(typed), `${file}:${group}.${key}`).toEqual([]);
         expect(holdsOldName(typed), `${file}:${group}.${key}`).toBe(false);
         // No em dash anywhere in copy.
         expect(message, `${file}:${group}.${key}`).not.toContain('—');
@@ -372,12 +379,12 @@ test('no franchise word is typed out in the interface: each comes from the names
   const bag = bagPage(g, info, { pocket: 'balls' });
   expect(bag).toContain('>SLOPPY BALLS</button>');
   expect(bag).toContain('<strong>Sloppy Balls</strong>');
-  expect(bag).toContain('<b>Sloppy Ball</b>');
+  expect(bag).toContain(`<b>${N.itemName('Sloppy Ball')}</b>`);
   expect(bag).toContain('Throw it at a wild SloppyMon in battle. A weakened SloppyMon is easier to catch.');
   expect(bagPage(g, info, { pocket: 'key', item: 'flute' })).toContain('<b>Sloppy Flute</b>');
   expect(trainerPage(g, info, {})).toContain('<dt>SLOPPYDEX</dt>');
   expect(pageBody('save', g, info, {})).toContain('<dt>SLOPPYDEX</dt>');
-  expect(dexPage(g, {})).toContain('aria-label="Kanto Sloppydex"');
+  expect(dexPage(g, {})).toContain(`aria-label="${N.term('kanto')} Sloppydex"`);
   expect(dayCarePage({ ...g, dayCare: null }, { section: 'care-confirm', careSlot: 0 })).toContain('LEAVE THIS SLOPPYMON');
   // The notices page is read from the catalog too.
   expect(pageBody('notices', g, info, {})).toContain(
