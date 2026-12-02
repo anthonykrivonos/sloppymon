@@ -28,7 +28,7 @@ export const AURA_LOOK = Object.freeze(
     {
       core: [0.5, 0.8, 1.0],
       mid: [0.1, 0.46, 1.0],
-      edge: [0.03, 0.14, 0.85],
+      edge: [0.01, 0.06, 0.5],
       width: 1,
       lick: 0.16,
       speed: 0.42,
@@ -43,7 +43,7 @@ export const AURA_LOOK = Object.freeze(
     {
       core: [1.0, 0.62, 0.96],
       mid: [0.95, 0.1, 0.8],
-      edge: [0.36, 0.05, 1.0],
+      edge: [0.2, 0.02, 0.62],
       width: 1.2,
       lick: 0.34,
       speed: 1.25,
@@ -58,8 +58,8 @@ export const AURA_LOOK = Object.freeze(
     {
       core: [1.0, 0.26, 0.06],
       mid: [1.0, 0.025, 0.01],
-      edge: [0.5, 0.0, 0.03],
-      width: 1.5,
+      edge: [0.24, 0.0, 0.015],
+      width: 1.4,
       lick: 0.78,
       speed: 2.3,
       flicker: 0.2,
@@ -139,7 +139,10 @@ void main() {
 	p.y += uShape.y * lick;
 	p.xz += ( vec2( aNoise( q * 1.4 + 11.0 ), aNoise( q * 1.4 + 23.0 ) ) - 0.5 ) * uShape.y * lick * uMore.w;
 	vLick = vec2( clamp( lick, 0.0, 1.0 ), a );
-	vNormal = n;
+	// A tongue is drawn up out of the surface: its sides stand upright, and the normal that
+	// says where its outline is turns level with it, so the outline of a tongue is soft too.
+	float drawn = min( lick * 2.4, 0.94 );
+	vNormal = normalize( vec3( n.x * ( 1.0 + drawn ), n.y * ( 1.0 - drawn ), n.z * ( 1.0 + drawn ) ) );
 	vView = cameraPosition - p;
 	vGrain = q;
 	gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
@@ -169,7 +172,7 @@ void main() {
 		// on the body: light along its edge, none where it is seen square on
 		float rim = 1.0 - facing;
 		heat = rim * rim * rim * ( 0.45 + 0.7 * grain ) * smoothstep( 0.0, 0.22, facing );
-		a = heat * 0.55;
+		a = heat * 0.48;
 		heat *= 0.6;
 	} else {
 		// outside its outline: the shell seen from within, hot against the body, thinning
@@ -190,16 +193,20 @@ void main() {
 	a *= smoothstep( ( 1.0 - there ) * 1.15 - 0.15, ( 1.0 - there ) * 1.15 + 0.2, grain ) * min( 1.0, there * 3.0 );
 	a = clamp( a, 0.0, 1.0 );
 	if ( a < 0.004 ) discard;
-	vec3 rgb = mix( uEdge, uMid, smoothstep( 0.0, 0.45, heat ) );
+	// deep colour where it ends, the tier's own colour in its body, hot against the creature,
+	// and streaked by the same grain that eats its edge
+	vec3 rgb = mix( uEdge, uMid, smoothstep( 0.0, 0.5, heat ) );
 	rgb = mix( rgb, uCore, smoothstep( 0.6, 1.0, heat ) * 0.75 );
-	// (drawn straight to the screen, light is added after the film curve: less of it)
-	rgb *= uMore.y * ( 1.0 + 0.6 * uGain.y ) * mix( 1.0, 0.6, uDirect );
+	rgb *= 0.62 + 0.7 * grain;
+	rgb *= uMore.y * ( 1.0 + 0.6 * uGain.y );
 	gl_FragColor = vec4( rgb, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
 	// Light is added and what is behind is dimmed a little, so that the colour holds against
 	// a bright day as well as a dark cave. The alpha of the picture is left as it is.
-	gl_FragColor = vec4( gl_FragColor.rgb * a, a * uGain.w );
+	// (Drawn straight to the screen, light is added after the film curve and would burn out to
+	// white: there it is laid over the picture, nearly as paint is.)
+	gl_FragColor = vec4( gl_FragColor.rgb * a, a * mix( uGain.w, 0.86, uDirect ) );
 }`;
 
 const blend = {
@@ -345,6 +352,7 @@ varying vec2 vUv;
 varying vec4 vInfo; // kind, a number of its own, opacity, tier
 varying vec3 vMid;
 varying vec3 vCore;
+varying vec3 vEdge;
 varying vec2 vMore;
 const vec3 CORE[ 3 ] = vec3[ 3 ]( ${colour('core')} );
 const vec3 MID[ 3 ] = vec3[ 3 ]( ${colour('mid')} );
@@ -404,7 +412,7 @@ void main() {
 		float lean = 1.0 - 0.45 * high;
 		vec3 loc = vec3( cos( ang ) * ext.x * 0.8 * lean, ext.y * high + ph * tall * 0.5, sin( ang ) * ext.z * 0.8 * lean );
 		float h = tall * ( 0.55 + 0.6 * iB.w ) * ( 0.35 + 0.65 * ph );
-		float w = max( span * pick( vec3( 0.4, 0.34, 0.5 ), tier ), 0.06 * build ) * ( 1.0 - 0.35 * ph );
+		float w = max( span * pick( vec3( 0.36, 0.3, 0.38 ), tier ), 0.06 * build ) * ( 1.0 - 0.35 * ph );
 		w = max( w, far * vel.w * 2.2 );
 		float yy = c.y * 0.5 + 0.5;
 		p = base + vec3( loc.x * cy + loc.z * sy, loc.y, - loc.x * sy + loc.z * cy );
@@ -480,6 +488,7 @@ void main() {
 	float power = pick( POWER, tier );
 	vMid = pick3( MID[ 0 ], MID[ 1 ], MID[ 2 ], tier ) * power;
 	vCore = pick3( CORE[ 0 ], CORE[ 1 ], CORE[ 2 ], tier ) * power;
+	vEdge = pick3( EDGE[ 0 ], EDGE[ 1 ], EDGE[ 2 ], tier ) * power;
 }`;
 const spriteFragment = /* glsl */ `
 uniform float uTime;
@@ -488,6 +497,7 @@ varying vec2 vUv;
 varying vec4 vInfo;
 varying vec3 vMid;
 varying vec3 vCore;
+varying vec3 vEdge;
 varying vec2 vMore;
 float hash21( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
 float vnoise( vec2 p ) {
@@ -498,7 +508,7 @@ float vnoise( vec2 p ) {
 void main() {
 	vec2 uv = vUv;
 	float r = length( uv ), kind = vInfo.x, seed = vInfo.y, tier = vInfo.w;
-	float a = 0.0, core = 0.0, cover = 0.0;
+	float a = 0.0, core = 0.0, cover = 0.0, body = 1.0;
 	if ( kind < 0.5 ) {
 		// the ground: light that falls away from the body, mottled, and scorched under a strong one
 		float fall = max( 0.0, 1.0 - r * r );
@@ -522,7 +532,9 @@ void main() {
 		float d = abs( uv.x - bend ) / max( wide, 0.001 );
 		a = ( 1.0 - smoothstep( 0.25, 1.0, d ) ) * smoothstep( 0.18, 0.66, 0.65 * n + 0.35 * m + ( 1.0 - yy ) * 0.55 );
 		core = ( 1.0 - smoothstep( 0.0, 0.55, d ) ) * ( 1.0 - yy ) * ( 1.0 - yy );
-		a *= 0.6;
+		// its own colour along its middle, deep colour at its sides and its tip
+		body = ( 1.0 - smoothstep( 0.15, 0.95, d ) ) * ( 0.55 + 0.45 * m ) * ( 1.0 - 0.5 * yy );
+		a *= 0.62;
 	} else if ( kind < 3.5 ) {
 		a = max( 0.0, 1.0 - r * r );
 		a *= a;
@@ -542,11 +554,11 @@ void main() {
 	}
 	float alpha = clamp( vInfo.z * a, 0.0, 1.0 );
 	if ( alpha < 0.004 ) discard;
-	vec3 rgb = mix( vMid, vCore, clamp( core, 0.0, 1.0 ) ) * mix( 1.0, 0.6, uDirect );
+	vec3 rgb = mix( mix( vEdge, vMid, clamp( body, 0.0, 1.0 ) ), vCore, clamp( core, 0.0, 1.0 ) );
 	gl_FragColor = vec4( rgb, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
-	gl_FragColor = vec4( gl_FragColor.rgb * alpha, clamp( alpha * ( 0.3 + cover ), 0.0, 0.85 ) );
+	gl_FragColor = vec4( gl_FragColor.rgb * alpha, clamp( alpha * mix( 0.3 + cover, 0.86, uDirect ), 0.0, 0.86 ) );
 }`;
 
 function spriteTable(budget) {

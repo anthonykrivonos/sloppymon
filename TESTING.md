@@ -16,6 +16,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | `/`       | Plays the game in a frame with real key presses and clicks: choose **Run playtest**.        |
 | `/tour`   | Stages saves at selected places, rooms and battles and photographs what the game draws. |
 | `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game.                 |
+| `/aura`   | The auras in the game's own World, with a chosen herd round the player (see Auras below).   |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
 while a page runs: a browser draws about one frame a second for a covered window or locked screen.
@@ -28,6 +29,27 @@ rations frames.
 `kantoStep(seconds)` moves the picture on by that much, a sixtieth at a time, and leaves the last
 frame on the canvas: animation, effects and camera advance, the game itself does not. It is how
 motion is judged where a covered window draws one frame a second: start a move, step 0.1 s, look.
+
+## Auras
+
+A SloppyMon that is not the player's wears an aura when its level is more than 10 (blue), 20
+(purple-pink) or 30 (red) above the highest level in the party. `tests/aura-rules.test.js` holds the
+rule at every boundary, that a wild one in the field shows the level it then fights at (every
+resident, many appearances), a trainer's send-outs, the party changing, and that saves are
+unchanged. `tests/aura-view.test.js` holds what is drawn: one shell (one draw call) for each aura
+and one batch of sprites for all, who is given one and who never is, coming, changing and going.
+
+`/aura` on the QA server shows them: `?herd=tiers|sizes|ring|none&n=10&top=3&day=300&dist=7`.
+`top` is the party's highest level; the herd's levels are ones their habitats give. In its console
+`review.put(species, biome, level, dx, dz)` adds one, `review.set({ top, day, yaw, pitch, dist })`
+changes the view, `review.step(seconds)` moves the picture on, `review.bench(frames)` measures a
+frame as `kantoBench()` does (compare `top: 3` with `top: 90`, the same herd without auras), and
+`review.shot(name)` saves the picture to `.playtest/tour/`. A viewport narrower than 760 px shows
+the thin device path. In the game itself, stage a save beside a resident with a low party, for
+example `/fixtures/at?x=-68.1&z=19.9&badges=8&level=5&party=Pikachu` (purple-pink, and a blue one
+behind the tree), or a fight with one far above the party (red):
+`/fixtures/at?x=130.1&z=-107&champion=1&level=5&party=Pikachu&room=cerulean-cave&floor=2&rx=2&rz=-1.8&battle=legendary-mewtwo`.
+Red in the field needs a party whose highest is level 3 or less: no habitat goes above level 34.
 
 ## Pallet opening (new journeys only)
 
