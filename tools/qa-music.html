@@ -20,8 +20,13 @@
     for (let i = 0; i < n; i++) win().kantoQAFrame?.();
   };
   async function until(test, label, timeout = 16000) {
-    const start = performance.now();
+    let start = performance.now();
     while (!test()) {
+      if (doc()?.hidden) {
+        await pause(100);
+        start += 100;
+        continue;
+      }
       if (performance.now() - start > timeout)
         throw Error(
           'Timeout: ' +
@@ -49,7 +54,8 @@
       throw Error('Missing button ' + op + ':' + val + ' on ' + doc().body.innerText.slice(0, 140));
     b.click();
   }
-  const rows = [];
+  const rows = [],
+    gameErrors = [];
   function check(name, expected, actual) {
     const passed = JSON.stringify(expected) === JSON.stringify(actual);
     rows.push({ name, expected, actual, passed });
@@ -62,7 +68,13 @@
       }));
     }
   }
-  function cue(name, expected) {
+  // The game does not advance on a hidden page; a review tab that is briefly in the background
+  // waits here instead of reading a cue the game has not chosen yet.
+  async function shown() {
+    for (let i = 0; doc().hidden && i < 600; i++) await pause(100);
+  }
+  async function cue(name, expected) {
+    await shown();
     step(2);
     check(name, expected, diag().music.bgm?.id || null);
   }
@@ -85,6 +97,14 @@
     localStorage.setItem(prefs, JSON.stringify({ mute: false, reduced: true }));
     localStorage.setItem('kanto.yellow.text-speed', 'instant');
     await nav('/replay.html?cue-check');
+    // Anything the game's window throws or logs as an error during the run is a failed check.
+    win().addEventListener('error', (e) => gameErrors.push(String(e.message)));
+    win().addEventListener('unhandledrejection', (e) => gameErrors.push(String(e.reason)));
+    const report = win().console.error;
+    win().console.error = (...parts) => {
+      gameErrors.push(parts.map(String).join(' '));
+      report.apply(win().console, parts);
+    };
     await until(() => !!diag()?.ready, 'title ready');
     step(2);
     if (!stayTitle) {
@@ -114,7 +134,7 @@
   async function winLast(label, q, bed, victory, report, after, badge = null) {
     status.textContent = label;
     await load(q + '&party=Starmie&level=95', lastEnemy);
-    cue(label + ' continued: no encounter replay', bed);
+    await cue(label + ' continued: no encounter replay', bed);
     check(
       label + ' has not replayed pre-battle music',
       false,
@@ -124,32 +144,12 @@
     act('move', '0');
     await until(() => !!button('advance'), label + ' completed turn', 25000);
     check(label + ' faint/defeat cue', true, played(victory));
-    cue(label + ' readable report', report);
+    await cue(label + ' readable report', report);
     if (badge) check(label + ' badge effect', true, played(badge, 'event'));
     await finishDialog();
-    cue(label + ' dismiss returns to map', after);
+    await cue(label + ' dismiss returns to map', after);
   }
-  function toneWav() {
-    const bytes = new ArrayBuffer(44 + 16000),
-      v = new DataView(bytes);
-    const text = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0)));
-    text(0, 'RIFF');
-    v.setUint32(4, bytes.byteLength - 8, true);
-    text(8, 'WAVEfmt ');
-    v.setUint32(16, 16, true);
-    v.setUint16(20, 1, true);
-    v.setUint16(22, 1, true);
-    v.setUint32(24, 8000, true);
-    v.setUint32(28, 16000, true);
-    v.setUint16(32, 2, true);
-    v.setUint16(34, 16, true);
-    text(36, 'data');
-    v.setUint32(40, 16000, true);
-    for (let i = 0; i < 8000; i++)
-      v.setInt16(44 + i * 2, Math.round(1100 * Math.sin((i * 2 * Math.PI * 180) / 8000)), true);
-    return bytes;
-  }
-  async function optionsPack() {
+  async function audioChecks() {
     act('open', 'settings');
     await until(() => diag()?.music.bgm?.started, 'gesture/unlock');
     check(
@@ -157,77 +157,40 @@
       true,
       diag().music.context === 'running' && diag().music.bgm.started,
     );
+    check('the title song is the imported one, on the chip voices', 'yellow', diag().music.bgm.source);
     act('audio', 'off');
     check('mute silences current music bus', false, diag().music.bgm.started);
     act('audio', 'on');
     await until(() => diag().music.bgm?.started, 'unmute');
     check('unmute restores same selected cue', 'MUSIC_TITLE_SCREEN', diag().music.bgm.id);
-    // Represent a local selection without opening an OS picker in the unattended QA frame. No file is sent anywhere.
-    const w = win(),
-      old = w.HTMLInputElement.prototype.click;
-    w.HTMLInputElement.prototype.click = function () {
-      if (this.type !== 'file') return old.call(this);
-    };
-    try {
-      act('music-files');
-    } finally {
-      w.HTMLInputElement.prototype.click = old;
-    }
-    const resources = w.performance.getEntriesByType('resource').length,
-      stateBefore = JSON.stringify(Object.entries(w.localStorage).sort());
-    const select = (loop) => {
-      const d = new w.DataTransfer();
-      d.items.add(
-        new w.File(
-          [JSON.stringify({ version: 1, cues: [{ id: 'title', file: 'test.wav', loop }] })],
-          'cues.json',
-        ),
-      );
-      d.items.add(new w.File([toneWav()], 'test.wav', { type: 'audio/wav' }));
-      const input = doc().querySelector('#local-music-files');
-      input.files = d.files;
-      input.dispatchEvent(new w.Event('change', { bubbles: true }));
-    };
-    select([0.1, 0.9]);
-    await until(() => diag().music.bgm?.source === 'local-pack', 'local pack');
-    check('synthetic test WAV started on real title buffer', true, diag().music.bgm.started);
-    select([0.1, 1.1]);
-    await until(() => doc().body.innerText.includes('Not loaded:'), 'invalid pack rejection');
-    check('bad loop preserves previous pack', 1, diag().music.packCues);
     check(
-      'file selection made no resource request',
-      resources,
-      w.performance.getEntriesByType('resource').length,
+      'music makes no resource request',
+      0,
+      win().performance.getEntriesByType('resource').filter((r) => /\.(wav|mp3|ogg|json)(\?|$)/.test(r.name) && !/event-plates/.test(r.name)).length,
     );
-    check(
-      'file selection did not store media or change the save',
-      true,
-      stateBefore === JSON.stringify(Object.entries(w.localStorage).sort()),
-    );
-    act('music-reset');
-    check('pack can be removed in Options', 0, diag().music.packCues);
     act('back');
   }
   run.onclick = async () => {
     if (!['localhost', '127.0.0.1'].includes(location.hostname) || location.port === '4173') return;
     run.disabled = true;
     rows.length = 0;
+    gameErrors.length = 0;
     let error = null;
     try {
-      status.textContent = 'Title, pack and recap';
+      status.textContent = 'Title, sound and recap';
       await load('', null, true);
-      cue('title before gesture', 'MUSIC_TITLE_SCREEN');
+      await cue('title before gesture', 'MUSIC_TITLE_SCREEN');
       check('game does not create AudioContext on entry', 'locked', diag().music.context);
-      await optionsPack();
+      await audioChecks();
       act('prologue');
       step(2);
-      cue('Oak warns', 'MUSIC_MEET_PROF_OAK');
+      await cue('Oak warns', 'MUSIC_MEET_PROF_OAK');
       // Each cut plays in full before its one control answers.
       const cutPlayed = () => doc().querySelector('.pro-next')?.getAttribute('aria-disabled') !== 'true';
       await until(() => (step(1), cutPlayed()), 'Oak’s warning plays in full');
       doc().querySelector('.pro-next').click();
       step(2);
-      cue('Oak catches wild Pikachu', 'MUSIC_WILD_BATTLE');
+      await cue('Oak catches wild Pikachu', 'MUSIC_WILD_BATTLE');
       await until(() => (step(1), cutPlayed()), 'Oak’s catch plays in full');
       check(
         'scripted capture sound; no player Dex page',
@@ -236,7 +199,7 @@
       );
       doc().querySelector('.pro-next').click();
       step(2);
-      cue('two-beat preview returns to title, without a live lab or a starter', 'MUSIC_TITLE_SCREEN');
+      await cue('two-beat preview returns to title, without a live lab or a starter', 'MUSIC_TITLE_SCREEN');
       check('preview gives no live Eevee or Pikachu receipt', false, played('SFX_GET_KEY_ITEM', 'event')); // live lab is checked by qa-pallet.js
       act('continue');
       step(4);
@@ -261,7 +224,15 @@
         d.value = id;
         d.dispatchEvent(new (win().Event)('change', { bubbles: true }));
         act('travel', id);
-        cue('actual map travel: ' + id, expected);
+        await cue('actual map travel: ' + id, expected);
+        if (id === 'pallet') {
+          await until(() => diag().music.bgm?.started, 'the field song sounds');
+          check('in the field the song is sounding on a running context', ['running', true, 'yellow'], [
+            diag().music.context,
+            diag().music.bgm.started,
+            diag().music.bgm.source,
+          ]);
+        }
       }
       status.textContent = 'Routes, service and passage';
       for (const [q, id] of [
@@ -273,19 +244,19 @@
         ['room=cerulean-cave&champion=1&floor=2', 'MUSIC_DUNGEON1'],
       ]) {
         await load(q);
-        cue(q, id);
+        await cue(q, id);
       }
       await load('room=underground-5&rx=3.7&rz=0.23');
-      cue('tunnel lobby', 'MUSIC_CITIES1');
+      await cue('tunnel lobby', 'MUSIC_CITIES1');
       await until(
         () => /descend|stair|passage/i.test(doc().querySelector('.fu-prompt')?.textContent),
         'passage stair',
       );
       doc().querySelector('.fu-prompt').click();
       step(3);
-      cue('taking stairs into tunnel', 'MUSIC_ROUTES1');
+      await cue('taking stairs into tunnel', 'MUSIC_ROUTES1');
       await load('room=center-viridian&rx=0&rz=-1.40');
-      cue('Center interior', 'MUSIC_POKECENTER');
+      await cue('Center interior', 'MUSIC_POKECENTER');
       await interact('center-viridian');
       // The offer's rows appear in the shared choice window once its question is printed.
       const heal = () => doc().querySelector('.pk-service .pk-talk-choices:not([hidden]) [data-fu=service][data-val=heal]');
@@ -302,12 +273,14 @@
       await until(() => played('MUSIC_PKMN_HEALED', 'event'), 'healing after machine');
       check('healing interrupts map', null, diag().music.bgm);
       await until(() => !diag().music.event, 'healing ends');
-      cue('healing resumes Center', 'MUSIC_POKECENTER');
+      await cue('healing resumes Center', 'MUSIC_POKECENTER');
+      const times = (id) => diag().music.recent.filter((c) => c.lane === 'event' && c.id === id).length;
+      check('one machine sound for the one party member, the healed jingle once', [1, 1], [times('SFX_HEALING_MACHINE'), times('MUSIC_PKMN_HEALED')]);
       await load('x=-42&z=41');
       await interact('blue-route22');
       check('optional rival challenge switches to encounter', true, played('MUSIC_MEET_RIVAL'));
       await until(() => diag().music.bgm?.id === 'MUSIC_TRAINER_BATTLE', 'rival battle');
-      cue('rival uses trainer fight', 'MUSIC_TRAINER_BATTLE');
+      await cue('rival uses trainer fight', 'MUSIC_TRAINER_BATTLE');
       await load('x=56&z=-83.4');
       await interact('jessie');
       check(
@@ -316,7 +289,7 @@
         played('MUSIC_MEET_JESSIE_JAMES'),
       );
       await until(() => diag().music.bgm?.id === 'MUSIC_TRAINER_BATTLE', 'Rocket battle');
-      cue('Rocket duo uses ordinary trainer battle', 'MUSIC_TRAINER_BATTLE');
+      await cue('Rocket duo uses ordinary trainer battle', 'MUSIC_TRAINER_BATTLE');
       await winLast(
         'Wild',
         'x=5&z=60&battle=wild:route1:Rattata',
@@ -356,7 +329,7 @@
         ['2', 'MUSIC_TRAINER_BATTLE'],
       ]) {
         await load('room=league&league=' + id + '&battle=league');
-        cue('League step ' + id, bed);
+        await cue('League step ' + id, bed);
       }
       status.textContent = 'Capture vs escape';
       await load('x=5&z=60&battle=wild:route1:Rattata', (g) => {
@@ -380,11 +353,11 @@
         played('SFX_CAUGHT_MON', 'event') && !played('MUSIC_DEFEATED_WILD_MON'),
       );
       await finishDialog();
-      cue('capture restores route', 'MUSIC_ROUTES1');
+      await cue('capture restores route', 'MUSIC_ROUTES1');
       await load('x=5&z=60&battle=wild:route1:Rattata');
       act('run');
       await until(() => !!button('advance'), 'fled');
-      cue('escape restores route without winning', 'MUSIC_ROUTES1');
+      await cue('escape restores route without winning', 'MUSIC_ROUTES1');
       check(
         'escape had no victory or capture',
         false,
@@ -401,12 +374,13 @@
         await until(() => !!button('advance') || !!button('fight'), 'last HP turn');
       }
       await until(() => !!button('advance'), 'blackout report');
-      cue('blackout restores the actual rest location', 'MUSIC_PALLET_TOWN');
+      await cue('blackout restores the actual rest location', 'MUSIC_PALLET_TOWN');
       check(
         'blackout has no false victory',
         false,
         diag().music.recent.some((x) => /DEFEATED/.test(x.id || '')),
       );
+      check('the game window reported no error during the whole run', [], gameErrors);
     } catch (e) {
       error = String(e.message || e);
     } finally {
