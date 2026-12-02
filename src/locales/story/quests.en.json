@@ -71,7 +71,7 @@
     "introMewtwo": "The cave falls silent before a footstep you cannot hear.",
     "introMew": "$t(names:people.oak)’s field notebook flips open by itself. A small pink visitor is hovering beside it."
   },
-  "hideout": {
+  "hideoutRules": {
     "guardGone": "The guard has left the poster.",
     "entranceShut": "The hideout entrance is still shut.",
     "liftFirst": "Reach the office wing by lift first.",

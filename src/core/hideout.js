@@ -31,14 +31,14 @@ export function hideoutBlock(g, id) {
   const f = g.flags;
   switch (id) {
     case 'corner-poster-rocket':
-      return posterClear(g) ? copy('hideout.guardGone') : '';
+      return posterClear(g) ? copy('hideoutRules.guardGone') : '';
     case 'hideout-key-rocket':
-      return !hideoutOpen(g) ? copy('hideout.entranceShut') : '';
+      return !hideoutOpen(g) ? copy('hideoutRules.entranceShut') : '';
     case 'hideout-pair':
-      return !hideoutOpen(g) || !f.liftKey ? copy('hideout.liftFirst') : '';
+      return !hideoutOpen(g) || !f.liftKey ? copy('hideoutRules.liftFirst') : '';
     case 'hideout-giovanni':
       return !hideoutOpen(g) || !f.liftKey || !f.hideoutPair
-        ? copy('hideout.rocketsGuard')
+        ? copy('hideoutRules.rocketsGuard')
         : '';
     default:
       return '';
@@ -60,12 +60,12 @@ export function hideoutVisible(g, f, key) {
   return true;
 }
 export function hideoutHint(g) {
-  if (g.flags.hideoutBoss) return copy('hideout.hintScope');
-  if (g.flags.hideoutPair) return copy('hideout.hintGiovanni');
-  if (g.flags.liftKey) return copy('hideout.hintLift');
-  if (g.flags.keyGuard) return copy('hideout.hintLiftKey');
-  if (hideoutOpen(g)) return copy('hideout.hintStairs');
+  if (g.flags.hideoutBoss) return copy('hideoutRules.hintScope');
+  if (g.flags.hideoutPair) return copy('hideoutRules.hintGiovanni');
+  if (g.flags.liftKey) return copy('hideoutRules.hintLift');
+  if (g.flags.keyGuard) return copy('hideoutRules.hintLiftKey');
+  if (hideoutOpen(g)) return copy('hideoutRules.hintStairs');
   return posterClear(g)
-    ? copy('hideout.hintPoster')
-    : copy('hideout.hintGuard');
+    ? copy('hideoutRules.hintPoster')
+    : copy('hideoutRules.hintGuard');
 }
