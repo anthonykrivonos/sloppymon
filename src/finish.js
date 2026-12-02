@@ -283,10 +283,10 @@ export class Finish {
       (mode === 'photo' ? 0.55 : mode === 'talk' ? 1.65 : focus.through?.isObject3D ? 0.95 : 2.45);
     const desired = d + pad;
     s.distance =
-      s.blur > 0 && !focus.still
+      s.blur > 0
         ? Math.max(desired, s.distance + (desired - s.distance) * Math.min(1, dt * 7))
         : desired;
-    s.blur = focus.still ? 1 : Math.min(1, s.blur + dt / 0.26);
+    s.blur = Math.min(1, s.blur + dt / 0.26);
     const stop = mode === 'photo' ? 1.65 : mode === 'talk' ? 1.9 : 2.1;
     const px = farDisc(camera.projectionMatrix.elements[5], this.sz.y, d, stop);
     this.focus.set(s.distance, px, s.blur * s.blur * (3 - 2 * s.blur), (4.5 * this.sz.y) / 1080);
@@ -316,7 +316,7 @@ export class Finish {
       pictureTags.value = priorTags;
     }
   }
-  /** No focus = no focus pass. Accepts a world point or {at,through?,mode,still?,pad?}; at and
+  /** No focus = no focus pass. Accepts a world point or {at,through?,mode,pad?}; at and
    * through may be world points or Object3Ds. mode: battle, talk, photo. Optional fourth
    * argument is the authoritative day clock for a room/hall window, even on the direct path. */
   render(scene, camera, focus = null, daySeconds = null) {

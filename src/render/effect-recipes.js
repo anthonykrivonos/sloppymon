@@ -69,9 +69,8 @@ export const effectKinds = [
 // Colours are strong and mostly cover what is behind them, as paint does: light alone, added to
 // a sunlit lawn, comes out pale. A little light is added round them for the glow.
 const WHITE = '#ffffff';
-// A quick light where a move lands, on the target and on the ground. Not under reduced motion.
+// A quick light where a move lands, on the target and on the ground.
 function flash(e, at, css, radius, t, power = 1) {
-  if (e.calm) return;
   e.sprite({
     at,
     t,
@@ -497,25 +496,22 @@ export const recipes = {
     charge(e, '#ffe76a', 2.2);
     const css = '#ffd21a',
       w = 0.05 * e.k;
-    if (e.calm) bolt(e, e.A, e.B, e.hit * 0.5, 0.75 * e.D, w, css, 3, 2);
-    else {
-      // it reaches out in two bounds, then stands and flickers
-      const step = 0.115 * e.D,
-        reach = [0.45, 0.82, 1, 1, 1, 1];
-      reach.forEach((part, g) =>
-        bolt(
-          e,
-          e.A,
-          part < 1 ? e.near(mid(e.A, e.B, part), 0.12) : e.near(e.B, 0.1 * e.Rb),
-          g * step,
-          step * 1.45,
-          w * (g === 2 ? 1.5 : 1),
-          css,
-          g === 2 ? 5 : 3.4,
-          part < 1 ? 1 : 3,
-        ),
-      );
-    }
+    // it reaches out in two bounds, then stands and flickers
+    const step = 0.115 * e.D,
+      reach = [0.45, 0.82, 1, 1, 1, 1];
+    reach.forEach((part, g) =>
+      bolt(
+        e,
+        e.A,
+        part < 1 ? e.near(mid(e.A, e.B, part), 0.12) : e.near(e.B, 0.1 * e.Rb),
+        g * step,
+        step * 1.45,
+        w * (g === 2 ? 1.5 : 1),
+        css,
+        g === 2 ? 5 : 3.4,
+        part < 1 ? 1 : 3,
+      ),
+    );
     flash(e, e.B, '#fff3a6', e.Rb * 2.2, e.hit * 0.52, 1.8);
     e.sprite({
       at: e.B,
@@ -523,8 +519,8 @@ export const recipes = {
       life: 0.3 * e.D + 0.12,
       size: e.Rb * 0.6,
       grow: e.Rb * 1.4,
-      param: e.calm ? 0 : 1,
-      c0: hue('#ffe76a', e.calm ? 0.6 : 1.6, 0.9),
+      param: 1,
+      c0: hue('#ffe76a', 1.6, 0.9),
     });
     sparks(e, e.B, 18, '#fff09a', e.hit * 0.55, { fast: 7.5, drag: 5, power: 4.5 });
     // small arcs that jump about the target
@@ -1015,17 +1011,16 @@ export const recipes = {
       });
     flash(e, e.B, '#ff9fe0', e.Rb * 2, e.hit, 1.3);
     // a star of light as the first ring arrives, and rings that close on the target
-    if (!e.calm)
-      e.sprite({
-        at: e.B,
-        t: e.hit,
-        life: 0.2,
-        size: e.Rb * 1.6,
-        grow: e.Rb * 0.4,
-        shape: STAR,
-        cover: 0.5,
-        c0: hue('#ffd3f2', 3),
-      });
+    e.sprite({
+      at: e.B,
+      t: e.hit,
+      life: 0.2,
+      size: e.Rb * 1.6,
+      grow: e.Rb * 0.4,
+      shape: STAR,
+      cover: 0.5,
+      c0: hue('#ffd3f2', 3),
+    });
     for (let j = 0; j < 3; j++)
       ring(e, e.B, e.Rb * 1.8, e.Rb * 0.15, j % 2 ? '#b98cff' : '#ff5cc6', e.hit + j * 0.17 * e.D, {
         life: 0.22,
@@ -1343,17 +1338,16 @@ export const recipes = {
         c1: hue('#ff8a94', 2.4, 0.8),
       });
     }
-    if (!e.calm)
-      e.sprite({
-        at: hover,
-        t: shut,
-        life: 0.14,
-        size: 0.26,
-        grow: 0.02,
-        shape: STAR,
-        cover: 0.5,
-        c0: hue('#ffffff', 3.6),
-      });
+    e.sprite({
+      at: hover,
+      t: shut,
+      life: 0.14,
+      size: 0.26,
+      grow: 0.02,
+      shape: STAR,
+      cover: 0.5,
+      c0: hue('#ffffff', 3.6),
+    });
     // it lands
     ring(e, [rest[0], e.floor + 0.04, rest[2]], 0.08, 0.5, '#e9dcc0', 0.4 * e.D, {
       lie: FLOOR,
@@ -1395,25 +1389,16 @@ export const recipes = {
   send(e) {
     const S = e.size,
       foot = [e.B[0], e.floor + 0.04, e.B[2]];
-    if (!e.calm)
-      e.sprite({
-        at: e.B,
-        life: 0.55 * e.D,
-        size: 0.4 * S,
-        grow: 1.2 * S,
-        param: 1,
-        cover: 0.6,
-        c0: hue('#f2f9ff', 3),
-        c1: hue('#9fd4ff', 1.6, 0),
-      });
-    else
-      e.sprite({
-        at: e.B,
-        life: 0.8 * e.D,
-        size: 0.5 * S,
-        grow: 0.9 * S,
-        c0: hue('#eaf6ff', 1, 0.6),
-      });
+    e.sprite({
+      at: e.B,
+      life: 0.55 * e.D,
+      size: 0.4 * S,
+      grow: 1.2 * S,
+      param: 1,
+      cover: 0.6,
+      c0: hue('#f2f9ff', 3),
+      c1: hue('#9fd4ff', 1.6, 0),
+    });
     // a pillar of light that thins away
     e.sprite({
       at: foot,

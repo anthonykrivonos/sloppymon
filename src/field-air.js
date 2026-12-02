@@ -360,12 +360,8 @@ export function createFieldAir(scene, sources = [], low = false) {
     x,
     z,
     dt,
-    { still = false, moving = false, water = false, heading = 0, day = 1, camera = null } = {},
+    { moving = false, water = false, heading = 0, day = 1, camera = null } = {},
   ) {
-    if (still) {
-      if (mesh.visible || Number.isFinite(lastX)) clear();
-      return;
-    }
     const jump = Math.hypot(x - lastX, z - lastZ),
       fresh = jump > 14;
     if (fresh) {

@@ -7,7 +7,7 @@
 import { fieldMaterial } from './surfaces/shader.js';
 import { makeCoat } from './surfaces/coat.js';
 import { prepareMist } from './surfaces/mist.js';
-// Call with {low: world.low, reducedMotion: reduced}. Optional maxLayers, near/far (metres)
+// Call with {low: world.low}. Optional maxLayers, near/far (metres)
 // and extraTriangles cap the expense of every coat together. Values not supplied are retained.
 export { getSurfaceQuality, setSurfaceQuality } from './surfaces/quality.js';
 export { warmSurfaces } from './surfaces/patterns.js';

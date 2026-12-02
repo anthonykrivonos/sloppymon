@@ -2,7 +2,7 @@
 // physical surfaces enter the stage/shadow bake. The second mesh holds the light sources and
 // clear panes; the panes must not turn into opaque blockers in the key light's depth map.
 import * as T from 'three';
-import { Room, bindStock, calm, glazing } from './kit.js';
+import { Room, bindStock, glazing } from './kit.js';
 import { fireMaterial } from './plume.js';
 import { roomMaterial } from '../render/surfaces.js';
 import { windowGlow } from './prospect.js';
@@ -102,7 +102,7 @@ export class Hall extends Room {
     if (!l || (!l.i.length && !this.panes.length)) return null;
     const g = geometry(l),
       base = l.hasView ? windowGlow(true) : GLOW,
-      lights = l.fUV ? fireMaterial(base, calm) : base;
+      lights = l.fUV ? fireMaterial(base) : base;
     let material = lights;
     if (this.panes.length && l.i.length) {
       material = [lights, glazing()];

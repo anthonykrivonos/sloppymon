@@ -91,9 +91,9 @@ function cue(take, amount, air, contact) {
   };
 }
 /** Sample the performer and receiver of THIS reported move, not the game RNG or wall clock. */
-export function performanceAt(beat, seconds, reduced = false) {
+export function performanceAt(beat, seconds) {
   const s = scoreFor(beat.move);
-  if (reduced || !s) return null;
+  if (!s) return null;
   const { wind, flight, land, end, tail } = moveTiming(beat),
     result = resolution(beat);
   if (seconds < 0 || seconds >= end) return null;

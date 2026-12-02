@@ -3,7 +3,7 @@
 //
 //   const fx = createEffects(stage);          stage: the Object3D the fight stands on
 //   fx.play('fire', { from, to, size, duration });
-//   fx.update(seconds, dt, reduced);          every frame
+//   fx.update(seconds, dt);                   every frame
 //   fx.busy                                   true while anything is on screen
 //
 // Everything a move needs is worked out once, in play(): each spark, drop and leaf is written
@@ -36,7 +36,7 @@ import {
 import { recipes, effectKinds } from './effect-recipes.js';
 import { drawMove, drawCondition, MOVE_BUDGET } from '../moves/draw.js';
 import { COLS, ROWS, leaseMarks, releaseMarks } from '../moves/marks.js';
-import { enhancedEvents, stillEvents } from '../presentation/event-edition.js';
+import { enhancedEvents } from '../presentation/event-edition.js';
 import { LID_TIME, EGRESS_LEAD, escapeLid } from '../presentation/ball-release.js';
 import { getSurfaceQuality } from './surfaces/quality.js';
 import { FOCUS_MARK_LAYER, pictureTags } from './optics.js';
@@ -452,8 +452,7 @@ function ballMesh(uniforms) {
  * space, in metres, y up. Returns { play, update, busy, shake, dispose }.
  */
 export function createEffects(parent) {
-  let wantsMarks = false,
-    movingScore = false;
+  let wantsMarks = false;
   const namedSprites = [],
     namedPieces = [];
   const uniforms = {
@@ -554,12 +553,10 @@ export function createEffects(parent) {
   let clock = 0, // seconds since the first frame; see rest()
     until = 0, // when the last sprite or piece will have gone
     piecesUntil = 0, // when the last piece will have gone
-    calm = false, // reduced motion, as update() last heard it
     next = 0,
     nextPiece = 0,
     plays = 0,
     act = null; // what the ball is doing
-  const releaseRows = []; // at most seven optional sprite slots for the current capture
   const jolts = []; // [moment, strength] of each hit, for the shake
   let dirty0 = Infinity,
     dirty1 = -1,
@@ -679,7 +676,6 @@ export function createEffects(parent) {
       buffer.needsUpdate = true;
       ids.length = 0;
     }
-    movingScore = false;
   }
   /**
    * Starts an effect. Returns the visual delay (seconds) from an escaping lid's first movement
@@ -694,7 +690,6 @@ export function createEffects(parent) {
    * breaks out after them, so the ball bursts open instead of clicking shut.
    */
   function play(kind, o = {}) {
-    if (kind === 'catch') releaseRows.length = 0;
     const named = kind === 'move-score' || kind === 'move-condition',
       recipe = recipes[kind],
       D = Math.max(0.12, o.duration ?? 0.39),
@@ -734,8 +729,6 @@ export function createEffects(parent) {
         held: o.held !== false,
         enhanced: kind === 'catch' && o.held === false && enhancedEvents(),
         low: o.low ?? getSurfaceQuality().low,
-        still: kind === 'catch' && (o.skipDetail || stillEvents(calm || getSurfaceQuality().reducedMotion)),
-        calm: o.reduced ?? calm,
         rnd,
         R,
         near: (c, r) => add(c, within(), r),
@@ -745,13 +738,10 @@ export function createEffects(parent) {
           d[1] = Math.abs(d[1]) * lift + d[1] * (1 - lift);
           return unit(d);
         },
-        // fewer of everything under reduced motion
-        n: (count) => Math.max(1, Math.round(count * (calm ? 0.5 : 1))),
+        n: (count) => Math.max(1, Math.round(count)),
         sprite,
-        releaseSprite: (o) => {
-          releaseRows.push(next);
-          sprite(o);
-        },
+        // The release detail is part of its beat and plays to its end like the rest of it.
+        releaseSprite: sprite,
         piece,
         jolt: (t, strength) => jolts.push([clock + t, strength]),
         // a flight from p to q in T seconds that rises h above the straight line on the way
@@ -778,19 +768,17 @@ export function createEffects(parent) {
         B,
         floor: e.floor,
         size,
-        calm,
         shakes: e.shakes,
         held: e.held,
-        drawRelease: e.enhanced && !e.still,
+        drawRelease: e.enhanced,
       };
       pokeball.visible = true;
     }
     if (named) {
       clearMove();
       wantsMarks = true;
-      movingScore = !e.calm;
       const offset = o.offset || 0,
-        cap = e.calm ? MOVE_BUDGET.reduced : o.low ? MOVE_BUDGET.low : MOVE_BUDGET.normal;
+        cap = o.low ? MOVE_BUDGET.low : MOVE_BUDGET.normal;
       e.sprite = (row) => {
         if (namedSprites.length < cap) {
           namedSprites.push(next);
@@ -798,7 +786,7 @@ export function createEffects(parent) {
         }
       };
       e.piece = (row) => {
-        if (!e.calm && namedPieces.length < MOVE_BUDGET.solids) {
+        if (namedPieces.length < MOVE_BUDGET.solids) {
           namedPieces.push(nextPiece);
           piece({ ...row, t: (row.t || 0) + offset });
         }
@@ -813,7 +801,7 @@ export function createEffects(parent) {
     dirty1 = pdirty1 = -1;
     sprites.visible = marks.visible = clock < until;
     pieces.visible = clock < piecesUntil;
-    return e.enhanced && !e.still ? EGRESS_LEAD : 0;
+    return e.enhanced ? EGRESS_LEAD : 0;
   }
 
   // The Poké Ball is the one thing moved by hand, frame by frame.
@@ -852,7 +840,7 @@ export function createEffects(parent) {
       const r = (u - ROCK_FROM) / ROCK_EACH;
       if (r >= 0 && r < a.shakes && r % 1 < 0.78)
         roll =
-          Math.sin(((r % 1) / 0.78) * TAU) * (a.calm ? 0.2 : 0.46) * (1 - 0.12 * Math.floor(r));
+          Math.sin(((r % 1) / 0.78) * TAU) * 0.46 * (1 - 0.12 * Math.floor(r));
     }
     p.set(a.B[0] + roll * BALL, y, a.B[2]);
     rot.set(0, 0, -roll);
@@ -875,10 +863,8 @@ export function createEffects(parent) {
   function rest() {
     clock = until = piecesUntil = next = nextPiece = 0;
     quad.instanceCount = forms.instanceCount = namedSprites.length = namedPieces.length = 0;
-    movingScore = false;
     uniforms.uTime.value = 0;
     table.fill(0);
-    releaseRows.length = 0;
     heap.fill(0);
     rows.clearUpdateRanges();
     stack.clearUpdateRanges();
@@ -887,13 +873,13 @@ export function createEffects(parent) {
     jolts.length = 0;
     sprites.visible = marks.visible = pieces.visible = pokeball.visible = false;
   }
-  /** Call every frame with the time that has passed. Under `reduced` there are no flashes and
-   * nothing shakes. (`seconds` is not used: the effects count time themselves from `dt`, so
-   * that they stand still while the game does.) */
-  function update(seconds, dt = 0, reduced = false, scoreDelta = null) {
-    if (reduced && movingScore) clearMove();
-    calm = !!reduced;
-    clock += scoreDelta === null ? Math.min(Math.max(dt, 0), 0.1) : Math.max(0, scoreDelta);
+  /** Call every frame with the time that has passed. (`seconds` is not used: the effects count
+   * time themselves from `dt`, so that they stand still while the game does.) `scoreDelta` is
+   * the seconds a scored move's own clock moved on, when it has one. */
+  function update(seconds, dt = 0, scoreDelta = null) {
+    // Only a number is a score clock. (An old caller's motion flag in this place is not one.)
+    clock +=
+      typeof scoreDelta === 'number' ? Math.max(0, scoreDelta) : Math.min(Math.max(dt, 0), 0.1);
     uniforms.uTime.value = clock;
     if (act) moveBall();
     pokeball.visible = !!act;
@@ -903,7 +889,6 @@ export function createEffects(parent) {
     if (!live && !act) {
       jolts.length = namedSprites.length = namedPieces.length = 0;
       next = nextPiece = quad.instanceCount = forms.instanceCount = 0;
-      movingScore = false;
       // Small numbers keep their fractions: after ten minutes of fights the clock starts again.
       if (clock > 600) rest();
     }
@@ -921,26 +906,11 @@ export function createEffects(parent) {
     play,
     update,
     clearMove,
-    skipRelease() {
-      if (act?.drawRelease) {
-        act.drawRelease = false;
-        moveBall();
-        pokeball.visible = !!act;
-      }
-      for (const row of releaseRows) {
-        const life = row * WIDE + 7;
-        table[life] = 0;
-        rows.addUpdateRange(life, 1);
-      }
-      if (releaseRows.length) rows.needsUpdate = true;
-      releaseRows.length = 0;
-    },
     get busy() {
       return clock < until || !!act;
     },
     /** How hard the last hits still shake the picture, 0 to 1: the camera may add it. */
     get shake() {
-      if (calm) return 0;
       let s = 0;
       for (const [t, k] of jolts) if (clock >= t) s += k * Math.max(0, 1 - (clock - t) / 0.22);
       return Math.min(1, s);

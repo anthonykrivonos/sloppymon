@@ -5,8 +5,8 @@ import { HUMAN_CUES } from './art/actors/human.js';
 const takes = new WeakMap(),
   palms = new WeakMap();
 /** Direct the person on one side, not both people for every command. */
-export function trainerCue(beat, side, reduced = false) {
-  if (!beat || reduced) return 'battle';
+export function trainerCue(beat, side) {
+  if (!beat) return 'battle';
   if (beat.kind === 'cheer') return side === 'own' ? 'win' : 'lose';
   if (beat.kind === 'defeat') return side === 'own' ? 'lose' : 'win';
   if (beat.kind === 'arrive')
@@ -17,8 +17,8 @@ export function trainerCue(beat, side, reduced = false) {
   return 'battle';
 }
 /** Set the cue clock from the beat, rather than from whichever frame happened to draw first. */
-export function actTrainer(actor, t, beat, side, reduced) {
-  const cue = trainerCue(beat, side, reduced);
+export function actTrainer(actor, t, beat, side) {
+  const cue = trainerCue(beat, side);
   if (beat && cue !== 'battle' && takes.get(actor) !== beat) {
     animateActor(actor, t - beat.age, 0, 'battle');
     animateActor(actor, t - beat.age, 0, cue);

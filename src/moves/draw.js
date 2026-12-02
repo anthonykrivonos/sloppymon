@@ -23,7 +23,7 @@ import { markIndex } from './marks.js';
 import { materialAccent } from './material-accents.js';
 import { scoreFor, moveTiming, resolution } from './scores.js';
 export const MARK = 13;
-export const MOVE_BUDGET = Object.freeze({ normal: 84, low: 48, reduced: 1, solids: 8 });
+export const MOVE_BUDGET = Object.freeze({ normal: 84, low: 48, solids: 8 });
 const pigments = {
   ochre: ['#a55331', '#ffdf9b'],
   coral: ['#c94b44', '#ffce95'],
@@ -153,7 +153,7 @@ export function drawCondition(e, beat) {
     size: k,
     shape: MARK,
     param: markIndex[pair[0]],
-    v: e.calm ? undefined : [0, 0.18, 0],
+    v: [0, 0.18, 0],
     cover: 0.9,
     own: 0.58,
     c0: hue(pair[1], 1, 0.8),
@@ -168,8 +168,7 @@ export function drawMove(e, beat, low = false) {
   const s = scoreFor(beat.move);
   if (!s) return;
   const result = resolution(beat),
-    reduced = e.calm,
-    tm = moveTiming(beat, reduced),
+    tm = moveTiming(beat),
     [body, light] = pigments[s.ink],
     self = beat.on === 'self' || s.target === 'self',
     me = e.A,
@@ -226,26 +225,6 @@ export function drawMove(e, beat, low = false) {
         own: 0.65,
         c0: hue(color, 1.05, 0.72),
       });
-  // Reduced motion is a single stationary matte mark with a long fade, never a smaller barrage.
-  // Use a failed/immune/miss mark at the actor, not on a target that never received the move.
-  if (reduced) {
-    const follow = beat.kind === 'heal' || beat.kind === 'hurt';
-    const p = follow || result !== 'land' || self ? me : other;
-    sprite(
-      follow && beat.cause === 'drain' ? 'bead' : s.mark,
-      move(p, 0, k * 0.25),
-      follow ? 0 : tm.land,
-      0.28,
-      k * 0.82,
-      {
-        angle: 0,
-        own: 0.42,
-        cover: 0.93,
-        c0: hue(result === 'land' || follow ? body : '#a3a7ab', 0.88, 0.75),
-      },
-    );
-    return;
-  }
   // These notes are emitted by the real rules, AFTER damage and only for an actual heal/recoil.
   if (beat.kind === 'heal' && beat.cause === 'drain') {
     const n = s.name === 'Mega Drain' ? 3 : s.name === 'Leech Life' ? 2 : 1,

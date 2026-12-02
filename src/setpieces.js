@@ -739,8 +739,8 @@ export function createSets(scene, low) {
   }
   let lastX = Infinity,
     lastZ = Infinity;
-  function update(x, z, t, reduced, night = 0) {
-    sails.rotation.z = reduced ? 0.5 : 0.5 + t * 0.19;
+  function update(x, z, t, night = 0) {
+    sails.rotation.z = 0.5 + t * 0.19;
     // Lamps come on at dusk and are fully lit at night.
     const glowing = Math.min(1, Math.max(0, (night - 0.25) / 0.45));
     lamplight.visible = glowing > 0.01;

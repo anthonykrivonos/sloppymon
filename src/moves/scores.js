@@ -205,10 +205,8 @@ names.set('visegrip', MOVE_SCORES['Vice Grip']);
 export const scoreFor = (name) =>
   MOVE_SCORES[name]?.id ? MOVE_SCORES[name] : names.get(key(name));
 /** A renderer can decline a future unscored move, but must not silently substitute a type hit. */
-export function moveTiming(beat, reduced = false) {
-  const [wind, flight, tail] = reduced
-    ? [0.04, 0.1, 0.29]
-    : timings[scoreFor(beat.move)?.meter || 'tap'];
+export function moveTiming(beat) {
+  const [wind, flight, tail] = timings[scoreFor(beat.move)?.meter || 'tap'];
   return { wind, flight, tail, land: wind + flight, end: wind + flight + tail };
 }
 export function resolution(beat) {

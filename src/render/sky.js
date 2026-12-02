@@ -47,7 +47,7 @@ export const cloudGLSL =
  return vec4(mix(clearSky,cloud,(1.-through)*smoothstep(.0,.105,d.y)),through);
 }`;
 const vertexShader = `varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}`;
-const fragmentShader = `varying vec3 vDir;uniform float clock,still,hasPhoto;uniform vec3 moonAt,sunDisc,cloudLight;uniform sampler2D photo;
+const fragmentShader = `varying vec3 vDir;uniform float clock,hasPhoto;uniform vec3 moonAt,sunDisc,cloudLight;uniform sampler2D photo;
 ${skyGLSL}
 ${cloudGLSL}
 void main(){vec3 d=normalize(vDir);vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);
@@ -62,7 +62,7 @@ void main(){vec3 d=normalize(vDir);vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(
  // Physical angular diameters: about half a degree, with an anti-aliased edge.
  c+=sunDisc*(1.-smoothstep(.00465-edge,.00465+edge,ds))*open;
  if(skyNight>.01){vec3 q=d*103.;vec3 cell=floor(q);float seed=hash3(cell);if(seed>.86){vec3 pt=.16+.68*vec3(hash3(cell+7.1),hash3(cell+13.7),hash3(cell+29.3));float rad=.065+.075*hash3(cell+11.);
-  float point=1.-smoothstep(.0,rad,length(fract(q)-pt));float beat=1.-.13*(1.-still)*(1.+sin(clock*(1.3+2.*seed)+seed*84.));
+  float point=1.-smoothstep(.0,rad,length(fract(q)-pt));float beat=1.-.13*(1.+sin(clock*(1.3+2.*seed)+seed*84.));
   c+=mix(vec3(.74,.84,1.),vec3(1.,.85,.67),seed)*point*beat*skyNight*open*smoothstep(.015,.16,d.y)*(.25+1.3*seed);}
  if(dm<.007){vec3 side=normalize(cross(moonAt,vec3(0,1,0))),top=cross(side,moonAt);vec2 disk=vec2(dot(d,side),dot(d,top))/.00475;
   float maria=smoothstep(.40,.66,billow(disk*1.9+3.));float lambert=.4+.6*max(0.,dot(vec3(disk,sqrt(max(0.,1.-dot(disk,disk)))),normalize(vec3(.26,.24,1.))));
@@ -76,7 +76,6 @@ export function makeSky() {
   const u = {
     ...skyUniforms(),
     clock: { value: 0 },
-    still: { value: 0 },
     hasPhoto: { value: 0 },
     photo: { value: null },
     moonAt: { value: new T.Vector3(0, 1, 0) },
@@ -97,10 +96,9 @@ export function makeSky() {
   mesh.frustumCulled = false;
   return {
     mesh,
-    update(camera, clock, look, haze, still = false) {
+    update(camera, clock, look, haze) {
       mesh.position.copy(camera.position);
-      look.skyClock = u.clock.value = still ? 40 : clock;
-      u.still.value = +still;
+      look.skyClock = u.clock.value = clock;
       (look.skyEye ??= new T.Vector3()).copy(camera.position);
       u.photo.value = look.clearAir || null;
       u.hasPhoto.value = look.clearAir ? 1 : 0;

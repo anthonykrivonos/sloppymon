@@ -5,14 +5,13 @@ import { moveTiming } from './moves/scores.js';
 
 /** Seconds from wind-up to release, in flight, and from contact to a settled ball. */
 export const BALL = { release: 0.3, fly: 0.5, shut: 1.7 };
-export const ballLands = (reduced = false) => BALL.fly + (reduced ? 0 : BALL.release);
+export const ballLands = () => BALL.fly + BALL.release;
 /** Seconds after it lands at which a ball that does not hold bursts open again. */
 export const breakout = (shakes) => (ROCK_FROM + ROCK_EACH * shakes) * BALL.shut;
 // The trainer's command is separate from the named move's wind-up, flight and recovery.
 export const STRIKE = Object.freeze({ command: 0.27, lasts: 0.39, lands: 0.195 }); // legacy anonymous beats only
 /** A wild Pokémon needs no command. A trainer points before their partner moves. */
-export const moveStarts = (beat, reduced = false) =>
-  !reduced && (beat.side !== 'foe' || beat.trainer) ? STRIKE.command : 0;
+export const moveStarts = (beat) => (beat.side !== 'foe' || beat.trainer ? STRIKE.command : 0);
 
 const acting = {
   stuck: 0.8,
@@ -24,35 +23,42 @@ const acting = {
   heal: 0.8,
   text: 0,
 };
+/** Seconds a line of this length needs to be read. Every timed scene uses this one rule. */
+export const readSeconds = (text = '') => Math.min(1.7, 0.4 + 0.014 * text.length);
+/**
+ * Seconds a new fight needs before its first command is acted on: the ball's release and the
+ * send-out light (src/encounter-scene.js, the `arrive` beat). A command chosen sooner is kept
+ * and played when the light has finished; it never cuts the arrival short.
+ */
+export const arrivalSeconds = () => BALL.release + 0.5;
+/** Seconds for the cheer or the slump after the last beat of a fight that is won or lost. */
+export const closingSeconds = (won, trainer) => (won || trainer ? 1.2 : 0.9);
 /** How long a beat stays on screen: long enough to act it out and to read its line. */
-export function beatSeconds(beat, reduced = false) {
-  const read = Math.min(1.7, 0.4 + 0.014 * (beat.text?.length || 0));
+export function beatSeconds(beat) {
+  const read = readSeconds(beat.text || '');
   const act = acting[beat.kind] ?? 0;
   if (beat.kind === 'move') {
-    const t = moveTiming(beat, reduced),
-      start = moveStarts(beat, reduced);
+    const t = moveTiming(beat),
+      start = moveStarts(beat);
     const rest = (beat.text?.length || 0) - (lead(beat)?.length || 0);
     // Leave room to read the result AFTER the landing, not during the wind-up.
     return Math.max(
-      reduced ? 0.62 : 1.05,
-      read * (reduced ? 0.68 : 1),
+      1.05,
+      read,
       start + t.end + 0.04,
       start + t.land + Math.min(1.45, 0.32 + Math.max(0, rest) * 0.018),
     );
   }
   if (beat.kind === 'ball')
-    return ballLands(reduced) + (beat.caught ? BALL.shut + 0.75 : breakout(beat.shakes) + 0.6);
-  const seconds = Math.max(act, read);
-  // Reduced motion keeps the order and the words, and gives up the spectacle.
-  return reduced ? Math.max(0.45, seconds * 0.6) : seconds;
+    return ballLands() + (beat.caught ? BALL.shut + 0.75 : breakout(beat.shakes) + 0.6);
+  return Math.max(act, read);
 }
 /** Seconds into a beat at which its result shows: the bars move, a ball gives its answer. */
-export function impact(beat, reduced = false) {
+export function impact(beat) {
   if (beat.kind === 'move')
-    return moveStarts(beat, reduced) + (beat.move ? moveTiming(beat, reduced).land : STRIKE.lands);
-  if (beat.kind === 'heal' && beat.cause === 'drain') return reduced ? 0.12 : 0.32;
-  if (beat.kind === 'ball')
-    return ballLands(reduced) + (beat.caught ? BALL.shut : breakout(beat.shakes));
+    return moveStarts(beat) + (beat.move ? moveTiming(beat).land : STRIKE.lands);
+  if (beat.kind === 'heal' && beat.cause === 'drain') return 0.32;
+  if (beat.kind === 'ball') return ballLands() + (beat.caught ? BALL.shut : breakout(beat.shakes));
   if (beat.kind === 'send' || beat.kind === 'switch') return beat.kind === 'switch' ? 0.5 : 0.12;
   if (beat.kind === 'item') return 0.3;
   return 0;

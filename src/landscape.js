@@ -107,9 +107,8 @@ export function createLandscape(scene, low = false) {
     grass.select(frustum);
   };
   return {
-    /** Once a frame. `sun` points to the light, `fog` is the colour of the haze; `reduced` is
-     * true when the player asked for reduced motion: nothing then sways, laps or glitters. */
-    update(x, z, clock, camera, sun, day, dusk, fog, reduced = false, brush = null) {
+    /** Once a frame. `sun` points to the light, `fog` is the colour of the haze. */
+    update(x, z, clock, camera, sun, day, dusk, fog, brush = null) {
       // The shadows follow the camera that draws this frame.
       const daylight = daylightOf(scene),
         look = daylight ? daylight.look : noon;
@@ -118,15 +117,15 @@ export function createLandscape(scene, low = false) {
         prepareShelter(scene);
         const y = height(x, z);
         daylight.cover(camera, x, y, z);
-        daylight.weather(x, y, z, reduced ? 40 : clock);
+        daylight.weather(x, y, z, clock);
       } else {
         noon.sunAt.copy(sun);
         noon.glowAt.copy(sun);
         noon.level.setScalar(0.34 + 0.66 * day);
       }
-      grass.update(x, z, clock, reduced, look, brush);
-      sky.update(camera, clock, look, fog, reduced);
-      water.update(clock, look, fog, reduced);
+      grass.update(x, z, clock, look, brush);
+      sky.update(camera, clock, look, fog);
+      water.update(clock, look, fog);
     },
   };
 }

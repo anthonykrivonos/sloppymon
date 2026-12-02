@@ -46,7 +46,7 @@ attribute vec4 aLook; // width, height, turn, and a number that tells one plant 
 attribute vec2 lean;
 uniform vec4 uWind;   // direction x, z; clock; strength
 uniform vec3 uPlayer;
-uniform vec4 uBrush; // actual head xz, radius, strength; zero for still or low detail
+uniform vec4 uBrush; // actual head xz, radius, strength; zero for low detail
 uniform vec2 uTrailEnd;
 varying vec3 vLeaf, vBladeN;
 varying vec2 vBladeMark;
@@ -184,7 +184,7 @@ function plantMesh(shape, material, capacity, tinted) {
   mesh.frustumCulled = false;
   return mesh;
 }
-/** The grass and flowers for a surveyed land. Returns { meshes, update(x, z, clock, still) }. */
+/** The grass and flowers for a surveyed land. Returns { meshes, update(x, z, clock) }. */
 export function makeGrass(survey, low = false) {
   const reach = low ? 3 : 5, // tiles to each side of the player's
     lawn = low ? 42 : 91, // tufts tried in each tile
@@ -375,10 +375,9 @@ export function makeGrass(survey, low = false) {
           a.needsUpdate = true;
         }
     },
-    /** Once a frame, with the player's place. `still` is true for reduced motion: the wind then
-     * holds its breath and nothing sways. */
-    update(x, z, clock, still = false, look = null, brush = null) {
-      if (!low && !still && brush?.strength > 0) {
+    /** Once a frame, with the player's place. */
+    update(x, z, clock, look = null, brush = null) {
+      if (!low && brush?.strength > 0) {
         shared.uBrush.value.set(brush.x, brush.z, brush.radius, brush.strength);
         shared.uTrailEnd.value.set(brush.tailX, brush.tailZ);
       } else shared.uBrush.value.w = 0;
@@ -387,8 +386,8 @@ export function makeGrass(survey, low = false) {
           .copy(look.zenith)
           .lerp(look.skyLevel || look.level, 0.43)
           .multiplyScalar(0.65);
-      shared.uWind.value.z = still ? 0 : clock;
-      shared.uWind.value.w = still ? 0 : 1;
+      shared.uWind.value.z = clock;
+      shared.uWind.value.w = 1;
       shared.uPlayer.value.set(x, 0, z);
       const cx = Math.floor(x / TILE),
         cz = Math.floor(z / TILE);

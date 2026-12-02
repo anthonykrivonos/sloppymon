@@ -1111,7 +1111,7 @@ export class Room {
       g.computeBoundingSphere();
       g.computeBoundingBox();
       const baseMaterial = l.hasView ? windowGlow() : material,
-        mesh = new T.Mesh(g, l.fUV ? fireMaterial(baseMaterial, calm, !!l.material) : baseMaterial);
+        mesh = new T.Mesh(g, l.fUV ? fireMaterial(baseMaterial, !!l.material) : baseMaterial);
       mesh.name = 'room:' + l.kind;
       mesh.renderOrder = order[l.base] ?? 0;
       mesh.frustumCulled = false;
@@ -1134,8 +1134,7 @@ export class Room {
       if (l.base === 'halo') halos.push(parts[l.kind].material);
       if (l.base === 'shade') shades.push(parts[l.kind].material);
     }
-    let direct = null,
-      still = false;
+    let direct = null;
     root.onBeforeRender = (renderer) => {
       const toScreen = renderer?.getRenderTarget?.() === null;
       if (toScreen !== direct) {
@@ -1144,14 +1143,6 @@ export class Room {
         for (const m of shades) m.opacity = toScreen ? 0.55 : 1;
       }
       if (!ticks.length) return;
-      // With reduced motion the room holds one quiet moment: no flicker, no drift.
-      if (calm()) {
-        if (still) return;
-        still = true;
-        for (const f of ticks) f(0.4, parts);
-        return;
-      }
-      still = false;
       const t = performance.now() / 1000;
       for (const f of ticks) f(t, parts);
     };
@@ -1173,27 +1164,6 @@ export function bindStock(g, l) {
     ['glow', 1],
   ])
     g.setAttribute(name, new T.Float32BufferAttribute(l[name], width));
-}
-// Whether the player asked for reduced motion, in the system or in the game's own settings.
-let calmAt = -1e9,
-  calmNow = false;
-export function calm() {
-  const now = performance.now();
-  if (now - calmAt < 1500) return calmNow;
-  calmAt = now;
-  try {
-    // As in src/main.js: the game's own setting, when it was set, comes before the system's.
-    const saved = JSON.parse(
-      globalThis.localStorage?.getItem('kanto.field.preferences.v1') || '{}',
-    ).reduced;
-    calmNow =
-      typeof saved === 'boolean'
-        ? saved
-        : !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    calmNow = false;
-  }
-  return calmNow;
 }
 const quadSigns = [
   [-1, -1],

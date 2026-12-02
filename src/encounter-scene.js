@@ -12,7 +12,7 @@ import { lightHall } from './render/light.js';
 import { roomMaterial } from './render/surfaces.js';
 import { trainerFor } from './core/game.js';
 import { createEffects } from './render/effects.js';
-import { BALL, ballLands, breakout } from './turn.js';
+import { BALL, arrivalSeconds, ballLands, breakout } from './turn.js';
 import { scoredBeat, directMove } from './moves/stage.js';
 import { actTrainer, ballHand } from './trainer-acting.js';
 const cyl = new T.CylinderGeometry(1, 1, 1, 32),
@@ -297,7 +297,8 @@ export class BattleView {
    */
   play(beat, clock = null) {
     this.effects.clearMove();
-    // An impatient player may act before their send-out light has finished.
+    // Only for a caller that plays a beat directly: in the game the first command waits for
+    // the send-out light (`arriving`), so this never cuts an arrival short.
     if (this.beat?.kind === 'arrive')
       for (const m of [this.a, this.b]) {
         m.visible = true;
@@ -312,10 +313,12 @@ export class BattleView {
     };
     if (beat.kind === 'cheer') this.won = true;
   }
-  skipBallDetail() {
-    if (this.beat?.kind !== 'ball') return;
-    this.beat.skipDetail = true;
-    if (this.beat.done.shut) this.effects.skipRelease();
+  /**
+   * True while a new fight's send-out is still playing (see `arrivalSeconds` in src/turn.js).
+   * The first command waits for it: main keeps the command and plays it afterwards.
+   */
+  get arriving() {
+    return this.beat?.kind === 'arrive' && this.beat.age < arrivalSeconds();
   }
   leave() {
     this.active = false;
@@ -333,17 +336,18 @@ export class BattleView {
     }
     this.effects.clear();
   }
-  update(t, dt, aspect, reduced, fieldRed = null) {
+  update(t, dt, aspect, fieldRed = null) {
     this.cam.aspect = aspect;
     const beat = this.beat,
       prev = beat?.age || 0,
       cues = {};
     if (beat) beat.age = beat.clock ? Math.max(prev, beat.clock() - beat.began) : prev + dt;
-    const red = fieldRed || this.red;
+    // Only a figure is a field trainer. (An old caller's motion flag in this place is not one.)
+    const red = fieldRed?.isObject3D ? fieldRed : this.red;
     if(this.partnerActor?.visible)animateActor(this.partnerActor,t+.27,0,beat?.kind==='cheer'?'lose':'battle');
-    this.redCue = actTrainer(red, t + 0.4, beat, 'own', reduced);
+    this.redCue = actTrainer(red, t + 0.4, beat, 'own');
     this.foeCue = this.trainerActor?.visible
-      ? actTrainer(this.trainerActor, t + 0.92, beat, 'foe', reduced)
+      ? actTrainer(this.trainerActor, t + 0.92, beat, 'foe')
       : null;
     const spots = this.layout,
       A = new T.Vector3(spots.a[0], this.lift.a, spots.a[1]),
@@ -386,12 +390,12 @@ export class BattleView {
     if (beat) {
       const me = beat.side === 'foe' ? 'b' : 'a';
       if (scoredBeat(beat)) {
-        directMove(this, beat, prev, reduced, base, mid, tall, mood, cues, once);
+        directMove(this, beat, prev, base, mid, tall, mood, cues, once);
       } else if (beat.kind === 'faint') {
         this.down[me] = true;
-        mood[me] = reduced ? 'idle' : 'faint';
-        if (!reduced) once('fall', 0.3, () => atBody('faint', me, { duration: 0.7 }));
-        if (beat.age > (reduced ? 0.22 : 0.82)) this[me].visible = false;
+        mood[me] = 'faint';
+        once('fall', 0.3, () => atBody('faint', me, { duration: 0.7 }));
+        if (beat.age > 0.82) this[me].visible = false;
       } else if (beat.kind === 'send') {
         once('out', 0, () => {
           this.setActor(me, (me === 'a' ? beat.own : beat.foe).species);
@@ -422,9 +426,9 @@ export class BattleView {
           emerge('a', 0.52);
         }
       } else if (beat.kind === 'ball') {
-        const lands = ballLands(reduced),
+        const lands = ballLands(),
           opens = lands + breakout(beat.shakes);
-        once('throw', reduced ? 0 : BALL.release, () =>
+        once('throw', BALL.release, () =>
           this.effects.play('ball', {
             from: this.cast.worldToLocal(ballHand(red)),
             to: mid('b'),
@@ -440,12 +444,11 @@ export class BattleView {
             duration: BALL.shut,
             shakes: beat.shakes,
             held: beat.caught,
-            skipDetail: beat.skipDetail,
           });
         });
         // The red light takes it into the ball; if the ball does not hold, it bursts out again.
         if (beat.age > lands + 0.15 * BALL.shut) this.b.visible = false;
-        const bodyAt = opens + (beat.skipDetail ? 0 : beat.lidLead || 0);
+        const bodyAt = opens + (beat.lidLead || 0);
         if (!beat.caught && beat.age > bodyAt) this.b.visible = true;
       } else if (beat.kind === 'item') {
         if (beat.index === undefined || beat.index === beat.active)
@@ -455,7 +458,7 @@ export class BattleView {
       } else if (beat.kind === 'hurt') {
         if (beat.age < 0.45 && !this.down[me]) mood[me] = 'hurt';
       } else if (beat.kind === 'arrive') {
-        const release = reduced ? 0 : BALL.release;
+        const release = BALL.release;
         arrive('a', release);
         emerge('a', release + 0.12);
         if (beat.trainer) {
@@ -464,7 +467,7 @@ export class BattleView {
         }
       }
     }
-    this.effects.update(t, dt, reduced, beat?.clock ? beat.age - prev : null);
+    this.effects.update(t, dt, beat?.clock ? beat.age - prev : null);
     this.shadows[0].position.set(this.a.position.x, 0.031 + this.lift.a, this.a.position.z);
     this.shadows[1].position.set(this.b.position.x, 0.031 + this.lift.b, this.b.position.z);
     this.shadows[0].visible = this.a.visible;
@@ -473,7 +476,7 @@ export class BattleView {
     animateActor(this.b, t + 1.4, 0, mood.b, cues.b);
     this.encounterAge += dt;
     // Fit real footprints and vertical outlines independently. Cut on a send-out rather
-    // than easing through the giant replacement. Reduced motion uses the identical still lens.
+    // than easing through the giant replacement.
     if (!this.shot || this.shot.aspect !== aspect) {
       // Reserve a borrowable silhouette before Transform; do not cut the lens at contact.
       const fit = (w) =>
@@ -508,11 +511,10 @@ export class BattleView {
     this.aim.copy(shot.aim);
     this.cam.fov = shot.fov;
     // On an extreme matchup a move gets a brief optical insert on the small actor. The
-    // two-shot still shows both at their true size; with reduced motion it stays put.
+    // two-shot still shows both at their true size.
     const little = tall('a') < tall('b') ? 'a' : 'b',
       other = little === 'a' ? 'b' : 'a';
     if (
-      !reduced &&
       beat?.kind === 'move' &&
       beat.move !== 'Transform' &&
       (beat.side === 'foe' ? 'b' : 'a') === little &&
@@ -526,7 +528,7 @@ export class BattleView {
       this.cam.fov = (360 / Math.PI) * Math.max(half * 0.22, Math.min(half, wanted));
     }
     this.cam.updateProjectionMatrix();
-    if (!reduced) this.cam.position.x += Math.sin(t * 61) * 0.012 * this.effects.shake;
+    this.cam.position.x += Math.sin(t * 61) * 0.012 * this.effects.shake;
     if (this.field) {
       this.cast.updateMatrixWorld(true);
       this.cast.localToWorld(this.cam.position);

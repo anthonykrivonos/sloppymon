@@ -57,8 +57,8 @@ function distantBirds(scene) {
   const birds = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#697e7d', side: T.DoubleSide }));
   birds.frustumCulled = false;
   scene.add(birds);
-  return (x, z, t, reduced) => {
-    birds.visible = !reduced && Math.hypot(x + 19, z - 86) < 83;
+  return (x, z, t) => {
+    birds.visible = Math.hypot(x + 19, z - 86) < 83;
     if (!birds.visible) return;
     for (let i = 0; i < n; i++) {
       const a = t * 0.08 + i * 0.23,
@@ -725,7 +725,6 @@ export class World {
         local,
         move = 0,
         face = Math.PI,
-        reduced,
         photo,
         marker,
         daySeconds = 0,
@@ -739,11 +738,11 @@ export class World {
     this.scene.userData.coatBudget = fight ? battleCoatBudget : fieldCoatBudget;
     if (this.battle.active && !fight) {
       this.wasField = false;
-      const c = this.battle.update(t, dt, this.cam.aspect, reduced);
+      const c = this.battle.update(t, dt, this.cam.aspect);
       this.finish.render(
         this.battle.scene,
         c,
-        { at: this.battle.a, through: this.battle.b, mode: 'battle', still: reduced },
+        { at: this.battle.a, through: this.battle.b, mode: 'battle' },
         daySeconds,
       );
       this.tickPerf(rawDt);
@@ -800,10 +799,10 @@ export class World {
         marker.x,
         (inRoom ? 0.05 : actorContact(marker.x, marker.z)) +
           (marker.h || 2.18) +
-          (reduced ? 0 : Math.sin(t * 3) * 0.045),
+          Math.sin(t * 3) * 0.045,
         marker.z,
       );
-      this.marker.rotation.y = reduced ? 0 : t * 1.75;
+      this.marker.rotation.y = t * 1.75;
     } else this.marker.visible = false;
     const fit = 1 - Math.exp(-dt * 8),
       target = this.target,
@@ -811,12 +810,12 @@ export class World {
     const fieldCamera = !fight && !title && !inRoom;
     let towerTrack = 0;
     if (fight) {
-      const c = this.battle.update(t, dt, this.cam.aspect, reduced, this.red);
+      const c = this.battle.update(t, dt, this.cam.aspect, this.red);
       desired.copy(c.position);
       target.copy(this.battle.aim);
       this.cam.fov = c.fov;
     } else if (title) {
-      const phase = reduced ? 0 : Math.sin(t * 0.062),
+      const phase = Math.sin(t * 0.062),
         aspect = this.cam.aspect,
         portrait = aspect < 0.89;
       desired.set(
@@ -843,10 +842,10 @@ export class World {
         this.room.patron,
         t + 0.8,
         0,
-        !reduced && data.speaker === this.room.patron ? 'talk' : 'idle',
+        data.speaker === this.room.patron ? 'talk' : 'idle',
       );
       for (const c of this.room.cast || [])
-        animateActor(c.obj, t + c.x, 0, !reduced && data.speaker === c.obj ? 'talk' : 'idle');
+        animateActor(c.obj, t + c.x, 0, data.speaker === c.obj ? 'talk' : 'idle');
     } else {
       const dist = this.distance * (this.cam.aspect < 0.8 ? 1.16 : 1),
         pitch = this.pitch,
@@ -912,34 +911,32 @@ export class World {
       this.land.update(
         x,
         z,
-        t * (reduced ? 0.18 : 1),
+        t,
         this.cam,
         this.sun,
         day,
         dusk,
         this.fog.color,
-        reduced,
-        title || fight || reduced || this.low ? null : this.brush.strip,
+        title || fight || this.low ? null : this.brush.strip,
       );
-      this.sets.update(x, z, t, reduced, 1 - day);
-      this.wilds(x, z, t, state.flags, fight, !reduced && data.speaker, data.wildActive);
+      this.sets.update(x, z, t, 1 - day);
+      this.wilds(x, z, t, state.flags, fight, data.speaker, data.wildActive);
       this.relicsAt(x, z, state, data.field);
       this.fieldAir.update(x, z, dt, {
-        still: reduced,
         day,
         water: board,
         heading: face,
         moving: !title && !photo && !fight && data.speed > 0,
         camera: this.cam,
       });
-      this.birds(x, z, t, reduced);
+      this.birds(x, z, t);
     }
     const focus = fight
-      ? { at: this.battle.a, through: this.battle.b, mode: 'battle', still: reduced }
+      ? { at: this.battle.a, through: this.battle.b, mode: 'battle' }
       : !title && photo
-        ? { at: this.red, mode: 'photo', still: reduced }
+        ? { at: this.red, mode: 'photo' }
         : !title && data.speaker
-          ? { at: this.red, through: data.speaker, mode: 'talk', still: reduced }
+          ? { at: this.red, through: data.speaker, mode: 'talk' }
           : null;
     this.finish.render(inRoom ? this.indoor : this.scene, this.cam, focus, daySeconds);
     this.tickPerf(rawDt);

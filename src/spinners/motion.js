@@ -16,7 +16,7 @@ const axis = (x, z) => [
   Math.abs(z) < 0.04 ? 0 : Math.sign(z),
 ];
 // No game or DOM reference: motion can own the player's LOCAL position only. Both modes
-// move along the same route and release at the same instant. Only presentation can rotate.
+// moves along its route and releases at its end. The rider turns as it goes, always.
 // Match the game's two-axis collision integration. Test each accepted axis, not just the
 // diagonal endpoint, so a sprint can't cut across an arrow corner without engaging it.
 export function manualSpinnerStep(board, drive, pos, dx, dz, free, facing) {
@@ -70,7 +70,7 @@ export function createSpinner() {
     rides++;
     return true;
   }
-  function advance(pos, dt, free, reduced, inputX = 0, inputZ = 0) {
+  function advance(pos, dt, free, inputX = 0, inputZ = 0) {
     const r = active;
     if (!r) return null;
     let budget = (Number.isFinite(dt) ? Math.max(0, Math.min(0.075, dt)) : 0) * SPEED,
@@ -110,8 +110,7 @@ export function createSpinner() {
       budget -= step;
       travelled += step;
       r.distance += step;
-      if (!reduced)
-        r.face = Math.atan2(Math.sin(r.face + step * 2.55), Math.cos(r.face + step * 2.55));
+      r.face = Math.atan2(Math.sin(r.face + step * 2.55), Math.cos(r.face + step * 2.55));
       if (d - step < EPS) {
         pos.x = q.x;
         pos.z = q.z;

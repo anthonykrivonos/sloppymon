@@ -1,6 +1,6 @@
 // Small bounded volumes of incandescent gas. Each source is a single view-facing quad; five
 // depth slices integrate the optical thickness of overlapping tongues. Fire lives above its
-// wick or gas ring, transmits what is behind it, and holds still with reduced motion.
+// wick or gas ring, and transmits what is behind it.
 import * as T from 'three';
 export function fireVolume(r, x, y, z, w, h, type = 1, layer = 'glow:flame') {
   const p = [x - w, y, z, x + w, y, z, x + w, y + h, z, x - w, y + h, z];
@@ -66,7 +66,7 @@ const code = `
  }
 `;
 const shared = new WeakMap();
-export function fireMaterial(base, calm, owned = false) {
+export function fireMaterial(base, owned = false) {
   if (!owned && shared.has(base)) return shared.get(base);
   const m = owned ? base : base.clone(),
     compile = base.onBeforeCompile,
@@ -79,7 +79,7 @@ export function fireMaterial(base, calm, owned = false) {
   m.forceSinglePass = true;
   m.onBeforeRender = function (...args) {
     look.apply(this, args);
-    clock.value = calm() ? 0.4 : performance.now() * 0.001;
+    clock.value = performance.now() * 0.001;
   };
   m.onBeforeCompile = function (s, ...rest) {
     compile.call(this, s, ...rest);

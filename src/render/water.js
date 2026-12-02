@@ -112,9 +112,9 @@ export function makeWater(survey, scene = null, low = false) {
   mesh.renderOrder = -1;
   return {
     mesh,
-    update(clock, look, haze, still = false) {
-      u.clock.value = still ? 40 : clock;
-      u.lapping.value = still ? 0 : 1;
+    update(clock, look, haze) {
+      u.clock.value = clock;
+      u.lapping.value = 1;
       u.probePhoto.value = look.radianceMap || null;
       u.hasProbe.value = look.radianceMap ? 1 : 0;
       setSky(u, look, haze);
