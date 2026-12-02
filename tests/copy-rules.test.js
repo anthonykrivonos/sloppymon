@@ -4,10 +4,11 @@
 // were glued from fragments, and the IDs that a save and the rules must keep.
 import { expect, test } from 'bun:test';
 import { overrideCopy } from '../src/locales/messages.js';
+import { catalogs } from '../src/locales/catalogs.js';
 import { copy as battleCopy } from '../src/locales/battle/index.js';
 import { copy as storyCopy } from '../src/locales/story/index.js';
 import { copy as worldCopy } from '../src/locales/world/index.js';
-import { placeName } from '../src/locales/names/index.js';
+import { copy as namesCopy, placeName } from '../src/locales/names/index.js';
 import {
   GYMS,
   battleAction,
@@ -314,4 +315,37 @@ test('the battle-entry slate words its categories from the catalog', () => {
       detail: 'Sparky · Lv. 6',
     }),
   );
+});
+
+test('no Pokémon, person, badge, item or franchise term is typed out in the catalogs of list C', () => {
+  const names = catalogs.names;
+  const said = (group, key) => namesCopy(`${group}.${key}`);
+  const people = ['red', 'blue', 'oak', 'mom', 'daisy', 'bill', 'fuji', 'brock', 'misty', 'surge', 'erika', 'koga', 'sabrina', 'blaine', 'giovanni', 'lorelei', 'bruno', 'agatha', 'lance', 'jessie', 'james'];
+  const terms = ['sloppymon', 'pokemon', 'pokeBall', 'pokedex', 'pokeMart', 'rocket', 'kanto', 'hallOfFame', 'eliteFour', 'champion', 'gym', 'trainer', 'league', 'professor', 'currency'];
+  const words = [
+    ...Object.keys(names.species).map((key) => said('species', key)),
+    ...Object.keys(names.badges).map((key) => said('badges', key)),
+    ...Object.keys(names.items).map((key) => said('items', key)),
+    ...people.map((key) => said('people', key)),
+    ...terms.map((key) => said('terms', key)),
+  ].filter((word) => word !== 'Tea'); // the only item that is also an ordinary word
+  const escaped = [...new Set(words)].sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const typed = new RegExp(`(?<![\\p{L}\\p{N}])(${escaped.join('|')})(?![\\p{L}\\p{N}])`, 'u');
+  const mine = [
+    [catalogs.battle, Object.keys(catalogs.battle)],
+    [catalogs.story, ['game', 'content', 'daycare', 'hideoutRules']],
+    [catalogs.world, ['trainers', 'gymPewter', 'gymCerulean', 'gymVermilion', 'gymCeladon', 'gymFuchsia', 'gymSaffron', 'gymCinnabar', 'gymViridian', 'league', 'gymkit', 'guardians']],
+  ];
+  const problems = [];
+  let checked = 0;
+  for (const [area, groups] of mine)
+    for (const group of groups)
+      for (const [key, message] of Object.entries(area[group])) {
+        checked++;
+        const bare = message.replace(/\$t\([^)]*\)/g, ' ').replace(/{{[^}]*}}/g, ' ');
+        const hit = typed.exec(bare);
+        if (hit) problems.push(`${group}.${key}: ${hit[1]}`);
+      }
+  expect(problems).toEqual([]);
+  expect(checked).toBeGreaterThan(400);
 });
