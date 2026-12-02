@@ -1,5 +1,7 @@
-// The look of the Sloppy Ball, wherever one is made: a plain off-white shell with no belt and no
-// coloured half, and one ringed disc of colour in the middle of its front.
+// The look of the Sloppy Ball, wherever one is made: one shell of skin tone with no belt, no ring
+// and no second half; a soft disc that swells a little out of the middle of its front; and a
+// small darker nub standing proud of the disc. A tint colours the disc and the nub, never the
+// shell.
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import * as T from 'three';
@@ -7,6 +9,7 @@ import { Room, tone } from '../src/interiors/kit.js';
 import { ballMark, floorBall, wallBall, shelfBall, captureBall } from '../src/interiors/props.js';
 import { fieldBall } from '../src/art/scenery/kit.js';
 import { finishScenery } from '../src/art/scenery/stock.js';
+import { SKIN, DISC, NUB, DISC_R, NUB_R, ballTint } from '../src/art/ball-look.js';
 import { ballParts, looseBall } from '../src/art/loose-ball.js';
 import { starterBall } from '../src/story/pallet-lab.js';
 import { makeStage } from '../src/center/stage.js';
@@ -14,18 +17,16 @@ import { createEffects } from '../src/render/effects.js';
 import { ball as ballIcon } from '../src/ui/handheld.js';
 import { icon } from '../src/ui/marks.js';
 
-// A colour (linear r, g, b) is dark, coloured or pale. Pale is the shell; dark is ink.
-const kind = ([r, g, b]) => {
-  const hi = Math.max(r, g, b),
-    lo = Math.min(r, g, b);
-  return hi < 0.12 ? 'dark' : (hi - lo) / hi > 0.35 ? 'coloured' : 'pale';
-};
+// Colours are linear [r, g, b]. Ink is dark; nothing on a ball in the round is.
+const dark = (c) => Math.max(...c) < 0.12;
 const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+const far = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+const strength = (c) => (Math.max(...c) - Math.min(...c)) / Math.max(...c);
 // Scenery weathers a pigment from vertex to vertex: the same paint, a little lighter or darker.
 const samePaint = (a, b) =>
-  a.every((v, i) => Math.abs(v / Math.max(...a) - b[i] / Math.max(...b)) < 0.03);
+  a.every((v, i) => Math.abs(v / Math.max(...a) - b[i] / Math.max(...b)) < 0.06);
 
-/** Every vertex a room drew, as { p: [x, y, z], c: [r, g, b] }. */
+/** Every vertex a room drew, as { p: [x, y, z], c: [r, g, b] }, and the triangles it costs. */
 function drawn(fn) {
   const r = new Room(),
     out = [];
@@ -33,7 +34,7 @@ function drawn(fn) {
   let triangles = 0;
   for (const l of r.layers.values()) {
     const step = l.alpha ? 4 : 3;
-    triangles += l.i.length / 3;
+    triangles += (l.i.length + (l.receivers?.length || 0)) / 3;
     for (let i = 0; i < l.p.length / 3; i++)
       out.push({
         p: l.p.slice(i * 3, i * 3 + 3),
@@ -63,126 +64,132 @@ const vertexColour = (m, i) => {
   return [c.getX(i), c.getY(i), c.getZ(i)];
 };
 const materialColour = (m) => m.material.color.toArray();
+const triangles = (root) => {
+  let n = 0;
+  root.traverse((m) => m.isMesh && (n += m.geometry.index.count / 3));
+  return n;
+};
 
 /**
- * A round ball of radius R about `centre` whose button looks along +z: every coloured vertex is
- * on the button disc, every dark one is on its bezel (or is passed by `allowDark`), and the shell
- * is one pale colour above and below the middle.
+ * A round ball of radius R about `centre` that looks along +z. Every vertex is the shell, the
+ * disc or the nub (or is passed by `fitting`), and:
+ *   the shell is one skin tone from pole to pole, with nothing dark on it and no band;
+ *   the disc is within 0.5 R of the middle of the front, meets the shell with no step and swells
+ *   only a little;
+ *   the nub is within 0.2 R of the middle and stands proud of the disc.
+ * `top` is the tint. Returns the three lists of vertices.
  */
-function expectPlainBall(
-  vertices,
-  centre,
-  R,
-  label,
-  allowDark = () => false,
-  fitting = () => false,
-) {
-  const rel = vertices.map(({ p, c }) => ({
-    x: (p[0] - centre[0]) / R,
-    y: (p[1] - centre[1]) / R,
-    z: (p[2] - centre[2]) / R,
-    c,
-    kind: kind(c),
-  }));
-  const coloured = rel.filter((v) => v.kind === 'coloured'),
-    dark = rel.filter((v) => v.kind === 'dark');
-  expect(coloured.length, label + ': a disc of colour').toBeGreaterThan(3);
-  for (const v of coloured) {
-    expect(Math.hypot(v.x, v.y), label + ': colour stays on the disc').toBeLessThan(0.3);
-    expect(v.z, label + ': the disc is on the front').toBeGreaterThan(0.95);
+function expectSkinBall(vertices, centre, R, label, top, fitting = () => false) {
+  const look = ballTint(top),
+    paint = { shell: tone(SKIN), disc: tone(look.disc), nub: tone(look.nub) },
+    part = { shell: [], disc: [], nub: [] };
+  for (const { p, c } of vertices) {
+    const v = {
+      x: (p[0] - centre[0]) / R,
+      y: (p[1] - centre[1]) / R,
+      z: (p[2] - centre[2]) / R,
+      c,
+    };
+    v.rho = Math.hypot(v.x, v.y);
+    v.r = Math.hypot(v.x, v.y, v.z);
+    if (fitting(v)) continue;
+    expect(dark(c), label + ': nothing dark, so no ring and no bezel').toBe(false);
+    const name = Object.keys(paint).find((k) => same(c, paint[k]));
+    expect(name, label + ': only the shell, the disc and the nub').toBeDefined();
+    part[name].push(v);
   }
-  expect(same(coloured[0].c, coloured.at(-1).c), label + ': one colour').toBe(true);
-  expect(dark.length, label + ': a dark ring').toBeGreaterThan(3);
-  for (const v of dark) {
-    if (allowDark(v)) continue;
-    expect(Math.hypot(v.x, v.y), label + ': dark stays on the bezel').toBeLessThan(0.41);
-    expect(v.z, label + ': the bezel is on the front').toBeGreaterThan(0.85);
-  }
-  // The ring is wider than the disc, so the disc is ringed, and about 1.25 times the old button.
-  const ringR = Math.max(...dark.filter((v) => !allowDark(v)).map((v) => Math.hypot(v.x, v.y))),
-    discR = Math.max(...coloured.map((v) => Math.hypot(v.x, v.y)));
-  expect(ringR, label).toBeGreaterThan(discR + 0.08);
-  expect(ringR, label).toBeGreaterThan(0.36);
-  // The dome stands proud of its base.
-  const zs = coloured.map((v) => v.z);
-  expect(Math.max(...zs) - Math.min(...zs), label + ': domed').toBeGreaterThan(0.04);
-  // The shell, away from the button: pale, the same above and below, and whole at the middle.
-  const shell = rel.filter(
-    (v) =>
-      !fitting(v) &&
-      Math.abs(Math.hypot(v.x, v.y, v.z) - 1) < 0.03 &&
-      (v.z < 0.8 || Math.hypot(v.x, v.y) > 0.5),
-  );
-  const top = shell.filter((v) => v.y > 0.3),
-    bottom = shell.filter((v) => v.y < -0.3),
-    middle = shell.filter((v) => Math.abs(v.y) < 0.12);
-  for (const part of [top, bottom, middle]) expect(part.length, label).toBeGreaterThan(7);
+  const { shell, disc, nub } = part;
+  // The shell: a whole sphere in one colour, above, below and at the middle.
   for (const v of shell) {
-    if (allowDark(v)) continue;
-    expect(v.kind, label + ': the shell is pale').toBe('pale');
-    expect(same(v.c, top[0].c), label + ': both halves are the same off-white').toBe(true);
+    expect(v.r, label + ': the shell is round').toBeGreaterThan(0.97);
+    expect(v.r, label + ': the shell is round').toBeLessThan(1 + 1e-6);
   }
-  return { colour: coloured[0].c, shell: top[0].c };
+  for (const [where, list] of [
+    ['top', shell.filter((v) => v.y > 0.3)],
+    ['bottom', shell.filter((v) => v.y < -0.3)],
+    ['middle', shell.filter((v) => Math.abs(v.y) < 0.12)],
+    ['front', shell.filter((v) => v.z > 0.3)],
+    ['back', shell.filter((v) => v.z < -0.3)],
+  ])
+    expect(list.length, label + ': shell at the ' + where).toBeGreaterThan(5);
+  // The disc: on the front, no wider than half the ball, flush at its edge, a low swell.
+  expect(disc.length, label + ': a disc').toBeGreaterThan(5);
+  for (const v of disc) {
+    expect(v.rho, label + ': the disc is within 0.5 R').toBeLessThan(0.5);
+    expect(v.z, label + ': the disc is on the front').toBeGreaterThan(0.85);
+    expect(v.r, label + ': the disc is only a little raised').toBeLessThan(1.05);
+  }
+  const edge = Math.max(...disc.map((v) => v.rho));
+  expect(Math.abs(edge - DISC_R), label + ': the width of the disc').toBeLessThan(0.02);
+  for (const v of disc.filter((q) => q.rho > edge - 0.01))
+    expect(Math.abs(v.r - 1), label + ': the disc meets the shell with no step').toBeLessThan(0.02);
+  const crown = Math.max(...disc.map((v) => v.z));
+  expect(crown, label + ': the disc swells').toBeGreaterThan(1.01);
+  // The nub: small, in the middle, and proud of the disc so the outline of the ball shows it.
+  expect(nub.length, label + ': a nub').toBeGreaterThan(3);
+  for (const v of nub) expect(v.rho, label + ': the nub is within 0.2 R').toBeLessThan(0.2);
+  const tip = Math.max(...nub.map((v) => v.z));
+  expect(Math.abs(Math.max(...nub.map((v) => v.rho)) - NUB_R), label).toBeLessThan(0.02);
+  expect(tip - crown, label + ': the nub is proud of the disc').toBeGreaterThan(0.1);
+  expect(tip, label + ': the nub is small').toBeLessThan(1.25);
+  return part;
 }
 
-test('the furniture ball: one off-white shell, no belt, and a ringed dome that takes the tint', () => {
+test('the look: skin, a soft disc and a darker nub; a tint is soft on the disc, strong on the nub', () => {
+  expect([SKIN, DISC, NUB]).toEqual(['#f6c9a8', '#ee9a92', '#cf5f66']);
+  expect(DISC_R).toBeLessThan(0.5);
+  expect(NUB_R).toBeLessThan(0.2);
+  expect(ballTint()).toEqual({ disc: DISC, nub: NUB });
+  // a red tint is the ordinary ball
+  for (const red of ['#e8483f', '#b22b2e', '#bb473d'])
+    expect(ballTint(red)).toEqual({ disc: DISC, nub: NUB });
+  for (const top of ['#3f8fd6', '#5fa85a', '#7b4fc9', '#f2c230', '#3f76a1']) {
+    const { disc, nub } = ballTint(top),
+      skin = tone(SKIN);
+    // the nub is the stronger colour, the disc the same colour let down towards the skin
+    expect(strength(tone(nub)), top).toBeGreaterThan(strength(tone(disc)));
+    expect(far(tone(disc), skin), top).toBeLessThan(far(tone(nub), skin));
+    expect(far(tone(disc), skin), top + ': the disc still shows on the shell').toBeGreaterThan(0.1);
+    expect(dark(tone(nub)), top).toBe(false);
+  }
+});
+
+test('the furniture ball: one skin shell, no belt and no ring, a low disc and a proud nub', () => {
   for (const [R, o, label] of [
     [0.09, {}, 'small'],
     [0.15, {}, 'close'],
     [0.4, { turn: 0 }, 'great'],
+    [0.09, { top: '#e8483f' }, 'red'],
     [0.09, { top: '#3f8fd6' }, 'blue'],
     [0.16, { top: '#7b4fc9' }, 'purple'],
     [0.12, { top: '#f2c230' }, 'yellow'],
   ]) {
-    // Seen close, a ball has a small steel hinge at the back of its seam: pale, like the shell.
+    // Seen close, a ball has a small steel hinge at the back of its seam.
     const hinge = (q) => q.z < -0.9 && Math.abs(q.y) < 0.25 && Math.abs(q.x) < 0.35;
-    const v = drawn((r) => captureBall(r, 1, 2, 3, R, o)),
-      got = expectPlainBall(v, [1, 2, 3], R, label, undefined, hinge);
-    expect(same(got.colour, tone(o.top || '#b22b2e')), label + ': the tint is the disc').toBe(true);
-    expect(same(got.shell, tone('#d7d6cb')), label + ': the shell is not tinted').toBe(true);
+    const v = drawn((r) => captureBall(r, 1, 2, 3, R, o));
+    expectSkinBall(v, [1, 2, 3], R, label, o.top, hinge);
   }
-  // Fewer parts than the ball of two cups, a belt and a four-part button.
-  expect(drawn((r) => captureBall(r, 0, 0, 0, 0.09)).triangles).toBeLessThanOrEqual(624);
-  expect(drawn((r) => captureBall(r, 0, 0, 0, 0.15)).triangles).toBeLessThanOrEqual(1528);
+  // No dearer than the ball with a bezel and a dome, which drew 350, 1196 and 1292 triangles.
+  expect(drawn((r) => captureBall(r, 0, 0, 0, 0.09)).triangles).toBeLessThanOrEqual(350);
+  expect(drawn((r) => captureBall(r, 0, 0, 0, 0.15)).triangles).toBeLessThanOrEqual(1196);
+  expect(drawn((r) => captureBall(r, 0, 0, 0, 0.4)).triangles).toBeLessThanOrEqual(1292);
 });
 
-test('the shelf ball: a plain shell with its ringed dot to the front', () => {
-  for (const top of ['#e8483f', '#3f8fd6', '#5fa85a', '#b22b2e']) {
+test('the shelf ball: the same ball in few triangles, its disc and nub to the front', () => {
+  for (const top of [undefined, '#e8483f', '#3f8fd6', '#5fa85a', '#b22b2e']) {
     const R = 0.075,
       v = drawn((r) => shelfBall(r, 0.5, 1, -2, R, top)),
-      c = [0.5, 1 + R, -2];
-    const rel = v.map(({ p, c: col }) => ({
-      r: Math.hypot(p[0] - c[0], p[1] - c[1]) / R,
-      y: (p[1] - c[1]) / R,
-      z: (p[2] - c[2]) / R,
-      c: col,
-      kind: kind(col),
-    }));
-    const coloured = rel.filter((q) => q.kind === 'coloured'),
-      dark = rel.filter((q) => q.kind === 'dark'),
-      pale = rel.filter((q) => q.kind === 'pale');
-    expect(coloured.length).toBeGreaterThan(3);
-    expect(dark.length).toBeGreaterThan(3);
-    for (const q of coloured) {
-      expect(q.r).toBeLessThan(0.3);
-      expect(q.z).toBeGreaterThan(1);
-      expect(same(q.c, tone(top))).toBe(true);
-    }
-    for (const q of dark) {
-      expect(q.r).toBeLessThan(0.41);
-      expect(q.z).toBeGreaterThan(1);
-    }
+      { shell } = expectSkinBall(v, [0.5, 1 + R, -2], R, 'shelf ' + top, top);
     // the shell reaches both poles and the middle in one colour
-    expect(Math.max(...pale.map((q) => q.y))).toBeCloseTo(1, 5);
-    expect(Math.min(...pale.map((q) => q.y))).toBeCloseTo(-1, 5);
-    expect(pale.some((q) => Math.abs(q.y) < 1e-6)).toBe(true);
-    for (const q of pale) expect(same(q.c, pale[0].c)).toBe(true);
-    expect(v.triangles).toBeLessThanOrEqual(64);
+    expect(Math.max(...shell.map((q) => q.y))).toBeCloseTo(1, 5);
+    expect(Math.min(...shell.map((q) => q.y))).toBeCloseTo(-1, 5);
+    expect(shell.some((q) => Math.abs(q.y) < 1e-6)).toBe(true);
+    expect(v.triangles).toBeLessThanOrEqual(58); // what the ball with a ringed dot drew
   }
 });
 
-/** A flat mark is four whole circles about one centre: outline, shell, ring, dot. */
-function expectPlainMark(shapes, cx, cy, R, o = {}) {
+/** A flat mark is four whole circles about one centre: outline, shell, disc, nub. */
+function expectSkinMark(shapes, cx, cy, R, o = {}) {
   expect(shapes.length).toBe(4);
   const radii = shapes.map(({ points }) => {
     const d = points.map(([x, y]) => Math.hypot(x - cx, y - cy));
@@ -193,130 +200,146 @@ function expectPlainMark(shapes, cx, cy, R, o = {}) {
     expect(turn[0] + 2 * Math.PI - turn.at(-1)).toBeLessThan(0.7);
     return d[0] / R;
   });
-  const [outline, shell, ring, dot] = shapes;
+  const [outline, shell, disc, nub] = shapes,
+    look = ballTint(o.top);
   expect(radii[0]).toBeCloseTo(1, 6);
   expect(radii[1]).toBeGreaterThan(0.9);
-  expect(radii[2]).toBeCloseTo(0.375, 6); // 1.25 times the old button of 0.3
-  expect(radii[3]).toBeLessThan(radii[2] - 0.1);
+  expect(radii[2]).toBeCloseTo(DISC_R, 6);
+  expect(radii[3]).toBeCloseTo(NUB_R, 6);
   expect(shapes.map((s) => s.level)).toEqual([0, 1, 2, 3]);
-  expect(outline.colour).toBe(ring.colour);
-  expect(shell.colour).toBe(o.bottom || '#fffaf0');
-  expect(dot.colour).toBe(o.top || '#e8483f');
-  expect(kind(tone(shell.colour))).toBe('pale');
-  return { outline, shell, ring, dot };
+  expect(outline.colour).toBe(o.line || '#3a3f4c');
+  expect(shell.colour).toBe(o.bottom || SKIN);
+  expect(disc.colour).toBe(o.disc || look.disc);
+  expect(nub.colour).toBe(o.nub || look.nub);
+  // the outline is the only line: nothing is drawn about the disc
+  expect(shapes.filter((s) => s.colour === outline.colour).length).toBe(1);
+  for (const s of [shell, disc, nub]) expect(dark(tone(s.colour))).toBe(false);
 }
-test('the flat mark: an outline, a plain disc and a ringed dot; a tint colours only the dot', () => {
+test('the flat mark: an outline, a skin disc, a soft disc and a nub; a tint misses the shell', () => {
   for (const o of [
     {},
     { top: '#3b8de0' },
     { top: '#45ad7c', line: '#54412e' },
-    { top: '#bd8178', bottom: '#e4dfcf', line: '#b7afa0' },
-    // options of the old mark mean nothing now: no half is flipped and no band is drawn
+    // the muted inlay of a Center floor names its colours outright
+    { nub: '#bd8178', disc: '#dbbbb0', bottom: '#e6d6c7', line: '#b7afa0' },
+    // options of older marks mean nothing: no half is flipped and no band is drawn
     { flip: true, band: 0.2, button: '#ff0000' },
   ]) {
     const shapes = [];
     ballMark((colour, points, level) => shapes.push({ colour, points, level }), 2, -1, 0.5, o);
-    const { outline } = expectPlainMark(shapes, 2, -1, 0.5, o);
-    expect(outline.colour).toBe(o.line || '#3a3f4c');
-    expect(shapes.map((s) => kind(tone(s.colour)) === 'coloured')).toEqual([
-      false,
-      false,
-      false,
-      true,
-    ]);
+    expectSkinMark(shapes, 2, -1, 0.5, o);
   }
 });
 test('the wall and floor marks are that mark, flat on their surface', () => {
   const wall = drawn((r) => wallBall(r, 0, 2, -3, 0.5)),
-    floor = drawn((r) => floorBall(r, 1, 2, 0.8));
-  for (const [v, flat, centre, R] of [
+    floor = drawn((r) => floorBall(r, 1, 2, 0.8)),
+    blue = drawn((r) => wallBall(r, 0, 2, -3, 0.5, { top: '#3f8fd6' }));
+  for (const [v, flat, centre, R, top] of [
     [wall, (p) => [p[0], p[1]], [0, 2], 0.5],
     [floor, (p) => [p[0], p[2]], [1, 2], 0.8],
+    [blue, (p) => [p[0], p[1]], [0, 2], 0.5, '#3f8fd6'],
   ]) {
-    const at = v.map(({ p, c }) => {
-      const [a, b] = flat(p);
-      return { r: Math.hypot(a - centre[0], b - centre[1]) / R, kind: kind(c) };
-    });
-    expect(at.filter((q) => q.kind === 'coloured').length).toBeGreaterThan(3);
+    const look = ballTint(top),
+      at = v.map(({ p, c }) => {
+        const [a, b] = flat(p);
+        return { r: Math.hypot(a - centre[0], b - centre[1]) / R, c };
+      });
     for (const q of at) {
-      if (q.kind === 'coloured') expect(q.r).toBeLessThan(0.26);
-      // ink is the outline or the ring about the dot, never anything between them
-      if (q.kind === 'dark') expect(q.r > 0.99 || q.r < 0.38).toBe(true);
+      // ink is the outline, never a ring about the disc
+      if (dark(q.c)) expect(q.r).toBeGreaterThan(0.99);
+      else if (q.r > 0.9) expect(same(q.c, tone(SKIN))).toBe(true);
+      else if (q.r > 0.2) expect(same(q.c, tone(look.disc))).toBe(true);
+      else expect(same(q.c, tone(look.nub))).toBe(true);
     }
-    expect(at.filter((q) => q.kind === 'pale' && q.r > 0.9).length).toBeGreaterThan(20);
+    for (const [lo, hi] of [
+      [0.99, 1.01],
+      [0.9, 0.95],
+      [DISC_R - 0.01, DISC_R + 0.01],
+      [NUB_R - 0.01, NUB_R + 0.01],
+    ])
+      expect(at.filter((q) => q.r > lo && q.r < hi).length).toBeGreaterThan(15);
+    expect(v.triangles).toBeLessThanOrEqual(112);
   }
-  expect(wall.triangles).toBeLessThanOrEqual(112);
 });
 
-test('the sign on a Center, a Mart and the League: a plain disc in a dark rim with a ringed dot', () => {
+test('the sign on a Center, a Mart and the League: a skin disc in a dark rim, a soft disc, a nub', () => {
   for (const [top, label] of [
     [undefined, 'center'],
-    ['#3f6f9c', 'mart'],
+    ['#3f76a1', 'mart'],
   ]) {
     const g = new T.Group(),
-      r = 0.5;
+      r = 0.5,
+      look = ballTint(top),
+      paint = (hex) => new T.Color(hex).toArray();
     fieldBall(g, 0, 0, 0, r, undefined, top);
-    expect(g.children.length, 'four discs, not six parts').toBe(4);
+    expect(g.children.length, 'four discs').toBe(4);
     // every part is a disc about the middle: nothing spans half the sign or crosses it
     for (const m of g.children) {
       expect(m.geometry.type, label).toBe('CylinderGeometry');
       expect([m.position.x, m.position.y], label).toEqual([0, 0]);
       expect(m.scale.x, label).toBe(m.scale.z);
     }
+    expect(triangles(g), label).toBeLessThanOrEqual(320);
     finishScenery(g);
     const v = meshVertices(g, vertexColour).map(({ p, c }) => ({
       r: Math.hypot(p[0], p[1]) / r,
       z: p[2],
       c,
-      kind: kind(c),
     }));
-    const coloured = v.filter((q) => q.kind === 'coloured'),
-      dark = v.filter((q) => q.kind === 'dark'),
-      pale = v.filter((q) => q.kind === 'pale');
-    expect(coloured.length, label).toBeGreaterThan(8);
-    for (const q of coloured) expect(q.r, label).toBeLessThan(0.25);
-    for (const q of coloured) expect(samePaint(q.c, coloured[0].c), label).toBe(true);
-    for (const q of dark) expect(q.r > 0.99 || q.r < 0.38, label).toBe(true);
-    expect(Math.max(...dark.filter((q) => q.r < 0.5).map((q) => q.r)), label).toBeCloseTo(0.37, 6);
-    expect(
-      pale.some((q) => q.r > 0.85),
-      label,
-    ).toBe(true);
-    for (const q of pale) expect(samePaint(q.c, pale[0].c), label).toBe(true);
-    // the dot stands in front of its ring, the ring in front of the disc
-    const front = (list) => Math.max(...list.map((q) => q.z));
-    expect(front(coloured), label).toBeGreaterThan(front(dark));
-    expect(front(dark), label).toBeGreaterThan(front(pale));
+    const front = (list) => Math.max(...list.map((q) => q.z)),
+      rim = v.filter((q) => dark(q.c)),
+      face = v.filter((q) => !dark(q.c)),
+      skin = face.filter((q) => samePaint(q.c, paint(SKIN))),
+      disc = face.filter((q) => samePaint(q.c, paint(look.disc))),
+      nub = face.filter((q) => samePaint(q.c, paint(look.nub)));
+    expect(rim.length + skin.length + disc.length + nub.length, label).toBe(v.length);
+    // the rim is the only dark part, and it lies behind the face: no ring about the disc
+    for (const q of rim) {
+      expect(q.r > 0.99 || q.r < 1e-6, label).toBe(true);
+      expect(q.z, label).toBeLessThan(front(skin));
+    }
+    expect(Math.max(...skin.map((q) => q.r)), label).toBeGreaterThan(0.85);
+    expect(Math.max(...disc.map((q) => q.r)), label).toBeCloseTo(DISC_R, 6);
+    expect(Math.max(...nub.map((q) => q.r)), label).toBeCloseTo(NUB_R, 6);
+    for (const list of [skin, disc, nub]) expect(list.length, label).toBeGreaterThan(8);
+    // the disc lies almost flat on the face; the nub stands out of it
+    expect(front(disc), label).toBeGreaterThan(front(skin));
+    expect(front(disc) - front(skin), label).toBeLessThan(0.02);
+    expect(front(nub) - front(disc), label).toBeGreaterThan(0.1 * r);
+    expect(front(skin), label).toBeGreaterThan(front(rim));
   }
 });
 
-test('the loose ball (Oak’s table, his throw, the Center counter): three parts, one of them coloured', () => {
-  for (const [ball, R, label] of [
+test('the loose ball (Oak’s table, his throw, the Center counter): three soft parts', () => {
+  for (const [ball, R, label, top] of [
     [starterBall(), 0.14, 'starter'],
-    [looseBall(ballParts(0.084, { rough: [0.4, 0.45, 0.28] })), 0.084, 'counter'],
+    [looseBall(ballParts(0.084)), 0.084, 'counter'],
+    [looseBall(ballParts(0.1, { top: '#3f8fd6' })), 0.1, 'blue', '#3f8fd6'],
   ]) {
     expect(
       ball.children.map((m) => m.name),
       label,
-    ).toEqual(['shell', 'bezel', 'dot']);
-    expect(
-      ball.children.map((m) => kind(materialColour(m))),
-      label,
-    ).toEqual(['pale', 'dark', 'coloured']);
-    expectPlainBall(
+    ).toEqual(['shell', 'disc', 'nub']);
+    expectSkinBall(
       meshVertices(ball, (m) => materialColour(m)),
       [0, 0, 0],
       R,
       label,
+      top,
     );
+    // soft and dry, not lacquer
+    for (const m of ball.children) {
+      expect(m.material.roughness, label).toBeGreaterThanOrEqual(0.5);
+      expect(m.material.metalness, label).toBe(0);
+    }
     // the shell is one whole sphere, not two halves
     const box = new T.Box3().setFromObject(ball.children[0]);
     expect(box.min.y, label).toBeCloseTo(-R, 6);
     expect(box.max.y, label).toBeCloseTo(R, 6);
   }
-  let triangles = 0;
-  for (const m of starterBall().children) triangles += m.geometry.index.count / 3;
-  expect(triangles).toBeLessThanOrEqual(672);
+  // No dearer than the balls with a bezel and a dome: 432 and 620 triangles.
+  expect(triangles(starterBall())).toBeLessThanOrEqual(432);
+  expect(triangles(looseBall(ballParts(0.084)))).toBeLessThanOrEqual(620);
 });
 
 test('the six balls of a treatment are loose balls that share their parts', () => {
@@ -335,16 +358,16 @@ test('the six balls of a treatment are loose balls that share their parts', () =
   expect(balls.length).toBe(6);
   let meshes = 0;
   for (const g of balls) {
-    expect(g.children.map((m) => m.name)).toEqual(['shell', 'bezel', 'dot']);
+    expect(g.children.map((m) => m.name)).toEqual(['shell', 'disc', 'nub']);
     g.children.forEach((m, i) => {
       meshes++;
       expect(m.geometry).toBe(balls[0].children[i].geometry);
       expect(m.material).toBe(balls[0].children[i].material);
     });
-    expect(g.rotation.toArray().slice(0, 3)).toEqual([0, 0, 0]); // the dot faces the room
+    expect(g.rotation.toArray().slice(0, 3)).toEqual([0, 0, 0]); // the nub faces the room
   }
-  expect(meshes).toBe(18); // four parts each before: 24
-  expectPlainBall(
+  expect(meshes).toBe(18);
+  expectSkinBall(
     meshVertices(balls[0], (m) => materialColour(m)),
     [0, 0, 0],
     0.084,
@@ -352,7 +375,7 @@ test('the six balls of a treatment are loose balls that share their parts', () =
   );
 });
 
-test('the thrown ball: an off-white lid and base that meet in a hairline of their own colour', () => {
+test('the thrown ball: a skin lid and base that meet in a hairline of their own colour', () => {
   const cast = new T.Group(),
     fx = createEffects(cast),
     mesh = cast.children.find((c) => c.isMesh && c.geometry.attributes.lid),
@@ -365,34 +388,52 @@ test('the thrown ball: an off-white lid and base that meet in a hairline of thei
       lid: a.lid.getX(i) > 0.5,
     });
   // The inside of the two halves is dark, and is seen only when the ball is open: both discs
-  // lie inside the shell, flat, at the top of the groove.
-  const rim = Math.max(...v.filter((q) => kind(q.c) === 'dark' && q.p[2] < 0).map((q) => q.p[1]));
+  // lie inside the shell, flat, at the top of the groove. Nothing else on the ball is dark.
+  const rim = Math.max(...v.filter((q) => dark(q.c)).map((q) => q.p[1]));
   expect(rim).toBeGreaterThan(0);
   expect(rim).toBeLessThan(0.03);
-  const inside = (q) => Math.abs(q.y - rim) < 1e-6 && Math.hypot(q.x, q.z) < 0.99;
-  const got = expectPlainBall(v, [0, 0, 0], 1, 'thrown', inside);
-  expect(same(got.colour, new T.Color('#e2332f').toArray())).toBe(true);
-  // The groove: a band of the shell's own colour, set in by a hair, between lid and base.
-  const groove = v.filter(
-    (q) =>
-      Math.abs(Math.hypot(q.p[0], q.p[2]) - 0.985) < 1e-6 &&
-      Math.abs(q.p[1]) <= rim + 1e-6 &&
-      kind(q.c) !== 'dark',
+  for (const q of v.filter((q) => dark(q.c))) {
+    expect(q.p[1]).toBeCloseTo(rim, 6);
+    expect(Math.hypot(q.p[0], q.p[2])).toBeLessThan(0.99);
+  }
+  const got = expectSkinBall(
+    v.filter((q) => !dark(q.c)),
+    [0, 0, 0],
+    1,
+    'thrown',
   );
+  // The groove: a band of the shell's own colour, set in by a hair, between lid and base.
+  const skin = tone(SKIN),
+    groove = v.filter(
+      (q) =>
+        Math.abs(Math.hypot(q.p[0], q.p[2]) - 0.985) < 1e-6 &&
+        Math.abs(q.p[1]) <= rim + 1e-6 &&
+        !dark(q.c),
+    );
   expect(groove.length).toBeGreaterThan(20);
-  for (const q of groove) expect(same(q.c, got.shell)).toBe(true);
-  // The lid is the upper half only, and it is the colour of the base.
+  for (const q of groove) expect(same(q.c, skin)).toBe(true);
+  // The lid is the part above the middle only: skin, and the part of the disc that lies on it,
+  // so the disc opens with the ball. The nub stays on the base.
   const lid = v.filter((q) => q.lid),
-    base = v.filter((q) => !q.lid && kind(q.c) === 'pale' && q.p[1] < -0.1);
-  expect(Math.min(...lid.map((q) => q.p[1]))).toBeGreaterThan(0);
-  expect(lid.filter((q) => kind(q.c) === 'pale').every((q) => same(q.c, base[0].c))).toBe(true);
-  expect(lid.some((q) => kind(q.c) === 'coloured')).toBe(false);
-  // No dearer than the ball it replaces, which drew 1224 triangles.
-  expect(mesh.geometry.index.count / 3).toBeLessThan(1224);
+    disc = tone(DISC),
+    nub = tone(NUB);
+  expect(Math.min(...lid.map((q) => q.p[1]))).toBeGreaterThan(-1e-9);
+  expect(lid.some((q) => same(q.c, skin))).toBe(true);
+  expect(lid.some((q) => same(q.c, disc))).toBe(true);
+  expect(lid.some((q) => same(q.c, nub))).toBe(false);
+  for (const q of v.filter((q) => same(q.c, disc)))
+    expect(q.lid ? q.p[1] : -q.p[1]).toBeGreaterThan(-1e-9);
+  expect(v.some((q) => !q.lid && same(q.c, disc))).toBe(true);
+  expect(got.nub.length).toBeGreaterThan(10);
+  // Soft and dry, not lacquer.
+  expect(mesh.material.roughness).toBeGreaterThanOrEqual(0.5);
+  expect(mesh.material.metalness).toBe(0);
+  // No dearer than the ball it replaces, which drew 1184 triangles.
+  expect(mesh.geometry.index.count / 3).toBeLessThanOrEqual(1184);
   fx.dispose();
 });
 
-test('the ball in the interface: an outline, a ring and a dot, with no line across', () => {
+test('the ball in the interface: an outline, a disc and a nub, with no ring and no line across', () => {
   for (const style of ['', 'empty', 'spent']) {
     const svg = ballIcon(style),
       circles = [...svg.matchAll(/<circle ([^>]*)\/>/g)].map((m) => m[1]);
@@ -400,43 +441,76 @@ test('the ball in the interface: an outline, a ring and a dot, with no line acro
     expect(svg).not.toContain('<line');
     expect(circles.length).toBe(3);
     for (const c of circles) expect(c).toContain('cx="14" cy="14"');
-    const r = circles.map((c) => Number(c.match(/ r="([\d.]+)"/)[1]));
-    expect(r[0]).toBeGreaterThan(r[1]);
-    expect(r[1]).toBeGreaterThan(r[2] + 1.5); // the dot sits clear inside its ring
-    // the shell and the ring are filled with the base; only the dot takes the colour
-    expect(circles[0]).toContain('fill="var(--ball-base,#fffdf5)"');
-    expect(circles[1]).toContain('fill="var(--ball-base,#fffdf5)"');
-    expect(circles[2]).toContain('fill="var(--ball-top,#ec4850)"');
-    expect(svg.match(/--ball-top/g).length).toBe(1);
+    const r = circles.map((c) => Number(c.match(/ r="([\d.]+)"/)[1])),
+      R = r[0] + Number(circles[0].match(/stroke-width="([\d.]+)"/)[1]) / 2;
+    expect(r[1] / R).toBeLessThan(0.5);
+    expect(r[1] / R).toBeGreaterThan(0.4);
+    expect(r[2] / R).toBeLessThan(0.2);
+    expect(r[2] / R).toBeGreaterThan(0.12);
+    // the shell in its outline, the disc and the nub; the outline is the only line
+    expect(circles[0]).toContain('fill="var(--ball-base,#f6c9a8)"');
+    expect(circles[0]).toContain('stroke="var(--ball-ink,#30393e)"');
+    expect(circles[1]).toContain('fill="var(--ball-disc,#ee9a92)"');
+    expect(circles[2]).toContain('fill="var(--ball-top,#cf5f66)"');
+    expect(svg.match(/stroke=/g).length).toBe(1);
   }
   for (const key of ['ball', 'party']) {
-    const mark = icon(key);
+    const mark = icon(key),
+      inner = mark.slice(mark.indexOf('>') + 1);
     expect(mark, key).not.toMatch(/h\d|H\d/); // no horizontal stroke
     expect(mark.match(/<circle/g).length, key).toBe(3);
-    expect(mark.match(/fill="currentColor"/g).length, key).toBe(1);
+    // the disc is filled with the second-lightest shade and the nub with the ink, without lines
+    expect(inner.match(/fill="var\(--mist\)" stroke="none"/g).length, key).toBe(1);
+    expect(inner.match(/fill="currentColor" stroke="none"/g).length, key).toBe(1);
   }
   expect(icon('ball')).not.toContain('<path');
-  // In the four shades the dot is the darkest one, on paper, in an ink outline and ring.
-  const css = readFileSync(new URL('../src/ui/classic.css', import.meta.url), 'utf8'),
-    rule = css.match(/\.gb-ui \.pk-ball:not\(\.empty, \.spent\) \{([^}]*)\}/)[1];
+  // In the four shades: paper in an ink outline, the disc one shade down, the nub in the ink.
+  const read = (p) => readFileSync(new URL('../src/' + p, import.meta.url), 'utf8'),
+    rule = read('ui/classic.css').match(/\.gb-ui \.pk-ball:not\(\.empty, \.spent\) \{([^}]*)\}/)[1];
   expect(rule).toContain('--ball-base: var(--paper);');
   expect(rule).toContain('--ball-ink: var(--ink);');
+  expect(rule).toContain('--ball-disc: var(--mist);');
   expect(rule).toContain('--ball-top: var(--ink);');
+  // An empty and a spent ball keep all three parts in their greys.
+  for (const state of ['empty', 'spent']) {
+    const grey = read('interface.css').match(new RegExp(`\\.pk-ball\\.${state} \\{([^}]*)\\}`))[1];
+    for (const part of ['--ball-base', '--ball-disc', '--ball-top', '--ball-ink'])
+      expect(grey, state).toContain(part + ': #');
+  }
 });
 
-test('no maker of a ball keeps a red half or a belt in its source', () => {
+test('the marks drawn by hand follow the same arrangement in their own medium', () => {
+  const read = (p) => readFileSync(new URL('../src/interiors/' + p, import.meta.url), 'utf8');
+  // chalk on the School board and the picture at the Fan Club; the monitor; the carved stone
+  expect(read('cottages.js')).toContain(
+    "chalk('#f3b8a9', arc(1.5, 2.2, 0.3 * DISC_R, 0, TAU, 12));",
+  );
+  expect(read('cottages.js')).toContain('put(DISC, arc(0, 0, 0.28 * DISC_R, 0, TAU, 8));');
+  expect(read('cottages.js')).toContain('put(NUB, arc(0, 0, 0.28 * NUB_R, 0, TAU, 8));');
+  expect(read('lab.js')).toContain("r.wall(ink(DISC, 'raw', 1.3), arc(-0.03, 1.27, 0.15 * DISC_R");
+  expect(read('lab.js')).toContain("r.wall(ink(NUB, 'raw', 1.2), arc(-0.03, 1.27, 0.15 * NUB_R");
+  expect(read('tower.js')).toContain('0.14 * DISC_R, 0, TAU, 8), z + 0.106);');
+  expect(read('tower.js')).toContain('0.14 * NUB_R, 0, TAU, 6), z + 0.108);');
+});
+
+test('no maker of a ball keeps a red half, a belt or a bezel in its source', () => {
   const read = (p) => readFileSync(new URL('../src/' + p, import.meta.url), 'utf8');
   for (const p of [
+    'art/ball-look.js',
     'art/scenery/kit.js',
     'art/loose-ball.js',
     'interiors/instruments.js',
-    'interiors/props.js',
     'center/stage.js',
     'story/pallet-lab.js',
     'ui/handheld.js',
   ])
     expect([
       p,
-      /hemisphere|upper half|red half|dark belt|equatorial|halves\[/i.test(read(p)),
+      /hemisphere|upper half|red half|dark belt|equatorial|halves\[|bezel/i.test(read(p)),
     ]).toEqual([p, false]);
+  expect(
+    /hemisphere|upper half|red half|dark belt|equatorial|halves\[/i.test(
+      read('interiors/props.js'),
+    ),
+  ).toBe(false);
 });

@@ -2,7 +2,7 @@ import { ballParts, looseBall } from '../art/loose-ball.js';
 import { copy } from '../locales/story/index.js';
 
 export function starterBall() {
-  return looseBall(ballParts(0.14, { seg: 16, shell: '#fff5df', ink: '#31373a', dot: '#ba453c' }));
+  return looseBall(ballParts(0.14, { seg: 16 }));
 }
 // The room and model are cached. Recompute both physical and visible cast every time;
 // hiding just the mesh would leave an invisible person blocking the path or offering dialogue.

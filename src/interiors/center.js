@@ -181,8 +181,9 @@ export function center(b) {
     gap: 0.009,
   });
   floorBall(r, 0, 1.15, 2.1, {
-    top: '#bd8178',
-    bottom: '#e4dfcf',
+    nub: '#bd8178',
+    disc: '#dbbbb0',
+    bottom: '#e6d6c7',
     line: '#b7afa0',
   });
   doormat(r, RED);
@@ -224,8 +225,6 @@ export function center(b) {
   });
   wallBall(r, 0, 3, north + 0.094, 0.82, {
     m: 'gloss',
-    top: RED,
-    bottom: '#e0e2d8',
     line: '#494f4c',
   });
   etch(r, copy('center.signTitle'), 0, 1.72, north + 0.022, 0.172, dye('enamel', '#626f69'));

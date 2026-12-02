@@ -11,7 +11,7 @@ const tray = sockets.map((_, i) =>
 );
 const perch = V(-0.51, 1.015, -2.18);
 function balls() {
-  const parts = ballParts(0.084, { rough: [0.4, 0.45, 0.28] });
+  const parts = ballParts(0.084);
   const halo = new T.RingGeometry(0.085, 0.111, 30),
     items = [];
   for (let i = 0; i < 6; i++) {

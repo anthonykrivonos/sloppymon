@@ -37,6 +37,8 @@ import { recipes, effectKinds } from './effect-recipes.js';
 import { drawMove, drawCondition, MOVE_BUDGET } from '../moves/draw.js';
 import { COLS, ROWS, leaseMarks, releaseMarks } from '../moves/marks.js';
 import { LID_TIME, EGRESS_LEAD, escapeLid } from '../presentation/ball-release.js';
+import { SKIN, DISC, NUB } from '../art/ball-look.js';
+import { discCap, nubDome } from '../art/loose-ball.js';
 import { getSurfaceQuality } from './surfaces/quality.js';
 import { FOCUS_MARK_LAYER, pictureTags } from './optics.js';
 
@@ -382,12 +384,11 @@ function ballMesh(uniforms) {
       }
       for (const i of g.index.array) index.push(base + i);
     },
-    // The shell is one off-white all over. The lid meets the base in a hairline groove of the
-    // same enamel, so the ball can open without a belt drawn round it.
-    shell = '#f6f3ea',
+    // The shell is one skin tone all over. The lid meets the base in a hairline groove of the
+    // same colour, so the ball can open without a belt drawn round it.
+    shell = SKIN,
     inside = '#22262d',
-    gap = 0.02,
-    turnToFront = new T.Matrix4().makeRotationX(Math.PI / 2);
+    gap = 0.02;
   add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, 0, Math.PI / 2 - gap), shell, true);
   add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, Math.PI / 2 + gap, Math.PI / 2 - gap), shell);
   // the groove, and the dark inside that shows only when the ball is open
@@ -395,23 +396,11 @@ function ballMesh(uniforms) {
   const rim = Math.sin(gap);
   add(new T.CircleGeometry(0.985, 28).rotateX(-Math.PI / 2).translate(0, rim, 0), inside, false);
   add(new T.CircleGeometry(0.985, 28).rotateX(Math.PI / 2).translate(0, rim, 0), inside, true);
-  // The button, on the front (+z): a dark bezel and a low red dome, the only colour on the ball.
-  add(
-    new T.CylinderGeometry(0.375, 0.375, 0.12, 20, 1, true),
-    inside,
-    false,
-    turnToFront.clone().setPosition(0, 0, 0.945),
-  );
-  add(new T.CircleGeometry(0.375, 20).translate(0, 0, 1.005), inside, false);
-  add(
-    new T.SphereGeometry(1, 20, 2, 0, Math.PI * 2, 0, Math.PI / 2),
-    '#e2332f',
-    false,
-    turnToFront
-      .clone()
-      .scale(new T.Vector3(0.25, 0.075, 0.25))
-      .setPosition(0, 0, 1.003),
-  );
+  // On the front (+z): a soft disc that swells a little out of the shell with no ring about it,
+  // in two parts so that the one above the seam opens with the lid, and a small nub on the base.
+  add(discCap(10, 2, Math.PI, Math.PI), DISC, true);
+  add(discCap(10, 2, 0, Math.PI), DISC, false);
+  add(nubDome(12), NUB, false);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(position, 3));
   g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
@@ -436,8 +425,11 @@ function ballMesh(uniforms) {
   };
   const material = new T.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.32,
+    // soft and dry like skin, with a little warmth left in its shade
+    roughness: 0.62,
     metalness: 0,
+    emissive: '#7a2a1a',
+    emissiveIntensity: 0.05,
   });
   material.onBeforeCompile = (shader) => hinge(shader, true);
   material.customProgramCacheKey = () => 'kanto-ball';

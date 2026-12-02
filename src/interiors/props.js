@@ -5,23 +5,23 @@ import { FLOOR, ink, dye } from './shell.js';
 import { curtain, seatPad, doorFront, vent, blade } from './joinery.js';
 import { fluted, counterpane } from './fittings.js';
 import { towns, routes, bounds as kanto } from '../atlas.js';
+import { SKIN, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
 
 const WHITE = '#fffaf0',
   DARK = '#3a3f4c';
 
 /**
- * The Sloppy Ball as a flat mark: a plain disc inside its outline, and a ringed dot in the
- * middle. put(colour, points, level) draws one convex shape. o: line (outline and ring), bottom
- * (the disc), top (the dot, the only colour).
+ * The Sloppy Ball as a flat mark: a disc of skin tone inside its outline, a soft disc in the
+ * middle with no ring about it, and a small darker nub in the middle of that.
+ * put(colour, points, level) draws one convex shape. o: line (the outline), bottom (the shell),
+ * top (a tint: soft on the disc, strong on the nub), or disc and nub named outright.
  */
 export function ballMark(put, cx, cy, R, o = {}) {
-  const line = o.line || DARK,
-    dot = o.top || '#e8483f',
-    shell = o.bottom || WHITE;
-  put(line, arc(cx, cy, R, 0, TAU, 40), 0);
-  put(shell, arc(cx, cy, R * 0.93, 0, TAU, 40), 1);
-  put(line, arc(cx, cy, R * 0.375, 0, TAU, 20), 2);
-  put(dot, arc(cx, cy, R * 0.25, 0, TAU, 20), 3);
+  const tint = ballTint(o.top);
+  put(o.line || DARK, arc(cx, cy, R, 0, TAU, 40), 0);
+  put(o.bottom || SKIN, arc(cx, cy, R * 0.93, 0, TAU, 40), 1);
+  put(o.disc || tint.disc, arc(cx, cy, R * DISC_R, 0, TAU, 20), 2);
+  put(o.nub || tint.nub, arc(cx, cy, R * NUB_R, 0, TAU, 20), 3);
 }
 /** A Sloppy Ball mark inlaid in the floor. */
 export function floorBall(r, x, z, R, o = {}) {
@@ -992,12 +992,17 @@ export function carton(r, x, y, z, col, w = 0.16, h = 0.2, d = 0.1) {
   r.panel(dye('paper', col), x - w * 0.115, y + h * 0.575, w * 0.36, h * 0.045, front + 0.0005);
   r.rect(paper, x, z - d * 0.14, w * 0.93, d * 0.019, y + h + 0.0005);
 }
-/** A Sloppy Ball for a shelf: a plain shell with its ringed dot to the front; `top` is the dot. */
-export function shelfBall(r, x, y, z, R = 0.07, top = '#e8483f') {
+/**
+ * A Sloppy Ball for a shelf: a shell of skin tone with its disc and nub to the front. `top` tints
+ * the disc softly and the nub strongly.
+ */
+export function shelfBall(r, x, y, z, R = 0.07, top) {
+  const tint = ballTint(top),
+    cy = y + R;
   r.lathe(
-    ink(WHITE),
+    dye('skin', SKIN),
     x,
-    y + R,
+    cy,
     z,
     [
       [0, -1],
@@ -1006,10 +1011,26 @@ export function shelfBall(r, x, y, z, R = 0.07, top = '#e8483f') {
       [0.75, 0.66, 's'],
       [0, 1],
     ],
-    { seg: 8, sx: R, sy: R, sz: R, m: 'gloss' },
+    { seg: 8, sx: R, sy: R, sz: R },
   );
-  r.wall(ink(DARK, 'south'), arc(x, y + R, R * 0.4, 0, TAU, 8), z + R * 1.01, { m: 'gloss' });
-  r.wall(ink(top, 'south'), arc(x, y + R, R * 0.26, 0, TAU, 6), z + R * 1.02, { m: 'gloss' });
+  // A low cone for the disc, its rim on the shell, and a small point for the nub.
+  const cone = (colour, sides, rim, foot, tip) => {
+    const P = [x, cy, z + tip * R],
+      N = [0, 0, 1],
+      I = [],
+      slope = Math.hypot(rim, foot);
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * TAU,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      P.push(x + c * rim * R, cy + s * rim * R, z + foot * R);
+      N.push((c * rim) / slope, (s * rim) / slope, foot / slope);
+      I.push(0, 1 + i, 1 + ((i + 1) % sides));
+    }
+    r.put(null, P, N, colour, I);
+  };
+  cone(dye('skin', tint.disc), 6, DISC_R, 0.9, swell(0));
+  cone(dye('skin', tint.nub), 4, NUB_R, swell(0) - 0.02, swell(0) + PROUD);
 }
 /** A vase with flowers, for a table top at height y. */
 export function vase(r, x, y, z, o = {}) {

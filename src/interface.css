@@ -88,14 +88,16 @@
   vertical-align: middle;
   flex: none;
 }
-/* --ball-top is the dot in the middle, the only colour on a ball. */
+/* --ball-base is the shell, --ball-disc the soft disc on it and --ball-top the nub in the middle. */
 .pk-ball.empty {
-  --ball-top: #d6dcdf;
+  --ball-top: #c3cbd0;
+  --ball-disc: #d6dcdf;
   --ball-ink: #a5adb2;
   --ball-base: #e9eef0;
 }
 .pk-ball.spent {
-  --ball-top: #78818a;
+  --ball-top: #5f6871;
+  --ball-disc: #8f989f;
   --ball-ink: #505864;
   --ball-base: #b6bec3;
 }

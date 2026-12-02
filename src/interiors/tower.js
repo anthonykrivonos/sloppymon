@@ -8,6 +8,7 @@ import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, captureBall } from './props.js';
 import { masonry } from './gymkit.js';
 import { stairwell } from './homes.js';
+import { DISC_R, NUB_R } from '../art/ball-look.js';
 import { floorTablet } from './tower-signs.js';
 import { copy } from '../locales/world/index.js';
 
@@ -26,9 +27,11 @@ export function grave(r, x, z, i) {
   r.box(k, x, 0.12, z, w, h - w / 2, 0.2, { r: 0.03 });
   r.cyl(k, x, 0.12 + h - w / 2, z - 0.1, w / 2, 0.2, { rx: PI / 2, seg: 16, b: 0.03 });
   // the mark of a ball, cut in the stone
-  r.wall(ink('#948cb0', 'south'), arc(x, 0.12 + h - w / 2, 0.14, 0, TAU, 12), z + 0.102);
-  r.wall(k, arc(x, 0.12 + h - w / 2, 0.112, 0, TAU, 12), z + 0.104);
-  r.wall(ink('#948cb0', 'south'), arc(x, 0.12 + h - w / 2, 0.042, 0, TAU, 8), z + 0.106);
+  // an outline, a shallow disc and a deeper nub
+  r.wall(ink('#948cb0', 'south'), arc(x, 0.12 + h - w / 2, 0.14, 0, TAU, 10), z + 0.102);
+  r.wall(k, arc(x, 0.12 + h - w / 2, 0.118, 0, TAU, 10), z + 0.104);
+  r.wall(ink('#aaa3c2', 'south'), arc(x, 0.12 + h - w / 2, 0.14 * DISC_R, 0, TAU, 8), z + 0.106);
+  r.wall(ink('#857ca6', 'south'), arc(x, 0.12 + h - w / 2, 0.14 * NUB_R, 0, TAU, 6), z + 0.108);
   for (let j = 0; j < 2; j++)
     r.wall(
       ink('#948cb0', 'south'),

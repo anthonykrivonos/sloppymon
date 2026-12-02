@@ -4,6 +4,7 @@
 import { Room, PI, TAU, arc, sheer } from './kit.js';
 import { shell, planks, ink, dye } from './shell.js';
 import { doorFront } from './joinery.js';
+import { SKIN, DISC, NUB, DISC_R, NUB_R } from '../art/ball-look.js';
 import { plush as doll } from './plush.js';
 import {
   plant,
@@ -342,9 +343,8 @@ function school() {
   }
   chalk('#f4f6ee', arc(1.5, 2.2, 0.3, 0, TAU, 20));
   chalk('#2f6b50', arc(1.5, 2.2, 0.265, 0, TAU, 20));
-  chalk('#f4f6ee', arc(1.5, 2.2, 0.112, 0, TAU, 10));
-  chalk('#2f6b50', arc(1.5, 2.2, 0.086, 0, TAU, 8));
-  chalk('#f4f6ee', arc(1.5, 2.2, 0.048, 0, TAU, 8));
+  chalk('#f3b8a9', arc(1.5, 2.2, 0.3 * DISC_R, 0, TAU, 12));
+  chalk('#e2707a', arc(1.5, 2.2, 0.3 * NUB_R, 0, TAU, 8));
   for (let i = 0; i < 3; i++)
     chalk('#f4f6ee', [
       [0.95, 1.62 - i * 0.12],
@@ -876,9 +876,9 @@ function fanClub() {
   plant(r, 4.4, 3.8, { kind: 'broad', s: 0.95, pot: '#f7b9c4', seed: 4 });
   sidePicture(r, m.hw, 1, 1.4, 2.0, 1.1, 0.8, { frame: WHITE, paper: '#fff6c9' }, (put) => {
     put(DARK, arc(0, 0, 0.28, 0, TAU, 16));
-    put(WHITE, arc(0, 0, 0.26, 0, TAU, 16));
-    put(DARK, arc(0, 0, 0.1, 0, TAU, 8));
-    put('#e8483f', arc(0, 0, 0.066, 0, TAU, 8));
+    put(SKIN, arc(0, 0, 0.26, 0, TAU, 16));
+    put(DISC, arc(0, 0, 0.28 * DISC_R, 0, TAU, 8));
+    put(NUB, arc(0, 0, 0.28 * NUB_R, 0, TAU, 8));
   });
   pool(r, 0, -0.6, 2.6, '#fff0e0', 0.09);
   // company and things to use

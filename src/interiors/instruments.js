@@ -7,26 +7,29 @@ import { etch } from './inscription.js';
 import { sockets } from '../center/treatment.js';
 import { copy } from '../locales/world/index.js';
 import { term } from '../locales/names/index.js';
+import { SKIN, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
 const graphite = () => dye('rubber', '#272c2b'),
   steel = () => dye('brushed', '#b3b6ad'),
   light = () => dye('enamel', '#e5e3d8');
 const front = { rx: PI / 2, b: 0 };
 /**
- * The Sloppy Ball: one plain off-white shell with a dark-ringed disc on its front (+z). The disc
- * is the only coloured part, `o.top` tints it, and `o.bottom` is the shell.
+ * The Sloppy Ball: one shell of skin tone, a soft disc that swells a little out of the middle of
+ * its front (+z) with no ring about it, and a small nub proud of the disc. `o.top` tints the disc
+ * softly and the nub strongly; `o.bottom` is the shell.
  */
 export function captureBall(r, x, y, z, R = 0.12, o = {}) {
   const close = o.assembled || R >= 0.125,
     seg = close ? 26 : 16,
     rings = close ? 7 : 4,
     lip = close ? 0.02 : 0,
-    disc = dye('lacquer', o.top || '#b22b2e'),
-    white = dye('porcelain', o.bottom || '#d7d6cb'),
-    black = graphite(),
+    tint = ballTint(o.top),
+    disc = dye('skin', tint.disc),
+    nub = dye('skin', tint.nub),
+    shell = dye('skin', o.bottom || SKIN),
     metal = steel();
   r.at(x, y, z, o.turn || 0, () => {
     // One shell, pole to pole. Seen close, its two cups meet in a hairline groove of their own
-    // enamel, which only catches the light: no belt and no second colour.
+    // colour, which only catches the light: no belt and no second colour.
     const profile = [];
     for (const s of [-1, 1]) {
       const cup = [];
@@ -38,22 +41,33 @@ export function captureBall(r, x, y, z, R = 0.12, o = {}) {
       profile.push(...(s < 0 ? cup.reverse() : cup));
     }
     if (!close) profile.splice(rings, 0, [1, 0, 's']);
-    r.lathe(white, 0, 0, 0, profile, { seg, sx: R, sy: R, sz: R });
-    // The button: a dark bezel proud of the shell and a low dome of colour inside it.
-    const round = close ? 24 : 14;
-    r.cyl(black, 0, 0, 0.915 * R, 0.38 * R, 0.1 * R, { ...front, seg: round, b: 0.009 * R });
+    r.lathe(shell, 0, 0, 0, profile, { seg, sx: R, sy: R, sz: R });
+    // The disc lies on the shell and swells towards its middle; its edge meets the shell with
+    // no step. The nub is a rounded bump in the middle of it.
+    const round = close ? 24 : 14,
+      forward = { seg: round, rx: PI / 2, sx: R, sy: R, sz: R },
+      edge = Math.asin(DISC_R),
+      cap = [];
+    for (let j = 3; j >= 0; j--) {
+      const a = (edge * j) / 3,
+        k = swell(a);
+      cap.push([j ? Math.sin(a) * k : 0, Math.cos(a) * k, 's']);
+    }
+    r.lathe(disc, 0, 0, 0, cap, forward);
+    const foot = swell(0) - 0.02,
+      rise = PROUD + 0.02;
     r.lathe(
-      disc,
+      nub,
       0,
       0,
-      1.012 * R,
+      0,
       [
-        [1, 0],
-        [0.87, 0.5, 's'],
-        [0.5, 0.87, 's'],
-        [0, 1],
+        [NUB_R, foot],
+        [NUB_R * 0.97, foot + rise * 0.45, 's'],
+        [NUB_R * 0.68, foot + rise * 0.85, 's'],
+        [0, foot + rise],
       ],
-      { seg: round, rx: PI / 2, sx: 0.262 * R, sy: 0.075 * R, sz: 0.262 * R },
+      { ...forward, seg: close ? 14 : 8 },
     );
     if (close) {
       for (const s of [-1, 1])

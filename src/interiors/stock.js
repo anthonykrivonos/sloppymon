@@ -37,6 +37,8 @@ export const STOCK = Object.freeze({
   canvas: stock('cloth', 0.0031, 0.18, Y),
   tatami: stock('cloth', 0.0055, 0.12, Z),
   hide: stock('leather', 0.0045, 0.42),
+  // Bare skin: soft and dry, with a little light through it.
+  skin: stock('skin', 0.004, 0.3, NONE, 0.14),
   rubber: stock('plastic', 0.005, 0.07),
   polymer: stock('plastic', 0.0026, 0.38),
   porcelain: stock('paint', 0.0013, 0.92),
