@@ -24,6 +24,7 @@ import { arch } from './architecture.js';
 import { components } from './pigment.js';
 import { rivet, turned, ropeCoil, endSplit } from './fabrication.js';
 import { letters } from './lettering.js';
+import { placeName } from '../../locales/names/index.js';
 import { soft, limb, ramp, smoothstep } from './soft.js';
 
 // The large structures of the world: windmill, lighthouse, the S.S. Anne, piers, bridge planks and
@@ -416,7 +417,7 @@ export function liner(g) {
     beam(g, white, [sx * 3.17, 3.48, -8], [sx * 3.17, 3.48, 7.9], 0.036, 1, 7);
     beam(g, white, [sx * 3.17, 3.24, -8], [sx * 3.17, 3.24, 7.9], 0.02, 1, 6);
     const flank = group(g, sx * 3.48, 0, 0, (sx * PI) / 2);
-    letters(flank, 'S.S. Anne', 0, 2.13, 0.018, 2.64, 0.31, '#223748');
+    letters(flank, placeName('S.S. Anne'), 0, 2.13, 0.018, 2.64, 0.31, '#223748');
     for (let j = 0; j < 9; j++) {
       const z = -5.6 + j * 1.4;
       box(flank, stock('paint', '#344448'), z, 2.62, 0.014, 0.18, 0.057, 0.025);
