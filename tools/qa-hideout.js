@@ -294,7 +294,7 @@ export async function oldScopeCheck(a) {
       !g().flags.liftKey,
     'Legacy owner forced to replay Celadon or granted fictional wins',
   );
-  a.merged?.fresh('Old 02 Scope identifies the Tower spirit','event');
+  await a.merged?.fresh('Old 02 Scope identifies the Tower spirit','event');
   pass(
     'Legacy Scope holder can identify Marowak immediately; no new boss win or Lift Key was silently credited',
   );

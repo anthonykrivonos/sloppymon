@@ -60,10 +60,10 @@ On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each 
   - The near-camera fade fits the shaders three.js ships for trees, rocks and grass.
   - Surface tests check the material tags, the direction of grain after baking and the night-glow
     mask. Coat tests exercise fur-only triangle selection, clone independence, distance and scene
-    budgets, and the low-device and reduced-motion settings.
+    budgets, and the low-device setting.
   - Field particles have separate texture masks, fixed local sources and hard instance caps. Tests
     check that boots mark dirt, not paving or fast-travel paths, water produces spray and rings,
-    and reduced motion clears the effects. Feet and marks sample the actual terrain triangles.
+    and that no motion setting clears the effects. Feet and marks sample the actual terrain triangles.
   - Trainer tests drive the public animation API: the speaking jaw, the pointing finger and the
     release of the ball from the moving palm. A wild foe never waits for a trainer command.
   - The resolution scaler gives up detail only for a device that is really slow, wins it back after
@@ -77,6 +77,17 @@ On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each 
   display and independently measures neutral skin/tapes at the five shipping mesh levels.
   `tests/duel-size.test.js` checks physical scale, spacing, effect anchors and frusta in battle.
   [Measurement conventions, scope and limits](docs/YELLOW-SIZES.md).
+
+## Scenes that cannot be skipped, and the Center windows
+
+`tests/required-beats.test.js` and `tests/center-menu.test.js` run the game's own interface and scene modules in a small test document (`tests/fixtures/mini-dom.js`): real markup, selectors, focus, key and tap events, native dialogs, media queries and a clock that moves only when a test moves it. Nothing is laid out or painted.
+
+- Oak's scene, the battle entrance, each evolution, the Center treatment, the send-out of a new fight and a busy turn are each pressed with every key, held key, tap and pad button for their whole length; none ends early, and each ends once.
+- The Center offer, treatment, return, blackout recovery and failed save are drawn by the shared text and choice windows inside the Game Boy interface, with one heal, one cue and one blackout fee.
+- A hidden page, a changed preference and a reload neither drop a scene that can still be shown nor grant anything twice.
+- `tests/full-motion.test.js`: the game has one presentation, full motion. Every scene is also played on a device with an old "Battle animations: Off" in its storage and a system asking for reduced motion, and must be identical. No source file asks the system about motion, and no setting, class or branch for less motion is left.
+
+Sizes, overlap and the look on a phone are **not** checked by these tests. `docs/REQUIRED-BEATS.md` ends with the replay that checks them on a screen, and lists what is still open.
 
 ## Browser playtest
 
@@ -110,7 +121,7 @@ The Wildlife notebook credits sustained, on-camera behaviour, not captures, part
 
 ## Individual wild behaviour and ground cover
 
-On a **disposable loopback QA origin**, open `/wild-trail` and choose **Walk Route 1**. This stages a legacy post-starter Pallet field checkpoint (not a fresh playthrough), presses the movement keys from Pallet, watches the same resident notice the player and close the gap, pauses in the party menu, then sprints away. It checks that catching up does not force combat and that the resident returns home. `?reduced` repeats the pursuit without the plant-motion effect; `?label=<name>` writes matched field frames under `.playtest/tour`. The production game has no QA routes or simulated clock. Ordinary visible encounters preserve an individual's field temperament through battle saves, capture and PC storage; battle stats are unchanged. Geometry and simulation tests also exercise all placed residents against the actual collision map.
+On a **disposable loopback QA origin**, open `/wild-trail` and choose **Walk Route 1**. This stages a legacy post-starter Pallet field checkpoint (not a fresh playthrough), presses the movement keys from Pallet, watches the same resident notice the player and close the gap, pauses in the party menu, then sprints away. It checks that catching up does not force combat and that the resident returns home. `?reduced` repeats the pursuit with an old "Battle animations: Off" stored, which the game ignores; `?label=<name>` writes matched field frames under `.playtest/tour`. The production game has no QA routes or simulated clock. Ordinary visible encounters preserve an individual's field temperament through battle saves, capture and PC storage; battle stats are unchanged. Geometry and simulation tests also exercise all placed residents against the actual collision map.
 
 ## What was looked at
 

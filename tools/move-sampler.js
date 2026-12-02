@@ -14,11 +14,8 @@ const el = (id) => document.getElementById(id),
   step = el('beat'),
   opt = el('option'),
   side = el('side'),
-  calm = el('calm'),
   canvas = document.querySelector('canvas'),
   low = qs.has('low') || matchMedia('(max-width:760px)').matches;
-calm.checked = qs.has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const media = matchMedia('(prefers-reduced-motion: reduce)');
 const labels = {
   learned: 'Learned in this build',
   'PP fallback': 'No-PP fallback',
@@ -36,7 +33,7 @@ names.value = qs.get('move') || 'Thunderbolt';
 if (!names.value) names.value = 'Thunderbolt';
 opt.value = qs.get('case') || 'normal';
 side.value = qs.get('side') || 'own';
-setSurfaceQuality({ low, reducedMotion: calm.checked });
+setSurfaceQuality({ low });
 const renderer = new WebGLRenderer({
   canvas,
   antialias: !low,
@@ -89,14 +86,14 @@ function rewind() {
   view.enter(test.initial, 'route1', { id: 'gym-pewter', town: 'pewter' });
   view.beat = null;
   view.encounterAge = 2;
-  view.update(5, 0, w / h, calm.checked);
+  view.update(5, 0, w / h);
   // If the selected beat follows a copy/faint, bring the staging to that state in order.
   for (const b of test.beats.slice(0, Number(step.value))) {
     if (b.kind === 'text') continue;
     view.play(b);
-    const end = beatSeconds(b, calm.checked);
+    const end = beatSeconds(b);
     for (let t = 0; t < end; t += 0.08)
-      view.update(5 + t, Math.min(0.08, end - t), w / h, calm.checked);
+      view.update(5 + t, Math.min(0.08, end - t), w / h);
   }
   view.effects.clear();
   view.play(beat);
@@ -106,25 +103,25 @@ function rewind() {
 function tick(dt) {
   age += dt;
   stamp += dt;
-  view.update(stamp, dt, w / h, calm.checked);
+  view.update(stamp, dt, w / h);
 }
 function paint(label) {
   finish.render(
     view.scene,
     view.cam,
-    { at: view.a, through: view.b, mode: 'battle', still: calm.checked },
+    { at: view.a, through: view.b, mode: 'battle' },
     240,
   );
   el('phase').textContent =
-    `${names.value} · ${label} · ${age.toFixed(2)} s${calm.checked ? ' · stationary cue' : ''}`;
-  el('line').textContent = age < impact(beat, calm.checked) ? lead(beat) || beat.text : beat.text;
+    `${names.value} · ${label} · ${age.toFixed(2)} s`;
+  el('line').textContent = age < impact(beat) ? lead(beat) || beat.text : beat.text;
   document.body.dataset.ready = '1';
 }
 function targetMoment(label) {
-  const s = moveStarts(beat, calm.checked),
-    t = moveTiming(beat, calm.checked);
+  const s = moveStarts(beat),
+    t = moveTiming(beat);
   if (beat.kind !== 'move')
-    return { wind: 0.04, flight: 0.18, contact: impact(beat, calm.checked) + 0.065, tail: 0.52 }[
+    return { wind: 0.04, flight: 0.18, contact: impact(beat) + 0.065, tail: 0.52 }[
       label
     ];
   return (
@@ -152,7 +149,7 @@ function play() {
   const ticket = ++run;
   rewind();
   let t = performance.now();
-  const end = beatSeconds(beat, calm.checked);
+  const end = beatSeconds(beat);
   function frame(now) {
     if (ticket !== run) return;
     let dt = Math.min(end - age, Math.max(0, (now - t) / 1000));
@@ -162,7 +159,7 @@ function play() {
       tick(d);
       dt -= d;
     }
-    paint(age >= impact(beat, calm.checked) ? 'resolution' : 'action');
+    paint(age >= impact(beat) ? 'resolution' : 'action');
     if (age < end - 0.001) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -172,14 +169,6 @@ for (const node of [names, opt, side])
     choose();
     still(selectedPhase);
   };
-calm.onchange = () => {
-  setSurfaceQuality({ reducedMotion: calm.checked });
-  still('contact');
-};
-media.addEventListener('change', () => {
-  calm.checked = media.matches;
-  calm.onchange();
-});
 step.onchange = () => still(selectedPhase);
 el('play').onclick = play;
 for (const n of document.querySelectorAll('[data-at]')) n.onclick = () => still(n.dataset.at);
@@ -325,7 +314,6 @@ window.moveStudy = {
       foe: view.b.userData.fieldName,
       age,
       low,
-      reduced: calm.checked,
     };
   },
 };

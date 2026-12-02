@@ -19,8 +19,15 @@ export async function checkLegacyPallet({
   await openGame();
   click('prologue');
   await until(() => !!doc().querySelector('.prologue'), 'Title preview');
-  doc().querySelector('.pro-next').click();
-  doc().querySelector('.pro-next').click();
+  // The preview's two cuts play in full: its one control answers after each.
+  for (const cut of ['warning', 'catch']) {
+    await until(
+      () => doc().querySelector('.pro-next')?.getAttribute('aria-disabled') !== 'true',
+      'Preview ' + cut + ' plays in full',
+    );
+    doc().querySelector('.pro-next').click();
+  }
+  await until(() => !doc().querySelector('.prologue'), 'Preview returns to the title');
   assert(
     localStorage.getItem(key) === packet && !diag().playing,
     'Title preview changed the legacy save',

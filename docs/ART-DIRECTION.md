@@ -102,7 +102,7 @@ With the same save and camera, compare a daylight face, a forest trail in side l
 a harbour at dusk. Feet, shadows, tracks and spray must meet the visible surface. Cloth, fur,
 leaves and stone must remain distinct both up close and at normal play distance; adding grain
 everywhere does not count. Particles need a source and an end: a chimney, canopy, boot or water.
-Check an actual turn, a moving camera, frame cost and reduced motion before accepting the change.
+Check an actual turn, a moving camera and frame cost before accepting the change.
 Passing code tests is necessary, but it is not evidence of AAA visual quality.
 
 ## Budgets
@@ -113,5 +113,6 @@ there with room to spare, so a whole frame stays under 11 ms.
 - A field view: up to 900,000 triangles and 320 draw calls.
 - A battle: up to 1,200,000 triangles (fur shells included) and 200 draw calls.
 - A room: up to 300,000 triangles and 120 draw calls with its company.
-- Small screens and software rendering use the low path (`World.low`): no fur shells. Reduced
-  motion also disables shells; the base material still draws the fur, feathers or hair.
+- Small screens and software rendering use the low path (`World.low`): no fur shells; the base
+  material still draws the fur, feathers or hair. That is a detail budget. There is no
+  reduced-motion setting (`REQUIRED-BEATS.md`): nothing else takes shells or motion away.

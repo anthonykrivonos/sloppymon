@@ -269,7 +269,14 @@ async function shoot(s, ctx, x, y) {
   } else {
     press('[data-fu="prologue"]');
     await until(() => doc().querySelector('.prologue'), 'prologue');
-    for (let i = 0; i < s.scene; i++) press('.pro-next');
+    // A cut is left only when it has been played; then its one control answers.
+    for (let i = 0; i < s.scene; i++) {
+      await until(
+        () => doc().querySelector('.pro-next')?.getAttribute('aria-disabled') !== 'true',
+        'prologue cut ' + (i + 1),
+      );
+      press('.pro-next');
+    }
   }
   // A fight opens with the Pokémon coming out of their light: let that pass before the picture.
   // (The game must have drawn the fight once before its picture can be moved on.)

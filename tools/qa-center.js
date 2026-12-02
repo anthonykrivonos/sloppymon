@@ -61,6 +61,16 @@ function hit(selector) {
   b.click();
 }
 const phase = () => care()?.phase;
+// The counter is the shared text window and choice window (src/interface.js `service`).
+const row = (id) => `.pk-service [data-fu=service][data-val=${id}]`,
+  doneButton = '.pk-service [data-fu=advance]',
+  offered = () => [...doc().querySelectorAll('.pk-talk button')].filter(vis);
+// Rows appear when the question has been printed.
+async function choose(id) {
+  await until(() => btn(row(id)), 'Offer row ' + id, 8000);
+  hit(row(id));
+}
+const allKeys = ['Enter', 'Space', 'KeyZ', 'KeyE', 'Escape', 'KeyX', 'Backspace', 'Tab', 'ArrowDown'];
 const cueChecks = [];
 async function verifyCue(n, kind) {
   const foreground = () => d().music.recent.filter(v => v.lane === 'event' && v.id).map(v => v.id);
@@ -114,6 +124,8 @@ function fixture(party, fullHP = false) {
     visited: ['pallet', 'viridian'],
   };
 }
+// `still` stages a device that an older build left with "Battle animations: Off" stored.
+// The game no longer reads it: such a run must look and time exactly like any other.
 async function stage(pkt, still = false) {
   if (d()) await unload();
   localStorage.removeItem(K + '.previous');
@@ -159,7 +171,7 @@ async function saveShot(name) {
 async function travelFrame(target, msg) {
   await until(() => phase() === target, msg || target);
 }
-async function visit(count, { still = false, healthy = false, doSkip = false } = {}) {
+async function visit(count, { still = false, healthy = false } = {}) {
   const party = count === 1 ? ['Eevee'] : names.slice(0, count),
     pkt = fixture(party, healthy);
   await stage(pkt, still);
@@ -167,13 +179,21 @@ async function visit(count, { still = false, healthy = false, doSkip = false } =
   await nurse();
   const atOffer = JSON.stringify(g().party);
   if (count === 3) {
+    await until(() => btn(row('heal')), 'Offer rows after the printed question', 8000);
     await saveShot('center-offer');
-    hit('[data-care=cancel]');
+    assert(
+      doc().querySelector('#interface.gb-ui .pk-talk.pk-service .pk-speechbox') &&
+        !doc().querySelector('.center-care') &&
+        btn(row('heal'))?.getBoundingClientRect().height >= 44 &&
+        btn(row('cancel'))?.getBoundingClientRect().height >= 44,
+      'The offer is not the shared text and choice windows with thumb-sized rows',
+    );
+    await choose('cancel');
     assert(!phase() && JSON.stringify(g().party) === atOffer, 'Cancel spent treatment');
     await nurse();
     pass('Cancel leaves injured HP, PP and status untouched');
   }
-  hit('[data-care=heal]');
+  await choose('heal');
   for (let i = 0; i < 12; i++) {
     key('KeyE', true);
     key('Space', true);
@@ -183,7 +203,8 @@ async function visit(count, { still = false, healthy = false, doSkip = false } =
   let last = '',
     shot = false,
     backShot = false,
-    pikaStart = false;
+    pikaStart = false,
+    pressed = false;
   for (let i = 0; i < 760; i++) {
     w().kantoQAFrame();
     const row = snapshot(),
@@ -210,14 +231,19 @@ async function visit(count, { still = false, healthy = false, doSkip = false } =
       await saveShot(`center-${count}-treatment`);
       shot = true;
     }
-    if (count === 6 && !doSkip && row.phase === 'returning' && row.occupied === 2 && !backShot) {
+    if (count === 6 && row.phase === 'returning' && row.occupied === 2 && !backShot) {
       await saveShot('center-handback');
       backShot = true;
     }
-    if (doSkip && row.phase === 'loading') {
-      hit('[data-care=skip]');
-      await steps(1);
-      break;
+    // Part-way through: nothing in the window can be pressed, and no key moves it on.
+    if (row.phase === 'loading' && !pressed) {
+      pressed = true;
+      assert(!offered().length, 'A control was offered while the treatment was running');
+      for (const k of allKeys) {
+        tap(k);
+        key(k, true);
+      }
+      assert(phase() === 'loading', 'A key moved the treatment on');
     }
     if (row.phase === 'done') break;
   }
@@ -232,7 +258,8 @@ async function visit(count, { still = false, healthy = false, doSkip = false } =
     'Storage, money or items mutated',
   );
   assert(!care().station.some((s) => s.visible || s.light), 'Machine was not cleared');
-  if (!doSkip) {
+  assert(pressed, 'The treatment was not tried part-way');
+  {
     const seats = rows
       .filter((r) => ['handoff', 'loading', 'treating'].includes(r.phase))
       .map((r) => r.occupied);
@@ -253,8 +280,12 @@ async function visit(count, { still = false, healthy = false, doSkip = false } =
     await saveShot('center-party-return');
   }
   await verifyCue(count, 'counter');
-  cases.push({ count, still, healthy, doSkip, rows });
-  hit('[data-care=done]');
+  cases.push({ count, still, healthy, rows });
+  assert(
+    offered().length === 1 && btn(doneButton)?.getBoundingClientRect().height >= 44,
+    'Done is not the one thumb-sized control of a finished treatment',
+  );
+  hit(doneButton);
   for (let i = 0; i < 16; i++) tap('KeyE');
   await steps(2);
   assert(!phase() && g().money === before.money, 'Fast new presses charged/reopened treatment');
@@ -266,7 +297,7 @@ async function visit(count, { still = false, healthy = false, doSkip = false } =
     assert(!care().perched, 'Pikachu stayed on counter after walking');
   }
   pass(
-    `${count} in party · ${still ? 'reduced' : 'normal'} · ${healthy ? 'already healthy' : 'injured'} · ${doSkip ? 'skip' : 'sequential physical balls and lamps'} · one restore with clear return`,
+    `${count} in party · ${still ? 'old stored Off (ignored)' : 'new device'} · ${healthy ? 'already healthy' : 'injured'} · sequential physical balls and lamps, no early end · one restore with clear return`,
   );
   await load();
   assert(
@@ -279,12 +310,12 @@ async function visit(count, { still = false, healthy = false, doSkip = false } =
 async function interrupts() {
   await stage(fixture(['Pikachu', 'Eevee']));
   await nurse();
-  hit('[data-care=heal]');
+  await choose('heal');
   await steps(5);
   await load();
   assert(!phase() && !well(g()), 'Reload before treatment silently healed');
   await nurse();
-  hit('[data-care=heal]');
+  await choose('heal');
   await travelFrame('treating');
   assert(well(g()), 'Checkpoint before completed treatment');
   await load();
@@ -339,9 +370,8 @@ async function knock(resume, home = false) {
   await verifyCue(1, resume ? 'reloaded-blackout' : 'blackout');
   assert(!packet().centerReturn, 'The played recovery cue must not replay after a reload before Done');
   if (!resume) {
-    if (btn('[data-care=skip]')) hit('[data-care=skip]'); // Audio can outlast the reduced animation.
-    await steps(1);
-    hit('[data-care=done]');
+    await travelFrame('done', 'The recovery plays to its end');
+    hit(doneButton);
   }
   await load(); // For the resumed variant, reload without dismissing the completed treatment.
   assert(
@@ -367,7 +397,7 @@ run.onclick = async () => {
     await visit(3);
     await visit(6, { healthy: true });
     await visit(1, { still: true });
-    await visit(6, { still: true, doSkip: true });
+    await visit(6, { still: true });
     await interrupts();
     await knock(false);
     await knock(true);

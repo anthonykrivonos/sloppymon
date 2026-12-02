@@ -32,10 +32,7 @@ export function spinnerRoutes(a) {
         Math.cos(mid.spinner.modelYaw - atLaunch.modelYaw),
       ),
     );
-    a.assert(
-      mid.spinner.reduced ? yawChange < 0.03 : yawChange > 0.25,
-      'Motion preference does not match the actual model',
-    );
+    a.assert(yawChange > 0.25, 'The rider did not turn on the ride');
     if (checkpoint) {
       a.hit('start');
       a.hit('open', 'save');

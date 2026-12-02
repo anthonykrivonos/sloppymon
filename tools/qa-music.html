@@ -222,10 +222,13 @@
       act('prologue');
       step(2);
       cue('Oak warns', 'MUSIC_MEET_PROF_OAK');
+      // Each cut plays in full before its one control answers.
+      const cutPlayed = () => doc().querySelector('.pro-next')?.getAttribute('aria-disabled') !== 'true';
+      await until(() => (step(1), cutPlayed()), 'Oak’s warning plays in full');
       doc().querySelector('.pro-next').click();
       step(2);
       cue('Oak catches wild Pikachu', 'MUSIC_WILD_BATTLE');
-      step(43);
+      await until(() => (step(1), cutPlayed()), 'Oak’s catch plays in full');
       check(
         'scripted capture sound; no player Dex page',
         true,
@@ -284,7 +287,10 @@
       await load('room=center-viridian&rx=0&rz=-1.40');
       cue('Center interior', 'MUSIC_POKECENTER');
       await interact('center-viridian');
-      const offer = doc().querySelector('[data-care=heal]');
+      // The offer's rows appear in the shared choice window once its question is printed.
+      const heal = () => doc().querySelector('.pk-service .pk-talk-choices:not([hidden]) [data-fu=service][data-val=heal]');
+      await until(() => !!heal(), 'nurse offers treatment');
+      const offer = heal();
       check('actual nurse offers treatment before any machine cue', true, !!offer && !played('SFX_HEALING_MACHINE','event'));
       offer.click();
       await until(() => played('SFX_HEALING_MACHINE','event'), 'accepted treatment seats party');

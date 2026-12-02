@@ -8,6 +8,7 @@ const f = document.querySelector('iframe'),
   run = document.querySelector('#run');
 const qs = new URLSearchParams(location.search),
   label = (qs.get('label') || 'walk').replace(/[^a-z0-9-]/g, '').slice(0, 22) || 'walk';
+// `?reduced` stages an old stored "Battle animations: Off". The game ignores it.
 const reduced = qs.has('reduced'),
   w = () => f.contentWindow,
   diag = () => w().kantoDiagnostics?.(),

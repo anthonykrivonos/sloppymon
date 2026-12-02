@@ -8,7 +8,7 @@ bag/map	system	line	Town Map	Key item description	src/ui/roster.js:154	667d1989e
 bag/parcel	system	line	Oak’s Parcel	Key item description	src/ui/roster.js:159	6a5192786c522a6d859a84115dba9e24a2272dd236e0a23b29ec91d5d2ab9024
 bag/scope	system	line	Silph Scope	Key item description	src/ui/roster.js:172	ff55049f955f0cd673d35b1b5c87efb4d7f8ca3e19de78d7b826d5ca59d104b7
 bag/ticket	system	line	S.S. Ticket	Key item description	src/ui/roster.js:168	d424fcdea85b57341832d6888b84840bf75e677fa4cb11f97481b8c29e3e6b4a
-binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:6	00121586da376c6a1cdbbf3997044fc0a66830639fdf813f6dd91534ea9b7e48
+binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:13	81b30b8155cc8864f5c3975277d5cdb4f380bd1472b3b825ece450373052061c
 binding/core/battle/victory	system	binding	Router	victory · code governing delivery	src/core/battle.js:355	722e8ea3ebd3a2cc9c5cdfd1e1667396200bddf4b66f4b40c0d3a097fb650b11
 binding/core/game/gift	system	binding	Router	gift · code governing delivery	src/core/game.js:132	88d322fad626ee2a44b2e44ef83e3f29f567f55b0ac95b0ab2fc7f7906aafd3f
 binding/core/game/interact	system	binding	Router	interact · code governing delivery	src/core/game.js:190	1731e95c8757a2a4edb8892e702caa619c64a68779a99164643091ec266a053d
@@ -25,7 +25,7 @@ binding/main/register-buildings	system	binding	Router	registration sweep	src/mai
 binding/main/register-people	system	binding	Router	registration sweep	src/main.js:643	f95473ffffc3f5f24a58646a3d315c0a77def3ed858175283ba5f36c16aac088
 binding/main/service	system	binding	Router	service · code governing delivery	src/main.js:654	7efc134116b90b716f41a80d1f15ecfdb8dc1e66b56f8d5efdd586341fbe745a
 binding/main/sourceName	system	binding	Router	sourceName · code governing delivery	src/main.js:338	9e89758175c6a4075a3276966e02789caa39004d2a0ed55eee2ed6036d07224d
-binding/main/talk	system	binding	Router	talk · code governing delivery	src/main.js:691	5fc302b249b97971a9f44e43eac0715d19b3df74c8c221c56ba24ec939ad9d86
+binding/main/talk	system	binding	Router	talk · code governing delivery	src/main.js:684	893e2cdac754623c063d2ceb91e7cf174fb331637691bca0fdc985dcd87645cf
 binding/story/pallet-play/palletPlay	system	binding	Router	palletPlay · code governing delivery	src/story/pallet-play.js:7	55eacbe1bae6e990b549b78eb1c20a5f35dac57c65ab11321732966006d9bf15
 binding/turn/script	system	binding	Router	script · code governing delivery	src/turn.js:75	75e78509be519925ffdf96905c57bb6d38d61617646b715e3b979038a6dad867
 binding/ui/daycare/dayCarePage	system	binding	Router	dayCarePage · code governing delivery	src/ui/daycare.js:19	3fd4b4ee1fa7a60c22f62f3e3806ad4700c6cc089de4645e07b962cbbb5917e8
@@ -929,7 +929,7 @@ emit/main/dispatch/dialog/01YY	system	source	Save	dispatch · action === 'save' 
 emit/main/dispatch/dialog/02	narrative	source	sourceName(room)	dispatch · action === 'care-board' || action === 'care-collect'	src/main.js:1111	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
 emit/main/dispatch/receipt/01	system	source	Day Care keeper	dispatch · action === 'care-board' || action === 'care-collect'	src/main.js:1105	98cd7b1c4e561b95f736f0411349ef2e86e17caf12d48ddd5e2d64c60fb78220
 emit/main/dispatch/toast/01	system	source	Status notice	dispatch · spinner.active && blockedRideAction(true,action,ui.isModal()) · action==='travel'	src/main.js:1075	b72888bf24b9c8091973700ec3a3917967ee59444b97c29edeb3f222710f7a6f
-emit/main/dispatch/toast/02	system	source	Status notice	dispatch · action === 'inspect' · !specimens.open(payload, reduced)	src/main.js:1085	4f210ab411c208cb20e2b50bbd12a20810a4e41eaad6cbaad78c1f04813d0a3d
+emit/main/dispatch/toast/02	system	source	Status notice	dispatch · action === 'inspect' · !specimens.open(payload)	src/main.js:1085	4f210ab411c208cb20e2b50bbd12a20810a4e41eaad6cbaad78c1f04813d0a3d
 emit/main/dispatch/toast/03	system	source	Status notice	dispatch · action === 'buy' || action === 'lead' || action === 'storage' || action === 'potion'	src/main.js:1146	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
 emit/main/fight/dialog/01	system	source	!wasChampion && game.flags.champion && result.outcome === 'won' ? 'Hall of Fame' : game.badges.length > beforeBadges ? 'Badge earned' : result.outcome === 'caught' ? 'Pokédex updated' : 'Battle report'	fight · not game.battle	src/main.js:968	1fcc08c7733965bce66a034f70cc3e226eeaa3ccd3a960cff226d786d055873a
 emit/main/loop/toast/01	fan	source	Status notice	loop · playing · wildActive · chaser	src/main.js:1468	6d845c5219d42561764b00e7878dd7d88bfb1ccc749d95c87f42f8bda6b1ffa2

@@ -201,7 +201,7 @@ for (const n of [...speciesNames].sort((a, b) => registerNumber(a) - registerNum
   // Each fresh-left instance has its undisturbed sculpt pose before its first animation.
   const m = measureSize(v.a);
   v.beat = null;
-  v.update(1.05, 0.016, 16 / 9, false);
+  v.update(1.05, 0.016, 16 / 9);
   const posed = new Box3().setFromObject(v.a, true);
   sp.model(n);
   const sm = measureSize(sp.actor),

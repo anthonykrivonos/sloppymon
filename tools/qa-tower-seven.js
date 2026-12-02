@@ -14,8 +14,9 @@ export async function towerWalkingControl(a) {
     const id = a.g().battle?.opponentId;
     if (id === 'tower-spirit' || id === 'tower-rockets') return true;
     if (id === 'blue-tower' || id?.startsWith('tower:')) {
-      const go = a.doc().querySelector('dialog.be-plane[open] .be-go');
-      if (go) a.activate(go, 'tower-trainer-slate');
+      // The entrance always moves and leaves by itself.
+      if (a.doc().querySelector('dialog.be-plane[open]'))
+        await a.until(() => !a.doc().querySelector('.be-plane'), 'Tower entrance leaves by itself');
       await a.bout();
       a.assert(
         id === 'blue-tower' ? a.g().flags.towerRival : a.g().beaten.includes(id),
@@ -133,13 +134,13 @@ export async function focusedTower(a) {
   await climbToTowerGhost(a, { focus: true });
   floorAt(a, 6);
   a.assert(a.g().battle?.enemy.species === 'Marowak', 'Scope did not identify Marowak');
-  a.merged?.fresh('6F gate', 'event');
+  await a.merged?.fresh('6F gate', 'event');
   await a.load();
   a.merged?.resumed('6F Marowak');
   await a.bout();
   a.assert(a.g().flags.towerSpirit && !a.g().flags.flute, 'Ghost win inferred the gift');
   await approachSummit(a);
-  a.merged?.fresh('7F pair', 'rocket', 'MUSIC_MEET_JESSIE_JAMES', 'bgm');
+  await a.merged?.fresh('7F pair', 'rocket', 'MUSIC_MEET_JESSIE_JAMES', 'bgm');
   a.assert(a.g().battle.enemy.species === 'Meowth', 'Wrong new lead');
   await a.move();
   await a.load();

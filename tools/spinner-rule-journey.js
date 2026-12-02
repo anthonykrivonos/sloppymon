@@ -22,7 +22,7 @@ import { spinnerRoutes } from './qa-spinners.js';
 const check = (v, msg) => {
   if (!v) throw Error(msg);
 };
-export async function ruleJourney(reduced = true) {
+export async function ruleJourney() {
   let g = createGame(),
     f = fieldBook(),
     n = 1,
@@ -86,7 +86,7 @@ export async function ruleJourney(reduced = true) {
     const k = Math.hypot(ix, iz);
     const old = { ...p };
     if (drive.active) {
-      const m = drive.advance(p, 1 / 60, free, reduced, ix, iz);
+      const m = drive.advance(p, 1 / 60, free, ix, iz);
       face = m.face;
       check(!m.blocked, 'Ride hit a solid');
     } else if (k && drive.mayWalk(ix, iz)) {
@@ -192,7 +192,7 @@ export async function ruleJourney(reduced = true) {
   const a = {
     walk,
     d: () => ({
-      spinner: { ...drive.inspect(), reduced, modelYaw: face },
+      spinner: { ...drive.inspect(), modelYaw: face },
       localX: p.x,
       localZ: p.z,
     }),
@@ -265,7 +265,6 @@ export async function ruleJourney(reduced = true) {
   );
   return {
     kind: 'CPU-only rule/collision integration; no browser or input device',
-    reduced,
     rides,
     walkedAndCarriedM: +dist.toFixed(2),
     saveOperations: saves,
@@ -275,4 +274,4 @@ export async function ruleJourney(reduced = true) {
   };
 }
 if (import.meta.main)
-  console.log(JSON.stringify([await ruleJourney(true), await ruleJourney(false)], null, 2));
+  console.log(JSON.stringify(await ruleJourney(), null, 2));

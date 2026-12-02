@@ -371,7 +371,7 @@ async function fieldStory() {
     'Missing Lv30 spirit',
   );
   pass('Scope at the last stair reveals a level 30 Marowak');
-  merged?.fresh('Tower spirit','event');
+  await merged?.fresh('Tower spirit','event');
   await load();
   merged?.resumed('Tower spirit');
   assert(d().foe === 'Marowak', 'Spirit lost on Continue');
@@ -386,7 +386,7 @@ async function fieldStory() {
   assert(g().flags.towerSpirit && !g().flags.flute, 'Spirit win alone awarded Flute');
   await approachSummit(playerActions);
   assert(g().battle?.opponentId === 'tower-rockets', 'No Rocket challenge');
-  merged?.fresh('Summit Rocket pair','rocket','MUSIC_MEET_JESSIE_JAMES','bgm');
+  await merged?.fresh('Summit Rocket pair','rocket','MUSIC_MEET_JESSIE_JAMES','bgm');
   await move();
   await load();
   merged?.resumed('Summit Rocket pair','MUSIC_MEET_JESSIE_JAMES','bgm');
@@ -471,7 +471,7 @@ async function fieldStory() {
     g().battle?.opponentId === 'snorlax-route12' && g().battle?.enemy.level === 30,
     'No Route 12 static encounter',
   );
-  merged?.fresh('Route 12 wake','event','SFX_POKEFLUTE');
+  await merged?.fresh('Route 12 wake','event','SFX_POKEFLUTE');
   await load();
   merged?.resumed('Route 12 wake','SFX_POKEFLUTE');
   pass(
@@ -535,7 +535,7 @@ async function legacy() {
     g().battle?.opponentId === 'snorlax' && g().battle.enemy.level === 30,
     'Old owner could not use the Flute without replaying rescue',
   );
-  merged?.fresh('Route 16 wake','event','SFX_POKEFLUTE');
+  await merged?.fresh('Route 16 wake','event','SFX_POKEFLUTE');
   hit('run');
   await until(() => d().mode !== 'battle' && vis(doc().querySelector('.pk-talk')), 'retreat');
   await dismiss();

@@ -16,7 +16,7 @@ Psypoke is used only for shared floor navigation, not its Red/Blue boss party or
 
 ## Decision map — the authored 3D boards
 
-The coordinate format is **column A–M, row 0–10**, counted from the northwest; north is up. `#` = collision bulkhead, `.` = normal passage, arrows = forced launch/turn, `O` = brake. Port labels are below each map. A dark directional plate has a large solid head and separate tail; a stop is an octagon around two bars. It does not rely on color alone. Only the actor rotates in standard mode. Reduced motion preserves the same speed, turns and stops but holds the actor’s facing. Neither mode rotates or shakes the camera with the rider.
+The coordinate format is **column A–M, row 0–10**, counted from the northwest; north is up. `#` = collision bulkhead, `.` = normal passage, arrows = forced launch/turn, `O` = brake. Port labels are below each map. A dark directional plate has a large solid head and separate tail; a stop is an octagon around two bars. It does not rely on color alone. The actor rotates as it rides, always: there is no fixed-facing telling (`REQUIRED-BEATS.md`). The camera neither rotates nor shakes with the rider.
 
 ```text
 B2F: SORTING WORKS             B3F: RELAY WORKS

@@ -190,7 +190,7 @@ test('actual field swaps and two consecutive same-class battles use identity rat
       'person:james',
     ]);
     expect(v.trainerActor.position.distanceTo(v.partnerActor.position)).toBeGreaterThan(0.8);
-    const cam = v.update(1, 0.02, 390 / 844, true);
+    const cam = v.update(1, 0.02, 390 / 844);
     cam.updateMatrixWorld(true);
     for (const who of [v.trainerActor, v.partnerActor]) {
       const p = who.getWorldPosition(new Vector3());

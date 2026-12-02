@@ -76,13 +76,24 @@ export async function playPalletOpening(api, requested = null) {
   );
   await reload();
   await until(() => !!scene(), 'Capture checkpoint after reload');
+  // Each cut answers only when it has been played. A press before that does nothing.
+  const cutPlayed = () => scene()?.querySelector('.pro-next').getAttribute('aria-disabled') !== 'true';
+  scene().querySelector('.pro-next').click();
+  verify(
+    scene().querySelectorAll('button').length === 1 &&
+      !scene().querySelector('.pro-line').textContent.includes('catches it'),
+    'Oak’s warning has one control and cannot be left early',
+  );
+  await until(cutPlayed, 'Oak’s warning plays in full');
   scene().querySelector('.pro-next').click();
   verify(
     scene().querySelector('.pro-line').textContent.includes('catches it'),
     'Oak catches Pikachu, not the player',
   );
-  if (lose) scene().querySelector('.pro-skip').click();
-  else scene().querySelector('.pro-next').click();
+  scene().querySelector('.pro-next').click();
+  verify(!!scene() && save().flags.pallet === 'catch', 'The catch cannot be left early');
+  await until(cutPlayed, 'Oak’s catch plays in full');
+  scene().querySelector('.pro-next').click();
   verify(
     diag().room === 'oak-lab' && save().flags.pallet === 'table' && !diag().party.length,
     'Escort to the laboratory with the starter still unclaimed',
@@ -117,10 +128,19 @@ export async function playPalletOpening(api, requested = null) {
   );
   if (integrated) {
     const slate = doc().querySelector('dialog.be-plane[open]');
-    verify(slate?.dataset.motion === 'still' && /Blue/i.test(slate.querySelector('#be-name')?.textContent) && slate.querySelector('.be-go').getBoundingClientRect().height >= 44, 'Fresh lab battle: one labeled reduced-motion entrance with a phone-sized Enter button');
+    // The entrance always moves and leaves by itself. Its one control holds the text.
+    verify(
+      /Blue/i.test(slate?.querySelector('#be-name')?.textContent) &&
+        slate.dataset.phase === 'enter' &&
+        slate.querySelectorAll('button').length === 1 &&
+        slate.querySelector('.be-hold').getBoundingClientRect().height >= 44,
+      'Fresh lab battle: one labeled, moving entrance whose only control is a phone-sized Hold text',
+    );
     verify(diag().music.recent.some(c => c.id === 'MUSIC_MEET_RIVAL'), 'Live rival meeting cue is attached to the new duel');
-    slate.querySelector('.be-go').click();
-    verify(!doc().querySelector('.be-plane') && save().battle.turn === 0, 'Skip enters battle without advancing turn zero');
+    tap('Escape');
+    verify(!!doc().querySelector('.be-plane'), 'The entrance cannot be left early');
+    await until(() => !doc().querySelector('.be-plane'), 'The entrance leaves by itself', 8000);
+    verify(save().battle.turn === 0, 'The battle begins after the entrance, without advancing turn zero');
   }
   await reload();
   if (integrated) verify(!doc().querySelector('.be-plane') && save().battle.turn === 0, 'Continue does not replay the saved turn-zero entrance');

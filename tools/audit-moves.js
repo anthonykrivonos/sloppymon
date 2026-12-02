@@ -61,12 +61,11 @@ const stage = new Group(),
   fx = createEffects(stage),
   from = new Vector3(-1.54, 0.51, 0.66),
   to = new Vector3(1.68, 0.68, -0.67);
-const counts = (beat, low = false, reduced = false) => {
+const counts = (beat, low = false) => {
   fx.clear();
   fx.play('move-score', {
     beat,
     low,
-    reduced,
     from,
     to,
     size: 1.1,
@@ -109,8 +108,6 @@ emit([
   'Normal solids',
   'Low sprites',
   'Low solids',
-  'Reduced sprites',
-  'Reduced solids',
 ]);
 for (const r of ref) {
   const [id, label, slug, eff, pow, type, acc, pp] = r.split('\t'),
@@ -173,7 +170,6 @@ for (const r of ref) {
     beat.result || beat.kind,
     ...counts(beat),
     ...counts(beat, true),
-    ...counts(beat, true, true),
   ]);
 }
 fx.dispose();
