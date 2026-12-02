@@ -16,6 +16,7 @@ import {
   WHITE,
   DARK,
 } from './props.js';
+import { copy } from '../locales/world/index.js';
 
 const TEAL = '#45a593',
   DEEP = '#33806f',
@@ -508,7 +509,7 @@ export function lab() {
   const pulse = r.own('glow:pulse');
   r.tick((t) => pulse.color.setScalar(0.7 + 0.3 * Math.sin(t * 2.1)));
   // Blue waits by the table only until the first lab battle is settled.
-  r.company('Blue', 'blue', 1.45, -3.25, -0.5, 'I wonder which Pokémon is in there.');
+  r.company('Blue', 'blue', 1.45, -3.25, -0.5, copy('lab.blue'));
   // company and things to use
   r.company(
     'Aide',
@@ -516,7 +517,7 @@ export function lab() {
     -2.7,
     -1.5,
     0.9,
-    'The professor forgets lunch whenever a new Pokédex entry comes in. So we eat his.', 'aide-research',
+    copy('lab.aideLunch'), 'aide-research',
   );
   r.company(
     'Aide',
@@ -524,54 +525,54 @@ export function lab() {
     4.5,
     2.7,
     -0.5,
-    'Every Pokémon you catch tells the Pokédex a little more. Weaken them first: a tired Pokémon holds still for the ball.', 'aide-field',
+    copy('lab.aideField'), 'aide-field',
   );
   r.use(
-    'Look at the computer',
+    copy('lab.computerPrompt'),
     -4.45,
     north + 0.6,
-    'Professor Oak’s computer',
-    'A letter, half written: “…and my grandson has gone off again without his map.”',
+    copy('lab.computerName'),
+    copy('lab.computerText'),
     { h: 2.0 },
   );
   r.use(
-    'Look at the machine',
+    copy('lab.researchMachinePrompt'),
     -1.55,
     north + 0.52,
-    'Research machine',
-    'A Poké Ball turns slowly in the capsule, lit from below. The dials say that whatever is inside is asleep, and dreaming.',
+    copy('lab.researchMachineName'),
+    copy('lab.researchMachineText'),
     { h: 2.6 },
   );
   r.use(
-    'Look at the research table',
+    copy('lab.tablePrompt'),
     2.9,
     -2.35,
-    'The professor’s table',
-    'There is an empty cradle for a Poké Ball.',
+    copy('lab.tableName'),
+    copy('lab.tableText'),
     { h: 1.5, action: 'pallet-table' },
   );
   r.use(
-    'Look at the books',
+    copy('lab.bookcasesPrompt'),
     3.6,
     north + 0.24,
-    'Bookcases',
-    'Shelf after shelf of field journals. One spine reads: “Pikachu: on the refusal to stay in a ball.”',
+    copy('lab.bookcasesName'),
+    copy('lab.bookcasesText'),
     { h: 2.5 },
   );
   r.use(
-    'Look at the tank',
+    copy('lab.specimenTankPrompt'),
     -5.3,
     -2.2,
-    'Specimen tank',
-    'Something green drifts in the tank. A label says DO NOT TAP. Underneath, in pencil: it taps back.',
+    copy('lab.specimenTankName'),
+    copy('lab.specimenTankText'),
     { h: 1.8 },
   );
   r.use(
-    'Read the chart',
+    copy('lab.chartPrompt'),
     0.55,
     north,
-    'Chart',
-    'How a Pokémon grows: three shapes joined by arrows. Beside the last arrow the professor has pencilled a question mark.',
+    copy('lab.chartName'),
+    copy('lab.chartText'),
     { h: 3.7 },
   );
 

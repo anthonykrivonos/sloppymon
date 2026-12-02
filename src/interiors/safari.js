@@ -4,6 +4,7 @@ import { Room, PI, TAU, arc, roundRect } from './kit.js';
 import { shell, planks, ink, dye, FLOOR } from './shell.js';
 import { plant, sofa, doormat, pool, rug, picture, shelfBall, DARK } from './props.js';
 import { masonry } from './gymkit.js';
+import { copy } from '../locales/world/index.js';
 
 const LOG = '#c9955e',
   LOG_DARK = '#8a5a30',
@@ -396,7 +397,7 @@ export function safari() {
     2.3,
     -0.4,
     PI,
-    'Thirty balls and a bag of bait is all they give you. I used mine up on one Rhyhorn. It yawned at me.',
+    copy('safari.boy'),
   );
   r.company(
     'Ranger',
@@ -404,49 +405,49 @@ export function safari() {
     2.75,
     -3.4,
     -0.4,
-    'The gate is open for looking, not for walking. The herds have young; the zone opens again when the warden says so.',
+    copy('safari.ranger'),
   );
   r.use(
-    'Look through the gate',
+    copy('safari.gatePrompt'),
     1.6,
     north,
-    'The Safari Zone',
-    'Beyond the gate the grass runs to the hills. Something large moves in it, unhurried.',
+    copy('safari.gateName'),
+    copy('safari.gateText'),
     { h: 3.2 },
   );
   r.use(
-    'Read the map',
+    copy('safari.mapPrompt'),
     4.55,
     north,
-    'The four areas',
-    'Centre: ponds and reeds. East: long grass. North: the hills. West: the quiet woods, and the hut at the far end where the warden keeps his prize.',
+    copy('safari.mapName'),
+    copy('safari.mapText'),
     { reach: 2.2, h: 3.3 },
   );
   r.use(
-    'Read the notice',
+    copy('safari.tracksPrompt'),
     -hw,
     -0.4,
-    'Tracks',
-    'Learn the prints before you follow them. Three toes, pressed deep: Rhyhorn. One long slide to the water: Dratini has crossed.',
+    copy('safari.tracksName'),
+    copy('safari.tracksText'),
     { reach: 1.9, h: 3.1 },
   );
   r.use(
-    'Read the notice',
+    copy('safari.rulesPrompt'),
     -hw,
     2.2,
-    'Rules of the zone',
-    'No battling. Bait calms, a stone angers. Walk softly.',
+    copy('safari.rulesName'),
+    copy('safari.rulesText'),
     { reach: 2.0, h: 3.1 },
   );
   r.use(
-    'Look at the Safari Balls',
+    copy('safari.safariBallsPrompt'),
     -4.3,
     cz,
-    'Safari Balls',
-    'Painted like leaf shade. They only work inside the zone.',
+    copy('safari.safariBallsName'),
+    copy('safari.safariBallsText'),
     { reach: 1.5, h: 1.7 },
   );
-  r.use('Look at the crates', 4.95, -3.6, 'Crates', 'Crates of bait. The smell is… convincing.', {
+  r.use(copy('safari.cratesPrompt'), 4.95, -3.6, copy('safari.cratesName'), copy('safari.cratesText'), {
     reach: 1.7,
     h: 1.7,
   });

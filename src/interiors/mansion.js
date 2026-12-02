@@ -6,6 +6,7 @@ import { doormat, pool, bookcase, table, column } from './props.js';
 import { statue, rock } from './gymkit.js';
 import { stairwell } from './homes.js';
 import { fighters } from './trainers.js';
+import { copy } from '../locales/world/index.js';
 
 const PLASTER = '#e9dfd0',
   BRICK = '#c07a5e',
@@ -442,7 +443,7 @@ export function mansion() {
     3.9,
     3.5,
     -PI / 2,
-    'I am copying out what is left of the diaries. Whoever lived here made something, and then ran from it.',
+    copy('mansion.hallResearcher'),
   );
   r.company(
     'Rattata',
@@ -450,30 +451,30 @@ export function mansion() {
     -5.2,
     1.1,
     0.8,
-    'A Rattata sits where the floor has fallen in, washing its whiskers. It has plainly lived here longer than you have been alive.',
+    copy('mansion.hallRattata'),
   );
   r.use(
-    'Read the journal',
+    copy('mansion.hallJournalMewPrompt'),
     -5.4,
     -1.6,
-    'Journal',
-    'Midsummer. Deep in a far jungle we met a Pokémon that no register holds: small, quick, the colour of dawn. We have named it Mew.',
+    copy('mansion.hallJournalMewName'),
+    copy('mansion.hallJournalMewText'),
     { reach: 1.5, h: 1.4 },
   );
   r.use(
-    'Read the journal',
+    copy('mansion.hallJournalMewtwoPrompt'),
     2.3,
     3.4,
-    'Journal',
-    'Late winter. Mew has had a child. We call the newborn Mewtwo. It does not blink when we come into the room.',
+    copy('mansion.hallJournalMewtwoName'),
+    copy('mansion.hallJournalMewtwoText'),
     { reach: 1.5, h: 1.4 },
   );
   r.use(
-    'Read the torn pages',
+    copy('mansion.hallJournalTornPrompt'),
     5.0,
     north + 0.25,
-    'Journal',
-    'Autumn. It is too strong. It has stopped pretending to obey us. — The rest of the page is burnt.',
+    copy('mansion.hallJournalTornName'),
+    copy('mansion.hallJournalTornText'),
     { h: 2.4 },
   );
   for (const [x, z] of [
@@ -482,24 +483,24 @@ export function mansion() {
     [-1.75, 3.9],
   ])
     // the switch in the east statue opens the stair down to the laboratory
-    if (x > 5) r.stairs('Press the statue’s switch', x, z, 3, [6.1, -2.0], { h: 1.8 });
+    if (x > 5) r.stairs(copy('mansion.hallStatueSwitchPrompt'), x, z, 3, [6.1, -2.0], { h: 1.8 });
     else
       r.use(
-        'Examine the statue',
+        copy('mansion.hallStatuePrompt'),
         x,
         z,
-        'Statue',
-        'A stone Pokémon with ruby eyes. Its tongue is a switch. You press it: far off something heavy slides, and stops.',
+        copy('mansion.hallStatueName'),
+        copy('mansion.hallStatueText'),
         { reach: 1.5, h: 1.8 },
       );
   // Half the steps of the great stair have fallen through; the other half still carry.
-  r.stairs('Climb the great stair', 0, -2.4, 2, [0.2, -2.2], { h: 2.4 });
+  r.stairs(copy('mansion.hallStairsUpPrompt'), 0, -2.4, 2, [0.2, -2.2], { h: 2.4 });
   r.use(
-    'Look at the chandelier',
+    copy('mansion.hallChandelierPrompt'),
     0.7,
     1.5,
-    'Chandelier',
-    'Down from the ceiling since the fire. Candle stubs still stand in three of its cups.',
+    copy('mansion.hallChandelierName'),
+    copy('mansion.hallChandelierText'),
     { reach: 1.5, h: 0.9 },
   );
 
@@ -566,7 +567,7 @@ export function mansionFloor(n) {
     r.rod(ink(WOOD), [-1.6, 0.9, north + 2.05], [0, 0.9, north + 2.05], 0.04, { seg: 6 });
     r.solid(-1.0, north + 1.0, 1.3, 2.1);
     r.solid(1.2, north + 1.0, 0.9, 2.1);
-    r.stairs('Go down the great stair', 0.2, north + 2.2, 1, [0, -1.6], { h: 1.6 });
+    r.stairs(copy('mansion.upperStairsDownPrompt'), 0.2, north + 2.2, 1, [0, -1.6], { h: 1.6 });
     scar(r, -4.6, 2.9, north, 1.1, 5);
     scar(r, 3.8, 2.2, north, 0.9, 9);
     crack(r, -2.5, 1.5, 3.0, 0.4, 4);
@@ -586,28 +587,28 @@ export function mansionFloor(n) {
       4.9,
       3.4,
       -2.2,
-      'A Growlithe is asleep in what is left of an armchair. One ear follows you across the room.',
+      copy('mansion.upperGrowlithe'),
     );
     r.use(
-      'Read the journal',
+      copy('mansion.upperJournalPrompt'),
       -3.4,
       1.2,
-      'Journal',
-      'The page for February: “She has had a child. We call the newborn after her, with a number.” The ink has run.',
+      copy('mansion.upperJournalName'),
+      copy('mansion.upperJournalText'),
       { reach: 1.5, h: 1.5 },
     );
     r.use(
-      'Look at the bed',
+      copy('mansion.upperBedPrompt'),
       5.4,
       -3.0,
-      'Burnt bed',
-      'Whoever slept here left in a hurry, and something large went out through the wall after them.',
+      copy('mansion.upperBedName'),
+      copy('mansion.upperBedText'),
       { reach: 1.7, h: 1.3 },
     );
   } else {
     // the laboratory: the great tank, burst from within; consoles; the key they left behind
     stairwell(r, 5.2, hw, north, -2.9, 5.0, WALLS, 1, { to: 1 });
-    r.stairs('Go back up', 6.1, -2.7, 1, [4.6, -2.7], { h: 2.6 });
+    r.stairs(copy('mansion.labStairsUpPrompt'), 6.1, -2.7, 1, [4.6, -2.7], { h: 2.6 });
     r.puck(ink('#5f5a6a'), 0, 0, -3.3, 1.5, 0.3, { r: 0.05, seg: 24 });
     r.lathe(
       ink('#bfe9f2'),
@@ -678,27 +679,27 @@ export function mansionFloor(n) {
     crack(r, 2.0, 2.0, 3.0, 0.9, 11);
     r.fighter(who.keeper, 3.2, 0.4, -0.8);
     r.use(
-      'Look at the tank',
+      copy('mansion.labTankPrompt'),
       0,
       -3.3,
-      'The tank',
-      'Glass thick as your hand, burst outwards. Whatever was grown in here did not wait to be let out.',
+      copy('mansion.labTankName'),
+      copy('mansion.labTankText'),
       { reach: 2.3, h: 3.6 },
     );
     r.use(
-      'Read the last page',
+      copy('mansion.labJournalPrompt'),
       -4.9,
       1.4,
-      'Journal',
-      '“September. It is far too strong. We cannot hold it. We have …” The rest of the page is a scorch mark.',
+      copy('mansion.labJournalName'),
+      copy('mansion.labJournalText'),
       { reach: 1.5, h: 1.5 },
     );
     r.use(
-      'Look at the key',
+      copy('mansion.labKeyPrompt'),
       -4.2,
       1.45,
-      'A brass key',
-      'A heavy key on a tag: GYM. Blaine’s, then. The tag is chained to the table; it seems he forgets it often.',
+      copy('mansion.labKeyName'),
+      copy('mansion.labKeyText'),
       { reach: 1.5, h: 1.5 },
     );
   }

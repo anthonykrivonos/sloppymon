@@ -45,6 +45,7 @@ export function logo(put, x, y, R, col = TEAL, bg = WHITE) {
   );
 }
 import { standard } from './standards.js';
+import { copy } from '../locales/world/index.js';
 // Team Rocket's R, on a black banner.
 export function rocketBanner(r, x, y0, y1, z, w) {
   standard(r, x, y0, y1, z, w, '#343a39', 'rocket');
@@ -292,7 +293,7 @@ function office() {
     -2.9,
     -1.5,
     0.5,
-    'They marched the president up to his office and took the lift keys. Those two at his desk are not staff, whatever their badges say.',
+    copy('silph.officeResearcher'),
   );
   r.company(
     'Secretary',
@@ -300,7 +301,7 @@ function office() {
     -4.2,
     2.05,
     0,
-    'The president’s diary is cancelled today. And tomorrow. Those two walked in as if they owned the place. Please do something.',
+    copy('silph.officeSecretary'),
   );
   r.company(
     'Silph’s president',
@@ -308,48 +309,48 @@ function office() {
     2.1,
     -3.3,
     -0.5,
-    'They want the Master Ball, and the plans with it. I told them it is not finished. They said they would wait, and put their feet on my desk.',
+    copy('silph.officePresident'),
   );
   // The service is the existing Jessie & James encounter. Cast the partner too, without
   // changing progression, a flag or a line from the scene.
   r.company('James', 'james', 1.05, -1.9, -0.38, '');
   Object.assign(r.cast.at(-1),{castPerson:'james',castOnly:true});
   // the way in is the warp tile from the laboratory; the lift goes down to the lobby
-  r.stairs('Step on the warp tile', -5.9, 0.7, 3, [4.9, 0.7], { reach: 1.1, h: 1.0 });
-  r.stairs('Take the lift down', -5.75, north, 1, [-2.9, -3.4], { reach: 1.9, h: 2.9 });
+  r.stairs(copy('silph.officeWarpStepPrompt'), -5.9, 0.7, 3, [4.9, 0.7], { reach: 1.1, h: 1.0 });
+  r.stairs(copy('silph.officeLiftDownPrompt'), -5.75, north, 1, [-2.9, -3.4], { reach: 1.9, h: 2.9 });
   r.use(
-    'Look at the warp tile',
+    copy('silph.officeDeadTilePrompt'),
     5.9,
     0.7,
-    'Warp tile',
-    'It hums, but nothing happens. Whoever came through last switched the far end off behind them.',
+    copy('silph.officeDeadTileName'),
+    copy('silph.officeDeadTileText'),
     { reach: 1.1, h: 1.0 },
   );
   r.use(
-    'Look at the Master Ball',
+    copy('silph.officeMasterBallPrompt'),
     0.9,
     dz,
     'Master Ball',
-    'A purple ball marked with an M: Silph’s prototype, said never to miss. It is chained to the desk.',
+    copy('silph.officeMasterBallText'),
     { h: 1.7 },
   );
-  r.use('Try the door', 5.6, north, 'Security door', 'The reader blinks red: CARD KEY REQUIRED.', {
+  r.use(copy('silph.officeSecurityDoorPrompt'), 5.6, north, copy('silph.officeSecurityDoorName'), copy('silph.officeSecurityDoorText'), {
     h: 2.9,
   });
   r.use(
-    'Read the visitors’ book',
+    copy('silph.officeVisitorsBookPrompt'),
     -4.2,
     2.9,
-    'Front desk',
-    'The last signatures in the book: “Jessie”, “James”, and a paw print.',
+    copy('silph.officeVisitorsBookName'),
+    copy('silph.officeVisitorsBookText'),
     { reach: 1.5, h: 1.5 },
   );
   r.use(
-    'Look at the screen',
+    copy('silph.officeStaffComputerPrompt'),
     4.6,
     -1.6,
-    'Staff computer',
-    'A report, left open: “Porygon project, trial 12. It ate the spreadsheet again.”',
+    copy('silph.officeStaffComputerName'),
+    copy('silph.officeStaffComputerText'),
     { reach: 1.9, h: 2.0 },
   );
 
@@ -413,11 +414,11 @@ function silphFloor(n) {
   r.box(ink(TEAL, 'south'), 0, 4.2, north + 0.012, hw * 2, 0.1, 0.024, { r: 0 });
   if (n > 1) {
     stairwell(r, -hw, -5.2, north, -2.9, 5.0, WALL, -1, { down: true, to: n - 1 });
-    r.stairs('Go downstairs', -6.1, -2.7, n - 1, [6.1, -2.0], { h: 2.6 });
+    r.stairs(copy('silph.floorStairsDownPrompt'), -6.1, -2.7, n - 1, [6.1, -2.0], { h: 2.6 });
   }
   if (n < 3) {
     stairwell(r, 5.2, hw, north, -2.9, 5.0, WALL, 1, { to: n + 1 });
-    r.stairs('Go upstairs', 6.1, -2.7, n + 1, [-6.1, -2.0], { h: 2.6 });
+    r.stairs(copy('silph.floorStairsUpPrompt'), 6.1, -2.7, n + 1, [-6.1, -2.0], { h: 2.6 });
   }
   if (n === 1) {
     doormat(r, NAVY, { edge: '#dfeaf5' });
@@ -472,7 +473,7 @@ function silphFloor(n) {
       -4.1,
       0.1,
       0,
-      'Welcome to Silph Co. All appointments are cancelled today. And tomorrow. Please do not ask me why. …The stairs are in the corner.',
+      copy('silph.lobbyReceptionist'),
     );
     r.company(
       'Silph worker',
@@ -480,22 +481,22 @@ function silphFloor(n) {
       -6.0,
       2.9,
       1.2,
-      'Shh. I am a plant. I have been a plant since they came through the door. Plants are not asked for their keys.',
+      copy('silph.lobbyWorker'),
     );
     r.use(
-      'Call the lift',
+      copy('silph.lobbyLiftPrompt'),
       -2.9,
       north,
-      'Lift',
-      'The button stays dark. A card on the door: KEY HOLDERS ONLY. Somebody has drawn a red R over it.',
+      copy('silph.lobbyLiftName'),
+      copy('silph.lobbyLiftText'),
       { h: 2.9 },
     );
     r.use(
-      'Read the board',
+      copy('silph.lobbyBoardPrompt'),
       0,
       north,
       'Silph Co.',
-      'Lobby. Offices. Laboratory. And at the top, in gold: THE PRESIDENT. A red sticker across the lot: UNDER NEW MANAGEMENT.',
+      copy('silph.lobbyBoardText'),
       { reach: 1.9, h: 4.2 },
     );
   } else if (n === 2) {
@@ -524,7 +525,7 @@ function silphFloor(n) {
       -2.4,
       1.75,
       0,
-      'I am to sit here and type as if nothing were wrong. I have typed “help” four hundred times.',
+      copy('silph.officesWorkerTyping'),
     );
     r.company(
       'Office worker',
@@ -532,14 +533,14 @@ function silphFloor(n) {
       3.3,
       -3.5,
       0,
-      'They took the lift keys first. Whoever planned this has been in the building before.',
+      copy('silph.officesWorkerKeys'),
     );
     r.use(
-      'Look at the screen',
+      copy('silph.officesScreenPrompt'),
       -2.9,
       north + 0.75,
-      'Screen',
-      'A spreadsheet: POTION sales by town. Somebody has added a row at the bottom in red: MASTER BALL — units: 1.',
+      copy('silph.officesScreenName'),
+      copy('silph.officesScreenText'),
       { reach: 1.5, h: 1.9 },
     );
   } else {
@@ -583,25 +584,25 @@ function silphFloor(n) {
       -4.4,
       -3.6,
       0.4,
-      'The tile by the east wall carries you to the president’s floor. It was meant to save him the stairs. Now it saves them the stairs.',
+      copy('silph.labResearcher'),
     );
-    r.stairs('Step on the warp tile', 5.9, 0.7, 4, [-4.9, 0.7], { reach: 1.1, h: 1.0 });
+    r.stairs(copy('silph.labWarpStepPrompt'), 5.9, 0.7, 4, [-4.9, 0.7], { reach: 1.1, h: 1.0 });
     r.use(
-      'Try the door',
+      copy('silph.labDoorPrompt'),
       2.9,
       north,
-      'Security door',
-      'The reader blinks red: CARD KEY REQUIRED.',
+      copy('silph.labDoorName'),
+      copy('silph.labDoorText'),
       {
         h: 2.9,
       },
     );
     r.use(
-      'Look at the prototypes',
+      copy('silph.labPrototypesPrompt'),
       -1.0,
       0.9,
-      'Prototypes',
-      'Three balls under glass, each with a tag: “catches 3 in 4”, “catches 9 in 10”, and on the purple one only “M”.',
+      copy('silph.labPrototypesName'),
+      copy('silph.labPrototypesText'),
       { reach: 1.5, h: 2.1 },
     );
   }

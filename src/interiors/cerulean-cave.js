@@ -6,6 +6,7 @@ import { model } from './sculpt.js';
 import { outcrop } from './mineral.js';
 import { etch } from './inscription.js';
 import { FLOOR } from './shell.js';
+import { copy } from '../locales/world/index.js';
 
 const { sin, cos, abs, max, min, sqrt } = Math;
 const shaft = { x: 4.05, z: -3.7, w: 1.15, d: 1.35 };
@@ -532,11 +533,11 @@ function gauge(r, x, z) {
     );
   r.solid(x, z, 0.27, 0.16);
   r.use(
-    'Read the flood gauge',
+    copy('ceruleanCave.gaugePrompt'),
     x,
     z,
-    'Spillway gauge',
-    'A brass scratch marks the height of the river outside. The lower pool hasn’t reached it in years. Follow the bank to the survey ladder.',
+    copy('ceruleanCave.gaugeName'),
+    copy('ceruleanCave.gaugeText'),
     { h: 1.65 },
   );
 }
@@ -569,7 +570,7 @@ function downShaft(r) {
       { ...metal, steps: 12 },
     );
   r.solid(x, z, w, d);
-  r.stairs('Descend to the Stillwater Vault', x, z, 2, [ladder.x + 1.12, ladder.z - 0.12], {
+  r.stairs(copy('ceruleanCave.vaultDescentPrompt'), x, z, 2, [ladder.x + 1.12, ladder.z - 0.12], {
     reach: 1.82,
     h: 0.67,
   });
@@ -601,7 +602,7 @@ export function cavern(_building, floor) {
     rails(r, ladder.x, ladder.z, 0.04, 3.22);
     r.solid(ladder.x, ladder.z - 0.52, 1.35, 1.0);
     r.stairs(
-      'Climb back to the spillway',
+      copy('ceruleanCave.spillwayClimbPrompt'),
       ladder.x,
       ladder.z,
       1,
@@ -609,17 +610,17 @@ export function cavern(_building, floor) {
       { h: 1.7 },
     );
     surveyLamp(r, 3.85, -2.78, 1.63);
-    r.company('Mewtwo', 'Mewtwo', 1.86, -3.37, -0.33, 'Mewtwo turns as you approach.');
-    Object.assign(r.cast[0], { encounter: 'legendary-mewtwo', prompt: 'Approach Mewtwo' });
+    r.company('Mewtwo', 'Mewtwo', 1.86, -3.37, -0.33, copy('ceruleanCave.mewtwo'));
+    Object.assign(r.cast[0], { encounter: 'legendary-mewtwo', prompt: copy('ceruleanCave.mewtwoPrompt') });
     r.box('#48544e', 3.9, 0.1, -2.79, 0.48, 0.67, 0.24, metal);
     r.box('#a69c7b', 3.9, 0.48, -2.655, 0.4, 0.22, 0.016, brass);
-    etch(r, 'B2', 3.9, 0.54, -2.641, 0.085, '#374c4c');
+    etch(r, copy('ceruleanCave.stationCode'), 3.9, 0.54, -2.641, 0.085, '#374c4c');
     r.use(
-      'Read the survey plate',
+      copy('ceruleanCave.surveyPlatePrompt'),
       3.9,
       -2.79,
-      'Station B2 · Stillwater',
-      'The hanging ribs were laid down a film of water at a time. An old pencil note beneath the plate reads: “The echo stops on the far shore.”',
+      copy('ceruleanCave.surveyPlateName'),
+      copy('ceruleanCave.surveyPlateText'),
       { h: 0.84, reach: 1.42 },
     );
   }

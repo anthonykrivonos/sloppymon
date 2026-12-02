@@ -5,3 +5,4 @@
 #   file  the whole file (value "-"): only for files with no player-facing text at all.
 # A reason is required. Text a player can read never belongs here: move it to the catalog.
 file	kind	value	reason
+src/interiors/route-services.js	text	Underground Path · Routes ${…}–${…}	place ID built from the pair of routes (places.undergroundPathRoutes56, places.undergroundPathRoutes78); it is the room label, which the game shows through placeName

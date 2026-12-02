@@ -16,6 +16,8 @@ import {
   WHITE,
   DARK,
 } from './props.js';
+import { copy } from '../locales/world/index.js';
+import { speciesName, itemName, copy as nameCopy } from '../locales/names/index.js';
 
 const BRASS = '#ac926a',
   STONE = '#d9cdb8';
@@ -41,14 +43,28 @@ function aerodactyl(r, x, z) {
   r.at(x, 0, z, 0, () => {
     plinth(r, 0, 0, 2.2, 1.5);
     aeroMount(r);
-    caption(r, 0, 0.2, 0.753, 'AERODACTYL', 'OLD AMBER / 142');
+    caption(
+      r,
+      0,
+      0.2,
+      0.753,
+      speciesName('Aerodactyl').toUpperCase(),
+      copy('museum.aerodactylCaptionNumber', { item: itemName('amber').toUpperCase() }),
+    );
   });
 }
 function kabutops(r, x, z, ry) {
   r.at(x, 0, z, ry, () => {
     plinth(r, 0, 0, 1.7, 1.4);
     kabuMount(r);
-    caption(r, 0, 0.2, 0.706, 'KABUTOPS', 'DOME FOSSIL / 141');
+    caption(
+      r,
+      0,
+      0.2,
+      0.706,
+      speciesName('Kabutops').toUpperCase(),
+      copy('museum.kabutopsCaptionNumber', { item: itemName('dome').toUpperCase() }),
+    );
   });
 }
 // The space shuttle on its tank and boosters, ready on the pad.
@@ -227,8 +243,17 @@ export function museum() {
   niche(0, 5.9, 3.7, '#56605a', '#374a47');
   niche(-4.95, 2.6, 2.9, '#495854', '#37453c');
   niche(4.95, 2.6, 3.4, '#424a53', '#343d47');
-  etch(r, 'PEWTER MUSEUM', 0, 4.52, north + 0.024, 0.185, dye('brass', '#b49b67'));
-  etch(r, 'NATURAL HISTORY', 0, 3.71, north + 0.025, 0.097, dye('enamel', '#c0bba1'));
+  // the town's name is cut in capitals: made here from the names catalog
+  etch(
+    r,
+    copy('museum.signTitle', { town: nameCopy('places.pewter').toUpperCase() }),
+    0,
+    4.52,
+    north + 0.024,
+    0.185,
+    dye('brass', '#b49b67'),
+  );
+  etch(r, copy('museum.signSubject'), 0, 3.71, north + 0.025, 0.097, dye('enamel', '#c0bba1'));
   for (const [cx, w, top] of [
     [0, 5.9, 3.7],
     [-4.95, 2.6, 2.9],
@@ -385,7 +410,7 @@ export function museum() {
     -2.9,
     -1.9,
     PI,
-    'Aerodactyl had teeth like saw blades. I asked if I could touch one. I could not.',
+    copy('museum.boy'),
   );
   r.company(
     'Researcher',
@@ -393,73 +418,73 @@ export function museum() {
     3.3,
     -1.9,
     PI,
-    'We brought the shuttle in through the roof, piece by piece. The Moon Stone came in my pocket.',
+    copy('museum.researcher'),
   );
   r.use(
-    'Read the plate',
+    copy('museum.aerodactylPrompt'),
     0,
     -2.45,
     'Aerodactyl',
-    'A hunter of the ancient skies, raised from a drop of amber. Its wings were wider than this plinth by a good deal.',
+    copy('museum.aerodactylText'),
     { h: 3.6 },
   );
   r.use(
-    'Read the plate',
+    copy('museum.kabutopsPrompt'),
     -4.3,
     -2.75,
     'Kabutops',
-    'It swam with its sickles folded and cut down its prey in a single pass. Found in rock that was once a sea floor.',
+    copy('museum.kabutopsText'),
     { h: 2.8 },
   );
   r.use(
-    'Read the plate',
+    copy('museum.spaceShuttlePrompt'),
     4.5,
     -2.85,
-    'Space shuttle',
-    'A model at one-tenth size. It flew to where the Moon Stones fall from, or so the label hopes.',
+    copy('museum.spaceShuttleName'),
+    copy('museum.spaceShuttleText'),
     { h: 3.5 },
   );
   r.use(
-    'Look in the case',
+    copy('museum.moonStonePrompt'),
     2.5,
     -4.6,
     'Moon Stone',
-    'A meteorite found on Mt. Moon. Some Pokémon change at its touch. Nobody yet knows why.',
+    copy('museum.moonStoneText'),
     { h: 2.0 },
   );
   r.use(
-    'Look in the case',
+    copy('museum.helixFossilPrompt'),
     -6.25,
     -0.9,
     'Helix Fossil',
-    'The coiled shell of Omanyte. Mt. Moon gives one up in a lucky year.',
+    copy('museum.helixFossilText'),
     { h: 2.0 },
   );
   r.use(
-    'Look in the case',
+    copy('museum.domeFossilPrompt'),
     -6.25,
     0.9,
     'Dome Fossil',
-    'The shield of Kabuto, plated like armour. Its twin from Mt. Moon is promised to this museum.',
+    copy('museum.domeFossilText'),
     { h: 2.0 },
   );
   r.use(
-    'Look in the case',
+    copy('museum.oldAmberPrompt'),
     6.25,
     0.2,
     'Old Amber',
-    'Ancient resin, warm in colour. Something is caught inside it, folded small.',
+    copy('museum.oldAmberText'),
     { h: 2.0 },
   );
   // the stairs to the hall of the sky, through a doorway in the east wall
   sideStairs(r, hw, 2.4, true);
-  r.stairs('Go upstairs', 6.4, 2.4, 2, [5.6, 2.4], { h: 2.6 });
+  r.stairs(copy('museum.stairsUpPrompt'), 6.4, 2.4, 2, [5.6, 2.4], { h: 2.6 });
   r.use(
-    'Look at the desk',
+    copy('museum.frontDeskPrompt'),
     -4.9,
     2.8,
-    'Front desk',
-    '“Admission ₽50. Children and Pikachu free.” The till is open and the attendant has gone to lunch.',
+    copy('museum.frontDeskName'),
+    copy('museum.frontDeskText'),
     { h: 1.5 },
   );
 
@@ -518,7 +543,7 @@ export function museumFloor() {
     grout: '#cdbfa3',
   });
   sideStairs(r, hw, 2.4, false);
-  r.stairs('Go downstairs', 6.4, 2.4, 1, [5.6, 2.4], { h: 2.6 });
+  r.stairs(copy('museum.upstairsStairsDownPrompt'), 6.4, 2.4, 1, [5.6, 2.4], { h: 2.6 });
   // the night sky on the far wall: stars, and the moon
   for (let i = 0; i < 60; i++) {
     const x = -6.6 + ((i * 0.61803) % 1) * 13.2,
@@ -601,7 +626,7 @@ export function museumFloor() {
     2.2,
     -1.6,
     -1.2,
-    'A stone that fell on Mt. Moon, long before there were trainers to pick it up. Certain Pokémon change when they touch one. We do not let them touch this one.',
+    copy('museum.upstairsAstronomer'),
   );
   r.company(
     'Girl',
@@ -609,30 +634,30 @@ export function museumFloor() {
     -2.4,
     1.9,
     2.6,
-    'Clefairy came from the moon. Everybody knows that. …The man with the telescope says nobody knows that.',
+    copy('museum.upstairsGirl'),
   );
   r.use(
-    'Look at the Moon Stone',
+    copy('museum.upstairsMoonStonePrompt'),
     0,
     -1.0,
     'Moon Stone',
-    'Grey, and not quite still: it seems to glow a little when nobody is looking straight at it.',
+    copy('museum.upstairsMoonStoneText'),
     { reach: 1.7, h: 2.1 },
   );
   r.use(
-    'Look at the meteorite',
+    copy('museum.upstairsMeteoritePrompt'),
     -4.0,
     -2.2,
-    'Meteorite',
-    'Black, pitted, and heavier than it has any right to be. A plate: “Fell near Pewter. Still warm when found (it was summer).”',
+    copy('museum.upstairsMeteoriteName'),
+    copy('museum.upstairsMeteoriteText'),
     { reach: 1.9, h: 1.9 },
   );
   r.use(
-    'Look through the telescope',
+    copy('museum.upstairsTelescopePrompt'),
     4.0,
     -2.4,
-    'Telescope',
-    'It is fixed on the painted moon across the hall. Through it the moon is still painted, but larger.',
+    copy('museum.upstairsTelescopeName'),
+    copy('museum.upstairsTelescopeText'),
     { reach: 1.6, h: 2.0 },
   );
   return {

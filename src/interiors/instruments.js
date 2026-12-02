@@ -5,6 +5,8 @@ import { PI, TAU, arc, sheer, roundRect } from './kit.js';
 import { dye } from './shell.js';
 import { etch } from './inscription.js';
 import { sockets } from '../center/treatment.js';
+import { copy } from '../locales/world/index.js';
+import { term } from '../locales/names/index.js';
 const graphite = () => dye('rubber', '#272c2b'),
   steel = () => dye('brushed', '#b3b6ad'),
   light = () => dye('enamel', '#e5e3d8');
@@ -286,8 +288,8 @@ export function recoveryUnit(r, x, y, z) {
       { m: 'glow:pulse' },
     );
   }
-  etch(r, 'VITAL', mx, cy + 0.068, face + 0.002, 0.014, trace, { m: 'glow' });
-  etch(r, 'RECOVERY', mx, y + 0.388, face + 0.002, 0.015, graphite());
+  etch(r, copy('instruments.recoveryVital'), mx, cy + 0.068, face + 0.002, 0.014, trace, { m: 'glow' });
+  etch(r, copy('instruments.recoveryTitle'), mx, y + 0.388, face + 0.002, 0.015, graphite());
   for (let i = 0; i < 3; i++) {
     r.puck(black, mx - 0.108 + i * 0.095, y + 0.216, z + 0.124, 0.031, 0.013, {
       seg: 12,
@@ -305,7 +307,7 @@ export function recoveryUnit(r, x, y, z) {
   }
   for (let i = 0; i < 9; i++)
     r.panel(black, x + 0.38 + i * 0.032, y + 0.106, 0.013, 0.048, z + 0.362);
-  etch(r, 'KANTO  /  RU-6', x - 0.36, y + 0.085, z + 0.363, 0.028, black);
+  etch(r, copy('instruments.recoveryModel', { region: term('kanto').toUpperCase() }), x - 0.36, y + 0.085, z + 0.363, 0.028, black);
   for (const dx of [-0.74, 0.74])
     r.cyl(metal, x + dx, y + 0.109, z + 0.358, 0.012, 0.008, { ...front, seg: 8 });
   r.pipe(

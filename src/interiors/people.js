@@ -1,122 +1,123 @@
 // Who is in the Centers and the Marts of each town. The rooms are one design each; the trainers
 // resting in them and what they have to say differ from town to town.
 import { PI } from './kit.js';
+import { copy } from '../locales/world/index.js';
 
 const CENTER = {
   viridian: [
     [
       'youngster',
       'Youngster',
-      'The nurse heals your team for nothing, as often as you ask. I asked four times today.',
+      copy('people.centerViridianYoungster'),
     ],
     [
       'gentleman',
       'Old man',
-      'The gym at the top of town only opens for trainers who carry seven badges. I have watched that door stay shut for years.',
+      copy('people.centerViridianOldMan'),
     ],
   ],
   pewter: [
     [
       'hiker',
       'Hiker',
-      'Brock’s rocks shrug off a spark. Kicks and vines are what they fear. I learned that the slow way.',
+      copy('people.centerPewterHiker'),
     ],
     [
       'lass',
       'Lass',
-      'The museum keeps a shell from Mt. Moon under glass. They say its twin is still up there in the rock.',
+      copy('people.centerPewterLass'),
     ],
   ],
   cerulean: [
     [
       'swimmer',
       'Swimmer',
-      'Misty trains in the deep end. Her Starmie is quicker than anything I have ever raced.',
+      copy('people.centerCeruleanSwimmer'),
     ],
     [
       'ace',
       'Trainer',
-      'The cave across the river is sealed. Only a Champion is let in, and nobody will say what waits inside.',
+      copy('people.centerCeruleanTrainer'),
     ],
   ],
   vermilion: [
     [
       'sailor',
       'Sailor',
-      'The S.S. Anne calls at Vermilion. Imagine sailing all that way with a seasick captain.',
+      copy('people.centerVermilionSailor'),
     ],
     [
       'gentleman',
       'Gentleman',
-      'Lt. Surge’s Raichu fells most teams in one bolt. A partner with its feet in the ground will not even blink.',
+      copy('people.centerVermilionGentleman'),
     ],
   ],
   lavender: [
     [
       'channeler',
       'Channeler',
-      'Speak softly in the Tower. The ones who rest there were somebody’s partners.',
+      copy('people.centerLavenderChanneler'),
     ],
     [
       'lass',
       'Lass',
-      'Mr. Fuji takes in Pokémon that have nobody left. He keeps a house in town for them.',
+      copy('people.centerLavenderLass'),
     ],
   ],
   celadon: [
     [
       'beauty',
       'Beauty',
-      'The department store has a floor for everything. I go in for one thing and come home with six.',
+      copy('people.centerCeladonBeauty'),
     ],
-    ['youngster', 'Youngster', 'Erika’s gym smells like a flower shop. Bring fire, or wings.'],
+    ['youngster', 'Youngster', copy('people.centerCeladonYoungster')],
   ],
   fuchsia: [
     [
       'fisher',
       'Fisherman',
-      'Koga’s badge is the one the ferrymen ask for. Without it the southern sea is closed to you.',
+      copy('people.centerFuchsiaFisherman'),
     ],
     [
       'ace',
       'Trainer',
-      'They say the rarest Pokémon in the Safari Zone run the moment they hear a twig snap.',
+      copy('people.centerFuchsiaTrainer'),
     ],
   ],
   saffron: [
     [
       'scientist',
       'Scientist',
-      'Silph built a prototype Poké Ball. Now Team Rocket has taken over the building to get at it.',
+      copy('people.centerSaffronScientist'),
     ],
     [
       'psychic',
       'Psychic',
-      'Sabrina knew I would lose before I had chosen my first Pokémon. Bugs unsettle her team, they say.',
+      copy('people.centerSaffronPsychic'),
     ],
   ],
   cinnabar: [
     [
       'scientist',
       'Scientist',
-      'The laboratory on this island can wake what sleeps in a fossil. Bring a shell, and patience.',
+      copy('people.centerCinnabarScientist'),
     ],
     [
       'hiker',
       'Traveller',
-      'The old mansion is full of diaries. Whoever wrote them was afraid of what they had made.',
+      copy('people.centerCinnabarTraveller'),
     ],
   ],
   indigo: [
     [
       'ace',
       'Ace trainer',
-      'Four masters and then the Champion, without a rest between. Heal here. Then breathe.',
+      copy('people.centerIndigoAceTrainer'),
     ],
     [
       'blackbelt',
       'Black Belt',
-      'Bruno is second in the League. He trains Onix alongside his Fighting Pokémon.',
+      copy('people.centerIndigoBlackBelt'),
     ],
   ],
 };
@@ -124,47 +125,47 @@ const MART = {
   viridian: [
     'lass',
     'Lass',
-    'Poké Balls first, Potions second. That is the whole secret of a first journey.',
+    copy('people.martViridianLass'),
   ],
   pewter: [
     'hiker',
     'Hiker',
-    'I buy Potions by the armful before Mt. Moon. The Zubat in there never let you rest.',
+    copy('people.martPewterHiker'),
   ],
   cerulean: [
     'youngster',
     'Youngster',
-    'A bicycle costs more than this whole shop. I checked. Twice.',
+    copy('people.martCeruleanYoungster'),
   ],
   vermilion: [
     'sailor',
     'Sailor',
-    'Shore leave! I spend it all on Potions and write home that I saw the sights.',
+    copy('people.martVermilionSailor'),
   ],
   lavender: [
     'channeler',
     'Channeler',
-    'I only came in for incense. They sell Potions and Poké Balls. No incense.',
+    copy('people.martLavenderChanneler'),
   ],
   celadon: [
     'beauty',
     'Beauty',
-    'This little Mart is quieter than the department store, and the clerk remembers your name.',
+    copy('people.martCeladonBeauty'),
   ],
   fuchsia: [
     'fisher',
     'Fisherman',
-    'Stocking up for the Safari Zone? No use. In there they hand you their own.',
+    copy('people.martFuchsiaFisherman'),
   ],
   saffron: [
     'gentleman',
     'Gentleman',
-    'Silph makes half of what is on these shelves. With Rockets in the building, deliveries come late.',
+    copy('people.martSaffronGentleman'),
   ],
   cinnabar: [
     'scientist',
     'Scientist',
-    'Burn medicine sells out first on a volcano. I bring my own.',
+    copy('people.martCinnabarScientist'),
   ],
 };
 const person = ([role, name, text], x, z, rot) => ({ name, role, x, z, rot, text });

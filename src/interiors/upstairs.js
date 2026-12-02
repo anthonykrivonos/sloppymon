@@ -17,6 +17,7 @@ import {
 } from './props.js';
 import { stairwell, gameConsole, cushion, FLOOR_BOARDS } from './homes.js';
 import { poster, petBed, doll } from './cottages.js';
+import { copy } from '../locales/world/index.js';
 
 const WOOD = '#c98d55',
   WALL = { upper: '#eef6ff', dado: '#bcd9f2', rail: WOOD, base: '#a9713f', cap: '#eef6ff' };
@@ -37,7 +38,7 @@ export function redsRoom() {
   planks(r, { x0: -hw, x1: hw, z0: north, z1: 6.6, cols: FLOOR_BOARDS, gap: '#b98556' });
   // the stairs down, where the stairs up are below
   stairwell(r, 3.4, hw, north, -1.15, h, WALL, 1, { down: true, to: 1 });
-  r.stairs('Go downstairs', 4.2, -0.95, 1, [4.2, -0.3], { h: 2.6 });
+  r.stairs(copy('upstairs.stairsDownPrompt'), 4.2, -0.95, 1, [4.2, -0.3], { h: 2.6 });
 
   // the bed in the far corner, a window over the desk, the PC
   bed(r, -4.2, north + 1.2, { quilt: '#e8483f', fold: WHITE });
@@ -72,37 +73,37 @@ export function redsRoom() {
   r.blot(2.2, 1.9, 0.3, { a: 0.24 });
   plant(r, 4.35, 2.9, { kind: 'broad', s: 0.9, pot: WHITE, band: '#59a9ee' });
 
-  r.use('Use the PC', -2.3, north + 0.5, 'Red’s PC', null, { action: 'storage', h: 1.9 });
+  r.use(copy('upstairs.pcPrompt'), -2.3, north + 0.5, copy('upstairs.pcName'), null, { action: 'storage', h: 1.9 });
   r.use(
-    'Look at the bed',
+    copy('upstairs.bedPrompt'),
     -4.2,
     north + 1.2,
-    'Bed',
-    'Made, and tucked in tight. Mom has been in again. Under the pillow: a spare cap.',
+    copy('upstairs.bedName'),
+    copy('upstairs.bedText'),
     { reach: 1.7, h: 1.2 },
   );
   r.use(
-    'Play the console',
+    copy('upstairs.consolePrompt'),
     0.6,
     -2.15,
     'Console',
-    'A plumber is frozen in mid-jump on the screen. You could go on from here… but Pikachu is tapping its foot by the stairs.',
+    copy('upstairs.consoleText'),
     { reach: 1.3, h: 0.7 },
   );
   r.use(
-    'Look at the basket',
+    copy('upstairs.basketPrompt'),
     -3.3,
     -0.7,
     'Pikachu’s basket',
-    'A yellow blanket with a scorch mark in the shape of a small lightning bolt. Somebody had a dream.',
+    copy('upstairs.basketText'),
     { reach: 1.4, h: 0.8 },
   );
   r.use(
-    'Look out of the window',
+    copy('upstairs.windowPrompt'),
     -2.3,
     north,
-    'Window',
-    'Pallet Town from above: the lab’s roof, the sea, and Route 1 running north like a promise.',
+    copy('upstairs.windowName'),
+    copy('upstairs.windowText'),
     { reach: 1.6, h: 3.0 },
   );
 

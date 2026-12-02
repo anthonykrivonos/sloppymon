@@ -12,6 +12,7 @@ import { contactPaint } from './contact.js';
 import { roomShadow } from './shadow.js';
 import { windowGlow } from './prospect.js';
 import { appendFire, bindFire, fireMaterial } from './plume.js';
+import { copy } from '../locales/world/index.js';
 
 export const PI = Math.PI,
   TAU = Math.PI * 2;
@@ -394,8 +395,8 @@ export class Room {
       arrive: { x: arrive[0], z: arrive[1] },
       reach: 1.5,
       // what a game that knows no floors would show instead
-      name: 'Stairs',
-      text: 'The way to another floor of the building.',
+      name: copy('kit.stairsName'),
+      text: copy('kit.stairsText'),
       ...o,
     });
     return this;

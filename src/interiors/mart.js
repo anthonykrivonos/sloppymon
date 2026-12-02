@@ -17,6 +17,7 @@ import {
   shelfBall,
   WHITE,
 } from './props.js';
+import { copy } from '../locales/world/index.js';
 
 const RED = '#e8483f',
   BLUE = '#3b8de0',
@@ -400,35 +401,35 @@ export function mart() {
   pool(r, -1.2, -0.3, 3.0, '#f2fbff', 0.08, 2.2);
   // things to look at
   r.use(
-    'Look at the shelves',
+    copy('mart.shelvesPrompt'),
     0.55,
     north + 0.25,
-    'Shelves',
-    'Potions in purple, Antidotes in yellow, Repel in green cans. The clerk sells Poké Balls and Potions over the counter; the rest is on order.',
+    copy('mart.shelvesName'),
+    copy('mart.shelvesText'),
     { h: 2.4 },
   );
   r.use(
-    'Look in the cooler',
+    copy('mart.coolerPrompt'),
     4.55,
     north + 0.33,
-    'Cooler',
-    'Fresh Water, Soda Pop and Lemonade, all beaded with cold. A note on the door: “Display only. Thirsty trainers, try the roof of Celadon’s store.”',
+    copy('mart.coolerName'),
+    copy('mart.coolerText'),
     { h: 2.4 },
   );
   r.use(
-    'Look at the offer',
+    copy('mart.offerPrompt'),
     -2.6,
     1.6,
-    'This week’s offer',
-    'A pyramid of Poké Balls with a golden one on top. A small card says: “Not for sale. The clerk built it and is proud of it.”',
+    copy('mart.offerName'),
+    copy('mart.offerText'),
     { h: 1.7 },
   );
   r.use(
-    'Look at the boxes',
+    copy('mart.boxesPrompt'),
     -5.3,
     0.75,
-    'Boxes',
-    'New stock from the wholesaler in Celadon, still taped shut.',
+    copy('mart.boxesName'),
+    copy('mart.boxesText'),
     { h: 1.4 },
   );
   return {

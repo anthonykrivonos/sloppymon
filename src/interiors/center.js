@@ -27,6 +27,8 @@ import {
   potion,
   WHITE,
 } from './props.js';
+import { copy } from '../locales/world/index.js';
+import { term } from '../locales/names/index.js';
 
 const RED = '#a73b3d',
   DEEP = '#7d3236',
@@ -227,8 +229,8 @@ export function center(b) {
     bottom: '#e0e2d8',
     line: '#494f4c',
   });
-  etch(r, 'POKEMON CENTER', 0, 1.72, north + 0.022, 0.172, dye('enamel', '#626f69'));
-  etch(r, 'KANTO HEALTH SERVICE', 0, 1.51, north + 0.022, 0.058, dye('brushed', '#797e73'));
+  etch(r, copy('center.signTitle'), 0, 1.72, north + 0.022, 0.172, dye('enamel', '#626f69'));
+  etch(r, copy('center.signService', { region: term('kanto').toUpperCase() }), 0, 1.51, north + 0.022, 0.058, dye('brushed', '#797e73'));
   r.glow(ink('#fff0cf', 'raw'), 0, 3.0, north + 0.02, 2.3, { k: 0.2 });
   for (const s of [-1, 1]) windowN(r, s * 2.75, 2.85, 1.25, 1.55, { z: north, bars: 2 });
   picture(r, -4.55, 2.55, 0.95, 1.25, { z: north, frame: WHITE, paper: '#ffe9e4' }, (put) => {
@@ -298,7 +300,7 @@ export function center(b) {
       6.25,
       cz,
       -PI / 2,
-      'The last shop before the League, and sold out since the last challenger came through. Stock up in Viridian before you climb. One thing is free: Lorelei’s ice cracks under a good spark.',
+      copy('center.leagueClerk'),
     );
   } else {
     // the waiting bench on the right, under the Town Map
@@ -309,11 +311,11 @@ export function center(b) {
       kantoMap(put, 2.0, 1.7),
     );
     r.use(
-      'Look at the Town Map',
+      copy('center.townMapPrompt'),
       6.9,
       0,
       'Town Map',
-      'Kanto, from Pallet in the south to the plateau in the north-west. A red square marks every town.',
+      copy('center.townMapText'),
       { reach: 1.9, h: 3.4 },
     );
   }
@@ -328,35 +330,35 @@ export function center(b) {
     1.3,
     -3.55,
     -0.5,
-    'Chansey waits at the end of the counter with an egg-shaped smile, ready to carry the next tray of Poké Balls to the machine.',
+    copy('center.chansey'),
   );
   r.cast.at(-1).standY = 0.295;
-  r.use('Use the PC', 5.45, north + 0.36, 'Pokémon Storage System', null, {
+  r.use(copy('center.pcPrompt'), 5.45, north + 0.36, term('storageSystem'), null, {
     action: 'storage',
     h: 2.0,
   });
   r.use(
-    'Look at the healing machine',
+    copy('center.healingMachinePrompt'),
     -1.95,
     -2.47,
-    'Healing machine',
-    'Six cradles under glass. The lamps pulse while a team rests; the little tune at the end has not changed in years.',
+    copy('center.healingMachineName'),
+    copy('center.healingMachineText'),
     { h: 1.9 },
   );
   r.use(
-    'Read the notice board',
+    copy('center.noticeBoardPrompt'),
     -6.9,
     -0.4,
-    'Notice board',
-    '“Lost: one Slowpoke. Answers to anything, eventually.” — “Trainers: your team is healed free of charge, as often as you need.”',
+    copy('center.noticeBoardName'),
+    copy('center.noticeBoardText'),
     { reach: 1.9, h: 3.0 },
   );
   r.use(
-    'Look at the magazines',
+    copy('center.magazinesPrompt'),
     -5.6,
     north + 0.23,
-    'Bookcase',
-    'Magazines for waiting trainers. This month: “Is your Pikachu getting enough walks?”',
+    copy('center.magazinesName'),
+    copy('center.magazinesText'),
     { h: 2.2 },
   );
   const pulse = r.own('glow:pulse');

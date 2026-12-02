@@ -19,6 +19,7 @@ import { stairwell } from './homes.js';
 import { vent } from './joinery.js';
 import { skyline, parasol } from './rooftops.js';
 import { doll } from './cottages.js';
+import { copy } from '../locales/world/index.js';
 
 const GREEN = '#45ad7c',
   DEEP = '#2f8560',
@@ -380,7 +381,7 @@ export function department() {
     -2.9,
     1.9,
     0.4,
-    'Five floors and a roof. I start at the top and let the escalator do the choosing.',
+    copy('department.groundShopper'),
   );
   r.company(
     'Boy',
@@ -388,7 +389,7 @@ export function department() {
     3.45,
     -3.75,
     PI,
-    'The machine ate my coin and gave me nothing. I am telling the clerk. After one more try.',
+    copy('department.groundBoy'),
   );
   r.company(
     'Old man',
@@ -396,55 +397,55 @@ export function department() {
     -3.3,
     -4.0,
     PI,
-    'In my day one television was a marvel. Now a whole wall of them, and every one shows a game.',
+    copy('department.groundOldMan'),
   );
   r.use(
-    'Read the directory',
+    copy('department.groundDirectoryPrompt'),
     0,
     north,
-    'Directory',
-    '1F Service counter · 2F Trainer’s market · 3F Games · 4F Gifts and stones · 5F Medicines · Roof: drinks. The upper floors are being refitted; the clerk here sells the essentials.',
+    copy('department.groundDirectoryName'),
+    copy('department.groundDirectoryText'),
     { h: 4.2 },
   );
   r.use(
-    'Use the drink machine',
+    copy('department.groundDrinkMachinesPrompt'),
     2.6,
     north + 0.38,
-    'Drink machines',
-    'Fresh Water, Soda Pop, Lemonade. A SOLD OUT lamp glows on all three.',
+    copy('department.groundDrinkMachinesName'),
+    copy('department.groundDrinkMachinesText'),
     { reach: 1.5, h: 2.4 },
   );
   r.use(
-    'Watch the screens',
+    copy('department.groundTelevisionsPrompt'),
     -2.5,
     north + 0.3,
-    'Televisions',
-    'Five screens, five games. On one a tiny trainer walks into tall grass, and the picture flashes.',
+    copy('department.groundTelevisionsName'),
+    copy('department.groundTelevisionsText'),
     { reach: 1.5, h: 2.3 },
   );
   r.use(
-    'Call the lift',
+    copy('department.groundLiftPrompt'),
     -5.85,
     north,
-    'Lift',
-    'Stuck between floors. A note: “Please take the escalator. Sorry. — The management.”',
+    copy('department.groundLiftName'),
+    copy('department.groundLiftText'),
     { h: 2.9 },
   );
-  r.stairs('Ride the escalator up', 5.4, -3.9, 2, [-6.1, -2.0], { reach: 1.4, h: 2.8 });
+  r.stairs(copy('department.groundEscalatorUpPrompt'), 5.4, -3.9, 2, [-6.1, -2.0], { reach: 1.4, h: 2.8 });
   r.use(
-    'Look at the dolls',
+    copy('department.groundPokeDollsPrompt'),
     -4.6,
     2.9,
-    'Poké Dolls',
-    'Pikachu and Clefairy, stitched smiles and all. The tag says they are good for distracting wild Pokémon.',
+    copy('department.groundPokeDollsName'),
+    copy('department.groundPokeDollsText'),
     { h: 1.5 },
   );
   r.use(
-    'Look at the stones',
+    copy('department.groundStonesPrompt'),
     -1.72,
     cz,
-    'Stones',
-    'Fire, Water, Thunder, Leaf and Moon: five stones under glass, each waiting for the one Pokémon it was meant for.',
+    copy('department.groundStonesName'),
+    copy('department.groundStonesText'),
     { reach: 1.5, h: 1.6 },
   );
 
@@ -516,7 +517,7 @@ function roof() {
   );
   r.shadow(-6.0, north + 1.1, 1.9, 1.9, { a: 0.3 });
   r.solid(-6.0, north + 1.0, 1.9, 1.9);
-  r.stairs('Go downstairs', -6.0, north + 2.1, 3, [6.1, -2.0], { h: 2.9 });
+  r.stairs(copy('department.roofStairsDownPrompt'), -6.0, north + 2.1, 3, [6.1, -2.0], { h: 2.9 });
   // drink machines, tables under parasols, tubs of flowers
   vending(r, -1.3, north + 0.42, '#e8483f', ['#59b8f5', '#f7cf3d', '#e8483f', '#7fd08a']);
   vending(r, 0.1, north + 0.42, '#3f8fd6', ['#f7cf3d', '#59b8f5', '#ff9fc4', '#59b8f5']);
@@ -550,7 +551,7 @@ function roof() {
     2.6,
     -3.4,
     0.6,
-    'I am sooo thirsty. Water is nice, but soda is nicer, and lemonade is nicest. …Mum says I may have one.',
+    copy('department.roofThirstyGirl'),
   );
   r.company(
     'Sightseer',
@@ -558,22 +559,22 @@ function roof() {
     -4.3,
     3.0,
     -2.2,
-    'You can see the Game Corner from up here, and who goes in by the back door. Fascinating.',
+    copy('department.roofSightseer'),
   );
   r.use(
-    'Use the drink machine',
+    copy('department.roofDrinkMachinePrompt'),
     0.1,
     north + 0.42,
-    'Drink machine',
-    'Fresh Water, Soda Pop, Lemonade. The lemonade button is worn down to the metal.',
+    copy('department.roofDrinkMachineName'),
+    copy('department.roofDrinkMachineText'),
     { reach: 1.5, h: 2.3 },
   );
   r.use(
-    'Look over the parapet',
+    copy('department.roofViewPrompt'),
     4.6,
     north,
-    'Celadon from above',
-    'Roofs, the fountain, the Gym’s glass roof flashing in the sun. Far off, a windmill turns.',
+    copy('department.roofViewName'),
+    copy('department.roofViewText'),
     { reach: 1.7, h: 1.6 },
   );
   return {
@@ -608,10 +609,10 @@ export function storeFloor(n) {
   r.box(ink(GREEN, 'south'), 0, 4.2, north + 0.012, hw * 2, 0.1, 0.024, { r: 0 });
   // the way down in the west corner; the way up in the east
   stairwell(r, -hw, -5.2, north, -2.9, 5.0, WALL, -1, { down: true, to: n - 1 });
-  r.stairs('Go downstairs', -6.1, -2.7, n - 1, [5.4, -3.1], { h: 2.6 });
+  r.stairs(copy('department.floorStairsDownPrompt'), -6.1, -2.7, n - 1, [5.4, -3.1], { h: 2.6 });
   if (n === 2) {
     escalator(r, 4.75, hw - 0.02, north, 2.3);
-    r.stairs('Ride the escalator up', 5.4, -3.9, 3, [-6.1, -2.0], { reach: 1.4, h: 2.8 });
+    r.stairs(copy('department.gamesEscalatorUpPrompt'), 5.4, -3.9, 3, [-6.1, -2.0], { reach: 1.4, h: 2.8 });
     // the wall of games: five sets, a row of stools, two who will not be moved
     r.box(ink('#c58a52'), 0, 0, north + 0.3, 4.4, 0.5, 0.5, { r: 0.03 });
     [
@@ -647,7 +648,7 @@ export function storeFloor(n) {
       -3.4,
       -0.55,
       0,
-      'Technical Machines: one disc teaches one move, once. The lorry with this month’s discs is stuck behind a Snorlax.',
+      copy('department.gamesClerk'),
     );
     r.company(
       'Boy',
@@ -655,7 +656,7 @@ export function storeFloor(n) {
       -0.8,
       north + 2.0,
       Math.PI,
-      '…Shh. Last level. I have been on this stool since the shop opened.',
+      copy('department.gamesBoy'),
     );
     r.company(
       'Super Nerd',
@@ -663,27 +664,27 @@ export function storeFloor(n) {
       0.8,
       north + 2.0,
       Math.PI,
-      'He thinks that is the last level. It is not. I am not going to tell him.',
+      copy('department.gamesSuperNerd'),
     );
     r.use(
-      'Watch the screens',
+      copy('department.gamesScreensPrompt'),
       0,
       north + 0.3,
-      'Game corner',
-      'Five games at once. On the middle one a small yellow mouse is surfing.',
+      copy('department.gamesScreensName'),
+      copy('department.gamesScreensText'),
       { reach: 2.2, h: 1.9 },
     );
     r.use(
-      'Look at the discs',
+      copy('department.gamesDiscsPrompt'),
       -3.4,
       0.3,
-      'Technical Machines',
-      'Six discs under glass, each a different colour. The labels are numbers, 01 to 06. No prices: “Ask.”',
+      copy('department.gamesDiscsName'),
+      copy('department.gamesDiscsText'),
       { reach: 1.5, h: 1.5 },
     );
   } else {
     stairwell(r, 5.2, hw, north, -2.9, 5.0, WALL, 1, { to: 4 });
-    r.stairs('Go up to the roof', 6.1, -2.7, 4, [-4.6, -2.6], { h: 2.6 });
+    r.stairs(copy('department.giftsStairsRoofPrompt'), 6.1, -2.7, 4, [-4.6, -2.6], { h: 2.6 });
     // gifts: stones under glass, a pyramid of dolls, a counter
     [
       [-0.9, '#ff7a3d'],
@@ -724,7 +725,7 @@ export function storeFloor(n) {
       3.2,
       0.75,
       0,
-      'Welcome to gifts. Dolls on your left, stones behind you. A doll makes a wild Pokémon forget to chase you. A stone changes a Pokémon for good, so do think first.',
+      copy('department.giftsClerk'),
     );
     r.company(
       'Grandfather',
@@ -732,22 +733,22 @@ export function storeFloor(n) {
       -1.2,
       1.7,
       1.6,
-      'My granddaughter wants the pink one. Or the round pink one. There are, I find, two pink ones.',
+      copy('department.giftsGrandfather'),
     );
     r.use(
-      'Look at the stones',
+      copy('department.giftsStonesPrompt'),
       1.5,
       north + 0.9,
-      'Evolution stones',
-      'Fire, Water, Thunder, Leaf, and one grey as the moon. Each sits on its own cushion, under its own lamp.',
+      copy('department.giftsStonesName'),
+      copy('department.giftsStonesText'),
       { reach: 1.9, h: 2.1 },
     );
     r.use(
-      'Look at the dolls',
+      copy('department.giftsDollsPrompt'),
       -3.4,
       1.4,
-      'Dolls',
-      'A pyramid of Poké Dolls. Somebody has turned every Clefairy to face the stairs.',
+      copy('department.giftsDollsName'),
+      copy('department.giftsDollsText'),
       { reach: 1.9, h: 1.9 },
     );
   }

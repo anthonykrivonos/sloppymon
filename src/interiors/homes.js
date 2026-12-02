@@ -24,6 +24,7 @@ import {
   WHITE,
   DARK,
 } from './props.js';
+import { copy } from '../locales/world/index.js';
 
 // Oiled oak, stained end grain and an eggshell paper. These are material swatches, not a
 // room-wide desaturation: the screen phosphor, flowers and glazed tea set keep their own hues.
@@ -832,38 +833,38 @@ export function home() {
   pool(r, -0.95, -2.3, 1.5, '#fff1c9', 0.12, 1.0);
   // things to use
   r.use(
-    'Watch television',
+    copy('homes.televisionPrompt'),
     0.95,
     north + 0.3,
-    'Television',
-    'A film is on: four boys walking along a railway line into the hills. …Time you were on your way, too.',
+    copy('homes.televisionName'),
+    copy('homes.televisionText'),
     { h: 1.9 },
   );
   r.use(
-    'Look at the console',
+    copy('homes.gameConsolePrompt'),
     0.95,
     -2.5,
-    'Game console',
-    'Your console. The cartridge is still in it, saved just before the last castle.',
+    copy('homes.gameConsoleName'),
+    copy('homes.gameConsoleText'),
     { reach: 1.2, h: 0.8 },
   );
   r.use(
-    'Look at the bookshelf',
+    copy('homes.bookshelfPrompt'),
     2.52,
     north + 0.23,
-    'Bookshelf',
-    'Mom’s cookbooks, and your old picture books about the Pokémon of far-off lands.',
+    copy('homes.bookshelfName'),
+    copy('homes.bookshelfText'),
     { h: 2.2 },
   );
   r.use(
-    'Look at the kitchen',
+    copy('homes.kitchenPrompt'),
     -2.9,
     north + 0.35,
-    'Kitchen',
-    'Something is simmering. Mom slaps your hand away without looking round.',
+    copy('homes.kitchenName'),
+    copy('homes.kitchenText'),
     { h: 1.6 },
   );
-  r.stairs('Go upstairs', 4.2, -0.95, 2, [4.2, -0.3], { h: 2.6 });
+  r.stairs(copy('homes.stairsUpPrompt'), 4.2, -0.95, 2, [4.2, -0.3], { h: 2.6 });
 
   return {
     obj: r.build(),
