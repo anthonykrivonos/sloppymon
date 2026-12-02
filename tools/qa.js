@@ -74,7 +74,7 @@ function click(op, val) {
   el.dispatchEvent(new (w().MouseEvent)('click', { bubbles: true, cancelable: true, view: w() }));
 }
 async function openGame() {
-  const page = stepped ? 'replay.html' : standalone ? 'Pokemon-Yellow.html' : 'index.html';
+  const page = stepped ? 'replay.html' : standalone ? 'SloppyMon.html' : 'index.html';
   frame.src = `/${page}?test=${Date.now()}${standalone ? '&standalone' : ''}`;
   await until(
     () => diag()?.mode === 'title' && diag().frames > 1,
@@ -461,7 +461,7 @@ run.onclick = async () => {
     );
     const review = options.has('release'),
       services = options.has('services'),
-      artifact = standalone ? 'Pokemon-Yellow.html' : 'app.js',
+      artifact = standalone ? 'SloppyMon.html' : 'app.js',
       assets = standalone ? [artifact] : [artifact, 'app.css'],
       hashes = () => Promise.all(assets.map(buildHash)),
       before = await hashes();

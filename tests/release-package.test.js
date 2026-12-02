@@ -12,7 +12,7 @@ test('local package excludes QA and source, verifies every byte, and refuses to 
     const inputs = {
       'index.html': './app.js ./app.css',
       'NOTICE.txt': 'Test notice',
-      'Pokemon-Yellow.html': 'Test notice<script type="module">/*example*/</script>',
+      'SloppyMon.html': 'Test notice<script type="module">/*example*/</script>',
     };
     for (const n of artifacts) await writeFile(path.join(d, n), inputs[n] ?? 'sample');
     await writeFile(path.join(d, 'qa-seed.json'), 'not for distribution');

@@ -2,7 +2,7 @@
   "name": "sloppymon",
   "version": "1.0.0",
   "private": true,
-  "description": "SloppyMon, an unofficial 3D Kanto adventure inspired by Pokémon Yellow.",
+  "description": "SloppyMon, an unofficial 3D parody adventure in Kanto.",
   "type": "module",
   "scripts": {
     "dev": "bun tools/serve.js --dev",

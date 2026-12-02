@@ -11,7 +11,7 @@ export const artifacts = [
   'fieldmark.svg',
   'event-plates.json',
   'NOTICE.txt',
-  'Pokemon-Yellow.html',
+  'SloppyMon.html',
 ];
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 async function inventory(dir) {
@@ -38,7 +38,7 @@ export async function verifyPackage(dir) {
 export async function packageReview(dist, out) {
   const entries = await inventory(dist),
     text = (n) => entries.find((x) => x.name === n).bytes.toString(),
-    portable = text('Pokemon-Yellow.html');
+    portable = text('SloppyMon.html');
   if (!text('index.html').includes('./app.js') || !text('index.html').includes('./app.css'))
     throw Error('Static entry does not point to the expected bundle');
   if (

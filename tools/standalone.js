@@ -25,5 +25,5 @@ export async function standalone(dir) {
       /<script\s+type="module"\s+src="\.\/app\.js"\s*>\s*<\/script>/i,
       () => `<script type="module">${js.replace(/<\/script/gi, '<\\/script')}</script>`,
     );
-  await writeFile(path.join(dir, 'Pokemon-Yellow.html'), page);
+  await writeFile(path.join(dir, 'SloppyMon.html'), page);
 }

@@ -6,7 +6,6 @@
   "outputDirectory": "dist",
   "cleanUrls": false,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/SloppyMon.html", "destination": "/Pokemon-Yellow.html" }],
   "headers": [
     {
       "source": "/(.*)",

@@ -114,7 +114,7 @@ const server = Bun.serve({
   async fetch(req) {
     const url = new URL(req.url);
     if (url.pathname === '/replay.html') {
-      const artifact = url.searchParams.has('standalone') ? 'Pokemon-Yellow.html' : 'index.html';
+      const artifact = url.searchParams.has('standalone') ? 'SloppyMon.html' : 'index.html';
       const html = await Bun.file(path.join(root, 'dist', artifact)).text();
       return new Response(
         html.replace('</head>', '<script src="./qa-frame-clock.js"></script></head>'),

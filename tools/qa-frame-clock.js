@@ -1,5 +1,5 @@
 // Served only by the loopback QA server when the tester explicitly selects stepped replay.
-// Normal index.html and Pokemon-Yellow.html never load this file. The browser still handles
+// Normal index.html and SloppyMon.html never load this file. The browser still handles
 // real keyboard events, DOM, WebGL, storage, promises and turn timers. Only requested frames
 // receive a reproducible 1/30 s tick; it does not move actors or set results. Not an FPS test.
 (() => {
