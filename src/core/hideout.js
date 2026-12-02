@@ -1,3 +1,4 @@
+import { copy } from '../locales/story/index.js';
 // Yellow's four distinct Celadon encounters. No item is a trainer reward. The old ordinary
 // hideout:guard record stays registered so its saved level-15 battle can finish unchanged.
 const trainer = (id, name, flag, role, payout, team) => ({ id, name, flag, role, payout, team });
@@ -30,14 +31,14 @@ export function hideoutBlock(g, id) {
   const f = g.flags;
   switch (id) {
     case 'corner-poster-rocket':
-      return posterClear(g) ? 'The guard has left the poster.' : '';
+      return posterClear(g) ? copy('hideout.guardGone') : '';
     case 'hideout-key-rocket':
-      return !hideoutOpen(g) ? 'The hideout entrance is still shut.' : '';
+      return !hideoutOpen(g) ? copy('hideout.entranceShut') : '';
     case 'hideout-pair':
-      return !hideoutOpen(g) || !f.liftKey ? 'Reach the office wing by lift first.' : '';
+      return !hideoutOpen(g) || !f.liftKey ? copy('hideout.liftFirst') : '';
     case 'hideout-giovanni':
       return !hideoutOpen(g) || !f.liftKey || !f.hideoutPair
-        ? 'The Rockets guard the way to Giovanni.'
+        ? copy('hideout.rocketsGuard')
         : '';
     default:
       return '';
@@ -59,12 +60,12 @@ export function hideoutVisible(g, f, key) {
   return true;
 }
 export function hideoutHint(g) {
-  if (g.flags.hideoutBoss) return 'Pick up the Silph Scope on the floor of Giovanni’s B4F office.';
-  if (g.flags.hideoutPair) return 'Giovanni is in the office in the east wing of B4F.';
-  if (g.flags.liftKey) return 'Use the lift to reach the office wing on B4F.';
-  if (g.flags.keyGuard) return 'Collect the Lift Key beside the Rocket in the B4F storeroom.';
-  if (hideoutOpen(g)) return 'Take the hideout stairs through B2F and B3F to the B4F storeroom.';
+  if (g.flags.hideoutBoss) return copy('hideout.hintScope');
+  if (g.flags.hideoutPair) return copy('hideout.hintGiovanni');
+  if (g.flags.liftKey) return copy('hideout.hintLift');
+  if (g.flags.keyGuard) return copy('hideout.hintLiftKey');
+  if (hideoutOpen(g)) return copy('hideout.hintStairs');
   return posterClear(g)
-    ? 'Check the poster on the back wall inside the Game Corner.'
-    : 'Visit the Rocket guarding the poster inside Celadon’s Game Corner.';
+    ? copy('hideout.hintPoster')
+    : copy('hideout.hintGuard');
 }

@@ -1,6 +1,7 @@
 // Compact, original campaign data. Types are lowercase; species and moves use display names.
 import { HIDEOUT_TRAINERS } from './hideout.js';
 import { towerRival, towerRivalTeam, towerTrainers } from '../story/tower-plan.js';
+import { copy } from '../locales/story/index.js';
 const moves = Object.create(null);
 function hit(name, type, power, pp = 20, extra = {}) {
   const special = ['fire', 'water', 'grass', 'electric', 'ice', 'psychic', 'dragon'].includes(type);
@@ -555,7 +556,7 @@ export const GYMS = [
       city: 'Pewter',
       type: 'rock',
       badge: 'Boulder Badge',
-      hint: 'Route 2 Mankey knows Low Kick. Electric attacks cannot reach Ground types.',
+      hint: copy('content.hintPewter'),
     },
   ),
   trainer(
@@ -570,14 +571,14 @@ export const GYMS = [
       city: 'Cerulean',
       type: 'water',
       badge: 'Cascade Badge',
-      hint: 'Take the trail past Mt. Moon. Pikachu has the spark for this one.',
+      hint: copy('content.hintCerulean'),
     },
   ),
   trainer('gym-vermilion', 'Lt. Surge', 750, [['Raichu', 15]], {
     city: 'Vermilion',
     type: 'electric',
     badge: 'Thunder Badge',
-    hint: 'Follow the road south. A Ground partner can shrug off Raichu’s electricity.',
+    hint: copy('content.hintVermilion'),
   }),
   trainer(
     'gym-celadon',
@@ -592,7 +593,7 @@ export const GYMS = [
       city: 'Celadon',
       type: 'grass',
       badge: 'Rainbow Badge',
-      hint: 'Try a Fire or Flying partner against the greenhouse team.',
+      hint: copy('content.hintCeladon'),
     },
   ),
   trainer(
@@ -608,7 +609,7 @@ export const GYMS = [
       city: 'Fuchsia',
       type: 'poison',
       badge: 'Soul Badge',
-      hint: 'Head south to the marsh. Flying and Psychic attacks cut through Koga’s bugs.',
+      hint: copy('content.hintFuchsia'),
     },
   ),
   trainer(
@@ -624,7 +625,7 @@ export const GYMS = [
       city: 'Saffron',
       type: 'psychic',
       badge: 'Marsh Badge',
-      hint: 'Turn inland. Bug moves and a strong physical attacker can break her concentration.',
+      hint: copy('content.hintSaffron'),
     },
   ),
   trainer(
@@ -640,7 +641,7 @@ export const GYMS = [
       city: 'Cinnabar',
       type: 'fire',
       badge: 'Volcano Badge',
-      hint: 'Travel to the island. Bring Water or Ground moves.',
+      hint: copy('content.hintCinnabar'),
     },
   ),
   trainer(
@@ -658,7 +659,7 @@ export const GYMS = [
       city: 'Viridian',
       type: 'ground',
       badge: 'Earth Badge',
-      hint: 'Return to the first city. Water and Grass are excellent against Rhydon.',
+      hint: copy('content.hintViridian'),
     },
   ),
 ];
@@ -768,16 +769,16 @@ export const BADGES = GYMS.map((gym) => gym.badge);
 export const gymPlace = (gym) => `${gym.city} Gym`;
 // Interaction IDs name the shrine; the lowercase species flag records its outcome for the expedition map.
 const sites = [
-  ['Articuno', 30, 'island', 'Soul Badge', 'The ice shelf rings like glass.'],
-  ['Zapdos', 30, 'power', 'Soul Badge', 'Every lamp in the old turbine hall flashes at once.'],
-  ['Moltres', 30, 'plateau', 'Soul Badge', 'Ash lifts from the ridge in the shape of a wing.'],
-  ['Mewtwo', 45, 'cave', 'champion', 'The cave falls silent before a footstep you cannot hear.'],
+  ['Articuno', 30, 'island', 'Soul Badge', copy('content.introArticuno')],
+  ['Zapdos', 30, 'power', 'Soul Badge', copy('content.introZapdos')],
+  ['Moltres', 30, 'plateau', 'Soul Badge', copy('content.introMoltres')],
+  ['Mewtwo', 45, 'cave', 'champion', copy('content.introMewtwo')],
   [
     'Mew',
     35,
     'meadow',
     'champion',
-    'Oak’s field notebook flips open by itself. A small pink visitor is hovering beside it.',
+    copy('content.introMew'),
   ],
 ];
 export const LEGENDARIES = Object.freeze(

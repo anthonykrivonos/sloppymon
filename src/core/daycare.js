@@ -1,6 +1,8 @@
 // The keeper boards one actual party member, never a copy or a reference into a party slot.
 import { PARTY_LIMIT, grantXp, message } from './state.js';
 import { SPECIES } from './content.js';
+import { speciesName } from '../locales/names/index.js';
+import { copy } from '../locales/story/index.js';
 
 export const CARE_METRES_PER_XP = 2;
 export const CARE_BASE = 100,
@@ -18,14 +20,14 @@ export const careFee = (stay) =>
   stay ? Math.min(CARE_MAX, CARE_BASE + CARE_PER_LEVEL * (stay.mon.level - stay.startLevel)) : 0;
 
 export function boardIssue(state, index) {
-  if (state.battle) return 'Finish the battle first.';
-  if (state.dayCare) return 'There is room for just one guest. Collect your partner first.';
+  if (state.battle) return copy('daycare.boardInBattle');
+  if (state.dayCare) return copy('daycare.boardOccupied');
   const mon = Number.isInteger(index) && state.party[index];
-  if (!mon) return 'Choose a Pokémon from your traveling party.';
+  if (!mon) return copy('daycare.boardChoose');
   if (!state.party.some((p, i) => i !== index && p.hp > 0))
-    return 'Keep at least one battle-ready partner with you.';
-  if (mon.level === 100) return 'Already at the highest level; there is nothing to train.';
-  if (mon.level >= careCeiling(mon)) return 'Save the remaining levels for evolution with you.';
+    return copy('daycare.boardKeepOne');
+  if (mon.level === 100) return copy('daycare.boardTopLevel');
+  if (mon.level >= careCeiling(mon)) return copy('daycare.boardEvolution');
   return '';
 }
 export function boardPartner(state, index) {
@@ -33,9 +35,7 @@ export function boardPartner(state, index) {
   if (issue) return message(issue);
   const [mon] = state.party.splice(index, 1);
   state.dayCare = { mon, startLevel: mon.level, metres: 0 };
-  return message(`I’ll look after ${mon.species}. Come back to Route 5 when you’re ready.`, {
-    ok: true,
-  });
+  return message(copy('daycare.boarded', { species: speciesName(mon.species) }), { ok: true });
 }
 /** Feed only distance actually walked after collision, never a clock or the distance between warps. */
 export function walkDayCare(state, distance) {
@@ -50,12 +50,12 @@ export function walkDayCare(state, distance) {
   if (stay.mon.level === maxLevel) stay.metres = 0;
 }
 export function pickupIssue(state) {
-  if (state.battle) return 'Finish the battle first.';
-  if (!state.dayCare) return 'You don’t have a Pokémon staying here.';
+  if (state.battle) return copy('daycare.pickupInBattle');
+  if (!state.dayCare) return copy('daycare.pickupNone');
   if (state.party.length >= PARTY_LIMIT)
-    return 'Your party is full. Move a partner to the PC first. Your guest can stay here.';
+    return copy('daycare.pickupPartyFull');
   const short = careFee(state.dayCare) - state.money;
-  if (short > 0) return `You need ₽${short} more. A battle can earn it; your partner is safe here.`;
+  if (short > 0) return copy('daycare.pickupShort', { short });
   return '';
 }
 export function collectPartner(state) {
@@ -67,7 +67,11 @@ export function collectPartner(state) {
   state.party.push(stay.mon);
   state.dayCare = null;
   return message(
-    `${stay.mon.species} (Lv. ${stay.mon.level}) is back in your party. Paid ₽${fee}.`,
+    copy('daycare.collected', {
+      species: speciesName(stay.mon.species),
+      level: stay.mon.level,
+      fee,
+    }),
     { ok: true, fee },
   );
 }
