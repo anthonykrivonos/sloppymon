@@ -1,67 +1,15 @@
 // What the eight gyms share: the two statues by the door, the badge on the far wall, the
 // leader's mark on the floor, and a few building blocks.
 import { PI, TAU, arc, dice } from './kit.js';
-import { FLOOR, ink } from './shell.js';
-import { WHITE, DARK } from './props.js';
+import { FLOOR, ink, dye } from './shell.js';
+import { outcrop } from './mineral.js';
+import { WHITE } from './props.js';
 
-/** One gym statue: a stout horned Pokémon in stone on a plinth with a brass plate. */
-export function statue(r, x, z, o = {}) {
-  r.at(x, 0, z, o.ry || 0, () => {
-    const stone = ink(o.stone || '#cfd4dc'),
-      pale = ink(o.pale || '#e6e9ee'),
-      base = ink(o.base || '#9aa3b0');
-    r.slab(base, 0, 0, 0, 0.78, 0.12, 0.78, { cr: 0.07, r: 0.025 });
-    r.slab(stone, 0, 0.1, 0, 0.64, 0.42, 0.64, { cr: 0.08, r: 0.03 });
-    r.slab(base, 0, 0.52, 0, 0.72, 0.07, 0.72, { cr: 0.07, r: 0.025, bottom: true });
-    r.panel(ink('#f2c14e', 'south'), 0, 0.31, 0.38, 0.2, 0.322, { m: 'gloss' });
-    for (let i = 0; i < 2; i++)
-      r.panel(ink('#b98a2e', 'south'), 0, 0.345 - i * 0.07, 0.28, 0.022, 0.324);
-    // the figure
-    r.ball(stone, 0, 0.87, -0.01, 0.23, 0.27, 0.2, { seg: 14, rings: 8 });
-    r.ball(pale, 0, 0.84, 0.1, 0.15, 0.19, 0.11, { seg: 12, rings: 7 });
-    r.ball(stone, 0, 1.2, 0.03, 0.17, 0.155, 0.17, { seg: 14, rings: 8 });
-    r.ball(stone, 0, 1.165, 0.16, 0.1, 0.075, 0.09, { seg: 10, rings: 6 });
-    r.lathe(
-      pale,
-      0,
-      1.21,
-      0.2,
-      [
-        [0.04, 0],
-        [0, 0.15],
-      ],
-      { seg: 8, rx: 0.55 },
-    );
-    for (const s of [-1, 1]) {
-      r.lathe(
-        stone,
-        s * 0.11,
-        1.3,
-        -0.02,
-        [
-          [0.05, 0],
-          [0, 0.13],
-        ],
-        { seg: 6, rz: -s * 0.35 },
-      );
-      r.ball(stone, s * 0.22, 0.9, 0.06, 0.07, 0.11, 0.07, { seg: 8, rings: 5, rz: s * 0.5 });
-      r.ball(stone, s * 0.12, 0.64, 0.05, 0.095, 0.07, 0.13, { seg: 8, rings: 5 });
-      r.wall(ink(DARK, 'south'), arc(s * 0.07, 1.225, 0.018, 0, TAU, 6), 0.196);
-    }
-    r.lathe(
-      stone,
-      0,
-      0.74,
-      -0.16,
-      [
-        [0.09, 0],
-        [0, 0.26],
-      ],
-      { seg: 8, rx: -1.9 },
-    );
-    r.shadow(0, 0, 0.78, 0.78, { a: 0.32 });
-    r.solid(0, 0, 0.78, 0.78);
-  });
+import { ward as statue } from './guardians.js';
+export { statue };
+/** The gym guide: the man by the door of every gym, who tells a challenger what awaits them. */
+export function guide(r, text, x = -1.45, z = 3.55) {
+  r.company('Gym guide', 'guard', x, z, 0.9, text);
 }
 /** The two statues that stand either side of a gym's door. */
 export function statues(r, o = {}) {
@@ -172,7 +120,7 @@ const BADGES = {
 };
 /** A gym's badge on a round shield on the far wall. */
 export function badge(r, kind, x, y, z, R = 0.85, o = {}) {
-  r.cyl(ink(o.rim || '#f2c14e', 'south'), x, y, z, R * 1.2, 0.08, {
+  r.cyl(dye('brass', o.rim || '#bda172', 'south'), x, y, z, R * 1.2, 0.08, {
     rx: PI / 2,
     seg: 40,
     b: 0.03,
@@ -264,16 +212,17 @@ export function rock(r, x, z, s = 1, col = '#a39a8c', o = {}) {
   const rnd = dice(o.seed || Math.round(x * 19 + z * 23) + 2),
     k = ink(col),
     a = rnd() * TAU;
-  r.ball(k, x, s * 0.34, z, s * 0.6, s * 0.46, s * 0.52, { seg: 12, rings: 7, ry: a });
-  r.ball(
-    ink(col, 'mid', 0.9),
-    x + Math.cos(a) * s * 0.5,
-    s * 0.2,
+  const seed = Math.floor(rnd() * 65535);
+  outcrop(r, x, z, s * 0.63, s * 0.52, s * 0.8, k, seed, false, o.moss ? ink(o.moss) : null);
+  outcrop(
+    r,
+    x + Math.cos(a) * s * 0.49,
     z + Math.sin(a) * s * 0.42,
-    s * 0.34,
-    s * 0.27,
+    s * 0.33,
     s * 0.3,
-    { seg: 10, rings: 6, ry: a * 2 },
+    s * 0.41,
+    ink(col, 'mid', 0.88),
+    seed + 53,
   );
   if (rnd() > 0.4)
     r.ball(
@@ -284,10 +233,8 @@ export function rock(r, x, z, s = 1, col = '#a39a8c', o = {}) {
       s * 0.24,
       s * 0.2,
       s * 0.22,
-      { seg: 8, rings: 5 },
+      { seg: 8, rings: 5, stock: 'crag' },
     );
-  if (o.moss)
-    r.ball(ink(o.moss), x, s * 0.7, z, s * 0.42, s * 0.12, s * 0.36, { seg: 10, rings: 5, ry: a });
   r.shadow(x, z, s * 1.5, s * 1.2, { a: 0.3, r: s * 0.5 });
   if (o.solid !== false) r.solid(x, z, s * 1.25, s * 1.0);
 }

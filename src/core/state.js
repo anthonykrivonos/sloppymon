@@ -93,7 +93,7 @@ export function createMonster(species, level = 5) {
 // Exact save keys and initial values. Optional events never gate the badges or the League.
 export const STORY_FLAGS = Object.freeze({
   parcel: false,
-  dex: false, // Carrying Oak’s parcel / delivered and registered the Pokédex.
+  dex: false, // Carrying Oak’s parcel / delivered and registered the Sloppydex.
   blue: false,
   blueRoute22: false, // Optional rival wins affect Blue’s Champion team.
   jessie: false,
@@ -116,12 +116,12 @@ export function createGame() {
     version: VERSION,
     player: { ...SPAWN, facing: 0 },
     lastCenter: { ...SPAWN },
-    party: [createMonster('Pikachu', 5)],
+    party: [createMonster('Ickatchu', 5)],
     box: [],
     bag: { balls: 0, potions: 3 },
     money: 500,
     badges: [],
-    dex: { seen: ['Pikachu'], caught: ['Pikachu'] },
+    dex: { seen: ['Ickatchu'], caught: ['Ickatchu'] },
     flags: { ...STORY_FLAGS },
     beaten: [], // ids of the ordinary trainers already defeated
     battle: null,
@@ -200,16 +200,16 @@ export function switchLead(state, index) {
   if (state.battle) return message('Use Switch in battle.');
   const mon = Number.isInteger(index) && state.party[index];
   if (!mon) return message('Choose a partner in your party.');
-  if (!mon.hp) return message(`${mon.species} needs a Pokémon Center first.`);
+  if (!mon.hp) return message(`${mon.species} needs a Sloppymon Center first.`);
   if (index === 0) return message(`${mon.species} is already leading.`);
   [state.party[0], state.party[index]] = [mon, state.party[0]];
   return message(`${mon.species} is now your lead partner.`, { ok: true });
 }
 export function applyPotion(state, index) {
-  if (state.bag.potions <= 0) return message('No Potions left. The Poké Mart sells more.');
+  if (state.bag.potions <= 0) return message('No Potions left. The Sloppy Mart sells more.');
   const mon = Number.isInteger(index) && state.party[index];
   if (!mon) return message('Choose a partner in your party.');
-  if (!mon.hp) return message('A fainted partner needs a Pokémon Center.');
+  if (!mon.hp) return message('A fainted partner needs a Sloppymon Center.');
   if (mon.hp >= mon.maxHp) return message(`${mon.species} already has full HP.`);
   const hp = Math.min(POTION_HEAL, mon.maxHp - mon.hp);
   state.bag.potions--;
@@ -228,7 +228,7 @@ export function swapBox(
 ) {
   if (state.battle) return message('The storage link is offline during battle.');
   if (!Number.isInteger(boxIndex) || !state.box[boxIndex])
-    return message('Choose a Pokémon in storage.');
+    return message('Choose a Sloppymon in storage.');
   if (partyIndex !== -1 && (!Number.isInteger(partyIndex) || !state.party[partyIndex]))
     return message('Choose a party slot to swap.');
   const incoming = state.box[boxIndex];

@@ -2,6 +2,7 @@
 // sky. The sun, moon and stars stay at display resolution even on the cheap path.
 import * as T from 'three';
 import { scatterGLSL } from './atmosphere.js';
+import { cloudTexture, columnGLSL } from './weather.js';
 export const skyGLSL = `uniform vec3 skyZenith,skyHaze,skyGlow,skyLamp,skySolar;uniform float skyNight;
 ${scatterGLSL}
 float skyHazed(vec3 d){return .78*exp(-22.*max(d.y,0.));}
@@ -13,6 +14,8 @@ export const skyUniforms = () => ({
   skyLamp: { value: new T.Vector3(0, 1, 0) },
   skySolar: { value: new T.Vector3(0, 1, 0) },
   skyNight: { value: 0 },
+  skyEye: { value: new T.Vector3() },
+  kantoCloudWater: { value: cloudTexture() },
 });
 export function setSky(u, look, haze) {
   u.skyZenith.value.copy(look.zenith);
@@ -21,6 +24,8 @@ export function setSky(u, look, haze) {
   u.skyLamp.value.copy(look.glowAt);
   u.skySolar.value.copy(look.sunAt);
   u.skyNight.value = look.dark;
+  if (look.skyEye) u.skyEye.value.copy(look.skyEye);
+  else u.skyEye.value.set(0, 0, 0);
 }
 const noise = `float hash2(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float hash3(vec3 q){q=fract(q*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -30,23 +35,24 @@ float billow(vec2 p){mat2 rot=mat2(.83,-.56,.56,.83);float v=.54*soft(p);p=rot*p
 // edges and a high streak layer soften the disc; below horizontal, the land probe takes over.
 export const cloudGLSL =
   noise +
-  `vec4 skyWeather(vec3 d,float clock,vec3 source,vec3 clearSky){
- if(d.y<.012)return vec4(clearSky,1.);vec2 uv=d.xz/(.115+d.y)*2.1+vec2(.0028,-.0013)*clock;
- vec2 warp=vec2(soft(uv*.46),soft(uv*.46+7.));vec2 p=uv+.82*warp;
- float mass=billow(p),shape=smoothstep(.455,.699,mass+.09*(warp.x-.5));float cover=shape*smoothstep(.012,.12,d.y);
- float wisps=smoothstep(.56,.79,billow(uv*vec2(.48,2.15)+7.1))*smoothstep(.07,.4,d.y)*.23;
- float sunward=clamp(dot(d,skyLamp),0.,1.);vec3 ray=normalize(vec3(skyLamp.x,.15+abs(skyLamp.y),skyLamp.z));
- float ahead=billow(p+ray.xz*.28),optical=clamp(2.2*(ahead-mass)+.60*shape,0.,1.);
- float silver=pow(sunward,12.)*(1.-shape)*.68;float light=exp(-2.25*optical)*(.66+.34*max(0.,ray.y))+silver;
- vec3 shadow=skyZenith*.28+skyHaze*.20;
- vec3 clouds=shadow+source*light;vec3 c=mix(clearSky,shadow+source*.57,wisps);
- return vec4(mix(c,clouds,cover),(1.-cover*.97)*(1.-wisps));}`;
+  columnGLSL +
+  `uniform vec3 skyEye;
+ vec4 skyWeather(vec3 d,float clock,vec3 source,vec3 clearSky){
+ if(d.y<=0.)return vec4(clearSky,1.);vec2 uv=cloudUV(skyEye,d,clock);
+ vec2 mass=texture2D(kantoCloudWater,uv).rg;float through=cloudT(mass,1./max(.42,d.y));
+ float ahead=texture2D(kantoCloudWater,uv+skyLamp.xz*.013).r;
+ float edge=1.-mass.r,solar=max(dot(d,skyLamp),0.);
+ float self=exp(-1.7*max(0.,ahead-.75*mass.r)-.82*mass.r);
+ vec3 cloud=skyZenith*.24+skyHaze*.15+source*(self*(.70+.30*max(skyLamp.y,0.))+edge*pow(solar,13.)*.55);
+ return vec4(mix(clearSky,cloud,(1.-through)*smoothstep(.0,.105,d.y)),through);
+}`;
 const vertexShader = `varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}`;
 const fragmentShader = `varying vec3 vDir;uniform float clock,still,hasPhoto;uniform vec3 moonAt,sunDisc,cloudLight;uniform sampler2D photo;
 ${skyGLSL}
 ${cloudGLSL}
 void main(){vec3 d=normalize(vDir);vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);
- vec4 weather=hasPhoto>.5?textureLod(photo,uv,0.):skyWeather(d,clock,cloudLight,skyTint(d));
+ vec3 clearSky=hasPhoto>.5?textureLod(photo,uv,0.).rgb:skyTint(d);
+ vec4 weather=skyWeather(d,clock,cloudLight,clearSky);
  vec3 c=weather.rgb;
  // Fine edges are evaluated at screen resolution instead of enlarging the probe's texels.
  float cloudy=(1.-weather.a)*smoothstep(.035,.20,d.y);
@@ -95,12 +101,13 @@ export function makeSky() {
       mesh.position.copy(camera.position);
       look.skyClock = u.clock.value = still ? 40 : clock;
       u.still.value = +still;
-      u.photo.value = look.radianceMap || null;
-      u.hasPhoto.value = look.radianceMap ? 1 : 0;
+      (look.skyEye ??= new T.Vector3()).copy(camera.position);
+      u.photo.value = look.clearAir || null;
+      u.hasPhoto.value = look.clearAir ? 1 : 0;
       setSky(u, look, haze);
       u.moonAt.value.copy(look.moonAt);
       u.sunDisc.value.copy(look.glow).multiplyScalar(look.sunAt.y > -0.01 ? 24 : 0);
-      u.cloudLight.value.copy(look.level).multiplyScalar(1.12);
+      u.cloudLight.value.copy(look.clearLevel || look.level).multiplyScalar(1.12);
     },
   };
 }

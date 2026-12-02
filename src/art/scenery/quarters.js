@@ -26,7 +26,6 @@ import {
   lantern,
   lit,
   litFrom,
-  pure,
   tint,
   white,
   ink,
@@ -360,7 +359,7 @@ const kinds = {
     cyl(f, trim, -2.25, 0.36, 0.45, 0.335, 0.1, 10);
   },
   bikeshop: (g, o) => {
-    const c = o.override ? o.roof : pure('#2fae9c'),
+    const c = o.override ? o.roof : '#528d80',
       k = store(g, o, { w: 9, d: 7, color: c, roof: 'hip' });
     roundSign(k.f, 0, k.h + 0.62, 0.34, 0.86, c, null);
     plaque(k.f, o.label || 'Bike Shop', 0, 2.97, 0.735, 2.75, 0.29, '#375b56', 0.4);
@@ -369,7 +368,7 @@ const kinds = {
     litFrom(k.f, from, 0.7);
   },
   restaurant: (g, o) => {
-    const c = o.override ? o.roof : pure('#e0533a'),
+    const c = o.override ? o.roof : '#b65743',
       k = store(g, o, { w: 9, d: 7, color: c, roof: 'hip', wall: '#fff6e0' });
     roundSign(k.f, 0, k.h + 0.6, 0.34, 0.8, c, null);
     plaque(k.f, o.label || 'Restaurant', 0, 2.97, 0.735, 2.75, 0.29, '#67403b', 0.4);
@@ -392,19 +391,19 @@ const kinds = {
     for (const sx of [-1, 1]) lantern(k.f, sx * 1.25, 2.1, 0.075, 0.8);
   },
   prizecorner: (g, o) => {
-    const c = o.override ? o.roof : pure('#f2a52c'),
+    const c = o.override ? o.roof : '#bb9049',
       k = store(g, o, { w: 7, d: 6, h: 3.5, color: c });
-    roundSign(k.f, 0, k.h + 0.5, 0.34, 0.7, pure('#d6336c'), 'star', '#ffe27a');
+    roundSign(k.f, 0, k.h + 0.5, 0.34, 0.7, '#a64b65', 'star', '#debf72');
     plaque(k.f, o.label || 'Prize Exchange', 0, 2.96, 0.735, 2.77, 0.29, '#674d32', 0.4);
   },
   gamecorner: (g, o) => {
-    const c = o.override ? o.roof : pure('#d6336c'),
-      gold = pure('#ffd23f'),
+    const c = o.override ? o.roof : '#a64b65',
+      gold = '#c3a35e',
       k = store(g, o, { w: 12, d: 9, h: 4.3, color: c, roof: 'vault', rise: 2.0, double: true });
     // The marquee: a long lit board with three stars between rows of lamps.
     const from = k.f.children.length;
     slab(group(k.f, 0, 0, 0.36), white, 0, k.h - 0.1, 0, 6.6, 1.5, 0.34, 0.16);
-    box(k.f, pure('#5b2a86'), 0, k.h + 0.65, 0.54, 6.2, 1.12, 0.04);
+    box(k.f, '#57405f', 0, k.h + 0.65, 0.54, 6.2, 1.12, 0.04);
     for (const sx of [-1, 1]) icon(k.f, 'star', gold, sx * 2.7, k.h + 0.65, 0.57, 0.43);
     letters(k.f, o.label || 'Game Corner', 0, k.h + 0.65, 0.572, 4.8, 0.52, '#ffe7b2');
     for (let i = 0; i < 12; i++)
@@ -420,9 +419,9 @@ const kinds = {
     const W = 9.3,
       D = 7.2,
       h = 10.4,
-      wall = '#fff1d6',
-      trim = '#c98f52',
-      c = o.override ? o.roof : '#48b48a';
+      wall = '#dbd1b9',
+      trim = '#9b7956',
+      c = o.override ? o.roof : '#5c897a';
     block(g, W, D, h, wall, trim, '#c4b6a2');
     const ff = faces(g, W, D),
       f = ff[0];
@@ -491,12 +490,12 @@ const kinds = {
     litFrom(f, from, 0.7);
   },
   pokemonlab: (g, o) => {
-    const c = o.override ? o.roof : pure('#3f86d8'),
+    const c = o.override ? o.roof : '#517b9b',
       k = store(g, o, { w: 12, d: 8, h: 4.0, color: c, double: true, awning: false });
     box(k.f, c, 0, 3.16, 0.46, 3.4, 0.16, 0.95);
     box(k.f, white, 0, 3.06, 0.48, 3.52, 0.08, 1.0);
     roundSign(k.f, 0, k.h + 0.7, 0.3, 0.8, c, 'flask');
-    plaque(k.f, o.label || 'Pokémon Lab', 0, 3.11, 0.968, 3.32, 0.26, '#354d60', 0.34);
+    plaque(k.f, o.label || 'Sloppymon Lab', 0, 3.11, 0.968, 3.32, 0.26, '#354d60', 0.34);
     // Skylights and a dish on the roof.
     for (const x of [-3.4, -1.7, 1.7, 3.4])
       lit(box(g, stock('glass', '#8fd6f2'), x, k.h + 0.62, -0.6, 1.2, 0.1, 2.6), 0.6);
@@ -506,7 +505,7 @@ const kinds = {
     louver(group(g, -4.3, k.h + 0.75, 2.3), 0, 0, 0.9, 0.4, k.dark, 3);
   },
   gatehouse: (g, o) => {
-    const c = o.override ? o.roof : pure('#5a9b6e'),
+    const c = o.override ? o.roof : '#637f66',
       k = store(g, o, {
         w: 10,
         d: 8,
@@ -526,7 +525,7 @@ const kinds = {
     cyl(g, '#aeb7bf', 3.2, k.h + 0.75, -2.2, 0.5, 0.5, 12);
   },
   underground: (g, o) => {
-    const c = o.override ? o.roof : pure('#c98f52'),
+    const c = o.override ? o.roof : '#aa845c',
       k = store(g, o, {
         w: 6,
         d: 5,
@@ -536,7 +535,7 @@ const kinds = {
         awning: false,
         wall: '#f4ecd8',
       });
-    roundSign(k.f, 0, k.h + 0.5, 0.3, 0.62, pure('#3f4f66'), 'arrow', '#ffd23f');
+    roundSign(k.f, 0, k.h + 0.5, 0.3, 0.62, ink, 'arrow', '#ffd23f');
   },
 };
 export const quarterKinds = new Set(Object.keys(kinds));

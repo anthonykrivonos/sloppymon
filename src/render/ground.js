@@ -3,7 +3,8 @@
 // them with a tiling detail texture, so paths have a clean edge and the grass a soft mottle at
 // any distance, without a large texture and without grain.
 import * as T from 'three';
-import { aggregateTile, swardTile, SAMPLE_METRES } from './aggregate.js';
+import { swardTile } from './aggregate.js';
+import { depositTile, microTile, depositsGLSL } from './deposits.js';
 import { pictureTags } from './optics.js';
 import {
   height,
@@ -187,7 +188,7 @@ export function surveyGround() {
     formData: form,
     heights,
     detail,
-    aggregate: aggregateTile(),
+    aggregate: depositTile(),
     sward: swardTile(),
     corners,
   };
@@ -286,10 +287,13 @@ export function makeTerrain(survey, low = false) {
   const material = low
     ? new T.MeshLambertMaterial({ map: survey.colour })
     : new T.MeshStandardMaterial({ map: survey.colour, roughness: 0.9, metalness: 0 });
+  const micro = low ? null : microTile();
+  if (micro) material.defines = { ...material.defines, KANTO_MICRO: 1 };
   material.onBeforeCompile = (s) => {
+    s.uniforms.microBed = { value: micro };
     s.uniforms.formMap = { value: survey.form };
     s.uniforms.pictureTags = pictureTags;
-    s.uniforms.aggregate = { value: survey.aggregate };
+    s.uniforms.deposits = { value: survey.aggregate };
     s.uniforms.sward = { value: survey.sward };
     s.uniforms.detailMap = { value: survey.detail };
     s.vertexShader =
@@ -299,7 +303,8 @@ export function makeTerrain(survey, low = false) {
         '#include <begin_vertex>\n vFieldPos=position;',
       );
     s.fragmentShader =
-      'varying vec3 vFieldPos;\nuniform sampler2D formMap,detailMap,aggregate,sward;uniform float pictureTags;\n' +
+      'varying vec3 vFieldPos;\nuniform sampler2D formMap,detailMap,sward;uniform float pictureTags;\n' +
+      depositsGLSL +
       lawnGLSL +
       '\n' +
       s.fragmentShader
@@ -378,37 +383,48 @@ const groundGLSL = /* glsl */ `
  vec3 ground=lawnTone(land.rgb,wide,mid)*(.61+.71*turf.b)*mix(vec3(.88,1.02,.93),vec3(1.13,1.,.80),turf.a);
  ground *= 1.0 + 0.12 * smoothstep( 0.56, 0.8, fine.a ) + ( fine.g - 0.5 ) * 0.05;
  // Beach: a clean soft line where the grass ends, pale dry sand, blue-green floor farther out.
- vec4 chip=texture2D(aggregate,spot/${SAMPLE_METRES}+wide.gr*.19);
- float ridge=sin(dot(spot,vec2(11.,5.))+mid.g*4.3), grain=fine.b-.5;
- vec3 sand=${lin('#d0c2a4')}*(1.+(mid.r-.5)*.16+grain*.19+ridge*.025);
- float beach = ( 1.0 - smoothstep( 3.0, 4.2, coast + ( mid.g - 0.5 ) * 1.5 ) ) * smoothstep( -8.0, -2.0, coast );
- ground = mix( ground, sand, beach );
- // Rock where the land is steep: two greys in broad facets, a few dark cracks.
- float steep = 1.0 - landNormal.y + ( mid.b - 0.5 ) * 0.035 + ( wide.b - 0.5 ) * 0.05;
- vec3 rock = mix( ${lin('#9a9484')}, ${lin('#bdb5a3')}, smoothstep( 0.42, 0.58, wide.r * 0.6 + mid.r * 0.4 ) );
- float bedding=dot(spot,vec2(.67,-.22))+vFieldPos.y*1.38+mid.g*.74;
- float fracture=1.-smoothstep(.012,.095+fwidth(bedding),abs(fract(bedding+.5)-.5));
- rock*=(.93+.22*(chip.b-.45)+grain*.17)*(1.-fracture*.26);
- float rockCover=smoothstep(.265,.365,steep);
- ground=mix(ground,rock,rockCover);
- // Paths: warm earth on the trails, pale stone in the towns, a fine speckle, a few pebbles,
- // and an edge that is sharp enough to read and soft enough not to look cut.
- vec3 path=mix(${lin('#b99d77')},${lin('#b9ae98')},land.a);
- float wear=1.-smoothstep(-1.55,-.18,road); // compacted centre, loose gravel on shoulders
- float stones=chip.a*(.44+.56*(1.-wear));
- path*=1.+(wide.b-.5)*.27+(mid.r-.5)*.25+grain*.22;
- path=mix(path,path*(.57+.98*chip.b)+vec3(.012,.012,.011),stones);
- float edge=road+(mid.g-.5)*.95+(fine.g-.5)*.23+(chip.a-.25)*.054;
- // A fringe of worn, drier grass, then the path.
- ground = mix( ground, ground * vec3( 1.12, 1.04, 0.8 ), ( 1.0 - smoothstep( 0.0, 0.6, edge ) ) * ( 1.0 - beach ) * 0.55 );
- float trail=(1.-smoothstep(-.22,.32,edge))*smoothstep(-.9,-.3,coast);
- ground=mix(ground,path,trail);
- float wet=(1.-smoothstep(.11,.49,vFieldPos.y+(mid.r-.5)*.2));
- ground*=mix(vec3(1.),vec3(.53,.56,.57),wet);
- // A gradient in metres, not a dark dot painted on a pebble: the lit side follows the sun.
- float relief=mix(.32,mix(.78,1.18,1.-wear),trail);relief=mix(relief,.24,beach);relief=mix(relief,1.13,rockCover);
- landNormal.xz-=(turf.rg*2.-1.)*.67*(1.-max(max(trail,beach),rockCover))+(chip.rg*2.-1.)*relief+beach*ridge*vec2(.026,.012)+rockCover*fracture*vec2(.12,-.04);
- landNormal=normalize(landNormal);
- float soilRoughness=mix(mix(.92,.82-.17*stones,trail),.73+.16*chip.b,rockCover);soilRoughness=mix(soilRoughness,.32+.15*chip.b,wet);
+ vec3 dx=dFdx(vFieldPos),dy=dFdy(vFieldPos),grad=vec3(turf.r*2.-1.,0.,turf.g*2.-1.)*.53;
+ float grain=fine.b-.5,soilRoughness=.92;
+ float beach=(1.-smoothstep(3.,4.2,coast+(mid.g-.5)*1.5))*smoothstep(-8.,-2.,coast);
+ // Sand is sorted by the shore: longer low crests on damp flats, finer broken ones up-bank.
+ if(beach>.001){vec4 s=deposit(spot,dx.xz,dy.xz,2.,1.);vec3 bank=coastBed(formMap,vMapUv);
+  float arc=dot(spot,vec2(.61,.37)),crosswind=dot(spot,vec2(-.42,.53));
+  float phase=bank.x*2.85+dot(spot,vec2(.37,.18))+.57*sin(arc)+.31*sin(crosswind);
+  vec2 phaseSlope=bank.yz*2.85+vec2(.37,.18)+.57*cos(arc)*vec2(.61,.37)+.31*cos(crosswind)*vec2(-.42,.53);
+  float aa=1.-smoothstep(.15,.49,max(abs(dot(dx.xz,phaseSlope)),abs(dot(dy.xz,phaseSlope))));
+  float ridge=.5+.5*cos(6.28318*phase),amplitude=.008*smoothstep(.31,.66,wide.g+.1*mid.b)*aa;
+  vec2 sandSlope=-6.28318*amplitude*ridge*sin(6.28318*phase)*phaseSlope;vec3 sandGrad=vec3(sandSlope.x,0.,sandSlope.y);
+  vec3 sand=${lin('#d0c2a4')}*(1.+(mid.r-.5)*.19+grain*.11+(s.b-.47)*.22);
+  ground=mix(ground,sand,beach);grad=mix(grad,sandGrad+vec3(s.r,0.,s.g)*.62,beach);soilRoughness=mix(soilRoughness,.87-.08*s.a,beach);}
+ // Bed thickness and broken joints, not equally spaced contour lines. Use a cleavage plane
+ // on the steep face instead of projecting pebbles onto vertical rock from overhead.
+ float steep=1.-landNormal.y+(mid.b-.5)*.035+(wide.b-.5)*.05,rockCover=smoothstep(.265,.365,steep);
+ float bedding=.73*vFieldPos.y+dot(spot,vec2(.35,-.12))+1.35*wide.r+.32*mid.g;
+ float layer=floor(bedding),shift=.18+.64*fract(sin(layer*17.13+2.1)*347.56);
+ float signedJoint=fract(bedding)-shift;float joint=(1.-smoothstep(.004,.035,abs(signedJoint)))*smoothstep(.36,.67,mid.r+.15*(wide.g-.5));
+ // A slight chipped lip on the uphill side. Do not differentiate the antialiasing footprint.
+ vec3 jointGrad=vec3(.35,.73,-.12)*sign(signedJoint)*joint*.12;
+ if(rockCover>.001){vec3 U=vec3(.906,0.,.423),V=vec3(-.18,.90,.386);vec2 q=vec2(dot(vFieldPos,U),dot(vFieldPos,V));
+  vec4 s=deposit(q,vec2(dot(dx,U),dot(dx,V)),vec2(dot(dy,U),dot(dy,V)),1.,1.);
+  vec3 mineral=mix(${lin('#878883')},${lin('#b5b2a1')},clamp(.58*wide.r+.42*s.b,0.,1.));
+  ground=mix(ground,mineral*(.76+.58*s.b)*(1.-.14*joint),rockCover);grad=mix(grad,jointGrad+(U*s.r+V*s.g)*.91,rockCover);
+  soilRoughness=mix(soilRoughness,.68+.23*s.a,rockCover);}
+ float edge=road+(mid.g-.5)*.95+(fine.g-.5)*.23,trail=(1.-smoothstep(-.22,.32,edge))*smoothstep(-.9,-.3,coast);
+ ground*=mix(vec3(1.),vec3(1.07,1.02,.87),(1.-smoothstep(0.,.6,edge))*(1.-beach)*.6);
+ if(trail>.001){float wear=1.-smoothstep(-1.55,-.18,road);vec4 s=deposit(spot,dx.xz,dy.xz,0.,1.);
+  vec3 loam=mix(${lin('#b69b78')},${lin('#baae98')},land.a)*(1.+(wide.b-.5)*.28+(mid.r-.5)*.22+grain*.09);
+  float proud=s.a*mix(1.,.65,wear);vec3 flint=mix(${lin('#5c574c')},${lin('#d8ccb5')},s.b);
+  ground=mix(ground,mix(loam,flint,proud),trail);grad=mix(grad,vec3(s.r,0.,s.g)*mix(1.05,.61,wear),trail);
+  soilRoughness=mix(soilRoughness,mix(.91-.10*wear,.67,proud),trail);}
+ #ifdef KANTO_MICRO
+ float resolved=(1.-smoothstep(.0014,.006,max(length(dx),length(dy))))*max(trail,max(beach,rockCover));
+ if(resolved>.008){float kind=trail>.5?0.:rockCover>beach?1.:2.;vec3 gu=kind==1.?vec3(.906,0.,.423):vec3(1,0,0),gv=kind==1.?vec3(-.18,.90,.386):vec3(0,0,1);
+  vec4 g=grainBed(vec2(dot(vFieldPos,gu),dot(vFieldPos,gv)),vec2(dot(dx,gu),dot(dx,gv)),vec2(dot(dy,gu),dot(dy,gv)),kind);
+  float mineral=g.b-.5;vec3 tint=kind==2.?vec3(.88,.74,.56):kind==1.?vec3(.60,.62,.67):vec3(.55,.45,.31);
+  ground*=1.+mineral*tint*resolved;grad+=(gu*g.r+gv*g.g)*resolved*(kind==1.?.54:.73);soilRoughness-=.12*g.a*resolved;}
+ #endif
+ float wet=1.-smoothstep(.11,.49,vFieldPos.y+(mid.r-.5)*.2);ground*=mix(vec3(1.),vec3(.53,.56,.57),wet);
+ landNormal=normalize(landNormal-(grad-landNormal*dot(landNormal,grad)));
+ soilRoughness=mix(soilRoughness,.34+.06*grain,wet);
  diffuseColor.rgb *= ground;
 `;

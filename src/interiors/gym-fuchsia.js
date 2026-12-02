@@ -1,9 +1,13 @@
 // Fuchsia Gym, Koga: a ninja's hall of straw mats and paper screens, crossed by walls of glass
 // that are all but invisible. Only a thin line of light along the top gives each one away.
 import { Room, TAU, arc, sheer } from './kit.js';
-import { shell, tiles, ink } from './shell.js';
+import { shell, tiles, ink, dye } from './shell.js';
 import { doormat, plant, pool } from './props.js';
-import { statues, badge, mark } from './gymkit.js';
+import { statues, badge, mark, guide } from './gymkit.js';
+import { fighters } from './trainers.js';
+import { fireVolume } from './plume.js';
+
+const WHO = fighters('gym-fuchsia');
 
 const PLUM = '#6f5488',
   DEEP = '#43324f',
@@ -16,8 +20,13 @@ export function glass(r, x0, z0, x1, z1) {
     zc = (z0 + z1) / 2,
     w = Math.max(0.06, Math.abs(x1 - x0)),
     d = Math.max(0.06, Math.abs(z1 - z0)),
-    h = 1.5;
-  r.box(sheer(ink('#e6d9ff'), 0.16), xc, 0.03, zc, w, h, d, { r: 0, m: 'glass' });
+    h = 1.5,
+    along = w > d;
+  // One optical interface, not two alpha-blended faces plus their end caps. The sill and
+  // posts give the pane thickness; its reflections now come from the scene, not decals.
+  r.at(xc, 0, zc, along ? 0 : Math.PI / 2, () =>
+    r.panel(sheer(ink('#d3cecf'), 0.19), 0, 0.03 + h / 2, along ? w : d, h, 0, { m: 'glass' }),
+  );
   r.box(ink(PINK, 'raw', 1.5), xc, h + 0.03, zc, w + 0.01, 0.03, d + 0.01, {
     r: 0,
     m: 'glow:edge',
@@ -27,19 +36,7 @@ export function glass(r, x0, z0, x1, z1) {
     [x0, z0],
     [x1, z1],
   ])
-    r.cyl(ink('#8e7fa8'), px, 0, pz, 0.045, h + 0.07, { seg: 6, b: 0, m: 'gloss' });
-  // a glint or two on the pane
-  const along = w > d;
-  for (let i = 0; i < Math.max(1, Math.round((along ? w : d) / 2.2)); i++) {
-    const t = (i + 0.5) / Math.max(1, Math.round((along ? w : d) / 2.2)) - 0.5,
-      gx = xc + (along ? t * w : 0),
-      gz = zc + (along ? 0 : t * d);
-    r.glow(ink('#ffffff', 'raw'), gx, 1.05, gz + (along ? 0.04 : 0), 0.34, {
-      k: 0.2,
-      rz: 0.1,
-      face: along ? 'south' : 'east',
-    });
-  }
+    r.cyl(dye('brushed', '#928b9d'), px, 0, pz, 0.045, h + 0.07, { seg: 6, b: 0, m: 'gloss' });
   r.solid(xc, zc, w, d);
 }
 // A paper lantern on the far wall.
@@ -60,30 +57,19 @@ export function candle(r, x, z) {
   r.cyl(ink(DEEP), x, 0.04, z, 0.03, 1.15, { seg: 6, b: 0 });
   r.puck(ink(DEEP), x, 1.18, z, 0.12, 0.03, { r: 0.01, seg: 10, bottom: true });
   r.cyl(ink(PAPER), x, 1.21, z, 0.04, 0.16, { seg: 6, b: 0 });
-  r.lathe(
-    ink('#ffd98a', 'raw', 1.8),
-    x,
-    1.37,
-    z,
-    [
-      [0, 0],
-      [0.035, 0.03, 's'],
-      [0.025, 0.08, 's'],
-      [0, 0.14],
-    ],
-    { seg: 6, m: 'glow:flame' },
-  );
+  r.cyl(dye('canvas', '#423b32'), x, 1.365, z, 0.006, 0.022, { seg: 7, b: 0 });
+  fireVolume(r, x, 1.38, z, 0.047, 0.147, 1);
   r.glow(ink('#ffc46b', 'raw'), x, 1.45, z + 0.06, 0.6, { k: 0.3, m: 'halo:flame' });
   r.blot(x, z, 0.22, { a: 0.26 });
   r.solid(x, z, 0.36, 0.36);
 }
 // A straw training post with a target.
 export function dummy(r, x, z) {
-  r.cyl(ink('#8a6a4c'), x, 0, z, 0.07, 1.5, { seg: 8, b: 0 });
-  r.cyl(ink('#e0c887'), x, 0.55, z, 0.2, 0.8, { seg: 12, b: 0.03 });
+  r.cyl(dye('endgrain', '#8a6a4c'), x, 0, z, 0.07, 1.5, { seg: 8, b: 0 });
+  r.cyl(dye('tatami', '#cbb881'), x, 0.55, z, 0.2, 0.8, { seg: 12, b: 0.03 });
   for (const y of [0.7, 0.95, 1.2])
     r.lathe(
-      ink('#b98a4e'),
+      dye('linen', '#a68a62'),
       x,
       y,
       z,
@@ -143,7 +129,7 @@ export function gymFuchsia() {
     base: '#8e7fa8',
     gym: 'Fuchsia Gym',
     plate:
-      'Fuchsia City Pokémon Gym. Leader: Koga, the master of poison and of patience. Winners so far: Blue.',
+      'Fuchsia City Sloppymon Gym. Leader: Koga, the master of poison and of patience. Winners so far: Blue.',
   });
 
   // the walls of glass: east past the first, back west along the passage, then north
@@ -217,30 +203,13 @@ export function gymFuchsia() {
     flame.opacity = 0.75 + 0.25 * Math.sin(t * 9) * Math.sin(t * 5.3);
   });
   // company and things to use
-  r.company(
-    'Juggler',
-    'juggler',
-    -4.5,
-    3.0,
-    0.7,
-    'Walls you cannot see! Watch for the thin line of light along the top. I juggled into three of them this morning.',
+  guide(
+    r,
+    'Hiya, champ in the making! Koga fights with poison and patience: his Venonat put you to sleep first and hurt you after. A strong mind, or a pair of wings, cuts through.',
   );
-  r.company(
-    'Tamer',
-    'tamer',
-    4.7,
-    -2.3,
-    -0.6,
-    'Koga’s Venonat scatter powder that puts a whole team to sleep. Wings and strong minds get through.',
-  );
-  r.company(
-    'Juggler',
-    'juggler',
-    -4.5,
-    -3.7,
-    0.8,
-    'East, back west, then north: I tell everyone. Master Koga says the walls test patience, not eyesight.',
-  );
+  r.fighter(WHO.kayden, -4.5, 3.0, 0.7);
+  r.fighter(WHO.phil, 4.7, -2.3, -0.6);
+  r.fighter(WHO.nate, -4.5, -3.7, 0.8);
   r.use(
     'Touch the glass',
     0,

@@ -26,11 +26,38 @@ import {
   lit,
 } from './kit.js';
 
-export function dome(g, x, y, z, rx, h, rz, c, { slit = false, ribs = false } = {}) {
-  const geo = cache(`copper-dome:${slit}:${ribs}`, () => {
+export function dome(
+  g,
+  x,
+  y,
+  z,
+  rx,
+  h,
+  rz,
+  c,
+  { slit = false, ribs = false, patina = false } = {},
+) {
+  const geo = cache(`copper-dome:${slit}:${ribs}:${patina}`, () => {
     const o = forge(),
-      s = 16,
-      n = 5,
+      seams = forge(),
+      s = patina ? 56 : 16,
+      n = patina ? 10 : 5,
+      seamWidth = (s * 0.09) / 16,
+      oxide = (i, j, v) => {
+        const a = (i * TAU) / s,
+          t = j / n,
+          run = Math.sin(a * 13 + 0.72 * Math.sin(a * 3 + t * 5.4)),
+          deep = 0.55 * run + 0.45 * Math.cos(a * 5 - t * 5.1),
+          green = 0.5 + 0.5 * Math.sin(a * 9 + 1.0 * Math.sin(t * 7 + a * 3)),
+          tone = (0.96 + 0.085 * deep) * v;
+        // Rain carries the pale carbonate down from the standing seams. Thin places are
+        // darker and browner where the underlying copper oxide shows through.
+        return [
+          tone * (1.08 - 0.18 * green),
+          tone * (0.87 + 0.2 * green),
+          tone * (0.81 + 0.23 * green),
+        ];
+      },
       p = (i, j) => {
         const a = (i / s) * TAU,
           b = (j / n) * PI * 0.5;
@@ -43,21 +70,51 @@ export function dome(g, x, y, z, rx, h, rz, c, { slit = false, ribs = false } = 
           q = p(i + 1, j + 1),
           d = p(i, j + 1),
           v =
-            slit && i === 1
+            slit && i >= Math.round(s / 16) && i < s / 8
               ? 0.27
-              : (i % 4 === 2 ? 0.85 : i % 3 === 1 ? 0.92 : 0.98) - 0.018 * ((j + i) % 3);
-        if (j === n - 1) o.tri(a, b, d, v * 0.94, v * 0.94, v);
-        else o.quad(a, b, q, d, v * 0.94, v * 0.95, v, v);
-        if ((ribs && i % 2 === 0) || (slit && (i === 1 || i === 2))) {
-          const e = p(i + 0.09, j),
-            f = p(i + 0.09, j + 1),
+              : patina
+                ? 1
+                : (i % 4 === 2 ? 0.85 : i % 3 === 1 ? 0.92 : 0.98) - 0.018 * ((j + i) % 3);
+        const ca = patina ? oxide(i, j, v) : v * 0.94,
+          cb = patina ? oxide(i + 1, j, v) : v * 0.95,
+          cq = patina ? oxide(i + 1, j + 1, v) : v,
+          cd = patina ? oxide(i, j + 1, v) : v;
+        if (j === n - 1) o.tri(a, b, d, ca, cb, cd);
+        else o.quad(a, b, q, d, ca, cb, cq, cd);
+        if ((ribs && i % (s / 8) === 0) || (slit && (i === Math.round(s / 16) || i === s / 8))) {
+          const e = p(i + seamWidth, j),
+            f = p(i + seamWidth, j + 1),
             hi = (t) => [t[0] * 1.009, t[1] * 1.009, t[2] * 1.009];
-          o.quad(hi(a), hi(e), hi(f), hi(d), 1.1);
+          seams.quad(hi(a), hi(e), hi(f), hi(d), 1.02);
         }
       }
-    return o.done(50);
+    return { field: o.done(50), seams: ribs || slit ? seams.done(50) : null };
   });
-  return mesh(g, geo, stock('metal', c, { finish: 0.42 }), x, y, z, rx, h, rz);
+  // Exposed copper on the raised seams; the green carbonate skin on the old observatory
+  // scatters light like a mineral coating, not polished green metal.
+  if (geo.seams)
+    mesh(
+      g,
+      geo.seams,
+      stock('metal', patina ? '#9d8165' : c, { finish: 0.51 }),
+      x,
+      y,
+      z,
+      rx,
+      h,
+      rz,
+    );
+  return mesh(
+    g,
+    geo.field,
+    stock(patina ? 'paint' : 'metal', c, { finish: patina ? 0.22 : 0.42 }),
+    x,
+    y,
+    z,
+    rx,
+    h,
+    rz,
+  );
 }
 const archPts = [
   [-0.5, 0],
@@ -266,7 +323,13 @@ export function clock(f, x, y, z, r) {
   disc(f, brass, x, y, z + 0.182, r * 0.09, 0.045, 8);
 }
 export function ribs(f, x, y, w, h, metal = ink, n = 4) {
-  box(f, stock('metal', metal), x, y, 0.058, w, h, 0.12);
+  const frame = stock('paint', metal, { finish: 0.46 });
+  for (const s of [-1, 1]) box(f, frame, x, y + s * (h * 0.5 - 0.032), 0.079, w, 0.067, 0.13);
+  for (let i = 0; i <= n; i++) {
+    const edge = i === 0 || i === n,
+      dx = (i / n - 0.5) * w + (i === 0 ? 0.022 : i === n ? -0.022 : 0);
+    box(f, frame, x + dx, y, 0.079, edge ? 0.045 : 0.091, h - 0.13, 0.13);
+  }
   for (let i = 0; i < n; i++) {
     const ww = w / n,
       xx = x + (i - (n - 1) * 0.5) * ww;

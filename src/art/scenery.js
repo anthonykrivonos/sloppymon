@@ -40,6 +40,7 @@ const buildingAliases = {
   apartments: 'celadonmansion',
   diner: 'restaurant',
   cinnabarlab: 'pokemonlab',
+  pokelab: 'pokemonlab',
   psychic: 'mrpsychic',
   safariwarden: 'warden',
   fishingguru: 'fishinghut',
@@ -50,6 +51,7 @@ const buildingAliases = {
 /** Footprint [w, d] in metres of the building kinds made for the town plans; the door is in the
  * middle of the south side. The older kinds keep the sizes the plans already use. */
 export const footprints = { ...FOOTPRINT, dojo: [10, 8] };
+export { pondFootprint } from './scenery/pond.js';
 const propAliases = {
   tree: 'oak',
   cavearch: 'arch',
@@ -133,7 +135,9 @@ const propStock = {
   bridgepost: 'wood',
   signframe: 'wood',
 };
-/** Construct a fresh grounded prop group; equal kind/variant yields the same shape and paint. */
+/** A fresh prop; repeated prototypes share immutable geometry and the one scenery material.
+ * Plants: variant 0..3; far:true for distant cells. Pond: 7 x 4 m including its bank; scale
+ * (number or [x,z]) or width/depth stretch the footprint, not the water height. */
 export function makeProp(kind, options = {}) {
   const key = normalize(kind),
     k = propAliases[key] ?? key,
@@ -141,7 +145,7 @@ export function makeProp(kind, options = {}) {
     v = (Number(opts.variant) || 0) | 0,
     g = new THREE.Group();
   g.name = String(opts.label || `Kanto ${k || 'rock'}`);
-  g.userData = { kind: k, variant: v, label: String(opts.label ?? '') };
+  g.userData = { kind: k, variant: v, label: String(opts.label ?? ''), far: opts.far === true };
   prop(g, k, v, opts);
   return finishScenery(g, propStock[k] ?? 'rock');
 }

@@ -1,8 +1,10 @@
 // The other houses: Blue's, where Daisy sits by the Town Map; the Trainer School with its
-// blackboard; the plant keeper's house in Cerulean; the Pokémon Fan Club; and Mr. Fuji's
+// blackboard; the plant keeper's house in Cerulean; the Sloppymon Fan Club; and Mr. Fuji's
 // House of Memories in Lavender.
-import { Room, PI, TAU, arc } from './kit.js';
-import { shell, planks, ink } from './shell.js';
+import { Room, PI, TAU, arc, sheer } from './kit.js';
+import { shell, planks, ink, dye } from './shell.js';
+import { doorFront } from './joinery.js';
+import { plush as doll } from './plush.js';
 import {
   plant,
   pot,
@@ -53,25 +55,38 @@ export const done = (r, npc, m) => ({
 });
 // A cabinet with glass doors and things on its shelves; put(i, x, y, z) fills place i.
 export function cabinet(r, x, z, w, h, col, fill) {
-  r.slab(ink(col), x, 0, z, w, 0.5, 0.44, { cr: 0.04, r: 0.02 });
-  r.box(ink(col), x, 0.5, z - 0.19, w, h - 0.5, 0.05, { r: 0 });
+  const timber = dye('board', col);
+  r.slab(timber, x, 0, z, w, 0.5, 0.44, { cr: 0.022, r: 0.009 });
+  r.box(timber, x, 0.5, z - 0.19, w, h - 0.5, 0.05, { r: 0 });
   for (const s of [-1, 1])
-    r.box(ink(col), x + s * (w / 2 - 0.03), 0.5, z, 0.06, h - 0.5, 0.44, { r: 0.015 });
-  r.box(ink(col), x, h - 0.06, z, w + 0.04, 0.07, 0.47, { r: 0.02 });
+    r.box(timber, x + s * (w / 2 - 0.03), 0.5, z, 0.06, h - 0.5, 0.44, {
+      r: 0.006,
+      flow: [0, 1, 0],
+    });
+  r.box(timber, x, h - 0.06, z, w + 0.04, 0.07, 0.47, { r: 0.008 });
   const rows = Math.max(1, Math.round((h - 0.6) / 0.5));
   for (let j = 0; j < rows; j++) {
     const y = 0.5 + (j * (h - 0.56)) / rows;
-    r.box(ink(col), x, y - 0.02, z, w - 0.1, 0.03, 0.4, { r: 0 });
+    r.box(timber, x, y - 0.02, z, w - 0.1, 0.03, 0.4, { r: 0 });
     const n = Math.max(1, Math.round(w / 0.42));
     for (let i = 0; i < n; i++)
       fill(j * n + i, x - w / 2 + ((i + 0.5) * w) / n, y + 0.012, z + 0.02);
   }
-  for (const s of [-1, 1])
-    r.ball(ink('#f6e2b5'), x + s * 0.07, 0.3, z + 0.23, 0.025, 0.025, 0.02, {
-      seg: 6,
-      rings: 4,
-      m: 'gloss',
+  for (const s of [-1, 1]) {
+    doorFront(r, x + s * w * 0.245, 0.26, z + 0.217, w * 0.474, 0.38, timber, {
+      knob: -s * w * 0.16,
     });
+    r.box(
+      sheer(ink('#d2d9d6'), 0.09),
+      x + s * w * 0.241,
+      0.52,
+      z + 0.197,
+      w * 0.47,
+      h - 0.59,
+      0.004,
+      { r: 0, m: 'glass' },
+    );
+  }
   r.shadow(x, z + 0.03, w, 0.44, { a: 0.28 });
   r.solid(x, z, w, 0.44);
 }
@@ -112,15 +127,10 @@ export function rival() {
   windowN(r, -0.45, 1.95, 1.3, 1.1, { z: north, curtain: '#7fa8e0', bars: 2 });
   // under the window: a chest of drawers with a photograph and a lamp
   r.slab(ink(WOOD), -0.45, 0, north + 0.25, 1.3, 0.78, 0.46, { cr: 0.05, r: 0.025 });
-  for (let j = 0; j < 3; j++) {
-    r.panel(ink('#dba468', 'south'), -0.45, 0.17 + j * 0.23, 1.14, 0.19, north + 0.482);
-    for (const s of [-1, 1])
-      r.ball(ink('#f6e2b5'), -0.45 + s * 0.3, 0.17 + j * 0.23, north + 0.49, 0.022, 0.022, 0.018, {
-        seg: 6,
-        rings: 4,
-        m: 'gloss',
-      });
-  }
+  for (let j = 0; j < 3; j++)
+    doorFront(r, -0.45, 0.17 + j * 0.23, north + 0.475, 1.19, 0.202, dye('board', '#bd9874'), {
+      drawer: true,
+    });
   r.box(ink(WOOD_DARK), -0.75, 0.78, north + 0.25, 0.26, 0.32, 0.03, { r: 0.01, rx: -0.15 });
   r.panel(ink('#ffe9c4', 'south'), -0.75, 0.945, 0.2, 0.24, north + 0.292);
   r.cyl(ink('#7c9fd2'), -0.12, 0.78, north + 0.25, 0.08, 0.02, { seg: 10, b: 0.008 });
@@ -316,7 +326,7 @@ function school() {
       [-1.75, y + 0.02],
     ]);
   });
-  // a Pikachu in chalk, and a ball
+  // a Ickatchu in chalk, and a ball
   chalk('#f7e27a', arc(0.2, 2.1, 0.26, 0, TAU, 18));
   chalk('#2f6b50', arc(0.2, 2.1, 0.225, 0, TAU, 18));
   for (const s of [-1, 1]) {
@@ -447,14 +457,14 @@ function school() {
     2.3,
     -1.7,
     PI,
-    'Teacher says a Pokémon you caught yourself listens better than one you were given. My Rattata does not listen at all.',
+    'Teacher says a Sloppymon you caught yourself listens better than one you were given. My Rattata does not listen at all.',
   );
   r.use(
     'Read the blackboard',
     -1.6,
     north,
     'Blackboard',
-    'The five conditions: sleep, poison, paralysis, burn, freeze. Under them, underlined twice: A Pokémon Center cures them all.',
+    'The five conditions: sleep, poison, paralysis, burn, freeze. Under them, underlined twice: A Sloppymon Center cures them all.',
     { h: 3.0 },
   );
   r.use(
@@ -462,7 +472,7 @@ function school() {
     1.5,
     north,
     'Blackboard',
-    'A chalk Pikachu, rather good, and a Poké Ball with a note beside it: Weaken it first!',
+    'A chalk Ickatchu, rather good, and a Sloppy Ball with a note beside it: Weaken it first!',
     { h: 3.0 },
   );
   r.use(
@@ -470,7 +480,7 @@ function school() {
     -1.9,
     -0.6,
     'A pupil’s notebook',
-    '“Page 1. A trainer may carry six Pokémon. The rest wait in storage, at the PC of any Center.”',
+    '“Page 1. A trainer may carry six Sloppymon. The rest wait in storage, at the PC of any Center.”',
     { reach: 1.3, h: 1.1 },
   );
   r.use(
@@ -534,7 +544,7 @@ function plantStand(r, x, z, w) {
           solid: false,
           pot: ['#e8a86b', WHITE, '#7fc8f0'][(i + j) % 3],
           seed: i * 7 + j,
-          n: 6,
+          n: j === 2 ? 5 : 6, // younger starts on the upper tier have one fewer leaf
           bloom: [
             ['#ff8fa0', '#ffffff'],
             ['#ffd45c', '#ff9a4a'],
@@ -556,24 +566,36 @@ function garden() {
   windowN(r, 0, 1.95, 3.2, 1.3, { z: north, bars: 4, curtain: '#8fd08a' });
   r.slab(ink(WOOD), 0, 1.02, north + 0.2, 3.3, 0.2, 0.3, { cr: 0.04, r: 0.02 });
   for (let i = 0; i < 12; i++) {
-    const x = -1.5 + i * 0.27;
-    r.rod(
-      ink('#3f9a52'),
-      [x, 1.2, north + 0.2],
-      [x + (i % 2 ? 0.04 : -0.04), 1.42 + (i % 3) * 0.05, north + 0.22],
-      0.012,
-      { seg: 4, cap: false },
-    );
-    r.ball(
-      ink(['#ff6f7a', '#ffd84a', '#ff9fc4', '#ffffff'][i % 4]),
-      x + (i % 2 ? 0.04 : -0.04),
-      1.44 + (i % 3) * 0.05,
-      north + 0.22,
-      0.075,
-      0.06,
-      0.075,
-      { seg: 6, rings: 4 },
-    );
+    const x = -1.5 + i * 0.27,
+      tip = x + (i % 2 ? 0.04 : -0.04),
+      y = 1.4 + (i % 3) * 0.05;
+    r.rod(dye('leaf', '#577a4b'), [x, 1.2, north + 0.2], [tip, y, north + 0.22], 0.005, {
+      seg: 5,
+      cap: false,
+    });
+    // The open bowl of a poppy: four thin petals with oblique, curled rims. No opaque
+    // sphere in the centre of the garden, and no unnecessary shadow volume behind the rim.
+    r.at(tip, y, north + 0.22, i * 2.4, () => {
+      for (let j = 0; j < 4; j++)
+        r.at(0, 0, 0, (j * PI) / 2, () =>
+          r.put(
+            'matte',
+            [
+              0, 0, 0, -0.028, 0.023, 0.032, 0.028, 0.023, 0.032, -0.023, 0.05, 0.05, 0, 0.043,
+              0.061, 0.023, 0.054, 0.052,
+            ],
+            [
+              0, 1, 0, -0.25, 0.68, -0.68, 0.25, 0.68, -0.68, -0.25, 0.81, -0.51, 0, 0.83, -0.5,
+              0.29, 0.78, -0.5,
+            ],
+            dye('petal', ['#bd685f', '#d4ae64', '#c78392', '#e3decc'][i % 4]),
+            [0, 1, 2, 1, 3, 4, 1, 4, 2, 2, 4, 5],
+            null,
+            { flow: [0, 0.6, 0.8] },
+          ),
+        );
+      r.puck(dye('leaf', '#76613b'), 0, 0.008, 0, 0.009, 0.006, { seg: 6, r: 0 });
+    });
   }
   plantStand(r, -3.3, north + 0.42, 2.6);
   // the potting bench: pots, a sack of soil, a watering can
@@ -741,79 +763,15 @@ function garden() {
   return done(r, { x: 0, z: -1.3 }, m);
 }
 
-// A soft toy: a round head and body with ears; kind picks the Pokémon.
-export function doll(r, x, y, z, kind, s = 1, ry = 0) {
-  r.at(x, y, z, ry, () => {
-    const col = { pikachu: '#f7d038', clefairy: '#ffb3c8', jigglypuff: '#ffb9d0', seel: '#eaf2fb' }[
-        kind
-      ],
-      k = ink(col);
-    r.ball(k, 0, 0.17 * s, 0, 0.16 * s, 0.17 * s, 0.14 * s, { seg: 10, rings: 6 });
-    r.ball(k, 0, 0.42 * s, 0.01 * s, 0.17 * s, 0.15 * s, 0.15 * s, { seg: 12, rings: 7 });
-    for (const q of [-1, 1]) {
-      if (kind === 'pikachu') {
-        r.lathe(
-          k,
-          q * 0.1 * s,
-          0.52 * s,
-          0,
-          [
-            [0.045 * s, 0],
-            [0.03 * s, 0.14 * s, 's'],
-            [0, 0.22 * s],
-          ],
-          { seg: 6, rz: -q * 0.45 },
-        );
-        r.wall(
-          ink('#e8483f', 'south'),
-          arc(q * 0.1 * s, 0.38 * s, 0.035 * s, 0, TAU, 8),
-          0.155 * s,
-        );
-      } else if (kind === 'seel')
-        r.lathe(
-          k,
-          0,
-          0.56 * s,
-          0.02 * s,
-          [
-            [0.03 * s, 0],
-            [0, 0.1 * s],
-          ],
-          { seg: 6 },
-        );
-      else
-        r.lathe(
-          ink(kind === 'clefairy' ? '#b98a6a' : col),
-          q * 0.12 * s,
-          0.52 * s,
-          0,
-          [
-            [0.05 * s, 0],
-            [0, 0.1 * s],
-          ],
-          { seg: 6, rz: -q * 0.5 },
-        );
-      r.wall(
-        ink(DARK, 'south'),
-        arc(q * 0.065 * s, 0.45 * s, (kind === 'jigglypuff' ? 0.035 : 0.02) * s, 0, TAU, 8),
-        0.156 * s,
-      );
-      r.ball(k, q * 0.13 * s, 0.05 * s, 0.06 * s, 0.06 * s, 0.045 * s, 0.08 * s, {
-        seg: 6,
-        rings: 4,
-      });
-    }
-    r.blot(0, 0, 0.2 * s, { a: 0.2, y: 0.006 });
-  });
-}
-// A poster of a Pokémon's face on the far wall.
+export { doll };
+// A poster of a Sloppymon's face on the far wall.
 export function poster(r, x, y, z, kind) {
-  const bg = { pikachu: '#bfe6ff', clefairy: '#fff0c4', jigglypuff: '#d9f2d0', seel: '#ffd0d9' }[
+  const bg = { Ickatchu: '#bfe6ff', clefairy: '#fff0c4', jigglypuff: '#d9f2d0', seel: '#ffd0d9' }[
       kind
     ],
-    col = { pikachu: '#f7d038', clefairy: '#ffb3c8', jigglypuff: '#ffb9d0', seel: '#f4f8fd' }[kind];
+    col = { Ickatchu: '#f7d038', clefairy: '#ffb3c8', jigglypuff: '#ffb9d0', seel: '#f4f8fd' }[kind];
   picture(r, x, y, 1.0, 1.25, { z, frame: WHITE, paper: bg }, (put) => {
-    if (kind === 'pikachu')
+    if (kind === 'Ickatchu')
       for (const s of [-1, 1]) {
         put(col, [
           [s * 0.1, 0.12],
@@ -847,7 +805,7 @@ export function poster(r, x, y, z, kind) {
         arc(s * 0.11, 0.02, kind === 'jigglypuff' ? 0.075 : 0.04, 0, TAU, 12),
       );
       put(WHITE, arc(s * 0.11 + 0.012, 0.035, 0.016, 0, TAU, 8));
-      if (kind === 'pikachu') put('#e8483f', arc(s * 0.2, -0.12, 0.055, 0, TAU, 10));
+      if (kind === 'Ickatchu') put('#e8483f', arc(s * 0.2, -0.12, 0.055, 0, TAU, 10));
     }
     put(DARK, arc(0, -0.1, 0.03, PI, TAU, 8));
   });
@@ -872,7 +830,7 @@ function fanClub() {
       north + 0.006,
     );
   }
-  ['pikachu', 'clefairy', 'jigglypuff', 'seel'].forEach((k, i) =>
+  ['Ickatchu', 'clefairy', 'jigglypuff', 'seel'].forEach((k, i) =>
     poster(r, [-3.9, -2.55, 2.55, 3.9][i], 1.95, north, k),
   );
   // the chairman's armchair, and sofas for the members either side of a low table
@@ -906,10 +864,10 @@ function fanClub() {
   roundTable(r, 0, 0.5, 0.62, 0.42, { top: WHITE, foot: WOOD_DARK });
   r.at(0, 0.42, 0.5, 0, () => teaSet(r, 0, 0, 0));
   // toys everywhere
-  doll(r, -2.9, 0.45, -1.1, 'pikachu', 1.15, PI / 2);
+  doll(r, -2.9, 0.45, -1.1, 'Ickatchu', 1.15, PI / 2);
   doll(r, 2.9, 0.45, -0.2, 'clefairy', 1.15, -PI / 2);
   cabinet(r, -4.0, north + 0.24, 1.5, 1.2, WHITE, (i, x, y, z) =>
-    doll(r, x, y, z, ['pikachu', 'seel', 'clefairy', 'jigglypuff'][i % 4], 0.62),
+    doll(r, x, y, z, ['Ickatchu', 'seel', 'clefairy', 'jigglypuff'][i % 4], 0.62),
   );
   cabinet(r, 4.0, north + 0.24, 1.5, 1.2, WHITE, (i, x, y, z) =>
     i % 2 ? pokeball(r, x, y + 0.1, z, 0.1, { seg: 10 }) : trophy(r, x, y, z, 1.1),
@@ -938,7 +896,7 @@ function fanClub() {
     -1.7,
     1.4,
     0.5,
-    'Clefairy wears a ribbon and the patience of a Pokémon that has been hugged all morning.',
+    'Clefairy wears a ribbon and the patience of a Sloppymon that has been hugged all morning.',
   );
   r.company(
     'Seel',
@@ -977,7 +935,7 @@ function fanClub() {
     -4.0,
     north + 0.24,
     'Toy cabinet',
-    'A doll of every member’s partner, sewn by hand. The Pikachu is the most worn.',
+    'A doll of every member’s partner, sewn by hand. The Ickatchu is the most worn.',
     { h: 1.7 },
   );
   r.use(
@@ -1009,7 +967,7 @@ export function petBed(r, x, z, col, s = 1) {
     ],
     { seg: 16 },
   );
-  r.puck(ink(col), x, 0.06, z, 0.43 * s, 0.12, { r: 0.05, seg: 16 });
+  r.puck(dye('linen', col), x, 0.06, z, 0.43 * s, 0.12, { r: 0.05, seg: 16 });
   r.cyl(ink('#7fc8f0'), x + 0.7 * s, 0, z + 0.25 * s, 0.14 * s, 0.07, {
     rt: 0.17 * s,
     seg: 10,
@@ -1082,7 +1040,7 @@ function memories() {
   r.solid(0, north + 0.28, 3.0, 0.56);
   windowN(r, -3.0, 1.95, 1.1, 1.05, { z: north, curtain: '#b79be0', bars: 2 });
   bookcase(r, 3.2, north + 0.23, 1.7, 1.95, { wood: WOOD, seed: 21 });
-  // beds and bowls for the Pokémon that live here, toys on the rugs
+  // beds and bowls for the Sloppymon that live here, toys on the rugs
   roundRug(r, -2.4, 0.4, 1.5, ['#9a7fc9', '#efe6fb', '#c9b4ea'], { radii: [0.84, 0.48] });
   petBed(r, -2.9, -0.4, '#f7b9c4');
   petBed(r, -2.0, 1.5, '#b9d9f7', 0.85);
@@ -1142,7 +1100,7 @@ function memories() {
     1.75,
     -2.45,
     -0.4,
-    'Every Pokémon is somebody’s whole world. When that somebody is gone, they may come here.',
+    'Every Sloppymon is somebody’s whole world. When that somebody is gone, they may come here.',
   );
   r.company(
     'Cubone',
@@ -1173,7 +1131,7 @@ function memories() {
     0.95,
     north + 0.28,
     'Shelf of remembrance',
-    'Three small portraits, each with flowers and a candle. No names. Mr. Fuji says the Pokémon know who they are.',
+    'Three small portraits, each with flowers and a candle. No names. Mr. Fuji says the Sloppymon know who they are.',
     { h: 2.0 },
   );
   r.use(
@@ -1193,7 +1151,7 @@ function memories() {
     3.2,
     north + 0.23,
     'Bookcase',
-    'Books on the care of Pokémon who have known hard days.',
+    'Books on the care of Sloppymon who have known hard days.',
     { h: 2.2 },
   );
   return done(r, { x: 0, z: -1.9 }, m);

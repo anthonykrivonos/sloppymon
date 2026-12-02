@@ -15,7 +15,6 @@ import {
   faces,
   block,
   slab,
-  pure,
   lit,
   litFrom,
   posts,
@@ -51,8 +50,8 @@ import {
 } from './architecture.js';
 import { flowerBox, posy } from './plants.js';
 
-const CENTER_RED = pure('#e8402f'),
-  MART_BLUE = pure('#2f86e0');
+const CENTER_RED = '#b64337',
+  MART_BLUE = '#3f76a1';
 
 export function gableEnds(g, w, d, h, rise, paint, trim, framed) {
   for (const [x, yaw] of [
@@ -73,7 +72,7 @@ export function dormer(g, x, y, z, col, trim) {
     w = 1.53,
     d = 1.44,
     h = 0.92;
-  box(a, '#fff6e0', 0, h * 0.5, 0, w, h, d);
+  box(a, stock('plaster', '#ddd4c2'), 0, h * 0.5, 0, w, h, d);
   const f = face(a, w, d, 0);
   pane(f, 0, 0.54, 0.58, 0.52, { frame: trim, sash: cream, ledge: false });
   roof(a, 0, h + 0.02, 0, d + 0.23, w + 0.32, 0.67, col, {
@@ -191,15 +190,15 @@ export function lab(g, o) {
     w = 8.5,
     d = 6.64,
     h = 4.07,
-    constTrim = '#3f8f86',
+    constTrim = '#527f75',
     base = '#b5b3a8';
-  block(main, w, d, h, '#fff7e6', constTrim, base);
+  block(main, w, d, h, '#dfd9c8', constTrim, base);
   posts(main, w, d, 0.38, h - 0.38, '#e0d4bb', 0.19);
   const [f, ri, ba, le] = faces(main, w, d);
   for (const [i, fa] of [f, ri, ba, le].entries()) {
-    box(fa, '#7fc4b6', 0, 0.82, 0.07, i % 2 ? d : w, 0.3, 0.13);
+    box(fa, '#83a699', 0, 0.82, 0.07, i % 2 ? d : w, 0.3, 0.13);
   }
-  const roofC = o.override ? o.roof : '#4aa6a0';
+  const roofC = o.override ? o.roof : '#57887f';
   roof(main, 0, h, 0, w + 0.63, d + 0.57, 2.2, roofC, {
     wall: '#fff7e6',
     timberColor: '#3f7f78',
@@ -229,7 +228,7 @@ export function lab(g, o) {
     n = 12,
     roofY = 4.64;
   cyl(a, base, 0, 0.21, 0, r + 0.09, 0.42, n);
-  cyl(a, '#fff7e6', 0, 2.44, 0, r, 4.14, n);
+  cyl(a, stock('plaster', '#dfd9c8'), 0, 2.44, 0, r, 4.14, n);
   cyl(a, constTrim, 0, 1.53, 0, r + 0.035, 0.12, n);
   cyl(a, '#e6dcc2', 0, 3.71, 0, r + 0.045, 0.15, n);
   for (let j = 0; j < n; j++) {
@@ -240,7 +239,11 @@ export function lab(g, o) {
   }
   cyl(a, '#4f8f8a', 0, 4.35, 0, r + 0.19, 0.26, n);
   cyl(a, '#e6c36a', 0, 4.57, 0, r + 0.12, 0.17, n);
-  dome(a, 0, roofY, 0, r + 0.075, 1.9, r + 0.075, '#58b9ae', { slit: true, ribs: true });
+  dome(a, 0, roofY, 0, r + 0.075, 1.9, r + 0.075, '#6a9789', {
+    slit: true,
+    ribs: true,
+    patina: true,
+  });
   cyl(a, brass, 0, 6.58, 0, 0.105, 0.2, 8);
   // Oak's brass telescope, visible in profile over the eastern wall.
   const A = [0.96, 5.55, 0.81],
@@ -259,7 +262,7 @@ export function service(g, kind, o) {
     w = center ? 8.38 : 8.35,
     d = 6.38,
     h = center ? 3.58 : 3.88;
-  // The two signs every trainer knows: a red roof with a Poké Ball, and a blue roof with a blue one.
+  // The two signs every trainer knows: a red roof with a Sloppy Ball, and a blue roof with a blue one.
   const color = o.override ? o.roof : center ? CENTER_RED : MART_BLUE,
     dark = tint(color, ink, 0.45),
     wall = white,
@@ -297,10 +300,10 @@ export function service(g, kind, o) {
       double: true,
     });
     steps(f, 0, 2.4, stone, 2, 0.32);
-    // A red canopy over the doors, and above it the half-round sign with the Poké Ball.
+    // A red canopy over the doors, and above it the half-round sign with the Sloppy Ball.
     box(f, color, 0, 3.12, 0.46, 3.3, 0.16, 0.95);
     box(f, white, 0, 3.02, 0.48, 3.42, 0.08, 1.0);
-    plaque(f, o.label || 'Pokémon Center', 0, 3.09, 0.959, 3.16, 0.28, '#783a31', 0.65);
+    plaque(f, o.label || 'Sloppymon Center', 0, 3.09, 0.959, 3.16, 0.28, '#783a31', 0.65);
     const sign = f.children.length;
     vault(group(f, 0, h + 0.16, 0.3, PI / 2), 0, 0, 0, 0.3, 3.5, 1.72, color);
     vault(group(f, 0, h + 0.16, 0.34, PI / 2), 0, 0, 0, 0.3, 3.06, 1.5, white);
@@ -324,12 +327,12 @@ export function service(g, kind, o) {
     door(f, 0, 1.48, 2.59, { frame: color, wood: '#eef3f5', sash: white, glazed: true });
     steps(f, 0, 1.89, stone, 2, 0.31);
     awning(f, 0, 3.36, w - 0.22, 0.74, color, white, 9);
-    // A white sign board with the blue ball of the Poké Mart.
+    // A white sign board with the blue ball of the Sloppy Mart.
     const sign = f.children.length;
     slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
     box(f, color, 0, h + 0.17, 0.46, 3.0, 0.72, 0.04);
     fieldBall(f, -0.95, h + 0.17, 0.44, 0.26, white, MART_BLUE);
-    letters(f, o.label || 'Poké Mart', 0.32, h + 0.17, 0.5, 1.97, 0.32);
+    letters(f, o.label || 'Sloppy Mart', 0.32, h + 0.17, 0.5, 1.97, 0.32);
     litFrom(f, sign, 0.7);
     // Two wrapped parcels by the door.
     for (let i = 0; i < 2; i++) {

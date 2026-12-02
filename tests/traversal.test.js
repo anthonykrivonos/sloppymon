@@ -72,7 +72,7 @@ test('actual solid-object and shoreline layout connects every mainland door and 
   // Everyone outdoors can be walked up to; on Cinnabar, as with its doors, once Surf is learned.
   const island = towns.find((t) => t.id === 'cinnabar'),
     onIsland = (p) => Math.hypot(p.x - island.x, p.z - island.z) < island.r + 6;
-  // A Pokémon on show stands in its pen and is looked at over the fence, from up to 4 m.
+  // A Sloppymon on show stands in its pen and is looked at over the fence, from up to 4 m.
   for (const p of people) {
     const near = p.species ? 3.8 : 2.2;
     expect(surf(p.x, p.z, near), p.id + ' via Surf').toBe(true);

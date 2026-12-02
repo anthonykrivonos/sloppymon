@@ -6,6 +6,7 @@
 // timber, plaster, tile, glass. No model picks a material of its own.
 import { fieldMaterial } from './surfaces/shader.js';
 import { makeCoat } from './surfaces/coat.js';
+import { prepareMist } from './surfaces/mist.js';
 // Call with {low: world.low, reducedMotion: reduced}. Optional maxLayers, near/far (metres)
 // and extraTriangles cap the expense of every coat together. Values not supplied are retained.
 export { getSurfaceQuality, setSurfaceQuality } from './surfaces/quality.js';
@@ -61,12 +62,13 @@ export function surface(kind = 'clay', { size = 0, finish = 0.5, thin = 0 } = {}
 
 let actors = null,
   rooms = null,
-  shells = null;
+  shells = null,
+  vapour = null;
 const scenery = new Map();
 
 /** The one material of creatures and people. */
 export function actorMaterial() {
-  return (actors ||= fieldMaterial('actors', SURF));
+  return (actors ||= fieldMaterial('actors', SURF, { actor: true }));
 }
 /**
  * The material of buildings and props. With `sight`, whatever comes between the camera and the
@@ -90,8 +92,16 @@ export function roomMaterial() {
  * Set the child's `count` to cap one coat, `visible=false` to skip it entirely. Its draw count
  * also follows distance, projected fibre size, device and this render's remaining triangle budget.
  * A scene can set userData.coatBudget = {triangles, calls, extraTriangles} for tighter limits.
+ * This is the actor kit's post-fusion hook: a mist-tagged joint also gets a separate gas veil.
+ * The veil isn't a fur shell, so a mist-only joint still returns null.
  */
 export function coat(mesh, layers = 12) {
+  prepareMist(
+    mesh,
+    layers,
+    SURF.mist,
+    () => (vapour ||= fieldMaterial('vapour', SURF, { actor: true, vapour: true })),
+  );
   return makeCoat(
     mesh,
     layers,

@@ -62,12 +62,12 @@ function stagedSave(q) {
   } else if (league)
     s.flags.leagueStep = Math.max(0, Math.min(LEAGUE.length - 1, num('league', 0)));
   const level = num('level', 12),
-    party = (q.get('party') || 'Pikachu')
+    party = (q.get('party') || 'Ickatchu')
       .split(',')
       .slice(0, 6)
       .map((name) => createMonster(name, level))
       .filter(Boolean);
-  s.party = party.length ? party : [createMonster('Pikachu', level)];
+  s.party = party.length ? party : [createMonster('Ickatchu', level)];
   for (const mon of s.party)
     for (const list of [s.dex.seen, s.dex.caught])
       if (!list.includes(mon.species)) list.push(mon.species);

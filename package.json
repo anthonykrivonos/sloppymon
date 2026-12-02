@@ -2,7 +2,7 @@
   "name": "kanto-yellow-field-edition",
   "version": "1.0.0",
   "private": true,
-  "description": "An unofficial, handcrafted 3D Pokémon Yellow browser adventure.",
+  "description": "An unofficial, handcrafted 3D Sloppymon Yellow browser adventure.",
   "type": "module",
   "scripts": {
     "dev": "bun tools/serve.js --dev",

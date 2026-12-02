@@ -1,0 +1,564 @@
+/* Town Map, PC, Mart and system screens. */
+.pk-pc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(140px, 1fr);
+  gap: 12px;
+}
+.pk-pc-box {
+  border: 3px solid #496882;
+  background: #e3eee8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pk-pc-box header,
+.pk-map-display header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #41667e;
+  color: white;
+  padding: 6px 10px;
+  font-size: 0.86em;
+  letter-spacing: 0.08em;
+}
+.pk-pc-box header button {
+  color: white;
+  font-size: 0.8em;
+  min-width: 34px;
+  min-height: 26px;
+  text-align: center;
+}
+.pk-pc-box header button:disabled {
+  color: #becbd0;
+}
+.pk-box-grid {
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  background: #d4e4d7;
+}
+.pk-ui .pk-cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1.13;
+  border: 2px solid #92ab9d;
+  border-radius: 6px;
+  background: #e4ece0;
+}
+.pk-cell > span {
+  position: absolute;
+  inset: 0;
+}
+.pk-cell.empty i {
+  height: 5px;
+  width: 5px;
+  border-radius: 50%;
+  background: #aabaa9;
+}
+.pk-cell.chosen {
+  background: #ffedb4;
+  border-color: #92782d;
+}
+.pk-pc-box > p {
+  padding: 7px 10px;
+  font-size: 0.8em;
+  min-height: 2.3em;
+}
+.pk-pc-party h3 {
+  font-size: 0.85em;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 2px solid #c1cbd1;
+  padding-bottom: 3px;
+}
+.pk-pc-party small {
+  font-size: 0.78em;
+}
+.pk-pc-party .pk-row {
+  width: 100%;
+  min-height: 38px;
+  padding-left: 1.25em;
+}
+.pk-pc-party .pk-row > span {
+  gap: 6px;
+}
+.pk-pc-mini {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+.pk-pc-party .chosen {
+  background: #e5ebeb;
+}
+.pk-pc-party .pk-current {
+  background: #ffe797;
+}
+.pk-pc-transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-top: 2px solid var(--line);
+  margin-top: 12px;
+  padding-top: 9px;
+}
+.pk-pc-transfer > div {
+  display: grid;
+  grid-template-columns: 1fr minmax(125px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.pk-pc-transfer label,
+.pk-map-choice label {
+  font-size: 0.8em;
+  font-weight: 800;
+}
+.pk-body select {
+  font: 650 0.85em var(--font);
+  border: 2px solid #84939f;
+  color: #253447;
+  border-radius: 6px;
+  background: #fffef7;
+  min-width: 0;
+  min-height: 35px;
+  padding: 4px 8px;
+}
+.pk-sheet[data-page='shop'],
+.pk-sheet[data-page='save'],
+.pk-sheet[data-page='settings'] {
+  width: min(640px, 100%);
+}
+.pk-sheet[data-page='shop'] .pk-sheet-head {
+  background: #397e97;
+}
+.pk-shop-money {
+  margin-left: auto;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #eaf3e3;
+  border: 2px solid #5c796a;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-weight: 860;
+  font-size: 0.75em;
+}
+.pk-shop-money strong {
+  font-size: 1.36em;
+}
+.pk-body .pk-question {
+  font-size: 1.2em;
+  line-height: 1.35;
+  margin: 8px 0 12px;
+}
+.pk-shop-list {
+  border-block: 2px solid #cad3d4;
+  padding: 5px 0;
+}
+.pk-shop-list .pk-row {
+  width: 100%;
+}
+.pk-shop-list .pk-row > span {
+  width: 100%;
+}
+.pk-shop-list .pk-row small {
+  margin-left: auto;
+}
+.pk-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.pk-product > div {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  border: 2px solid #95afbd;
+  background: #e2edf0;
+}
+.pk-product > div .fu-icon {
+  width: 30px;
+  height: 30px;
+}
+.pk-product strong,
+.pk-product small {
+  display: block;
+}
+.pk-product small,
+.pk-total {
+  font-size: 0.85em;
+}
+.pk-quantity,
+.pk-total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.pk-quantity > span,
+.pk-total > b {
+  margin-right: auto;
+}
+.pk-total {
+  justify-content: space-between;
+}
+.pk-total > b {
+  margin: 0;
+}
+.pk-quantity > b {
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: center;
+}
+.pk-ui .pk-quantity button {
+  min-width: 37px;
+  font-size: 1em;
+}
+.pk-save-summary,
+.pk-key-legend {
+  margin: 12px 0;
+  padding: 8px 13px;
+  background: #e8eeea;
+  border-block: 2px solid #b5c6c5;
+}
+.pk-save-summary > div,
+.pk-key-legend > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  gap: 10px;
+}
+.pk-save-summary dt,
+.pk-key-legend dt {
+  color: #505d69;
+  font-size: 0.8em;
+}
+.pk-save-summary dd,
+.pk-key-legend dd {
+  margin: 0;
+  text-align: right;
+}
+.pk-save-choices {
+  display: flex;
+  gap: 7px;
+  justify-content: flex-end;
+}
+.pk-save-choices button {
+  min-width: 80px;
+}
+.pk-option {
+  border: 0;
+  border-bottom: 2px solid #c5cdd0;
+  padding: 5px 0 12px;
+  margin: 0 0 10px;
+  min-width: 0;
+}
+.pk-option legend {
+  font-size: 0.86em;
+  font-weight: 850;
+  padding: 0;
+}
+.pk-option > div {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.pk-option .on {
+  background: var(--yellow);
+}
+.pk-key-legend dd {
+  font-size: 0.79em;
+}
+.pk-sheet[data-page='map'] {
+  width: min(990px, 100%);
+}
+.pk-sheet[data-page='map'] .pk-sheet-head {
+  background: #426f61;
+}
+.pk-town-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(155px, 0.85fr);
+  gap: 15px;
+}
+.pk-map-display {
+  overflow: hidden;
+  border: 3px solid #4f7381;
+  border-radius: 10px;
+  background: #e5efed;
+  min-width: 0;
+}
+.pk-map-display header {
+  font-size: 0.75em;
+}
+.pk-map-display header span {
+  font-size: 0.77em;
+}
+.fu-at-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fu-at-town {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.fu-at-town:focus {
+  outline: none !important;
+}
+.fu-at-town.pk-current rect,
+.fu-at-town:focus-visible rect {
+  stroke: #f0a733;
+  stroke-width: 3px;
+}
+.fu-at-label {
+  font:
+    750 11px ui-rounded,
+    system-ui,
+    sans-serif;
+  fill: #273f49;
+  stroke: #e3ebcb;
+  stroke-width: 2.7px;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.pk-map-display footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 5px;
+  background: #ebf2e6;
+  font-size: 0.65em;
+}
+.pk-map-display footer span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.pk-map-display footer i {
+  border: 1px solid #485d64;
+  width: 8px;
+  height: 8px;
+  background: #f5f7e3;
+  border-radius: 2px;
+}
+.pk-map-display footer .you {
+  background: #194d8a;
+  border-radius: 50%;
+}
+.pk-map-display footer .yes {
+  background: #d64a50;
+}
+.pk-map-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 9px;
+}
+.pk-map-choice select {
+  width: 100%;
+}
+.pk-map-choice p {
+  font-size: 0.96em;
+}
+.pk-map-choice small {
+  font-size: 0.72em;
+  color: #526476;
+}
+.pk-field-open button {
+  height: 34px;
+  box-shadow: 0 2px #29374555;
+}
+.pk-edition {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pk-start-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #222a39;
+  color: white;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.11em;
+}
+.pk-start-hint kbd {
+  color: var(--yellow);
+}
+.pk-title-copy {
+  top: 49%;
+  transform: translateY(-50%);
+}
+.pk-title h1 {
+  filter: drop-shadow(0 4px 1px #20263499);
+  line-height: 0.9;
+}
+.pk-title h1 span {
+  color: #fffaf0;
+  font-weight: 920;
+}
+.pk-title h1 strong {
+  color: #ffda50;
+  font-weight: 920;
+  -webkit-text-stroke: 1.1px #554529;
+  paint-order: stroke fill;
+}
+.pk-title-choices {
+  box-shadow:
+    0 4px #1a203c76,
+    inset 0 0 0 2px #c2ced4;
+}
+.pk-title .pk-title-choices .pk-current {
+  background: #ffda60;
+}
+.pk-ui .pk-placeboard {
+  transition: none;
+}
+@media (max-width: 650px) {
+  .pk-pc-layout {
+    grid-template-columns: minmax(0, 1.7fr) minmax(98px, 1fr);
+    gap: 5px;
+  }
+  .pk-box-grid {
+    padding: 5px;
+    gap: 2px;
+  }
+  .pk-pc-box header {
+    padding: 2px;
+    font-size: 11px;
+  }
+  .pk-pc-box header button {
+    min-width: 23px;
+    min-height: 22px;
+  }
+  .pk-pc-party .pk-row {
+    min-height: 29px;
+    padding: 2px 2px 2px 11px;
+    font-size: 10px;
+  }
+  .pk-pc-party .pk-row > span {
+    gap: 2px;
+  }
+  .pk-pc-mini {
+    width: 19px;
+    height: 22px;
+  }
+  .pk-pc-transfer > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px;
+  }
+  .pk-pc-transfer label {
+    grid-column: 1/-1;
+  }
+  .pk-pc-transfer select {
+    max-width: 100%;
+    font-size: 12px;
+  }
+  .pk-pc-box > p {
+    font-size: 10px;
+  }
+  .pk-town-layout {
+    display: block;
+  }
+  .pk-map-choice {
+    margin-top: 9px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  .pk-map-choice label {
+    grid-column: 1/-1;
+  }
+  .pk-map-choice select {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .pk-map-choice .pk-chip {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .pk-map-choice p,
+  .pk-map-choice small {
+    grid-column: 1/-1;
+  }
+  .pk-map-choice small {
+    font-size: 10px;
+  }
+  .pk-start-hint {
+    font-size: 9px;
+    margin-top: 7px;
+  }
+  .pk-title-copy {
+    transform: none;
+    top: auto;
+    bottom: 7%;
+  }
+  .pk-title-choices button {
+    min-height: 34px;
+  }
+  .pk-option .pk-chip {
+    min-height: 34px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .pk-title-copy {
+    transform: none;
+    top: 8%;
+    bottom: auto;
+  }
+  .pk-title-choices button {
+    min-height: 22px;
+  }
+  .pk-start-hint {
+    margin-top: 3px;
+  }
+  .pk-ui .pk-title-copy h1 span {
+    font-size: 40px;
+  }
+  .pk-ui .pk-title-copy h1 strong {
+    font-size: 51px;
+  }
+  .pk-party-grid .pk-party-slot {
+    min-height: 43px;
+  }
+  .pk-party-art {
+    width: 32px;
+    height: 32px;
+  }
+  .pk-party-grid .pk-party-slot.empty {
+    min-height: 35px;
+  }
+  .pk-party-copy > strong {
+    font-size: 14px;
+  }
+  .pk-party-copy > small {
+    font-size: 8px;
+  }
+  .pk-pc-layout {
+    grid-template-columns: 1.6fr 1fr;
+  }
+  .pk-cell {
+    max-height: 46px;
+  }
+  .pk-dex-ledger {
+    height: 40vh;
+    min-height: 115px;
+  }
+}

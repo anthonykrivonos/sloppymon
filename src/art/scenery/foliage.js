@@ -13,64 +13,170 @@ export function twig(S, p, m, q, width, tip, n, bark) {
   S.use('bark', { size: Math.min(0.054, Math.max(0.009, width * 0.14)) });
   limb(S, [p, m, q], [width, width * 0.72, tip], n, (t, d) => bark(0.39 + 0.2 * t + 0.16 * d[1]));
 }
-// A pointed, oval blade, rolled about a midrib. Six outline vertices make a closed shoulder
-// and four triangles; each corner has a different tangent-plane normal, not a flat paper face.
-export function lamina(S, p, a, L, W, lift, roll, paint, tone) {
+// Three tapered sides suffice for a far bough. Its shoulder stays at its elbow; both ends
+// land at the same points as the round member used near the player. No camera-facing cards.
+export function farTwig(S, p, m, q, width, bark) {
+  const t = unit(minus(q, p)),
+    u = unit([-t[2], 0, t[0]]),
+    v = [t[1] * u[2], t[2] * u[0] - t[0] * u[2], -t[1] * u[0]];
+  S.use('bark', { size: 0.025 });
+  const a = S.point(
+      p,
+      t.map((x) => -x),
+      bark(0.36),
+      t,
+    ),
+    b = S.point(q, t, bark(0.54), t),
+    ring = [];
+  for (let j = 0; j < 3; j++) {
+    const angle = (TAU * j) / 3,
+      normal = u.map((x, k) => x * Math.cos(angle) + v[k] * Math.sin(angle));
+    ring.push(S.point(along3(m, normal, width * 0.8), normal, bark(0.44 + 0.11 * normal[1]), t));
+  }
+  for (let j = 0; j < 3; j++) {
+    const k = (j + 1) % 3;
+    S.tri(a, ring[k], ring[j]);
+    S.tri(b, ring[j], ring[k]);
+  }
+}
+// An asymmetric, cupped blade. Roll, lay, and normal change along its length. The terminal
+// oak leaves also have a lobed edge; use simpler outlines for overlapped leaves farther in.
+export function lamina(S, p, a, L, W, lift, roll, paint, tone, simple = false) {
   const dx = Math.cos(a),
-    dz = Math.sin(a),
-    d = unit([dx, lift, dz]);
-  const at = (u, v, h, light) => {
+    dz = Math.sin(a);
+  const at = (u, v, h, light, vein = false) => {
     const bend = lift - 0.78 * u,
-      side = ((roll + 0.48 * v) * W) / L;
-    const n = unit([-bend * dx - side * dz, 1, -bend * dz + side * dx]);
+      twist = roll + 0.31 * (u - 0.45),
+      slope = twist - 0.38 * v,
+      d = unit([dx, bend, dz]),
+      n = unit([-bend * dx + slope * dz, 1, -bend * dz - slope * dx]);
     return S.point(
       [
         p[0] + dx * L * u - dz * v * W,
-        p[1] + L * (lift * u - 0.39 * u * u) + W * (h + roll * v),
+        p[1] + L * (lift * u - 0.39 * u * u) + W * (h + twist * v),
         p[2] + dz * L * u + dx * v * W,
       ],
       n,
-      paint(light),
+      vein ? paint(Math.min(1, light + 0.34)) : paint(light),
       d,
     );
   };
-  const b = at(0, 0, 0, tone - 0.13),
-    l = at(0.28, 0.86, -0.09, tone - 0.04),
-    r = at(0.27, -0.76, -0.1, tone - 0.09),
-    l2 = at(0.61, 1, -0.035, tone + 0.04),
-    r2 = at(0.71, -0.91, -0.1, tone + 0.03),
-    tip = at(1, 0, 0, tone + 0.14);
-  S.tri(b, l, r);
-  S.quad(l, l2, r2, r);
-  S.tri(l2, tip, r2);
+  const b = at(0, 0, 0, tone - 0.13);
+  // A leaf seen edge-on or tucked into a spray needs no second pair of shoulders.
+  if (simple === true) {
+    const l = at(0.46, 1, -0.07, tone - 0.04),
+      r = at(0.56, -0.95, -0.08, tone + 0.02),
+      t = at(1, 0, 0, tone + 0.14);
+    S.tri(b, l, r);
+    S.tri(l, t, r);
+    return;
+  }
+  const l = at(0.3, 0.92, -0.12, tone - 0.07),
+    r = at(0.34, -0.94, -0.15, tone - 0.11),
+    r2 = at(0.68, -0.72, -0.07, tone + 0.01),
+    tip = at(1, 0.11, 0, tone + 0.08);
+  if (simple === 'fold') {
+    // Three faces, with an asymmetric shoulder and a cupped flank instead of a diamond.
+    S.tri(b, l, r);
+    S.tri(l, r2, r);
+    S.tri(l, tip, r2);
+  } else {
+    const l2 = at(0.63, 0.91, -0.055, tone + 0.02);
+    const edge =
+      simple === 'lobes'
+        ? [
+            b,
+            at(0.17, 0.59, -0.08, tone - 0.09),
+            at(0.23, 0.45, -0.04, tone - 0.02),
+            l,
+            at(0.5, 0.66, -0.035, tone + 0.02),
+            l2,
+            at(0.74, 0.56, -0.04, tone + 0.06),
+            tip,
+            r2,
+            at(0.54, -0.68, -0.06, tone + 0.01),
+            at(0.42, -1, -0.1, tone - 0.07),
+            r,
+          ]
+        : [b, l, l2, tip, r2, r];
+    if (simple === 'lobes' || simple === 'vein') {
+      // A pale midrib within the blade (not a decal). Its two flanks meet the curled edges;
+      // the width pinches to zero at both the petiole and the tip.
+      const left = at(0.51, 0.036, 0.15, tone + 0.1),
+        right = at(0.51, -0.036, 0.15, tone + 0.08),
+        split = edge.indexOf(tip);
+      for (let i = 0; i < edge.length; i++)
+        S.tri(i < split ? left : right, edge[i], edge[(i + 1) % edge.length]);
+      const vl = at(0.51, 0.036, 0.15, tone, true),
+        vr = at(0.51, -0.036, 0.15, tone, true);
+      S.tri(b, vl, vr);
+      S.tri(vl, tip, vr);
+    } else {
+      const mid = at(0.52, 0, 0.14, tone + 0.14);
+      for (let j = 0; j < edge.length; j++) S.tri(mid, edge[j], edge[(j + 1) % edge.length]);
+    }
+  }
 }
 // A branching terminal shoot. Leaves share points of attachment in small alternating sprays,
 // not a spherical crown surface. The distant version replaces a spray, not a tree, by a blade.
-export function leafyShoot(S, q, a, R, r, leaf, shade, far, birch = false) {
-  const dirs = far ? 3 : 5;
-  S.use('leaf', { size: birch ? 0.045 : 0.09, thin: 0.88 });
+export function leafyShoot(S, q, a, R, r, leaf, shade, far, birch = false, oak = false) {
+  const dirs = far ? 3 : 4,
+    high = q[1] > 4.05;
+  S.use('leaf', { size: birch ? 0.055 : 0.105, thin: 0.81 });
   for (let h = 0; h < dirs; h++) {
     const ang = a + h * 2.39996 + r() * 0.42,
-      dy = (r() - 0.52) * R * 0.75,
-      reach = R * (0.26 + 0.3 * r()),
-      base = along(q, ang, dy, reach),
-      l = R * (far ? 0.98 : birch ? 0.46 : 0.51);
-    for (let j = 0; j < (far ? 1 : 5); j++) {
-      const az = ang + (j % 2 ? 1 : -1) * (0.45 + 1.18 * r()),
-        u = (j + 0.35) / 5,
-        p = along(base, ang, u * (0.22 * R), u * 0.39 * R),
-        len = l * (0.86 + 0.34 * r()),
-        tone = shade + (0.28 * dy) / R + 0.2 * r() - 0.08;
+      rise = (r() - 0.4) * R * 0.52,
+      reach = R * (0.52 + 0.39 * r()),
+      branch = (u) => along(q, ang, rise * u + (high ? 0 : 0.09 * R * Math.sin(PI * u)), reach * u),
+      count = far ? 1 : 4,
+      l = far ? R * 0.99 : Math.min(birch ? 0.33 : 0.47, R * (birch ? 0.4 : 0.46));
+    if (!far) {
+      // The alternating leaves actually meet this tapering green shoot back at the bough.
+      const u = [-Math.sin(ang), 0, Math.cos(ang)],
+        d = unit([Math.cos(ang), rise / reach, Math.sin(ang)]),
+        pt = (t, s) =>
+          S.point(
+            along3(branch(t), u, s * 0.009 * R * (1 - 0.84 * t)),
+            [0, 1, 0],
+            leaf(shade - 0.12),
+            d,
+          ),
+        a = pt(0, -1),
+        b = pt(0, 1),
+        tip = pt(1, 0);
+      if (high) S.tri(a, b, tip);
+      else {
+        const c = pt(0.54, -1),
+          e = pt(0.54, 1);
+        S.quad(a, b, e, c);
+        S.tri(c, e, tip);
+      }
+    }
+    for (let j = 0; j < count; j++) {
+      const az = ang + (j % 2 ? 1 : -1) * (0.38 + 0.95 * r()),
+        u = far ? 0.62 : (j + 0.56) / count,
+        p = branch(u),
+        len = l * (0.84 + 0.31 * r()),
+        tone = shade + (0.22 * rise) / R + 0.26 * r() - 0.08 + 0.07 * u;
       lamina(
         S,
         p,
         az,
         len,
-        len * (far ? 0.51 : birch ? 0.31 : 0.36),
-        0.12 + (r() - 0.36) * 1.58,
-        (r() - 0.5) * 1.65,
+        len * (far ? 0.51 : birch ? 0.36 : 0.34),
+        0.25 + (r() - 0.32) * 1.22,
+        (r() - 0.5) * 1.4,
         leaf,
         tone,
+        far || (high && j < 2)
+          ? true
+          : high
+            ? 'fold'
+            : oak && j === 3 && (h === 0 || h === 2)
+              ? 'lobes'
+              : (j === 3 && h % 2 === 0) || (oak && j === 2 && q[1] < 3.8)
+                ? 'vein'
+                : 'fold',
       );
     }
   }
@@ -89,7 +195,7 @@ export function fan(S, p, a, L, W, rise, hang, leaf, rd, shade, far = false, nee
     p[2] + dz * L * u + side[2] * v,
   ];
   S.use('leaf', { size: needle ? 0.043 : 0.076, thin: needle ? 0.66 : 0.9 });
-  const n = far ? 3 : 5,
+  const n = far ? 2 : needle ? 4 : 5,
     root = S.point(p, unit([-dx * rise, 1, -dz * rise]), leaf(shade - 0.19), stem),
     belly = S.point(
       at(0.53, 0, W * 0.45),

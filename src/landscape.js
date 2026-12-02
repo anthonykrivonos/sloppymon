@@ -114,8 +114,11 @@ export function createLandscape(scene, low = false) {
       // The shadows follow the camera that draws this frame.
       const daylight = daylightOf(scene),
         look = daylight ? daylight.look : noon;
-      if (daylight) daylight.cover(camera, x, height(x, z), z);
-      else {
+      if (daylight) {
+        const y = height(x, z);
+        daylight.cover(camera, x, y, z);
+        daylight.weather(x, y, z, reduced ? 40 : clock);
+      } else {
         noon.sunAt.copy(sun);
         noon.glowAt.copy(sun);
         noon.level.setScalar(0.34 + 0.66 * day);

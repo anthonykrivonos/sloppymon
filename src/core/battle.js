@@ -26,7 +26,7 @@ import {
 
 const LOG_LIMIT = 24;
 // A turn is reported as lines of text. For a view that acts the turn out, each line may also say
-// what happened (a move, a faint, a Pokémon sent out, a thrown ball) and how both sides stood
+// what happened (a move, a faint, a Sloppymon sent out, a thrown ball) and how both sides stood
 // just after it. The rules never read these notes; they only write them.
 const notes = new WeakMap();
 const seen = (m) =>
@@ -345,7 +345,7 @@ function victory(state, b, lines) {
     if (t.flag) state.flags[t.flag] = true;
     if (t.challenger && !state.beaten.includes(t.id)) {
       state.beaten.push(t.id);
-      // Some hand over a Pokémon to whoever beats them, once.
+      // Some hand over a Sloppymon to whoever beats them, once.
       if (t.gift) {
         const mon = createMonster(t.gift.species, t.gift.level),
           where = joinParty(state, mon);
@@ -356,7 +356,7 @@ function victory(state, b, lines) {
     }
     if (t.id === 'jessie') {
       state.flags.flute = true;
-      lines.push('The Rockets dropped a Poké Flute! Look for the sleeping Snorlax.');
+      lines.push('The Rockets dropped a Sloppy Flute! Look for the sleeping Snorlax.');
     }
     const step = LEAGUE.findIndex((entry) => entry.id === t.id);
     if (step >= 0) {
@@ -501,10 +501,10 @@ export function battleAction(state, command, rng = Math.random) {
     return outcome(b, ['You and your partner got away safely.'], 'fled');
   }
   if (command.type === 'ball') {
-    if (b.trainer) return message('That Pokémon already has a Trainer. No ball was used.');
+    if (b.trainer) return message('That Sloppymon already has a Trainer. No ball was used.');
     if (!state.flags.dex)
-      return message('Deliver the Viridian Mart parcel to Oak for your Pokédex and Poké Balls.');
-    if (state.bag.balls < 1) return message('No Poké Balls left. Buy more at a Poké Mart.');
+      return message('Deliver the Viridian Mart parcel to Oak for your Sloppydex and Sloppy Balls.');
+    if (state.bag.balls < 1) return message('No Sloppy Balls left. Buy more at a Sloppy Mart.');
     state.bag.balls--;
     b.turn++;
     // One roll decides the catch. How near a failed roll came says how often the ball rocks

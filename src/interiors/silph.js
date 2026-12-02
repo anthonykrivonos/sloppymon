@@ -2,8 +2,21 @@
 // Master Ball on it, lifts, a locked security door, warp tiles, and Rocket banners on the wall.
 import { Room, PI, TAU, arc, roundRect, pill } from './kit.js';
 import { shell, tiles, ink, FLOOR } from './shell.js';
-import { plant, sofa, roundTable, doormat, pool, pokeball, WHITE } from './props.js';
+import {
+  plant,
+  sofa,
+  roundTable,
+  doormat,
+  pool,
+  pokeball,
+  windowN,
+  showcase,
+  terminal,
+  WHITE,
+} from './props.js';
 import { desk } from './lab.js';
+import { stairwell } from './homes.js';
+import { fighters } from './trainers.js';
 
 const TEAL = '#35a89c',
   STEEL = '#c9d4e0',
@@ -31,53 +44,19 @@ export function logo(put, x, y, R, col = TEAL, bg = WHITE) {
     { concave: true },
   );
 }
+import { standard } from './standards.js';
 // Team Rocket's R, on a black banner.
 export function rocketBanner(r, x, y0, y1, z, w) {
-  r.wall(
-    ink('#2a2c36', 'south'),
-    [
-      [x - w / 2, y0 + 0.25],
-      [x, y0],
-      [x + w / 2, y0 + 0.25],
-      [x + w / 2, y1],
-      [x - w / 2, y1],
-    ],
-    z + 0.006,
-    { concave: true },
-  );
-  const cy = (y0 + y1) / 2 + 0.15,
-    s = w * 0.36,
-    red = ink('#e8323f', 'south'),
-    q = (pts, f) => r.wall(red, pts, z + 0.008, f);
-  q([
-    [x - s * 0.7, cy - s],
-    [x - s * 0.3, cy - s],
-    [x - s * 0.3, cy + s],
-    [x - s * 0.7, cy + s],
-  ]);
-  q(
-    arc(x - s * 0.3, cy + s * 0.45, s * 0.55, -PI / 2, PI / 2, 10).concat(
-      arc(x - s * 0.3, cy + s * 0.45, s * 0.2, PI / 2, -PI / 2, 6),
-    ),
-    { concave: true },
-  );
-  q([
-    [x - s * 0.3, cy],
-    [x + s * 0.05, cy],
-    [x + s * 0.75, cy - s],
-    [x + s * 0.35, cy - s],
-  ]);
-  r.box(ink('#8e99a6', 'south'), x, y1 - 0.03, z + 0.04, w + 0.16, 0.06, 0.06, {
-    r: 0.02,
-    m: 'gloss',
-  });
+  standard(r, x, y0, y1, z, w, '#343a39', 'rocket');
 }
 // A lift: two steel doors, a call button, the floor lamps above.
 export function lift(r, x, z) {
-  r.box(ink(IRON, 'south'), x, 0, z + 0.04, 1.7, 2.5, 0.08, { r: 0.02 });
+  r.box(ink(IRON, 'south'), x, 0, z + 0.04, 1.7, 2.5, 0.08, { r: 0.008, stock: 'brushed' });
   for (const s of [-1, 1])
     r.box(ink(STEEL, 'south'), x + s * 0.37, 0.04, z + 0.07, 0.7, 2.2, 0.06, {
-      r: 0.012,
+      stock: 'brushed',
+      flow: [0, 1, 0],
+      r: 0.009,
       m: 'gloss',
     });
   r.panel(ink('#2a3340', 'south'), x, 2.36, 1.0, 0.16, z + 0.082);
@@ -99,12 +78,20 @@ export function lift(r, x, z) {
     z + 0.058,
     { m: 'glow' },
   );
-  r.rect(ink(IRON, 'up'), x, z + 0.5, 1.6, 0.7, FLOOR + 0.003);
+  r.rect(ink(IRON, 'up'), x, z + 0.5, 1.6, 0.7, FLOOR + 0.003, { stock: 'brushed' });
+  for (let i = 0; i < 5; i++)
+    r.rect(ink('#555e62'), x, z + 0.13 + i * 0.024, 1.54, 0.007, FLOOR + 0.004, {
+      stock: 'rubber',
+    });
 }
 // The security door, shut: it wants a Card Key.
 export function vaultDoor(r, x, z) {
   r.box(ink(IRON, 'south'), x, 0, z + 0.04, 1.5, 2.4, 0.08, { r: 0.02 });
-  r.box(ink('#7d8fa6', 'south'), x, 0.04, z + 0.08, 1.2, 2.2, 0.06, { r: 0.015, m: 'gloss' });
+  r.box(ink('#7d8fa6', 'south'), x, 0.04, z + 0.08, 1.2, 2.2, 0.06, {
+    r: 0.008,
+    stock: 'brushed',
+    flow: [0, 1, 0],
+  });
   for (let i = 0; i < 6; i++)
     r.wall(
       ink(i % 2 ? '#2c313b' : '#f7cf3d', 'south'),
@@ -154,8 +141,8 @@ export function warp(r, x, z) {
   r.glow(ink('#7df2e6', 'raw'), x, 0.6, z, 0.55, { k: 0.16, rz: 1.1 });
 }
 
-/** Silph Co. */
-export function silph() {
+// The top floor: the president's office, where Jessie and James have him at his desk.
+function office() {
   const r = new Room(),
     north = -5.3,
     hw = 7;
@@ -176,70 +163,10 @@ export function silph() {
     cols: ['#eef2f6', '#dde5ed'],
     grout: '#bccad8',
   });
-  doormat(r, NAVY, { edge: '#dfeaf5' });
   r.box(ink(TEAL, 'south'), 0, 4.2, north + 0.012, hw * 2, 0.1, 0.024, { r: 0 });
 
   // the window over the city
-  const wx = 3.3,
-    y0 = 1.35,
-    y1 = 3.85,
-    wz = north + 0.05,
-    top = ink('#7fc8ff', 'raw', 1.2),
-    low = ink('#e6f6ff', 'raw', 1.3);
-  r.box(ink(WHITE, 'south'), 0, y0 - 0.08, north + 0.03, wx * 2 + 0.16, y1 - y0 + 0.16, 0.06, {
-    r: 0.02,
-  });
-  r.wall(
-    top,
-    [
-      [-wx, y0],
-      [wx, y0],
-      [wx, y1],
-      [-wx, y1],
-    ],
-    wz + 0.012,
-    { m: 'glow', cols: [low, low, top, top] },
-  );
-  [
-    [-3.0, 0.9, 1.5],
-    [-2.2, 0.7, 2.1],
-    [-1.6, 0.6, 1.2],
-    [-0.9, 0.8, 1.8],
-    [0, 0.9, 1.0],
-    [0.8, 0.6, 2.2],
-    [1.5, 0.8, 1.4],
-    [2.3, 0.7, 1.9],
-    [2.95, 0.6, 1.1],
-  ].forEach(([x, w, h], i) => {
-    r.wall(
-      ink(['#9db8d6', '#b6cbe2', '#89a7ca'][i % 3], 'raw', 1.1),
-      [
-        [x - w / 2, y0],
-        [Math.min(wx, x + w / 2), y0],
-        [Math.min(wx, x + w / 2), y0 + h],
-        [x - w / 2, y0 + h],
-      ],
-      wz + 0.014,
-      { m: 'glow' },
-    );
-    for (let j = 0; j < Math.floor(h / 0.3) - 1; j++)
-      r.wall(
-        ink('#f4fbff', 'raw', 1.5),
-        [
-          [x - w / 2 + 0.1, y0 + 0.24 + j * 0.3],
-          [Math.min(wx, x + w / 2) - 0.1, y0 + 0.24 + j * 0.3],
-          [Math.min(wx, x + w / 2) - 0.1, y0 + 0.32 + j * 0.3],
-          [x - w / 2 + 0.1, y0 + 0.32 + j * 0.3],
-        ],
-        wz + 0.016,
-        { m: 'glow' },
-      );
-  });
-  for (let i = 1; i < 5; i++)
-    r.box(ink(WHITE, 'south'), -wx + (i * wx * 2) / 5, y0, north + 0.07, 0.06, y1 - y0, 0.04, {
-      r: 0,
-    });
-  r.glow(ink('#dff3ff', 'raw'), 0, 2.6, north + 0.2, 3.4, { k: 0.1, rz: 1.8 });
+  windowN(r, 0, 2.6, 6.6, 2.5, { z: north, outlook: 2, bars: 5, cross: false, frame: '#8e9b9a' });
   rocketBanner(r, -4.0, 1.5, 3.9, north, 1.0);
   rocketBanner(r, 4.0, 1.5, 3.9, north, 1.0);
   lift(r, -5.75, north);
@@ -368,22 +295,32 @@ export function silph() {
     'They marched the president up to his office and took the lift keys. Those two at his desk are not staff, whatever their badges say.',
   );
   r.company(
-    'Receptionist',
+    'Secretary',
     'beauty',
     -4.2,
     2.05,
     0,
-    'Welcome to Silph Co. All appointments are cancelled today. And tomorrow. Please do not ask me why.',
+    'The president’s diary is cancelled today. And tomorrow. Those two walked in as if they owned the place. Please do something.',
   );
   r.company(
-    'Rocket grunt',
-    'rocket',
-    4.4,
-    -4.1,
-    -0.3,
-    'This door stays shut. Boss’s orders. No Card Key, no entry. And no, I have not lost mine.',
+    'Silph’s president',
+    'gentleman',
+    2.1,
+    -3.3,
+    -0.5,
+    'They want the Master Ball, and the plans with it. I told them it is not finished. They said they would wait, and put their feet on my desk.',
   );
-  r.warp(-5.9, 0.7, 5.9, 0.7, 0.45);
+  // the way in is the warp tile from the laboratory; the lift goes down to the lobby
+  r.stairs('Step on the warp tile', -5.9, 0.7, 3, [4.9, 0.7], { reach: 1.1, h: 1.0 });
+  r.stairs('Take the lift down', -5.75, north, 1, [-2.9, -3.4], { reach: 1.9, h: 2.9 });
+  r.use(
+    'Look at the warp tile',
+    5.9,
+    0.7,
+    'Warp tile',
+    'It hums, but nothing happens. Whoever came through last switched the far end off behind them.',
+    { reach: 1.1, h: 1.0 },
+  );
   r.use(
     'Look at the Master Ball',
     0.9,
@@ -391,14 +328,6 @@ export function silph() {
     'Master Ball',
     'A purple ball marked with an M: Silph’s prototype, said never to miss. It is chained to the desk.',
     { h: 1.7 },
-  );
-  r.use(
-    'Call the lift',
-    -5.75,
-    north,
-    'Lift',
-    'The lift is held on the eleventh floor. Someone has taped a red R over the call button.',
-    { h: 2.9 },
   );
   r.use('Try the door', 5.6, north, 'Security door', 'The reader blinks red: CARD KEY REQUIRED.', {
     h: 2.9,
@@ -426,4 +355,266 @@ export function silph() {
     solids: r.solids,
     bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
   };
+}
+
+// A stack of crates with Team Rocket's mark.
+function crates(r, x, z) {
+  for (const [dx, dz, y, w] of [
+    [0, 0, 0, 0.9],
+    [0.95, 0.1, 0, 0.9],
+    [0.45, 0.05, 0.87, 0.8],
+  ]) {
+    r.box(ink('#c9a26b'), x + dx, y, z + dz, w, w * 0.96, w, { r: 0.03 });
+    r.panel(
+      ink('#b38a52', 'south'),
+      x + dx,
+      y + w * 0.48,
+      w * 0.8,
+      w * 0.1,
+      z + dz + w / 2 + 0.002,
+    );
+    r.wall(
+      ink('#e8323f', 'south'),
+      arc(x + dx, y + w * 0.5, w * 0.2, 0, TAU, 14),
+      z + dz + w / 2 + 0.004,
+    );
+  }
+  r.shadow(x + 0.45, z + 0.05, 2.0, 1.0, { a: 0.3 });
+  r.solid(x + 0.45, z + 0.05, 1.95, 1.0);
+}
+/** The floors below the office: 1 the lobby, 2 the offices, 3 the laboratory. */
+function silphFloor(n) {
+  const r = new Room(),
+    north = -5.3,
+    hw = 7,
+    who = fighters('silph'),
+    WALL = { upper: '#f1f5f9', dado: STEEL, rail: TEAL, base: IRON, cap: '#f1f5f9' };
+  shell(r, {
+    w: hw * 2,
+    north,
+    h: 5.0,
+    dadoH: 1.15,
+    wall: WALL,
+    stripes: { col: '#d3dde8', step: 1.0, width: 0.5, top: 0.8 },
+  });
+  tiles(r, {
+    x0: -hw,
+    x1: hw,
+    z0: north,
+    z1: 6.6,
+    size: 1,
+    cols: ['#eef2f6', '#dde5ed'],
+    grout: '#bccad8',
+  });
+  r.box(ink(TEAL, 'south'), 0, 4.2, north + 0.012, hw * 2, 0.1, 0.024, { r: 0 });
+  if (n > 1) {
+    stairwell(r, -hw, -5.2, north, -2.9, 5.0, WALL, -1, { down: true, to: n - 1 });
+    r.stairs('Go downstairs', -6.1, -2.7, n - 1, [6.1, -2.0], { h: 2.6 });
+  }
+  if (n < 3) {
+    stairwell(r, 5.2, hw, north, -2.9, 5.0, WALL, 1, { to: n + 1 });
+    r.stairs('Go upstairs', 6.1, -2.7, n + 1, [-6.1, -2.0], { h: 2.6 });
+  }
+  if (n === 1) {
+    doormat(r, NAVY, { edge: '#dfeaf5' });
+    // the company's mark between the two lifts, and on the floor before the door
+    r.box(ink('#dfe8f1', 'south'), 0, 1.45, north + 0.03, 2.5, 2.7, 0.06, { r: 0.03 });
+    logo(
+      (c, pts, level, f) => r.wall(ink(c, 'south'), pts, north + 0.062 + level * 0.002, f),
+      0,
+      2.8,
+      0.95,
+    );
+    r.glow(ink('#dff3ff', 'raw'), 0, 2.8, north + 0.2, 2.4, { k: 0.12 });
+    lift(r, -2.9, north);
+    lift(r, 2.9, north);
+    logo(
+      (c, pts, level, f) =>
+        r.floor(
+          ink(c, 'up'),
+          pts.map(([u, v]) => [u, 1.6 - v]),
+          FLOOR + 0.003 + level * 0.0015,
+          f,
+        ),
+      0,
+      0,
+      1.3,
+      '#9fd8d0',
+      '#eef2f6',
+    );
+    // reception, and somewhere to wait
+    r.slab(ink(WHITE), -4.1, 0, 0.9, 3.4, 1.02, 0.9, { cr: 0.2, r: 0.03, m: 'gloss' });
+    r.slab(ink(TEAL), -4.1, 0.45, 0.904, 3.42, 0.1, 0.91, { cr: 0.205, r: 0.004, m: 'gloss' });
+    r.slab(ink('#e9eef4'), -4.7, 1.02, 0.8, 0.7, 0.44, 0.07, { cr: 0.03, r: 0.02, m: 'gloss' });
+    r.panel(ink('#7df2e6', 'raw', 1.2), -4.7, 1.26, 0.58, 0.32, 0.762, { m: 'glow' });
+    r.shadow(-4.1, 0.9, 3.4, 0.9, { a: 0.28 });
+    r.solid(-4.1, 0.9, 3.4, 0.9);
+    sofa(r, 4.4, 0.4, 2.4, { body: '#e9eef4', cushion: NAVY });
+    sofa(r, 6.0, 1.9, 2.0, { ry: -PI / 2, body: '#e9eef4', cushion: NAVY });
+    roundTable(r, 4.4, 1.9, 0.5, 0.45);
+    crates(r, -0.9, north + 0.75);
+    for (const [x, z] of [
+      [-6.3, -4.4],
+      [-5.0, north + 0.5],
+      [4.6, north + 0.5],
+      [-6.3, 3.9],
+      [6.3, 3.9],
+    ])
+      plant(r, x, z, { kind: 'broad', s: 1.05, pot: WHITE, band: TEAL });
+    r.fighter(who['rocket-lift'], 2.9, -4.0, 0);
+    r.company(
+      'Receptionist',
+      'beauty',
+      -4.1,
+      0.1,
+      0,
+      'Welcome to Silph Co. All appointments are cancelled today. And tomorrow. Please do not ask me why. …The stairs are in the corner.',
+    );
+    r.company(
+      'Silph worker',
+      'scientist',
+      -6.0,
+      2.9,
+      1.2,
+      'Shh. I am a plant. I have been a plant since they came through the door. Plants are not asked for their keys.',
+    );
+    r.use(
+      'Call the lift',
+      -2.9,
+      north,
+      'Lift',
+      'The button stays dark. A card on the door: KEY HOLDERS ONLY. Somebody has drawn a red R over it.',
+      { h: 2.9 },
+    );
+    r.use(
+      'Read the board',
+      0,
+      north,
+      'Silph Co.',
+      'Lobby. Offices. Laboratory. And at the top, in gold: THE PRESIDENT. A red sticker across the lot: UNDER NEW MANAGEMENT.',
+      { reach: 1.9, h: 4.2 },
+    );
+  } else if (n === 2) {
+    // offices: a row of desks under the windows, two more out on the floor
+    for (const x of [-2.9, 0.2, 3.3]) {
+      windowN(r, x, 2.9, 1.8, 1.4, { z: north, bars: 2, sky: ['#8fd3ff', '#e3f6ff'] });
+      desk(r, x, north + 0.75, { dex: false });
+    }
+    for (const x of [-2.4, 2.4]) {
+      desk(r, x, 1.0, { dex: false });
+      r.box(ink(STEEL), x, 0, 0.42, 2.7, 1.25, 0.1, { r: 0.03 });
+      r.box(ink(TEAL), x, 1.25, 0.42, 2.74, 0.06, 0.14, { r: 0.02 });
+      r.solid(x, 0.42, 2.7, 0.1);
+    }
+    r.cyl(ink(WHITE), 6.3, 0, 1.6, 0.2, 0.95, { seg: 12, b: 0.03, m: 'gloss' });
+    r.cyl(ink('#9fdcff'), 6.3, 0.95, 1.6, 0.17, 0.4, { seg: 12, b: 0.06, m: 'gloss' });
+    r.blot(6.3, 1.6, 0.26, { a: 0.26 });
+    r.solid(6.3, 1.6, 0.5, 0.5);
+    crates(r, -5.9, 2.6);
+    plant(r, 6.3, 3.9, { kind: 'broad', s: 1.05, pot: WHITE, band: TEAL });
+    r.fighter(who.scientist, 0.2, -3.5, 0);
+    r.fighter(who['rocket-office'], 0, 2.6, 0);
+    r.company(
+      'Office worker',
+      'clerk',
+      -2.4,
+      1.75,
+      0,
+      'I am to sit here and type as if nothing were wrong. I have typed “help” four hundred times.',
+    );
+    r.company(
+      'Office worker',
+      'gentleman',
+      3.3,
+      -3.5,
+      0,
+      'They took the lift keys first. Whoever planned this has been in the building before.',
+    );
+    r.use(
+      'Look at the screen',
+      -2.9,
+      north + 0.75,
+      'Screen',
+      'A spreadsheet: POTION sales by town. Somebody has added a row at the bottom in red: MASTER BALL — units: 1.',
+      { reach: 1.5, h: 1.9 },
+    );
+  } else {
+    // the laboratory: benches, the prototypes under glass, the locked door, and a warp tile
+    r.box(ink('#e9eef4'), -1.9, 0, north + 0.5, 5.2, 0.9, 0.8, { r: 0.03, m: 'gloss' });
+    r.box(ink(TEAL), -1.9, 0.9, north + 0.5, 5.3, 0.05, 0.86, { r: 0.02, m: 'gloss' });
+    [
+      ['#ff8fb0', -4.0],
+      ['#7fd08a', -3.4],
+      ['#59b8f5', -2.6],
+      ['#f7cf3d', -1.9],
+      ['#c9a6ff', -1.0],
+      ['#59b8f5', -0.2],
+    ].forEach(([c, x], i) => {
+      r.cyl(ink('#eef6fa'), x, 0.95, north + 0.5, 0.1, 0.2 + (i % 3) * 0.07, {
+        seg: 10,
+        b: 0.03,
+        m: 'gloss',
+      });
+      r.cyl(ink(c), x, 0.96, north + 0.5, 0.085, 0.1 + (i % 2) * 0.06, { seg: 10, b: 0.02 });
+    });
+    r.shadow(-1.9, north + 0.55, 5.2, 0.8, { a: 0.28 });
+    r.solid(-1.9, north + 0.5, 5.2, 0.8);
+    for (const [x, top] of [
+      [-2.6, '#7b4fc9'],
+      [-1.0, '#3f8fd6'],
+      [0.6, '#f2c14e'],
+    ])
+      showcase(r, x, 0.9, { w: 0.8, d: 0.6 }, (y) =>
+        pokeball(r, x, y + 0.16, 0.9, 0.16, { top, seg: 14 }),
+      );
+    vaultDoor(r, 2.9, north);
+    warp(r, 5.9, 0.7);
+    crates(r, -5.6, 2.9);
+    terminal(r, 5.9, -1.6, { ry: -PI / 2, trim: TEAL });
+    r.fighter(who['rocket-lab'], -1.6, -2.4, 0.2);
+    r.fighter(who['rocket-door'], 3.9, -1.4, -0.6);
+    r.company(
+      'Silph researcher',
+      'scientist',
+      -4.4,
+      -3.6,
+      0.4,
+      'The tile by the east wall carries you to the president’s floor. It was meant to save him the stairs. Now it saves them the stairs.',
+    );
+    r.stairs('Step on the warp tile', 5.9, 0.7, 4, [-4.9, 0.7], { reach: 1.1, h: 1.0 });
+    r.use(
+      'Try the door',
+      2.9,
+      north,
+      'Security door',
+      'The reader blinks red: CARD KEY REQUIRED.',
+      {
+        h: 2.9,
+      },
+    );
+    r.use(
+      'Look at the prototypes',
+      -1.0,
+      0.9,
+      'Prototypes',
+      'Three balls under glass, each with a tag: “catches 3 in 4”, “catches 9 in 10”, and on the purple one only “M”.',
+      { reach: 1.5, h: 2.1 },
+    );
+  }
+  pool(r, 0, 0.6, 3.2, '#eaf6ff', 0.08, 2.2);
+  const pulse = r.own('glow:pulse'),
+    warpGlow = r.own('glow:warp');
+  r.tick((t) => {
+    pulse.color.setScalar(0.55 + 0.45 * (Math.sin(t * 4) > 0 ? 1 : 0.3));
+    warpGlow.color.setScalar(0.65 + 0.35 * Math.sin(t * 2.6));
+  });
+  return {
+    obj: r.build(),
+    solids: r.solids,
+    bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
+  };
+}
+/** Silph Co.: four floors, from the lobby to the president's office. */
+export function silph(b, floor = 1) {
+  return floor === 4 ? office() : silphFloor(floor);
 }

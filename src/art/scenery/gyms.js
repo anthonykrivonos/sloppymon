@@ -3,7 +3,6 @@ import { stock } from './stock.js';
 import { plaque } from './lettering.js';
 import {
   PI,
-  pure,
   TAU,
   random,
   cache,
@@ -44,16 +43,15 @@ import { shrub, blade, bloom } from './plants.js';
 // Each badge hall has its own structural language, not just a paint swap.
 // wall, stone base, roof, trim and emblem of every hall: the colour of its badge and its type.
 const halls = {
-  pewter: ['#efe9dc', '#8d909c', '#7d88a6', '#566078', 'stone'],
-  cerulean: ['#f4fbff', '#3f93c8', '#3fb5e8', '#2a78b8', 'drop'],
-  vermilion: ['#fff3d6', '#6b7480', '#f6b524', '#4d5866', 'bolt'],
-  celadon: ['#fffbe8', '#5fae6a', '#7fd79a', '#3f9a56', 'leaf'],
-  fuchsia: ['#fff1f1', '#9a5f8f', '#e05fae', '#8a4fa3', 'heart'],
-  saffron: ['#fff3d0', '#d9a93a', '#b06fe0', '#7a4fb0', 'eye'],
-  cinnabar: ['#ffe9cf', '#7d5a50', '#e8503a', '#b23a2c', 'flame'],
-  viridian: ['#f6efd6', '#8f8a5f', '#4f9a5a', '#3f7a4a', 'feather'],
+  pewter: ['#d9d5c9', '#85888b', '#778391', '#596370', 'stone'],
+  cerulean: ['#dce6e7', '#56879b', '#5a9cb2', '#407890', 'drop'],
+  vermilion: ['#ded6bd', '#6b7175', '#bd9441', '#535a5e', 'bolt'],
+  celadon: ['#e1dfc9', '#668f6b', '#83aa8b', '#52785d', 'leaf'],
+  fuchsia: ['#e6d9d7', '#886b7c', '#b27192', '#805e88', 'heart'],
+  saffron: ['#e3d8bc', '#ad8e51', '#987eac', '#786387', 'eye'],
+  cinnabar: ['#e3d2be', '#796155', '#be5848', '#954537', 'flame'],
+  viridian: ['#dcd6c2', '#848268', '#628367', '#4e7057', 'feather'],
 };
-for (const hall of Object.values(halls)) hall.slice(0, 4).forEach(pure);
 function pediment(f, w, lo, rise, reach, roofColor, stone, trim) {
   for (const s of [-1, 1])
     column(f, s * (w * 0.5 - 0.37), reach - 0.2, 0.19, lo - 0.19, 0.25, stone, trim);

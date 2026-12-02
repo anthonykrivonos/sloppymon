@@ -2,12 +2,16 @@
 // beat is acted out in order, with time enough to see it and to read its line.
 import { ROCK_FROM, ROCK_EACH } from './render/effect-kit.js';
 
-/** A thrown ball: seconds in the air, and seconds the ball then takes to settle and shut. */
-export const BALL = { fly: 0.5, shut: 1.7 };
+/** Seconds from wind-up to release, in flight, and from contact to a settled ball. */
+export const BALL = { release: 0.3, fly: 0.5, shut: 1.7 };
+export const ballLands = (reduced = false) => BALL.fly + (reduced ? 0 : BALL.release);
 /** Seconds after it lands at which a ball that does not hold bursts open again. */
 export const breakout = (shakes) => (ROCK_FROM + ROCK_EACH * shakes) * BALL.shut;
 /** A move: seconds from its start to its landing, and how long the strike itself lasts. */
-export const STRIKE = { lasts: 0.39, lands: 0.195 };
+export const STRIKE = { command: 0.27, lasts: 0.39, lands: 0.195 };
+/** A wild Sloppymon needs no command. A trainer points before their partner moves. */
+export const moveStarts = (beat, reduced = false) =>
+  !reduced && (beat.side !== 'foe' || beat.trainer) ? STRIKE.command : 0;
 
 const lands = (beat) => ['hit', 'status', 'stat', 'heal', 'copy'].includes(beat.result);
 const acting = {
@@ -26,21 +30,23 @@ export function beatSeconds(beat, reduced = false) {
   let act = acting[beat.kind] ?? 0;
   if (beat.kind === 'move') act = lands(beat) ? 1.05 : 0.9;
   if (beat.kind === 'ball')
-    return BALL.fly + (beat.caught ? BALL.shut + 0.75 : breakout(beat.shakes) + 0.6);
+    return ballLands(reduced) + (beat.caught ? BALL.shut + 0.75 : breakout(beat.shakes) + 0.6);
   const seconds = Math.max(act, read);
   // Reduced motion keeps the order and the words, and gives up the spectacle.
   return reduced ? Math.max(0.45, seconds * 0.6) : seconds;
 }
 /** Seconds into a beat at which its result shows: the bars move, a ball gives its answer. */
-export function impact(beat) {
-  if (beat.kind === 'move') return beat.result === 'hit' ? STRIKE.lands : 0.1;
-  if (beat.kind === 'ball') return BALL.fly + (beat.caught ? BALL.shut : breakout(beat.shakes));
+export function impact(beat, reduced = false) {
+  if (beat.kind === 'move')
+    return moveStarts(beat, reduced) + (beat.result === 'hit' ? STRIKE.lands : 0.1);
+  if (beat.kind === 'ball')
+    return ballLands(reduced) + (beat.caught ? BALL.shut : breakout(beat.shakes));
   if (beat.kind === 'send' || beat.kind === 'switch') return beat.kind === 'switch' ? 0.5 : 0.12;
   if (beat.kind === 'item') return 0.3;
   return 0;
 }
 /** What the text box says while a beat's own line would give its ending away. */
-export const lead = (beat) => (beat.kind === 'ball' ? 'You threw a Poké Ball!' : null);
+export const lead = (beat) => (beat.kind === 'ball' ? 'You threw a Sloppy Ball!' : null);
 /**
  * Splits the beats of a turn. While the fight goes on, all of them are acted out. When it is
  * over, the closing lines (experience, prize money, a badge) are told afterwards instead.

@@ -1,7 +1,7 @@
 // The Safari Zone gate: a timber lodge. The warden's counter with baskets of Safari Balls, the
 // open gate onto the grassland, the map of the four areas, hats and field glasses on the wall.
 import { Room, PI, TAU, arc, roundRect } from './kit.js';
-import { shell, planks, ink, FLOOR } from './shell.js';
+import { shell, planks, ink, dye, FLOOR } from './shell.js';
 import { plant, sofa, doormat, pool, rug, picture, shelfBall, DARK } from './props.js';
 import { masonry } from './gymkit.js';
 
@@ -86,10 +86,19 @@ function gate(r, x, north, w, h) {
     );
   // the frame of heavy timber, and the sign over it
   for (const s of [-1, 1])
-    r.box(ink(LOG_DARK, 'south'), x + s * (w / 2 + 0.16), 0, north + 0.12, 0.34, h + 0.2, 0.26, {
-      r: 0.04,
-    });
-  r.box(ink(LOG_DARK, 'south'), x, h, north + 0.12, w + 1.0, 0.36, 0.3, { r: 0.05 });
+    r.box(
+      dye('endgrain', LOG_DARK, 'south'),
+      x + s * (w / 2 + 0.16),
+      0,
+      north + 0.12,
+      0.34,
+      h + 0.2,
+      0.26,
+      {
+        r: 0.04,
+      },
+    );
+  r.box(dye('board', LOG_DARK, 'south'), x, h, north + 0.12, w + 1.0, 0.36, 0.3, { r: 0.05 });
   r.box(ink(MOSS, 'south'), x, h + 0.42, north + 0.1, 2.9, 0.86, 0.14, { r: 0.05 });
   r.box(ink(HONEY, 'south'), x, h + 0.48, north + 0.14, 2.7, 0.74, 0.1, { r: 0.04 });
   // a paw print for a sign
@@ -128,7 +137,7 @@ function gate(r, x, north, w, h) {
 // A basket of Safari Balls.
 function basket(r, x, y, z, s = 1) {
   r.lathe(
-    ink('#d9a25f'),
+    dye('tatami', '#b38d5d'),
     x,
     y,
     z,
@@ -155,9 +164,9 @@ function basket(r, x, y, z, s = 1) {
 }
 // A wide-brimmed hat on a peg.
 function hat(r, x, y, z, col) {
-  r.cyl(ink(col), x, y, z, 0.26, 0.03, { rx: PI / 2 - 0.25, seg: 16, b: 0.01 });
+  r.cyl(dye('canvas', col), x, y, z, 0.26, 0.03, { rx: PI / 2 - 0.25, seg: 16, b: 0.01 });
   r.lathe(
-    ink(col),
+    dye('canvas', col),
     x,
     y,
     z + 0.02,

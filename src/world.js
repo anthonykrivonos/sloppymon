@@ -2,8 +2,10 @@ import * as T from 'three';
 import { makeCreature, makePerson, animateActor, gaitFor } from './art/actors.js';
 import { createLandscape } from './landscape.js';
 import { sites, querySite, makeRelic } from './expeditions.js';
-import { createSets, walkHeight, walkableGround, made } from './setpieces.js';
+import { createSets, walkableGround, made } from './setpieces.js';
+import { actorContact } from './field-contact.js';
 import { Finish } from './finish.js';
+import { createFieldAir } from './field-air.js';
 import { createPacer } from './pacing.js';
 import { clearView } from './camera.js';
 import { sightFocus } from './dissolve.js';
@@ -35,56 +37,7 @@ const fieldCoatBudget = { triangles: 880000, calls: 308 },
 function dirLerp(a, b, t) {
   return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 }
-function particles(scene) {
-  const n = 74,
-    coords = new Float32Array(n * 3),
-    g = new T.BufferGeometry();
-  g.setAttribute('position', new T.BufferAttribute(coords, 3));
-  const m = new T.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    uniforms: { t: { value: 0 }, day: { value: 1 } },
-    vertexShader: `uniform float t;varying float a;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(19./max(1.,-mv.z),1.,4.);a=.53+.39*sin(t*1.5+position.y*4.5);}`,
-    fragmentShader: `varying float a;uniform float day;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;gl_FragColor=vec4(mix(vec3(1.,.89,.42),vec3(1.,.98,.80),day),a*(1.-d*d)*.68);}`,
-  });
-  const ps = new T.Points(g, m);
-  ps.frustumCulled = false;
-  scene.add(ps);
-  const seed = rand32(75),
-    arr = Array.from({ length: n }, () => [seed() * 35, seed() * 35, seed() * 5, seed() * 6.28]);
-  return (x, z, t, day) => {
-    m.uniforms.t.value = t;
-    m.uniforms.day.value = day;
-    for (let i = 0; i < n; i++) {
-      const a = arr[i],
-        px = x + ((((a[0] + t * 0.28 - x) % 35) + 35) % 35) - 17.5,
-        pz = z + ((((a[1] + t * 0.14 - z) % 35) + 35) % 35) - 17.5;
-      coords[i * 3] = px;
-      coords[i * 3 + 1] = walkHeight(px, pz) + 0.3 + a[2] + Math.sin(t * 0.8 + a[3]) * 0.27;
-      coords[i * 3 + 2] = pz;
-    }
-    g.attributes.position.needsUpdate = true;
-  };
-}
-function smokeAndBirds(scene) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
-  const c = canvas.getContext('2d'),
-    gradient = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gradient.addColorStop(0, 'rgba(251,239,209,0.69)');
-  gradient.addColorStop(0.38, 'rgba(249,242,215,.51)');
-  gradient.addColorStop(1, 'rgba(251,241,221,0)');
-  c.fillStyle = gradient;
-  c.fillRect(0, 0, 64, 64);
-  const tex = new T.CanvasTexture(canvas),
-    s = [];
-  for (let i = 0; i < 12; i++) {
-    const m = new T.Sprite(
-      new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.4 }),
-    );
-    scene.add(m);
-    s.push(m);
-  }
+function distantBirds(scene) {
   const n = 18,
     g = new T.BufferGeometry(),
     p = new Float32Array(n * 18);
@@ -92,24 +45,9 @@ function smokeAndBirds(scene) {
   const birds = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#697e7d', side: T.DoubleSide }));
   birds.frustumCulled = false;
   scene.add(birds);
-  return (x, z, t) => {
-    for (let i = 0; i < 12; i++) {
-      const j = i < 6 ? 0 : 1,
-        m = s[i],
-        cx = j ? 8.8 : -9,
-        cz = j ? 87 : 90,
-        f = (t * 0.13 + i / 6) % 1;
-      m.visible = Math.hypot(x - cx, z - cz) < 59;
-      if (m.visible) {
-        m.position.set(
-          cx + 1.8 + f * 2.0,
-          height(cx, cz) + 5.0 + f * 3.5,
-          cz - 0.25 + Math.sin(f * 4) * 0.24,
-        );
-        m.scale.setScalar(0.49 + f * 1.12);
-        m.material.opacity = 0.23 * Math.sin(f * Math.PI);
-      }
-    }
+  return (x, z, t, reduced) => {
+    birds.visible = !reduced && Math.hypot(x + 19, z - 86) < 83;
+    if (!birds.visible) return;
     for (let i = 0; i < n; i++) {
       const a = t * 0.08 + i * 0.23,
         px = -19 + 40 * Math.sin(a) + Math.cos(i * 2.3) * 8,
@@ -219,11 +157,11 @@ export class World {
     this.cam = new T.PerspectiveCamera(50, 1, 0.12, 1000);
     this.land = createLandscape(this.scene, this.low);
     this.sets = createSets(this.scene, this.low);
-    this.dust = particles(this.scene);
-    this.air = smokeAndBirds(this.scene);
+    this.fieldAir = createFieldAir(this.scene, this.sets.airSources, this.low);
+    this.birds = distantBirds(this.scene);
     this.red = makePerson('red');
-    this.buddy = makeCreature('Pikachu');
-    const buddySize = fitCreature(this.buddy, 'Pikachu');
+    this.buddy = makeCreature('Ickatchu');
+    const buddySize = fitCreature(this.buddy, 'Ickatchu');
     this.sh = shadow(0.62);
     this.psh = shadow(buddySize.radius * 1.5);
     this.scene.add(this.red, this.buddy, this.sh, this.psh);
@@ -231,7 +169,7 @@ export class World {
     this.buddyInit = false;
     this.yaw = 0;
     this.pitch = 0.34;
-    // Close enough that a 0.4 m Pikachu and the wild Pokémon read at their canon sizes.
+    // Close enough that a 0.4 m Ickatchu and the wild Sloppymon read at their canon sizes.
     this.distance = 5.6;
     this.aim = vec();
     this.cameraPoint = vec();
@@ -245,11 +183,11 @@ export class World {
     this.room = null;
     this.indoor = new T.Scene();
     this.indoor.userData.coatBudget = { triangles: 286000, calls: 112 };
-    lightRoom(this.indoor);
+    lightRoom(this.indoor, this.low);
     this.roomCache = new Map();
     this.relics = new Map();
     this.happyUntil = 0;
-    this.battle = new BattleView();
+    this.battle = new BattleView(this.low);
     this.battle.scene.userData.coatBudget = battleCoatBudget;
     this.wild = wildlife();
     this.nearWild = [];
@@ -260,8 +198,8 @@ export class World {
     this.surfMesh = null;
     this.waterborne = false;
     this.marker = new T.Mesh(
-      new T.OctahedronGeometry(0.114),
-      new T.MeshBasicMaterial({ color: '#ffdf75', depthTest: false }),
+      new T.OctahedronGeometry(0.06),
+      new T.MeshBasicMaterial({ color: '#ffdf75', depthTest: true }),
     );
     this.marker.renderOrder = 10;
     this.scene.add(this.marker);
@@ -293,6 +231,7 @@ export class World {
   }
   /** Shows the room of building `b` on the given floor, or the outdoors for null. */
   roomSet(b, floor = 1) {
+    this.fieldAir.clear();
     if (this.room) {
       this.indoor.remove(this.room.obj, this.room.patron, this.room.ps);
       for (const c of this.room.cast || []) this.indoor.remove(c.obj, c.shadow);
@@ -310,7 +249,7 @@ export class World {
           room.patron.position.set(room.npc.x, 0, room.npc.z);
           room.ps.position.set(room.npc.x, 0.084, room.npc.z);
         }
-        // A room may have more company: other people, or Pokémon at their canon size.
+        // A room may have more company: other people, or Sloppymon at their canon size.
         for (const c of room.cast || []) {
           // Rooms hold up to eight others; they get the thinner models of the townspeople.
           c.obj = c.species
@@ -344,11 +283,11 @@ export class World {
   }
   /** Chooses where an outdoor fight is staged. Red stays where he stands; the opponent appears
    * towards `toward` (a point, or straight ahead when there is none); and the stage is turned
-   * until both Pokémon and the other trainer stand on free ground and the camera sees them.
+   * until both Sloppymon and the other trainer stand on free ground and the camera sees them.
    * `trainer` is true when a trainer stands on the far side. */
   battleSpot(x, z, face, toward, trainer = false) {
     const afloat = shore(x, z) < -0.7,
-      ground = (px, pz) => (shore(px, pz) < -0.7 ? 0.14 : walkHeight(px, pz)),
+      ground = (px, pz) => (shore(px, pz) < -0.7 ? 0.14 : actorContact(px, pz)),
       far = toward && Math.hypot(toward.x - x, toward.z - z) > 0.3,
       heading = far ? Math.atan2(toward.x - x, toward.z - z) : face,
       // Free ground: dry (unless the fight is on the water), clear of buildings, trees and rocks,
@@ -364,7 +303,7 @@ export class World {
       z,
       heading,
       ({ at }) => {
-        // The camera stands a little further back for large Pokémon; judge it from there.
+        // The camera stands a little further back for large Sloppymon; judge it from there.
         const [cx, cz] = at([lens[0] * 1.15, lens[2] * 1.15]),
           cy = ground(cx, cz) + lens[1] * 1.15,
           solid = (tx, ty, tz) => this.sets.blocked(tx, tz, 0.3, ty),
@@ -402,21 +341,40 @@ export class World {
       z: stage.z,
       yaw: stage.yaw,
       ground,
-      redYaw: Math.atan2(bx - x, bz - z), // Red turns to face the opponent's Pokémon
+      redYaw: Math.atan2(bx - x, bz - z), // Red turns to face the opponent's Sloppymon
       rival: toward?.id, // whoever started the fight has stepped onto the field
     };
   }
-  actor(group, kind, isPerson = false) {
-    // Townspeople and wild Pokémon are many and small on screen: they get thinner models. Red,
-    // Pikachu, the fighters of a battle and the specimen viewer keep the full ones.
-    group.obj = isPerson ? makePerson(kind, { detail: 0.6 }) : makeCreature(kind, { detail: 0.55 });
+  actor(group, kind, isPerson = false, detail = isPerson ? 0.6 : 0.55) {
+    group.detail = detail;
+    group.obj = isPerson ? makePerson(kind, { detail }) : makeCreature(kind, { detail });
     this.scene.add(group.obj);
-    // Pokémon stand at their Pokédex height beside the 1.6 m trainers. One that stands in the
+    // Sloppymon stand at their Sloppydex height beside the 1.6 m trainers. One that stands in the
     // way, like the sleeping Snorlax, blocks as much ground as its body covers.
     const body = isPerson ? null : fitCreature(group.obj, kind);
     if (body) group.reach = Math.max(0.37, body.radius + 0.15);
     group.shadow = shadow(body ? clamp(body.radius * 1.5, 0.2, 1.9) : 0.6);
     this.scene.add(group.shadow);
+  }
+  fieldActor(group, kind, isPerson, distance, speaker) {
+    // Give detail to the silhouettes a player can actually inspect. Reuse both instances so
+    // glancing over one's shoulder doesn't rebuild meshes or reset a conversation.
+    const near = isPerson ? 0.6 : 0.55,
+      far = this.low ? 0.3 : 0.35;
+    const detail = distance < (group.detail === near ? 13 : 10) ? near : far;
+    if (!group.obj) return this.actor(group, kind, isPerson, detail);
+    if (group.detail === detail || group.obj === speaker) return;
+    group.levels ??= new Map();
+    group.levels.set(group.detail, group.obj);
+    this.scene.remove(group.obj);
+    if (!group.levels.has(detail)) {
+      const obj = isPerson ? makePerson(kind, { detail }) : makeCreature(kind, { detail });
+      if (!isPerson) fitCreature(obj, kind);
+      group.levels.set(detail, obj);
+    }
+    group.detail = detail;
+    group.obj = group.levels.get(detail);
+    this.scene.add(group.obj);
   }
   cheer() {
     this.happyUntil = this.time + 3.3;
@@ -430,7 +388,7 @@ export class World {
       }
       if (!obj) {
         obj = made(makeRelic(s.kind));
-        obj.position.set(s.x, walkHeight(s.x, s.z), s.z);
+        obj.position.set(s.x, actorContact(s.x, s.z), s.z);
         obj.rotation.y = s.rot || 0;
         this.scene.add(obj);
         this.relics.set(s.id, obj);
@@ -438,9 +396,9 @@ export class World {
       obj.visible = true;
     }
   }
-  wilds(x, z, t, flags, fight) {
+  wilds(x, z, t, flags, fight, speaker) {
     this.nearWild = [];
-    // While a fight is on, wild Pokémon keep off the field, and the trainer who is fighting
+    // While a fight is on, wild Sloppymon keep off the field, and the trainer who is fighting
     // has stepped onto it.
     const field = fight ? this.battle.aim : null;
     for (const e of this.wild) {
@@ -451,21 +409,31 @@ export class World {
       }
       let nx = e.baseX + 1.1 * Math.sin(t * 0.28 + e.phase),
         nz = e.baseZ + 0.73 * Math.sin(t * 0.38 + e.phase);
-      if (this.sets.blocked(nx, nz, 0.16)) {
-        nx = e.baseX;
-        nz = e.baseZ;
+      const stopped = this.sets.blocked(nx, nz, 0.16),
+        elapsed = t - e.sampleTime;
+      if (stopped) {
+        nx = e.x;
+        nz = e.z;
       }
+      const dx = nx - e.x,
+        dz = nz - e.z;
+      if (elapsed > 0 && elapsed < 0.25) e.speed = Math.hypot(dx, dz) / elapsed;
+      else if (elapsed !== 0)
+        e.speed = stopped
+          ? 0
+          : Math.hypot(0.308 * Math.cos(t * 0.28 + e.phase), 0.2774 * Math.cos(t * 0.38 + e.phase));
+      e.sampleTime = t;
       e.x = nx;
       e.z = nz;
-      if (!e.obj) this.actor(e, e.species);
+      this.fieldActor(e, e.species, false, d);
       e.obj.visible = e.shadow.visible = true;
-      let h = walkHeight(nx, nz);
+      let h = actorContact(nx, nz);
       e.obj.position.set(nx, h, nz);
       e.obj.rotation.y = Math.atan2(
         0.31 * Math.cos(t * 0.28 + e.phase),
         0.277 * Math.cos(t * 0.38 + e.phase),
       );
-      animateActor(e.obj, t + e.phase, 0.34, 'walk');
+      animateActor(e.obj, t + e.phase, gaitFor(e.obj, e.speed || 0), 'walk');
       e.shadow.position.set(nx, h + 0.035, nz);
       this.nearWild.push(e);
     }
@@ -475,12 +443,12 @@ export class World {
         if (n.obj) n.obj.visible = n.shadow.visible = false;
         continue;
       }
-      if (!n.obj) this.actor(n, n.species || n.role, !n.species);
+      this.fieldActor(n, n.species || n.role, !n.species, d, speaker);
       n.obj.visible = n.shadow.visible = true;
-      const h = walkHeight(n.x, n.z);
+      const h = actorContact(n.x, n.z);
       n.obj.position.set(n.x, h, n.z);
       n.obj.rotation.y = d < 3 ? Math.atan2(x - n.x, z - n.z) : n.rot;
-      animateActor(n.obj, t + n.x * 0.35, 0, 'idle');
+      animateActor(n.obj, t + n.x * 0.35, 0, speaker === n.obj ? 'talk' : 'idle');
       n.shadow.position.set(n.x, h + 0.04, n.z);
     }
   }
@@ -519,9 +487,9 @@ export class World {
           Math.atan2(x - p.x, z - p.z),
           Math.min(1, dt * 1.2),
         );
-      p.y = inRoom ? 0.06 : walkHeight(p.x, p.z);
+      p.y = inRoom ? 0.06 : actorContact(p.x, p.z);
     }
-    // Pikachu's pace follows how fast it really moves to keep up.
+    // Ickatchu's pace follows how fast it really moves to keep up.
     const was = this.buddy.position,
       pace = title || dt <= 0 ? 0 : Math.hypot(p.x - was.x, p.z - was.z) / dt;
     this.buddyPace =
@@ -560,7 +528,12 @@ export class World {
     this.scene.userData.coatBudget = fight ? battleCoatBudget : fieldCoatBudget;
     if (this.battle.active && !fight) {
       const c = this.battle.update(t, dt, this.cam.aspect, reduced);
-      this.finish.render(this.battle.scene, c);
+      this.finish.render(
+        this.battle.scene,
+        c,
+        { at: this.battle.a, through: this.battle.b, mode: 'battle', still: reduced },
+        daySeconds,
+      );
       this.tickPerf(rawDt);
       return;
     }
@@ -568,19 +541,19 @@ export class World {
       x = -8.65;
       z = 103.3;
     }
-    let h = inRoom ? 0.065 : walkHeight(x, z);
+    let h = inRoom ? 0.065 : actorContact(x, z);
     this.red.position.set(x, h, z);
     this.red.rotation.y = title ? -0.72 : fight ? fight.redYaw : face;
     this.sh.position.set(x, h + 0.04, z);
     // Red's stride matches the ground he covers, so his feet stay planted at any pace.
     const stride = fight || title ? 0 : gaitFor(this.red, data.speed || 0);
-    animateActor(this.red, t, stride, fight ? 'battle' : 'idle');
+    if (!fight) animateActor(this.red, t, stride, 'idle');
     this.buddyAt(x, z, h, dt, fight ? 0 : move, face, inRoom, title, t);
-    // Pikachu walks behind Red, except while it is the one out on the field fighting.
+    // Ickatchu walks behind Red, except while it is the one out on the field fighting.
     const fighting =
-      fight && state.battle && state.party[state.battle.active]?.species === 'Pikachu';
+      fight && state.battle && state.party[state.battle.active]?.species === 'Ickatchu';
     this.buddy.visible = this.psh.visible =
-      (title || state.party.some((p) => p.species === 'Pikachu' && p.hp > 0)) && !fighting;
+      (title || state.party.some((p) => p.species === 'Ickatchu' && p.hp > 0)) && !fighting;
     const board =
       (!title && !inRoom && shore(x, z) < -0.7 && pathInfo(x, z).d > 2.12) ||
       (!title && !inRoom && shore(x, z) < -0.7 && pathInfo(x, z).route?.water);
@@ -600,23 +573,25 @@ export class World {
       this.red.position.y = 0.34;
       this.buddy.position.set(x - Math.sin(face) * 0.69, 0.34, z - Math.cos(face) * 0.69);
     } else if (this.surfMesh) this.surfMesh.visible = false;
-    if (marker && !title) {
+    // The written prompt is enough for objects underfoot. Never hang a bright cursor across
+    // Red's face when a pier, sign or quest item is closer to the camera than the trainer.
+    if (marker && !title && Math.hypot(marker.x-x, marker.z-z)>1.85) {
       this.marker.visible = true;
       this.marker.position.set(
         marker.x,
-        (inRoom ? 0.05 : walkHeight(marker.x, marker.z)) +
+        (inRoom ? 0.05 : actorContact(marker.x, marker.z)) +
           (marker.h || 2.18) +
-          Math.sin(t * 3) * 0.075,
+          (reduced ? 0 : Math.sin(t * 3) * 0.045),
         marker.z,
       );
-      this.marker.rotation.y = t * 1.75;
+      this.marker.rotation.y = reduced ? 0 : t * 1.75;
     } else this.marker.visible = false;
     const fit = 1 - Math.exp(-dt * 8),
       target = this.target,
       desired = vec();
     let solid = Infinity; // how far behind the player the nearest wall is, outdoors
     if (fight) {
-      const c = this.battle.update(t, dt, this.cam.aspect, reduced);
+      const c = this.battle.update(t, dt, this.cam.aspect, reduced, this.red);
       desired.copy(c.position);
       target.copy(this.battle.aim);
       this.cam.fov = c.fov;
@@ -641,8 +616,14 @@ export class World {
       );
       target.set(x * 0.69, 1.0, z * 0.64 - 1.2);
       this.cam.fov = 49;
-      animateActor(this.room.patron, t + 0.8, 0, 'idle');
-      for (const c of this.room.cast || []) animateActor(c.obj, t + c.x, 0, 'idle');
+      animateActor(
+        this.room.patron,
+        t + 0.8,
+        0,
+        !reduced && data.speaker === this.room.patron ? 'talk' : 'idle',
+      );
+      for (const c of this.room.cast || [])
+        animateActor(c.obj, t + c.x, 0, !reduced && data.speaker === c.obj ? 'talk' : 'idle');
     } else {
       const dist = this.distance * (this.cam.aspect < 0.8 ? 1.16 : 1),
         yaw = this.yaw,
@@ -713,12 +694,26 @@ export class World {
         reduced,
       );
       this.sets.update(x, z, t, reduced, 1 - day);
-      this.wilds(x, z, t, state.flags, fight);
+      this.wilds(x, z, t, state.flags, fight, !reduced && data.speaker);
       this.relicsAt(x, z, state, data.field);
-      this.dust(x, z, t, day);
-      this.air(x, z, t);
+      this.fieldAir.update(x, z, dt, {
+        still: reduced,
+        day,
+        water: board,
+        heading: face,
+        moving: !title && !photo && !fight && data.speed > 0,
+        camera: this.cam,
+      });
+      this.birds(x, z, t, reduced);
     }
-    this.finish.render(inRoom ? this.indoor : this.scene, this.cam);
+    const focus = fight
+      ? { at: this.battle.a, through: this.battle.b, mode: 'battle', still: reduced }
+      : !title && photo
+        ? { at: this.red, mode: 'photo', still: reduced }
+        : !title && data.speaker
+          ? { at: this.red, through: data.speaker, mode: 'talk', still: reduced }
+          : null;
+    this.finish.render(inRoom ? this.indoor : this.scene, this.cam, focus, daySeconds);
     this.tickPerf(rawDt);
   }
   tickPerf(dt) {

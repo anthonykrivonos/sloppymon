@@ -3,6 +3,7 @@
 // burgled house, the badge collector's …) get what that story needs on top of a plan.
 import { Room, PI, TAU, arc, dice } from './kit.js';
 import { ink, FLOOR } from './shell.js';
+import { landscapePrint } from './prints.js';
 import {
   plant,
   sofa,
@@ -254,7 +255,7 @@ const STORIES = {
       w[0],
       w[1],
       'Hole in the wall',
-      'Dug clean through from outside. The edges are scored by claws: a Pokémon did this, and somebody told it to.',
+      'Dug clean through from outside. The edges are scored by claws: a Sloppymon did this, and somebody told it to.',
       { reach: 2.0, h: 1.9 },
     );
   },
@@ -461,7 +462,7 @@ export function plainHouse(b, at = -1) {
       -3.5,
       north + 0.23,
       'Bookshelf',
-      'Novels with cracked spines, and one very new book: “Your First Pokémon”.',
+      'Novels with cracked spines, and one very new book: “Your First Sloppymon”.',
       { h: 2.2 },
     );
     r.use(
@@ -527,7 +528,7 @@ export function plainHouse(b, at = -1) {
       4.0,
       north + 1.2,
       'Bed',
-      'Made with hospital corners. A Poké Doll is tucked in on the pillow side.',
+      'Made with hospital corners. A Sloppy Doll is tucked in on the pillow side.',
       { reach: 1.5, h: 1.0 },
     );
     r.use(
@@ -547,55 +548,8 @@ export function plainHouse(b, at = -1) {
   if (story) story(r, floor, far, m);
   else if (plan !== 2)
     // an ordinary house hangs a picture where a story would go: hills, the sea, or a mountain
-    picture(
-      r,
-      far[0],
-      2.25,
-      1.4,
-      0.95,
-      { z: north, frame: WOOD_DARK, paper: ['#dff0ff', '#bfe3ff', '#ffe9c9'][rank % 3] },
-      (put) => {
-        if (rank % 3 === 0) {
-          put('#7ccf7e', arc(-0.25, -0.38, 0.5, 0, PI, 14, 0.3));
-          put('#5fb86a', arc(0.3, -0.38, 0.45, 0, PI, 14, 0.4));
-          put('#ffe27a', arc(0.4, 0.2, 0.09, 0, TAU, 10));
-        } else if (rank % 3 === 1) {
-          put('#59b8f5', [
-            [-0.62, -0.38],
-            [0.62, -0.38],
-            [0.62, -0.08],
-            [-0.62, -0.08],
-          ]);
-          put(WHITE, [
-            [-0.1, -0.08],
-            [0.2, -0.08],
-            [0.05, 0.28],
-          ]);
-          put('#b9433f', [
-            [-0.18, -0.16],
-            [0.28, -0.16],
-            [0.22, -0.08],
-            [-0.12, -0.08],
-          ]);
-        } else {
-          put(
-            '#b9a58c',
-            [
-              [-0.6, -0.38],
-              [-0.1, 0.3],
-              [0.2, -0.05],
-              [0.35, 0.12],
-              [0.6, -0.38],
-            ],
-            { concave: true },
-          );
-          put(WHITE, [
-            [-0.2, 0.16],
-            [-0.1, 0.3],
-            [0.0, 0.18],
-          ]);
-        }
-      },
+    picture(r, far[0], 2.25, 1.4, 0.95, { z: north, frame: WOOD_DARK, paper: '#e4dcc4' }, (put) =>
+      landscapePrint(put, 1.4, 0.95, rank % 3),
     );
   return done(r, npc, m);
 }

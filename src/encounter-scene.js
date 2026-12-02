@@ -10,7 +10,8 @@ import { lightHall } from './render/light.js';
 import { roomMaterial } from './render/surfaces.js';
 import { trainerFor } from './core/game.js';
 import { createEffects } from './render/effects.js';
-import { BALL, STRIKE, breakout } from './turn.js';
+import { BALL, STRIKE, ballLands, breakout, moveStarts } from './turn.js';
+import { actTrainer, ballHand } from './trainer-acting.js';
 const cyl = new T.CylinderGeometry(1, 1, 1, 32),
   rock = new T.IcosahedronGeometry(1, 0);
 function shadowTexture() {
@@ -118,10 +119,10 @@ function stageEnv(biome, indoor, town, bout) {
   if (glow) result.add(glow);
   return result;
 }
-// A Pokémon comes out of its ball a little small and springs to its size.
+// A Sloppymon comes out of its ball a little small and springs to its size.
 const spring = (k) => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
 export class BattleView {
-  constructor() {
+  constructor(low = false) {
     this.scene = new T.Scene();
     this.scene.background = new T.Color('#b9d2c6');
     this.scene.fog = new T.FogExp2('#b6cbbd', 0.026);
@@ -132,7 +133,7 @@ export class BattleView {
     this.shadows = [shadow(1.05), shadow(1.1)];
     // Everything that takes part in a fight hangs on one group. Indoors it stands in the hall
     // of this view's own scene; outdoors the world lends its scene and the group is set down
-    // where the player met the Pokémon, so the fight happens in the place itself.
+    // where the player met the Sloppymon, so the fight happens in the place itself.
     this.cast = new T.Group();
     this.scene.add(this.cast);
     this.field = null;
@@ -141,7 +142,7 @@ export class BattleView {
     this.shadows.forEach((s) => this.cast.add(s));
     // What a move, a ball, an arrival and a fall look like: src/render/effects.js.
     this.effects = createEffects(this.cast);
-    lightHall(this.scene);
+    lightHall(this.scene, low);
     // The beat being acted out (see play), who lies beaten, and whether the fight is won.
     this.beat = null;
     this.down = { a: false, b: false };
@@ -158,13 +159,13 @@ export class BattleView {
     this.redShadow.position.set(-3.1, 0.035, -1.64);
     this.cast.add(this.redShadow, this.trainerShadow);
   }
-  /** Puts a Pokémon on one side: `which` is 'a' for the player's, 'b' for the opponent's. */
+  /** Puts a Sloppymon on one side: `which` is 'a' for the player's, 'b' for the opponent's. */
   setActor(which, name) {
     if (this[which]?.userData.fieldName !== name) {
       if (this[which]) this.cast.remove(this[which]);
       const m = makeCreature(name);
       m.userData.fieldName = name;
-      // Sizes follow the Pokédex, drawn closer together than in the field so both fit the stage.
+      // Sizes follow the Sloppydex, drawn closer together than in the field so both fit the stage.
       const fit = fitCreature(m, name, 'battle');
       m.userData.battleHeight = fit.height;
       m.userData.fitScale = fit.scale;
@@ -219,7 +220,7 @@ export class BattleView {
     }
     this.join(state);
   }
-  /** Puts the two Pokémon and the opposing trainer on the stage as the rules have them now:
+  /** Puts the two Sloppymon and the opposing trainer on the stage as the rules have them now:
    * at the start of a fight, and again after each turn has been acted out. */
   join(state) {
     const fresh = !this.active;
@@ -277,15 +278,21 @@ export class BattleView {
     this.b.visible = !this.down.b;
     this.won = false;
     this.active = true;
-    // A new fight opens with the Pokémon coming out; a wild one is simply there.
+    // A new fight opens with the Sloppymon coming out; a wild one is simply there.
     this.beat = fresh ? { kind: 'arrive', trainer: !!who, age: 0, done: {} } : null;
   }
   /**
    * Acts out one beat of a turn (see src/core/battle.js and src/turn.js): a move and how it
-   * came out, a fall, a Pokémon sent out, a switch, a thrown ball, a potion. The beat says how
+   * came out, a fall, a Sloppymon sent out, a switch, a thrown ball, a potion. The beat says how
    * both sides stand after it. { kind: 'cheer' } closes a fight that was won.
    */
   play(beat) {
+    // An impatient player may act before their send-out light has finished.
+    if (this.beat?.kind === 'arrive')
+      for (const m of [this.a, this.b]) {
+        m.visible = true;
+        m.scale.setScalar(m.userData.fitScale);
+      }
     this.beat = { ...beat, age: 0, done: {} };
     if (beat.kind === 'cheer') this.won = true;
   }
@@ -305,12 +312,17 @@ export class BattleView {
     }
     this.effects.clear();
   }
-  update(t, dt, aspect, reduced) {
+  update(t, dt, aspect, reduced, fieldRed = null) {
     this.cam.aspect = aspect;
     this.cam.fov = aspect < 0.88 ? 55 : 40;
     this.cam.updateProjectionMatrix();
     const beat = this.beat;
     if (beat) beat.age += dt;
+    const red = fieldRed || this.red;
+    this.redCue = actTrainer(red, t + 0.4, beat, 'own', reduced);
+    this.foeCue = this.trainerActor?.visible
+      ? actTrainer(this.trainerActor, t + 0.92, beat, 'foe', reduced)
+      : null;
     const A = new T.Vector3(spots.a[0], this.lift.a, spots.a[1]),
       B = new T.Vector3(spots.b[0], this.lift.b, spots.b[1]),
       base = { a: A, b: B },
@@ -338,7 +350,7 @@ export class BattleView {
     this.a.rotation.y = Math.atan2(B.x - A.x, B.z - A.z);
     this.b.rotation.y = this.a.rotation.y + Math.PI;
     // Each side strikes when its move comes and reels when it is struck. Whoever was put down
-    // stays down, and the player's Pokémon jumps for joy over a win.
+    // stays down, and the player's Sloppymon jumps for joy over a win.
     const mood = {
       a: this.down.a ? 'faint' : this.won ? 'happy' : 'idle',
       b: this.down.b ? 'faint' : 'idle',
@@ -347,10 +359,11 @@ export class BattleView {
       const me = beat.side === 'foe' ? 'b' : 'a',
         you = me === 'a' ? 'b' : 'a';
       if (beat.kind === 'move') {
-        const u = beat.age / STRIKE.lasts,
+        const start = moveStarts(beat, reduced),
+          u = (beat.age - start) / STRIKE.lasts,
           self = beat.on === 'self' || beat.result === 'heal',
           to = self ? me : you;
-        if (u < 1 && beat.result !== 'fail') {
+        if (u >= 0 && u < 1 && beat.result !== 'fail') {
           mood[me] = 'attack';
           if (!reduced && !self) this[me].position.lerp(base[you], Math.sin(u * Math.PI) * 0.16);
         }
@@ -360,7 +373,7 @@ export class BattleView {
             this[you].position.y += Math.abs(Math.sin(u * 27)) * 0.095;
         }
         if (beat.result !== 'fail')
-          once('strike', 0, () => {
+          once('strike', start, () => {
             const target = mid(to),
               from = mid(me);
             // A miss goes wide of its mark; a move on oneself comes down from above.
@@ -414,17 +427,17 @@ export class BattleView {
           emerge('a', 0.52);
         }
       } else if (beat.kind === 'ball') {
-        const opens = BALL.fly + breakout(beat.shakes),
-          hand = new T.Vector3(spots.red[0] + 0.3, this.lift.red + 1.25, spots.red[1]);
-        once('throw', 0, () =>
+        const lands = ballLands(reduced),
+          opens = lands + breakout(beat.shakes);
+        once('throw', reduced ? 0 : BALL.release, () =>
           this.effects.play('ball', {
-            from: hand,
+            from: this.cast.worldToLocal(ballHand(red)),
             to: mid('b'),
             size: tall('b'),
             duration: BALL.fly,
           }),
         );
-        once('shut', BALL.fly, () =>
+        once('shut', lands, () =>
           this.effects.play('catch', {
             to: mid('b'),
             size: tall('b'),
@@ -435,7 +448,7 @@ export class BattleView {
           }),
         );
         // The red light takes it into the ball; if the ball does not hold, it bursts out again.
-        if (beat.age > BALL.fly + 0.15 * BALL.shut) this.b.visible = false;
+        if (beat.age > lands + 0.15 * BALL.shut) this.b.visible = false;
         if (!beat.caught && beat.age > opens) {
           const k = clamp((beat.age - opens) / 0.2);
           this.b.visible = true;
@@ -459,11 +472,12 @@ export class BattleView {
             this.effects.play('poison', { from, to: mid(me), size: tall(me), duration: 0.3 });
           });
       } else if (beat.kind === 'arrive') {
-        arrive('a', 0.05);
-        emerge('a', 0.17);
+        const release = reduced ? 0 : BALL.release;
+        arrive('a', release);
+        emerge('a', release + 0.12);
         if (beat.trainer) {
-          arrive('b', 0.3);
-          emerge('b', 0.42);
+          arrive('b', release);
+          emerge('b', release + 0.12);
         }
       }
     }
@@ -474,10 +488,8 @@ export class BattleView {
     this.shadows[1].visible = this.b.visible;
     animateActor(this.a, t, 0, mood.a);
     animateActor(this.b, t + 1.4, 0, mood.b);
-    animateActor(this.red, t + 0.4, 0, 'battle');
-    if (this.trainerActor?.visible) animateActor(this.trainerActor, t + 0.92, 0, 'battle');
     this.encounterAge += dt;
-    // The camera makes room for a tall Pokémon and comes closer for two small ones. When a new
+    // The camera makes room for a tall Sloppymon and comes closer for two small ones. When a new
     // one is sent out it eases to its new place instead of jumping there.
     const tallest = Math.max(tall('a'), tall('b'));
     this.framed =
@@ -485,10 +497,10 @@ export class BattleView {
         ? tallest
         : this.framed + (tallest - this.framed) * (1 - Math.exp(-dt * 4.5));
     const scaleRoom = Math.max(0, this.framed - 1.6),
-      // Two small Pokémon are watched from a little closer.
+      // Two small Sloppymon are watched from a little closer.
       small = clamp((1.2 - this.framed) / 0.6);
     // A tall, narrow screen sees less to either side, so the camera stands further back until
-    // both Pokémon are in frame.
+    // both Sloppymon are in frame.
     let distance =
       (aspect < 0.9 ? Math.max(1.27, 0.79 / aspect) : 1) +
       scaleRoom * 0.17 -

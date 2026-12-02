@@ -176,12 +176,12 @@ async function test() {
   pass('3D title rendered');
   click('new');
   await until(() => diag()?.playing, 'Start button');
-  assert(diag().party[0] === 'Pikachu', 'Pikachu lead');
+  assert(diag().party[0] === 'Ickatchu', 'Ickatchu lead');
   await e();
   assert(/Viridian/i.test(speech()), 'Oak opening objective: ' + speech());
   close();
-  pass('Pikachu, Oak and Pallet dialogue');
-  show('Walking Route 1 to the Viridian Poké Mart…');
+  pass('Ickatchu, Oak and Pallet dialogue');
+  show('Walking Route 1 to the Viridian Sloppy Mart…');
   for (const [x, z] of [
     [0, 84],
     [-2, 76],
@@ -195,7 +195,10 @@ async function test() {
     await walk(x, z);
   await e();
   assert(diag().room === 'mart-viridian', 'Viridian Mart door');
-  await walkInRoom(diag().roomPlan.npc, 2.45);
+  // Aim for the customer side of the counter, not the clerk’s spot behind the furniture.
+  const clerk = diag().roomPlan.npc;
+  await walkInRoom({ x: clerk.x, z: clerk.z + 2 }, 2.45);
+  await walk(clerk.x, clerk.z + 1.8);
   await e();
   assert(diag().parcel && /parcel/i.test(speech()), 'Oak parcel');
   close();
@@ -216,12 +219,12 @@ async function test() {
   await e();
   assert(diag().dex && !diag().parcel, 'Parcel delivery unlocks Dex');
   close();
-  pass('Map, travel locks, return trip and Pokédex reward');
+  pass('Map, travel locks, return trip and Sloppydex reward');
   tap('KeyP');
   assert(doc().querySelector('#fu-sheet-name').textContent === 'Traveling party', 'Party view');
-  click('inspect', 'Pikachu');
+  click('inspect', 'Ickatchu');
   await until(() => visible(doc().querySelector('.sp-frame canvas')), '3D specimen model');
-  assert(doc().querySelector('.sp-number').textContent.includes('025'), 'Pikachu registration');
+  assert(doc().querySelector('.sp-number').textContent.includes('025'), 'Ickatchu registration');
   doc().querySelector('.sp-card button').click();
   close();
   tap('KeyV');
@@ -232,7 +235,7 @@ async function test() {
   click('continue');
   await until(() => diag()?.playing && diag().dex, 'Continue existing save');
   pass('Party, photo controls and save reload');
-  show('Approaching the first visible wild Pokémon…');
+  show('Approaching the first visible wild Sloppymon…');
   for (const p of [
     [0, 84],
     [2.6, 79.1],
@@ -259,10 +262,11 @@ async function test() {
     'Visible encounter prompt after return',
   );
   click('interact');
-  await until(() => diag().mode === 'battle', 'Re-encounter visible Pokémon');
+  await until(() => diag().mode === 'battle', 'Re-encounter visible Sloppymon');
   const savedRandom = w().Math.random;
   try {
     w().Math.random = () => 0.025;
+    click('bbag');
     click('ball');
     await until(() => diag().mode === 'field', 'Capture animation');
   } finally {
@@ -280,7 +284,7 @@ async function test() {
   click('withdraw', 0);
   assert(diag().party.length === 2, 'Withdraw into empty party slot');
   close();
-  pass('Caught a wild Pokémon with a fixed roll, deposited and withdrew it');
+  pass('Caught a wild Sloppymon with a fixed roll, deposited and withdrew it');
   frame.src = 'about:blank';
   await until(() => !diag(), 'Unloading field');
   const fixture = await fetch('/fixtures/brock').then((r) => r.json());
@@ -293,22 +297,27 @@ async function test() {
   await walkInRoom(diag().roomPlan.npc, 2.45);
   await e();
   await until(() => diag().mode === 'battle', 'Brock challenge');
-  assert(find('ball').disabled && find('run').disabled, 'No catching trainers or running');
+  assert(find('run')?.disabled, 'No running from a trainer');
+  click('bbag');
+  assert(find('ball')?.disabled, 'No catching a trainer’s Sloppymon');
+  click('bback');
   let turns = 0;
   while (diag().mode === 'battle') {
+    await until(() => diag().mode !== 'battle' || find('fight'), 'Battle commands after a turn');
+    if (diag().mode !== 'battle') break;
+    click('fight');
     const el =
       [...doc().querySelectorAll('button[data-fu="move"]')].find(
         (b) => visible(b) && /low kick/i.test(b.textContent),
       ) || find('move', 0);
     assert(el, 'Move button');
     el.click();
-    // The game takes input again a moment after each turn (180 ms with reduced motion).
-    await sleep(260);
-    await nextFrame();
+    // Wait for the real command window, not a guessed animation duration.
+    await until(() => diag().mode !== 'battle' || find('fight'), 'Turn did not finish');
     if (++turns > 40) throw Error('Brock fight did not end in 40 turns');
   }
   assert(diag().badges.includes('Boulder Badge'), 'Brock awards Boulder Badge');
-  pass('Staged gym entrance, multi-Pokémon trainer battle and badge');
+  pass('Staged gym entrance, multi-Sloppymon trainer battle and badge');
   frame.src = 'about:blank';
   await until(() => !diag(), 'Unloading gym');
   localStorage.setItem(key, JSON.stringify(await fetch('/fixtures/fossil').then((r) => r.json())));
@@ -317,6 +326,25 @@ async function test() {
   await until(() => diag()?.playing, 'Load fossil fixture');
   await e();
   assert(/Helix Fossil/.test(speech()), 'Discovered physical fossil: ' + speech());
+  close();
+  tap('Enter');
+  click('open', 'bag');
+  click('pocket', 'key');
+  assert(
+    find('item', 'fossil')?.textContent.includes('Helix Fossil'),
+    'Collected fossil in Key Items',
+  );
+  close();
+  click('open', 'save');
+  // This origin holds only this runner’s fixture. A successful explicit Save must write it
+  // synchronously, before a timer or pagehide can autosave and mask a missing handler.
+  localStorage.removeItem(key);
+  click('save-now');
+  assert(
+    /game was saved/i.test(speech()) &&
+      JSON.parse(localStorage.getItem(key))?.field?.moonFossil === 'helix',
+    'Manual save persisted the collected fossil',
+  );
   close();
   await openGame();
   click('continue');
@@ -329,7 +357,32 @@ async function test() {
   await walk(-8.15, 204.9);
   await e();
   assert(diag().party.includes('Omanyte'), 'Restored fossil at laboratory: ' + speech());
-  pass('Staged Mt. Moon discovery, saved fossil choice and Cinnabar revival');
+  pass('Staged Mt. Moon discovery, Key Items, manual save and Cinnabar revival');
+  frame.src = 'about:blank';
+  await until(() => !diag(), 'Unloading Cinnabar');
+  const shopSave = await fetch('/fixtures/at?room=mart-viridian&rx=0&rz=2.2').then((r) => r.json());
+  localStorage.setItem(key, JSON.stringify(shopSave));
+  await openGame();
+  click('continue');
+  await until(() => diag()?.room === 'mart-viridian', 'Reload inside the Sloppy Mart');
+  const counter = diag().roomPlan.npc;
+  await walkInRoom({ x: counter.x, z: counter.z + 1.8 }, 1.2);
+  await walk(counter.x, counter.z + 1.8);
+  await e();
+  click('shop-stock');
+  click('stock', 'potions');
+  click('qty', 1);
+  const savedGame = () => JSON.parse(JSON.parse(localStorage.getItem(key)).game),
+    wallet = savedGame(),
+    total = Number(doc().querySelector('.pk-total b').textContent.replace(/\D/g, ''));
+  assert(total > 0 && /×2/.test(find('buy', 'potions')?.textContent), 'Quote for two Potions');
+  click('buy', 'potions');
+  const bought = savedGame();
+  assert(
+    bought.bag.potions === wallet.bag.potions + 2 && bought.money === wallet.money - total,
+    'Two Potions and exact cost in the save',
+  );
+  pass('Sloppy Mart quote, quantity, wallet and saved inventory');
   return steps;
 }
 run.onclick = async () => {

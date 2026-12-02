@@ -1,9 +1,12 @@
 // Vermilion Gym, Lt. Surge: fifteen bins in rows, and behind them the electric gate: two pylons
 // with lightning between their heads. Past the gate, Surge among his generators.
 import { Room, PI, TAU, arc, dice } from './kit.js';
-import { shell, tiles, ink, FLOOR } from './shell.js';
+import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat } from './props.js';
-import { statues, badge, mark } from './gymkit.js';
+import { statues, badge, mark, guide } from './gymkit.js';
+import { fighters } from './trainers.js';
+
+const WHO = fighters('gym-vermilion');
 
 const YELLOW = '#f7cf3d',
   STEEL = '#c9d1da',
@@ -17,11 +20,11 @@ export function bolt(x, y, s) {
   return pts;
 }
 export function bin(r, x, z, open) {
-  const k = ink(STEEL);
+  const k = dye('brushed', STEEL);
   r.cyl(k, x, 0, z, 0.29, 0.74, { rt: 0.33, seg: 12, b: 0.02, m: 'gloss' });
   for (const y of [0.2, 0.5])
     r.lathe(
-      ink('#aab4bf'),
+      dye('brushed', '#aab4bf'),
       x,
       y,
       z,
@@ -45,7 +48,17 @@ export function bin(r, x, z, open) {
     r.glow(ink('#7dffb0', 'raw'), x, 0.95, z + 0.1, 0.6, { k: 0.22 });
   } else {
     r.lathe(k, x, 0.74, z, lid, { seg: 12, m: 'gloss' });
-    r.ball(ink('#8e99a6'), x, 0.87, z, 0.05, 0.035, 0.05, { seg: 6, rings: 4, m: 'gloss' });
+    r.pipe(
+      k,
+      [
+        [x - 0.077, 0.835, z],
+        [x - 0.062, 0.9, z],
+        [x + 0.063, 0.9, z],
+        [x + 0.077, 0.835, z],
+      ],
+      0.013,
+      { seg: 7, steps: 10 },
+    );
   }
   r.blot(x, z, 0.4, { a: 0.3 });
   r.solid(x, z, 0.66, 0.66);
@@ -107,10 +120,10 @@ export function pylon(r, x, z) {
       ],
       z + 0.372,
     );
-  r.cyl(ink(STEEL), x, 0.48, z, 0.15, 2.05, { rt: 0.11, seg: 12, b: 0.02, m: 'gloss' });
+  r.cyl(dye('brushed', STEEL), x, 0.48, z, 0.15, 2.05, { rt: 0.11, seg: 12, b: 0.02, m: 'gloss' });
   for (let i = 0; i < 5; i++)
     r.lathe(
-      ink('#e8a13a'),
+      dye('porcelain', '#be9358'),
       x,
       1.55 + i * 0.17,
       z,
@@ -201,7 +214,7 @@ export function generator(r, x, z) {
     m: 'glow:pulse',
   });
   r.pipe(
-    ink('#3d4450'),
+    dye('rubber', '#3d4450'),
     [
       [x - 0.7, 0.3, z - 0.3],
       [x - 1.1, 0.5, z - 0.5],
@@ -244,7 +257,7 @@ export function gymVermilion() {
     base: '#8e99a6',
     gym: 'Vermilion Gym',
     plate:
-      'Vermilion City Pokémon Gym. Leader: Lt. Surge, the lightning lieutenant. Winners so far: Blue.',
+      'Vermilion City Sloppymon Gym. Leader: Lt. Surge, the lightning lieutenant. Winners so far: Blue.',
   });
   r.box(ink(YELLOW, 'south'), 0, 4.15, north + 0.012, hw * 2, 0.12, 0.024, { r: 0 });
 
@@ -327,30 +340,13 @@ export function gymVermilion() {
     pulse.color.setScalar(0.7 + 0.3 * Math.sin(t * 3));
   });
   // company and things to use
-  r.company(
-    'Sailor',
-    'sailor',
-    -3.3,
-    0.85,
-    PI / 2,
-    'The Lieutenant hid two switches under these bins to lock his gate. Today it stands open. He must be in a good mood.',
+  guide(
+    r,
+    'Hiya, champ in the making! Lt. Surge has one Sloppymon, a Raichu that served beside him. Electricity does little to electricity; ground does not feel it at all.',
   );
-  r.company(
-    'Gentleman',
-    'gentleman',
-    3.3,
-    -0.55,
-    -PI / 2,
-    'A Ground Pokémon does not feel a thunderbolt at all. Lt. Surge calls that cheating. I call it preparation.',
-  );
-  r.company(
-    'Rocker',
-    'ace',
-    5.9,
-    3.3,
-    -0.8,
-    'Hear that hum? That is Raichu warming up. One Pokémon, and it hits like six.',
-  );
+  r.fighter(WHO.dwayne, -3.3, 0.85, PI / 2);
+  r.fighter(WHO.tucker, 3.3, -0.55, -PI / 2);
+  r.fighter(WHO.vince, 5.9, 3.3, -0.8);
   r.use(
     'Look in the bin',
     2.2,

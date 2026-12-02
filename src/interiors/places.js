@@ -29,6 +29,8 @@ import { stairwell, clock, teaSet, cushion, gameConsole } from './homes.js';
 import { house, done, cabinet, doll } from './cottages.js';
 import { desk } from './lab.js';
 import { rock } from './gymkit.js';
+import { fighters } from './trainers.js';
+import { shoji } from './fittings.js';
 
 const WOOD = '#c98d55',
   WOOD_DARK = '#a9713f',
@@ -104,7 +106,9 @@ export function dojo() {
         1.64,
         1.64,
         FLOOR + 0.0045,
+        { stock: 'tatami', flow: (i + j) % 2 ? [1, 0, 0] : [0, 0, 1] },
       );
+  for (const xx of [-3.2, 3.2]) shoji(r, xx, north, 1.35, 2.74, 1.73);
   // the scroll, and the two prizes on their stands
   r.box(ink('#5f4230', 'south'), 0, 3.05, north + 0.06, 1.9, 0.1, 0.1, { r: 0.03 });
   r.panel(ink('#fffaf0', 'south'), 0, 2.2, 1.6, 1.7, north + 0.01);
@@ -131,8 +135,13 @@ export function dojo() {
   );
   r.box(ink('#5f4230', 'south'), 0, 1.3, north + 0.06, 1.8, 0.08, 0.1, { r: 0.03 });
   for (const s of [-1, 1]) {
-    r.slab(ink('#8a6245'), s * 1.9, 0, north + 0.5, 0.7, 0.9, 0.7, { cr: 0.06, r: 0.03 });
-    r.slab(ink(s < 0 ? '#c4343c' : '#3f6fb5'), s * 1.9, 0.9, north + 0.5, 0.5, 0.06, 0.5, {
+    r.slab(ink('#8a6245'), s * 1.9, 0, north + 0.5, 0.7, 0.9, 0.7, {
+      cr: 0.025,
+      r: 0.009,
+      stock: 'endgrain',
+    });
+    r.slab(ink(s < 0 ? '#a42d39' : '#344e7b'), s * 1.9, 0.9, north + 0.5, 0.5, 0.06, 0.5, {
+      stock: 'linen',
       cr: 0.1,
       r: 0.02,
     });
@@ -144,7 +153,7 @@ export function dojo() {
     r.box(ink('#5f4230'), s * 5.4, 0, -3.6, 0.14, 2.6, 0.14, { r: 0.02 });
     r.box(ink('#5f4230'), s * 5.0, 2.5, -3.6, 0.9, 0.12, 0.14, { r: 0.02 });
     r.rod(ink('#8f9bab'), [s * 4.7, 2.5, -3.6], [s * 4.7, 2.0, -3.6], 0.012, { seg: 4 });
-    r.cyl(ink('#b9433f'), s * 4.7, 0.9, -3.6, 0.26, 1.1, { seg: 14, b: 0.08 });
+    r.cyl(ink('#86483d'), s * 4.7, 0.9, -3.6, 0.26, 1.1, { seg: 20, b: 0.065, stock: 'hide' });
     r.blot(s * 4.9, -3.6, 0.5, { a: 0.28 });
     r.solid(s * 4.95, -3.6, 1.2, 0.6);
     r.rod(ink('#8f9bab'), [s * 5.3, 0.16, 2.4], [s * 5.3, 0.16, 3.6], 0.03, { seg: 6, m: 'gloss' });
@@ -217,22 +226,12 @@ export function dojo() {
     'Doom. The whole floor hums. Both Black Belts bow to you without turning round.',
     { reach: 1.5, h: 1.9 },
   );
-  r.company(
-    'Black Belt',
-    'blackbelt',
-    -2.3,
-    -0.5,
-    PI / 2,
-    'Hwaaah! Win here and the Master lets you take one of the two fighters on the stands. One. Never both.',
-  );
-  r.company(
-    'Black Belt',
-    'blackbelt',
-    2.3,
-    -0.5,
-    -PI / 2,
-    'We lost to the gym next door, once. Psychics. We do not speak of it.',
-  );
+  // The two Black Belts keep the mat; the Karate Master waits at its head, under the scroll.
+  // (The dojo's own man, who tells its story, stands beside him.)
+  const who = fighters('dojo');
+  r.fighter(who.hitoshi, -2.3, -0.5, PI / 2);
+  r.fighter(who.hideki, 2.3, -0.5, -PI / 2);
+  r.fighter(who.koichi, 0, -3.3, 0);
   r.use(
     'Look at the scroll',
     0,
@@ -246,7 +245,7 @@ export function dojo() {
     -1.9,
     north + 0.5,
     'Prize',
-    'A Poké Ball on a red cloth. The card: “The kicking fiend. Legs like springs.”',
+    'Hitmonlee’s ball rests on red silk. The card reads: “For a trainer who earns its trust. Master Koichi decides.”',
     { reach: 1.5, h: 1.7 },
   );
   r.use(
@@ -254,7 +253,7 @@ export function dojo() {
     1.9,
     north + 0.5,
     'Prize',
-    'A Poké Ball on a blue cloth. The card: “The punching fiend. Fists like pistons.”',
+    'Hitmonchan’s ball rests on blue silk. On this stand too, the card says the choice of a partner is the Master’s.',
     { reach: 1.5, h: 1.7 },
   );
   r.use(
@@ -266,11 +265,12 @@ export function dojo() {
     { reach: 1.6, h: 2.2 },
   );
   pool(r, 0, -1.2, 3.2, '#fff0c9', 0.08, 2.4);
-  return room(r, { x: 0, z: -3.3 }, hw, north);
+  return room(r, { x: 3.1, z: -3.2 }, hw, north);
 }
 
-/** Celadon Mansion: tea with the old lady and her Pokémon. */
-export function teaMansion() {
+/** Celadon Mansion: tea with the old lady and her Sloppymon. */
+export function teaMansion(b, floor = 1) {
+  if (floor > 1) return mansionUpstairs(floor);
   const r = new Room(),
     north = -4.4,
     hw = 6,
@@ -342,7 +342,8 @@ export function teaMansion() {
   clock(r, 0.2, 1.82, north + 0.36, 0.2, WOOD);
   r.solid(0.2, north + 0.2, 0.56, 0.4);
   bookcase(r, 2.1, north + 0.23, 1.6, 2.0, { wood: WOOD_DARK, seed: 9 });
-  stairwell(r, 4.3, hw, north, -2.0, 4.2, wall);
+  stairwell(r, 4.3, hw, north, -2.0, 4.2, wall, 1, { to: 2 });
+  r.stairs('Go upstairs', 5.15, -1.8, 2, [-5.15, -1.2], { h: 2.6 });
   // the tea table on the big rug, three chairs, the lady's guests
   rug(r, -1.4, 0.9, 5.4, 3.6, ['#7a2c2a', '#b9433f', GOLD], { cr: 0.5 });
   r.floor(ink('#f6e2b5', 'up'), arc(-1.4, 0.9, 1.3, 0, TAU, 28, 0.9), FLOOR + 0.023);
@@ -401,7 +402,7 @@ export function teaMansion() {
     3.9,
     -2.0,
     'Residents',
-    'First floor: “Tea at four.” Second: “Please knock.” Third: “Game designers. Do not knock while they are thinking.” Roof: a drawing of something with long ears.',
+    'Ground floor: “Tea at four.” Upstairs: “Game designers. Do not knock while they are thinking.” Roof: a drawing of something with long ears.',
     { reach: 1.5, h: 2.4 },
   );
   r.use(
@@ -425,7 +426,7 @@ export function teaMansion() {
   return room(r, { x: -1.4, z: -1.0 }, hw, north);
 }
 
-/** The Pokémon Laboratory on Cinnabar: where fossils are read before they are woken. */
+/** The Sloppymon Laboratory on Cinnabar: where fossils are read before they are woken. */
 export function pokeLab() {
   const r = new Room(),
     north = -5.3,
@@ -738,7 +739,7 @@ export function nameRater() {
     0,
     north,
     'Certificates',
-    'Twelve framed judgements. “Sparky: adequate.” “Fluffy: for a Gyarados, brave.” “Pikachu: could not be bettered.”',
+    'Twelve framed judgements. “Sparky: adequate.” “Fluffy: for a Gyarados, brave.” “Ickatchu: could not be bettered.”',
     { reach: 2.3, h: 3.2 },
   );
   r.use(
@@ -801,7 +802,7 @@ export function copycat() {
   bed(r, 4.0, north + 1.2, { wood: WHITE, quilt: '#f58ab0' });
   wardrobe(r, 1.9, north + 0.3, { wood: WHITE, door: '#ffdcea' });
   cabinet(r, -3.9, north + 0.24, 1.6, 1.5, WHITE, (i, x, y, z) =>
-    doll(r, x, y, z, ['pikachu', 'clefairy', 'jigglypuff', 'seel'][i % 4], 0.62),
+    doll(r, x, y, z, ['Ickatchu', 'clefairy', 'jigglypuff', 'seel'][i % 4], 0.62),
   );
   roundRug(r, -0.6, 0.9, 1.8, ['#e86f9f', '#fff0f6', '#ffd45c'], { radii: [0.86, 0.5] });
   doll(r, -1.6, 0.06, 1.5, 'clefairy', 1.6, 0.5);
@@ -829,7 +830,7 @@ export function copycat() {
     -3.9,
     north + 0.24,
     'Dolls',
-    'A doll for every Pokémon she has ever copied. One place on the shelf is labelled POKé DOLL, and is empty.',
+    'A doll for every Sloppymon she has ever copied. One place on the shelf is labelled Sloppy DOLL, and is empty.',
     { h: 1.9 },
   );
   r.use(
@@ -1038,7 +1039,7 @@ export function warden() {
     3.3,
     -1.4,
     'Boulders',
-    'Three boulders, each as big as an armchair. Behind them a Poké Ball glints. It would take real strength to shift them.',
+    'Three boulders, each as big as an armchair. Behind them a Sloppy Ball glints. It would take real strength to shift them.',
     { reach: 2.0, h: 1.6 },
   );
   r.use(
@@ -1236,9 +1237,146 @@ export function guru(b) {
     -2.4,
     0.9,
     'Tackle box',
-    'Floats like little Poké Balls, hooks without barbs, and a note: “Be patient. They are.”',
+    'Floats like little Sloppy Balls, hooks without barbs, and a note: “Be patient. They are.”',
     { reach: 1.5, h: 1.3 },
   );
   pool(r, 0.4, 0.2, 2.6, '#eaf6ff', 0.08);
   return done(r, { x: 0.2, z: -1.3 }, m);
+}
+
+// The upper floors of Celadon Mansion: 2 the studio of those who make games, 3 the room on the
+// roof, where a Sloppy Ball waits on the table.
+function mansionUpstairs(n) {
+  const r = new Room(),
+    north = -4.4,
+    hw = 6,
+    wall = { upper: '#fff4e4', dado: '#a9433f', rail: GOLD, base: '#7a2c2a', cap: '#fff4e4' };
+  shell(r, {
+    w: hw * 2,
+    north,
+    h: 4.2,
+    dadoH: 1.1,
+    wall,
+    stripes: { col: '#ffe6c4', step: 0.7, width: 0.35, top: 0.4 },
+  });
+  planks(r, {
+    x0: -hw,
+    x1: hw,
+    z0: north,
+    z1: 6.6,
+    cols: ['#d9a868', '#cf9a58', '#e0b478'],
+    gap: '#9a6c3e',
+  });
+  stairwell(r, -hw, -4.3, north, -2.0, 4.2, wall, -1, { down: true, to: n - 1 });
+  r.stairs('Go downstairs', -5.15, -1.8, n - 1, [5.15, -1.2], { h: 2.6 });
+  if (n === 2) {
+    stairwell(r, 4.3, hw, north, -2.0, 4.2, wall, 1, { to: 3 });
+    r.stairs('Go up to the roof', 5.15, -1.8, 3, [-5.15, -1.2], { h: 2.6 });
+    // four desks, a wall of sketches, a shelf of cartridges
+    for (const x of [-2.2, 0.6]) {
+      desk(r, x, north + 0.75, { dex: false });
+      windowN(r, x, 2.6, 1.5, 1.2, { z: north, bars: 2 });
+    }
+    for (const x of [-1.8, 1.8]) desk(r, x, 1.3, { dex: false });
+    for (let i = 0; i < 5; i++)
+      picture(
+        r,
+        2.2 + (i % 3) * 0.72,
+        3.0 - Math.floor(i / 3) * 0.8,
+        0.6,
+        0.7,
+        {
+          z: north,
+          frame: WHITE,
+          paper: ['#fff6dc', '#dff0ff', '#ffe4ec', '#e6f6dc', '#fff6dc'][i],
+        },
+        (put) => {
+          put(
+            ['#f7d038', '#ffb3c8', '#7fb6ef', '#8fd08a', '#c9a6ff'][i],
+            arc(0, -0.05, 0.17, 0, TAU, 12),
+          );
+          put(DARK, arc(-0.06, 0.0, 0.02, 0, TAU, 6));
+          put(DARK, arc(0.06, 0.0, 0.02, 0, TAU, 6));
+        },
+      );
+    bookcase(r, -4.9, 2.6, 1.4, 1.8, { ry: PI / 2, wood: '#b9865a', seed: 21 });
+    plant(r, 5.3, 3.9, { kind: 'broad', s: 1.0, pot: WHITE, band: GOLD });
+    roundRug(r, 0, 3.3, 1.2, ['#7a2c2a', GOLD, '#b9433f']);
+    r.company(
+      'Programmer',
+      'supernerd',
+      -2.2,
+      north + 1.55,
+      PI,
+      'I am the one who taught every Sloppymon in Kanto to stand still while you look at it. It took longer than the battles.',
+    );
+    r.company(
+      'Artist',
+      'beauty',
+      0.6,
+      north + 1.55,
+      PI,
+      'I drew you, you know. The cap took four tries. Ickatchu took one: Ickatchu knows what it looks like.',
+    );
+    r.company(
+      'Writer',
+      'gentleman',
+      -1.8,
+      2.1,
+      0,
+      'I write what people say. I am doing it now. …This is a strange job.',
+    );
+    r.company(
+      'Game designer',
+      'scientist',
+      1.8,
+      2.1,
+      0,
+      'Fill your Sloppydex, every page of it, and come back: I have a certificate here with a space for your name. Do not give up at a hundred and fifty.',
+    );
+    r.use(
+      'Look at the sketches',
+      2.9,
+      north,
+      'Sketches',
+      'Round ones, pointed ones, one that is mostly tail. Under the yellow one somebody has written: “this one stays out of the ball”.',
+      { reach: 1.8, h: 3.4 },
+    );
+  } else {
+    // the room on the roof: sky in the windows, a table, and the ball
+    for (const x of [-1.8, 1.8])
+      windowN(r, x, 2.5, 2.2, 1.6, {
+        z: north,
+        bars: 3,
+        sky: ['#7fc8ff', '#e3f6ff'],
+        curtain: '#fff4e4',
+      });
+    rug(r, 0, 0.4, 4.4, 3.2, ['#7a2c2a', '#b9433f', GOLD], { cr: 0.5 });
+    table(r, 0, 0.2, 1.5, 0.95, 0.72, { top: '#c98d55' });
+    r.puck(ink(GOLD), 0, 0.74, 0.2, 0.2, 0.04, { r: 0.015, seg: 14, m: 'gloss' });
+    pokeball(r, 0, 0.94, 0.2, 0.18, { seg: 14 });
+    r.glow(ink('#fff0c4', 'raw'), 0, 0.98, 0.5, 0.7, { k: 0.22 });
+    r.box(ink(WHITE), 0.52, 0.741, 0.36, 0.3, 0.004, 0.2, { r: 0, ry: 0.3 });
+    bed(r, 4.7, north + 1.2, { quilt: '#d9a25f' });
+    bookcase(r, -3.9, north + 0.24, 1.6, 1.9, { wood: '#b9865a', seed: 31 });
+    plant(r, -5.3, 3.8, { kind: 'broad', s: 1.0, pot: WHITE, band: GOLD });
+    plant(r, 5.3, 3.8, { kind: 'flower', s: 1.0, pot: WHITE });
+    r.use(
+      'Look at the Sloppy Ball',
+      0,
+      0.2,
+      'A Sloppy Ball',
+      'It rocks once when you come near. The note beside it: “Eevee. It could become almost anything. Whoever takes it should not be in a hurry to decide.”',
+      { reach: 1.5, h: 1.6 },
+    );
+    r.use(
+      'Look out of the window',
+      1.8,
+      north,
+      'Rooftops',
+      'Celadon from the highest room in town. On the roof of the Department Store a girl is drinking lemonade.',
+      { reach: 1.7, h: 3.5 },
+    );
+  }
+  return room(r, null, hw, north);
 }

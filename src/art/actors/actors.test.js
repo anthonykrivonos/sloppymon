@@ -12,7 +12,7 @@ import {
 } from '../actors.js';
 
 const dex =
-  `Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr.Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew`.split(
+  `Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Ickatchu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr.Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew`.split(
     ' ',
   );
 const roles =
@@ -58,7 +58,7 @@ test('each of the original 151 species has fitted geometry, finite bounds, paint
 });
 test('surface data survives fusion, mirrors, thinning and instancing', () => {
   for (const detail of [1, 0.6, 0.35]) {
-    const g = makeCreature('Pikachu', { detail }),
+    const g = makeCreature('Ickatchu', { detail }),
       kinds = new Set(),
       lengths = new Set();
     for (const mesh of meshes(g)) {
@@ -125,7 +125,7 @@ test('surface data survives fusion, mirrors, thinning and instancing', () => {
   expect(found && clay).toBe(true);
 });
 test('a real eyelid eclipses the cornea and a cry opens the jaw without extra meshes', () => {
-  const g = makeCreature('Pikachu'),
+  const g = makeCreature('Ickatchu'),
     m = g.getObjectByName('head paint'),
     idx = m.morphTargetDictionary,
     weights = m.morphTargetInfluences,
@@ -175,10 +175,10 @@ test('a real eyelid eclipses the cornea and a cry opens the jaw without extra me
     ).toBe(!exceptions.has(name));
   }
 });
-test('all 151 have a quiet habit; two Pikachu blink and charge on independent clocks', () => {
+test('all 151 have a quiet habit; two Ickatchu blink and charge on independent clocks', () => {
   for (const name of dex) expect(makeCreature(name).userData.habit, name).toMatch(/\w+ \/ \w+/);
-  const a = makeCreature('Pikachu'),
-    b = makeCreature('Pikachu');
+  const a = makeCreature('Ickatchu'),
+    b = makeCreature('Ickatchu');
   a.userData.phase = 0.45;
   b.userData.phase = 2.85;
   const A = a.getObjectByName('head paint'),
@@ -228,8 +228,8 @@ test('trainers stand on the floor and have independent articulated arms and head
   expect(makePerson('Lt. Surge').name).toBe('surge');
 });
 test('identical species share paint and meshes, not joints or world transforms', () => {
-  const a = makeCreature('PIKACHU'),
-    b = makeCreature('Pikachu');
+  const a = makeCreature('Ickatchu'),
+    b = makeCreature('Ickatchu');
   const A = meshes(a),
     B = meshes(b);
   expect(A[0].geometry).toBe(B[0].geometry);
@@ -341,7 +341,7 @@ test('signature species keep their canon colours', () => {
     return hsl.h * 360;
   };
   for (const [name, lo, hi] of [
-    ['Pikachu', 40, 62],
+    ['Ickatchu', 40, 62],
     ['Charmander', 18, 45],
     ['Bulbasaur', 140, 180],
     ['Vulpix', 10, 35],
@@ -424,7 +424,7 @@ test('every actor reports a stature: its height without raised limbs, wings, fla
   ])
     expect(ratio(name)).toBeLessThan(0.96);
   // and nothing is taken off a body whose head, ears, horn or crest is its top
-  for (const name of ['Pikachu', 'Machamp', 'Onix', 'Snorlax', 'Rhydon', 'Pidgeot', 'Exeggutor'])
+  for (const name of ['Ickatchu', 'Machamp', 'Onix', 'Snorlax', 'Rhydon', 'Pidgeot', 'Exeggutor'])
     expect(ratio(name)).toBeGreaterThan(0.999);
   for (const role of ['red', 'oak', 'bugcatcher', 'lance']) {
     const { stature, height } = makePerson(role).userData;
@@ -475,7 +475,7 @@ test('the detail option thins the mesh and leaves the shape, joints and userData
     expect(Number.isFinite(box(low).max.y)).toBe(true);
   }
   // the four that are on screen most
-  for (const name of ['@red', 'Pikachu', '@oak', 'Pidgey']) {
+  for (const name of ['@red', 'Ickatchu', '@oak', 'Pidgey']) {
     const n = [1, 0.6, 0.35].map((detail) => tris(make(name, { detail })));
     expect(n[1]).toBeLessThan(n[0] * 0.5);
     expect(n[2]).toBeLessThan(n[0] * 0.25);
@@ -484,14 +484,14 @@ test('the detail option thins the mesh and leaves the shape, joints and userData
   // a call without the option, or with full detail or nonsense, gives the full model
   const first = (g) => meshes(g)[0].geometry;
   for (const options of [undefined, null, {}, { detail: 1 }, { detail: 5 }, { detail: 'x' }])
-    expect(first(makeCreature('Pikachu', options))).toBe(first(makeCreature('Pikachu')));
+    expect(first(makeCreature('Ickatchu', options))).toBe(first(makeCreature('Ickatchu')));
   // instances at one level share their geometry, and levels are rounded to steps
-  expect(first(makeCreature('Pikachu', { detail: 0.6 }))).toBe(
-    first(makeCreature('Pikachu', { detail: 0.62 })),
+  expect(first(makeCreature('Ickatchu', { detail: 0.6 }))).toBe(
+    first(makeCreature('Ickatchu', { detail: 0.62 })),
   );
-  expect(first(makeCreature('Pikachu', { detail: 0.6 }))).not.toBe(first(makeCreature('Pikachu')));
-  expect(tris(makeCreature('Pikachu', { detail: 0.01 }))).toBe(
-    tris(makeCreature('Pikachu', { detail: 0.3 })),
+  expect(first(makeCreature('Ickatchu', { detail: 0.6 }))).not.toBe(first(makeCreature('Ickatchu')));
+  expect(tris(makeCreature('Ickatchu', { detail: 0.01 }))).toBe(
+    tris(makeCreature('Ickatchu', { detail: 0.3 })),
   );
   // an unknown species keeps its fallback at every level
   expect(makeCreature('missingno', { detail: 0.5 }).userData.fallback).toBe(true);
@@ -559,7 +559,7 @@ test('moods run from their start: a strike winds up and lunges, a blow knocks ba
     cast = {
       '@red': 'human',
       Charmander: 'walk',
-      Pikachu: 'scamper',
+      Ickatchu: 'scamper',
       Rattata: 'quad',
       Pidgey: 'bird',
       Zubat: 'hover',
@@ -613,8 +613,8 @@ test('moods run from their start: a strike winds up and lunges, a blow knocks ba
       0,
     );
   }
-  // Pikachu runs on all fours
-  const pika = makeCreature('Pikachu');
+  // Ickatchu runs on all fours
+  const pika = makeCreature('Ickatchu');
   const headY = () => {
     pika.updateMatrixWorld(true);
     return pika.getObjectByName('head').getWorldPosition(new THREE.Vector3()).y;
@@ -644,7 +644,7 @@ test('creatures walk, strike and reel with their feet on the floor', () => {
     Caterpie: ['crawl', true],
     Ekans: ['crawl', true],
     Jynx: ['walk', false],
-    Pikachu: ['scamper', false],
+    Ickatchu: ['scamper', false],
   };
   for (const [name, [gait, planted]] of Object.entries(cast)) {
     const g = makeCreature(name);
@@ -661,7 +661,7 @@ test('creatures walk, strike and reel with their feet on the floor', () => {
       // never under the floor, and on it at some moment of every stride
       expect(deepest).toBeGreaterThan(-0.012);
       expect(deepest).toBeLessThan(0.012);
-      // a body without legs hops and Pikachu bounds; the others never leave the ground
+      // a body without legs hops and Ickatchu bounds; the others never leave the ground
       if (planted) expect(highest).toBeLessThan(0.012);
       else expect(highest).toBeGreaterThan(0.008);
     }
@@ -682,7 +682,7 @@ test('creatures walk, strike and reel with their feet on the floor', () => {
 });
 test('both pairs of paws in a bound touch the floor rather than the belly taking their weight', () => {
   for (const [name, h] of [
-    ['Pikachu', 0.4],
+    ['Ickatchu', 0.4],
     ['Raichu', 0.8],
   ])
     for (const [motion, contact] of [
@@ -801,7 +801,7 @@ test('creatures have measured strides: a foot that bears stays where it was put'
     Caterpie: 'crawl',
     Krabby: 'crawl',
     Omanyte: 'crawl',
-    Pikachu: 'scamper',
+    Ickatchu: 'scamper',
   };
   for (const [name, gait] of Object.entries(cast)) {
     const g = makeCreature(name),
@@ -819,7 +819,7 @@ test('creatures have measured strides: a foot that bears stays where it was put'
           if (v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld).y < lowest.y)
             lowest.copy(v);
       }
-      // (Pikachu's arms come down to the ground when it bounds)
+      // (Ickatchu's arms come down to the ground when it bounds)
       if (lowest.y < (o.name.startsWith('leg') ? 0.06 : 0.025) * h || gait === 'scamper')
         limbs.push({ o, at: o.worldToLocal(lowest.clone()), rest: lowest.y, seen: [] });
     });
@@ -857,7 +857,7 @@ test('creatures have measured strides: a foot that bears stays where it was put'
           }
         }
         // it comes down in every cycle, to the height it stands at when at rest (the floor, or
-        // for Pikachu's arms the ground they come down to)
+        // for Ickatchu's arms the ground they come down to)
         expect(plants).toBeGreaterThan(0);
         if (gait !== 'scamper') expect(Math.abs(floor - l.rest)).toBeLessThan(0.02 * h);
         else expect(Math.abs(floor)).toBeLessThan(0.06 * h);
@@ -873,8 +873,8 @@ test('creatures have measured strides: a foot that bears stays where it was put'
   expect(gaitPeriod(small, 1)).toBeLessThan(gaitPeriod(large, 1) * 0.7);
   expect(gaitSpeed(large, 1)).toBeGreaterThan(gaitSpeed(small, 1) * 2);
   expect(gaitSpeed(large, 1)).toBeLessThan(gaitSpeed(small, 1) * 10);
-  // Pikachu, at the size the field shows it, keeps up with a trainer's jog and sprint
-  const pika = makeCreature('Pikachu');
+  // Ickatchu, at the size the field shows it, keeps up with a trainer's jog and sprint
+  const pika = makeCreature('Ickatchu');
   pika.scale.setScalar(0.4 / pika.userData.stature);
   expect(gaitSpeed(pika, 3)).toBeGreaterThan(7);
   expect(gaitFor(pika, 4.4)).toBeGreaterThan(1.5);

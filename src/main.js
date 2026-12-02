@@ -11,12 +11,13 @@ atlas.sites = sites;
 atlas.shore = shore; // the map panel draws its coast from the real shoreline
 import './interface.css';
 import { createUI } from './interface.js';
+import { recordFor } from './ui/register.js';
 import { World } from './world.js';
 import { getSurfaceQuality, setSurfaceQuality } from './render/surfaces.js';
 import { FieldSound } from './sound.js';
 import { shownSize } from './scale.js';
 import { padAt } from './roomwalk.js';
-import { beatSeconds, impact, lead, script, showBeat } from './turn.js';
+import { BALL, beatSeconds, impact, lead, moveStarts, script, showBeat } from './turn.js';
 import * as rooms from './interiors.js';
 import {
   atlas,
@@ -55,7 +56,13 @@ const $ = (s) => document.querySelector(s),
   boot = $('#boot');
 const SAVE = 'kanto.field.journey.v1',
   SETTINGS = 'kanto.field.preferences.v1';
-let world, ui, specimens, bearing, opening, lastView;
+let world,
+  ui,
+  specimens,
+  bearing,
+  opening,
+  lastView,
+  speaker = null;
 let roomFloor = 1, // which floor of the building the player is on
   groundSpeed = 0,
   onPad = false,
@@ -69,6 +76,7 @@ let game = createGame(),
   roomPos = { x: 0, z: 3.0 },
   visited = new Set(['pallet']),
   daySeconds = 0,
+  playTime = 0,
   facing = Math.PI,
   delta = 0,
   clock = 0,
@@ -123,7 +131,9 @@ function readSave() {
         ? packet.visited.filter((v) => Object.hasOwn(townById, v))
         : ['pallet'],
       day: Number.isFinite(packet.day) ? packet.day : 0,
+      playTime: Number.isFinite(packet.playTime) && packet.playTime >= 0 ? packet.playTime : null,
       room: typeof packet.room === 'string' ? packet.room : null,
+      floor: Number.isInteger(packet.floor) ? packet.floor : 1,
       roomPos: packet.roomPos,
       ...(Number.isFinite(packet.facing) && { facing: packet.facing }),
     };
@@ -132,7 +142,8 @@ function readSave() {
   }
 }
 function save() {
-  if (!playing) return;
+  if (!playing) return false;
+  saveAt = clock;
   try {
     localStorage.setItem(
       SAVE,
@@ -141,20 +152,23 @@ function save() {
         field,
         visited: [...visited],
         day: daySeconds,
+        playTime,
         room: room?.id || null,
         roomPos: room ? roomPos : null,
         floor: room ? roomFloor : 1,
         facing,
       }),
     );
+    failedSave = false;
+    return true;
   } catch {
     if (!failedSave)
       ui?.toast(
         'This browser could not save. Free local storage or allow site data to keep this journey.',
       );
     failedSave = true;
+    return false;
   }
-  saveAt = clock;
 }
 function details() {
   const loc = placeAt(game.player.x, game.player.z);
@@ -170,6 +184,8 @@ function details() {
     heading: world.yaw,
     room: room?.label || null,
     day: daySeconds,
+    playTime,
+    field,
     studies: studyList(game, field),
     discoveries: field.discoveries,
     bond: field.bond,
@@ -187,7 +203,8 @@ function setPrompt(h) {
     snap.prompt = s;
   }
 }
-function dialog(name, text) {
+function dialog(name, text, actor = null) {
+  speaker = actor; // only a speaking human, never the bystander nearest a sign or a report
   ui.close();
   currentModal = 'dialogue';
   ui.dialogue(name, text);
@@ -210,13 +227,14 @@ function start(mode) {
   if (playing) return;
   const s = mode === 'continue' ? readSave() : null;
   if (mode === 'continue' && !s) {
-    ui.toast('That save could not be read. Begin a new field journal instead.');
+    ui.toast('That save could not be read. Begin a new game instead.');
     return;
   }
   game = s?.g || createGame();
   field = s?.field || fieldBook();
   visited = new Set(['pallet', ...(s?.visited || [])]);
   daySeconds = s?.day || 0;
+  playTime = s?.playTime ?? Math.max(0, daySeconds); // Older journeys stored just the game clock.
   facing = s?.facing ?? Math.PI;
   playing = true;
   photo = false;
@@ -259,7 +277,7 @@ function start(mode) {
   if (game.battle) enterBattle(game.battle.log.at(-1));
   else {
     updatePlace(true);
-    if (!s) ui.toast('Pikachu is at your side. Talk to Oak, then follow Route 1 north.');
+    if (!s) ui.toast('Ickatchu is at your side. Talk to Oak, then follow Route 1 north.');
   }
   save();
   sync();
@@ -364,7 +382,7 @@ function nearest() {
         n,
         n.x,
         n.z,
-        // A Pokémon on show is looked at over the fence of its pen.
+        // A Sloppymon on show is looked at over the fence of its pen.
         n.species && n.id !== 'snorlax' ? 4.2 : 2.8,
         n.id === 'snorlax'
           ? 'Inspect sleeping Snorlax'
@@ -391,7 +409,7 @@ function nearest() {
     for (const f of ferries)
       add('ferry', f, f.x, f.z, 2.35, `Board ferry to ${townById[f.to].name}`, 1.3);
     const b = world.buddyPos;
-    if (b && world.buddy.visible) add('buddy', null, b.x, b.z, 1.65, 'Check on Pikachu', 1.26, 4.6);
+    if (b && world.buddy.visible) add('buddy', null, b.x, b.z, 1.65, 'Check on Ickatchu', 1.26, 4.6);
   }
   candidates.sort((a, b) => a.d - b.d);
   setPrompt(candidates[0] || null);
@@ -401,7 +419,7 @@ const ferries = [
   { x: -5, z: 219, to: 'pallet' },
   { x: 70, z: 140, to: 'cinnabar' },
 ];
-// `toward` is where the opponent was met: a wild Pokémon, a trainer or a shrine. Outdoors the
+// `toward` is where the opponent was met: a wild Sloppymon, a trainer or a shrine. Outdoors the
 // fight is staged on that side of the player, in the world itself.
 function enterBattle(text, toward) {
   if (!game.battle) return;
@@ -438,16 +456,16 @@ for (const p of people)
     registerTrainer({ id: p.id, name: p.name, team: p.team, payout: p.payout, role: p.role });
 for (const b of buildings) for (const t of rooms.trainersIn?.(b) || []) registerTrainer(t);
 /** Talks to someone who carries a team: a challenge the first time, a word once it is won. */
-function challenge(who) {
-  if (game.beaten.includes(who.id)) return dialog(who.name, who.after || who.text || '…');
+function challenge(who, actor) {
+  if (game.beaten.includes(who.id)) return dialog(who.name, who.after || who.text || '…', actor);
   const r = interact(game, who.id);
   if (game.battle) return enterBattle([who.text, r.text].filter(Boolean).join(' '), who);
-  dialog(who.name, r.text);
+  dialog(who.name, r.text, actor);
 }
-function service(id, name, fallback, toward) {
-  if (toward?.team) return challenge(toward);
+function service(id, name, fallback, toward, actor) {
+  if (toward?.team) return challenge(toward, actor);
   if (fallback) {
-    dialog(name, fallback);
+    dialog(name, fallback, actor);
     return;
   }
   const r = interact(game, id);
@@ -460,7 +478,7 @@ function service(id, name, fallback, toward) {
     currentModal = 'shop';
   } else {
     sound.fx(r.healed ? 'heal' : r.gift ? 'catch' : r.quest ? 'badge' : 'talk');
-    dialog(name, r.text);
+    dialog(name, r.text, actor);
   }
   save();
   sync();
@@ -473,16 +491,24 @@ function talk() {
   }
   nearest();
   if (!near) {
-    ui.toast('Approach a person, door, sign or wild Pokémon.');
+    ui.toast('Approach a person, door, sign or wild Sloppymon.');
     return;
   }
   const { kind, v } = near;
   if (kind === 'building') return enterRoom(v);
   if (kind === 'exit') return leaveRoom();
-  if (kind === 'person') return service(v.id, v.name, v.text, v);
-  if (kind === 'company') return v.team ? challenge(v) : dialog(v.name, v.text);
+  if (kind === 'person')
+    return service(
+      v.id,
+      v.name,
+      v.text,
+      v,
+      !v.species && world.npcs.find((n) => n.id === v.id)?.obj,
+    );
+  if (kind === 'company')
+    return v.team ? challenge(v, v.obj) : dialog(v.name, v.text, !v.species && v.obj);
   if (kind === 'spot') {
-    // A Pokémon Center's computer opens the storage boxes; anything else is read.
+    // A Sloppymon Center's computer opens the storage boxes; anything else is read.
     if (v.action === 'storage') return dispatch('storage-pc');
     if (v.action === 'floor') return changeFloor(v);
     return dialog(v.name || room.label, v.text);
@@ -492,6 +518,8 @@ function talk() {
       v.service,
       sourceName(v),
       !v.service ? v.text || townLore[v.town] || 'A peaceful stop on the Kanto trail.' : null,
+      null,
+      world.room?.patron,
     );
   if (kind === 'wild') {
     const r = encounter(game, v.biome, Math.random, v.species);
@@ -536,7 +564,7 @@ function talk() {
         : t
           ? townLore[t.id]
           : v.label === 'ROUTE 1'
-            ? 'North: Viridian City and the Poké Mart. South: Pallet Town and Oak’s Laboratory.'
+            ? 'North: Viridian City and the Sloppy Mart. South: Pallet Town and Oak’s Laboratory.'
             : v.label === 'MT. MOON'
               ? 'Cross under the stone arches to reach Cerulean City.'
               : 'The northern trail runs through Viridian Forest to Pewter City.',
@@ -550,7 +578,7 @@ function talk() {
     }
     world.cheer();
     save();
-    return dialog('Pikachu', pikaNote(game, field, placeAt(game.player.x, game.player.z).name));
+    return dialog('Ickatchu', pikaNote(game, field, placeAt(game.player.x, game.player.z).name));
   }
 }
 function travel(id, byFerry = false) {
@@ -617,23 +645,33 @@ function fight(cmd) {
       ui.battle({ ...game, party: shown.party, battle: shown.battle }, text, { busy: true });
   let at = 0;
   for (const beat of acted) {
+    beat.trainer = !!shown.battle.trainer;
     later(at, () => {
       world.battle.play(beat);
-      const sounds = voice(beat);
-      if (sounds) sound.fx(sounds);
       plates(lead(beat) || beat.text);
     });
+    const sounds = voice(beat);
+    if (sounds)
+      later(
+        at +
+          (beat.kind === 'move'
+            ? moveStarts(beat, reduced)
+            : beat.kind === 'ball' && !reduced
+              ? BALL.release
+              : 0),
+        () => sound.fx(sounds),
+      );
     // The bars move when the blow lands; a ball gives its answer when it has settled.
-    later(at + impact(beat), () => {
+    later(at + impact(beat, reduced), () => {
       showBeat(shown, beat);
       plates(beat.text);
       if (beat.kind === 'ball' && beat.caught) sound.fx('catch');
     });
     at += beatSeconds(beat, reduced);
   }
-  if (won && !reduced) {
-    later(at, () => world.battle.play({ kind: 'cheer' }));
-    at += 0.8;
+  if ((won || result.outcome === 'blackout') && !reduced) {
+    later(at, () => world.battle.play({ kind: won ? 'cheer' : 'defeat' }));
+    at += won || shown.battle.trainer ? 1.2 : 0.9;
   }
   later(at, () => {
     turnTimers = [];
@@ -667,7 +705,7 @@ function fight(cmd) {
           : game.badges.length > beforeBadges
             ? 'Badge earned'
             : result.outcome === 'caught'
-              ? 'Pokédex updated'
+              ? 'Sloppydex updated'
               : 'Battle report',
         told,
       );
@@ -677,6 +715,13 @@ function fight(cmd) {
   });
 }
 function dispatch(action, payload) {
+  if (action === 'menu-sound') {
+    if (!mute) {
+      if (sound.ctx?.state !== 'running') sound.unlock();
+      sound.menu(payload);
+    }
+    return;
+  }
   if (action === 'prologue' && !playing) {
     sound.unlock();
     opening.open(!!readSave());
@@ -721,6 +766,21 @@ function dispatch(action, payload) {
   if (!playing) return;
   if (action === 'battle') return fight(payload);
   if (game.battle || locked) return;
+  if (action === 'save') {
+    const written = save();
+    if (written) sound.fx('save');
+    dialog(
+      'Save',
+      written
+        ? 'Your game was saved.'
+        : 'Your game could not be saved. Free space or allow local storage, then try again.',
+    );
+    return;
+  }
+  if (action === 'cry') {
+    sound.cry(recordFor(payload));
+    return;
+  }
   if (action === 'inspect') {
     if (!specimens.open(payload, reduced))
       ui.toast('The specimen viewer is unavailable on this device.');
@@ -757,7 +817,7 @@ function dispatch(action, payload) {
   if (action === 'buy' || action === 'lead' || action === 'storage' || action === 'potion') {
     const r =
       action === 'buy'
-        ? buy(game, payload)
+        ? buy(game, typeof payload === 'string' ? payload : payload?.item, payload?.quantity)
         : action === 'lead'
           ? switchLead(game, payload)
           : action === 'potion'
@@ -982,7 +1042,7 @@ function fail(e) {
   boot.hidden = false;
   boot.replaceChildren();
   const h = document.createElement('h1');
-  h.textContent = 'The field atlas could not open';
+  h.textContent = 'Sloppymon Yellow could not start';
   const p = document.createElement('p');
   p.textContent = /webgl|context/i.test(String(e))
     ? 'Kanto needs WebGL 2. Enable hardware acceleration in your browser, then reload.'
@@ -1011,6 +1071,7 @@ function loop(ms) {
     }
     if (playing) {
       daySeconds += dt;
+      playTime += raw;
       movement(dt);
       if (clock > lastSeconds + 0.1) {
         lastSeconds = clock;
@@ -1031,6 +1092,7 @@ function loop(ms) {
       face: facing,
       reduced,
       photo,
+      speaker: currentModal === 'dialogue' && ui.isModal() ? speaker : null,
       marker: near && near.kind !== 'buddy' && !ui.isModal() ? near : null,
       daySeconds,
     };
@@ -1083,6 +1145,9 @@ function diagnostics() {
     fps: Math.round(world?.fps || 0),
     resolutionScale: world?.cap,
     surfaceQuality: getSurfaceQuality(),
+    fieldParticles: world ? { ...world.fieldAir.stats } : null,
+    trainerCues: world?.battle.active ? [world.battle.redCue, world.battle.foeCue] : null,
+    speaker: currentModal === 'dialogue' && ui?.isModal() ? speaker?.name || null : null,
     triangles: (world?.finish.stats || world?.renderer.info.render)?.triangles,
     calls: (world?.finish.stats || world?.renderer.info.render)?.calls,
     webgl2: world?.renderer.capabilities.isWebGL2 || false,

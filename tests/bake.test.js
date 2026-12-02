@@ -59,7 +59,7 @@ test('baking keeps what every vertex is made of, and turns its grain with the pa
   }
 });
 
-test('the Pokémon Center draws its window mask, and the abandoned Mansion stays dark', () => {
+test('the Sloppymon Center draws its window mask, and the abandoned Mansion stays dark', () => {
   const center = made(makeBuilding('center', { town: 'viridian' }));
   expect(center.material).toBe(sceneryMaterial());
   const mask = center.geometry.getAttribute('glow');

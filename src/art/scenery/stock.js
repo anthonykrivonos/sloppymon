@@ -3,6 +3,8 @@
 // 'long' follows the long dimension of a sawn member, 'fall' drains down a curved roof.
 import * as T from 'three';
 import { surface, sceneryMaterial } from '../../render/surfaces.js';
+import { groundScenery } from './contact.js';
+import { pigment } from './pigment.js';
 
 const X = [1, 0, 0],
   Y = [0, 1, 0],
@@ -88,10 +90,10 @@ function finishGeometry(m, r) {
   const src = m.geometry,
     a = src.attributes,
     count = a.position.count;
-  const hex = pigments.get(m) ?? '#ffffff',
+  const c = pigment(pigments.get(m) ?? '#ffffff'),
     light = emissions.get(m) ?? 0;
   const dir = a.flow ? NONE : lay(src, m, r.flow);
-  const key = `${hex}|${a.surf ? 'authored' : r.key}|${dir}|${light}`;
+  const key = `${c.r},${c.g},${c.b}|${a.surf ? 'authored' : r.key}|${dir}|${light}`;
   let entries = shaded.get(src);
   if (!entries) shaded.set(src, (entries = new Map()));
   if (entries.has(key)) return entries.get(key);
@@ -100,7 +102,6 @@ function finishGeometry(m, r) {
   const g = new T.BufferGeometry();
   g.setIndex(src.index);
   for (const [k, v] of Object.entries(a)) g.setAttribute(k, v);
-  const c = new T.Color(hex);
   if (!a.color) g.setAttribute('color', constant(count, c.toArray()));
   else if (c.r !== 1 || c.g !== 1 || c.b !== 1) {
     const color = new Float32Array(count * 3);
@@ -144,5 +145,5 @@ export function finishScenery(root, fallback = 'paint') {
     for (const child of o.children) visit(child, r);
   }
   visit(root, recipe(fallback));
-  return root;
+  return groundScenery(root);
 }

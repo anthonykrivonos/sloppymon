@@ -1,7 +1,8 @@
 // Professor Oak's laboratory: his computer and the research machines along the far wall, the
-// table with the Poké Balls, tall bookcases, and the two rows of low bookcases across the room.
+// table with the Sloppy Balls, tall bookcases, and the two rows of low bookcases across the room.
 import { Room, PI, TAU, arc, sheer } from './kit.js';
-import { shell, tiles, ink } from './shell.js';
+import { shell, tiles, ink, dye } from './shell.js';
+import { vent } from './joinery.js';
 import {
   plant,
   bookcase,
@@ -22,19 +23,24 @@ const TEAL = '#45a593',
   STEEL = '#e9eef1',
   WOOD = '#c58a52';
 
-/** A desk with a big monitor, keyboard, drawers, lamp and papers; dex adds the two Pokédexes. */
+/** A desk with a big monitor, keyboard, drawers, lamp and papers; dex adds the two Sloppydexes. */
 export function desk(r, x, z, o = {}) {
   r.at(x, 0, z, 0, () => {
     table(r, 0, 0, 2.3, 0.85, 0.78, {
       top: WHITE,
       leg: '#b9c2cc',
+      stock: 'enamel',
+      legStock: 'brushed',
       cr: 0.06,
       m: 'gloss',
       solid: false,
     });
     r.box(ink(STEEL), -0.78, 0.02, -0.02, 0.5, 0.58, 0.7, { r: 0.03, m: 'gloss' });
-    for (let i = 0; i < 3; i++)
-      r.panel(ink('#cfd7df', 'south'), -0.78, 0.13 + i * 0.17, 0.42, 0.13, 0.332);
+    for (let i = 0; i < 3; i++) {
+      const cy = 0.13 + i * 0.17;
+      r.box(dye('enamel', '#c7cfcb'), -0.78, cy - 0.075, 0.335, 0.466, 0.15, 0.026, { r: 0.006 });
+      r.box(dye('brushed', '#939c99'), -0.78, cy + 0.014, 0.355, 0.119, 0.018, 0.026, { r: 0.004 });
+    }
     // monitor
     r.cyl(ink(STEEL), 0.15, 0.78, -0.17, 0.16, 0.03, { seg: 14, b: 0.01, m: 'gloss' });
     r.cyl(ink(STEEL), 0.15, 0.8, -0.17, 0.035, 0.14, { seg: 8, b: 0, m: 'gloss' });
@@ -64,7 +70,31 @@ export function desk(r, x, z, o = {}) {
     r.box(ink('#d5dbe2'), 0.12, 0.78, 0.2, 0.6, 0.025, 0.2, { r: 0.01, m: 'gloss' });
     r.box(ink('#8f9bab'), 0.12, 0.8, 0.2, 0.54, 0.012, 0.15, { r: 0 });
     r.ball(ink('#d5dbe2'), 0.56, 0.795, 0.22, 0.04, 0.02, 0.06, { seg: 8, rings: 4, m: 'gloss' });
-    // the two Pokédexes
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 10; i++)
+        r.box(
+          dye('polymer', '#c0c7c3'),
+          -0.114 + i * 0.051,
+          0.814,
+          0.15 + j * 0.049,
+          0.042,
+          0.008,
+          0.035,
+          { r: 0.002 },
+        );
+    r.pipe(
+      dye('rubber', '#373e41'),
+      [
+        [0.57, 0.802, 0.17],
+        [0.66, 0.786, 0.05],
+        [0.66, 0.786, -0.24],
+        [0.46, 0.72, -0.4],
+        [0.47, 0.52, -0.4],
+      ],
+      0.007,
+      { seg: 5, steps: 13 },
+    );
+    // the two Sloppydexes
     for (const dx of o.dex === false ? [] : [0.82, 1.0]) {
       r.box(ink('#e8483f'), dx, 0.78, 0.12, 0.14, 0.035, 0.22, {
         r: 0.012,
@@ -125,8 +155,8 @@ export function desk(r, x, z, o = {}) {
         { seg: 5 },
       );
     r.cyl(ink('#8f9bab'), 0, 0.06, 0, 0.03, 0.38, { seg: 6, b: 0, m: 'gloss' });
-    r.slab(ink(TEAL), 0, 0.42, 0, 0.5, 0.1, 0.48, { cr: 0.12, r: 0.04, bottom: true });
-    r.slab(ink(TEAL), 0, 0.6, -0.22, 0.46, 0.5, 0.09, { cr: 0.04, r: 0.04, bottom: true });
+    r.slab(dye('hide', TEAL), 0, 0.42, 0, 0.5, 0.1, 0.48, { cr: 0.12, r: 0.04, bottom: true });
+    r.slab(dye('hide', TEAL), 0, 0.6, -0.22, 0.46, 0.5, 0.09, { cr: 0.04, r: 0.04, bottom: true });
     r.blot(0, 0, 0.3, { a: 0.24 });
     r.solid(0, 0, 0.5, 0.5);
   });
@@ -205,6 +235,7 @@ function machine(r, x, z) {
     r.box(ink(TEAL), -0.52, 1.58, 0, 1.3, 0.07, 0.6, { r: 0.03, m: 'gloss' });
     for (let i = 0; i < 3; i++)
       r.box(ink('#b9c6d0'), -0.9 + i * 0.38, 1.64, 0, 0.26, 0.04, 0.4, { r: 0.01 });
+    vent(r, -0.61, 0.36, 0.367, 0.58, 0.23);
     // capsule
     const cx = 0.78;
     r.puck(ink('#9fb0bd'), cx, 0.08, 0, 0.44, 0.34, { r: 0.04, m: 'gloss' });
@@ -310,7 +341,7 @@ export function lab() {
   windowN(r, -4.45, 3.0, 1.7, 1.1, { z: north, bars: 3, cross: false });
   windowN(r, 3.6, 3.35, 2.6, 0.8, { z: north, bars: 4, cross: false });
   picture(r, 0.55, 2.55, 1.5, 1.9, { z: north, frame: WOOD, paper: '#fffaf0' }, (put) => {
-    // how a Pokémon grows: three stages joined by arrows
+    // how a Sloppymon grows: three stages joined by arrows
     [
       ['#7fd08a', -0.42, 0.52, 0.16],
       ['#59b8f5', 0, 0.02, 0.22],
@@ -384,7 +415,7 @@ export function lab() {
     }),
   );
 
-  // the table with the three Poké Balls, to the professor's left
+  // the table with the three Sloppy Balls, to the professor's left
   table(r, 2.9, -2.35, 2.5, 0.95, 0.8, { top: WHITE, leg: '#b9c2cc', cr: 0.1, m: 'gloss' });
   for (let i = 0; i < 3; i++) {
     const x = 2.2 + i * 0.7;
@@ -487,7 +518,7 @@ export function lab() {
     -2.7,
     -1.5,
     0.9,
-    'The professor forgets lunch whenever a new Pokédex entry comes in. So we eat his.',
+    'The professor forgets lunch whenever a new Sloppydex entry comes in. So we eat his.',
   );
   r.company(
     'Aide',
@@ -495,7 +526,7 @@ export function lab() {
     4.5,
     2.7,
     -0.5,
-    'Every Pokémon you catch tells the Pokédex a little more. Weaken them first: a tired Pokémon holds still for the ball.',
+    'Every Sloppymon you catch tells the Sloppydex a little more. Weaken them first: a tired Sloppymon holds still for the ball.',
   );
   r.use(
     'Look at the computer',
@@ -510,15 +541,15 @@ export function lab() {
     -1.55,
     north + 0.52,
     'Research machine',
-    'A Poké Ball turns slowly in the capsule, lit from below. The dials say that whatever is inside is asleep, and dreaming.',
+    'A Sloppy Ball turns slowly in the capsule, lit from below. The dials say that whatever is inside is asleep, and dreaming.',
     { h: 2.6 },
   );
   r.use(
-    'Look at the Poké Balls',
+    'Look at the Sloppy Balls',
     2.9,
     -2.35,
     'The professor’s table',
-    'Three Poké Balls on their stands, all empty. The professor says their Pokémon have gone out into Kanto to choose trainers of their own.',
+    'Three Sloppy Balls on their stands, all empty. The professor says their Sloppymon have gone out into Kanto to choose trainers of their own.',
     { h: 1.5 },
   );
   r.use(
@@ -526,7 +557,7 @@ export function lab() {
     3.6,
     north + 0.24,
     'Bookcases',
-    'Shelf after shelf of field journals. One spine reads: “Pikachu: on the refusal to stay in a ball.”',
+    'Shelf after shelf of field journals. One spine reads: “Ickatchu: on the refusal to stay in a ball.”',
     { h: 2.5 },
   );
   r.use(
@@ -542,7 +573,7 @@ export function lab() {
     0.55,
     north,
     'Chart',
-    'How a Pokémon grows: three shapes joined by arrows. Beside the last arrow the professor has pencilled a question mark.',
+    'How a Sloppymon grows: three shapes joined by arrows. Beside the last arrow the professor has pencilled a question mark.',
     { h: 3.7 },
   );
 

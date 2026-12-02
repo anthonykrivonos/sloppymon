@@ -79,6 +79,7 @@ export function humanRig(p) {
     by,
     face: shape(by.head, 'blink'),
     hands: [shape(by.forearmL, 'grasp'), shape(by.forearmR, 'grasp')],
+    trouserLegs: [shape(by.legL, 'bendSin'), shape(by.legR, 'bendSin')],
     chest: [by.torso[0].scale.x, by.torso[0].scale.z],
     manner: data.manner || 'plain',
     thigh,
@@ -606,6 +607,12 @@ export function poseHuman(p, state) {
       limp = fall * 9 * DEG;
     set(hip, hip[2], hip[3], hip[4], -hipA, 0, tilt + s * 0.07 * fall);
     set(knee, knee[2], knee[3], knee[4], kneeA + limp, 0, 0);
+    const cloth = R.trouserLegs[i];
+    if (cloth) {
+      const m = cloth.morphTargetDictionary, a = knee[0].rotation.x;
+      cloth.morphTargetInfluences[m.bendSin] = Math.sin(a);
+      cloth.morphTargetInfluences[m.bendCos] = 1 - Math.cos(a);
+    }
     set(
       ankle,
       ankle[2],
@@ -697,4 +704,12 @@ export function poseHuman(p, state) {
   weight(R.face, 'blinkArc', 4 * close * (1 - close));
   weight(R.face, 'speech', mouth);
   weight(R.face, 'smile', smile);
+  if (R.face?.morphTargetDictionary?.glance !== undefined) {
+    // Small refixations, with a long hold and a brief transfer, rather than constantly wandering eyes.
+    const elapsed=tt+phase, slot=Math.floor(elapsed/2.9), f=smooth((elapsed-slot*2.9)/.092),
+      glance=(k)=>Math.sin(k*9.41+1.1)*.66, up=(k)=>Math.sin(k*7.27+.4)*.45;
+    const d=R.face.morphTargetDictionary, w=R.face.morphTargetInfluences;
+    w[d.glance]=(1-close)*mix(glance(slot-1),glance(slot),f);
+    w[d.focusUp]=(1-close)*mix(up(slot-1),up(slot),f);
+  }
 }

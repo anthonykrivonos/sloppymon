@@ -1,28 +1,29 @@
 import * as THREE from 'three';
 import { PI, TAU, cache, mesh, random } from './kit.js';
-import { soft, limb, curve, ramp, smoothstep } from './soft.js';
-import { along, between, unit, twig, spray, corolla, fan, leafyShoot } from './foliage.js';
+import { soft, limb, curve, ramp, smoothstep, mixPaint } from './soft.js';
+import { components } from './pigment.js';
+import { along, between, unit, twig, farTwig, spray, corolla, fan, leafyShoot } from './foliage.js';
 
 // Retain the planted trunk centres, lean and crown envelopes. Close and distant models grow
 // from the same scaffold: no camera-facing cards or rotated silhouettes on a change of LOD.
 const LEAF = {
-  oak: ramp('#23783f', '#2e9444', '#45b048', '#6ccb4c', '#9be058'),
-  birch: ramp('#3a8f3f', '#55ab42', '#77c648', '#9edb52', '#c3ea68'),
-  forest: ramp('#0f4c36', '#17623b', '#20793f', '#308f45', '#52a850'),
-  sakura: ramp('#ab656d', '#d58e9a', '#eeb4c0', '#f6cbd4', '#ffe7e6'),
-  pine: ramp('#12564a', '#1c7052', '#2b8a59', '#46a565', '#78c57a'),
-  palm: ramp('#1f7c44', '#33a049', '#55bd4c', '#84d454', '#bde972'),
-  bush: ramp('#237340', '#34954a', '#50b54f', '#7cd059', '#b3e770'),
-  dusk: ramp('#16593b', '#217543', '#2f8f48', '#4aa94f', '#78c75e'),
+  oak: ramp('#36472e', '#526438', '#738349', '#91a260', '#adba7b'),
+  birch: ramp('#42583a', '#637d46', '#849b58', '#a2b474', '#bdc78e'),
+  forest: ramp('#243c30', '#394f36', '#546b43', '#738451', '#929e66'),
+  sakura: ramp('#966c70', '#c8969c', '#dfb5bc', '#edd0d3', '#f3e5df'),
+  pine: ramp('#273f37', '#3d5649', '#58715b', '#718968', '#8e9b79'),
+  palm: ramp('#304f38', '#476f49', '#688854', '#8ca468', '#aabd81'),
+  bush: ramp('#324d38', '#506840', '#708449', '#92a062', '#adba78'),
+  dusk: ramp('#263e31', '#3b5740', '#576e49', '#768855', '#92a16b'),
 };
 const BARK = {
-  oak: ramp('#56341f', '#7a4a29', '#9a6436', '#b98248'),
-  birch: ramp('#938f82', '#c4c2b2', '#e0ddce', '#f4efde'),
-  forest: ramp('#3c281c', '#583a25', '#74502f', '#8f693e'),
-  sakura: ramp('#452a25', '#643a2f', '#80503a', '#9c6949'),
-  pine: ramp('#4b301f', '#6c4326', '#8a5a31', '#a7733f'),
-  palm: ramp('#7c5c38', '#9c7848', '#b9945b', '#d3b176'),
-  dead: ramp('#5b4a40', '#7b6656', '#9a8470', '#b7a28c'),
+  oak: ramp('#463f35', '#625a48', '#817962', '#a49a80'),
+  birch: ramp('#847f72', '#aba99a', '#cccabd', '#dfdfd1'),
+  forest: ramp('#36362d', '#514b3e', '#69654f', '#8b846a'),
+  sakura: ramp('#433635', '#645048', '#82695b', '#9e8371'),
+  pine: ramp('#443d32', '#675043', '#8d6e58', '#aa9273'),
+  palm: ramp('#695a44', '#87785c', '#a59677', '#bfb599'),
+  dead: ramp('#514a40', '#71695d', '#918879', '#afa797'),
 };
 const BLOOM = {
   pink: ramp('#dc7f99', '#eeadbf', '#f6cfdb'),
@@ -71,7 +72,7 @@ const bounds = {
     [-1.7, 1.45, -1.18, 1.63, 5.26],
     [-1.6, 1.84, -1.62, 1.58, 4.84],
     [-1.85, 1.16, -1.39, 1.86, 5.71],
-    [-1.9, 1.37, -1.65, 1.42, 5.61],
+    [-1.9, 1.4, -1.37, 1.42, 5.61],
   ],
 };
 // Straight in the soil, increasingly free higher up. Scale the grain as a tangent, the normal
@@ -92,7 +93,7 @@ function envelope(g, b) {
     const x = p.getX(i),
       y = p.getY(i),
       z = p.getZ(i),
-      t = smoothstep(0.2, 1.35, y),
+      t = Math.max(smoothstep(0.2, 1.35, y), smoothstep(0.6, 1.0, Math.hypot(x, z))),
       sx = 1 + t * ((x < 0 ? left : right) - 1),
       sz = 1 + t * ((z < 0 ? back : front) - 1),
       sy = 1 + t * (h - 1);
@@ -127,33 +128,74 @@ function roots(S, rr, bark, r) {
   for (let i = 0; i < 6; i++) {
     const a = (i * TAU) / 6 + 0.26 * r(),
       root = [0.14 * rr * Math.cos(a), 0.16 + r() * 0.11, 0.14 * rr * Math.sin(a)],
-      m = along(root, a, -root[1] + 0.09, rr * (1.3 + 0.3 * r())),
-      p = along(m, a + 0.25 * r(), -0.12, rr * (1.1 + 0.8 * r()));
+      m = along(root, a, -root[1] + 0.055, rr * (1.04 + 0.27 * r())),
+      p = along(m, a + 0.25 * r(), -(0.25 + rr * 0.33), rr * (0.73 + 0.56 * r()));
     twig(S, root, m, p, rr * (0.33 + 0.13 * r()), 0.012, 5, bark);
   }
 }
-function stem(S, kind, r, far, path, rad) {
+const lichenGrey = components('#96977e');
+function stem(S, kind, r, far, knots, rad) {
   const bark = BARK[kind] ?? BARK.dead,
-    h = path.at(-1)[1];
-  S.use('bark', { size: kind === 'birch' ? 0.017 : 0.046 });
+    h = knots.at(-1)[1],
+    paper = kind === 'birch' || kind === 'sakura' || kind === 'palm',
+    path = [],
+    ages = [],
+    mark = S.mark();
+  // Keep the same centreline, flare and taper. Only the close, rough-barked trunk needs
+  // extra rings where it splits into long shallow ridges below the first bough.
+  for (let k = 1; k < knots.length; k++) {
+    const a = knots[k - 1],
+      b = knots[k],
+      count = !far && !paper && a[1] < 3.1 ? Math.max(1, Math.ceil((b[1] - a[1]) / 0.69)) : 1;
+    for (let i = 0; i < count; i++) {
+      path.push(between(a, b, i / count));
+      ages.push((k - 1 + i / count) / (knots.length - 1));
+    }
+  }
+  path.push(knots.at(-1));
+  ages.push(1);
+  const rib = (a, y) =>
+    0.64 * Math.cos(5 * a + 0.48 * Math.sin(1.12 * y + a)) + 0.36 * Math.sin(3 * a - 0.59 * y);
+  S.use('bark', { size: paper ? 0.017 : 0.035, finish: paper ? 0.26 : 0.14 });
   limb(
     S,
     path,
-    (t, i) => rad * (1 - 0.86 * t) * (1 + 0.6 * Math.exp(-Math.max(0, path[i][1]) / 0.28)),
-    far ? 6 : 10,
-    (t, d, p) =>
-      bark(
-        0.46 +
-          0.12 * t +
-          0.1 * d[1] -
-          0.1 * (1 - smoothstep(0, 0.58, p[1])) +
-          (kind === 'palm' ? 0.13 * Math.sin(p[1] * 27) : 0),
-      ),
+    (t, i) => rad * (1 - 0.86 * ages[i]) * (1 + 0.6 * Math.exp(-Math.max(0, path[i][1]) / 0.28)),
+    far ? 6 : paper ? 10 : 14,
+    (t, d, p, i) => {
+      const a = Math.atan2(-d[2], d[0]),
+        y = p[1],
+        ridge = rib(a, y),
+        base = bark(
+          0.43 +
+            0.13 * ages[i] +
+            (paper ? 0.035 : 0.21) * ridge -
+            0.1 * (1 - smoothstep(0, 0.58, y)) +
+            (kind === 'palm' ? 0.11 * Math.sin(y * 25) : 0),
+        );
+      if (paper) return base;
+      const patch = smoothstep(
+        0.48,
+        0.91,
+        Math.sin(a * 2.4 + y * 0.83 + 0.6 * Math.sin(3 * y)) * 0.59 + ridge * 0.41,
+      );
+      return mixPaint(base, lichenGrey, patch * 0.26);
+    },
     {
-      swell: (i, a) => 1 + 0.24 * Math.cos(5 * a + 0.3) * Math.exp(-Math.max(0, path[i][1]) / 0.49),
+      swell: (i, a) =>
+        1 +
+        0.24 * Math.cos(5 * a + 0.3) * Math.exp(-Math.max(0, path[i][1]) / 0.49) +
+        (far || paper ? 0 : 0.058 * rib(a, path[i][1])),
+      grain: paper
+        ? (axis, d) => [-d[2], 0, d[0]]
+        : (axis, d, p) => {
+            const turn = 0.067 * Math.sin(0.8 * p[1] + 2 * d[0]);
+            return [axis[0] - turn * d[2], axis[1], axis[2] + turn * d[0]];
+          },
       cap: 1,
     },
   );
+  if (!far && !paper) S.smooth(mark);
   if (!far) roots(S, rad, bark, random(Math.round(h * 310)));
   return bark;
 }
@@ -191,7 +233,9 @@ function broad(S, kind, v, far) {
       end = along(elbow, angle + 0.19, H * (birch ? 0.13 : 0.095) * (1 - t * 0.3), outer * 0.49),
       span = (birch ? 0.85 : 1.22) * (0.76 + 0.55 * (1 - t)) * (giant ? 1.16 : 1),
       height = H * 0.12;
-    twig(S, start, elbow, end, rr * (0.38 - 0.27 * t), rr * 0.028, far ? 3 : 5, bark);
+    const branchRadius = rr * (0.38 - 0.27 * t);
+    if (far) farTwig(S, start, elbow, end, branchRadius, bark);
+    else twig(S, start, elbow, end, branchRadius, rr * 0.028, 5, bark);
     // The same branch subdivisions and leaf-bearing positions in both models.
     const forks = 3;
     for (let j = 0; j < forks; j++) {
@@ -203,7 +247,10 @@ function broad(S, kind, v, far) {
         last = along(joint, ang + 0.27 * side, height * (0.32 + r2() * 0.36), span * 0.36),
         len = span * (far ? 1.52 : 1.13) * (0.9 + r2() * 0.38),
         shade = 0.25 + t * 0.34 + r2() * 0.14;
-      if (!far) twig(S, parent, joint, last, 0.037 * span, 0.008, 3, bark);
+      if (!far) {
+        if (t > 0.59) farTwig(S, parent, joint, last, 0.037 * span, bark);
+        else twig(S, parent, joint, last, 0.037 * span, 0.008, 3, bark);
+      }
       const leaf = cherry && (i + j) % 7 === 0 ? LEAF.birch : LEAF[kind];
       leafyShoot(
         S,
@@ -215,6 +262,7 @@ function broad(S, kind, v, far) {
         shade - 0.07,
         far,
         birch,
+        kind === 'oak' || giant,
       );
       if (cherry && !far && j !== 1) corolla(S, last, [0.18, 1, 0.37], 0.067, BLOOM.white);
     }
@@ -251,48 +299,45 @@ function pine(S, v, far) {
     top = along([0, 0, 0], angle, H, v === 3 ? 0.45 : 0.12),
     path = [[0, -0.45, 0], [0, 0, 0], [0, 0.27, 0], between([0, 0, 0], top, 0.43), top],
     bark = stem(S, 'pine', r, far, path, 0.3),
-    tiers = 6 + (v % 2);
-  for (let j = 0; j < tiers; j++) {
-    const t = j / tiers,
-      n = far ? 4 : 6 + (j % 2),
-      y = H * (0.2 + (0.74 * j) / (tiers - 1)),
-      span = W * (1 - 0.86 * t) * (0.96 + 0.05 * Math.sin(j * 6.1)),
-      start = [(top[0] * y) / H, y, (top[2] * y) / H];
-    for (let i = 0; i < n; i++) {
-      const a = angle + (i * TAU) / n + j * 1.83,
-        rd = random(j * 157 + i * 37 + v * 91),
-        L = span * (0.84 + 0.23 * rd()),
-        elbow = along(start, a, (-0.22 + 0.33 * rd()) * L, 0.48 * L),
-        end = along(elbow, a + 0.09, 0.03 * L, 0.52 * L);
-      if (!far) twig(S, start, elbow, end, 0.055 * (1 - 0.55 * t), 0.008, 4, bark);
-      const base = between(start, elbow, 0.26),
-        tone = 0.25 + 0.34 * t + 0.1 * rd();
-      base[1] += (rd() - 0.5) * 0.28;
-      fan(S, base, a, L * 0.96, L * 0.21, 0.14 + rd() * 0.36, 0.57, LEAF.pine, rd, tone, far, true);
-      if (!far)
-        fan(
-          S,
-          between(start, elbow, 0.75),
-          a - 0.4,
-          L * 0.84,
-          L * 0.32,
-          0.27,
-          0.57,
-          LEAF.pine,
-          rd,
-          tone - 0.09,
-          false,
-          true,
-        );
-      for (let k = 0; k < (far ? 0 : 2); k++) {
-        const az = a + (k % 2 ? 1 : -1) * (0.28 + 0.33 * rd()),
-          p = between(start, end, far ? 0.26 : 0.22 + 0.17 * k),
-          len = (far ? 0.85 : 0.58) * L;
-        spray(S, p, az, len, L * (far ? 0.44 : 0.22), 0.16 + 0.18 * rd(), 0.36, LEAF.pine, rd, {
+    arms = (far ? 29 : 44) + (v % 3) * 2;
+  // The spring turns don't make horizontal shelves. Each scaffold takes a different
+  // height on the leader, bows under its weight and lifts at its budding tip.
+  for (let i = 0; i < arms; i++) {
+    const rd = random(513 * i + v * 151),
+      t = (i + 0.35) / arms,
+      y = H * (0.19 + 0.8 * t),
+      a = angle + i * 2.39996 + 0.27 * (rd() - 0.5),
+      start = [(top[0] * y) / H, y, (top[2] * y) / H],
+      L = W * Math.pow(1 - t, 0.71) * (0.79 + 0.29 * rd()) + 0.023,
+      sag = 0.16 + 0.24 * rd(),
+      elbow = along(start, a, -sag * L, 0.59 * L),
+      end = along(elbow, a + 0.16 * rd(), 0.17 * L, 0.41 * L),
+      tone = 0.22 + 0.36 * t + 0.12 * rd();
+    if (!far) twig(S, start, elbow, end, 0.053 * (1 - 0.81 * t), 0.005, 4, bark);
+    fan(
+      S,
+      between(start, elbow, 0.1),
+      a,
+      L * 1.08,
+      L * (far ? 0.43 : 0.31),
+      -0.12 + 0.21 * t,
+      1.04,
+      LEAF.pine,
+      rd,
+      tone,
+      far,
+      true,
+    );
+    if (!far) {
+      for (let k = 0; k < 3; k++) {
+        const s = k % 2 ? 1 : -1,
+          p = between(elbow, end, k === 0 ? 0.7 : (k - 0.8) * 0.56),
+          az = a + s * (0.39 + rd() * 0.54),
+          l = L * (0.49 + 0.14 * rd());
+        spray(S, p, az, l, L * 0.195, 0.17 + 0.16 * t, 0.77 - rd() * 0.14, LEAF.pine, rd, {
           pairs: 2,
-          far,
           needle: true,
-          shade: 0.25 + 0.26 * t + 0.1 * rd(),
+          shade: tone + (k === 0 ? 0.1 : -0.04),
           size: 0.037,
         });
       }
@@ -479,13 +524,7 @@ export function shrub(g, x, y, z, w = 1, h = 0.78, v = 0, kind = 'bush', far = f
           j = along(p, ang, 0.26, 0.29 * L),
           q = along(j, ang, 0.21 + r() * 0.27, 0.36 * L);
         twig(S, p, j, q, 0.035, 0.009, far ? 3 : 4, BARK.oak);
-        for (let k = 0; k < (far ? 1 : 3); k++)
-          spray(S, q, ang + (k - 1) * 1.01, L, L * 0.53, 0.63 + r() * 0.35, 0.36, leaf, r, {
-            pairs: 3,
-            far,
-            shade: 0.37 + 0.16 * r(),
-            size: 0.046,
-          });
+        leafyShoot(S, q, ang, L * 1.05, r, leaf, 0.37 + 0.16 * r(), far);
         if (!far && (v === 1 || v === 2) && i % 3 === 0)
           corolla(
             S,

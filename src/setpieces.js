@@ -19,6 +19,7 @@ import {
 } from './atlas.js';
 import { sites } from './expeditions.js';
 import { makeBuilding, makeProp } from './art/scenery.js';
+import { makeGroundPool } from './render/lamp-pool.js';
 import { surface, sceneryMaterial } from './render/surfaces.js';
 const box = new T.BoxGeometry(1, 1, 1);
 const materials = new Map();
@@ -270,7 +271,8 @@ export function createSets(scene, low) {
     buckets = [],
     obstacles = new Map();
   const dummy = new T.Object3D();
-  const signs = [];
+  const signs = [],
+    airSources = [];
   // A lettered sign: its frame is a prop of its cell, its board a patch of the one sheet.
   function sign(label, x, z, rot = 0) {
     const y = height(x, z);
@@ -309,13 +311,34 @@ export function createSets(scene, low) {
     dummy.scale.setScalar(s);
     dummy.updateMatrix();
     cells.get(id).matrices.push(dummy.matrix.clone());
+    return cache.get(key);
   }
   function pp(kind, x, z, s = 1, rot = 0, v = 0) {
     const ix = Math.floor(x / 42),
       iz = Math.floor(z / 42);
     if (/^(oak|birch|forest|pine|sakura|palm)$/.test(kind)) v = (v & 1) + 2 * ((ix + iz) & 1);
     else if (kind === 'bush' || kind === 'fern') v = (ix + 2 * iz) & 3;
-    place('p:' + kind + v, () => makeProp(kind, { variant: v }), x, z, s, rot);
+    const key = 'p:' + kind + v,
+      farKey = 'far:' + key;
+    if (
+      /^(oak|pine|birch|forest|sakura|palm|deadTree|shrub|bush|hedge|fern|grass|flowerbed)$/.test(
+        kind,
+      ) &&
+      !cache.has(farKey)
+    )
+      cache.set(farKey, bake(makeProp(kind, { variant: v, far: true })));
+    const y = height(x, z),
+      shape = place(key, () => makeProp(kind, { variant: v }), x, z, s, rot, y);
+    if (/^(oak|birch|forest|sakura)$/.test(kind)) {
+      const b = shape.boundingBox;
+      airSources.push({
+        kind: kind === 'sakura' ? 'petal' : 'leaf',
+        x,
+        y: y + s * b.max.y * 0.76,
+        z,
+        radius: s * (b.max.x - b.min.x) * 0.5,
+      });
+    }
   }
   const rng = rand32(1908);
   // The style of a building comes from its name, so adding or moving a building leaves the
@@ -340,6 +363,19 @@ export function createSets(scene, low) {
       156,
     );
     obs(b.x, b.z, b.w * 0.49, b.d * 0.49, 7.4, true);
+    // These two pots belong to the actual Pallet houses; no floating mist over an arbitrary lawn.
+    if (!b.look && (b.kind === 'home' || b.kind === 'rival')) {
+      const dx = b.kind === 'home' ? 2.08 : -2.03,
+        dz = -0.93,
+        cs = Math.cos(b.rot),
+        sn = Math.sin(b.rot);
+      airSources.push({
+        kind: 'plume',
+        x: b.x + dx * cs + dz * sn,
+        z: b.z - dx * sn + dz * cs,
+        y: height(b.x, b.z) + (b.kind === 'home' ? 6.59 : 6.47),
+      });
+    }
     if (['gym', 'lab', 'center', 'mart', 'league'].includes(b.kind)) {
       sign(
         b.kind === 'lab'
@@ -347,9 +383,9 @@ export function createSets(scene, low) {
           : b.kind === 'gym'
             ? t.name.split(' ')[0] + ' Gym'
             : b.kind === 'center'
-              ? 'Pokémon Center'
+              ? 'Sloppymon Center'
               : b.kind === 'mart'
-                ? 'Poké Mart'
+                ? 'Sloppy Mart'
                 : 'Indigo League',
         b.door.x + 0.3 * b.w,
         b.door.z + 0.1,
@@ -548,6 +584,13 @@ export function createSets(scene, low) {
   place('lighthouse', () => makeProp('lighthouse'), 160, 76, 0.82, 0, height(160, 76), 180);
   obs(160, 76, 1.75, 1.75, 9);
   place('liner', () => makeProp('liner'), 149, 86, 1.1, 1.18, -0.15, 180);
+  for (const offset of [1.1, 3.8])
+    airSources.push({
+      kind: 'plume',
+      x: 149 + 1.1 * offset * Math.sin(1.18),
+      y: -0.15 + 7.02 * 1.1,
+      z: 86 + 1.1 * offset * Math.cos(1.18),
+    });
   // The hull, as a row of overlapping circles along its keel, so nobody surfs through the ship.
   for (let along = -9; along <= 9.5; along += 3.7)
     obs(149 + along * 1.1 * Math.sin(1.18), 86 + along * 1.1 * Math.cos(1.18), 3.7, 3.7, 9);
@@ -600,12 +643,21 @@ export function createSets(scene, low) {
         matrices.length,
       );
     for (let i = 0; i < matrices.length; i++) m.setMatrixAt(i, matrices[i]);
+    const close = m.geometry,
+      far = cache.get('far:' + key);
     m.computeBoundingSphere();
+    if (far) {
+      const bound = m.boundingSphere.clone();
+      m.geometry = far;
+      m.computeBoundingSphere();
+      m.boundingSphere.union(bound);
+      m.geometry = close;
+    }
     m.receiveShadow = true;
     m.castShadow = true;
     m.visible = false;
     scene.add(m);
-    buckets.push({ m, x: (ix + 0.5) * 42, z: (iz + 0.5) * 42, range });
+    buckets.push({ m, close, far, x: (ix + 0.5) * 42, z: (iz + 0.5) * 42, range });
   }
   cells.clear();
   function blocked(x, z, pad = 0.38, y = null) {
@@ -646,17 +698,15 @@ export function createSets(scene, low) {
     },
     haloPaint = new T.SpriteMaterial({ ...lit, opacity: 0 }),
     poolPaint = new T.MeshBasicMaterial({ ...lit, opacity: 0 }),
-    poolShape = new T.CircleGeometry(4.2, 28).rotateX(-Math.PI / 2),
     lamplight = new T.Group();
   lamplight.visible = false;
   scene.add(lamplight);
   for (const lamp of props.filter((p) => p.kind === 'lamp')) {
     const ground = height(lamp.x, lamp.z),
       halo = new T.Sprite(haloPaint),
-      pool = new T.Mesh(poolShape, poolPaint);
+      pool = makeGroundPool(lamp.x, lamp.z, 4.2, poolPaint);
     halo.position.set(lamp.x, ground + 3 * lamp.scale, lamp.z);
     halo.scale.setScalar(2.1);
-    pool.position.set(lamp.x, ground + 0.07, lamp.z);
     pool.renderOrder = 2;
     lamplight.add(halo, pool);
   }
@@ -674,9 +724,15 @@ export function createSets(scene, low) {
     lastZ = z;
     for (const b of buckets) {
       const d = Math.hypot(x - b.x, z - b.z);
+      // The same instance buffer and bounds serve both meshes. A hysteresis band prevents
+      // leaves from flipping between meshes whenever the camera moves a few centimetres.
+      if (b.far) {
+        const threshold = (low ? 23 : 36) + (b.m.geometry === b.close ? 3 : -2);
+        b.m.geometry = d < threshold ? b.close : b.far;
+      }
       b.m.visible = d < b.range + (low ? -16 : 8);
       b.m.castShadow = d < 62;
     }
   }
-  return { blocked, update };
+  return { blocked, update, airSources };
 }

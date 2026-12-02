@@ -174,7 +174,7 @@ const oneBody = new Set(
 );
 /** Ribs expand laterally at the chest instead of stretch-scaling feet, eggs, metal or rocks. */
 export function respiration(geo, name, joint) {
-  const cheek = (name === 'pikachu' || name === 'raichu') && joint === 'head',
+  const cheek = (name === 'Ickatchu' || name === 'raichu') && joint === 'head',
     ribs = joint === (oneBody.has(name) ? 'head' : 'body');
   if (!ribs && !cheek) return;
   const { position: p, normal: n, surf: s } = geo.attributes,

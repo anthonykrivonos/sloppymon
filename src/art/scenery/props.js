@@ -26,13 +26,13 @@ import {
   ink,
   timber,
   brass,
-  pure,
   stock,
   madeOf,
   lit,
 } from './kit.js';
-import { soft, clump, ramp } from './soft.js';
-import { board, rivet, turned, ropeCoil, bedded, stratify } from './fabrication.js';
+import { soft, clump, ramp, limb } from './soft.js';
+import { components } from './pigment.js';
+import { board, rivet, turned, ropeCoil, bedded, stratify, benchArm } from './fabrication.js';
 import { pond } from './pond.js';
 import {
   windmill,
@@ -118,8 +118,8 @@ function rockArch(g) {
     stock('rock', '#ffffff'),
   );
 }
-const WATER = pure('#71999e'),
-  RIPPLE = pure('#aac2be');
+const WATER = '#71999e',
+  RIPPLE = '#aac2be';
 /** A round town fountain: stone basin, water, a column with a small upper bowl and a ball. */
 function fountain(g) {
   const pale = '#e6e8ea';
@@ -204,7 +204,7 @@ function mineralGeo(v) {
     return o.done();
   });
 }
-const CRYSTAL = ['#9db4ff', '#62d8ea', '#b592ff', '#7fe9d2', '#cbaaff'].map(pure);
+const CRYSTAL = ['#98afcf', '#7eb9bc', '#a18cbb', '#89bcac', '#b5a2bd'];
 function crystals(g, v) {
   const r = random(v + 300);
   const foot = mesh(g, bedded(false, 1), stock('rock', '#ffffff'), 0, 0, 0, 1.35, 0.55, 1.25);
@@ -356,7 +356,6 @@ function fence(g, v) {
   for (let j = 0; j < 5; j++)
     for (const y of [0.42, 0.81]) rivet(g, (j - 2) * 0.54, y, 0.099, 0.018, '#847e70');
 }
-const GLOW = ramp('#ffc85e', '#ffe39a', '#fff7d6');
 function lamp(g, v) {
   const c = v % 3 === 2 ? '#5d6877' : '#2f6b5e';
   cyl(g, stock('stone', '#bdb8ab'), 0, 0.12, 0, 0.3, 0.24, 8);
@@ -381,36 +380,37 @@ function lamp(g, v) {
   );
   cyl(g, brass, 0, 0.67, 0, 0.116, 0.037, 12);
   cyl(g, brass, 0, 2.62, 0, 0.1, 0.06, 6);
-  cyl(g, c, 0, 2.7, 0, 0.21, 0.14, 8, 1, 0.42);
-  // A round globe of warm light: brightest on top, deeper gold underneath.
-  mesh(
-    g,
-    cache('lamp-globe', () => {
-      const S = soft();
-      clump(S, [{ c: [0, 0, 0], r: [1, 1, 1], f: 2 }], {
-        paint: (l) => GLOW(l),
-        lump: 0,
-        bend: 0,
-        seam: 0,
-        grain: 0,
-      });
-      return S.geometry();
-    }),
-    '#ffffff',
-    0,
-    3.0,
-    0,
-    0.3,
-    0.31,
-    0.3,
-  );
-  lit(madeOf(g.children[g.children.length - 1], 'glass'));
-  for (let j = 0; j < 4; j++) {
-    const a = PI * 0.25 + j * PI * 0.5,
-      pt = (r, y) => [r * Math.cos(a), y, r * Math.sin(a)];
-    beam(g, ironPaint, pt(0.155, 2.74), pt(0.303, 3.01), 0.012, 1, 5);
-    beam(g, ironPaint, pt(0.303, 3.01), pt(0.151, 3.275), 0.012, 1, 5);
-  }
+  cyl(g, ironPaint, 0, 2.7, 0, 0.21, 0.14, 12, 1, 0.42);
+  // Milk glass in a cast gallery, not an amber ball. Bend the four cage rods to the same
+  // section as the glass so the rods stay visible at the equator, including at grazing angles.
+  const globe = [
+    [0.139, 2.752],
+    [0.223, 2.822],
+    [0.269, 2.922],
+    [0.282, 3.014],
+    [0.262, 3.122],
+    [0.21, 3.211],
+    [0.147, 3.273],
+  ];
+  lit(turned(g, stock('glass', '#e8dfc9', { finish: 0.55 }), globe, 20));
+  const cage = cache('lantern-cage', () => {
+    const S = soft('metal'),
+      tone = components('#64625a');
+    S.use('metal', { size: 0.005, finish: 0.41 });
+    for (let j = 0; j < 4; j++) {
+      const a = PI * (0.25 + j / 2),
+        line = globe.map(([r, y]) => [(r + 0.015) * Math.cos(a), y, (r + 0.015) * Math.sin(a)]);
+      limb(
+        S,
+        line,
+        () => 0.012,
+        4,
+        () => tone,
+      );
+    }
+    return S.geometry();
+  });
+  mesh(g, cage, '#fff');
   turned(
     g,
     ironPaint,
@@ -427,7 +427,7 @@ function lamp(g, v) {
   cyl(g, brass, 0, 3.42, 0, 0.05, 0.1, 6, 0.4, 1);
 }
 function mailbox(g, v, opts) {
-  const c = opts.color ?? (v % 2 ? '#3f86d8' : '#e2473a');
+  const c = stock('paint', opts.color ?? (v % 2 ? '#527b99' : '#b84c40'));
   box(g, stock('wood', wood), 0, 0.59, 0, 0.19, 1.18, 0.22);
   box(g, timber, 0, 1.0, 0.01, 0.29, 0.13, 0.81);
   box(g, c, 0, 1.3, 0, 0.61, 0.46, 0.75);
@@ -440,24 +440,27 @@ function mailbox(g, v, opts) {
   box(g, '#d68557', 0.335, 1.82, -0.005, 0.051, 0.17, 0.21);
 }
 function bench(g, v) {
-  madeOf(g, 'metal');
-  const slat = v % 2 ? '#dba463' : '#cd8f50',
-    plank = (y, z, tilt) => {
-      const m = board(g, slat, 0, y, z, 2.1, 0.071, tilt ? 0.173 : 0.159);
-      m.rotation.x = tilt;
-      for (const x of [-0.82, 0.82]) {
-        const b = rivet(
-          g,
-          x,
-          y + 0.038 * Math.cos(tilt),
-          z + 0.038 * Math.sin(tilt),
-          0.016,
-          '#78756a',
-          'up',
-        );
-        b.rotation.x += tilt;
-      }
-    };
+  madeOf(g, 'paint', { finish: 0.28 });
+  // Different cuts of the same oiled hardwood. The sawn grain runs along each board,
+  // while the bent supports are dull, painted iron and the exposed fasteners are metal.
+  const slats = v % 2 ? ['#a18c70', '#b09a7b', '#a99074'] : ['#977a5b', '#a68a68', '#987f64'];
+  let cut = 0;
+  const plank = (y, z, tilt) => {
+    const m = board(g, slats[cut++ % slats.length], 0, y, z, 2.1, 0.071, tilt ? 0.173 : 0.159);
+    m.rotation.x = tilt;
+    for (const x of [-0.82, 0.82]) {
+      const b = rivet(
+        g,
+        x,
+        y + 0.038 * Math.cos(tilt),
+        z + 0.038 * Math.sin(tilt),
+        0.016,
+        '#78756a',
+        'up',
+      );
+      b.rotation.x += tilt;
+    }
+  };
   // Rounded planks: four for the seat, two leaning back.
   for (let i = 0; i < 4; i++) plank(0.57, -0.27 + i * 0.185, 0);
   plank(0.9, -0.42, -1.36);
@@ -468,8 +471,7 @@ function bench(g, v) {
     box(g, ink, x, 0.27, -0.3, 0.09, 0.54, 0.09);
     box(g, ink, x, 0.5, 0, 0.1, 0.08, 0.74);
     spar(g, ink, [x, 0.5, -0.34], [x, 1.24, -0.5], 0.085, 0.085);
-    box(g, ink, x, 0.83, -0.03, 0.12, 0.07, 0.66);
-    box(g, ink, x, 0.67, 0.27, 0.08, 0.28, 0.08);
+    benchArm(g, x, ink);
   }
 }
 function crate(g, v) {
@@ -561,11 +563,7 @@ function boatBody() {
         [1.13, 0.66, 0.58],
         [1.96, 0.0, 0.83],
       ],
-      c = (s) => {
-        const t = new THREE.Color(s);
-        return [t.r, t.g, t.b];
-      },
-      colors = ['#2f7fc8', '#4a9be0', '#fdf8ee', '#dba463', '#b9814a'].map(c);
+      colors = ['#456e88', '#668c9e', '#dfdcd1', '#ab9170', '#91775c'].map(components);
     for (let i = 0; i < stations.length - 1; i++) {
       let [z, w, h] = stations[i],
         [Z, W, H] = stations[i + 1];
@@ -595,7 +593,16 @@ function boat(g, v) {
   mesh(g, boatBody(), stock('wood', '#fff', { flow: [0, 0, 1] }), 0, 0, 0);
   box(g, '#8b7660', 0, 0.059, 0, 0.2, 0.118, 2.74);
   for (const z of [-0.93, -0.14, 0.7]) {
-    box(g, v % 2 ? '#bda17a' : '#b69a73', 0, 0.47, z, z === -0.93 ? 1.28 : 1.49, 0.1, 0.28);
+    board(
+      g,
+      v % 2 ? '#bda17a' : '#b69a73',
+      0,
+      0.47,
+      z,
+      z === -0.93 ? 1.14 : z > 0 ? 1.24 : 1.38,
+      0.071,
+      0.24,
+    );
   }
   beam(g, woodLite, [-0.55, 0.54, -1.17], [0.56, 0.63, 1.19], 0.045, 0.86, 7);
   ropeCoil(g, -0.3, 0.247, 0.96, 0.22);
@@ -603,7 +610,7 @@ function boat(g, v) {
     for (let j = 0; j < 5; j++) {
       const z = -1.54 + 0.66 * j,
         w = 0.78 * (1 - Math.pow(Math.abs(z) / 2, 2));
-      beam(g, stock('wood', wood), [s * w * 0.54, 0.22, z], [s * w, 0.54, z], 0.022, 1, 5);
+      beam(g, stock('wood', wood), [s * w * 0.49, 0.245, z], [s * w * 0.91, 0.51, z], 0.022, 1, 5);
     }
   const paddle = box(g, woodLite, 0.62, 0.636, 1.28, 0.21, 0.069, 0.47);
   paddle.rotation.y = 0.4;

@@ -14,10 +14,7 @@ import { candle } from './gym-fuchsia.js';
 import { grave, wisp } from './tower.js';
 
 const GOLD = '#e8c05a',
-  CRIMSON = '#c4343c',
-  // flames as paint: lighter than the ones that glow in the rooms
-  COLD = ['#5f9cf5', '#a9d4ff', '#ffffff'],
-  EERIE = ['#a47cf0', '#d9c2ff', '#ffffff'];
+  CRIMSON = '#a1464a';
 
 // The banner of one of the Four, larger than in the League's hall, in the middle of the wall.
 function standard(r, x, col, sign, s = 1.25) {
@@ -40,6 +37,7 @@ function shard(r, x, z, h, w, o = {}) {
   for (const g of [shaft, tip]) {
     g.computeVertexNormals();
     r.geo(ink(g === tip ? o.tip || '#e6f3ff' : o.col || '#9cc9f5'), g, x, 0, z, {
+      stock: 'crystal',
       rz: o.lean || 0,
       ry: o.ry || 0,
     });
@@ -83,14 +81,14 @@ export function loreleiHall(r) {
       attic: '#d6e6fa',
     },
     tiles: { size: 1, cols: ['#e8f3ff', '#d6e8fb'], grout: '#b3d0ee' },
-    light: '#eaf6ff',
   });
   // the walls are blocks of ice
   masonry(r, HW, north, 10, 1.3, 5.4, { col: '#ffffff', h: 0.82, w: 1.9, t: 0.03 });
   masonry(r, HW, north, 10, 5.56, 10.6, { col: '#f4fbff', h: 0.82, w: 1.9, t: 0.03 });
   // the pond: clear ice inside a bank of snow, scored by skates
   field(r, {
-    fill: '#a6cff5',
+    stock: 'crystal',
+    fill: '#b0cdd9',
     inner: '#b9dbf8',
     edge: '#ffffff',
     rim: 0.36,
@@ -130,7 +128,7 @@ export function loreleiHall(r) {
   ])
     drift(r, x, z, rx, rz);
   for (const s of [-1, 1]) {
-    brazier(r, s * 3.3, -6.6, { fire: COLD });
+    brazier(r, s * 3.3, -6.6);
     standard(r, s * 4.2, '#8fc9f2', 'ice', 0.95);
   }
   standard(r, 0, BLUE, 'ice');
@@ -144,6 +142,7 @@ export function brunoHall(r) {
     DARK = '#7a5c40';
   hallShell(r, {
     dadoH: 1.3,
+    wallStock: 'ashlar',
     wall: {
       upper: '#dcc7a6',
       dado: '#a98562',
@@ -153,12 +152,12 @@ export function brunoHall(r) {
       attic: '#d0b995',
     },
     tiles: { size: 1, cols: ['#dccaa9', '#d0bb95'], grout: '#a89270' },
-    light: '#ffe9c4',
   });
   masonry(r, HW, north, 10, 1.4, 5.4, { col: '#bfa27c', h: 0.8, w: 1.8, t: 0.03 });
   masonry(r, HW, north, 10, 5.56, 10.6, { col: '#bfa27c', h: 0.8, w: 1.8, t: 0.03 });
   field(r, {
-    fill: '#cdb284',
+    stock: 'earth',
+    fill: '#b79f7d',
     inner: '#d8bf92',
     edge: DARK,
     line: '#fff3d9',
@@ -236,13 +235,12 @@ export function agathaHall(r) {
       attic: '#b6a4da',
     },
     tiles: { size: 1, cols: ['#d8cdee', '#cabde6'], grout: '#a797d0' },
-    light: '#e9dcff',
-    shade: 0.3,
   });
   masonry(r, HW, north, 10, 1.35, 5.4, { col: '#b3a1d8', h: 0.6, w: 1.3 });
   masonry(r, HW, north, 10, 5.56, 10.6, { col: '#a593cc', h: 0.6, w: 1.3 });
   field(r, {
-    fill: '#b3a2dc',
+    stock: 'paving',
+    fill: '#aea2bc',
     inner: '#c0b1e5',
     edge: DEEP,
     line: '#f3eaff',
@@ -265,18 +263,8 @@ export function agathaHall(r) {
     candle(r, s * 9.1, -6.2);
     candle(r, s * 8.1, -4.0);
   }
-  // cold flames along the wall, and mist over the floor
-  for (const x of [-8.3, -5.6, -2.9, 2.9, 5.6, 8.3]) wisp(r, x, 2.35, north, { fire: EERIE });
-  for (const [x, z, rx, rz] of [
-    [-6.2, -6.3, 3.4, 1.0],
-    [5.4, -6.2, 3.6, 1.1],
-    [0.4, -7.0, 2.6, 0.8],
-    [8.0, -3.0, 1.8, 1.5],
-    [-8.0, -3.0, 1.8, 1.5],
-    [-2.0, -4.9, 2.6, 0.5],
-    [3.0, -4.8, 2.4, 0.5],
-  ])
-    r.glow(ink('#efe6ff', 'raw'), x, FLOOR + 0.03, z, rx, { face: 'up', k: 0.36, rz });
+  // Cold flames along the wall; the violet haze belongs to hallAir, not to the paving.
+  for (const x of [-8.3, -5.6, -2.9, 2.9, 5.6, 8.3]) wisp(r, x, 2.35, north);
   standard(r, 0, VIOLET, 'ghost');
   rings(r, 0, -6.6, 0.9, [DEEP, '#f3eaff', VIOLET], FLOOR + 0.004);
 }
@@ -292,10 +280,10 @@ export function lanceHall(r) {
     wall: { upper: '#a9a6e6', dado: INDIGO, rail: GOLD, base: DEEP, cap: GOLD, attic: '#9c98dd' },
     stripes: { col: '#9c98dd', step: 1.0, width: 0.5 },
     tiles: { size: 1, cols: ['#ecebfa', '#d9d6f1'], grout: '#b6b2e0' },
-    light: '#fff0c4',
   });
   field(r, {
-    fill: '#b02f38',
+    stock: 'linen',
+    fill: '#902f3b',
     inner: '#be3a43',
     edge: GOLD,
     rim: 0.26,
@@ -324,8 +312,8 @@ export function lanceHall(r) {
     column(r, s * 5.1, -5.6, 5.3, { col: '#f4f2fc', trim: GOLD, r: 0.36 });
     column(r, s * 9.0, -5.6, 5.3, { col: '#f4f2fc', trim: GOLD, r: 0.36 });
     column(r, s * 9.0, -2.2, 5.3, { col: '#f4f2fc', trim: GOLD, r: 0.36 });
-    brazier(r, s * 1.6, -7.5, { fire: COLD });
-    brazier(r, s * 6.9, -4.6, { fire: COLD });
+    brazier(r, s * 1.6, -7.5);
+    brazier(r, s * 6.9, -4.6);
     standard(r, s * 5.1, DEEP, 'dragon', 1.0);
   }
   standard(r, 0, CRIMSON, 'dragon', 1.35);
@@ -348,11 +336,11 @@ export function championHall(r) {
     },
     stripes: { col: '#ece8f9', step: 1.2, width: 0.6 },
     tiles: { size: 1, cols: ['#fbfaff', '#e9e7f6'], grout: '#cbc7e6' },
-    light: '#fff6dc',
   });
   // the field: the challenger's half in blue, the Champion's in red, a ball between them
   const f = field(r, {
-    fill: '#e4e0f4',
+    stock: 'granite',
+    fill: '#cfccd7',
     edge: GOLD,
     rim: 0.26,
     line: GOLD,
@@ -392,7 +380,7 @@ export function championHall(r) {
     column(r, s * 5.6, -5.9, 5.3, { col: '#fbfaff', trim: GOLD, r: 0.36 });
     column(r, s * 9.0, -5.9, 5.3, { col: '#fbfaff', trim: GOLD, r: 0.36 });
     column(r, s * 9.0, -2.4, 5.3, { col: '#fbfaff', trim: GOLD, r: 0.36 });
-    brazier(r, s * 3.5, -6.6, { fire: ['#ffb347', '#ffd98a', '#fff6dc'], halo: '#ffd98a' });
+    brazier(r, s * 3.5, -6.6, { thermal: 1, halo: '#ffd98a' });
     // a great ball on a plinth of marble
     r.slab(ink('#d9d3f0'), s * 7.4, 0, -4.5, 0.9, 0.16, 0.9, { cr: 0.1, r: 0.03 });
     r.slab(ink('#fbfaff'), s * 7.4, 0.14, -4.5, 0.74, 0.8, 0.74, { cr: 0.1, r: 0.04 });

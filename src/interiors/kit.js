@@ -3,9 +3,15 @@
 //   glow   unlit colour: screens, lamps, and the dark void around the set
 //   glass  see-through panes and water                              shade  soft contact shadows
 //   halo   additive light: lamp halos and pools of light on floor and wall
-// Paint is in the vertices, so a layer needs no textures. Shapes are soft by construction: boxes
-// blend their normals over a narrow chamfer and read as rounded at 44 triangles each.
+// The two solid layers are fused. Each part supplies its substrate, grain and emission; the
+// shared room shader supplies the physical response to the lights in the scene.
 import * as T from 'three';
+import { roomMaterial } from '../render/surfaces.js';
+import { stockOf } from './stock.js';
+import { contactPaint } from './contact.js';
+import { roomShadow } from './shadow.js';
+import { windowGlow } from './prospect.js';
+import { appendFire, bindFire, fireMaterial } from './plume.js';
 
 export const PI = Math.PI,
   TAU = Math.PI * 2;
@@ -29,12 +35,16 @@ export function mix(a, b, t) {
 /** A colour made brighter (k > 1) or darker (k < 1). */
 export function lit(c, k) {
   const p = tone(c);
-  return [p[0] * k, p[1] * k, p[2] * k];
+  const rgb = [p[0] * k, p[1] * k, p[2] * k];
+  if (p.stock) rgb.stock = p.stock;
+  return rgb;
 }
 /** A colour with opacity, for the glass and shade layers. */
 export function sheer(c, a) {
   const p = tone(c);
-  return [p[0], p[1], p[2], a];
+  const rgba = [p[0], p[1], p[2], a];
+  if (p.stock) rgba.stock = p.stock;
+  return rgba;
 }
 /** A repeatable random stream. */
 export function dice(seed = 1) {
@@ -166,72 +176,82 @@ const _m = new T.Matrix4(),
   _s = new T.Vector3(),
   _n3 = new T.Matrix3(),
   _up = new T.Vector3(0, 1, 0);
-const alphaLayers = new Set(['glass', 'shade']);
+const X = [1, 0, 0],
+  Y = [0, 1, 0],
+  Z = [0, 0, 1];
+const linearStock = new Set(['board', 'endgrain', 'bark', 'brushed', 'brass']);
+const longest = (w, h, d) => (w >= h && w >= d ? X : h >= d ? Y : Z);
+const orient = (col, o, axis) =>
+  !o.flow && linearStock.has(o.stock || col.stock) ? { ...o, flow: axis } : o;
+const alphaLayers = new Set(['glass', 'shade', 'aglow']);
 const paints = {};
-/**
- * A second, cooler lamp from the front right, that only the rooms see. The game lights a room
- * with one warm lamp from the front left, which leaves the west wall and every right-hand side
- * grey; this fill is added in the room materials. dir points to the lamp, col is its light.
- */
-export const FILL = { dir: [0.62, 0.3, 0.72], col: [0.26, 0.3, 0.38] };
-function filled(material) {
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <lights_fragment_end>',
-      `#include <lights_fragment_end>
-      {
-        vec3 fillDir = normalize( ( viewMatrix * vec4( ${FILL.dir.map((v) => v.toFixed(4)).join(', ')}, 0.0 ) ).xyz );
-        reflectedLight.indirectDiffuse += material.diffuseColor * vec3( ${FILL.col.map((v) => v.toFixed(4)).join(', ')} ) * max( dot( normal, fillDir ), 0.0 );
-      }`,
-    );
-  };
-  material.customProgramCacheKey = () => 'room-fill';
-  return material;
+// Three does not clone shader callbacks. Variants differ only in standard material inputs;
+// the shader, lights, environment and grade are the renderer's, not a second implementation.
+function physicalVariant(name) {
+  const base = roomMaterial(),
+    m = base.clone();
+  m.onBeforeCompile = base.onBeforeCompile;
+  m.customProgramCacheKey = base.customProgramCacheKey;
+  m.onBeforeRender = base.onBeforeRender;
+  m.defaultAttributeValues = base.defaultAttributeValues;
+  m.name = base.name + ' · ' + name;
+  return m;
+}
+export function glazing() {
+  if (!paints.glass) {
+    const m = physicalVariant('panes');
+    m.transparent = m.forceSinglePass = true;
+    m.depthWrite = false;
+    paints.glass = m;
+  }
+  return paints.glass;
 }
 function paint(kind) {
   if (paints[kind]) return paints[kind];
   const lay =
-    kind === 'gloss'
-      ? filled(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.04 }))
-      : kind === 'glow'
-        ? new T.MeshBasicMaterial({ vertexColors: true, fog: false })
-        : kind === 'glass'
-          ? new T.MeshStandardMaterial({
+    kind === 'glow'
+      ? new T.MeshBasicMaterial({ vertexColors: true, fog: false })
+      : kind === 'glass'
+        ? glazing()
+        : kind === 'shade'
+          ? new T.MeshBasicMaterial({
               vertexColors: true,
-              roughness: 0.12,
-              metalness: 0,
               transparent: true,
               depthWrite: false,
-              side: T.DoubleSide,
+              fog: false,
+              polygonOffset: true,
+              polygonOffsetFactor: -2,
+              polygonOffsetUnits: -2,
             })
-          : kind === 'shade'
+          : kind === 'halo'
             ? new T.MeshBasicMaterial({
                 vertexColors: true,
                 transparent: true,
                 depthWrite: false,
                 fog: false,
-                polygonOffset: true,
-                polygonOffsetFactor: -2,
-                polygonOffsetUnits: -2,
+                blending: T.AdditiveBlending,
+                side: T.DoubleSide,
               })
-            : kind === 'halo'
-              ? new T.MeshBasicMaterial({
-                  vertexColors: true,
-                  transparent: true,
-                  depthWrite: false,
-                  fog: false,
-                  blending: T.AdditiveBlending,
-                  side: T.DoubleSide,
-                })
-              : filled(
-                  new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0 }),
-                );
+            : roomMaterial();
   return (paints[kind] = lay);
 }
 const order = { matte: 0, gloss: 0, glow: 0, glass: 3, shade: 1, halo: 4 };
 
+// Room construction is synchronous. Capture its architectural brief once, including a
+// deterministic address for shared prototypes (a Center must not depend on entry order).
+let buildingBrief = null;
+export function atAddress(brief, fn) {
+  const prev = buildingBrief;
+  buildingBrief = brief;
+  try {
+    return fn();
+  } finally {
+    buildingBrief = prev;
+  }
+}
 export class Room {
   constructor() {
+    this.address = buildingBrief;
     this.layers = new Map();
     this.m = new T.Matrix4();
     this.stack = [];
@@ -248,7 +268,20 @@ export class Room {
       const base = kind.split(':')[0];
       this.layers.set(
         kind,
-        (l = { kind, base, p: [], n: [], c: [], i: [], alpha: alphaLayers.has(base) }),
+        (l = {
+          kind,
+          base,
+          p: [],
+          n: [],
+          c: [],
+          i: [],
+          surf: [],
+          flow: [],
+          glow: [],
+          alpha: alphaLayers.has(base),
+          outlook: base === 'glow' || base === 'aglow' ? [] : null,
+          hasView: false,
+        }),
       );
     }
     return l;
@@ -303,12 +336,32 @@ export class Room {
   /**
    * Someone else in the room. who: a trainer role ('lass', 'sailor' …) or, with a capital, a
    * species ('Chansey'). They face south unless turned; text is what they say, or what looking
-   * at the Pokémon tells.
+   * at the Sloppymon tells.
    */
   company(name, who, x, z, rot, text) {
     const [px, pz, turn] = this.spotAt(x, z, rot || 0),
       kind = /^[A-Z]/.test(who) ? { species: who } : { role: who };
     this.cast.push({ name, ...kind, x: px, z: pz, rot: turn, text });
+    return this;
+  }
+  /**
+   * A trainer who fights: an entry of src/interiors/trainers.js. Talking to them starts the
+   * fight; they say its `text` before it and its `after` once it is won.
+   */
+  fighter(t, x, z, rot) {
+    const [px, pz, turn] = this.spotAt(x, z, rot || 0);
+    this.cast.push({
+      name: t.name,
+      role: t.role,
+      x: px,
+      z: pz,
+      rot: turn,
+      text: t.text,
+      after: t.after,
+      id: t.id,
+      team: t.team,
+      ...(t.gift && { gift: { ...t.gift } }),
+    });
     return this;
   }
   /**
@@ -318,6 +371,27 @@ export class Room {
   use(prompt, x, z, name, text, o = {}) {
     const [px, pz] = this.spotAt(x, z);
     this.spots.push({ prompt, x: px, z: pz, name, text, ...o });
+    return this;
+  }
+  /**
+   * A stair or a lift: using it carries the player to another floor of the building and sets
+   * them down there at arrive [x, z]. o: reach, h (height of the marker).
+   */
+  stairs(prompt, x, z, floor, arrive, o = {}) {
+    const [px, pz] = this.spotAt(x, z);
+    this.spots.push({
+      prompt,
+      x: px,
+      z: pz,
+      action: 'floor',
+      floor,
+      arrive: { x: arrive[0], z: arrive[1] },
+      reach: 1.5,
+      // what a game that knows no floors would show instead
+      name: 'Stairs',
+      text: 'The way to another floor of the building.',
+      ...o,
+    });
     return this;
   }
   /** A pair of warp pads: stepping on one carries the player to the other. */
@@ -336,8 +410,12 @@ export class Room {
   }
   // Append vertices. P positions, N normals, C one colour or a flat list per vertex, I triangles.
   // L places the part. Each triangle is wound to agree with its normals, whatever L mirrors.
-  put(kind, P, N, C, I, L) {
-    const l = this.layer(kind || 'matte'),
+  put(kind, P, N, C, I, L, o = {}) {
+    const l = this.layer(!kind || kind === 'gloss' ? 'matte' : kind),
+      material = stockOf(o.sourceLayer || kind, o.stock ?? C.stock),
+      [id, size, finish, solid] = material.surf,
+      [dx, dy, dz] = o.flow || material.flow,
+      emission = o.emission ?? material.glow,
       m = L ? _t.multiplyMatrices(this.m, L) : this.m,
       e = m.elements,
       ne = _n3.getNormalMatrix(m).elements,
@@ -346,7 +424,27 @@ export class Room {
       p = l.p,
       n = l.n,
       c = l.c;
+    // A lay is a vector, not a point or a normal. Use the linear part of the complete
+    // transform (including a grain on a tilted leg inside a rotated piece of furniture).
+    const fx = e[0] * dx + e[4] * dy + e[8] * dz,
+      fy = e[1] * dx + e[5] * dy + e[9] * dz,
+      fz = e[2] * dx + e[6] * dy + e[10] * dz,
+      fl = Math.hypot(fx, fy, fz) || 1,
+      feature = o.feature ?? size;
+    if (o.fire || l.fUV) appendFire(l, nv, base, e, o.fire);
+    if (l.outlook) {
+      const view = o.view || 0;
+      l.hasView ||= view > 0;
+      for (let k = 0; k < nv; k++) l.outlook.push(view);
+    }
     for (let k = 0; k < nv; k++) {
+      l.surf.push(id, feature, finish, solid);
+      if (o.tangents) {
+        const v = o.tangents[Math.floor(k / o.ringVertices)];
+        _v.copy(v).transformDirection(m);
+        l.flow.push(_v.x, _v.y, _v.z);
+      } else l.flow.push(fx / fl, fy / fl, fz / fl);
+      l.glow.push(emission);
       const x = P[k * 3],
         y = P[k * 3 + 1],
         z = P[k * 3 + 2],
@@ -375,7 +473,31 @@ export class Room {
         if (l.alpha) c.push(cs > 3 ? C[k * cs + 3] : 1);
       }
     }
-    const idx = l.i;
+    // One visible opaque batch and one depth draw. Keep the cutaway ceiling and thin floor
+    // inlays in the colour pass, not between the overhead key and the furniture. Never cull
+    // individual triangles of a curved prop by size: that would punch holes in its shadow.
+    const opaque = l.base === 'matte' || l.base === 'gloss';
+    let receiver = o.castShadow === false;
+    if (opaque && !receiver) {
+      let x0 = Infinity,
+        y0 = Infinity,
+        z0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity,
+        z1 = -Infinity;
+      for (let j = base * 3; j < p.length; j += 3) {
+        x0 = Math.min(x0, p[j]);
+        x1 = Math.max(x1, p[j]);
+        y0 = Math.min(y0, p[j + 1]);
+        y1 = Math.max(y1, p[j + 1]);
+        z0 = Math.min(z0, p[j + 2]);
+        z1 = Math.max(z1, p[j + 2]);
+      }
+      // A screw, fleck or petal smaller than one indoor depth texel cannot cover a stable
+      // sample. It stays fully detailed in the picture and in the ambient visibility map.
+      receiver = (y1 < 0.095 && y1 - y0 < 0.003) || Math.max(x1 - x0, y1 - y0, z1 - z0) < 0.04;
+    }
+    const idx = o.indices || (opaque && receiver ? (l.receivers ??= []) : l.i);
     for (let k = 0; k < I.length; k += 3) {
       const a = (base + I[k]) * 3;
       let b = (base + I[k + 1]) * 3,
@@ -410,10 +532,11 @@ export class Room {
     const P = g.attributes.position.array,
       N = g.attributes.normal.array,
       I = g.index ? g.index.array : Array.from({ length: P.length / 3 }, (_, i) => i);
-    return this.put(o.m, P, N, col, I, place(x, y, z, o));
+    return this.put(o.m, P, N, col, I, place(x, y, z, o), o);
   }
   /** A soft-edged box standing on y, centred on x and z. o: r edge, ry rx rz turn, m layer. */
   box(col, x, y, z, w, h, d, o = {}) {
+    o = orient(col, o, longest(w, h, d));
     const r = Math.min(o.r ?? 0.025, w * 0.49, h * 0.49, d * 0.49),
       hx = w / 2,
       hy = h / 2,
@@ -438,7 +561,7 @@ export class Room {
           }
           I.push(v, v + 1, v + 2, v, v + 2, v + 3);
         }
-      return this.put(o.m, P, N, col, I, place(x, y + hy, z, o));
+      return this.put(o.m, P, N, col, I, place(x, y + hy, z, o), o);
     }
     // 24 corners: each face keeps its own flat normal, pulled in by r along the face.
     const id = (a, s, sb, sc) => a * 8 + (s > 0 ? 4 : 0) + (sb > 0 ? 2 : 0) + (sc > 0 ? 1 : 0);
@@ -477,7 +600,7 @@ export class Room {
     for (const sx of [-1, 1])
       for (const sy of [-1, 1])
         for (const sz of [-1, 1]) I.push(id(0, sx, sy, sz), id(1, sy, sz, sx), id(2, sz, sx, sy));
-    return this.put(o.m, P, N, col, I, place(x, y + hy, z, o));
+    return this.put(o.m, P, N, col, I, place(x, y + hy, z, o), o);
   }
   /**
    * A shape turned around the vertical axis. profile: [radius, height, flag] from the bottom up;
@@ -530,10 +653,11 @@ export class Room {
         I.push(q, q + 1, q + 3, q, q + 3, q + 2);
       }
     }
-    return this.put(o.m, P, N, col, I, place(x, y, z, o));
+    return this.put(o.m, P, N, col, I, place(x, y, z, o), o);
   }
   /** An upright cylinder standing on y. o: rt top radius, b bevel, seg. */
   cyl(col, x, y, z, r, h, o = {}) {
+    o = orient(col, o, Y);
     const rt = o.rt ?? r,
       b = Math.min(o.b ?? 0.02, h * 0.45, Math.max(r, rt) * 0.45);
     const prof =
@@ -567,6 +691,7 @@ export class Room {
   }
   /** A straight round bar from point a to point b. */
   rod(col, a, b, r, o = {}) {
+    o = orient(col, o, Y);
     const dir = _v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
       len = dir.length();
     _q.setFromUnitVectors(_up, dir.normalize());
@@ -593,7 +718,7 @@ export class Room {
       }
       for (let i = 1; i < seg - 1; i++) I.push(v, v + i, v + i + 1);
     }
-    return this.put(o.m, P, N, col, I, L);
+    return this.put(o.m, P, N, col, I, L, o);
   }
   /** A round pipe through points [x, y, z], bent smoothly. */
   pipe(col, pts, r, o = {}) {
@@ -604,7 +729,15 @@ export class Room {
         o.tension ?? 0.5,
       ),
       g = new T.TubeGeometry(curve, o.steps || pts.length * 6, r, o.seg || 8, false);
-    this.geo(col, g, 0, 0, 0, { m: o.m });
+    const along = !o.flow && stockOf(o.m, o.stock || col.stock).flow.some((v) => v !== 0);
+    this.geo(
+      col,
+      g,
+      0,
+      0,
+      0,
+      along ? { ...o, tangents: g.tangents, ringVertices: (o.seg || 8) + 1 } : o,
+    );
     g.dispose();
     return this;
   }
@@ -703,10 +836,11 @@ export class Room {
       if (tris) for (const t of tris) I.push(v + t);
       else for (let i = 1; i < n - 1; i++) I.push(v, v + i, v + i + 1);
     }
-    return this.put(o.m, P, N, col, I, o.ry || o.rx || o.rz ? place(0, 0, 0, o) : null);
+    return this.put(o.m, P, N, col, I, o.ry || o.rx || o.rz ? place(0, 0, 0, o) : null, o);
   }
   /** A rounded slab standing on y, centred on x and z. o: cr corner radius, r top bevel, seg. */
   slab(col, x, y, z, w, h, d, o = {}) {
+    o = orient(col, o, longest(w, h, d));
     const cr = o.cr ?? Math.min(w, d) * 0.18,
       out = roundRect(w, d, cr, o.seg || 3);
     if (!o.ry) {
@@ -748,7 +882,7 @@ export class Room {
         C.push(t[0], t[1], t[2], t.length > 3 ? t[3] : 1);
       }
     }
-    return this.put(o.m, P, N, C, I);
+    return this.put(o.m, P, N, C, I, null, o.cols ? { ...o, stock: o.stock ?? col.stock } : o);
   }
   /** A flat shape lying at height y; pts are [x, z]. */
   floor(col, pts, y, o) {
@@ -774,7 +908,7 @@ export class Room {
       N.push(0, 1, 0, 0, 1, 0);
       I.push(i * 2, i * 2 + 1, j + 1, i * 2, j + 1, j);
     }
-    return this.put(o.m, P, N, col, I);
+    return this.put(o.m, P, N, col, I, null, o);
   }
   /** A flat ring on the floor round x, z, from radius r0 out to r1. o: rz0, rz1 (an ellipse), seg, m. */
   annulus(col, x, z, r0, r1, y, o = {}) {
@@ -793,7 +927,7 @@ export class Room {
       N.push(0, 1, 0, 0, 1, 0);
       I.push(i * 2, i * 2 + 1, j + 1, i * 2, j + 1, j);
     }
-    return this.put(o.m, P, N, col, I);
+    return this.put(o.m, P, N, col, I, null, o);
   }
   /** A rectangle on the floor, centred. */
   rect(col, x, z, w, d, y, o) {
@@ -853,6 +987,7 @@ export class Room {
   }
   /** A soft shadow on the floor under something w by d. o: a darkness, soft spread, y, r. */
   shadow(x, z, w, d, o = {}) {
+    if (this.envelope && !this.envelope.open) return this; // actual key + static ambient visibility
     const a = o.a ?? 0.3,
       soft = o.soft ?? 0.34,
       y = o.y ?? 0.064,
@@ -880,6 +1015,7 @@ export class Room {
   }
   /** A soft round shadow on the floor. */
   blot(x, z, r, o = {}) {
+    if (this.envelope && !this.envelope.open) return this;
     const a = o.a ?? 0.3,
       y = o.y ?? 0.064,
       k = [0.07, 0.045, 0.05],
@@ -900,6 +1036,9 @@ export class Room {
    * face: 'up' a pool on the floor at height y, 'south' a halo on or before a wall at depth z.
    */
   glow(col, x, y, z, r, o = {}) {
+    // The room is lit by the scene, not a broad disc added to its flooring. Named animated
+    // effects (water caustics, flames, live lava) and coronas at a fixture remain separate.
+    if (o.face === 'up' && !o.m) return this;
     const k = lit(col, o.k ?? 1),
       rz = o.rz ?? r,
       mid = lit(k, 0.42),
@@ -934,26 +1073,46 @@ export class Room {
   build() {
     let root = null;
     const parts = {};
-    this.layer('matte');
     for (const l of this.layers.values()) {
       const g = new T.BufferGeometry(),
-        nv = l.p.length / 3;
+        nv = l.p.length / 3,
+        indices = l.receivers ? l.i.concat(l.receivers) : l.i,
+        ambient = l.kind === 'matte' && contactPaint(l, this.envelope, indices);
+      let material = l.material || paint(l.base);
+      if (ambient) {
+        // Occlude indirect light only. This never darkens albedo, emission or direct light.
+        const map = new T.DataTexture(ambient.image, ambient.width, ambient.height, T.RedFormat);
+        map.name = 'Interior · ambient visibility';
+        map.minFilter = map.magFilter = T.LinearFilter;
+        map.needsUpdate = true;
+        g.setAttribute('uv', new T.BufferAttribute(ambient.uv, 2));
+        material = physicalVariant('ambient visibility');
+        material.aoMap = map;
+        g.addEventListener('dispose', () => {
+          map.dispose();
+          material.dispose();
+        });
+      }
       g.setAttribute('position', new T.BufferAttribute(new Float32Array(l.p), 3));
       const nn = new Int16Array(l.n.length);
       for (let i = 0; i < nn.length; i++) nn[i] = Math.round(l.n[i] * 32767);
       g.setAttribute('normal', new T.BufferAttribute(nn, 3, true));
       g.setAttribute('color', new T.BufferAttribute(new Float32Array(l.c), l.alpha ? 4 : 3));
+      bindStock(g, l);
       g.setIndex(
-        new T.BufferAttribute(nv > 65535 ? new Uint32Array(l.i) : new Uint16Array(l.i), 1),
+        new T.BufferAttribute(nv > 65535 ? new Uint32Array(indices) : new Uint16Array(indices), 1),
       );
       g.computeBoundingSphere();
       g.computeBoundingBox();
-      const mesh = new T.Mesh(g, l.material || paint(l.base));
+      const baseMaterial = l.hasView ? windowGlow() : material,
+        mesh = new T.Mesh(g, l.fUV ? fireMaterial(baseMaterial, calm, !!l.material) : baseMaterial);
       mesh.name = 'room:' + l.kind;
       mesh.renderOrder = order[l.base] ?? 0;
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
-      this.triangles += l.i.length / 3;
+      if (l.base === 'matte' || l.base === 'gloss') roomShadow(mesh, l.i.length);
+      else if (l.base === 'glass') mesh.receiveShadow = true;
+      this.triangles += indices.length / 3;
       parts[l.kind] = mesh;
       if (!root) root = mesh;
       else root.add(mesh);
@@ -998,10 +1157,21 @@ export class Room {
     return root;
   }
 }
+// Bind the same linear, unquantised attributes in a walkable room and in a baked hall.
+export function bindStock(g, l) {
+  bindFire(g, l);
+  if (l.hasView) g.setAttribute('outlook', new T.Float32BufferAttribute(l.outlook, 1));
+  for (const [name, width] of [
+    ['surf', 4],
+    ['flow', 3],
+    ['glow', 1],
+  ])
+    g.setAttribute(name, new T.Float32BufferAttribute(l[name], width));
+}
 // Whether the player asked for reduced motion, in the system or in the game's own settings.
 let calmAt = -1e9,
   calmNow = false;
-function calm() {
+export function calm() {
   const now = performance.now();
   if (now - calmAt < 1500) return calmNow;
   calmAt = now;

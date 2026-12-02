@@ -59,7 +59,7 @@ export function studyList(g, f) {
         : f.towerQuiet
           ? 'Visit Mr. Fuji’s garden, southwest of the tower bell.'
           : f.silphScope
-            ? 'Use the Silph Scope at the bell outside Pokémon Tower.'
+            ? 'Use the Silph Scope at the bell outside Sloppymon Tower.'
             : 'Investigate the loose Game Corner poster on Celadon’s east side.',
       !!f.thankedFuji,
     ],
@@ -86,18 +86,18 @@ export function noteDiscovery(g, f, x, z) {
   return changed;
 }
 export function pikaNote(g, f, location) {
-  const p = g.party.find((m) => m.species === 'Pikachu');
+  const p = g.party.find((m) => m.species === 'Ickatchu');
   if (!p) return '';
   if (p.hp < p.maxHp / 3)
-    return 'Pikachu leans against your boot. A stop at the Pokémon Center would do you both good.';
+    return 'Ickatchu leans against your boot. A stop at the Sloppymon Center would do you both good.';
   if (f.bond > 174)
-    return 'Pikachu taps your hand with its paw and rests its forehead against yours. It knows it’s home, even this far from Pallet.';
-  if (g.badges.length > 3) return 'Pikachu looks up at your badge case, then beams at you.';
+    return 'Ickatchu taps your hand with its paw and rests its forehead against yours. It knows it’s home, even this far from Pallet.';
+  if (g.badges.length > 3) return 'Ickatchu looks up at your badge case, then beams at you.';
   if (location === 'Viridian Forest')
-    return 'Pikachu freezes. One ear follows the sound of wings overhead; the other stays pointed at you.';
+    return 'Ickatchu freezes. One ear follows the sound of wings overhead; the other stays pointed at you.';
   if (/Cinnabar|Seafoam|coast|Route 2[01]/i.test(location))
-    return 'Sea spray catches on Pikachu’s whiskers. It blinks, shakes itself dry, and points at the waves.';
+    return 'Sea spray catches on Ickatchu’s whiskers. It blinks, shakes itself dry, and points at the waves.';
   if (f.bond > 111)
-    return 'Pikachu circles you once and offers a paw. Its red cheeks give a soft, contented crackle.';
-  return 'Pikachu’s ears tilt toward you. It gives a bright “pika!” and falls into step at your side.';
+    return 'Ickatchu circles you once and offers a paw. Its red cheeks give a soft, contented crackle.';
+  return 'Ickatchu’s ears tilt toward you. It gives a bright “pika!” and falls into step at your side.';
 }

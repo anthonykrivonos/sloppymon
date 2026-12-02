@@ -1,9 +1,12 @@
 // Cerulean Gym, Misty: a swimming pool. A walkway runs between two basins to the far deck where
 // Misty waits; lane ropes, starting blocks, ladders, a lifeguard's chair.
 import { Room, PI, TAU, arc, sheer } from './kit.js';
-import { shell, tiles, ink, FLOOR } from './shell.js';
+import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, plant, WHITE } from './props.js';
-import { statues, badge, mark } from './gymkit.js';
+import { statues, badge, mark, guide } from './gymkit.js';
+import { fighters } from './trainers.js';
+
+const WHO = fighters('gym-cerulean');
 
 const BLUE = '#2f9fd6',
   DEEP = '#1f7fb5',
@@ -14,10 +17,10 @@ function basin(r, x0, x1, z0, z1) {
   const depth = -0.95,
     xc = (x0 + x1) / 2,
     zc = (z0 + z1) / 2,
-    wallCol = ink('#a9e3f5', 'south'),
+    wallCol = dye('tile', '#93bfca', 'south'),
     y = FLOOR;
   r.floor(
-    ink('#8fdcf2', 'up'),
+    dye('tile', '#84bbc9', 'up'),
     [
       [x0, z0],
       [x1, z0],
@@ -87,7 +90,7 @@ function basin(r, x0, x1, z0, z1) {
     { m: 'glass', cols: [b, b, a, a] },
   );
   // rim
-  const rim = ink(WHITE);
+  const rim = dye('porcelain', WHITE);
   r.box(rim, xc, y - 0.03, z0 - 0.07, x1 - x0 + 0.36, 0.07, 0.2, { r: 0.03, m: 'gloss' });
   r.box(rim, xc, y - 0.03, z1 + 0.07, x1 - x0 + 0.36, 0.07, 0.2, { r: 0.03, m: 'gloss' });
   r.box(rim, x0 - 0.07, y - 0.03, zc, 0.2, 0.07, z1 - z0 + 0.04, { r: 0.03, m: 'gloss' });
@@ -131,7 +134,7 @@ export function startBlock(r, x, z, n) {
 export function ladder(r, x, z, dir) {
   for (const s of [-1, 1]) {
     r.pipe(
-      ink('#d5dde4'),
+      dye('brushed', '#bdc5c3'),
       [
         [x + dir * 0.3, 0.05, z + s * 0.22],
         [x + dir * 0.3, 0.75, z + s * 0.22],
@@ -145,7 +148,7 @@ export function ladder(r, x, z, dir) {
   }
   for (let i = 0; i < 3; i++)
     r.rod(
-      ink('#d5dde4'),
+      dye('brushed', '#bdc5c3'),
       [x - dir * 0.25, -0.1 - i * 0.24, z - 0.22],
       [x - dir * 0.25, -0.1 - i * 0.24, z + 0.22],
       0.02,
@@ -154,7 +157,7 @@ export function ladder(r, x, z, dir) {
 }
 // The lifeguard's high chair.
 export function highChair(r, x, z) {
-  const k = ink(WHITE);
+  const k = dye('enamel', WHITE);
   for (const sx of [-1, 1])
     for (const sz of [-1, 1])
       r.rod(k, [x + sx * 0.42, 0, z + sz * 0.4], [x + sx * 0.26, 1.5, z + sz * 0.24], 0.035, {
@@ -189,7 +192,7 @@ export function star(r, x, y, z, R, col, gem) {
   }
   r.wall(ink(col, 'south'), pts, z, { concave: true, m: 'gloss' });
   r.wall(ink('#f2c14e', 'south'), arc(x, y, R * 0.3, 0, TAU, 14), z + 0.002, { m: 'gloss' });
-  r.wall(ink(gem, 'south'), arc(x, y, R * 0.2, 0, TAU, 12), z + 0.004, { m: 'gloss' });
+  r.wall(dye('crystal', gem, 'south'), arc(x, y, R * 0.2, 0, TAU, 12), z + 0.004, { m: 'gloss' });
 }
 
 /** Cerulean Gym. */
@@ -235,7 +238,7 @@ export function gymCerulean() {
     base: '#7fb6cf',
     gym: 'Cerulean Gym',
     plate:
-      'Cerulean City Pokémon Gym. Leader: Misty, the mermaid with a temper like the tide. Winners so far: Blue.',
+      'Cerulean City Sloppymon Gym. Leader: Misty, the mermaid with a temper like the tide. Winners so far: Blue.',
   });
 
   basin(r, -6.35, -pier, zN, zS);
@@ -349,22 +352,12 @@ export function gymCerulean() {
     w1.opacity = 0.75 + 0.25 * Math.cos(t * 1.1);
   });
   // company and things to use
-  r.company(
-    'Swimmer',
-    'swimmer',
-    -0.5,
-    -0.2,
-    PI / 2,
-    'The water keeps Misty’s Staryu fast. Electricity is the one thing this pool fears.',
+  guide(
+    r,
+    'Hiya, champ in the making! Misty’s team lives in the water, and water carries a current beautifully. Let Ickatchu off the lead.',
   );
-  r.company(
-    'Picnicker',
-    'lass',
-    3.2,
-    -3.5,
-    -0.6,
-    'I came for a swim and stayed to train. Starmie hits back with more than water, so finish it quickly.',
-  );
+  r.fighter(WHO.luis, -0.5, -0.2, PI / 2);
+  r.fighter(WHO.diana, 3.2, -3.5, -0.6);
   r.use(
     'Look at the pool',
     -3.8,

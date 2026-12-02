@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { courses, halfRound } from './roofing.js';
+import { washWall } from './limewash.js';
 import { stock, recipe, paintedMesh, luminous, madeOf } from './stock.js';
+import { tint } from './pigment.js';
 export { stock, madeOf } from './stock.js';
+export { tint };
 
 // All geometry is made in scene units. Pigment is in the vertices (rather than
 // maps), so a whole building can be merged into one draw without losing its paint.
@@ -9,44 +12,14 @@ export const PI = Math.PI,
   TAU = 2 * PI;
 const shapes = new Map();
 const up = new THREE.Vector3(0, 1, 0);
-// The whole kit is graded brighter and cleaner in one place: mid-tones gain saturation, pale wall
-// tones go lighter and less yellow, greys stay grey. pure() marks a colour that is already final.
-const finals = new Set(),
-  graded = new Map();
-export const pure = (c) => {
-  finals.add(c);
-  return c;
-};
-export function vivid(c) {
-  if (finals.has(c)) return c;
-  if (!graded.has(c)) {
-    const k = new THREE.Color(c),
-      hsl = k.getHSL({}, THREE.SRGBColorSpace),
-      hex = k.getHex(THREE.SRGBColorSpace),
-      hi = Math.max(hex >> 16, (hex >> 8) & 255, hex & 255),
-      lo = Math.min(hex >> 16, (hex >> 8) & 255, hex & 255),
-      // How washed-out the colour is: 1 for the old dusty tones, 0 for one that is already vivid.
-      dull = Math.min(1, Math.max(0, (0.52 - (hi - lo) / Math.max(1, hi)) / 0.32));
-    if (hsl.s > 0.05 && dull > 0) {
-      const t = Math.min(1, Math.max(0, (hsl.l - 0.66) / 0.2)),
-        pale = t * t * (3 - 2 * t);
-      k.setHSL(
-        hsl.h,
-        Math.min(1, hsl.s * (1 + (hsl.s < 0.12 ? 0 : 0.8) * dull * (1 - 0.7 * pale))),
-        Math.min(0.97, hsl.l + (1 - hsl.l) * (0.12 + 0.3 * pale) * dull),
-        THREE.SRGBColorSpace,
-      );
-    }
-    graded.set(c, '#' + k.getHexString());
-  }
-  return graded.get(c);
-}
-export const white = pure('#fffaf0'),
-  cream = pure('#fff0cc'),
-  ink = pure('#3f4f66'),
-  timber = pure('#8a5733'),
-  brass = pure('#f7bd3b'),
-  glass = pure('#62c2f0');
+// Exterior pigments in sRGB: chalk, linseed white, blue-black, stained oak, aged brass,
+// and the grey-green of thick window glass. The light and reflection come from the sky.
+export const white = '#e4e1d8',
+  cream = '#d9cfb5',
+  ink = '#404b50',
+  timber = '#7b624b',
+  brass = '#bd9c64',
+  glass = '#819b9c';
 export const cache = (key, fn) => {
   if (!shapes.has(key)) shapes.set(key, fn());
   return shapes.get(key);
@@ -61,11 +34,6 @@ export function litFrom(parent, from, value = 1) {
 export const lights = { on: true };
 export function lit(m, value = 1) {
   return lights.on ? luminous(m, value) : m;
-}
-export function tint(a, b, t) {
-  return (
-    '#' + new THREE.Color(a?.color ?? a).lerp(new THREE.Color(b?.color ?? b), t).getHexString()
-  );
 }
 export function random(seed = 0) {
   let s = (seed ^ 0x762df14b) >>> 0;
@@ -91,7 +59,7 @@ export function mesh(g, geo, c, x = 0, y = 0, z = 0, w = 1, h = 1, d = 1) {
         : base === brass
           ? recipe('metal', { finish: 0.74 })
           : undefined),
-    m = paintedMesh(geo, vivid(base), spec);
+    m = paintedMesh(geo, base, spec);
   m.position.set(x, y, z);
   m.scale.set(w, h, d);
   m.castShadow = m.receiveShadow = true;
@@ -290,21 +258,24 @@ export function faces(g, w, d) {
 /** A box with rounded upright edges that stands on `y`. `fade` darkens its foot a little, like
  * the soft shade where a wall meets the ground. */
 export function slab(g, c, x, y, z, w, h, d, r = 0.12, fade = 0) {
-  const key = `slab:${[w, h, d, r, fade].map((v) => Math.round(v * 1000)).join(':')}`,
+  const washed = c?.recipe?.kind === 'plaster' && h > 1.8,
+    key = `slab:${washed}:${[w, h, d, r, fade].map((v) => Math.round(v * 1000)).join(':')}`,
     geo = cache(key, () => {
       const o = forge(),
         seg = 2,
         rad = Math.min(r, w / 2 - 0.001, d / 2 - 0.001),
-        ring = [];
+        corners = [];
       for (let k = 0; k < 4; k++)
         for (let i = 0; i <= seg; i++) {
           const a = ((k + i / seg) * PI) / 2,
             cx = (k === 0 || k === 3 ? 1 : -1) * (w / 2 - rad),
             cz = (k < 2 ? 1 : -1) * (d / 2 - rad);
-          ring.push([cx + rad * Math.cos(a), cz + rad * Math.sin(a), Math.cos(a), Math.sin(a)]);
+          corners.push([cx + rad * Math.cos(a), cz + rad * Math.sin(a), Math.cos(a), Math.sin(a)]);
         }
-      const levels = fade ? [0, Math.min(0.6, h * 0.35), h] : [0, h],
-        tone = fade ? [1 - fade, 1, 1] : [1, 1],
+      const wash = washed ? washWall(corners, w, d, h) : null,
+        ring = wash?.ring ?? corners,
+        levels = wash?.levels ?? (fade ? [0, Math.min(0.6, h * 0.35), h] : [0, h]),
+        tone = (p, y) => (wash ? wash.shade(p, y) : y > 0 ? 1 : 1 - fade),
         n = ring.length;
       for (let l = 0; l < levels.length - 1; l++)
         for (let i = 0; i < n; i++) {
@@ -319,21 +290,21 @@ export function slab(g, c, x, y, z, w, h, d, r = 0.12, fade = 0) {
             [p[0], y1, p[1]],
             [q[0], y1, q[1]],
             [q[0], y0, q[1]],
-            tone[l],
-            tone[l + 1],
-            tone[l + 1],
-            tone[l],
+            tone(p, y0),
+            tone(p, y1),
+            tone(q, y1),
+            tone(q, y0),
             np,
             np,
             nq,
             nq,
           );
         }
-      for (let i = 0; i < n; i++) {
-        const p = ring[i],
-          q = ring[(i + 1) % n];
+      for (let i = 0; i < corners.length; i++) {
+        const p = corners[i],
+          q = corners[(i + 1) % corners.length];
         o.tri([0, h, 0], [q[0], h, q[1]], [p[0], h, p[1]]);
-        o.tri([0, 0, 0], [p[0], 0, p[1]], [q[0], 0, q[1]], tone[0]);
+        o.tri([0, 0, 0], [p[0], 0, p[1]], [q[0], 0, q[1]], 1 - fade);
       }
       return o.done();
     });
@@ -411,7 +382,8 @@ export function pane(
     ledge = true,
   } = {},
 ) {
-  box(f, stock('wood', tint(frame, ink, 0.48)), x, y, 0.034, w + 0.17, h + 0.17, 0.078);
+  // The rendered wall backs this closed casement. Do not shade a second full timber panel
+  // behind opaque glass; only the exposed rebate and four frame members are visible.
   const jamb = stock('wood', frame, { size: 0.087 });
   for (const s of [-1, 1]) {
     box(f, jamb, x + s * (w / 2 + 0.025), y, 0.093, 0.076, h + 0.13, 0.095);
@@ -560,8 +532,19 @@ export function roof(
     pitch = Math.atan2(rise, d * 0.5),
     len = Math.hypot(rise, d * 0.5),
     cap = tint(c, white, 0.22);
-  triangleBody(
+  const gables = cache('roof-gable-ends', () => {
+    const f = forge();
+    for (const s of [-1, 1]) {
+      const x = s * 0.5;
+      const p = [x, 0, s * 0.5],
+        q = [x, 0, -s * 0.5];
+      f.tri(p, q, [x, 1, 0]);
+    }
+    return f.done();
+  });
+  mesh(
     a,
+    gables,
     stock('plaster', wall?.color ?? wall),
     0,
     -0.1,
@@ -574,17 +557,7 @@ export function roof(
     const side = group(a, 0, rise * 0.5, Math.cos(yaw) * d * 0.25, yaw);
     side.rotation.order = 'YXZ';
     side.rotation.x = pitch;
-    box(side, stock('wood', timberColor), 0, -0.052, 0, w, 0.15, len + 0.05);
-    box(
-      side,
-      stock(tiles ? 'tile' : 'metal', tiles ? tint(c, ink, 0.3) : c, { flow: [0, 0, 1] }),
-      0,
-      0.024,
-      0,
-      w + 0.02,
-      0.068,
-      len + 0.055,
-    );
+    // Draw the exposed course first. The underlay is not another complete shaded roof.
     if (tiles)
       mesh(
         side,
@@ -599,6 +572,9 @@ export function roof(
         1,
         len,
       );
+    else
+      box(side, stock('metal', c, { flow: [0, 0, 1] }), 0, 0.024, 0, w + 0.02, 0.068, len + 0.055);
+    box(side, stock('wood', timberColor), 0, -0.052, 0, w, 0.15, len + 0.05);
     // Pale verge boards close the tiles at both gable ends.
     for (const e of [-1, 1]) box(side, cap, e * (w / 2 + 0.02), 0.035, 0, 0.1, 0.16, len + 0.09);
   }
@@ -928,9 +904,9 @@ export function emblem(f, id, x, y, r, ground = ink, mark = cream) {
   }
   if (id === 'flame') icon(f, 'drop', ground, x + 0.025 * r, y - r * 0.22, 0.28, r * 0.54);
 }
-const BALL_RED = pure('#e8402f'),
-  BALL_INK = pure('#2e3848');
-/** The Poké Ball as a sign: `top` is its upper half, `rim` the ring around it. */
+const BALL_RED = '#bb473d',
+  BALL_INK = '#30393e';
+/** The Sloppy Ball as a sign: `top` is its upper half, `rim` the ring around it. */
 export function fieldBall(f, x, y, z, r, rim = BALL_INK, top = BALL_RED) {
   disc(f, rim, x, y, z, r, 0.16, 24);
   disc(f, white, x, y, z + 0.092, r * 0.9, 0.05, 24);
@@ -947,21 +923,20 @@ export function fieldBall(f, x, y, z, r, rim = BALL_INK, top = BALL_RED) {
   disc(f, BALL_INK, x, y, z + 0.182, r * 0.295, 0.075);
   disc(f, white, x, y, z + 0.229, r * 0.165, 0.045);
 }
-// Roof, wall and accent of each town: the colour its name promises, bright and clean.
+// Fired clay, coloured glaze or slate; lime render; painted joinery. Town colours stay distinct.
 const tones = {
-  pallet: ['#e2573b', '#fff6e0', '#3fa08f'],
-  viridian: ['#3f9c57', '#fff6e0', '#3f9c57'],
-  pewter: ['#8792a6', '#f7f2e8', '#6f7d95'],
-  cerulean: ['#2e8fd9', '#fff8ea', '#2e8fd9'],
-  vermilion: ['#f08630', '#fff6e0', '#2f8fb5'],
-  celadon: ['#48b48a', '#fff8ea', '#e7709a'],
-  fuchsia: ['#e4609f', '#fff6ea', '#c24e8b'],
-  saffron: ['#f2b930', '#fff7e2', '#4f8fc0'],
-  lavender: ['#9b82d6', '#f9f3ee', '#8a6fcf'],
-  cinnabar: ['#d9463c', '#fff3dc', '#e07a3a'],
-  indigo: ['#5566c8', '#f7f4ee', '#7d86d8'],
+  pallet: ['#aa6048', '#dfd7c6', '#557e70'],
+  viridian: ['#53775c', '#ddd6c5', '#4c7258'],
+  pewter: ['#707a85', '#d4d2c9', '#62707e'],
+  cerulean: ['#507e99', '#e1dace', '#427698'],
+  vermilion: ['#b46e45', '#dfd5c4', '#49798a'],
+  celadon: ['#588879', '#ded9cb', '#aa7180'],
+  fuchsia: ['#a3637c', '#e2d8cd', '#8c536e'],
+  saffron: ['#b59147', '#e0d6c0', '#587e96'],
+  lavender: ['#82738f', '#dad4cc', '#756684'],
+  cinnabar: ['#a55141', '#dfd4bf', '#a96a4b'],
+  indigo: ['#56698c', '#d6d4cc', '#6b7798'],
 };
-for (const t of Object.values(tones)) t.forEach(pure);
 export function context(o = {}) {
   const text = typeof o.town === 'object' ? (o.town?.id ?? o.town?.name) : o.town;
   const town = String(text ?? 'pallet')

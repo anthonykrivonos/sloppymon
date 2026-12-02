@@ -1,41 +1,62 @@
 // Pewter Gym, Brock: a rock garden. Raked gravel either side of a stone court, boulders,
 // stone lanterns, and Brock before a wall of standing stones.
-import { Room, PI, TAU, arc, roundRect, dice } from './kit.js';
-import { shell, tiles, ink, FLOOR } from './shell.js';
+import { Room, PI, TAU, arc, roundRect } from './kit.js';
+import { outcrop } from './mineral.js';
+import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, pool } from './props.js';
-import { statues, badge, mark, court, masonry, rock } from './gymkit.js';
+import { statues, badge, mark, court, masonry, rock, guide } from './gymkit.js';
+import { fighters } from './trainers.js';
+
+const WHO = fighters('gym-pewter');
 
 const STONE = '#a39a8c',
   SAND = '#eadfc6';
 
 // A bed of raked gravel with a stone kerb; the rake has drawn rings around each rock.
 export function gravel(r, x, z, w, d, rocks) {
-  r.prism(ink('#8f8474', 'up'), roundRect(w, d, 0.5, 5, x, z), FLOOR - 0.02, 0.05, { r: 0.02 });
+  r.prism(dye('granite', '#8f8474', 'up'), roundRect(w, d, 0.5, 5, x, z), FLOOR - 0.02, 0.05, {
+    r: 0.02,
+  });
   r.floor(
-    ink(SAND, 'up'),
+    dye('gravel', SAND, 'up'),
     roundRect(w - 0.3, d - 0.3, 0.38, 5, x, z).map((p) => [p[0], p[1]]),
     FLOOR + 0.032,
   );
   // straight furrows, then the rings on top
   for (let i = 1; i < d / 0.34 - 1; i++)
-    r.rect(ink('#d9ccae', 'up'), x, z - d / 2 + 0.2 + i * 0.34, w - 0.7, 0.05, FLOOR + 0.0335);
+    r.rect(
+      dye('gravel', '#c5b79c', 'up'),
+      x,
+      z - d / 2 + 0.2 + i * 0.34,
+      w - 0.7,
+      0.05,
+      FLOOR + 0.0335,
+    );
   rocks.forEach(([rx, rz, s], n) => {
     // a patch of smooth sand over the furrows and the rings of the rock before, then the rings
     const y = FLOOR + 0.035 + n * 0.007,
       a = s * 0.62,
       b = s * 0.52;
-    r.floor(ink(SAND, 'up'), arc(rx, rz, a + 0.78, 0, TAU, 26, b + 0.78), y);
+    r.floor(dye('gravel', SAND, 'up'), arc(rx, rz, a + 0.78, 0, TAU, 26, b + 0.78), y);
     for (let k = 3; k >= 1; k--)
-      r.annulus(ink('#d9ccae', 'up'), rx, rz, a + k * 0.26 - 0.06, a + k * 0.26, y + 0.0015, {
-        rz0: b + k * 0.26 - 0.06,
-        rz1: b + k * 0.26,
-      });
+      r.annulus(
+        dye('gravel', '#c5b79c', 'up'),
+        rx,
+        rz,
+        a + k * 0.26 - 0.06,
+        a + k * 0.26,
+        y + 0.0015,
+        {
+          rz0: b + k * 0.26 - 0.06,
+          rz1: b + k * 0.26,
+        },
+      );
     rock(r, rx, rz, s, STONE, { moss: s > 0.9 ? '#7fb56a' : null });
   });
 }
 // A stone lantern with a lit window.
 export function lantern(r, x, z) {
-  const k = ink('#b9b0a2');
+  const k = dye('granite', '#aea79a');
   r.puck(k, x, 0, z, 0.3, 0.12, { r: 0.03, seg: 12 });
   r.cyl(k, x, 0.1, z, 0.1, 0.6, { seg: 8, b: 0.01 });
   r.puck(k, x, 0.7, z, 0.26, 0.08, { r: 0.02, seg: 12, bottom: true });
@@ -72,14 +93,7 @@ export function lantern(r, x, z) {
 }
 // A standing stone: a tall, lumpy pillar of rock.
 export function menhir(r, x, z, h, w, col, seed) {
-  const rnd = dice(seed),
-    prof = [[0, 0]];
-  for (let i = 0; i <= 6; i++) {
-    const t = i / 6;
-    prof.push([w * (1 - t * 0.55) * (0.88 + rnd() * 0.24), 0.02 + t * h * 0.94, 's']);
-  }
-  prof.push([0, h]);
-  r.lathe(ink(col), x, 0, z, prof, { seg: 10, ry: rnd() * 3, sz: 0.8 });
+  outcrop(r, x, z, w, w * 0.82, h, ink(col), seed, true);
   r.shadow(x, z, w * 2, w * 1.6, { a: 0.3 });
 }
 
@@ -93,6 +107,9 @@ export function gymPewter() {
     north,
     h: 5.0,
     dadoH: 1.25,
+    wallStock: 'ashlar',
+    dadoStock: 'ashlar',
+    trimStock: 'granite',
     wall: { upper: '#d9c9a8', dado: '#b5a488', rail: '#8a7860', base: '#7a6a55', cap: '#d9c9a8' },
   });
   masonry(r, hw, north, 6.6, 1.34, 5.0, { col: '#b8a685', h: 0.6, w: 1.4 });
@@ -112,12 +129,12 @@ export function gymPewter() {
     base: '#8f8474',
     gym: 'Pewter Gym',
     plate:
-      'Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.',
+      'Pewter City Sloppymon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.',
   });
 
   // the court of packed earth in the middle, and the gravel beds either side
   r.floor(
-    ink('#c9b48c', 'up'),
+    dye('earth', '#b4a081', 'up'),
     roundRect(5.2, 5.6, 0.3, 4, 0, -0.5).map((p) => [p[0], p[1]]),
     FLOOR + 0.003,
   );
@@ -165,22 +182,12 @@ export function gymPewter() {
   badge(r, 'boulder', 0, 3.55, north, 0.8, { rim: '#8a7860', field: '#f3ecdc' });
   pool(r, 0, -0.5, 3.4, '#fff1cf', 0.08, 3.0);
   // company and things to use
-  r.company(
-    'Camper',
-    'ace',
-    -2.95,
-    0.3,
-    PI / 2,
-    'Stop right there! …is what I am supposed to shout. Brock is just up the court. Mind the raked gravel.',
+  guide(
+    r,
+    'Hiya, champ in the making! Brock’s Sloppymon are rock and ground: your Ickatchu’s sparks will not so much as tickle them. A Mankey from Route 2 kicks low, and that they feel.',
   );
-  r.company(
-    'Youngster',
-    'youngster',
-    2.95,
-    -1.3,
-    -PI / 2,
-    'Rock and Ground together! Your Pikachu’s sparks sink straight into the floor here. Think of something else.',
-  );
+  r.fighter(WHO.liam, -2.95, 0.3, PI / 2);
+  r.fighter(WHO.ren, 2.95, -1.3, -PI / 2);
   r.use(
     'Look at the garden',
     -4.5,

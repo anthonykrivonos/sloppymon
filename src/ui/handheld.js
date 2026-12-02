@@ -1,0 +1,219 @@
+// Shared controls and original vector emblems. There is no polling input loop.
+import {
+  action,
+  esc,
+  icon,
+  num,
+  clamp,
+  speciesName,
+  typeOf,
+  typeBadge,
+  partnerArt,
+  slug,
+} from './marks.js';
+export { esc, icon, num, clamp, speciesName, typeOf, typeBadge, partnerArt, slug };
+export const btn = (op, label, value, opts = {}) => action(op, label, null, { value, ...opts });
+export const menuRow = (op, label, value, opts = {}) =>
+  btn(op, `<i class="pk-cursor" aria-hidden="true"></i><span>${label}</span>`, value, {
+    ...opts,
+    cls: `pk-row ${opts.cls || ''}`,
+  });
+export const dexNo = (n) => String(n).padStart(3, '0');
+export const ball = (style = '') =>
+  `<svg class="pk-ball ${style}" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="11.3" fill="var(--ball-base,#fffdf5)" stroke="var(--ball-ink,#253141)" stroke-width="2.4"/><path d="M3 13.8a11 11 0 0 1 22 0Z" fill="var(--ball-top,#ec4850)"/><path d="M3.3 14h21.4" fill="none" stroke="var(--ball-ink,#253141)" stroke-width="2.6"/><circle cx="14" cy="14" r="3.8" fill="var(--ball-base,#fffdf5)" stroke="var(--ball-ink,#253141)" stroke-width="2"/></svg>`;
+const statusCodes = {
+  sleep: ['SLP', '#575d94'],
+  paralysis: ['PAR', '#92640d'],
+  poison: ['PSN', '#824776'],
+  burn: ['BRN', '#a04b32'],
+  freeze: ['FRZ', '#34718a'],
+  fainted: ['FNT', '#85474b'],
+};
+export function statusTag(m) {
+  const key = m && m.hp === 0 ? 'fainted' : m?.status;
+  if (!key) return '';
+  const [code, color] = statusCodes[key] || [String(key).slice(0, 3).toUpperCase(), '#52687a'];
+  return `<svg class="pk-status" role="img" aria-label="${esc(key)}" viewBox="0 0 39 18"><rect x=".8" y=".8" width="37.4" height="16.4" rx="3.5" fill="${color}"/><text x="19.5" y="13" text-anchor="middle" fill="white" font-size="12" font-family="system-ui,sans-serif" font-weight="850">${esc(code)}</text></svg>`;
+}
+export function hpValues(m) {
+  const max = Math.max(1, num(m?.maxHp, 1)),
+    hp = clamp(m?.hp ?? max, 0, max),
+    pct = (100 * hp) / max;
+  return { max, hp, pct, color: pct <= 20 ? '#dd444b' : pct <= 50 ? '#e9ac27' : '#38a875' };
+}
+export function meter(m, figures = true) {
+  const { max, hp, pct, color } = hpValues(m);
+  return `<div class="pk-vitals"><span class="pk-meter"><b>HP</b><span class="pk-track" role="meter" aria-label="Hit points" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${pct}%;background:${color}"></i></span></span>${figures ? `<span class="pk-hpnum">${hp} / ${max}</span>` : ''}</div>`;
+}
+export function updateMeter(root, m) {
+  if (!m) return;
+  const { max, hp, pct, color } = hpValues(m),
+    track = root.querySelector('.pk-track'),
+    bar = track.firstElementChild,
+    number = root.querySelector('.pk-hpnum');
+  track.setAttribute('aria-valuenow', hp);
+  track.setAttribute('aria-valuemax', max);
+  bar.style.width = pct + '%';
+  bar.style.backgroundColor = color;
+  if (number) number.textContent = `${hp} / ${max}`;
+}
+export function expStrip(m) {
+  const max = num(m?.xpNext),
+    pct = max ? clamp((num(m.xp) / max) * 100, 0, 100) : 100;
+  return `<div class="pk-exp" aria-label="Experience ${num(m?.xp)} of ${max}"><b>EXP</b><span><i style="width:${pct}%"></i></span></div>`;
+}
+export function labelOf(place) {
+  return typeof place === 'string' ? place : place?.name || place?.town?.name || 'Pallet Town';
+}
+export function trainerName(state, info) {
+  return String(info.trainerName || state.trainerName || state.player?.name || 'Red');
+}
+export function duration(sec) {
+  sec = Math.max(0, Math.floor(num(sec)));
+  return `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}`;
+}
+export const words = (x) =>
+  typeof x === 'string'
+    ? x
+    : Array.isArray(x)
+      ? x.map(words).join(' ')
+      : String(x?.text ?? x?.message ?? x ?? '');
+export function focus(node) {
+  if (!node || node.disabled || !node.isConnected) return;
+  try {
+    node.focus({ preventScroll: true });
+  } catch {
+    node.focus?.();
+  }
+  node.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+}
+export function printer(win, node) {
+  let timer = 0,
+    value = '',
+    pos = 0;
+  const stop = () => {
+    win.clearTimeout(timer);
+    timer = 0;
+  };
+  function finish() {
+    stop();
+    node.textContent = value;
+    pos = value.length;
+  }
+  return {
+    set(s, speed = 'normal', instant = false) {
+      s = words(s);
+      if (s === value) return;
+      stop();
+      value = s;
+      pos = 0;
+      if (instant || speed === 'instant') {
+        finish();
+        return;
+      }
+      node.textContent = '';
+      const start = Date.now(),
+        interval = { slow: 36, normal: 21, fast: 10 }[speed] || 21;
+      function tick() {
+        pos = Math.min(value.length, 1 + Math.floor((Date.now() - start) / interval));
+        node.textContent = value.slice(0, pos);
+        if (pos < value.length) timer = win.setTimeout(tick, Math.max(12, interval));
+        else timer = 0;
+      }
+      tick();
+    },
+    finish,
+    writing: () => pos < value.length,
+    clear() {
+      stop();
+      value = '';
+      pos = 0;
+      node.textContent = '';
+    },
+  };
+}
+export function splitSpeech(s, length) {
+  const parts = [];
+  let line = '';
+  for (const word of words(s).trim().split(/\s+/)) {
+    if (line && line.length + word.length + 1 > length) {
+      parts.push(line);
+      line = '';
+    }
+    line += (line ? ' ' : '') + word;
+  }
+  if (line || !parts.length) parts.push(line);
+  return parts;
+}
+export function thumbInput(root, dispatch) {
+  const stick = root.querySelector('.fu-stick'),
+    run = root.querySelector('.fu-touch-run');
+  let move = null,
+    sprint = null;
+  function resetMove() {
+    if (move === null) return;
+    move = null;
+    stick.style.setProperty('--x', '0px');
+    stick.style.setProperty('--y', '0px');
+    dispatch('joystick', { x: 0, z: 0 });
+  }
+  function resetRun() {
+    if (sprint === null) return;
+    sprint = null;
+    run.classList.remove('held');
+    dispatch('sprint', false);
+  }
+  function track(e) {
+    if (move !== e.pointerId) return;
+    let r = stick.getBoundingClientRect(),
+      rad = Math.max(1, r.width * 0.32),
+      x = (e.clientX - r.left - r.width / 2) / rad,
+      z = (e.clientY - r.top - r.height / 2) / rad,
+      len = Math.hypot(x, z);
+    if (len > 1) {
+      x /= len;
+      z /= len;
+    }
+    if (len < 0.1) x = z = 0;
+    stick.style.setProperty('--x', x * rad + 'px');
+    stick.style.setProperty('--y', z * rad + 'px');
+    dispatch('joystick', { x, z });
+  }
+  function capture(node, e) {
+    try {
+      node.setPointerCapture(e.pointerId);
+    } catch {}
+    e.preventDefault();
+  }
+  stick.onpointerdown = (e) => {
+    if (move !== null || e.button !== 0) return;
+    move = e.pointerId;
+    capture(stick, e);
+    track(e);
+  };
+  stick.onpointermove = track;
+  run.onpointerdown = (e) => {
+    if (sprint !== null || e.button !== 0) return;
+    sprint = e.pointerId;
+    capture(run, e);
+    run.classList.add('held');
+    dispatch('sprint', true);
+  };
+  for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    stick.addEventListener(evt, (e) => {
+      if (e.pointerId === move) resetMove();
+    });
+    run.addEventListener(evt, (e) => {
+      if (e.pointerId === sprint) resetRun();
+    });
+  }
+  const reset = () => {
+    resetMove();
+    resetRun();
+  };
+  root.ownerDocument.defaultView.addEventListener('blur', reset);
+  root.ownerDocument.addEventListener('visibilitychange', () => {
+    if (root.ownerDocument.hidden) reset();
+  });
+  return reset;
+}

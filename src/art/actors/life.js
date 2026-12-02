@@ -25,7 +25,7 @@ spearow peck scan
 fearow scan jab
 ekans coil flick
 arbok rear coil
-pikachu listen charge
+Ickatchu listen charge
 raichu balance charge
 sandshrew rake tuck
 sandslash brace rake

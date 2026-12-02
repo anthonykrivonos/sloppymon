@@ -625,7 +625,7 @@ function build(
     });
 }
 function npc(id, name, role, x, z, rot = 0, text = null, species, fight) {
-  // With `species`, the townsperson is a Pokémon: it stands at its canon size and keeps still.
+  // With `species`, the townsperson is a Sloppymon: it stands at its canon size and keeps still.
   // With `fight` = { team, payout, after }, the person is a trainer who can be challenged once:
   // `text` is said before the fight and `after` once it is won.
   people.push({
@@ -710,7 +710,7 @@ npc(
   175,
   -107,
   -1,
-  'You can see the whole cape from here. Somewhere past that blue horizon, there are still Pokémon nobody has named.',
+  'You can see the whole cape from here. Somewhere past that blue horizon, there are still Sloppymon nobody has named.',
 );
 npc('blue-route22', 'Blue', 'blue', -41, 41.5, 0.8);
 npc('trainer-bugcatcher', 'Bug Catcher', 'bugcatcher', -7.3, -30.8, 1.1);
@@ -777,7 +777,7 @@ export const townLore = {
   celadon: 'Flower beds, a department store, and Erika’s garden sit west of Saffron.',
   fuchsia: 'Marsh grass gives way to the Safari Zone at the city’s north gate.',
   saffron: 'The towers of Silph Co. rise above the crossroads of Kanto.',
-  lavender: 'Visitors leave flowers at Pokémon Tower, high above the quiet town.',
+  lavender: 'Visitors leave flowers at Sloppymon Tower, high above the quiet town.',
   cinnabar: 'A volcanic ridge shelters the old mansion and Blaine’s island gym.',
   indigo: 'At the summit, every road in Kanto seems to have led here.',
 };

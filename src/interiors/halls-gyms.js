@@ -1,8 +1,8 @@
 // The battle halls of the eight gyms: each gym's own room, opened out into a battlefield. The
 // walls, the colours, the badge and the pieces of its trial are those of the room; they stand
 // round a clear court, along the far wall and out on the wings.
-import { PI, TAU, arc, roundRect, dice } from './kit.js';
-import { FLOOR, ink } from './shell.js';
+import { PI, TAU, arc, roundRect, dice, sheer } from './kit.js';
+import { FLOOR, ink, dye } from './shell.js';
 import { hallShell, field, rings, path, HW } from './hallkit.js';
 import { statue, badge, masonry, rock } from './gymkit.js';
 import { plant, windowN, bookcase, WHITE } from './props.js';
@@ -27,13 +27,16 @@ export function pewterHall(r) {
   const north = r.north;
   hallShell(r, {
     dadoH: 1.3,
+    wallStock: 'ashlar',
+    dadoStock: 'ashlar',
     wall: { upper: '#d9c9a8', dado: '#b5a488', rail: '#8a7860', base: '#7a6a55', cap: '#8a7860' },
     tiles: { size: 1, cols: ['#d9cdb4', '#cfc1a5'], grout: '#b3a488' },
   });
   masonry(r, HW, north, 10, 1.4, 5.4, { col: '#b8a685', h: 0.6, w: 1.4 });
   masonry(r, HW, north, 10, 5.56, 10.6, { col: '#b8a685', h: 0.6, w: 1.4 });
   field(r, {
-    fill: '#c2ac83',
+    stock: 'earth',
+    fill: '#ac9572',
     inner: '#cdb890',
     edge: '#8a7860',
     line: '#f6efdc',
@@ -78,7 +81,7 @@ export function pewterHall(r) {
   }
   statues(r, 2.0, { stone: '#c2b9aa', pale: '#ddd5c6', base: '#8f8474' });
   // the path to the wall, and the Boulder Badge
-  path(r, 2.2, north, -3.7, '#c2ac83', '#c2ac83');
+  path(r, 2.2, north, -3.7, '#ac9572', '#ac9572', 0.12, 'earth');
   rings(r, 0, -6.6, 1.0, ['#8a7860', '#eadfc6', '#b5a488'], FLOOR + 0.004);
   badge(r, 'boulder', 0, BADGE_Y, north, 0.72, { rim: '#eadfc6', field: '#75675a' });
 }
@@ -105,7 +108,6 @@ export function ceruleanHall(r) {
       gap: 0.016,
       skip: (x, z) => Math.abs(x) < px && z > pz,
     },
-    pool: 0,
   });
   for (let i = 0; i < 38; i++)
     r.wall(
@@ -113,27 +115,14 @@ export function ceruleanHall(r) {
       arc(-9.25 + i * 0.5, 1.4, 0.36, 0, PI, 8),
       north + 0.004 + (i % 2) * 0.002,
     );
-  // the water, the lines on the bed of the pool, and the light that plays on it
-  r.rect(ink('#3fb6ea', 'up'), 0, (pz + 10) / 2, px * 2, 10 - pz, wy);
+  // Lane markings are in the tiled basin, not on the surface. The transparent water skin
+  // reflects the hall and takes the float's shadow without blacking out the bed below it.
+  const bedY = wy - 0.36,
+    pzw = (pz + 10) / 2;
+  r.rect(dye('tile', '#81b9c2'), 0, pzw, px * 2, 10 - pz, bedY, { feature: 0.22 });
   for (const x of [-7.4, -6.2, 6.2, 7.4])
-    r.rect(ink('#2a9bd6', 'up'), x, (pz + 10) / 2, 0.14, 10 - pz - 0.8, wy + 0.001);
-  r.glow(ink('#bff0ff', 'raw'), 0, wy + 0.02, fz, 9.5, { face: 'up', k: 0.2, rz: 6.5 });
-  for (let k = 0; k < 16; k++) {
-    const s = k % 2 ? 1 : -1,
-      gx = s * (5.7 + ((k * 0.61803) % 1) * 2.4),
-      gz = -4.4 + ((k * 0.3819 + 0.2) % 1) * 7.4;
-    r.glow(ink('#eafcff', 'raw'), gx, wy + 0.02, gz, 0.55 + (k % 3) * 0.16, {
-      face: 'up',
-      k: 0.24,
-      rz: 0.2 + (k % 2) * 0.07,
-    });
-  }
-  for (let k = 0; k < 5; k++)
-    r.glow(ink('#eafcff', 'raw'), -3.6 + k * 1.9, wy + 0.02, 3.3 + (k % 2) * 0.7, 0.7, {
-      face: 'up',
-      k: 0.22,
-      rz: 0.2,
-    });
+    r.rect(dye('tile', '#4b8495'), x, pzw, 0.14, 10 - pz - 0.8, bedY + 0.002, { feature: 0.22 });
+  r.rect(sheer('#a6d4d4', 0.24), 0, pzw, px * 2, 10 - pz, wy, { m: 'glass' });
   // the walls of the pool above the water, and its white rim
   r.wall(
     ink('#a9e3f5', 'south'),
@@ -164,19 +153,6 @@ export function ceruleanHall(r) {
   r.box(ink(WHITE), 0, FLOOR - 0.04, pz - 0.1, px * 2 + 0.46, 0.08, 0.26, { r: 0.03 });
 
   // the float: white, belted in red, with the court on its deck
-  r.mark('floor', {
-    shape: 'box',
-    a: 0.34,
-    x: 0,
-    y: 0,
-    z: fz,
-    hu: fw / 2,
-    hv: fd / 2,
-    r: 0.7,
-    fade: 0.8,
-    res: 0.8,
-    top: wy + 0.01,
-  });
   r.prism(ink('#f4fbff'), roundRect(fw, fd, 0.7, 6, 0, fz), wy - 0.05, FLOOR - wy + 0.05, {
     r: 0.05,
   });
@@ -188,7 +164,8 @@ export function ceruleanHall(r) {
     d: fd - 0.5,
     cz: fz,
     cr: 0.5,
-    fill: '#a9e0f6',
+    stock: 'rubber',
+    fill: '#86b1c1',
     inner: '#c3ebfa',
     line: WHITE,
     inset: 0.22,
@@ -357,7 +334,8 @@ export function vermilionHall(r) {
     tiles: { size: 1, cols: ['#f6efcb', '#ece2b4'], grout: '#cfc28a' },
   });
   field(r, {
-    fill: '#c5ccd5',
+    stock: 'rubber',
+    fill: '#99a5ac',
     inner: '#d5dbe2',
     edge: '#8e99a6',
     line: YELLOW,
@@ -437,7 +415,6 @@ export function celadonHall(r) {
     dadoH: 0.9,
     wall: { upper: '#f3fbee', dado: '#bfe6b4', rail: WHITE, base: '#7dbf78', cap: WHITE },
     tiles: { size: 1, gap: 0, cols: ['#86d473', '#7ccb69'] },
-    light: '#fffad8',
   });
   for (const x of [-7.7, -5.0, 5.0, 7.7])
     windowN(r, x, 2.55, 2.0, 2.7, {
@@ -456,7 +433,8 @@ export function celadonHall(r) {
     });
   // the lawn, mown in stripes inside a kerb of stone
   field(r, {
-    fill: '#8bd878',
+    stock: 'earth',
+    fill: '#799262',
     edge: STONE,
     rim: 0.3,
     line: WHITE,
@@ -543,7 +521,6 @@ export function fuchsiaHall(r) {
     dadoH: 1.1,
     wall: { upper: '#f3eaf6', dado: PLUM, rail: DEEP, base: '#372a42', cap: DEEP },
     tiles: { sx: 2, sz: 1, gap: 0.055, cols: ['#e3dea2', '#dad594'], grout: '#6b8a5a' },
-    light: '#ffe7c4',
   });
   // paper screens between dark posts, under a beam
   for (let i = 0; i <= 12; i++)
@@ -634,9 +611,8 @@ export function saffronHall(r) {
     wall: { upper: '#d6c4f2', dado: VIOLET, rail: GOLD, base: DEEP, cap: GOLD },
     stripes: { col: '#c9b4ec', step: 1.0, width: 0.5 },
     tiles: { size: 1, cols: ['#f1e9ff', '#e2d5fb'], grout: '#c7b3ee' },
-    light: '#f3e6ff',
   });
-  field(r, { fill: '#c7b0f0', inner: '#d5c2f5', edge: VIOLET, line: GOLD });
+  field(r, { stock: 'tile', fill: '#af9abf', inner: '#d5c2f5', edge: VIOLET, line: GOLD });
   rings(r, 0, 0, 1.2, [GOLD, '#f1e9ff', VIOLET, '#f6e9a8', DEEP]);
   // each trainer stands on the pad that brought them here
   [
@@ -648,7 +624,6 @@ export function saffronHall(r) {
     r.floor(ink('#ffffff', 'raw', 1.8), arc(p[0], p[1], 0.17, 0, TAU, 14), FLOOR + 0.011, {
       m: 'glow',
     });
-    r.glow(ink(col, 'raw'), p[0], FLOOR + 0.03, p[1], 1.1, { face: 'up', k: 0.3 });
   });
 
   // the cells round the chamber: low walls with gold tops, and pads in their corners
@@ -703,7 +678,6 @@ export function cinnabarHall(r) {
     dadoH: 1.15,
     wall: { upper: '#ffe9cf', dado: '#e2603f', rail: AMBER, base: DEEP, cap: AMBER },
     tiles: { size: 1, cols: ['#f8e2cb', '#f1cfb0'], grout: '#d9a585' },
-    light: '#ffe0b0',
   });
   // a frieze of flames above the rail
   const rnd = dice(4);
@@ -723,7 +697,8 @@ export function cinnabarHall(r) {
     );
   }
   field(r, {
-    fill: '#f0c9a8',
+    stock: 'tile',
+    fill: '#cdab91',
     inner: '#f6d8bd',
     edge: DEEP,
     line: '#fff6e6',
@@ -821,10 +796,10 @@ export function viridianHall(r) {
     wall: { upper: '#ece2c8', dado: OLIVE, rail: GOLD, base: '#4f6642', cap: GOLD },
     stripes: { col: '#e2d6b6', step: 1.0, width: 0.5 },
     tiles: { size: 1, cols: ['#eddfbd', '#e3d1a8'], grout: '#c4b084' },
-    light: '#fff0c4',
   });
   field(r, {
-    fill: '#cdb78c',
+    stock: 'earth',
+    fill: '#b09b7c',
     inner: '#d8c49b',
     edge: GOLD,
     line: '#fff6dc',

@@ -1,7 +1,10 @@
-// The Pokémon Center: the red counter with the healing machine, the PC in the far right corner,
-// a lounge on the left, a waiting bench on the right, and the Poké Ball in the floor.
-import { Room, PI, TAU, arc, roundRect, sheer } from './kit.js';
-import { shell, tiles, ink } from './shell.js';
+// The Sloppymon Center: the red counter with the healing machine, the PC in the far right corner,
+// a lounge on the left, a waiting bench on the right, and the Sloppy Ball in the floor.
+import { Room, PI, TAU, arc, roundRect } from './kit.js';
+import { shell, tiles, ink, dye } from './shell.js';
+import { vent } from './joinery.js';
+import { recoveryUnit as healer } from './instruments.js';
+import { etch } from './inscription.js';
 import { centerGuests } from './people.js';
 import { wallShelves } from './mart.js';
 import {
@@ -24,95 +27,31 @@ import {
   WHITE,
 } from './props.js';
 
-const RED = '#e8483f',
-  DEEP = '#c4342f',
+const RED = '#a73b3d',
+  DEEP = '#7d3236',
   STEEL = '#eef1f4';
 
 function counter(r, z) {
   r.prism(ink(DEEP), roundRect(6.28, 0.83, 0.37, 5, 0, z), 0, 0.1, { r: 0 });
   r.prism(ink(RED), roundRect(6.4, 0.95, 0.43, 5, 0, z), 0.08, 0.86, { r: 0, m: 'gloss' });
-  r.prism(ink(WHITE), roundRect(6.43, 0.98, 0.445, 5, 0, z), 0.58, 0.1, { r: 0.004 });
+  r.prism(dye('brushed', '#aeb4ad'), roundRect(6.43, 0.98, 0.445, 8, 0, z), 0.58, 0.047, {
+    r: 0.004,
+  });
+  r.prism(dye('rubber', '#595e57'), roundRect(6.55, 1.08, 0.5, 8, 0, z), 0.903, 0.034, {
+    r: 0.004,
+  });
   r.prism(ink(WHITE), roundRect(6.58, 1.12, 0.52, 5, 0, z), 0.93, 0.08, {
     r: 0.03,
     bottom: true,
     m: 'gloss',
   });
+  for (const x of [-2, 2]) {
+    // Recessed kick plate, ventilation and vertical joints of the formed counter panels.
+    vent(r, x, 0.3, z + 0.478, 0.51, 0.19);
+    r.box(dye('rubber', '#683a36'), x * 0.65, 0.12, z + 0.477, 0.008, 0.44, 0.005, { r: 0 });
+  }
   wallBall(r, 0, 0.5, z + 0.495, 0.27);
   r.shadow(0, z, 6.5, 1.0, { a: 0.34 });
-}
-// The machine that restores a team: six cradles under a glass hood, a monitor and status lamps.
-function healer(r, x, y, z) {
-  const body = ink(STEEL);
-  r.slab(body, x, y, z, 1.56, 0.2, 0.68, { cr: 0.12, r: 0.04, m: 'gloss' });
-  r.slab(ink(RED), x, y + 0.03, z, 1.575, 0.05, 0.695, { cr: 0.125, r: 0.004, m: 'gloss' });
-  const tx = x + 0.2;
-  r.slab(ink('#5b6680'), tx, y + 0.2, z, 1.04, 0.025, 0.52, { cr: 0.1, r: 0.01 });
-  for (let i = 0; i < 3; i++)
-    for (let j = 0; j < 2; j++) {
-      const sx = tx + (i - 1) * 0.31,
-        sz = z + (j - 0.5) * 0.23;
-      r.floor(ink('#8ff4ff', 'raw', 1.6), arc(sx, sz, 0.105, 0, TAU, 14), y + 0.227, {
-        m: 'glow:pulse',
-      });
-      r.floor(ink('#39415a', 'up'), arc(sx, sz, 0.078, 0, TAU, 14), y + 0.229);
-      if ((i + j) % 2 === 0) pokeball(r, sx, y + 0.3, sz, 0.082, { seg: 10 });
-    }
-  const hood = [];
-  for (let i = 0; i <= 5; i++)
-    hood.push([Math.cos((i / 5) * (PI / 2)), Math.sin((i / 5) * (PI / 2)), 's']);
-  hood[5][0] = 0;
-  r.lathe(sheer(ink('#d6f1ff'), 0.24), tx, y + 0.225, z, hood, {
-    sx: 0.56,
-    sy: 0.3,
-    sz: 0.3,
-    seg: 18,
-    m: 'glass',
-  });
-  // monitor on a stalk, with the heartbeat of the team
-  const mx = x - 0.56,
-    mz = z - 0.1;
-  r.cyl(body, mx, y + 0.18, mz, 0.035, 0.2, { seg: 8, b: 0, m: 'gloss' });
-  r.slab(body, mx, y + 0.34, mz, 0.4, 0.32, 0.1, { cr: 0.04, r: 0.03, m: 'gloss' });
-  const g0 = ink('#3ddc97', 'raw', 1.2),
-    g1 = ink('#a8ffd2', 'raw', 1.5);
-  r.wall(
-    g0,
-    [
-      [mx - 0.16, y + 0.39],
-      [mx + 0.16, y + 0.39],
-      [mx + 0.16, y + 0.61],
-      [mx - 0.16, y + 0.61],
-    ],
-    mz + 0.052,
-    { m: 'glow', cols: [g0, g0, g1, g1] },
-  );
-  const beat = [-0.13, 0, -0.06, 0, -0.03, 0.06, 0.01, -0.07, 0.045, 0.03, 0.07, 0, 0.13, 0],
-    white = ink('#ffffff', 'raw', 1.8);
-  for (let i = 0; i < beat.length - 2; i += 2) {
-    const ax = mx + beat[i],
-      ay = y + 0.5 + beat[i + 1],
-      bx = mx + beat[i + 2],
-      by = y + 0.5 + beat[i + 3],
-      l = Math.hypot(bx - ax, by - ay),
-      nx = (-(by - ay) / l) * 0.011,
-      ny = ((bx - ax) / l) * 0.011;
-    r.wall(
-      white,
-      [
-        [ax - nx, ay - ny],
-        [bx - nx, by - ny],
-        [bx + nx, by + ny],
-        [ax + nx, ay + ny],
-      ],
-      mz + 0.054,
-      { m: 'glow:pulse' },
-    );
-  }
-  ['#5dff9b', '#ffe066', '#6ecbff'].forEach((c, i) =>
-    r.wall(ink(c, 'raw', 1.6), arc(x - 0.62 + i * 0.11, y + 0.125, 0.03, 0, TAU, 10), z + 0.345, {
-      m: 'glow:pulse',
-    }),
-  );
 }
 function backUnit(r, north) {
   const z = north + 0.29,
@@ -135,6 +74,7 @@ function backUnit(r, north) {
   );
   for (let i = 0; i < 3; i++)
     r.slab(ink(i % 2 ? '#ffd9d2' : WHITE), -1.45, y + i * 0.07, z, 0.44, 0.07, 0.34, {
+      stock: 'linen',
       cr: 0.04,
       r: 0.02,
       seg: 2,
@@ -212,7 +152,7 @@ function noticeBoard(r, x, z0, z1, y0, y1) {
   }
 }
 
-/** The room of every Pokémon Center. */
+/** The room of every Sloppymon Center. */
 export function center(b) {
   const r = new Room(),
     north = -4.6,
@@ -223,8 +163,9 @@ export function center(b) {
     north,
     h: 4.8,
     dadoH: 1.0,
-    wall: { upper: '#fff6e6', dado: '#fbbfb1', rail: RED, base: DEEP, cap: '#fff6e6' },
-    stripes: { col: '#ffecd2', step: 1.0, width: 0.5, top: 0.8 },
+    wall: { upper: '#e0e1d7', dado: '#c2cbc5', rail: '#878f8c', base: '#747b75', cap: '#d1d6ce' },
+    dadoStock: 'tile',
+    trimStock: 'brushed',
   });
   tiles(r, {
     x0: -hw,
@@ -232,14 +173,15 @@ export function center(b) {
     z0: north,
     z1: 6.6,
     size: 1,
-    cols: ['#fbe7c3', '#f7d9ab'],
-    grout: '#eccb9a',
+    cols: ['#d6d4c5', '#cfcdbf'],
+    grout: '#abae9f',
+    gap: 0.009,
   });
   floorBall(r, 0, 1.15, 2.1, {
-    top: '#f39c8b',
-    bottom: '#fff8ea',
-    line: '#e2b888',
-    button: '#fff8ea',
+    top: '#bd8178',
+    bottom: '#e4dfcf',
+    line: '#b7afa0',
+    button: '#e5dfd2',
   });
   doormat(r, RED);
   // a red line high on the walls
@@ -278,7 +220,14 @@ export function center(b) {
     b: 0.03,
     m: 'gloss',
   });
-  wallBall(r, 0, 3.0, north + 0.094, 0.82, { m: 'gloss' });
+  wallBall(r, 0, 3, north + 0.094, 0.82, {
+    m: 'gloss',
+    top: RED,
+    bottom: '#e0e2d8',
+    line: '#494f4c',
+  });
+  etch(r, 'POKEMON CENTER', 0, 1.72, north + 0.022, 0.172, dye('enamel', '#626f69'));
+  etch(r, 'KANTO HEALTH SERVICE', 0, 1.51, north + 0.022, 0.058, dye('brushed', '#797e73'));
   r.glow(ink('#fff0cf', 'raw'), 0, 3.0, north + 0.02, 2.3, { k: 0.2 });
   for (const s of [-1, 1]) windowN(r, s * 2.75, 2.85, 1.25, 1.55, { z: north, bars: 2 });
   picture(r, -4.55, 2.55, 0.95, 1.25, { z: north, frame: WHITE, paper: '#ffe9e4' }, (put) => {
@@ -378,9 +327,9 @@ export function center(b) {
     3.95,
     -2.75,
     -0.5,
-    'Chansey waits at the end of the counter with an egg-shaped smile, ready to carry the next tray of Poké Balls to the machine.',
+    'Chansey waits at the end of the counter with an egg-shaped smile, ready to carry the next tray of Sloppy Balls to the machine.',
   );
-  r.use('Use the PC', 5.45, north + 0.36, 'Pokémon Storage System', null, {
+  r.use('Use the PC', 5.45, north + 0.36, 'Sloppymon Storage System', null, {
     action: 'storage',
     h: 2.0,
   });
@@ -405,7 +354,7 @@ export function center(b) {
     -5.6,
     north + 0.23,
     'Bookcase',
-    'Magazines for waiting trainers. This month: “Is your Pikachu getting enough walks?”',
+    'Magazines for waiting trainers. This month: “Is your Ickatchu getting enough walks?”',
     { h: 2.2 },
   );
   const pulse = r.own('glow:pulse');

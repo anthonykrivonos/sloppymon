@@ -1,7 +1,8 @@
 import { PI, TAU, random, cache, mesh, cyl, box, tint, white, stock } from './kit.js';
 import { soft, limb, ramp, smoothstep } from './soft.js';
 import { posy, LEAF, BLOOM, BARK, frond, softMesh } from './trees.js';
-import { bladeLeaf, spray, corolla, along } from './foliage.js';
+import { bladeLeaf, spray, corolla, along, lamina } from './foliage.js';
+import { components } from './pigment.js';
 export { tree, shrub, posy } from './trees.js';
 // Isolated leaves and flowers for a planter or a memorial. The geometry, including the grain
 // of the lamina, can be shared even between plants of different colour.
@@ -16,7 +17,7 @@ export function blade(g, c, x, y, z, w, h, d, yaw = 0, tilt = 0) {
   return m;
 }
 export function bloom(g, c, x, y, z, sz, yaw = 0, tilt = 0.32) {
-  const geo = cache('flower:' + c, () => {
+  const geo = cache('flower:' + components(c), () => {
     const S = soft('leaf');
     corolla(S, [0, 0, 0], [0, 1, 0], 1, ramp(tint(c, '#413827', 0.18), c, tint(c, white, 0.15)));
     return S.geometry();
@@ -98,7 +99,19 @@ export function flowers(g, v, far = false) {
         for (let j = 0; j < (far ? 2 : 4); j++) {
           const ang = a + j * 1.8,
             L = 0.12 + r() * 0.11;
-          bladeLeaf(S, p, ang, L, 0.035 + r() * 0.023, 0.56 + r(), 0.52, LEAF.bush, far);
+          S.use('leaf', { size: 0.06, thin: 0.86 });
+          lamina(
+            S,
+            p,
+            ang,
+            L,
+            0.04 + r() * 0.023,
+            0.58 + r() * 0.9,
+            (r() - 0.5) * 0.65,
+            LEAF.bush,
+            0.44 + r() * 0.15,
+            far || j % 2 === 0,
+          );
         }
         corolla(
           S,

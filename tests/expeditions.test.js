@@ -123,7 +123,7 @@ for (const [choice, species, other] of [
     expect(querySite(g, f, a).visible).toBe(false);
     expect(querySite(g, f, b).visible).toBe(false);
     expect(useSite(g, f, b).item).toBeUndefined();
-    expect(useSite(g, f, lab).text).toContain('Pokédex');
+    expect(useSite(g, f, lab).text).toContain('Sloppydex');
     expect(f.moonRevived).toBeUndefined();
     register(g);
     [g, f] = reload(packet(g, f));
@@ -227,7 +227,7 @@ for (const alreadyHasFlute of [false, true]) {
     expect(thanks.speaker).toBe('Mr. Fuji');
     expect(thanks.item).toBe('Potion');
     expect(thanks.quantity).toBe(2);
-    expect(thanks.text).toContain(alreadyHasFlute ? 'recovered the Poké Flute' : 'still missing');
+    expect(thanks.text).toContain(alreadyHasFlute ? 'recovered the Sloppy Flute' : 'still missing');
     expect(g.bag.potions).toBe(potions + 2);
     [g, f] = reload(packet(g, f));
     const done = packet(g, f);

@@ -1,5 +1,5 @@
 // The plan of every settlement: its buildings, streets, street furniture and townspeople.
-// Each town follows its plan in Pokémon Yellow: the same buildings in the same places relative
+// Each town follows its plan in Sloppymon Yellow: the same buildings in the same places relative
 // to each other, the same squares, fences and gardens. Positions are metres from the town's
 // centre: east is +dx, south is +dz. Every door faces south, as in the games. src/atlas.js reads
 // these plans and adds the path to each door, the level ground under each building and the
@@ -7,7 +7,9 @@
 //
 // A plan: { r, buildings, streets, props, people }. `r` is the radius of the town's level ground
 // in metres (21 when left out; Pallet 19, Indigo 18).
-// A building: { id, kind, dx, dz, label, service, role, w, d, text, lane }
+// A building: { id, kind, look, dx, dz, label, service, role, w, d, text, lane }
+//   look     optional exterior only. The lot fits the model's published footprint; the room,
+//            door id and service continue to belong to `kind`.
 //   kind     which model and room it gets (home, rival, lab, center, mart, gym, museum, cottage,
 //            department, gate, silph, tower, mansion, league)
 //   service  what talking to the person inside does (a core interaction id), or null
@@ -18,12 +20,13 @@
 //            the north-south main street; false for no lane
 // A street: [ax, az, bx, bz, halfWidth]; a short wide one makes a square.
 // A prop: { kind, dx, dz, scale, rot, label, text }. Kinds in use: sign, lamp, bench, fence,
-// flowerbed, fountain, well, tomb, statue and the trees oak, pine, birch, sakura, palm. Fences,
-// trees, statues, tombs and fountains are solid, so every door, lane and street is left open.
-// Each kind of prop costs the renderer a draw per map cell, and each sign four: a town uses few
-// kinds, and no more signs than its views can carry.
-// A person outdoors: { id, name, role, dx, dz, rot, text }. With `species: 'Chansey'` it is a
-// Pokémon instead: it stands there at its canon size, and `text` is what looking at it says.
+// flowerbed, fountain, pond, well, tomb, statue and the trees oak, pine, birch, sakura, palm.
+// Fences, trees, statues, tombs, fountains and ponds are solid; every door and street stays open.
+// Props, including sign frames, are batched by kind within a map cell. All the lettered faces
+// share one sheet; exhibits can have their own readable plaques without another draw per label.
+// A local person has { id, name, role, dx, dz, rot, text }. A trainer also has a team and an
+// after-win line. The wayfarers below use world x,z instead; their ids are permanent save keys.
+// With `species: 'Chansey'` it is a Sloppymon on show instead: `text` says what it does.
 // A turn of 0 faces south, towards the usual camera; half a turn (3.14) faces north.
 
 const centre = (town, dx, dz, more) => ({
@@ -31,7 +34,7 @@ const centre = (town, dx, dz, more) => ({
   kind: 'center',
   dx,
   dz,
-  label: 'Pokémon Center',
+  label: 'Sloppymon Center',
   service: 'center',
   role: 'nurse',
   w: 9.6,
@@ -43,7 +46,7 @@ const mart = (town, dx, dz, more) => ({
   kind: 'mart',
   dx,
   dz,
-  label: 'Poké Mart',
+  label: 'Sloppy Mart',
   service: 'mart',
   role: 'clerk',
   w: 9.2,
@@ -62,7 +65,7 @@ const gym = (town, label, role, dx, dz, more) => ({
   d: 9,
   ...more,
 });
-// A plain house of the games: somebody lives there and has one thing to say.
+// A non-service address: a dwelling or independent shop. Its exterior need not be a cottage.
 const house = (id, dx, dz, label, role, text, more) => ({
   id,
   kind: 'cottage',
@@ -75,6 +78,14 @@ const house = (id, dx, dz, label, role, text, more) => ({
   d: 6,
   ...more,
 });
+// These are four separate addresses beside the surface roads, not gates across them.
+const underground = (route, dx, dz, role, text, lane) =>
+  house(`underground-${route}`, dx, dz, `Underground Path · Route ${route}`, role, text, {
+    look: 'underground',
+    w: 6,
+    d: 5,
+    lane,
+  });
 const round = (v) => Math.round(v * 100) / 100;
 // A run of garden fence from (ax, az) to (bx, bz). Its face is on the right of the run: a run
 // listed from west to east faces south.
@@ -96,6 +107,21 @@ const pen = (x0, z0, x1, z1) => [
   ...fence(x0, z1, x1, z1),
   ...fence(x1, z1, x1, z0),
 ];
+// Low rails protect a pond's shallow ends. The openings on the north and south banks let a
+// visitor stand right by the water; only the solid centre of the basin lies beyond them.
+const pondRails = (x0, z0, x1, z1, gap) => {
+  const left = (x0 + x1 - gap) / 2,
+    right = left + gap,
+    s = 0.64;
+  return [
+    ...fence(x0, z0, x0, z1, s),
+    ...fence(x1, z1, x1, z0, s),
+    ...fence(left, z0, x0, z0, s),
+    ...fence(x1, z0, right, z0, s),
+    ...fence(x0, z1, left, z1, s),
+    ...fence(right, z1, x1, z1, s),
+  ];
+};
 // The same prop at each of a list of spots: [dx, dz] or [dx, dz, scale, rot].
 const each = (kind, spots) => spots.map(([dx, dz, scale, rot]) => ({ kind, dx, dz, scale, rot }));
 // A flower garden: beds in a grid from its north-west corner, `step` metres apart.
@@ -119,7 +145,16 @@ const sign = (label, dx, dz, rot = 0, text) => ({
 });
 // A round paved place, `r` metres across its half.
 const plaza = (dx, dz, r) => [dx, dz, dx, dz, r];
-const person = (id, name, role, dx, dz, rot, text) => ({ id, name, role, dx, dz, rot, text });
+const person = (id, name, role, dx, dz, rot, text, fight) => ({
+  id,
+  name,
+  role,
+  dx,
+  dz,
+  rot,
+  text,
+  ...fight,
+});
 
 export const plans = {
   // Pallet Town. Red's house north-west, Blue's north-east, Oak's laboratory below it, the
@@ -136,6 +171,7 @@ export const plans = {
         role: 'mom',
         w: 7,
         d: 6,
+        lane: [0, 2.5],
       },
       { id: 'rival-home', kind: 'rival', dx: 8.8, dz: -9, label: 'Blue’s house', w: 7, d: 6 },
       {
@@ -150,7 +186,16 @@ export const plans = {
         d: 8,
       },
     ],
-    streets: [[0, -15, 0, 16, 1.8]],
+    streets: [
+      [0, -15, 0, 16, 1.8],
+      // The well is shared. Red’s family reaches it from the kitchen yard; the neighbours
+      // take the public footpath from the shore bench, without crossing anyone’s front lawn.
+      [-8.8, -1.3, -12.6, 1.1, 0.78],
+      [-12.6, 1.1, -14.7, 3.65, 0.8],
+      [-14.7, 3.65, -11.9, 6.65, 0.78],
+      [-11.9, 6.65, -6.8, 8.05, 0.78],
+      [-6.8, 8.05, 0, 9.9, 0.85],
+    ],
     props: [
       sign('Pallet Town', -2.9, 12, -0.15),
       sign(
@@ -164,7 +209,8 @@ export const plans = {
       { kind: 'lamp', dx: 3, dz: -6.4, scale: 0.95 },
       { kind: 'lamp', dx: -3, dz: 5.8, scale: 0.95 },
       { kind: 'well', dx: -16, dz: 4, scale: 1.1, rot: 0.2 },
-      { kind: 'bench', dx: -5.8, dz: 9, rot: 1.42 },
+      { kind: 'bench', dx: -7.2, dz: 9.6, rot: 2.8 },
+      ...garden(-11.6, 3.4, 2, 1, 1.7, 0.86),
     ],
     people: [
       { id: 'oak', name: 'Professor Oak', role: 'oak', dx: 2.25, dz: 2.7, rot: -0.98 },
@@ -176,7 +222,7 @@ export const plans = {
         dx: -3.8,
         dz: -11.8,
         rot: 1.8,
-        text: 'Route 1 starts just beyond these houses. The broad trail is quiet; Pokémon favour the taller grass along its edges.',
+        text: 'Route 1 starts just beyond these houses. The broad trail is quiet; Sloppymon favour the taller grass along its edges.',
       },
       person(
         'pallet-girl',
@@ -185,7 +231,7 @@ export const plans = {
         -13.4,
         1.6,
         0.9,
-        'I am raising Pokémon too. When they are big and strong, they will look after me.',
+        'I am raising Sloppymon too. When they are big and strong, they will look after me.',
       ),
       person(
         'pallet-technician',
@@ -194,13 +240,13 @@ export const plans = {
         13.6,
         14.4,
         -0.9,
-        'Isn’t science something? A whole Pokémon can travel down a wire and step out of a PC on the far side of Kanto.',
+        'Isn’t science something? A whole Sloppymon can travel down a wire and step out of a PC on the far side of Kanto.',
       ),
     ],
   },
   // Viridian City. The road from Pallet runs north through the middle and on to the forest; the
   // road to the League leaves west. Everything stands east of the main street, as in the game:
-  // the Pokémon Center first, the Mart across the wide street, the Trainer School and a house
+  // the Sloppymon Center first, the Mart across the wide street, the Trainer School and a house
   // up the road, and the Gym alone in the north-east corner. West of the street are the fenced
   // wood and, in the south-west, the pond lot.
   viridian: {
@@ -216,6 +262,7 @@ export const plans = {
         'Trainer School',
         'lass',
         'Today’s lesson is on the blackboard: sleep, poison, paralysis, burn and freeze. Five ways a battle can turn, and a remedy for each of them in the Mart.',
+        { look: 'house4' },
       ),
       house(
         'viridian-house',
@@ -223,25 +270,51 @@ export const plans = {
         -19.05,
         'The name-giver’s house',
         'gentleman',
-        'Choosing a name is half the joy of a new Pokémon. My Spearow answers to Speary, and to nothing else.',
-        { lane: [6.2, -12.4] },
+        'Choosing a name is half the joy of a new Sloppymon. My Spearow answers to Speary, and to nothing else.',
+        { look: 'house2', lane: [6.2, -12.4] },
       ),
     ],
     streets: [
       [0, -16.5, 0, 0, 2.3],
       [0, 0, -1, 19.5, 2.3],
       [0, 6, 21.5, 6, 2],
-      // The small square before the Pokémon Center, the first thing seen from Route 1.
+      // The west gate opens into a small trodden turning place for the League road. Leave the
+      // grove north of it and the pond bank to the south green.
+      [-25, 1.3, -8.5, 0.3, 3.1],
+      plaza(-22, 1.2, 5.1),
+      // As in Yellow, the west road divides at the wood. One footpath skirts its outer rail
+      // towards Route 2; the other rounds the fishing bank and rejoins the southern street.
+      [-22.3, 0.8, -21.2, -15.2, 1.7],
+      [-21.2, -15.2, -17.75, -19.4, 1.7],
+      [-17.75, -19.4, -6.25, -20.6, 1.65],
+      [-6.25, -20.6, -3.4, -21, 1.4],
+      [-22.4, 2.3, -24, 12.1, 1.7],
+      [-24, 12.1, -20.55, 16.75, 1.6],
+      [-20.55, 16.75, -10.2, 16.75, 1.4],
+      [-10.2, 16.75, -0.8, 16.3, 1.4],
+      // A short gravel spur brings visitors from the gate to the fishing lookout, clear of its trees.
+      [-23.5, 2.5, -17.3, 3.9, 1.65],
+      [-17.3, 3.9, -9.5, 3.4, 1.35],
+      // Bare ground under the basin keeps the lawn from growing through the water.
+      [-11.6, 8, -7.4, 8, 2.85],
+      // The small square before the Sloppymon Center, the first thing seen from Route 1.
       [3.4, 17.4, 14.6, 17.4, 2.2],
     ],
     props: [
       sign('Viridian City', -3.6, -3.5, 0.3),
       sign(
+        'Trainer School',
+        3.25,
+        0.95,
+        -1.1,
+        'Viridian Trainer School. The blackboard inside lists the five conditions that can stop a partner in battle.',
+      ),
+      sign(
         'Leader: ?',
         14.9,
         -12.3,
         -0.02,
-        'Viridian City Pokémon Gym. The Leader’s name has been painted over. Nobody in town can say whose it was.',
+        'Viridian City Sloppymon Gym. The Leader’s name has been painted over. Beneath it you can still read the title: Master of the Earth.',
       ),
       sign('Route 1', -3.9, 17.8, 0.15, 'South: Route 1 to Pallet Town.'),
       sign(
@@ -274,16 +347,19 @@ export const plans = {
       // The south gate: a fence on either side of the road from Pallet.
       ...fence(-16, 20, -3.6, 20),
       ...fence(3.8, 20, 7.8, 20),
-      // The pond lot in the south-west, behind its row of trees.
+      // A level fishing pool in the south-west garden. Farther west the ground rises across
+      // the bank, so the basin sits on this shelf rather than cutting into the hillside.
+      { kind: 'pond', dx: -9.5, dz: 8, scale: 1.4 },
+      ...pondRails(-14.75, 5.05, -4.25, 11, 3.7),
       ...each('pine', [
         [-20, 6.6, 0.9, 1.1],
         [-18.2, 8.6, 0.8, 5.6],
       ]),
-      { kind: 'bench', dx: -9.6, dz: 10.6, rot: -1.2 },
+      { kind: 'bench', dx: -9.8, dz: 13.15, rot: 3.14 },
       ...each('flowerbed', [
-        [-8.6, 7.6, 1, 0.3],
-        [-11, 7.9, 1, 1.9],
-        [-3.8, 8.6, 1, 4],
+        [-15.95, 11.6, 1, 0.3],
+        [-6.1, 12.8, 1, 1.9],
+        [-3.3, 6.4, 1, 4],
       ]),
       ...each('lamp', [
         [3.1, 8.6, 0.95],
@@ -297,27 +373,27 @@ export const plans = {
         'viridian-oldman',
         'Old man',
         'fuji',
-        -3,
-        -9.6,
-        1.3,
-        'Ahh, I have had my coffee, so the road north is yours. Remember: wear a wild Pokémon down first, and throw the ball when it can hardly stand.',
+        0.35,
+        -22.8,
+        -1.63,
+        'Ahh, I have had my coffee, so the road north is yours. Remember: wear a wild Sloppymon down first, and throw the ball when it can hardly stand.',
       ),
       person(
         'viridian-granddaughter',
         'Granddaughter',
         'lass',
-        -3.3,
-        -7.6,
-        1.5,
+        -0.9,
+        -25.05,
+        0.27,
         'Grandpa lies down across this road until he has had his coffee. Nobody reached Viridian Forest before nine this morning.',
       ),
       person(
         'viridian-youngster',
         'Youngster',
         'youngster',
-        -8.6,
-        4.4,
-        0.5,
+        -16.7,
+        7.2,
+        -0.7,
         'Going through the forest? Pack an Antidote. The Weedle up in the branches sting before you ever see them.',
       ),
       person(
@@ -333,9 +409,9 @@ export const plans = {
         'viridian-fisher',
         'Dozing fisherman',
         'fisher',
-        -21,
-        10.8,
-        1.5,
+        -14.3,
+        13.1,
+        2.45,
         'I nodded off in the shade and dreamed that a Drowzee was eating my dream. So whose dream was I in?',
       ),
       person(
@@ -351,7 +427,7 @@ export const plans = {
   },
   // Pewter City. The road from the forest comes up from the south to the crossing; Route 3 leaves
   // east. The Museum stands at the top of the north street, the Gym and the Mart face each other
-  // across it, the Pokémon Center is south-west behind a row of trees, and the fenced garden
+  // across it, the Sloppymon Center is south-west behind a row of trees, and the fenced garden
   // with the town sign fills the south-east. One house in the north-east, one in the south-west.
   pewter: {
     r: 27,
@@ -377,8 +453,8 @@ export const plans = {
         -14.6,
         'The Nidoran house',
         'youngster',
-        'Nidoran, sit! ... He never does. They say a Pokémon you raise from a trade listens less than one you caught yourself.',
-        { lane: [20.6, 3.2] },
+        'Nidoran, sit! ... He never does. They say a Sloppymon you raise from a trade listens less than one you caught yourself.',
+        { look: 'house2', lane: [20.6, 3.2] },
       ),
       house(
         'pewter-house-south',
@@ -386,8 +462,8 @@ export const plans = {
         14.2,
         'A Pewter house',
         'gentleman',
-        'A Pokémon learns a new move as it grows, but it can only hold four. Choosing which one to forget is the hard part of raising it.',
-        { lane: [-18, 20.6] },
+        'A Sloppymon learns a new move as it grows, but it can only hold four. Choosing which one to forget is the hard part of raising it.',
+        { look: 'house1', lane: [-18, 20.6] },
       ),
     ],
     streets: [
@@ -408,7 +484,7 @@ export const plans = {
         -11,
         -2.15,
         -0.02,
-        'Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as bedrock.',
+        'Pewter City Sloppymon Gym. Leader: Brock, the trainer as steady as bedrock.',
       ),
       sign(
         'Museum of Science',
@@ -418,7 +494,7 @@ export const plans = {
         'Pewter Museum of Science. The fossils of Mt. Moon, and a stone that fell from the moon itself. Open every day.',
       ),
       sign('Route 2', 3.7, 19.8, -0.15, 'South: Viridian Forest and Route 2, to Viridian City.'),
-      sign('Route 3', 23.4, 1.6, -0.3, 'East: Route 3 to Mt. Moon, and beyond it Cerulean City.'),
+      sign('Route 3', 19.2, 0.2, -0.3, 'East: Route 3 to Mt. Moon, and beyond it Cerulean City.'),
       ...garden(6.6, 9.6, 5, 3, 2.1),
       ...each('oak', [
         [4.4, 10.4, 0.8, 0.5],
@@ -428,7 +504,7 @@ export const plans = {
         [8.6, 17.6, 0.8, 3],
         [13.2, 17.4, 0.85, 5.5],
       ]),
-      // The row of trees between the Gym street and the Pokémon Center.
+      // The row of trees between the Gym street and the Sloppymon Center.
       ...each('oak', [
         [-20.6, 4.5, 0.85, 0.3],
         [-16.6, 4.3, 0.9, 1.9],
@@ -507,29 +583,30 @@ export const plans = {
         'pewter-museum-kid',
         'Boy',
         'youngster',
-        5,
-        -17.6,
-        -0.9,
+        -13.2,
+        -16.8,
+        1.85,
         'The Museum has a real space shuttle! Well, a model. But a real model.',
       ),
     ],
   },
   // Cerulean City. Four roads meet at the crossing: Nugget Bridge to the north, Mt. Moon to the
-  // west, Saffron to the south, Rock Tunnel to the east. North-west of it stand the Pokémon
+  // west, Saffron to the south, Rock Tunnel to the east. North-west of it stand the Sloppymon
   // Center and the plant keeper's house; north-east the Gym and the house Team Rocket broke
   // into; along the south the Bike Shop, a house and the Mart in a row, with the long row of
   // trees behind them; the badge collector lives out west.
   cerulean: {
-    r: 27,
+    r: 29,
     buildings: [
       gym('cerulean', 'Cerulean Gym', 'misty', 8.6, -9.45, { lane: [8.6, -1.5] }),
       centre('cerulean', -7.3, -9.25),
-      mart('cerulean', 8.4, 10.05, { lane: [8.4, 16.3] }),
+      mart('cerulean', 8.4, 10.05, { lane: [8.4, 17.35] }),
       {
         id: 'cerulean-home',
         kind: 'cottage',
+        look: 'house1',
         dx: -18,
-        dz: -10.6,
+        dz: -11.25,
         label: 'The plant keeper’s house',
         service: 'gift-bulbasaur',
         w: 7,
@@ -543,7 +620,7 @@ export const plans = {
         'The badge collector’s house',
         'gentleman',
         'Eight badges, eight Leaders, and each badge is proof of one lesson learned. Misty’s Cascade Badge is shaped like a single drop of rain.',
-        { lane: [-23.5, 16.3] },
+        { look: 'house4', lane: [-23.5, 17.35] },
       ),
       house(
         'cerulean-trashed-house',
@@ -552,16 +629,16 @@ export const plans = {
         'The burgled house',
         'fisher',
         'Team Rocket broke straight through my back wall and took my best TM. Look at that hole! You could walk a Rhyhorn through it.',
-        { lane: [20.1, -0.5] },
+        { look: 'house2', lane: [20.1, -0.5] },
       ),
       house(
         'bike-shop',
-        -15.5,
-        10.6,
+        -15.8,
+        11.1,
         'Bike Shop',
         'clerk',
         'Welcome to the Bike Shop. Our finest bicycle costs one million. No, we do not take it back if it rains.',
-        { lane: [-15.5, 16.3] },
+        { look: 'bikeshop', w: 9, d: 7, lane: [-15.8, 17.35] },
       ),
       house(
         'cerulean-house-south',
@@ -570,7 +647,26 @@ export const plans = {
         'A Cerulean house',
         'beauty',
         'From the upstairs window you can see Nugget Bridge. Five trainers stand on it all day, waiting for somebody to try to cross.',
-        { lane: [-6.1, 16.3] },
+        { look: 'house3', lane: [-6.1, 17.35] },
+      ),
+      // Beyond the town’s last row of birches, the Day Care and the north tunnel entrance
+      // face the same country lane on opposite sides of Route 5.
+      house(
+        'day-care',
+        -9,
+        25,
+        'Sloppymon Day Care',
+        'gentleman',
+        'The Growlithe out back knows the sound of its trainer’s bicycle. Every other bicycle can rattle right past. I keep just one boarder, and that place is spoken for.',
+        { look: 'daycare', w: 9, d: 7, lane: [-9, 31.65] },
+      ),
+      underground(
+        5,
+        10.65,
+        23.5,
+        'clerk',
+        'The blue line on my map runs under Saffron and comes up on Route 6. The stairs are closed today; the road outside still goes all the way to Vermilion.',
+        [3.6, 26.65],
       ),
     ],
     streets: [
@@ -578,7 +674,11 @@ export const plans = {
       [0, 0, 1, 18, 2.3],
       // The fountain's round place beside the crossing, and the street along the southern row.
       plaza(-6.4, 4.4, 2.9),
-      [-24, 16.3, 14, 16.3, 1.4],
+      [-24, 17.35, 14, 17.35, 1.25],
+      [-9, 31.65, -3.9, 31.65, 1.02],
+      [-3.9, 31.65, 4, 29, 1.02],
+      [-9, 31.65, -15.9, 31.65, 0.7], // from the Day Care door to its exercise yard
+      [-15.9, 31.65, -16.05, 28.35, 0.7],
     ],
     props: [
       sign('Cerulean City', 10, 4.4, 0),
@@ -587,11 +687,17 @@ export const plans = {
         5,
         -3.4,
         -0.02,
-        'Cerulean City Pokémon Gym. Leader: Misty, the mermaid who never backs down.',
+        'Cerulean City Sloppymon Gym. Leader: Misty, the mermaid who never backs down.',
       ),
       sign('Route 24', 3.3, -15.3, 0.1, 'North: Nugget Bridge and Route 25, out to the cape.'),
       sign('Route 4', -24.6, -8.6, 0.3, 'West: Route 4 and Mt. Moon, to Pewter City.'),
-      sign('Route 5', 4.8, 21.8, -0.15, 'South: Route 5 to Saffron City.'),
+      sign(
+        'Route 5',
+        4.8,
+        21.8,
+        -0.15,
+        'South: Route 5 to Saffron City. Beyond the birches: Day Care on the west side of the road, Underground Path on the east.',
+      ),
       sign('Route 9', 24.6, -0.6, -0.3, 'East: Route 9 to Rock Tunnel and the Power Plant.'),
       { kind: 'fountain', dx: -6.4, dz: 4.4 },
       { kind: 'bench', dx: -10.2, dz: 4.4, rot: 1.57 },
@@ -611,6 +717,11 @@ export const plans = {
         [18.2, 20, 0.95, 4.7],
         [22, 20.2, 0.9, 6],
       ]),
+      // A low exercise paddock adjoins the Day Care. The opening on the south is a real gate.
+      ...fence(-19.3, 22.3, -14.7, 22.3, 0.68),
+      ...fence(-19.3, 22.3, -19.3, 28.25, 0.68),
+      ...fence(-19.3, 28.25, -17.4, 28.25, 0.68),
+      ...fence(-14.7, 28.25, -14.7, 22.3, 0.68),
       // The yard behind the burgled house.
       ...each('flowerbed', [
         [25.4, -11.4, 1, 0.5],
@@ -620,8 +731,8 @@ export const plans = {
         [2.9, -3.9, 0.95],
         [-3.2, 4.6, 0.95],
         [11.6, -2.6, 0.95],
-        [-2.2, 18.2, 0.95],
-        [4.4, 18.2, 0.95],
+        [-20.7, 15.15, 0.95],
+        [4.4, 19.45, 0.95],
         [-12.4, -4.6, 0.95],
       ]),
     ],
@@ -648,9 +759,9 @@ export const plans = {
         'cerulean-bike-fan',
         'Boy',
         'youngster',
-        -15.4,
-        5.4,
-        0.3,
+        -12.2,
+        16.4,
+        -2.6,
         'There is a bicycle in the shop window that costs a million. I only go in to look at it.',
       ),
       person(
@@ -673,12 +784,20 @@ export const plans = {
       ),
       person(
         'cerulean-rocket',
-        'Team Rocket grunt',
+        'Rocket Burglar',
         'rocket',
         25.8,
         -7,
         -1.2,
-        'What are you staring at? I am only admiring the garden. Yes. The garden. Now scram, before the officer looks this way.',
+        'The mud on my boots? From a garden. Not from digging through that wall! Machop, get me out of this.',
+        {
+          team: [
+            ['Machop', 10],
+            ['Drowzee', 11],
+          ],
+          after:
+            'Fine, I dug the way out. If I had used the front door, nobody would have looked twice at my boots.',
+        },
       ),
       person(
         'cerulean-slowbro-girl',
@@ -698,11 +817,20 @@ export const plans = {
         rot: 1.2,
         text: 'Slowbro gazes at the sky. It has not noticed you yet. It may notice you tomorrow.',
       },
+      {
+        id: 'day-care-growlithe',
+        name: 'Growlithe',
+        species: 'Growlithe',
+        dx: -17.15,
+        dz: 25.7,
+        rot: 0.5,
+        text: 'Growlithe lifts one ear toward the road. For a moment its tail beats against the grass. Then it puts its chin back on its paws.',
+      },
     ],
   },
   // Vermilion City. The road from Saffron comes in at the north; Route 11 leaves east; the main
   // street runs on south to the rope gate and the pier of the S.S. Anne. In the north row the
-  // Pokémon Center and the fishing guru's house; in the middle row the Fan Club and the trade
+  // Sloppymon Center and the fishing guru's house; in the middle row the Fan Club and the trade
   // house west of the street and the Mart east of it; by the water the Gym in the south-west
   // behind its small tree and the Pidgey house in the south-east. North-east, the fenced lot
   // where a Machop stamps the ground flat. The streets and the quay are bare, trodden ground.
@@ -710,18 +838,19 @@ export const plans = {
     r: 28,
     buildings: [
       gym('vermilion', 'Vermilion Gym', 'surge', -11, 3.05),
-      centre('vermilion', -12.1, -21.55, { lane: [-12.1, -15] }),
+      centre('vermilion', -12.1, -22.55, { lane: [-12.1, -15] }),
       mart('vermilion', 8.6, -10, { lane: [8.6, -2.6] }),
       {
         id: 'fan-club',
         kind: 'cottage',
+        look: 'house4',
         dx: -17.7,
         dz: -9.95,
-        label: 'Pokémon Fan Club',
+        label: 'Sloppymon Fan Club',
         role: 'hiker',
         w: 8,
         d: 6,
-        text: 'Welcome to the Pokémon Fan Club! I am the chairman. Have I told you about my Rapidash? No? Then sit down, sit down. This will take a while.',
+        text: 'Welcome to the Sloppymon Fan Club! I am the chairman. Have I told you about my Rapidash? No? Then sit down, sit down. This will take a while.',
         lane: [-17.7, -3.5],
       },
       house(
@@ -731,16 +860,16 @@ export const plans = {
         'The trader’s house',
         'youngster',
         'I am looking for somebody with a Spearow to trade. My Farfetch’d and I have nothing left to say to each other.',
-        { lane: [-8.2, -3.5] },
+        { look: 'house1', lane: [-8.2, -3.5] },
       ),
       house(
         'vermilion-rod-house',
-        -21.9,
-        -20.95,
+        -21.45,
+        -21.05,
         'The fishing guru’s house',
         'fisher',
         'I simply love fishing! Every pond in Kanto has something on the end of a line for the patient. Even a Magikarp is a catch.',
-        { lane: [-21.9, -15] },
+        { look: 'fishinghut', w: 6, d: 5, lane: [-21.45, -15] },
       ),
       house(
         'vermilion-pidgey-house',
@@ -749,23 +878,45 @@ export const plans = {
         'The Pidgey house',
         'lass',
         'My Pidgey carries letters all the way to Saffron and is home before supper. It has never lost a single one.',
+        { look: 'house2' },
+      ),
+      underground(
+        6,
+        8,
+        -23,
+        'gentleman',
+        'When it rains you can hear every footstep all the way from Route 5. Quiet down there today. For Cerulean, take the road north through Saffron.',
+        [8, -16.95],
       ),
     ],
     streets: [
+      [8, -16.95, -3, -16.95, 0.95], // Route 6 station forecourt, south of the palm
       [0, 0, 0.8, 10.4, 2.4],
       // The whole heart of the town is bare ground, as in the game: one block from the north
       // row down to the Gym, one from there to the quay.
       [-17.5, -10.4, 9, -10.4, 7.6],
       [-15.5, 4.6, 9.5, 4.6, 7.8],
+      // The freight turnout on Route 11 connects the construction lot to the quay.
+      [11.4, -4.5, 22.4, -6, 2.1],
+      [22.4, -6, 26.8, -7, 3.25],
+      [21.8, -5.7, 22.4, 0.4, 1.55],
+      [22.4, 0.4, 18.4, 4.6, 1.55],
     ],
     props: [
       sign('Vermilion City', 1.4, -15.6, 0.2),
+      sign(
+        'Sloppymon Fan Club',
+        -13.5,
+        -4.7,
+        0.1,
+        'Vermilion Sloppymon Fan Club. Visitors welcome. If the chairman begins a story about Rapidash, pull up a chair.',
+      ),
       sign(
         'Leader: Lt. Surge',
         -14.6,
         9.1,
         -0.02,
-        'Vermilion City Pokémon Gym. Leader: Lt. Surge, the lightning lieutenant.',
+        'Vermilion City Sloppymon Gym. Leader: Lt. Surge, the lightning lieutenant.',
       ),
       sign(
         'Vermilion Harbour',
@@ -774,7 +925,13 @@ export const plans = {
         0.2,
         'Vermilion Harbour. Berth of the S.S. Anne. Beyond the rope, ticket holders only.',
       ),
-      sign('Route 6', 0.2, -22.6, 0.2, 'North: Route 6 to Saffron City.'),
+      sign(
+        'Route 6',
+        0.2,
+        -22.6,
+        0.2,
+        'North: Route 6 to Saffron City. The Underground Path office is east of the road. For Cerulean, use the surface road through the city.',
+      ),
       sign(
         'Route 11',
         23,
@@ -807,18 +964,18 @@ export const plans = {
         'vermilion-harbour-fan',
         'Man',
         'fisher',
-        -8.8,
-        -13.7,
-        0.4,
+        -18.3,
+        -15.4,
+        1.05,
         'Have you seen the S.S. Anne? She ties up here once a year. They say you can hear her horn all the way to Saffron.',
       ),
       person(
         'vermilion-clean-girl',
         'Girl',
         'lass',
-        1.6,
-        -9.6,
-        -0.9,
+        -12.8,
+        11.2,
+        0.28,
         'Vermilion keeps its harbour clean. One oil slick, they say, and you have Grimer by the hundred.',
       ),
       person(
@@ -850,26 +1007,34 @@ export const plans = {
       ),
       person(
         'vermilion-quay-sailor',
-        'Sailor',
+        'Sailor Arlo',
         'sailor',
         9.4,
         11.6,
         2.4,
-        'Not one of us sails until the captain is on his feet again. Seasick, the poor man. He only needs somebody to rub his back.',
+        'My watch is over and the captain is still seasick. Give me and my deck crew something to do on dry land.',
+        {
+          team: [
+            ['Machop', 13],
+            ['Shellder', 14],
+          ],
+          after:
+            'I take back what I said about dry land. I could have sworn that quay moved. The captain still needs a hand aboard.',
+        },
       ),
     ],
   },
   // Celadon City. One broad avenue runs through it from Route 16 in the west to Route 7 in the
   // east. Along its north side stand the Department Store, the Celadon Mansion, a house and the
-  // Pokémon Center. South of it lie the pond, the Game Corner with the prize exchange beside it
-  // and the Mart; the Gym is in the south-west behind its small tree; the chief's house, the
-  // diner and the hotel make the southern row.
+  // Sloppymon Center. South of it lie the pond, the Game Corner with the prize exchange beside it
+  // and the Mart; the Gym is in the south-west behind its small tree. Along the south road the
+  // diner is west of the chief’s house, and the hotel east of it, as on the Yellow map.
   celadon: {
-    r: 30,
+    r: 32,
     buildings: [
       gym('celadon', 'Celadon Gym', 'erika', -15, 13.5, { lane: [-15, 21.2] }),
       centre('celadon', 19, -10.1, { lane: [19, -2.6] }),
-      mart('celadon', 23.6, 7.55, { lane: [23.6, 14.6] }),
+      mart('celadon', 25.7, 7.65, { lane: [25.7, 15.4] }),
       {
         id: 'department',
         kind: 'department',
@@ -884,66 +1049,68 @@ export const plans = {
       },
       house(
         'celadon-mansion',
-        -2,
-        -9.5,
+        -1.4,
+        -10.3,
         'Celadon Mansion',
         'mom',
         'My dears are all in for tea: Meowth, Clefairy and Nidoran. They speak so nicely, once you have learned to listen.',
-        { lane: [-2, -2.6] },
+        { look: 'celadonmansion', w: 10, d: 8, lane: [-1.4, -2.6] },
       ),
       house(
         'celadon-house-north',
-        8,
+        8.7,
         -9.5,
         'A Celadon house',
         'gentleman',
         'From my window I can count three floors of the Department Store. I tell the time by its lights going on.',
-        { lane: [8, -2.6] },
+        { look: 'house3', lane: [8.7, -2.6] },
       ),
+      // One commercial frontage: the narrow gaps between eaves are not alleys. Its public
+      // walks are along the south shopfronts and up the west side, between the arcade and pond.
       house(
         'game-corner',
-        5,
-        7,
+        7.6,
+        9.25,
         'Rocket Game Corner',
         'clerk',
-        'Welcome to the Rocket Game Corner! A thousand Poké Dollars buys fifty coins. The machines are honest. Mostly.',
-        { lane: [5, 14.6] },
+        'Welcome to the Rocket Game Corner! A thousand Sloppy Dollars buys fifty coins. The machines are honest. Mostly.',
+        { look: 'gamecorner', w: 12, d: 9, lane: [7.6, 16.4] },
       ),
       house(
         'prize-corner',
-        13.5,
-        7,
+        17.35,
+        7.5,
         'Prize Exchange',
         'clerk',
-        'This is the prize exchange. Bring coins, take home a Pokémon. The Porygon costs more coins than most people win in a lifetime.',
-        { lane: [13.5, 14.6] },
+        'This is the prize exchange. Bring coins, take home a Sloppymon. The Porygon costs more coins than most people win in a lifetime.',
+        { look: 'prizecorner', lane: [17.35, 15.4] },
       ),
       house(
         'celadon-chief-house',
-        -3.5,
-        19.4,
+        6.9,
+        22.6,
         'The chief’s house',
         'fuji',
         'Hehe. The slot machines pay for everything in this house. Do not ask me who pays for the slot machines.',
-        { lane: [-3.5, 25.3] },
+        { look: 'house2', lane: [6.9, 29.55] },
       ),
       house(
         'celadon-diner',
-        5.5,
-        19.4,
+        -6.15,
+        23.2,
         'Celadon Diner',
         'beauty',
         'Hi! We are closed for the moment. The cook lost the kitchen’s coin case at the Game Corner, and his temper with it.',
-        { lane: [5.5, 25.3] },
+        { look: 'restaurant', w: 9, d: 7, lane: [-6.15, 29.55] },
       ),
       house(
         'celadon-hotel',
-        14.5,
-        19.4,
+        17.2,
+        20.6,
         'Celadon Hotel',
         'beauty',
         'Welcome to the Celadon Hotel. I am afraid every room is taken: people come for one night at the Game Corner and stay a month.',
-        { lane: [14.5, 25.3] },
+        { look: 'hotel', w: 10, d: 8, lane: [17.2, 29.55] },
       ),
     ],
     streets: [
@@ -956,11 +1123,19 @@ export const plans = {
       // and the Mansion, and the paved block of the Game Corner.
       [-22, -5, 24, -5, 2.8],
       plaza(-9.3, -8.6, 3),
-      [1.5, 8.6, 27, 8.6, 5.2],
-      [-8.2, 14.6, 27, 14.6, 1.3],
-      [-8.2, 14.6, -8.2, 21.2, 1.1],
-      [-15, 21.2, -8.2, 21.2, 1.1],
-      [-4.5, 25.3, 15.5, 25.3, 1.2],
+      plaza(-4.55, 6.8, 2.85), // the paved bank beneath the garden pond
+      [4, 8.8, 29.2, 8.8, 5.2],
+      [0, 2.2, 0, 29.55, 1.1],
+      [-8.2, 16.4, 10.8, 16.4, 1.1],
+      [10.8, 16.4, 13.2, 15.4, 1.05],
+      [13.2, 15.4, 27.5, 15.4, 1.1],
+      [-8.2, 16.4, -7.55, 18.7, 0.85],
+      [-7.55, 18.7, -11.4, 18.8, 0.72],
+      [-11.4, 18.8, -13, 20.3, 0.9],
+      [-13, 20.3, -15, 21.2, 0.95],
+      [-15, 21.2, -12.2, 23.5, 1.1],
+      [-12.2, 23.5, -12.2, 29.55, 1.1],
+      [-12.2, 29.55, 18.2, 29.55, 1.2],
     ],
     props: [
       sign('Celadon City', -9, 3.4, 0.2),
@@ -969,24 +1144,24 @@ export const plans = {
         -18.6,
         19.55,
         -0.02,
-        'Celadon City Pokémon Gym. Leader: Erika, the princess of everything that grows.',
+        'Celadon City Sloppymon Gym. Leader: Erika, the princess of everything that grows.',
       ),
       sign(
         'Game Corner',
-        1.9,
-        11.6,
-        0.1,
+        11.9,
+        15,
+        -0.16,
         'Rocket Game Corner. The playground for grown-ups. Prizes are exchanged next door.',
       ),
       sign('Route 7', 26.6, -3.4, -0.3, 'East: Route 7 to Saffron City.'),
       sign('Route 16', -25.6, -4.6, 0.3, 'West: Route 16 and Cycling Road, to Fuchsia City.'),
       { kind: 'fountain', dx: -9.3, dz: -8.6 },
-      // The pond lot, railed on both sides as in the game, with a bench on its south bank.
-      ...fence(-7.6, 9, -7.6, 4.6),
-      ...fence(-0.4, 4.6, -0.4, 9),
-      { kind: 'bench', dx: -4, dz: 10.2, rot: 3.14 },
+      // The small ornamental pond between the Gym and Game Corner, with a public bench.
+      { kind: 'pond', dx: -4.55, dz: 6.8, scale: 0.78 },
+      ...pondRails(-7.6, 4.85, -1.45, 8.75, 1.95),
+      { kind: 'bench', dx: -4.55, dz: 10.75, rot: 3.14 },
       // The small tree in front of the Gym.
-      { kind: 'sakura', dx: -10.4, dz: 19.6, scale: 0.6, rot: 0.8 },
+      { kind: 'sakura', dx: -17.05, dz: 21, scale: 0.6, rot: 0.8 },
       ...each('sakura', [
         [13.2, -12.6, 0.9, 2.2],
         [-22.6, 4.4, 0.85, 4.3],
@@ -996,10 +1171,10 @@ export const plans = {
       ...garden(12.2, -5.4, 2, 1, 2.2),
       ...garden(-21.6, 20.4, 2, 1, 2.2),
       ...each('flowerbed', [
-        [-5.2, 3.6, 1, 0.4],
-        [-3.2, 4.5, 1, 2],
+        [-6.75, 3.65, 1, 0.4],
+        [-8.9, 6.5, 1, 2],
         [-22.8, 8.6, 1, 5.1],
-        [-9, 25, 1, 3.1],
+        [-22.7, 18.9, 1, 3.1],
       ]),
       ...each('lamp', [
         [-6.4, -3.6, 0.95],
@@ -1007,9 +1182,9 @@ export const plans = {
         [16.4, -3.5, 0.95],
         [-12.6, 2.4, 0.95],
         [11.6, 3.6, 0.95],
-        [0.6, 13, 0.95],
-        [17.4, 13, 0.95],
-        [-8.4, 23.4, 0.95],
+        [-2.5, 12.95, 0.95],
+        [20.1, 12.8, 0.95],
+        [-14.8, 24.3, 0.95],
       ]),
     ],
     people: [
@@ -1029,7 +1204,7 @@ export const plans = {
         -11.4,
         -3.6,
         0.8,
-        'Six floors of shopping and a vending machine on the roof! I came in for one Poké Ball and I have been here since breakfast.',
+        'Six floors of shopping and a vending machine on the roof! I came in for one Sloppy Ball and I have been here since breakfast.',
       ),
       person(
         'celadon-gym-admirer',
@@ -1047,14 +1222,14 @@ export const plans = {
         -4.2,
         2.9,
         0,
-        'I sit here every afternoon and watch the city go by. Celadon never hurries, you know. Even its Pokémon take their time.',
+        'I sit here every afternoon and watch the city go by. Celadon never hurries, you know. Even its Sloppymon take their time.',
       ),
       person(
         'celadon-gambler',
         'Gambler',
         'clerk',
-        -1.6,
-        12.2,
+        -4.8,
+        13.2,
         0.5,
         'The Game Corner had my last coin again. Odd thing: the fellow by the poster at the back never plays. He just stands there, guarding it.',
       ),
@@ -1080,37 +1255,55 @@ export const plans = {
         'celadon-rocket-diner',
         'Team Rocket grunt',
         'rocket',
-        9.8,
-        27.2,
-        -0.4,
+        -3,
+        28,
+        -2.4,
         'Keep walking, kid. Team Rocket has no business with... I mean, I am only waiting for a table.',
       ),
       person(
         'celadon-rocket-east',
-        'Team Rocket grunt',
+        'Game Corner Lookout',
         'rocket',
         25.6,
         16.4,
         -1.9,
-        'What are you looking at? Go and lose your coins at the Game Corner like everybody else.',
+        'You came out of the Game Corner looking at the walls instead of the reels. Who told you to do that?',
+        {
+          team: [
+            ['Raticate', 16],
+            ['Zubat', 17],
+          ],
+          after:
+            'Keep your voice down. I was meant to watch the street, not point people toward that poster.',
+        },
       ),
     ],
   },
   // Fuchsia City stands on a point of land with the sea on three sides. Route 18 comes down from
   // the north-west, Route 15 in from the east, and the Safari Zone road leaves north past the
-  // warden's gate. The zoo pens line the east side of that road, each with its Pokémon on show,
-  // and Lapras and the fossil Pokémon out on the western shore. The Gym is
-  // north-west of the crossing, where Route 18 arrives; the Pokémon Center faces the landing on
+  // warden's gate. The public zoo has three walks: the town pens, the western shore and nursery,
+  // and the Slowpoke marsh on the Safari approach. Every exhibit has its own board. The Gym is
+  // north-west of the crossing, where Route 18 arrives; the Sloppymon Center faces the landing on
   // the southern point; the Mart has the dry lot on the eastern shore, because the west is beach.
   fuchsia: {
-    r: 31,
+    r: 34.2,
     buildings: [
       gym('fuchsia', 'Fuchsia Gym', 'koga', -8.5, -13.7, { lane: [-8.5, -3.4] }),
       centre('fuchsia', 8.2, 7.2),
       mart('fuchsia', 19.2, 0.55, { lane: [13.8, 5.55] }),
+      house(
+        'fuchsia-good-rod',
+        -6,
+        4.5,
+        'The Good Rod angler’s house',
+        'fisher',
+        'My brother in Vermilion listens for Magikarp. I watch the rings beside the float. Two rings, not one: that is when a Poliwag has it.',
+        { look: 'fishinghut', w: 6, d: 5, lane: [-6, 10.2] },
+      ),
       {
         id: 'safari',
         kind: 'gate',
+        look: 'warden',
         dx: -7,
         dz: -29,
         label: 'Safari Warden’s Lodge',
@@ -1124,25 +1317,42 @@ export const plans = {
     streets: [
       [0, 0, 1, 16, 2.6],
       [0, -16.5, 0, 0, 2.3],
-      // The visitors' walk along the zoo, and the alley between the Pokémon Center and the Mart.
+      // The visitors' walk along the zoo, and the alley between the Sloppymon Center and the Mart.
       [0, -8.1, 20.5, -8.1, 1.9],
       [13.8, 5.55, 13.8, -3.4, 0.9],
+      [-6, 10.2, 0.65, 10.3, 0.92],
+      // The back rail of the town pens has a quieter viewing seat, reached from the Safari road.
+      [0.35, -16.6, 6.6, -16.2, 0.95],
+      // Visitors turn off Route 18 for the nursery and the shore pens. Gravel follows the
+      // public side of the rails, not the direct line through an enclosure.
+      [-20.2, -13.6, -25.7, -12.7, 1.05],
+      [-25.7, -12.7, -26.15, -8.5, 0.9],
+      [-25.7, -12.7, -27.3, -17.95, 0.9],
+      [-27.3, -17.95, -34.05, -17.95, 0.75],
+      // A garden walk follows the lodge frontage, rather than ending in the Gym’s back wall.
+      [-6.9, -23.65, -11.4, -23.25, 0.82],
     ],
     props: [
-      sign('Fuchsia City', 3.6, 2.2, 0.2),
+      sign(
+        'Fuchsia City',
+        24.2,
+        -12.4,
+        1.25,
+        'Fuchsia City Zoo. Chansey and Voltorb: town walk. Lapras, Kabuto and the Kangaskhan nursery: western shore. Slowpoke: north marsh, along the Safari trail.',
+      ),
       sign(
         'Leader: Koga',
         -12.1,
         -7.65,
         -0.02,
-        'Fuchsia City Pokémon Gym. Leader: Koga, the ninja master of poisons.',
+        'Fuchsia City Sloppymon Gym. Leader: Koga, the ninja master of poisons.',
       ),
       sign(
         'Safari Zone',
         -3.4,
         -23.9,
         0.1,
-        'Safari Zone. Thirty Safari Balls and one walk through the marsh. Ask the warden inside.',
+        'North: follow the Safari trail to the pond. Slowpoke’s pen is on the dry bank west of the trail. Inside the reserve, use Safari Balls rather than battling.',
       ),
       sign('Route 18', -20.6, -6, 0.3, 'North-west: Route 18 and Cycling Road, to Celadon City.'),
       sign(
@@ -1159,31 +1369,85 @@ export const plans = {
         -0.2,
         'South across the water: Route 19 to the Seafoam Islands and Cinnabar Island.',
       ),
+      // Boards stand at the ends of the rails, not in front of the animals. A visitor on the
+      // same walk can read a species name, step sideways and see even the smallest exhibit.
       sign(
-        'Fuchsia Zoo',
-        3,
-        -5.2,
-        0.2,
-        'Fuchsia City Zoo. In the pens, from west to east: Kangaskhan, Voltorb, Chansey and Slowpoke. Lapras and Kabuto live on the western shore, past Route 18.',
+        'Kangaskhan',
+        -34.85,
+        -18.65,
+        0,
+        'Kangaskhan · Parent Sloppymon. The adult carries its young in a belly pouch until the youngster can travel on its own.',
       ),
-      // The zoo: Kangaskhan, Voltorb, Chansey and Slowpoke in a row beside the Safari road;
-      // Lapras and the fossil Pokémon by the western shore, past Route 18.
-      ...pen(3.6, -14.4, 7, -10.2),
-      ...pen(7.8, -14.4, 11.2, -10.2),
-      ...pen(12, -14.4, 15.4, -10.2),
-      ...pen(16.2, -14.4, 19.6, -10.2),
+      sign(
+        'Voltorb',
+        13.7,
+        -9.55,
+        0,
+        'Voltorb · Ball Sloppymon. The smooth red and white shell is easily mistaken for a lost Sloppy Ball. Please leave it where it is.',
+      ),
+      sign(
+        'Chansey',
+        5.05,
+        -9.55,
+        0,
+        'Chansey · Egg Sloppymon. The soft egg it carries is remarkably nutritious. Chansey chooses whom to share it with.',
+      ),
+      sign(
+        'Slowpoke',
+        6.55,
+        -43.55,
+        1.57,
+        'Slowpoke · Dopey Sloppymon. A fisher patient enough to let its sweet-tipped tail serve as bait.',
+      ),
+      sign(
+        'Kabuto',
+        -28.78,
+        -12.98,
+        1.57,
+        'Kabuto · Shellfish Sloppymon. Restored from a Dome Fossil. The eyes beneath its shell once watched the floor of an ancient sea.',
+      ),
+      sign(
+        'Lapras',
+        -27.65,
+        -7.35,
+        1.57,
+        'Lapras · Transport Sloppymon. Wild groups keep in touch by song across long stretches of open water.',
+      ),
+      // Room for the two town exhibits, a family enclosure above the shellfish pen, and a
+      // marsh enclosure on dry ground: no fence crosses the trail or the edge of the pond.
+      ...pen(3.6, -14.4, 10.8, -10.2),
+      ...pen(12, -14.4, 19.6, -10.2),
+      ...pen(-35.65, -23.7, -30.35, -19.3),
+      ...pen(1.1, -43.5, 5.9, -39.5),
       ...pen(-32.6, -16.8, -29.2, -13.4),
       ...pen(-33, -11.8, -28.2, -7),
       ...each('sakura', [
         [-18.6, -17.4, 0.85, 0.5],
         [-13.4, -34, 0.9, 1.1],
-        [-8.4, 1, 0.9, 0.7],
+        [-12.15, 1.85, 0.9, 0.7],
         [-18.4, -1.6, 0.85, 5],
+      ]),
+      // A shade tree behind the zoo seat, a second in the warden’s garden; palms mark the sea.
+      ...each('oak', [
+        [7.45, -19.7, 0.78, 1.3],
+        [-14.1, -23.65, 0.83, 4.1],
+      ]),
+      ...each('palm', [
+        [15.6, 8.4, 0.94, 1.8],
+        [-11.1, 6.6, 0.88, 4.8],
+      ]),
+      { kind: 'bench', dx: 6.7, dz: -17.9, rot: 0.06 }, // faces Chansey’s pen
+      { kind: 'bench', dx: -11.5, dz: -21.75, rot: 2.97 }, // the lodge garden
+      { kind: 'bench', dx: 5.6, dz: 14.9, rot: 0.15 }, // looks out across the landing
+      ...garden(-11.15, -20.15, 3, 1, 1.7, 0.87),
+      ...each('flowerbed', [
+        [13.7, 11.9, 0.92, 1.3],
+        [15.15, 10.7, 0.88, 4.1],
       ]),
       ...each('lamp', [
         [-3.2, -4.6, 0.95],
-        [2.9, -15.6, 0.95],
-        [-4.6, -20.6, 0.95],
+        [6.9, 13.75, 0.95],
+        [-25.4, -6.6, 0.95],
       ]),
     ],
     people: [
@@ -1191,37 +1455,37 @@ export const plans = {
         id: 'fuchsia-kangaskhan',
         name: 'Kangaskhan',
         species: 'Kangaskhan',
-        dx: 5.3,
-        dz: -12.4,
-        rot: 0.2,
-        text: 'The plaque reads: KANGASKHAN. A maternal Pokémon that raises its young in its pouch. The pouch is watching you.',
+        dx: -33,
+        dz: -21.5,
+        rot: 1.15,
+        text: 'Two ears rise above the pouch. The youngster peers over the rail until its mother bends to nuzzle it back inside.',
       },
       {
         id: 'fuchsia-voltorb',
         name: 'Voltorb',
         species: 'Voltorb',
-        dx: 9.5,
+        dx: 16.2,
         dz: -12.2,
         rot: 0.4,
-        text: 'The plaque reads: VOLTORB. The very image of a Poké Ball. Please do not pick it up.',
+        text: 'Voltorb rolls half a turn to follow your shoes. A spark jumps from its shell to the grass.',
       },
       {
         id: 'fuchsia-chansey',
         name: 'Chansey',
         species: 'Chansey',
-        dx: 13.7,
+        dx: 7.2,
         dz: -12.4,
         rot: -0.2,
-        text: 'The plaque reads: CHANSEY. Catching one takes all your luck. This one is fast asleep on its egg.',
+        text: 'Chansey turns its egg with both paws, pats it once and settles back to sleep.',
       },
       {
         id: 'fuchsia-slowpoke',
         name: 'Slowpoke',
         species: 'Slowpoke',
-        dx: 17.9,
-        dz: -12.3,
-        rot: 0.5,
-        text: 'The plaque reads: SLOWPOKE. Friendly and very slow moving. It is still thinking about breakfast.',
+        dx: 3.5,
+        dz: -41.5,
+        rot: 1.1,
+        text: 'Slowpoke blinks at the patch of ground where you were standing a moment ago.',
       },
       {
         id: 'fuchsia-kabuto',
@@ -1230,7 +1494,7 @@ export const plans = {
         dx: -30.9,
         dz: -15.1,
         rot: 0.6,
-        text: 'The plaque reads: KABUTO. A Pokémon brought back to life from a fossil. It hides under its shell and watches the visitors.',
+        text: 'What looked like a smooth stone lifts itself on little hooked legs. Two red eyes watch you from underneath.',
       },
       {
         id: 'fuchsia-lapras',
@@ -1239,7 +1503,7 @@ export const plans = {
         dx: -30.6,
         dz: -9.4,
         rot: 1.2,
-        text: 'The plaque reads: LAPRAS, the king of the seas. It hums a slow tune and looks towards the water.',
+        text: 'Lapras turns one ear toward the water. It sends a low, clear note out across the bay and waits for an answer.',
       },
       person(
         'fuchsia-zoo-fan',
@@ -1254,28 +1518,28 @@ export const plans = {
         'fuchsia-voltorb-boy',
         'Boy',
         'youngster',
-        8.8,
-        -9.2,
-        3,
+        21.3,
+        -12.4,
+        -1.55,
         'I thought somebody had dropped an item in that pen. Then it looked at me.',
       ),
       person(
         'fuchsia-slowpoke-watcher',
         'Fisherman',
         'fisher',
-        17.2,
-        -9.2,
-        3.14,
+        5.4,
+        -37.8,
+        -2.72,
         'I have been watching that Slowpoke since noon. It has not noticed me yet. I think it is about to.',
       ),
       person(
         'fuchsia-safari-swimmer',
         'Swimmer',
         'swimmer',
-        -28.6,
-        -18.4,
+        -29.3,
+        -18.65,
         -0.6,
-        'Some Pokémon live nowhere but the Safari Zone. I have swum round the whole of Kanto to make sure of it.',
+        'Some Sloppymon live nowhere but the Safari Zone. I have swum round the whole of Kanto to make sure of it.',
       ),
     ],
   },
@@ -1283,10 +1547,10 @@ export const plans = {
   // south, Route 7 from the west, Route 8 from the east, each through a gap in the city rail
   // with a guard beside it. Silph Co. and the Mart face the avenue at the crossing; the Fighting
   // Dojo and the Gym stand side by side in the north-east; Copycat's house is in the north-west;
-  // the Pokémon Center is south-west and Mr. Psychic's house south-east. The heart of the city is
-  // paved from wall to wall, as in the game, with a fountain beside the crossing.
+  // the Sloppymon Center is south-west and Mr. Psychic's house south-east. The heart of the city is
+  // paved along the two avenues; planted verges separate the quieter side streets from them.
   saffron: {
-    r: 27,
+    r: 31,
     buildings: [
       gym('saffron', 'Saffron Gym', 'sabrina', 20, -19.5, { lane: [20, -12.7] }),
       centre('saffron', -12, 9.6, { lane: [-12, 15.8] }),
@@ -1305,12 +1569,12 @@ export const plans = {
       },
       house(
         'fighting-dojo',
-        7,
+        7.5,
         -20.5,
         'Fighting Dojo',
         'blackbelt',
         'Hwaaa! This dojo was Saffron’s Gym, until the psychics next door took the title from us. One day we shall have it back!',
-        { lane: [7, -12.7] },
+        { look: 'dojo', w: 10, d: 8, lane: [7.5, -12.7] },
       ),
       house(
         'copycat-house',
@@ -1318,17 +1582,17 @@ export const plans = {
         -18.5,
         'Copycat’s house',
         'lass',
-        'Hi! Do you like Pokémon? ... Hi! Do you like Pokémon? Hee hee. I only stop copying people when somebody brings me a doll.',
-        { lane: [-19.5, -12.7] },
+        'Hi! Do you like Sloppymon? ... Hi! Do you like Sloppymon? Hee hee. I only stop copying people when somebody brings me a doll.',
+        { look: 'copycat', lane: [-19.5, -12.7] },
       ),
       house(
         'saffron-pidgey-house',
         -19.5,
-        -6.6,
+        -7,
         'A Saffron house',
         'youngster',
         'Thank you for writing. I hope to see you soon! ... Hey! That letter is from my Pidgey. Reading other people’s mail is rude.',
-        { lane: [-19.5, -0.6] },
+        { look: 'house3', lane: [-19.5, -0.6] },
       ),
       house(
         'mr-psychic-house',
@@ -1337,19 +1601,34 @@ export const plans = {
         'Mr. Psychic’s house',
         'psychic',
         '... ... ... Wait. Do not say a word. You wanted to ask what I am thinking. I was thinking you would ask.',
-        { lane: [12, 15.8] },
+        { look: 'mrpsychic', lane: [12, 15.8] },
+      ),
+      // The station beside Route 7 is outside the rail, with its own approach from the west.
+      // No gatehouse blocks the actual trail. Route 8’s twin stands on Lavender’s western edge.
+      underground(
+        7,
+        -26.4,
+        9.9,
+        'lass',
+        'The route tiles are green at this end and lavender at the other. The passage is closed, so I am taking my parcel through Saffron instead.',
+        [-26.4, 15.4],
       ),
     ],
     streets: [
-      // The two avenues, the paved blocks either side of the east-west one, and the back
-      // streets north and south.
+      // The two through avenues, the shopfronts and two residential back streets. The spaces
+      // between them are courtyards, not a blanket of gravel beneath flowers and tree roots.
       [0, -25, 0, 21, 2.6],
       [-27, 0.9, 0, 0, 2.6],
       [0, 0, 26, -1, 2.6],
-      [-19, -6.3, 20.5, -6.3, 6.6],
-      [-19, 6.4, 20.5, 6.4, 6.6],
-      [-19.5, 14.8, 21, 14.8, 4.2],
+      [-19.5, -1, 12, -1.25, 1.55],
+      [-19.8, 15.8, 20.5, 15.8, 1.4],
       [-23, -12.7, 26, -12.7, 1.2],
+      [-19.9, 1.1, -19.9, 15.8, 1.05],
+      [20.15, -0.8, 19.3, 4.5, 0.95],
+      [1.9, 5, 3.4, 5.6, 0.95],
+      plaza(5.6, 5.4, 3.25),
+      [-26.4, 15.4, -30.8, 15.4, 0.86],
+      [-30.8, 15.4, -30.8, 0.75, 0.9],
     ],
     props: [
       sign('Saffron City', -3.6, -15.4, 0.2),
@@ -1358,38 +1637,61 @@ export const plans = {
         16.4,
         -13.45,
         -0.02,
-        'Saffron City Pokémon Gym. Leader: Sabrina, the mistress of psychic Pokémon.',
+        'Saffron City Sloppymon Gym. Leader: Sabrina, the mistress of psychic Sloppymon.',
       ),
       sign(
         'Silph Co.',
         -5.2,
         -2.05,
         0.05,
-        'Silph Co. head office. Makers of the Poké Ball, and of nearly everything else in a trainer’s bag.',
+        'Silph Co. head office. Makers of the Sloppy Ball, and of nearly everything else in a trainer’s bag.',
       ),
       sign('Route 5', -3.9, -24.3, 0.2, 'North: Route 5 to Cerulean City.'),
       sign('Route 6', 3.7, 17.6, -0.2, 'South: Route 6 to Vermilion City and its harbour.'),
-      sign('Route 7', -24.4, -2.5, 0.3, 'West: Route 7 to Celadon City.'),
+      sign(
+        'Route 7',
+        -24.4,
+        -2.5,
+        0.3,
+        'West: Route 7 to Celadon City. The Underground Path office is outside the rail, just south of this gate.',
+      ),
       sign('Route 8', 25.2, -4.3, -0.3, 'East: Route 8 to Lavender Town.'),
       { kind: 'fountain', dx: 5.6, dz: 5.4 },
       // The city rail, open where the four roads pass.
       ...fence(-3.4, -25.8, -25.6, -25.8),
       ...fence(27.6, -25.8, 3.4, -25.8),
-      ...fence(-25.6, 19, -3.4, 19),
-      ...fence(3.4, 19, 27.6, 19),
+      // The southern rail follows the flatter shoulder beyond the paved blocks, so its ends
+      // sit on the ground instead of hanging over the slope. The middle gate stays open.
+      ...fence(-25.6, 20.6, -3.4, 20.6),
+      ...fence(3.4, 20.6, 27.6, 20.6),
       ...fence(-25.6, -25.6, -25.6, -2.4),
-      ...fence(-25.6, 4.4, -25.6, 18.8),
+      ...fence(-21.6, 4.6, -21.6, 17.5), // the city boundary turns behind the station
+      ...fence(-21.6, 17.5, -25.6, 17.5),
+      ...fence(-25.6, 17.5, -25.6, 20.4),
       ...fence(27.6, -4.6, 27.6, -25.6),
-      ...fence(27.6, 18.8, 27.6, 2.4),
-      // Planters along the avenues.
+      ...fence(27.6, 20.4, 27.6, 2.4),
+      // Oaks grow in the planted margins of actual addresses: Copycat, Silph’s rear court,
+      // the Center and Mr. Psychic. The trunks are off the footways and clear of every door.
+      ...each('oak', [
+        [-22.6, -23.45, 0.79, 0.6],
+        [-7.15, -19.45, 0.8, 1.3],
+        [-18.95, 18.2, 0.81, 2.4],
+        [21.55, 7.7, 0.83, 3.5],
+        [22.8, 17.7, 0.76, 4.6],
+      ]),
+      // Flower borders along the avenues and on the grass behind the waiting seats.
       ...each('flowerbed', [
         [15.6, -5.4, 1, 4.1],
         [17.8, -5.6, 1, 5.5],
         [-12.6, -15, 1, 1.9],
         [11, 3.4, 1, 3.6],
         [-9.4, 3.6, 1, 5],
+        [-16.8, 18, 0.87, 1.4],
+        [21.05, 5.9, 0.9, 4.3],
       ]),
       { kind: 'bench', dx: 8.9, dz: 4.4, rot: -1.57 },
+      { kind: 'bench', dx: -17.75, dz: 12.7, rot: -1.57 }, // beside the Center walk
+      { kind: 'bench', dx: 19.3, dz: 5.95, rot: 3.08 }, // faces the Pidgeot across the avenue
       ...each('lamp', [
         [3.2, -14.6, 0.95],
         [3.4, 4, 0.95],
@@ -1440,12 +1742,21 @@ export const plans = {
       ),
       person(
         'saffron-rocket-silph',
-        'Team Rocket grunt',
+        'Rocket Sentry',
         'rocket',
         -12.6,
         -2.4,
         0.4,
-        'Halt! Silph Co. is closed to visitors. The whole building is under new management. Ours.',
+        'If you work for Silph, show me your pass. If you don’t, my Sloppymon will show you the way back out.',
+        {
+          team: [
+            ['Koffing', 20],
+            ['Drowzee', 21],
+            ['Golbat', 22],
+          ],
+          after:
+            'There goes my promotion. The staff can cross the square without showing me their passes now.',
+        },
       ),
       person(
         'saffron-rocket-gym',
@@ -1495,11 +1806,11 @@ export const plans = {
     ],
   },
   // Lavender Town. Rock Tunnel's road comes down from the north, Route 8 in from the west, and
-  // the road to Silence Bridge leaves south. The Pokémon Tower fills the north-east with its
-  // bell before the door; the Pokémon Center is north-west; Mr. Fuji's house stands in the
+  // the road to Silence Bridge leaves south. The Sloppymon Tower fills the north-east with its
+  // bell before the door; the Sloppymon Center is north-west; Mr. Fuji's house stands in the
   // middle with the Mart south of it; the Name Rater and the Cubone house are in the south-west.
   lavender: {
-    r: 27,
+    r: 29,
     buildings: [
       centre('lavender', -10, -8),
       mart('lavender', 10, 19.15),
@@ -1508,23 +1819,24 @@ export const plans = {
         kind: 'tower',
         dx: 9,
         dz: -8,
-        label: 'Pokémon Tower',
+        label: 'Sloppymon Tower',
         role: 'channeler',
         w: 10,
         d: 8,
-        text: 'Every stone here bears the name of a Pokémon that somebody loved. Please keep your voice down on the stairs.',
+        text: 'Every stone here bears the name of a Sloppymon that somebody loved. Please keep your voice down on the stairs.',
         lane: [9, -0.4],
       },
       {
         id: 'lavender-home',
         kind: 'cottage',
+        look: 'house1',
         dx: 9.5,
         dz: 7.1,
         label: 'House of Memories',
         role: 'lass',
         w: 7,
         d: 6,
-        text: 'Mr. Fuji takes in the Pokémon that have nobody left. That is why the town calls this the House of Memories.',
+        text: 'Mr. Fuji takes in the Sloppymon that have nobody left. That is why the town calls this the House of Memories.',
       },
       house(
         'lavender-name-rater',
@@ -1532,8 +1844,8 @@ export const plans = {
         9,
         'The Name Rater’s house',
         'gentleman',
-        'I am the Name Rater. Pikachu... a classic, and it suits yours. I would not change a letter of it.',
-        { lane: [-7.5, 14.8] },
+        'I am the Name Rater. Ickatchu... a classic, and it suits yours. I would not change a letter of it.',
+        { look: 'namerater', lane: [-7.5, 14.8] },
       ),
       house(
         'lavender-cubone-house',
@@ -1542,25 +1854,63 @@ export const plans = {
         'The Cubone house',
         'lass',
         'That little Cubone has not stopped crying since Team Rocket came through. Its mother climbed the tower and never came down.',
-        { lane: [-16, 14.8] },
+        { look: 'house4', lane: [-16, 14.8] },
+      ),
+      underground(
+        8,
+        -26,
+        -6,
+        'guard',
+        'My last job each evening is to count the lights back to Route 7. Nobody goes down while one is out. For Celadon, follow the surface road west through Saffron.',
+        [-26, 1.15],
+      ),
+      house(
+        'route12-super-rod',
+        -12.05,
+        18.25,
+        'The Super Rod angler’s house',
+        'fisher',
+        'The current under Silence Bridge pulls a cork sideways. Cast into the still water beside a piling. A bite pulls the cork straight down.',
+        { look: 'fishinghut', w: 6, d: 5, lane: [-12.05, 23.75] },
       ),
     ],
     streets: [
       [1, -0.4, 12.5, -0.4, 1.5],
-      [-20, 14.8, -0.7, 14.8, 1.3],
+      [-20, 14.8, -16, 14.8, 1.15],
+      [-16, 14.8, -14.8, 14.4, 1.04],
+      [-14.8, 14.4, -8.45, 14.4, 1.04],
+      [-8.45, 14.4, -7.5, 14.8, 1.04],
+      [-7.5, 14.8, -0.7, 14.8, 1.22],
+      // The angler lives on the same terrace as the Name Rater, not on an artificial mound
+      // in the marsh. A turn west off Route 12 and a path round the hut lead to the water side.
+      [-7.05, 14.8, -7.1, 21.8, 0.82],
+      [-7.1, 21.8, -8, 23.65, 0.82],
+      [-8, 23.65, -12.05, 23.75, 0.88],
     ],
     props: [
       sign('Lavender Town', -3.5, 3.2, 0.2),
       sign(
-        'Pokémon Tower',
+        'Sloppymon Tower',
         5.6,
         -2.6,
         0.1,
-        'Pokémon Tower. Here rest the Pokémon that walked beside us. Tread softly.',
+        'Sloppymon Tower. Here rest the Sloppymon that walked beside us. Tread softly.',
       ),
       sign('Route 10', -1.2, -19.6, 0.2, 'North: Route 10 to Rock Tunnel and Cerulean City.'),
-      sign('Route 8', -19.4, -3.4, 0.3, 'West: Route 8 to Saffron City.'),
-      sign('Route 12', -4.4, 22.4, 0.15, 'South: Route 12 and Silence Bridge, to the coast road.'),
+      sign(
+        'Route 8',
+        -19.4,
+        -3.4,
+        0.3,
+        'West: Route 8 to Saffron City. The office north of the trail marks the end of the Underground Path from Route 7.',
+      ),
+      sign(
+        'Route 12',
+        -5.1,
+        18.2,
+        0.15,
+        'South: Route 12 and Silence Bridge, to the coast road. For the angler’s house, turn west before the bridge and follow the lane beside the Name Rater’s garden.',
+      ),
       // Graves in the shadow of the tower.
       ...each('tomb', [
         [5.4, -15, 1, 0.1],
@@ -1612,7 +1962,7 @@ export const plans = {
         -3.2,
         6.4,
         1,
-        'People come to Lavender from all over Kanto to say goodbye. The tower holds the graves of more Pokémon than anybody has counted.',
+        'People come to Lavender from all over Kanto to say goodbye. The tower holds the graves of more Sloppymon than anybody has counted.',
       ),
       person(
         'lavender-scope',
@@ -1635,55 +1985,74 @@ export const plans = {
     ],
   },
   // Cinnabar Island. The sea lanes from Pallet and Seafoam land on the north shore and the ferry
-  // leaves from the south. The burned Pokémon Mansion is north-west and the Gym north-east of the
-  // island square; along the south side stand the Pokémon Lab, the Pokémon Center and the Mart,
+  // leaves from the south. The burned Sloppymon Mansion is north-west and the Gym north-east of the
+  // island square; along the south side stand the Sloppymon Lab, the Sloppymon Center and the Mart,
   // west to east, as in the game.
   cinnabar: {
     buildings: [
       gym('cinnabar', 'Cinnabar Gym', 'blaine', 10, -10),
-      centre('cinnabar', -7, 6.2),
-      mart('cinnabar', 7.6, 6.25),
+      centre('cinnabar', 5.75, 7.4, { lane: [5.75, 14.25] }),
+      mart('cinnabar', 16.7, 4.2, { lane: [12.6, 11.3] }),
       {
         id: 'mansion',
         kind: 'mansion',
         dx: -10,
         dz: -9.5,
-        label: 'Pokémon Mansion',
+        label: 'Sloppymon Mansion',
         role: 'hiker',
         w: 10,
         d: 8,
-        text: 'The fire took the upper floors years ago. The journals are still in there somewhere: page after page about a Pokémon that was made, not born.',
+        text: 'The fire took the upper floors years ago. The journals are still in there somewhere: page after page about a Sloppymon that was made, not born.',
       },
       house(
         'pokemon-lab',
-        -16.5,
-        5.2,
-        'Pokémon Lab',
+        -12.4,
+        5.5,
+        'Sloppymon Lab',
         'scientist',
-        'This is the Pokémon Lab. Bring us a fossil and we give you back the Pokémon that left it. The machine out on the square does the difficult part.',
-        { lane: [-16.5, 11.25] },
+        'This is the Sloppymon Lab. Bring us a fossil and we give you back the Sloppymon that left it. The machine out on the square does the difficult part.',
+        { look: 'pokemonlab', w: 12, d: 8, lane: [-12.4, 12.5] },
       ),
     ],
     streets: [
-      [0, -15, 0, 16, 2],
-      [-17, 0.3, 17, 0.3, 1.9],
-      [-16.5, 11.25, 0, 11.25, 1.1],
+      // The island walk passes the fossil bench, between the Lab and the Center, to the pier.
+      [0, -15, 0, 0, 2],
+      [0, 0, -2.75, 4.5, 1.75],
+      [-2.75, 4.5, -2.75, 11.8, 1.75],
+      [-2.75, 11.8, 0, 16, 1.75],
+      [-17, -0.55, 17.8, -0.55, 1.3],
+      [-12.4, 12.5, -2.75, 12.5, 1.1],
+      [-1.3, 14.25, 10.5, 14.25, 1.2],
+      [10.5, 14.25, 12.6, 11.3, 1.1],
     ],
     props: [
-      sign('Cinnabar Island', 3.6, 13.2, -0.2),
+      sign(
+        'Cinnabar Island',
+        -4.5,
+        15.1,
+        0.2,
+        'For fossil restoration, follow the lane between the laboratory’s flask sign and the Sloppymon Center. The turquoise bench stands in the square, northeast of the lab.',
+      ),
       sign(
         'Leader: Blaine',
         6.4,
         -3.95,
         -0.02,
-        'Cinnabar Island Pokémon Gym. Leader: Blaine, the hot-headed master of riddles.',
+        'Cinnabar Island Sloppymon Gym. Leader: Blaine, the hot-headed master of riddles.',
       ),
       sign(
-        'Sea routes',
+        'Route 21',
         2.9,
         -16.6,
         0.2,
-        'North across the water: Route 21 to Pallet Town. East: Route 20, past the Seafoam Islands to Fuchsia City.',
+        'North across the water: Route 21 to Pallet Town. The return ferry leaves from the south pier.',
+      ),
+      sign(
+        'Route 20',
+        16.4,
+        -15.2,
+        1.85,
+        'East: Route 20 via Seafoam, then Route 19 to Fuchsia. For the island square, walk around the east wall of the Gym.',
       ),
       ...each('palm', [
         [-18.6, -2.4, 0.9, 0.5],
@@ -1700,8 +2069,8 @@ export const plans = {
       ...each('lamp', [
         [3.2, -2.3, 0.95],
         [-3.2, -6.4, 0.95],
-        [3.4, 15.4, 0.95],
-        [-12.6, 13.1, 0.95],
+        [-6.5, 14.45, 0.95],
+        [-15.65, 11.65, 0.95],
       ]),
     ],
     people: [
@@ -1709,9 +2078,9 @@ export const plans = {
         'cinnabar-girl',
         'Girl',
         'lass',
-        2.6,
-        0.3,
-        -0.8,
+        -13.6,
+        -1.2,
+        0.78,
         'Blaine has lived on this island longer than anybody. He hides the key to his own Gym in the burned mansion, and then forgets where.',
       ),
       person(
@@ -1726,7 +2095,7 @@ export const plans = {
     ],
   },
   // Indigo Plateau. Victory Road climbs to the foot of one long approach, lined with statues and
-  // low terrace rails as in the game; the League stands alone at its head, with its Pokémon
+  // low terrace rails as in the game; the League stands alone at its head, with its Sloppymon
   // Center beside the way up.
   indigo: {
     buildings: [
@@ -1747,7 +2116,7 @@ export const plans = {
         kind: 'center',
         dx: -12,
         dz: 5,
-        label: 'League Pokémon Center',
+        label: 'League Sloppymon Center',
         service: 'center',
         role: 'nurse',
         w: 9,
@@ -1800,3 +2169,905 @@ export const plans = {
     ],
   },
 };
+
+// Positions are hand-set [world x, world z, facing in radians], never spawned at random.
+// The small teams follow this campaign's gym aces (8, 12, 15, 18, 21, 23, 25, 28)
+// and Lorelei's 30, rather than the original cartridge's longer level curve.
+const wayfarer = (id, name, role, [x, z, rot], team, text, after) => ({
+  id,
+  name,
+  role,
+  x,
+  z,
+  rot,
+  team,
+  text,
+  after,
+});
+export const wayfarers = [
+  // Route 1 • the first practice partners, after Oak entrusts Red with a Sloppydex.
+  wayfarer(
+    'trail-01-pip',
+    'Bug Catcher Pip',
+    'bugcatcher',
+    [-2.6, 71.9, 0.98],
+    [['Caterpie', 3]],
+    'See that bite out of the leaf? That was breakfast. This is our first practice since lunch.',
+    'My Caterpie has another hole to chew before we try that again.',
+  ),
+  wayfarer(
+    'trail-01-nell',
+    'Lass Nell',
+    'lass',
+    [7.6, 66.1, -1.71],
+    [['Pidgey', 4]],
+    'I used to walk Pidgey home on my finger. Now I can barely keep up. Shall we show you?',
+    'There you are! When the feathers settled I thought I had lost him in the hedge.',
+  ),
+  // Route 2 and Viridian Forest • cocoons, forest-floor foragers and their keepers.
+  wayfarer(
+    'trail-02-kit',
+    'Lass Kit',
+    'lass',
+    [-10.8, 4.1, 1.35],
+    [
+      ['Rattata', 4],
+      ['Nidoran♀', 4],
+    ],
+    'Nidoran heard you long before I did. She has been waiting with both ears up.',
+    'Look, one ear is back on the forest already. She hears something I can’t.',
+  ),
+  wayfarer(
+    'trail-02-otto',
+    'Bug Catcher Otto',
+    'bugcatcher',
+    [-3.3, 2.4, -1.79],
+    [['Weedle', 5]],
+    'I carried this leaf all the way from Viridian before I noticed who was sitting on it.',
+    'A good trainer notices the pointy end before putting the leaf back in a pocket.',
+  ),
+  wayfarer(
+    'trail-forest-beck',
+    'Bug Catcher Beck',
+    'bugcatcher',
+    [-7.3, -4.2, 0.72],
+    [
+      ['Caterpie', 5],
+      ['Metapod', 6],
+    ],
+    'I marked this tree when Caterpie spun a thread. Want to meet what came out of the silk?',
+    'Metapod hung on. I was the one who gave away the next move.',
+  ),
+  wayfarer(
+    'trail-forest-rue',
+    'Lass Rue',
+    'lass',
+    [-0.1, -26.1, -0.72],
+    [
+      ['Nidoran♂', 6],
+      ['Pidgey', 5],
+    ],
+    'Somebody has been nibbling my picnic. A battle should wake my two lookouts up.',
+    'I found the crumbs. Both lookouts were in on it.',
+  ),
+  wayfarer(
+    'trail-forest-fenn',
+    'Bug Catcher Fenn',
+    'bugcatcher',
+    [-12.1, -38.1, 1.11],
+    [
+      ['Weedle', 6],
+      ['Kakuna', 7],
+    ],
+    'Kakuna twitches just before it braces. Most people miss it under these branches.',
+    'You saw it too. I spent a whole afternoon learning that tiny twitch.',
+  ),
+  // Route 3, Mt. Moon and Route 4 • east of the Boulder Badge, below Misty's ace.
+  wayfarer(
+    'trail-03-ida',
+    'Lass Ida',
+    'lass',
+    [25.8, -53, -2.42],
+    [
+      ['Spearow', 7],
+      ['Pidgey', 8],
+    ],
+    'Spearow takes the high path and Pidgey takes the low one. Which will you watch?',
+    'I was watching the high path. Your Sloppymon was watching both.',
+  ),
+  wayfarer(
+    'trail-03-milo',
+    'Bug Catcher Milo',
+    'bugcatcher',
+    [32.2, -61.4, -2.68],
+    [
+      ['Caterpie', 7],
+      ['Weedle', 7],
+      ['Metapod', 8],
+    ],
+    'Three partners, one lunch tin. They share everything except the first turn.',
+    'The small ones can finish lunch while Metapod has a quiet think.',
+  ),
+  wayfarer(
+    'trail-03-elsie',
+    'Lass Elsie',
+    'lass',
+    [34.8, -70.2, 0.46],
+    [['Jigglypuff', 9]],
+    'My brother told Jigglypuff to practice where the sound carries. Listen to this hillside.',
+    'You stayed awake for the whole song. I usually miss the last verse.',
+  ),
+  wayfarer(
+    'trail-moon-slate',
+    'Hiker Slate',
+    'hiker',
+    [48.8, -85.8, 0.67],
+    [
+      ['Geodude', 9],
+      ['Machop', 9],
+    ],
+    'Geodude lifts the pebbles. Machop lifts Geodude. We’re ready for a different exercise.',
+    'Good footing beats a strong back. I’ll put that in the training book.',
+  ),
+  wayfarer(
+    'trail-moon-sol',
+    'Camper Sol',
+    'youngster',
+    [69, -79.5, 2.23],
+    [
+      ['Sandshrew', 9],
+      ['Zubat', 10],
+    ],
+    'Sandshrew knows the floor and Zubat knows the roof. We ought to have the middle covered.',
+    'It was the middle we forgot to practice. The way out is just beyond the bend.',
+  ),
+  wayfarer(
+    'trail-04-lark',
+    'Camper Lark',
+    'youngster',
+    [96.7, -85.2, -0.35],
+    [
+      ['Spearow', 10],
+      ['Ekans', 10],
+    ],
+    'My tent pegs went missing. One of them is looking at me. Ekans, let go and battle!',
+    'That is the last time I buy tent pegs the same colour as Ekans.',
+  ),
+  wayfarer(
+    'trail-04-nora',
+    'Lass Nora',
+    'lass',
+    [105.4, -74.8, 2.79],
+    [
+      ['Paras', 10],
+      ['Clefairy', 11],
+    ],
+    'I followed little star-shaped tracks out of Mt. Moon. Now the tracks follow me.',
+    'Clefairy does that little turn after every battle. There’s the star in the dust again.',
+  ),
+  // Nugget Bridge • south bank to north bend: the five challengers, then the recruiter.
+  // The river deck is narrow; they keep its centreline free and fight from its dry banks.
+  wayfarer(
+    'trail-nugget-01',
+    'Bug Catcher Ashby',
+    'bugcatcher',
+    [128.6, -87.3, 1.57],
+    [
+      ['Caterpie', 8],
+      ['Weedle', 8],
+      ['Metapod', 9],
+    ],
+    'First ribbon on the bridge is mine. Three little bugs hold this end of the line.',
+    'One ribbon down. The lass with the flowers has the second.',
+  ),
+  wayfarer(
+    'trail-nugget-02',
+    'Lass Fern',
+    'lass',
+    [137.5, -88.6, -1.57],
+    [
+      ['Pidgey', 9],
+      ['Nidoran♀', 9],
+    ],
+    'Second place in line, not second best. Nidoran can tell those two things apart.',
+    'Good ears only get you so far. Number three is waiting across the water.',
+  ),
+  wayfarer(
+    'trail-nugget-03',
+    'Youngster Kip',
+    'youngster',
+    [135.4, -104.8, -1.57],
+    [
+      ['Rattata', 9],
+      ['Ekans', 9],
+      ['Zubat', 9],
+    ],
+    'I get the middle ribbon because my team has a runner, a slitherer and a flier.',
+    'All three ways of moving and you still got past. That was something.',
+  ),
+  wayfarer(
+    'trail-nugget-04',
+    'Lass Iris',
+    'lass',
+    [131.9, -112, 0.84],
+    [
+      ['Pidgey', 10],
+      ['Nidoran♂', 10],
+    ],
+    'Fourth ribbon. I let Pidgey pick the first move when the river wind is this good.',
+    'We had the wind and you had the timing. One more ribbon round the bend.',
+  ),
+  wayfarer(
+    'trail-nugget-05',
+    'Camper Bram',
+    'youngster',
+    [138.7, -109.4, -2.3],
+    [['Mankey', 11]],
+    'I tie the fifth ribbon on my wrist. Mankey would rather settle things with its fists.',
+    'That makes five. The fellow at the end never tells us what he’s recruiting for.',
+  ),
+  wayfarer(
+    'trail-nugget-rocket',
+    'Rocket Recruiter',
+    'rocket',
+    [136.6, -117.3, 0.84],
+    [
+      ['Ekans', 10],
+      ['Zubat', 11],
+    ],
+    'Funny how a bit of gold draws good trainers. Team Rocket could use you. No? Let’s see what we’re missing.',
+    'You’d rather take the long way on your own. I suppose that’s how you got this good.',
+  ),
+  // Route 25 • the last two clearings before Bill's cape and passenger ledger.
+  wayfarer(
+    'trail-25-gus',
+    'Hiker Gus',
+    'hiker',
+    [150.3, -119.4, 0],
+    [
+      ['Geodude', 10],
+      ['Onix', 11],
+    ],
+    'See the pale stripe in this rock? It keeps going along Onix. The hill is on my team.',
+    'Now I have to tell the hill it lost. It takes the news rather well.',
+  ),
+  wayfarer(
+    'trail-25-tess',
+    'Picnicker Tess',
+    'lass',
+    [160.8, -112.6, 3.14],
+    [
+      ['Oddish', 10],
+      ['Bellsprout', 11],
+    ],
+    'Two stems poked out of my picnic basket. Want to see which one moves first?',
+    'Lunch can wait. I want to sketch how your partner stood its ground.',
+  ),
+  // Routes 5 and 6 • the day-care lane gives way to the Vermilion shore party.
+  wayfarer(
+    'trail-05-jo',
+    'Camper Jo',
+    'youngster',
+    [140.1, -42.1, -1.27],
+    [
+      ['Meowth', 12],
+      ['Pidgey', 12],
+    ],
+    'Meowth heard something jingle in your bag. A match might get its mind off loose change.',
+    'It fetched my own button instead. At least the bag is safe.',
+  ),
+  wayfarer(
+    'trail-05-viv',
+    'Gentleman Vivian',
+    'gentleman',
+    [143, -32.8, -1.27],
+    [['Growlithe', 13]],
+    'Growlithe has walked at heel all morning. A proper bout is rather overdue.',
+    'No scorched cuffs this time. That is progress for both of us.',
+  ),
+  wayfarer(
+    'trail-06-gail',
+    'Sailor Gail',
+    'sailor',
+    [138.2, 26.6, -1.97],
+    [
+      ['Poliwag', 12],
+      ['Machop', 13],
+    ],
+    'On deck we balance with the roll. Now I want to see if we can do it on grass.',
+    'Solid ground was the easy part. We forgot to watch your feet.',
+  ),
+  wayfarer(
+    'trail-06-percy',
+    'Gentleman Percy',
+    'gentleman',
+    [133.2, 33.9, 1.82],
+    [
+      ['Nidoran♂', 13],
+      ['Growlithe', 14],
+    ],
+    'My sailing coat has two deep pockets. As it happens, so does my team.',
+    'Very neatly done. I shall keep the rest of my tricks for the voyage.',
+  ),
+  // Route 11 • sailors and the old gamblers on the eastward road out of port.
+  wayfarer(
+    'trail-11-neve',
+    'Sailor Neve',
+    'sailor',
+    [169.8, 51, 0.3],
+    [
+      ['Tentacool', 14],
+      ['Shellder', 14],
+    ],
+    'I can tie eight knots in the dark. None of them holds Tentacool. Let’s put that reach to use.',
+    'A knot that holds a battle together? That’s one I’ve yet to learn.',
+  ),
+  wayfarer(
+    'trail-11-felix',
+    'Gambler Felix',
+    'gentleman',
+    [184.8, 55.4, 3.14],
+    [
+      ['Voltorb', 15],
+      ['Magnemite', 15],
+    ],
+    'I tossed a coin for who starts. Magnemite caught it in midair, so Voltorb gets the turn.',
+    'I’d toss for a rematch, but my partner still has the coin.',
+  ),
+  // Routes 9 and 10, Rock Tunnel and the Power Plant spur • before Erika.
+  wayfarer(
+    'trail-09-mat',
+    'Hiker Mat',
+    'hiker',
+    [164.7, -69.5, 0.4],
+    [
+      ['Geodude', 14],
+      ['Onix', 15],
+    ],
+    'There’s a ring in the rock when Onix turns its head. Mind the second sound.',
+    'You heard the scrape before the ring. That is a cave ear you have there.',
+  ),
+  wayfarer(
+    'trail-09-dex',
+    'Camper Dex',
+    'youngster',
+    [175.4, -67.9, -2.74],
+    [
+      ['Sandshrew', 15],
+      ['Rattata', 15],
+    ],
+    'I drew this bend on my map just for battles. Help me find out if I drew it wide enough.',
+    'Wide enough for two Sloppymon. Not wide enough for my big ideas.',
+  ),
+  wayfarer(
+    'trail-09-vi',
+    'Picnicker Vi',
+    'lass',
+    [187.8, -76.2, 0.14],
+    [
+      ['Oddish', 15],
+      ['Bellsprout', 16],
+    ],
+    'The closer we get to the power lines, the more the leaves stand up. Ready, you two?',
+    'Leaves down. I think they were listening to you by the end.',
+  ),
+  wayfarer(
+    'trail-rock-rusk',
+    'Hiker Rusk',
+    'hiker',
+    [201.1, -84.6, -0.27],
+    [
+      ['Machop', 15],
+      ['Geodude', 16],
+    ],
+    'If the echo answers once, it’s the rock. Twice, it’s my team answering the challenge.',
+    'That last echo was me laughing. We needed a match like that.',
+  ),
+  wayfarer(
+    'trail-rock-wynn',
+    'Camper Wynn',
+    'youngster',
+    [212.1, -71.4, 2.08],
+    [
+      ['Cubone', 16],
+      ['Slowpoke', 16],
+    ],
+    'Cubone taps the path with its bone. Slowpoke takes all day to answer. Let’s try a faster call.',
+    'Well, one of them heard the starter. The other is still a very good camping partner.',
+  ),
+  wayfarer(
+    'trail-rock-foss',
+    'Hiker Foss',
+    'hiker',
+    [215.1, -57.3, 1.25],
+    [['Onix', 17]],
+    'I thought the arch had a new ledge this morning. Then my Onix yawned.',
+    'Back to sleep already. If anyone asks, that ledge has a name.',
+  ),
+  wayfarer(
+    'trail-10-cora',
+    'Hiker Cora',
+    'hiker',
+    [218.5, -46.6, -1.22],
+    [
+      ['Machop', 16],
+      ['Cubone', 16],
+    ],
+    'Out of the tunnel at last. A battle in daylight will tell me whether my eyes have adjusted.',
+    'They have. I saw the move perfectly; I was simply a beat late.',
+  ),
+  wayfarer(
+    'trail-10-tam',
+    'Camper Tam',
+    'youngster',
+    [214.9, -32.4, 1.44],
+    [
+      ['Ickatchu', 16],
+      ['Sandshrew', 16],
+    ],
+    'Ickatchu likes these power lines. Sandshrew keeps all four feet firmly below them.',
+    'Two good instincts. Next time I need to pick which one to follow.',
+  ),
+  wayfarer(
+    'trail-plant-coil',
+    'Technician Coil',
+    'scientist',
+    [192.4, -64.3, -1.89],
+    [
+      ['Magnemite', 15],
+      ['Voltorb', 16],
+    ],
+    'Magnemite pulls north even when I turn the compass. A live opponent is a much better test.',
+    'The needle points north again. The look on Magnemite’s face points to a day off.',
+  ),
+  wayfarer(
+    'trail-plant-wynnell',
+    'Engineer Wynnell',
+    'scientist',
+    [187.3, -50.1, 2],
+    [
+      ['Voltorb', 16],
+      ['Magnemite', 17],
+    ],
+    'The switchyard is quiet. I can finally hear the little click before Voltorb rolls.',
+    'There it is again. It makes that same click when it’s pleased with a battle.',
+  ),
+  // Routes 8 and 7 • the gamblers' road between Lavender and Celadon.
+  wayfarer(
+    'trail-08-ames',
+    'Gambler Ames',
+    'gentleman',
+    [173, -12.6, 0.32],
+    [
+      ['Growlithe', 16],
+      ['Vulpix', 16],
+    ],
+    'Both sides of my lucky coin show a flame. Saves an awful lot of deciding.',
+    'Two flames and not a spark of luck. Perhaps I need a different coin.',
+  ),
+  wayfarer(
+    'trail-08-una',
+    'Lass Una',
+    'lass',
+    [186.1, -10.6, -3.02],
+    [
+      ['Meowth', 16],
+      ['Clefairy', 17],
+    ],
+    'Meowth cleans its whiskers before every match. That means you have about three seconds.',
+    'It is washing the other side now. That is how I know the match is over.',
+  ),
+  wayfarer(
+    'trail-07-orson',
+    'Gambler Orson',
+    'gentleman',
+    [100.5, -8.3, -0.05],
+    [
+      ['Poliwag', 16],
+      ['Horsea', 17],
+    ],
+    'In town it costs a coin to play. Out here my Water types only want your best opening move.',
+    'A good opening and a better finish. Worth stepping outside for.',
+  ),
+  wayfarer(
+    'trail-07-joss',
+    'Biker Joss',
+    'hiker',
+    [110.3, -7.8, -0.05],
+    [
+      ['Grimer', 16],
+      ['Koffing', 17],
+    ],
+    'That oil mark isn’t from my chain. Grimer, off the road. We’ve got company.',
+    'The road is clean. My pride needs a little work.',
+  ),
+  // Routes 16–18 • Cycling Road, with Bird Keepers where it drops to sea level.
+  wayfarer(
+    'trail-16-rivet',
+    'Biker Rivet',
+    'hiker',
+    [32.6, 1.2, 1.57],
+    [
+      ['Koffing', 17],
+      ['Grimer', 18],
+    ],
+    'We tried ringing for that Snorlax. My bell wore out before its nap did. Race my team instead.',
+    'You move a lot quicker than the scenery here, especially the sleeping scenery.',
+  ),
+  wayfarer(
+    'trail-16-eve',
+    'Biker Eve',
+    'hiker',
+    [33.2, 10.3, 1.57],
+    [
+      ['Machop', 18],
+      ['Koffing', 18],
+    ],
+    'I oil the chain. Machop works the pump. Koffing is strictly not in charge of tyre pressure.',
+    'All three of us could use a breather after that.',
+  ),
+  wayfarer(
+    'trail-17-redge',
+    'Biker Redge',
+    'hiker',
+    [37.9, 33.9, -1.62],
+    [
+      ['Grimer', 18],
+      ['Grimer', 18],
+    ],
+    'Twin tracks down the verge. One for each Grimer. See if you can tell them apart.',
+    'You can tell them apart. I still use two different coloured lids for their food.',
+  ),
+  wayfarer(
+    'trail-17-lyn',
+    'Biker Lyn',
+    'hiker',
+    [33.2, 64.7, 1.52],
+    [
+      ['Koffing', 18],
+      ['Weezing', 19],
+    ],
+    'I can tell the wind off the sea from a change in my team. Today it smells like a battle.',
+    'Wind’s turned. Do yourself a favour and stand on this side of Weezing.',
+  ),
+  wayfarer(
+    'trail-17-mack',
+    'Cue Ball Mack',
+    'blackbelt',
+    [47.4, 90.6, -1.35],
+    [
+      ['Mankey', 18],
+      ['Machop', 19],
+    ],
+    'Anyone can let gravity do the work on this hill. My pair like to earn their speed.',
+    'You earned yours. I think we’ll walk the bikes back up.',
+  ),
+  wayfarer(
+    'trail-18-ori',
+    'Bird Keeper Ori',
+    'bugcatcher',
+    [45.2, 113.8, 2.11],
+    [
+      ['Spearow', 18],
+      ['Doduo', 19],
+    ],
+    'Three beaks, two birds, one whistle. Let’s see if I can get a clean start.',
+    'The left head wanted another turn. The right head has accepted the result.',
+  ),
+  wayfarer(
+    'trail-18-bree',
+    'Bird Keeper Bree',
+    'bugcatcher',
+    [54.1, 122.6, 2.82],
+    [['Fearow', 20]],
+    'Fearow can ride the air off those bicycle wheels. No one has to pedal for this bout.',
+    'It came down as lightly as it went up. That part I can still be proud of.',
+  ),
+  // Routes 12–15 • dry banks, not the narrow boardwalks over the channel.
+  wayfarer(
+    'trail-12-len',
+    'Fisherman Len',
+    'fisher',
+    [212.4, 3, 1.53],
+    [
+      ['Goldeen', 17],
+      ['Poliwag', 18],
+    ],
+    'Hold the rod for me? Better idea: I’ll put it down and you can take the other side.',
+    'Still no bite. Never mind; that was the best thing I landed today.',
+  ),
+  wayfarer(
+    'trail-12-min',
+    'Fisherman Min',
+    'fisher',
+    [220.3, 10.5, -1.94],
+    [
+      ['Tentacool', 18],
+      ['Krabby', 18],
+    ],
+    'I tie little bells to my line. Krabby rings them when it feels like battling.',
+    'Hear that little ring? It likes you. It only rings twice when it wants a rematch.',
+  ),
+  wayfarer(
+    'trail-12-finch',
+    'Bird Keeper Finch',
+    'bugcatcher',
+    [200.9, 43.7, 0.75],
+    [
+      ['Pidgey', 18],
+      ['Pidgeotto', 19],
+    ],
+    'Where the planks meet the bank, the breeze lifts. My birds practice taking turns in it.',
+    'The youngster settled right behind Pidgeotto. It learned something out here.',
+  ),
+  wayfarer(
+    'trail-13-dove',
+    'Bird Keeper Dove',
+    'bugcatcher',
+    [199.8, 61.1, -1.57],
+    [
+      ['Spearow', 18],
+      ["Farfetch'd", 19],
+    ],
+    'One brings me twigs. One brings a leek and insists on keeping it. Shall we compare styles?',
+    'No, you can’t have the leek either. I have been asking all week.',
+  ),
+  wayfarer(
+    'trail-13-reed',
+    'Fisherman Reed',
+    'fisher',
+    [188.7, 75.3, 0.79],
+    [
+      ['Shellder', 18],
+      ['Horsea', 19],
+    ],
+    'I know where the water changes from sweet to salt. My two partners met right on that line.',
+    'Different waters, same team. A good lesson for the next time I cast.',
+  ),
+  wayfarer(
+    'trail-14-tern',
+    'Bird Keeper Tern',
+    'bugcatcher',
+    [175.2, 96.2, -2.68],
+    [
+      ['Doduo', 19],
+      ['Pidgeotto', 19],
+    ],
+    'Doduo follows Pidgeotto’s shadow. Watch the ground as well as the sky.',
+    'Both heads looked up when you moved. I liked that trick.',
+  ),
+  wayfarer(
+    'trail-14-val',
+    'Biker Val',
+    'hiker',
+    [167, 92.7, 0.46],
+    [
+      ['Koffing', 19],
+      ['Grimer', 19],
+    ],
+    'The marsh got into the gears. I’m stuck till they dry. My partners have no such excuse.',
+    'What do you know? The gears are dry. Thanks for the company.',
+  ),
+  wayfarer(
+    'trail-15-robin',
+    'Bird Keeper Robin',
+    'bugcatcher',
+    [99.6, 112.2, 0],
+    [
+      ['Pidgeotto', 19],
+      ['Fearow', 20],
+    ],
+    'I never need a weather vane. Those two always land facing the wind. Today they’re facing you.',
+    'They’ve turned back into the breeze. Fair weather for the rest of your walk.',
+  ),
+  wayfarer(
+    'trail-15-may',
+    'Picnicker May',
+    'lass',
+    [94.4, 120.5, 3.14],
+    [
+      ['Nidorina', 19],
+      ['Oddish', 19],
+      ['Meowth', 20],
+    ],
+    'My team has been carrying the picnic for miles. Let’s put everything down for a match.',
+    'Nidorina carried the sandwiches perfectly. Meowth carried the empty wrappers.',
+  ),
+  // The public Safari approach, not battles against animals in the reserve.
+  wayfarer(
+    'trail-safari-elm',
+    'Bird Keeper Elm',
+    'bugcatcher',
+    [81.4, 82.6, 1.14],
+    [
+      ['Doduo', 19],
+      ["Farfetch'd", 20],
+    ],
+    'Leave the wild ones to their lunch. These are my own partners, and they know this exercise.',
+    'Watch the reeds past the road. Anything you see there can go about its day.',
+  ),
+  wayfarer(
+    'trail-safari-ren',
+    'Camper Ren',
+    'youngster',
+    [76.9, 89.1, 1.14],
+    [
+      ['Nidorino', 19],
+      ['Parasect', 20],
+    ],
+    'Out on this path we practice with our own teams. Inside the reserve my battle belt stays packed.',
+    'That’s enough practice for us. I’d like to see one Sloppymon today that never sees me.',
+  ),
+  // Sea routes • Fuchsia's launch and Cinnabar's NE and north banks. No one is spawned afloat
+  // or stranded on Seafoam; Pallet's opening walk is not ambushed by a late-game team.
+  wayfarer(
+    'trail-19-nami',
+    'Swimmer Nami',
+    'swimmer',
+    [65.6, 137.3, 1.62],
+    [
+      ['Staryu', 21],
+      ['Shellder', 22],
+    ],
+    'First drill is on the shore. If I drop my whistle in the sea, Shellder claims it.',
+    'There’s my whistle. Shell shut tight again. We may be training by hand signals tomorrow.',
+  ),
+  wayfarer(
+    'trail-19-kai',
+    'Swimmer Kai',
+    'swimmer',
+    [78, 142, -1.52],
+    [
+      ['Tentacool', 22],
+      ['Horsea', 22],
+    ],
+    'See how the foam runs sideways? Horsea and I turn across it. Want to see the turn on land?',
+    'Without the current it’s all timing. Yours was better.',
+  ),
+  wayfarer(
+    'trail-20-pearl',
+    'Swimmer Pearl',
+    'swimmer',
+    [9, 188.5, 0.71],
+    [
+      ['Shellder', 22],
+      ['Seel', 23],
+    ],
+    'Seel brought a cold pebble all the way from Seafoam. I’ll hold it while we battle.',
+    'The stone is warm already. Seel still wants it back.',
+  ),
+  wayfarer(
+    'trail-20-cove',
+    'Swimmer Cove',
+    'swimmer',
+    [15.3, 193.8, -2.43],
+    [
+      ['Staryu', 23],
+      ['Tentacruel', 24],
+    ],
+    'I count strokes between the islands. For you I’ll count turns from this dry patch.',
+    'Fewer turns than strokes. Good thing we put our feet down for that one.',
+  ),
+  wayfarer(
+    'trail-21-june',
+    'Swimmer June',
+    'swimmer',
+    [0.5, 189.7, -1.57],
+    [
+      ['Goldeen', 23],
+      ['Poliwhirl', 24],
+    ],
+    'North is a long swim. A warm-up on the island will do my partners good.',
+    'Poliwhirl is raring to go. I may need another minute on the bank.',
+  ),
+  wayfarer(
+    'trail-21-ned',
+    'Fisherman Ned',
+    'fisher',
+    [-8.4, 190.3, 1.57],
+    [
+      ['Magikarp', 22],
+      ['Gyarados', 24],
+    ],
+    'Same rod, same water, very different catches. Best take a step back for the second one.',
+    'I liked Magikarp just as well before it grew up. It still comes when I tap the bucket.',
+  ),
+  // Route 22 can be visited on the first trip to Viridian. Keep it friendly up to the badge road.
+  wayfarer(
+    'trail-22-perri',
+    'Lass Perri',
+    'lass',
+    [-53.3, 36.5, 2.68],
+    [['Nidoran♀', 5]],
+    'I can see the League slopes from here. Today one good match this side of the gate will do.',
+    'The mountain can wait. Come back through here when you have a badge to show us.',
+  ),
+  wayfarer(
+    'trail-22-lou',
+    'Youngster Lou',
+    'youngster',
+    [-63.5, 23.9, -0.52],
+    [
+      ['Mankey', 6],
+      ['Spearow', 5],
+    ],
+    'Mankey won’t let me climb that road without practice. Will you be our practice partner?',
+    'It pointed back to Viridian. Fine. We’ll start with one badge.',
+  ),
+  // Route 23 and Victory Road • mixed type coverage, then teams a step below Lorelei's ace.
+  wayfarer(
+    'trail-23-jade',
+    'Cooltrainer Jade',
+    'ace',
+    [-76.5, 15.1, 1.7],
+    [
+      ['Vulpix', 25],
+      ['Ivysaur', 26],
+    ],
+    'The badge case says you know eight types of gym. It doesn’t say which partner you lead with.',
+    'Now I know. I should have thought about what came after it.',
+  ),
+  wayfarer(
+    'trail-23-pax',
+    'Blackbelt Pax',
+    'blackbelt',
+    [-71.6, -1.8, -1.47],
+    [
+      ['Machoke', 26],
+      ['Hitmonlee', 27],
+    ],
+    'My students count kicks. I count the quiet breath before one. Take your place.',
+    'You moved during that breath. One more thing to teach the students.',
+  ),
+  wayfarer(
+    'trail-23-vesper',
+    'Cooltrainer Vesper',
+    'ace',
+    [-81.6, -15, 2],
+    [
+      ['Raichu', 26],
+      ['Sandslash', 27],
+      ['Vaporeon', 27],
+    ],
+    'I swapped the order after every badge. This is the team order I’d take through the League door.',
+    'Eight badges and I have changed my mind a ninth time. Thank you.',
+  ),
+  wayfarer(
+    'trail-victory-alden',
+    'Cooltrainer Alden',
+    'ace',
+    [-89.9, -26.3, 2.51],
+    [
+      ['Nidoqueen', 27],
+      ['Ninetales', 28],
+    ],
+    'In here I give no commands until both partners stop hearing the echo. Ready now?',
+    'Ninetales heard you better than me. A clear signal matters more than a loud one.',
+  ),
+  wayfarer(
+    'trail-victory-uma',
+    'Cooltrainer Uma',
+    'ace',
+    [-98.2, -41.4, 1.82],
+    [
+      ['Cloyster', 27],
+      ['Kadabra', 28],
+      ['Rapidash', 28],
+    ],
+    'A shell, a spoon and a flying mane. I built this team around three very different speeds.',
+    'There was a fourth speed: the turn you waited. I didn’t allow for it.',
+  ),
+  wayfarer(
+    'trail-victory-silas',
+    'Cooltrainer Silas',
+    'ace',
+    [-97.3, -51.8, 1.28],
+    [
+      ['Persian', 27],
+      ['Exeggutor', 28],
+      ['Charizard', 29],
+    ],
+    'Last bend. I want to know my team can handle one last change of plan before we go in.',
+    'That was the check we needed. When the doors open, I hope we both walk through.',
+  ),
+];

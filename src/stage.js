@@ -3,8 +3,8 @@
 /** Where everyone stands, as [x, z] in metres from the middle of the stage. The camera looks
  * from the south (+z), so the player's side is on the left. */
 export const spots = {
-  a: [-1.54, 0.66], // the player's Pokémon
-  b: [1.68, -0.67], // the opponent's Pokémon
+  a: [-1.54, 0.66], // the player's Sloppymon
+  b: [1.68, -0.67], // the opponent's Sloppymon
   red: [-3.1, -1.64],
   trainer: [3.78, -2.45],
 };
@@ -26,7 +26,7 @@ export function stageAt(x, z, yaw) {
   };
 }
 /** Chooses how to turn the stage for a fight where the player stands at x, z. The opponent's
- * Pokémon should appear in the direction `heading` (radians, 0 is south, as a facing). `judge`
+ * Sloppymon should appear in the direction `heading` (radians, 0 is south, as a facing). `judge`
  * scores a stage from 0 to `full`; the stage is turned in steps of 20° to either side, all the
  * way round, until one scores `full`, and the best one found is returned otherwise. */
 export function chooseStage(x, z, heading, judge, full) {

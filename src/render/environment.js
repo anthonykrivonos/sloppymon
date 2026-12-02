@@ -4,13 +4,23 @@
 // redraws of the field, no readback, no PMREM allocation or material recompilation at dusk.
 import * as T from 'three';
 import { skyGLSL, cloudGLSL, skyUniforms, setSky } from './sky.js';
+import { roomPortalsGLSL, portalUniforms, setPortals } from './room-light.js';
+import { cloudPhase } from './weather.js';
 const uvVertex = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const capture = `varying vec2 vUv;uniform vec3 bounce,cloudLight;uniform float clock,room,lamps;
 ${skyGLSL}
 ${cloudGLSL}
+${roomPortalsGLSL}
+#ifdef AIR_PLATE
+layout(location=1) out highp vec4 air;
+#endif
 void main(){float az=(vUv.x-.5)*6.2831853,el=(vUv.y-.5)*3.14159265;
  vec3 d=vec3(cos(el)*cos(az),sin(el),cos(el)*sin(az));
- vec4 weather=d.y>-.045?skyWeather(d,clock,cloudLight,skyTint(d)):vec4(0.,0.,0.,1.);
+ vec3 clearSky=d.y>-.045?skyTint(d):skyHaze;
+ #ifdef AIR_PLATE
+ air=vec4(clearSky,1.);
+ #endif
+ vec4 weather=d.y>-.045?skyWeather(d,clock,cloudLight,clearSky):vec4(0.,0.,0.,1.);
  vec3 sky=weather.rgb;
  vec3 terrain=bounce*(.81+.19*max(0.,dot(d.xz,skyLamp.xz)));
  vec3 c=mix(terrain,sky,smoothstep(-.045,.035,d.y));
@@ -23,9 +33,11 @@ void main(){float az=(vUv.x-.5)*6.2831853,el=(vUv.y-.5)*3.14159265;
   float windowPane=step(t.x,min(t.y,t.z))*step(d.x,0.)*(1.-smoothstep(.98,1.04,abs(hit.y-.2)))*(1.-smoothstep(1.44,1.5,abs(hit.z+.35)));
   windowPane*=smoothstep(.03,.07,abs(hit.z+.35))*smoothstep(.025,.05,abs(hit.y-.2));
   float practical=ceiling*(1.-smoothstep(.18,.23,abs(abs(hit.x)-bounds.x*.38)))*(1.-smoothstep(1.45,1.55,abs(hit.z)));
+  if(room<1.5){windowPane=max(windowAt(d,windowA,planeA),windowAt(d,windowB,planeB));
+   practical=hasFixture>.5?smoothstep(.995,.9992,dot(d,fixtureAt)):ceiling*.045;}
   vec3 stone=mix(vec3(.33,.325,.30),vec3(.17,.14,.115),floorLit);
   c=stone*(.18+.62*lamps+.15*cloudLight)+ceiling*vec3(.13)*lamps;
-  c=mix(c,sky*1.18,windowPane)+practical*vec3(3.9,3.55,3.0)*lamps;
+  c=mix(c,sky*(room<1.5?2.65:1.18),windowPane)+practical*vec3(3.9,3.55,3.0)*lamps;
  }
  gl_FragColor=vec4(max(c,vec3(0.)),weather.a);}`;
 const prefilter = `varying vec3 ray;varying float rough;uniform sampler2D photo;uniform float photoWidth;
@@ -122,7 +134,7 @@ export function installProbe(scene, kind, low, sample) {
     minFilter: T.LinearFilter,
     magFilter: T.LinearFilter,
   };
-  const photo = new T.WebGLRenderTarget(width, width / 2, options),
+  const photo = new T.WebGLRenderTarget(width, width / 2, { ...options, count: room ? 1 : 2 }),
     target = new T.WebGLRenderTarget(3 * Math.max(face, 112), 4 * face, options);
   photo.texture.generateMipmaps = true;
   photo.texture.minFilter = T.LinearMipmapLinearFilter;
@@ -131,8 +143,13 @@ export function installProbe(scene, kind, low, sample) {
   target.texture.name = `Kanto ${kind} radiance`;
   scene.environment = target.texture;
   (scene.userData.look ??= {}).radianceMap = photo.texture;
+  if (!room) {
+    scene.userData.look.clearAir = photo.textures[1];
+    photo.textures[1].wrapS = T.RepeatWrapping;
+  }
   const u = {
     ...skyUniforms(),
+    ...portalUniforms(),
     bounce: { value: new T.Color() },
     cloudLight: { value: new T.Color() },
     clock: { value: 0 },
@@ -140,6 +157,7 @@ export function installProbe(scene, kind, low, sample) {
     lamps: { value: 1 },
   };
   const first = new T.Mesh(new T.PlaneGeometry(2, 2), material(uvVertex, capture, u));
+  if (!room) first.material.defines = { AIR_PLATE: 1 };
   first.frustumCulled = false;
   const second = new T.Mesh(
     atlas(face),
@@ -152,9 +170,11 @@ export function installProbe(scene, kind, low, sample) {
   second.frustumCulled = false;
   const camera = new T.Camera(),
     prior = scene.onBeforeRender;
+  const eye = new T.Vector3(Infinity, 0, 0);
   let hour = NaN,
     wind = NaN,
     strength = NaN,
+    sourcePlan = null,
     context = null,
     canvas = null;
   const refresh = () => {
@@ -165,6 +185,16 @@ export function installProbe(scene, kind, low, sample) {
     const local = sample(),
       look = room && !local.explicit ? seenOutside.get(r) || local : local;
     if (!room) seenOutside.set(r, look);
+    else if (local.explicit) {
+      const seen = seenOutside.get(r);
+      local.skyClock = seen?.skyClock ?? 40;
+      const anchor = (local.skyEye ??= new T.Vector3());
+      if (seen?.skyEye) anchor.copy(seen.skyEye);
+      cloudPhase(local, anchor.x, anchor.y, anchor.z, local.skyClock);
+    }
+    const indoor = scene.userData.look,
+      plan = room === 1 ? indoor.roomPlan : null;
+    if (room === 1) indoor.roomExposure?.(look);
     const h = look.seconds || 0,
       t = look.skyClock || 0,
       l = room ? (scene.userData.look?.lampLevel ?? 1) : 1;
@@ -172,7 +202,9 @@ export function installProbe(scene, kind, low, sample) {
       r.getContext() === context &&
       Math.abs(h - hour) < (low ? 6 : 1.6) &&
       Math.abs(t - wind) < (low ? 12 : 4) &&
-      l === strength
+      l === strength &&
+      sourcePlan === plan &&
+      (!look.skyEye || eye.distanceToSquared(look.skyEye) < (low ? 36 : 9))
     )
       return;
     context = r.getContext();
@@ -181,14 +213,18 @@ export function installProbe(scene, kind, low, sample) {
       canvas = r.domElement;
       canvas.addEventListener('webglcontextrestored', refresh);
     }
+    if (look.skyEye) eye.copy(look.skyEye);
     hour = h;
     wind = t;
     strength = l;
+    sourcePlan = plan;
+    if (room === 1) setPortals(u, plan);
     const type = r.extensions.has('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType;
-    photo.texture.type = target.texture.type = type;
+    for (const tex of photo.textures) tex.type = type;
+    target.texture.type = type;
     setSky(u, look, look.haze);
     u.clock.value = t;
-    u.cloudLight.value.copy(look.level).multiplyScalar(1.12);
+    u.cloudLight.value.copy(look.clearLevel || look.level).multiplyScalar(1.12);
     u.bounce.value.setRGB(0.13, 0.125, 0.085).multiply(look.level);
     u.lamps.value = l;
     const prev = r.getRenderTarget(),
@@ -215,6 +251,8 @@ export function installProbe(scene, kind, low, sample) {
       o.geometry.dispose();
       o.material.dispose();
     }
+    if (!room && scene.userData.look.clearAir === photo.textures[1])
+      scene.userData.look.clearAir = null;
     photo.dispose();
     target.dispose();
     scene.removeEventListener('dispose', dispose);

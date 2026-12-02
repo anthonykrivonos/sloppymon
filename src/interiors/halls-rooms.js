@@ -1,6 +1,6 @@
 // The halls of fights in every other room. Silph Co. has its own, for Jessie and James; any
 // other building gets a hall in the colours and with a few of the things of its room, so that a
-// fight which starts in the Pokémon Tower is not fought in a gym.
+// fight which starts in the Sloppymon Tower is not fought in a gym.
 import { PI, TAU, arc, roundRect } from './kit.js';
 import { FLOOR, ink, planks } from './shell.js';
 import { hallShell, field, rings, bag, HW } from './hallkit.js';
@@ -15,6 +15,7 @@ import {
   pokeball,
   floorBall,
   wallBall,
+  windowN,
   WHITE,
 } from './props.js';
 import { logo, rocketBanner, lift, vaultDoor, warp } from './silph.js';
@@ -22,6 +23,7 @@ import { grave, wisp } from './tower.js';
 import { scar, crack, ivy } from './mansion.js';
 import { masonry } from './gymkit.js';
 import { candle } from './gym-fuchsia.js';
+import { shoji } from './fittings.js';
 
 /** Silph Co., held by Team Rocket: the president's floor, with the city in its window. */
 export function silphHall(r) {
@@ -39,8 +41,9 @@ export function silphHall(r) {
   });
   // the field: the company's blue carpet, its mark in the middle
   field(r, {
-    fill: '#3f74b5',
-    inner: '#4a80c0',
+    stock: 'linen',
+    fill: '#526d85',
+    inner: '#57748d',
     edge: '#2f5f9a',
     rim: 0.26,
     line: '#dfeaf5',
@@ -62,66 +65,7 @@ export function silphHall(r) {
   );
 
   // the window over Saffron
-  const wx = 3.4,
-    y0 = 1.3,
-    y1 = 3.5,
-    wz = north + 0.05,
-    top = ink('#7fc8ff', 'raw', 1.2),
-    low = ink('#e6f6ff', 'raw', 1.3);
-  r.box(ink(WHITE, 'south'), 0, y0 - 0.08, north + 0.03, wx * 2 + 0.16, y1 - y0 + 0.16, 0.06, {
-    r: 0.02,
-  });
-  r.wall(
-    top,
-    [
-      [-wx, y0],
-      [wx, y0],
-      [wx, y1],
-      [-wx, y1],
-    ],
-    wz + 0.012,
-    { m: 'glow', cols: [low, low, top, top] },
-  );
-  [
-    [-3.1, 0.9, 1.3],
-    [-2.3, 0.7, 1.8],
-    [-1.6, 0.6, 1.0],
-    [-0.9, 0.8, 1.6],
-    [0, 0.9, 0.9],
-    [0.8, 0.6, 1.9],
-    [1.5, 0.8, 1.2],
-    [2.3, 0.7, 1.7],
-    [3.05, 0.6, 1.0],
-  ].forEach(([x, w, h], i) => {
-    r.wall(
-      ink(['#9db8d6', '#b6cbe2', '#89a7ca'][i % 3], 'raw', 1.1),
-      [
-        [x - w / 2, y0],
-        [Math.min(wx, x + w / 2), y0],
-        [Math.min(wx, x + w / 2), y0 + h],
-        [x - w / 2, y0 + h],
-      ],
-      wz + 0.014,
-      { m: 'glow' },
-    );
-    for (let j = 0; j < Math.floor(h / 0.3) - 1; j++)
-      r.wall(
-        ink('#f4fbff', 'raw', 1.5),
-        [
-          [x - w / 2 + 0.1, y0 + 0.24 + j * 0.3],
-          [Math.min(wx, x + w / 2) - 0.1, y0 + 0.24 + j * 0.3],
-          [Math.min(wx, x + w / 2) - 0.1, y0 + 0.32 + j * 0.3],
-          [x - w / 2 + 0.1, y0 + 0.32 + j * 0.3],
-        ],
-        wz + 0.016,
-        { m: 'glow' },
-      );
-  });
-  for (let i = 1; i < 5; i++)
-    r.box(ink(WHITE, 'south'), -wx + (i * wx * 2) / 5, y0, north + 0.07, 0.06, y1 - y0, 0.04, {
-      r: 0,
-    });
-  r.glow(ink('#dff3ff', 'raw'), 0, 2.4, north + 0.2, 3.6, { k: 0.1, rz: 1.8 });
+  windowN(r, 0, 2.4, 6.8, 2.2, { z: north, outlook: 2, bars: 5, cross: false, frame: '#8e9b9a' });
 
   // the president's desk before it, the Master Ball on its stand
   r.floor(
@@ -224,7 +168,6 @@ const LOOKS = {
     tiles: { size: 1, cols: ['#d9cfea', '#cabfe0'], grout: '#a999cc' },
     court: { fill: '#b9a9dc', inner: '#c7b9e5', edge: '#54428a', line: '#f3eaff' },
     trim: ['#54428a', '#f3eaff', '#8f79c9'],
-    light: '#e9dcff',
   },
   department: {
     wall: { upper: '#fff8e8', dado: '#bfe6c9', rail: '#4fae6a', base: '#2f8f52', cap: '#4fae6a' },
@@ -272,15 +215,7 @@ const DRESS = {
       candle(r, s * 1.5, -5.8);
       candle(r, s * 8.9, -4.3);
     }
-    for (const x of [-7.6, -4.6, 4.6, 7.6])
-      wisp(r, x, 2.35, north, { fire: ['#b08cff', '#d9c2ff', '#ffffff'] });
-    for (const [x, z, rx, rz] of [
-      [-6.0, -6.3, 3.2, 1.0],
-      [5.6, -6.2, 3.4, 1.0],
-      [0.3, -6.8, 2.4, 0.8],
-      [8.1, -3.0, 1.6, 1.4],
-    ])
-      r.glow(ink('#efe6ff', 'raw'), x, FLOOR + 0.03, z, rx, { face: 'up', k: 0.34, rz });
+    for (const x of [-7.6, -4.6, 4.6, 7.6]) wisp(r, x, 2.35, north);
   },
   mansion(r) {
     const north = r.north;
@@ -308,6 +243,7 @@ const DRESS = {
   },
   dojo(r) {
     const north = r.north;
+    for (const x of [-6.03, -3.59, 3.59, 6.03]) shoji(r, x, north, 1.34, 2.2, 1.94);
     // timber posts and a beam before the plaster, the scroll, heavy bags, a drum
     for (let i = 0; i <= 8; i++)
       r.box(ink('#5f4230', 'south'), -HW + i * 2.4, 1.35, north + 0.05, 0.16, 4.05, 0.1, {
@@ -377,6 +313,13 @@ const lookOf = (b) =>
           ? b.kind
           : 'plain';
 
+/** The air of that hall: the colour of its far wall, and a mist where the room has one. */
+export function roomAir(b) {
+  const kind = lookOf(b);
+  return kind === 'tower'
+    ? { wall: LOOKS.tower.wall.upper, near: 5, far: 46 }
+    : { wall: LOOKS[kind].wall.upper };
+}
 /** A hall for a fight in any other building `b`: its colours, its floor, a few of its things. */
 export function roomHall(r, b) {
   const kind = lookOf(b),
@@ -386,10 +329,13 @@ export function roomHall(r, b) {
     wall: look.wall,
     stripes: look.stripes,
     tiles: look.tiles,
-    light: look.light,
   });
   if (look.planks) planks(r, { x0: -HW, x1: HW, z0: north, z1: 10, ...look.planks });
-  field(r, { ...look.court, plate: look.trim });
+  field(r, {
+    stock: kind === 'dojo' ? 'tatami' : look.planks ? 'linen' : 'tile',
+    ...look.court,
+    plate: look.trim,
+  });
   floorBall(r, 0, 0, 1.05, { y: FLOOR + 0.008 });
   // every such hall: the ball on the far wall between two lamps, and plants in the corners
   if (kind !== 'dojo') {
@@ -399,7 +345,6 @@ export function roomHall(r, b) {
       b: 0.03,
     });
     wallBall(r, 0, 2.35, north + 0.072, 0.8);
-    r.glow(ink('#fff0cf', 'raw'), 0, 2.35, north + 0.02, 2.2, { k: 0.16 });
   }
   for (const s of [-1, 1]) {
     // (wall lamps half as large again as in a room: they hang twice as far from the camera)

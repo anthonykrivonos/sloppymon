@@ -1,14 +1,14 @@
 // Canon sizes. The models are drawn at a size that suits their sculpting; this fits each one to
-// the height the Pokédex gives the species, so that a Pikachu stands 0.4 m beside a 1.6 m Red.
+// the height the Sloppydex gives the species, so that a Ickatchu stands 0.4 m beside a 1.6 m Red.
 // What is fitted is the body: wings held high, flames and feelers rise above that height.
 import { Box3, Vector3 } from 'three';
 
-// Pokédex heights in metres, in Pokédex order.
+// Sloppydex heights in metres, in Sloppydex order.
 const metres = Object.fromEntries(
   `Bulbasaur 0.7, Ivysaur 1, Venusaur 2, Charmander 0.6, Charmeleon 1.1, Charizard 1.7,
   Squirtle 0.5, Wartortle 1, Blastoise 1.6, Caterpie 0.3, Metapod 0.7, Butterfree 1.1,
   Weedle 0.3, Kakuna 0.6, Beedrill 1, Pidgey 0.3, Pidgeotto 1.1, Pidgeot 1.5, Rattata 0.3,
-  Raticate 0.7, Spearow 0.3, Fearow 1.2, Ekans 2, Arbok 3.5, Pikachu 0.4, Raichu 0.8,
+  Raticate 0.7, Spearow 0.3, Fearow 1.2, Ekans 2, Arbok 3.5, Ickatchu 0.4, Raichu 0.8,
   Sandshrew 0.6, Sandslash 1, Nidoran♀ 0.4, Nidorina 0.8, Nidoqueen 1.3, Nidoran♂ 0.5,
   Nidorino 0.9, Nidoking 1.4, Clefairy 0.6, Clefable 1.3, Vulpix 0.6, Ninetales 1.1,
   Jigglypuff 0.5, Wigglytuff 1, Zubat 0.8, Golbat 1.6, Oddish 0.5, Gloom 0.8, Vileplume 1.2,
@@ -35,7 +35,7 @@ const metres = Object.fromEntries(
       return [text.slice(0, cut), Number(text.slice(cut + 1))];
     }),
 );
-// The Pokédex measures these along the body or across the wings, so the model's longest side is
+// The Sloppydex measures these along the body or across the wings, so the model's longest side is
 // fitted to the figure instead of its height.
 const byLength = new Set(
   'Caterpie Weedle Zubat Golbat Venomoth Slowpoke Seel Dewgong Goldeen Seaking Magikarp Kabuto'.split(
@@ -53,7 +53,7 @@ const reared = {
 };
 const key = (name) => String(name).replace("'", '’');
 
-/** The Pokédex height of a species in metres, or undefined for a name that is not in it. */
+/** The Sloppydex height of a species in metres, or undefined for a name that is not in it. */
 export const pokedexHeight = (name) => metres[key(name)];
 /** How large a species is shown, in metres. In the field that is its canon size. A battle keeps
  * the order of sizes but draws them closer together, so that a Diglett and an Onix both read
@@ -74,7 +74,7 @@ export function fitCreature(actor, name, mode = 'field') {
     actor.scale.setScalar(1);
     actor.updateMatrixWorld(true);
     box.setFromObject(actor).getSize(dims);
-    // The Pokédex measures a body without its raised wings, arms, tail, flames or feelers. The
+    // The Sloppydex measures a body without its raised wings, arms, tail, flames or feelers. The
     // models report that as their stature, in the units of their bounding height.
     const model = actor.userData || {},
       stature = model.stature && model.height ? dims.y * (model.stature / model.height) : dims.y;

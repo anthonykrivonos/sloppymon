@@ -1,7 +1,7 @@
 // Shops and public rooms of the towns: the Bike Shop, the Game Corner and its Prize Exchange,
 // the diner, the hotel.
 import { Room, PI, TAU, arc, roundRect, sheer } from './kit.js';
-import { shell, tiles, planks, ink, FLOOR } from './shell.js';
+import { shell, tiles, planks, ink, dye, FLOOR } from './shell.js';
 import {
   plant,
   sofa,
@@ -13,11 +13,15 @@ import {
   picture,
   pool,
   pokeball,
+  shelfBall,
   vase,
   WHITE,
   DARK,
 } from './props.js';
 import { stairwell } from './homes.js';
+import { lift, vaultDoor, rocketBanner } from './silph.js';
+import { arrow, stop } from './gym-viridian.js';
+import { fighters } from './trainers.js';
 
 const RED = '#e8483f',
   GOLD = '#f2c14e',
@@ -53,10 +57,10 @@ function till(r, x, y, z) {
 function bike(r, x, z, col, ry = 0) {
   r.at(x, 0, z, ry, () => {
     const R = 0.34,
-      f = ink(col),
+      f = dye('enamel', col),
       wheel = (wx) => {
         r.lathe(
-          ink('#3d424e'),
+          dye('rubber', '#343739'),
           wx,
           R + 0.03,
           0,
@@ -70,7 +74,7 @@ function bike(r, x, z, col, ry = 0) {
           { seg: 22, rx: PI / 2 },
         );
         r.lathe(
-          ink(STEEL),
+          dye('brushed', STEEL),
           wx,
           R + 0.03,
           0,
@@ -82,12 +86,20 @@ function bike(r, x, z, col, ry = 0) {
           ],
           { seg: 22, rx: PI / 2, m: 'gloss' },
         );
-        for (let i = 0; i < 6; i++)
+        for (let i = 0; i < 20; i++)
           r.rod(
-            ink(STEEL),
-            [wx, R + 0.03, 0],
-            [wx + Math.cos(i * 1.047) * (R - 0.04), R + 0.03 + Math.sin(i * 1.047) * (R - 0.04), 0],
-            0.006,
+            dye('brushed', STEEL),
+            [
+              wx + 0.035 * Math.cos((i * TAU) / 20 + 0.6),
+              R + 0.03 + 0.035 * Math.sin((i * TAU) / 20 + 0.6),
+              i % 2 ? 0.019 : -0.019,
+            ],
+            [
+              wx + Math.cos((i * TAU) / 20) * (R - 0.04),
+              R + 0.03 + Math.sin((i * TAU) / 20) * (R - 0.04),
+              0,
+            ],
+            0.003,
             { seg: 3, cap: false },
           );
         r.ball(ink(STEEL), wx, R + 0.03, 0, 0.035, 0.035, 0.05, { seg: 6, rings: 4, m: 'gloss' });
@@ -108,7 +120,7 @@ function bike(r, x, z, col, ry = 0) {
     r.rod(ink(IRON), [0.33, 1.02, -0.24], [0.33, 1.02, 0.24], 0.018, { seg: 6 });
     for (const s of [-1, 1])
       r.rod(ink(IRON), [0.33, 1.02, s * 0.24], [0.26, 1.02, s * 0.27], 0.022, { seg: 6 });
-    r.slab(ink(IRON), -0.25, 0.9, 0, 0.3, 0.06, 0.14, { cr: 0.05, r: 0.025, bottom: true });
+    r.slab(dye('hide', IRON), -0.25, 0.9, 0, 0.3, 0.06, 0.14, { cr: 0.05, r: 0.025, bottom: true });
     r.cyl(ink(STEEL), -0.08, 0.36, -0.05, 0.085, 0.02, { rx: PI / 2, seg: 10, b: 0, m: 'gloss' });
     r.rod(ink(IRON), [-0.08, 0.36, 0.06], [0.04, 0.22, 0.1], 0.012, { seg: 4 });
     r.box(ink(IRON), 0.07, 0.2, 0.12, 0.1, 0.025, 0.07, { r: 0.008 });
@@ -297,7 +309,10 @@ function slot(r, x, z, col, i) {
         m: 'glow:blink',
       });
   });
-  r.box(ink(IRON), x, 0.7, z + 0.34, 0.5, 0.05, 0.1, { r: 0.02 });
+  // Coin return and a rolled anti-spill lip below the reels.
+  r.box(dye('rubber', '#303436'), x, 0.25, z + 0.31, 0.42, 0.12, 0.021, { r: 0.008 });
+  r.box(dye('brushed', '#969b98'), x, 0.24, z + 0.344, 0.45, 0.024, 0.095, { r: 0.008 });
+  r.box(dye('brushed', IRON), x, 0.7, z + 0.34, 0.5, 0.05, 0.1, { r: 0.014 });
   r.rod(ink(STEEL), [x + 0.46, 0.9, z + 0.1], [x + 0.52, 1.25, z + 0.16], 0.018, {
     seg: 5,
     m: 'gloss',
@@ -312,7 +327,8 @@ function slot(r, x, z, col, i) {
   r.solid(x, z, 0.86, 0.62);
 }
 /** The Rocket Game Corner. */
-export function gameCorner() {
+export function gameCorner(b, floor = 1) {
+  if (floor === 2) return hideout();
   const r = new Room(),
     north = -5.3,
     hw = 7;
@@ -401,14 +417,7 @@ export function gameCorner() {
       [0.18, -0.5],
     ]);
   });
-  r.company(
-    'Rocket grunt',
-    'rocket',
-    5.0,
-    -4.3,
-    -0.5,
-    'I am guarding this poster. I mean, I like this poster. Go and play the machines.',
-  );
+  r.fighter(fighters('hideout').guard, 5.0, -4.3, -0.5);
   r.company(
     'Gambler',
     'gentleman',
@@ -425,14 +434,11 @@ export function gameCorner() {
     PI,
     'I came in for an hour. My Poliwag has learned to pull the lever for me. That was a mistake.',
   );
-  r.use(
-    'Look behind the poster',
-    5.7,
-    north,
-    'Poster',
-    'Behind the poster, a switch. It clicks. Somewhere under the floor a door grinds open, and shut again.',
-    { reach: 1.9, h: 3.4 },
-  );
+  // Behind the poster, a switch; behind the switch, the stairs down.
+  r.stairs('Press the switch behind the poster', 5.7, north, 2, [6.1, -2.0], {
+    reach: 1.9,
+    h: 3.4,
+  });
   r.use(
     'Play the machine',
     -1.9,
@@ -487,17 +493,17 @@ export function prizeCorner() {
     [
       '#b98cd9',
       'Abra',
-      'A Poké Ball on velvet. The card says ABRA. It has teleported out of its case twice this week.',
+      'A Sloppy Ball on velvet. The card says ABRA. It has teleported out of its case twice this week.',
     ],
     [
       '#ffb3c8',
       'Clefairy',
-      'A Poké Ball with a pink ribbon. The card says CLEFAIRY, and somebody has drawn a moon on it.',
+      'A Sloppy Ball with a pink ribbon. The card says CLEFAIRY, and somebody has drawn a moon on it.',
     ],
     [
       '#59b8f5',
       'Porygon',
-      'A Poké Ball under two locks. The card says PORYGON. The price has more figures than the card has room for.',
+      'A Sloppy Ball under two locks. The card says PORYGON. The price has more figures than the card has room for.',
     ],
   ];
   prizes.forEach(([c, name, text], i) => {
@@ -520,7 +526,9 @@ export function prizeCorner() {
     r.box(ink('#8a5f3c'), 0, 0.9 + j * 0.55, north + 0.2, 8.4, 0.05, 0.36, { r: 0.012 });
     for (let i = 0; i < 16; i++) {
       const x = -3.9 + i * 0.52;
-      if ((i + j) % 3 === 0) pokeball(r, x, 1.06 + j * 0.55, north + 0.2, 0.1, { seg: 8 });
+      // Reserves sit against the back wall, behind the counter. Keep the three display
+      // pieces fully assembled, not eleven extra sets of hinges and bezels on this rack.
+      if ((i + j) % 3 === 0) shelfBall(r, x, 0.951 + j * 0.55, north + 0.2, 0.1, '#b22b2e');
       else
         r.cyl(
           ink(['#e8483f', '#f2c14e', '#59b8f5', '#b56fc4'][(i + j) % 4]),
@@ -870,7 +878,7 @@ export function hotel() {
     5.6,
     -2.2,
     'Stairs',
-    'Red carpet, brass rods, and a sign: “Rooms 1–21. Quiet after nine, please: Pokémon are sleeping.”',
+    'Red carpet, brass rods, and a sign: “Rooms 1–21. Quiet after nine, please: Sloppymon are sleeping.”',
     { reach: 1.4, h: 2.5 },
   );
   pool(r, 0, -1.2, 2.8, '#fff0c4', 0.1);
@@ -878,4 +886,115 @@ export function hotel() {
   return done(r, { x: 0, z: -3.85 }, hw, north, [
     { x: 0, z: (north - 2.48) / 2, w: 4.6, d: -2.48 - north },
   ]);
+}
+
+/** Under the Game Corner: Team Rocket's hideout, behind the switch behind the poster. */
+function hideout() {
+  const r = new Room(),
+    north = -5.3,
+    hw = 7,
+    who = fighters('hideout'),
+    wall = { upper: '#b3bcc7', dado: '#7d8896', rail: '#e8323f', base: '#3d4450', cap: '#b3bcc7' };
+  shell(r, { w: hw * 2, north, h: 5.0, dadoH: 1.15, wall });
+  tiles(r, {
+    x0: -hw,
+    x1: hw,
+    z0: north,
+    z1: 6.6,
+    size: 1,
+    cols: ['#d3d8de', '#c3c9d1'],
+    grout: '#8e99a6',
+  });
+  stairwell(r, 5.2, hw, north, -2.9, 5.0, wall, 1, { to: 1 });
+  r.stairs('Go back up', 6.1, -2.7, 1, [5.9, -3.4], { h: 2.6 });
+  // the far wall: the lift, the boss's door, the mark of the team between them
+  lift(r, -3.9, north);
+  vaultDoor(r, 3.0, north);
+  rocketBanner(r, -1.3, 1.5, 4.0, north, 1.2);
+  rocketBanner(r, 0.6, 1.5, 4.0, north, 1.2);
+  // a track of the plates that spin whoever steps on them (switched off, like the lights)
+  for (let x = -4.5; x <= 2.5; x += 1) arrow(r, x, 2.5, 'E');
+  for (let z = 1.5; z >= -0.5; z -= 1) arrow(r, 3.5, z, 'N');
+  stop(r, 3.5, 2.5);
+  stop(r, 3.5, -1.5);
+  // crates, sacks of coins from upstairs, a table for counting them
+  for (const [x, z] of [
+    [-5.8, -3.6],
+    [-5.9, 3.6],
+    [1.9, -4.5],
+  ]) {
+    for (const [dx, y, w] of [
+      [0, 0, 0.9],
+      [0.95, 0, 0.9],
+      [0.45, 0.87, 0.8],
+    ]) {
+      r.box(ink('#c9a26b'), x + dx, y, z, w, w * 0.96, w, { r: 0.03 });
+      r.wall(
+        ink('#e8323f', 'south'),
+        arc(x + dx, y + w * 0.5, w * 0.2, 0, TAU, 14),
+        z + w / 2 + 0.004,
+      );
+    }
+    r.shadow(x + 0.45, z, 2.0, 1.0, { a: 0.3 });
+    r.solid(x + 0.45, z, 1.95, 1.0);
+  }
+  table(r, -1.6, -1.2, 2.0, 1.0, 0.72, { top: '#8e99a6' });
+  for (let i = 0; i < 5; i++)
+    r.cyl(
+      ink('#f2c14e'),
+      -2.2 + i * 0.28,
+      0.74,
+      -1.2 + (i % 2) * 0.16,
+      0.09,
+      0.03 + (i % 3) * 0.04,
+      {
+        seg: 10,
+        b: 0.008,
+        m: 'gloss',
+      },
+    );
+  for (const [x, z] of [
+    [-3.2, -1.0],
+    [-3.5, -1.5],
+  ]) {
+    r.ball(ink('#c9b28a'), x, 0.3, z, 0.34, 0.32, 0.3, { seg: 10, rings: 6 });
+    r.cyl(ink('#a8905f'), x, 0.56, z, 0.1, 0.12, { seg: 8, b: 0.02 });
+    r.blot(x, z, 0.36, { a: 0.26 });
+    r.solid(x, z, 0.6, 0.6);
+  }
+  r.fighter(who['rocket-1'], -3.6, 0.9, 0.6);
+  r.fighter(who['rocket-2'], 0.6, -2.9, 0);
+  r.fighter(who['rocket-3'], 4.7, 1.0, -0.9);
+  r.use(
+    'Try the door',
+    3.0,
+    north,
+    'The boss’s office',
+    'Locked. A note is pinned to it: “Gone to see about a gym. Touch nothing. — G.”',
+    {
+      h: 2.9,
+    },
+  );
+  r.use(
+    'Look at the coins',
+    -1.6,
+    -1.2,
+    'Counting table',
+    'Stacks of Game Corner coins, sorted by how badly they are bent. The machines upstairs do not pay out by accident.',
+    { reach: 1.6, h: 1.4 },
+  );
+  r.use(
+    'Call the lift',
+    -3.9,
+    north,
+    'Lift',
+    'It wants a key. Scratched into the plate: “LIFT KEY — ask the one who drops things.”',
+    { h: 2.9 },
+  );
+  pool(r, 0, 0.5, 3.4, '#e6eefc', 0.07, 2.4);
+  return {
+    obj: r.build(),
+    solids: r.solids,
+    bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
+  };
 }

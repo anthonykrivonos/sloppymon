@@ -4,6 +4,7 @@
 // also reflect when their images are available; offscreen banks come from the terrain survey.
 import * as T from 'three';
 import { field } from './ground.js';
+import { beamUniforms, beamGLSL, columnGLSL } from './weather.js';
 import { skyGLSL, skyUniforms, setSky } from './sky.js';
 import { sunShadowGLSL } from './shadows.js';
 import { bankUniforms, bankTrace, registerWater } from './water-view.js';
@@ -33,6 +34,8 @@ ${skyGLSL}
 #include <fog_pars_fragment>
 #include <bsdfs>
 #include <lights_pars_begin>
+${columnGLSL}
+${beamGLSL}
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${sunShadowGLSL()}
@@ -52,7 +55,7 @@ void main(){vec2 p=vSea.xz,uv=landUV(p);float t=clock;
  #define WAVE(D,F,S,A) slope+=D*(cos(dot(p,D)*F+t*S+2.1*drift.r)*A*F);
  WAVE(vec2(.80,.60),1.35,1.35,.027) WAVE(vec2(-.56,.83),2.38,1.82,.015) WAVE(vec2(.22,-.975),4.95,2.61,.008)
  slope+=(drift.gr-.5)*.15+(chop.gr-.5)*.12;slope*=mix(.68,1.,smoothstep(0.,.8,depth))/(1.+dist*.013);
- vec3 N=normalize(vec3(-slope.x,1.,-slope.y));float lit=sunShadow();vec3 H=normalize(V+glintAt);
+ vec3 N=normalize(vec3(-slope.x,1.,-slope.y));float lit=sunShadow()*weatherSun(vSea);vec3 H=normalize(V+glintAt);
  float nv=max(.001,dot(N,V)),mirror=.0204+.9796*pow(1.-nv,5.);vec3 R=reflect(-V,N);R.y=max(.003,R.y);R=normalize(R);
  vec3 sky=hasProbe>.5?textureLod(probePhoto,vec2(atan(R.z,R.x)*.15915494+.5,asin(R.y)*.31830989+.5),1.1).rgb:skyTint(R);
  vec3 image=sky;if(mirror>.027){image=reflectedBank(R,image);${low ? '' : 'image=shoreImage(vSea+vec3(0.,.035,0.),R,image);'}}
@@ -82,6 +85,7 @@ export function makeWater(survey, scene = null, low = false) {
     ...T.UniformsUtils.merge([T.UniformsLib.lights, T.UniformsLib.fog]),
     ...skyUniforms(),
     ...bankUniforms(),
+    ...beamUniforms(),
     heights: { value: survey.heights },
     detail: { value: survey.detail },
     landMap: { value: survey.colour },
@@ -115,8 +119,8 @@ export function makeWater(survey, scene = null, low = false) {
       u.hasProbe.value = look.radianceMap ? 1 : 0;
       setSky(u, look, haze);
       u.glintAt.value.copy(look.glowAt);
-      u.keyTone.value.copy(look.key);
-      u.levelLight.value.copy(look.level);
+      u.keyTone.value.copy(look.clearKey || look.key);
+      u.levelLight.value.copy(look.clearLevel || look.level);
     },
   };
 }

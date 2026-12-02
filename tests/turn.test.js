@@ -11,7 +11,7 @@ import { beatSeconds, impact, lead, script, showBeat, breakout, BALL } from '../
 const half = () => 0.5;
 
 test('a beat lasts long enough to act it out and to read its line', () => {
-  const hit = { kind: 'move', result: 'hit', text: 'Pikachu used Thunderbolt. Pidgey lost 12 HP.' },
+  const hit = { kind: 'move', result: 'hit', text: 'Ickatchu used Thunderbolt. Pidgey lost 12 HP.' },
     long = { kind: 'text', text: 'x'.repeat(400) },
     short = { kind: 'text', text: 'Go!' };
   expect(beatSeconds(hit)).toBeGreaterThanOrEqual(1);
@@ -68,7 +68,7 @@ test('the plates follow the turn beat by beat and end where the rules ended', ()
   });
   const game = createGame();
   game.flags.dex = true;
-  game.party = [createMonster('Pikachu', 40)];
+  game.party = [createMonster('Ickatchu', 40)];
   interact(game, 'test-turn-lass');
   const shown = { party: structuredClone(game.party), battle: structuredClone(game.battle) },
     r = battleAction(game, { type: 'move', index: 0 }, half);

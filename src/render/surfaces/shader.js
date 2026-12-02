@@ -5,7 +5,8 @@ import * as T from 'three';
 import { atlas, volume, LAYER } from './patterns.js';
 import { fadeNearCamera } from '../../dissolve.js';
 import { built } from './joinery.js';
-import { device, narrowDevice } from './quality.js';
+import { device, narrowDevice, noCoats } from './quality.js';
+import { pictureTags } from '../optics.js';
 
 const vary = /* glsl */ `
  varying vec4 sfPlace; // object-space metres, glow
@@ -35,6 +36,12 @@ const vertex = /* glsl */ `
  sfViewFlow=vec3(0.);
  if(sfKind==S_fur || sfKind==S_hair || sfKind==S_feathers || sfKind==S_cloth)sfViewFlow=sfModel*(sfFlow/sfScale);
  sfData=vec4(surf.yzw,0.);
+ #ifdef SF_MIST_ACTOR
+   if(sfKind==S_mist){
+     sfData.w=sfMistRadius.x*dot(sfScale,vec3(.33333333));
+     sfFacing.x=sfMistRadius.y; // unused projection normal for gas: relative, rest-space radius
+   }
+ #endif
  #ifdef SF_COAT
    // Any prefix of this low-discrepancy sequence samples the whole depth of the coat. Reducing
    // instance count therefore thins it, without a sudden haircut or a per-mesh uniform upload.
@@ -55,6 +62,9 @@ const fragment = /* glsl */ `
  uniform highp sampler3D sfSolid;
  uniform highp sampler2DArray sfAtlas;
  uniform float sfNight, sfLow;
+ #ifdef SF_MIST_ACTOR
+ uniform float sfMistCheap;
+ #endif
  float sfDetail;
  // Local coordinates in real metres. An ellipsoid has no privileged UV meridian. Project the
  // comb into three charts and blend their readings, not their UVs; the back and crown have no seam.
@@ -203,11 +213,33 @@ const living = /* glsl */ `
      rough=.28-.17*finish+.024*gel.r;sfReflect=1.;spec=.054;
      sfWrap=.92;sfThin=.22+.5*(1.-sfData.z);sfBlood=vec3(.94,.8,1.);
    }else if(sfKind==S_mist){
-     float len=sfSize(.075);vec4 billow=sfGrain(p,len);float fine=sfGrain(p,len*.37).r;
+     float len=sfSize(.075);
+     vec4 billow=sfGrain(p,len);float fine=sfGrain(p,len*.37).r;
      float density=smoothstep(.13,.87,billow.r*.66+fine*.34);
-     float cover=clamp((.16+.77*density)*smoothstep(.005,.70,nv),.0,.97);
-     float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-     if(dither>cover)discard;
+     #ifdef SF_MIST_ACTOR
+     if(sfMistCheap<.5 && sfData.w>0.){
+       // A broad rest-space core, or an authored solid lid, keeps its opaque surface
+       // including the tangent edge: peripheral curls behind it must stay behind
+       // under rotation. Everything else blends only its scattering colour over that depth.
+       float radius=clamp(sfData.w/len,.60,32.);
+       bool core=sfData.z>.98 || sfFacing.x>=.25;
+       #ifdef SF_VAPOUR
+         if(core)discard;
+         float incidence=clamp(nv,0.,1.);
+         // Integrated, tapered column density vanishes at the proxy's edge. No screen
+         // coordinates, random per-frame offsets, clock or history buffer.
+         float column=radius*(.06+.24*density)*incidence*(.31+.69*incidence)*smoothstep(.04,.85,incidence);
+         diffuseColor.a=1.-exp(-column);
+       #else
+         if(!core)discard;
+       #endif
+     }else
+     #endif
+     {
+       float cover=clamp((.16+.77*density)*smoothstep(.005,.70,nv),.0,.97);
+       float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+       if(dither>cover)discard;
+     }
      albedo*=.61+.44*density;rough=1.;spec=0.;sfWrap=1.;sfThin=.78;sfBlood=vec3(1.);
    }else if(sfKind==S_ember){
      float len=sfSize(.041);vec4 gas=sfGrain(p*vec3(1.,.36,1.),len);
@@ -293,7 +325,14 @@ const fallback = /* glsl */ `
 export function fieldMaterial(
   label,
   kinds,
-  { shell = false, sight = false, double = false, room = false } = {},
+  {
+    shell = false,
+    sight = false,
+    double = false,
+    room = false,
+    actor = false,
+    vapour = false,
+  } = {},
 ) {
   const mat = new T.MeshStandardMaterial({
     name: 'Surfaces · ' + label,
@@ -301,18 +340,37 @@ export function fieldMaterial(
     roughness: 0.9,
     metalness: 0,
     side: double ? T.DoubleSide : T.FrontSide,
+    alphaToCoverage: sight,
   });
+  if (vapour) {
+    mat.transparent = true;
+    mat.depthWrite = false;
+    mat.blending = T.CustomBlending;
+    mat.blendSrc = T.SrcAlphaFactor;
+    mat.blendDst = T.OneMinusSrcAlphaFactor;
+    mat.blendSrcAlpha = T.ZeroFactor;
+    mat.blendDstAlpha = T.OneFactor;
+  }
   mat.defaultAttributeValues = {
     color: [1, 1, 1],
     surf: [0, 0, 0.5, 1],
     flow: [0, 0, 0],
     glow: [0],
     sfClear: [1e4],
+    sfMistRadius: [0, 0],
   };
   const night = { value: 0 },
-    low = { value: 0 };
+    low = { value: 0 },
+    cheap = { value: 0 };
   mat.onBeforeRender = (r, scene) => {
     low.value = narrowDevice() || device(r).soft ? 1 : 0;
+    if (actor) cheap.value = low.value || noCoats() ? 1 : 0;
+    if (vapour) {
+      // The HDR alpha is a material/focus tag, not opacity. The canvas used by the Sloppydex,
+      // on the other hand, composites over a real DOM background and needs source-over alpha.
+      mat.blendSrcAlpha = pictureTags.value ? T.ZeroFactor : T.OneFactor;
+      mat.blendDstAlpha = pictureTags.value ? T.OneFactor : T.OneMinusSrcAlphaFactor;
+    }
     const look = scene.userData.look;
     night.value = Math.min(
       1,
@@ -330,9 +388,11 @@ export function fieldMaterial(
       sfAtlas: { value: atlas() },
       sfNight: night,
       sfLow: low,
+      sfMistCheap: cheap,
     });
     s.vertexShader =
       (shell ? '#define SF_COAT\n#undef USE_INSTANCING\n' : '') +
+      (actor ? '#define SF_MIST_ACTOR\nattribute vec2 sfMistRadius;\n' : '') +
       defs +
       vary +
       'attribute vec4 surf; attribute vec3 flow; attribute float glow;\n' +
@@ -340,6 +400,8 @@ export function fieldMaterial(
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vertex);
     s.fragmentShader =
       (shell ? '#define SF_COAT\n' : room ? '#define SF_ROOM\n' : '') +
+      (actor ? '#define SF_MIST_ACTOR\n' : '') +
+      (vapour ? '#define SF_VAPOUR\n' : '') +
       defs +
       vary +
       s.fragmentShader
@@ -359,6 +421,6 @@ export function fieldMaterial(
     if (sight) fadeNearCamera(s, 1.4, 4.2, true);
   };
   mat.customProgramCacheKey = () =>
-    `field-surfaces:${shell ? 'coat' : room ? 'room' : 'base'}:${sight ? 'sight' : 'solid'}`;
+    `field-surfaces:${shell ? 'coat' : room ? 'room' : vapour ? 'vapour' : actor ? 'actor' : 'base'}:${sight ? 'sight' : 'solid'}`;
   return mat;
 }

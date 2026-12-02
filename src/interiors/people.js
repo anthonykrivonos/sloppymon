@@ -60,7 +60,7 @@ const CENTER = {
     [
       'lass',
       'Lass',
-      'Mr. Fuji takes in Pokémon that have nobody left. He keeps a house in town for them.',
+      'Mr. Fuji takes in Sloppymon that have nobody left. He keeps a house in town for them.',
     ],
   ],
   celadon: [
@@ -80,7 +80,7 @@ const CENTER = {
     [
       'ace',
       'Trainer',
-      'They say the rarest Pokémon in the Safari Zone run the moment they hear a twig snap.',
+      'They say the rarest Sloppymon in the Safari Zone run the moment they hear a twig snap.',
     ],
   ],
   saffron: [
@@ -92,7 +92,7 @@ const CENTER = {
     [
       'psychic',
       'Psychic',
-      'Sabrina knew I would lose before I had chosen my first Pokémon. Bugs unsettle her team, they say.',
+      'Sabrina knew I would lose before I had chosen my first Sloppymon. Bugs unsettle her team, they say.',
     ],
   ],
   cinnabar: [
@@ -124,7 +124,7 @@ const MART = {
   viridian: [
     'lass',
     'Lass',
-    'Poké Balls first, Potions second. That is the whole secret of a first journey.',
+    'Sloppy Balls first, Potions second. That is the whole secret of a first journey.',
   ],
   pewter: [
     'hiker',
@@ -144,7 +144,7 @@ const MART = {
   lavender: [
     'channeler',
     'Channeler',
-    'I only came in for incense. They sell Potions and Poké Balls. No incense.',
+    'I only came in for incense. They sell Potions and Sloppy Balls. No incense.',
   ],
   celadon: [
     'beauty',
@@ -169,7 +169,7 @@ const MART = {
 };
 const person = ([role, name, text], x, z, rot) => ({ name, role, x, z, rot, text });
 
-/** The two trainers resting in a town's Pokémon Center. */
+/** The two trainers resting in a town's Sloppymon Center. */
 export function centerGuests(town, shop = false) {
   const pair = CENTER[town] || CENTER.viridian;
   // Where the League's Center has its shop counter, the second trainer waits by the door.
@@ -178,7 +178,7 @@ export function centerGuests(town, shop = false) {
     shop ? person(pair[1], 3.9, 2.9, -0.7) : person(pair[1], 5.25, 1.0, -PI / 2),
   ];
 }
-/** The shopper in a town's Poké Mart. */
+/** The shopper in a town's Sloppy Mart. */
 export function martGuests(town) {
   return [person(MART[town] || MART.viridian, 0.6, -2.95, PI)];
 }

@@ -1,9 +1,11 @@
-// The Pokémon Mansion on Cinnabar: a ruin. Cracked walls, broken columns, a great stair with
+// The Sloppymon Mansion on Cinnabar: a ruin. Cracked walls, broken columns, a great stair with
 // steps missing, the statues with their secret switches, and the journals left on the tables.
 import { Room, PI, TAU, arc, dice } from './kit.js';
 import { shell, tiles, ink, FLOOR } from './shell.js';
 import { doormat, pool, bookcase, table, column } from './props.js';
 import { statue, rock } from './gymkit.js';
+import { stairwell } from './homes.js';
+import { fighters } from './trainers.js';
 
 const PLASTER = '#e9dfd0',
   BRICK = '#c07a5e',
@@ -22,9 +24,16 @@ export function scar(r, x, y, z, s, seed) {
       y + Math.sin(a) * s * (0.45 + rnd() * 0.4),
     ]);
   }
-  r.wall(ink(BRICK, 'south'), pts, z + 0.004, { concave: true });
-  for (let j = -1; j <= 1; j++)
-    r.panel(ink('#a5644b', 'south'), x, y + j * s * 0.3, s * 0.9, 0.02, z + 0.006);
+  r.wall(ink(BRICK, 'south'), pts, z + 0.004, { concave: true, stock: 'brick' });
+  // The broken plaster edge casts a narrow lip around the recessed brickwork.
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i],
+      b = pts[(i + 1) % pts.length];
+    r.rod(ink('#b5a994'), [a[0], a[1], z + 0.012], [b[0], b[1], z + 0.012], 0.011 * s, {
+      seg: 5,
+      stock: 'plaster',
+    });
+  }
   let cx = x + s * 0.5,
     cy = y + s * 0.3;
   for (let i = 0; i < 5; i++) {
@@ -71,12 +80,13 @@ export function crack(r, x, z, len, a, seed) {
 // An open journal on a stand, its pages lit.
 function journal(r, x, y, z, ry = 0) {
   r.at(x, y, z, ry, () => {
-    r.box(ink('#6b3f35'), 0, 0, 0, 0.56, 0.03, 0.4, { r: 0.008, rx: 0.25 });
+    r.box(ink('#6b3f35'), 0, 0, 0, 0.56, 0.03, 0.4, { r: 0.008, rx: 0.25, stock: 'hide' });
     for (const s of [-1, 1]) {
       r.box(ink('#fff6dc'), s * 0.135, 0.03, 0.005, 0.25, 0.02, 0.36, {
         r: 0.006,
         rx: 0.25,
         rz: -s * 0.08,
+        stock: 'paper',
       });
       for (let i = 0; i < 4; i++)
         r.box(
@@ -122,7 +132,7 @@ export function ivy(r, x, z, h, seed, face) {
         0.035,
         s * 1.1,
         s * 0.8,
-        { seg: 8, rings: 5, rx: rnd() * 3 },
+        { seg: 8, rings: 5, rx: rnd() * 3, stock: 'leaf' },
       );
     else
       r.ball(
@@ -133,12 +143,12 @@ export function ivy(r, x, z, h, seed, face) {
         s * 0.8,
         s * 1.1,
         0.035,
-        { seg: 8, rings: 5, rz: rnd() * 3 },
+        { seg: 8, rings: 5, rz: rnd() * 3, stock: 'leaf' },
       );
   }
 }
 
-/** The Pokémon Mansion. */
+/** The Sloppymon Mansion. */
 export function mansion() {
   const r = new Room(),
     north = -5.3,
@@ -447,7 +457,7 @@ export function mansion() {
     -5.4,
     -1.6,
     'Journal',
-    'Midsummer. Deep in a far jungle we met a Pokémon that no register holds: small, quick, the colour of dawn. We have named it Mew.',
+    'Midsummer. Deep in a far jungle we met a Sloppymon that no register holds: small, quick, the colour of dawn. We have named it Mew.',
     { reach: 1.5, h: 1.4 },
   );
   r.use(
@@ -471,22 +481,19 @@ export function mansion() {
     [5.9, -3.9],
     [-1.75, 3.9],
   ])
-    r.use(
-      'Examine the statue',
-      x,
-      z,
-      'Statue',
-      'A stone Pokémon with ruby eyes. Its tongue is a switch. You press it: far off something heavy slides, and stops.',
-      { reach: 1.5, h: 1.8 },
-    );
-  r.use(
-    'Look up the stairs',
-    0,
-    -2.4,
-    'The great stair',
-    'Half the steps have fallen through. From the dark above comes a slow dripping.',
-    { reach: 1.5, h: 2.4 },
-  );
+    // the switch in the east statue opens the stair down to the laboratory
+    if (x > 5) r.stairs('Press the statue’s switch', x, z, 3, [6.1, -2.0], { h: 1.8 });
+    else
+      r.use(
+        'Examine the statue',
+        x,
+        z,
+        'Statue',
+        'A stone Sloppymon with ruby eyes. Its tongue is a switch. You press it: far off something heavy slides, and stops.',
+        { reach: 1.5, h: 1.8 },
+      );
+  // Half the steps of the great stair have fallen through; the other half still carry.
+  r.stairs('Climb the great stair', 0, -2.4, 2, [0.2, -2.2], { h: 2.4 });
   r.use(
     'Look at the chandelier',
     0.7,
@@ -499,6 +506,204 @@ export function mansion() {
   return {
     obj: r.build(),
     npc: { x: -1.6, z: -1.3 },
+    solids: r.solids,
+    bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
+  };
+}
+
+const WALLS = { upper: PLASTER, dado: '#b3a49a', rail: '#7d6e66', base: '#5f524d', cap: PLASTER };
+// A burnt-out bed frame, tipped against whatever is behind it.
+function wreck(r, x, z, ry) {
+  r.at(x, 0, z, ry, () => {
+    r.box(ink('#5f524d'), 0, 0.12, 0, 1.1, 0.14, 2.0, { r: 0.03, rx: 0.06 });
+    r.box(ink('#4a403c'), 0, 0.1, -0.95, 1.1, 0.8, 0.1, { r: 0.03 });
+    r.box(ink('#8a7d76'), 0.1, 0.26, 0.1, 0.8, 0.1, 1.3, { r: 0.04, ry: 0.15 });
+    r.shadow(0, 0, 1.2, 2.0, { a: 0.3 });
+    r.solid(0, 0, 1.2, 2.0);
+  });
+}
+/** The other floors of the mansion: 2 the rooms upstairs, 3 the laboratory under the house. */
+export function mansionFloor(n) {
+  const r = new Room(),
+    north = -5.3,
+    hw = 7,
+    who = fighters('mansion'),
+    cellar = n === 3;
+  shell(r, {
+    w: hw * 2,
+    north,
+    h: 5.0,
+    dadoH: 1.2,
+    wall: cellar
+      ? { upper: '#c9c3cf', dado: '#8f8a9a', rail: '#5f5a6a', base: '#4a4654', cap: '#c9c3cf' }
+      : WALLS,
+    stripes: cellar ? undefined : { col: '#ded2c0', step: 1.4, width: 0.7, top: 0.6 },
+  });
+  r.rect(ink('#8a7466', 'up'), 0, 0.65, hw * 2, 11.9, FLOOR - 0.012);
+  tiles(r, {
+    x0: -hw,
+    x1: hw,
+    z0: north,
+    z1: 6.6,
+    size: 1,
+    cols: cellar ? ['#cfcbd6', '#bfbac8'] : ['#ded5c8', '#cfc4b5'],
+    grout: cellar ? '#8f8a9a' : '#a89b8c',
+    skip: cellar
+      ? undefined
+      : (x, z) =>
+          [
+            [-4.5, 2.5],
+            [3.5, 1.5],
+            [4.5, 1.5],
+            [-1.5, -1.5],
+          ].some(([gx, gz]) => Math.abs(x - gx) < 0.1 && Math.abs(z - gz) < 0.1),
+  });
+  if (!cellar) {
+    // the head of the great stair: a gap in the floor behind a broken rail
+    r.rect(ink('#2b2330', 'raw'), 0, north + 1.0, 3.0, 1.9, FLOOR + 0.004, { m: 'glow' });
+    for (const x of [-1.6, -0.5, 0.6, 1.6])
+      r.cyl(ink(WOOD), x, 0, north + 2.05, 0.05, 0.9 - (x === 0.6 ? 0.5 : 0), { seg: 6, b: 0 });
+    r.rod(ink(WOOD), [-1.6, 0.9, north + 2.05], [0, 0.9, north + 2.05], 0.04, { seg: 6 });
+    r.solid(-1.0, north + 1.0, 1.3, 2.1);
+    r.solid(1.2, north + 1.0, 0.9, 2.1);
+    r.stairs('Go down the great stair', 0.2, north + 2.2, 1, [0, -1.6], { h: 1.6 });
+    scar(r, -4.6, 2.9, north, 1.1, 5);
+    scar(r, 3.8, 2.2, north, 0.9, 9);
+    crack(r, -2.5, 1.5, 3.0, 0.4, 4);
+    crack(r, 3.0, -0.5, 2.6, 2.2, 7);
+    ivy(r, 5.9, north, 3.6, 6);
+    ivy(r, -hw, 1.5, 3.0, 8, 1);
+    wreck(r, -5.6, -3.4, 0.2);
+    wreck(r, 5.4, -3.0, -0.35);
+    bookcase(r, 3.6, north + 0.24, 2.4, 2.1, { wood: WOOD, seed: 12 });
+    table(r, -3.4, 1.2, 1.7, 0.9, 0.72, { top: WOOD });
+    journal(r, -3.4, 0.76, 1.2, 0.3);
+    r.fighter(who.burglar, 2.6, 1.6, -0.6);
+    r.fighter(who.scientist, -1.2, -1.2, 0.4);
+    r.company(
+      'Growlithe',
+      'Growlithe',
+      4.9,
+      3.4,
+      -2.2,
+      'A Growlithe is asleep in what is left of an armchair. One ear follows you across the room.',
+    );
+    r.use(
+      'Read the journal',
+      -3.4,
+      1.2,
+      'Journal',
+      'The page for February: “She has had a child. We call the newborn after her, with a number.” The ink has run.',
+      { reach: 1.5, h: 1.5 },
+    );
+    r.use(
+      'Look at the bed',
+      5.4,
+      -3.0,
+      'Burnt bed',
+      'Whoever slept here left in a hurry, and something large went out through the wall after them.',
+      { reach: 1.7, h: 1.3 },
+    );
+  } else {
+    // the laboratory: the great tank, burst from within; consoles; the key they left behind
+    stairwell(r, 5.2, hw, north, -2.9, 5.0, WALLS, 1, { to: 1 });
+    r.stairs('Go back up', 6.1, -2.7, 1, [4.6, -2.7], { h: 2.6 });
+    r.puck(ink('#5f5a6a'), 0, 0, -3.3, 1.5, 0.3, { r: 0.05, seg: 24 });
+    r.lathe(
+      ink('#bfe9f2'),
+      0,
+      0.3,
+      -3.3,
+      [
+        [1.25, 0],
+        [1.25, 1.2, 's'],
+        [1.1, 1.75, 's'],
+        [0.75, 1.5, 's'],
+        [0.95, 0.9, 's'],
+        [1.05, 0],
+      ],
+      { seg: 28, a0: 0.5, a1: 4.9, stock: 'clear' },
+    );
+    r.puck(ink('#5f5a6a'), 0, 3.3, -3.3, 1.5, 0.35, { r: 0.05, seg: 24, bottom: true });
+    for (const a of [0.9, 2.2, 4.0, 5.4])
+      r.rod(
+        ink('#4a4654'),
+        [Math.cos(a) * 1.4, 0.3, -3.3 + Math.sin(a) * 1.4],
+        [Math.cos(a) * 1.4, 3.3, -3.3 + Math.sin(a) * 1.4],
+        0.05,
+        { seg: 6 },
+      );
+    for (const [x, z, s] of [
+      [1.9, -2.2, 0.16],
+      [2.4, -1.6, 0.1],
+      [1.2, -1.4, 0.12],
+      [-2.0, -1.9, 0.09],
+      [0.4, -1.1, 0.07],
+    ])
+      r.box(ink('#d9f2f7'), x, 0.04, z, s * 2, 0.02, s * 1.4, { r: 0, ry: x * 2, m: 'gloss' });
+    r.glow(ink('#bfe9f2', 'raw'), 0, FLOOR + 0.05, -2.6, 2.6, { face: 'up', k: 0.16 });
+    r.shadow(0, -3.3, 3.0, 3.0, { a: 0.3, r: 1.4 });
+    r.solid(0, -3.3, 3.0, 3.0);
+    for (const s of [-1, 1]) {
+      r.box(ink('#e9eef4'), s * 4.0, 0, north + 0.5, 2.2, 1.0, 0.8, { r: 0.04, m: 'gloss' });
+      r.box(ink('#4a4654'), s * 4.0, 1.0, north + 0.3, 2.0, 1.0, 0.3, { r: 0.04 });
+      r.panel(
+        ink(s < 0 ? '#7dffb0' : '#ff7a5c', 'raw', 1.1),
+        s * 4.0,
+        1.5,
+        1.7,
+        0.7,
+        north + 0.452,
+        {
+          m: 'glow',
+        },
+      );
+      r.shadow(s * 4.0, north + 0.55, 2.2, 0.8, { a: 0.28 });
+      r.solid(s * 4.0, north + 0.5, 2.2, 0.8);
+      r.pipe(
+        ink('#3d4450'),
+        [
+          [s * 3.0, 0.06, north + 0.9],
+          [s * 2.4, 0.06, -3.6],
+          [s * 1.5, 0.08, -3.4],
+        ],
+        0.05,
+        { seg: 5 },
+      );
+    }
+    table(r, -4.6, 1.4, 1.6, 0.9, 0.72, { top: '#e9eef4' });
+    journal(r, -4.9, 0.76, 1.4, -0.2);
+    r.box(ink('#f2c14e'), -4.2, 0.74, 1.45, 0.3, 0.03, 0.1, { r: 0.01, ry: 0.5, m: 'gloss' });
+    r.cyl(ink('#f2c14e'), -4.08, 0.74, 1.38, 0.07, 0.03, { seg: 10, b: 0.008, m: 'gloss' });
+    crack(r, 2.0, 2.0, 3.0, 0.9, 11);
+    r.fighter(who.keeper, 3.2, 0.4, -0.8);
+    r.use(
+      'Look at the tank',
+      0,
+      -3.3,
+      'The tank',
+      'Glass thick as your hand, burst outwards. Whatever was grown in here did not wait to be let out.',
+      { reach: 2.3, h: 3.6 },
+    );
+    r.use(
+      'Read the last page',
+      -4.9,
+      1.4,
+      'Journal',
+      '“September. It is far too strong. We cannot hold it. We have …” The rest of the page is a scorch mark.',
+      { reach: 1.5, h: 1.5 },
+    );
+    r.use(
+      'Look at the key',
+      -4.2,
+      1.45,
+      'A brass key',
+      'A heavy key on a tag: GYM. Blaine’s, then. The tag is chained to the table; it seems he forgets it often.',
+      { reach: 1.5, h: 1.5 },
+    );
+  }
+  return {
+    obj: r.build(),
     solids: r.solids,
     bounds: { minX: -6.5, maxX: 6.5, minZ: north + 0.5, maxZ: 5.28 },
   };

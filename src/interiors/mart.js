@@ -1,4 +1,4 @@
-// The Poké Mart: the blue counter in the far left corner with the clerk behind it, walls of
+// The Sloppy Mart: the blue counter in the far left corner with the clerk behind it, walls of
 // goods, a drinks cooler and two aisles of shelves.
 import { Room, PI, TAU, arc, outline, dice, sheer } from './kit.js';
 import { shell, tiles, ink } from './shell.js';
@@ -54,6 +54,7 @@ export function stock(r, x0, x1, y, z, rnd, only) {
 export function wallShelves(r, x, z, w, h, seed, o = {}) {
   bookcase(r, x, z, w, h, {
     wood: FRAME,
+    stock: 'enamel',
     back: o.back || '#cfe6f7',
     kick: o.kick || BLUE,
     d: 0.46,
@@ -92,6 +93,12 @@ export function gondola(r, x, z, w, seed, o = {}) {
       r.box(ink(j % 2 ? WHITE : '#ffd84a'), 0, y - 0.012, dz + 0.035, w - 0.16, 0.045, 0.012, {
         r: 0,
       });
+      // Shelf-edge ticket rail: separate paper labels behind a folded steel lip.
+      for (let k = 0; k < Math.floor(w / 0.58); k++) {
+        const x = -w / 2 + 0.29 + k * 0.58;
+        r.panel(ink('#e2d8c4'), x, y + 0.009, 0.15, 0.045, dz + 0.043, { stock: 'paper' });
+        r.panel(ink('#4e4a42'), x - 0.029, y + 0.011, 0.049, 0.009, dz + 0.044, { stock: 'paper' });
+      }
       stock(r, -w / 2 + 0.1, w / 2 - 0.1, y + 0.035, dz - 0.1, rnd);
     }
     r.shadow(0, 0, w, d, { a: 0.32 });
@@ -135,7 +142,32 @@ function cooler(r, x, z) {
       for (let i = 0; i < 10; i++) {
         const bx = -w / 2 + 0.2 + i * 0.166,
           c = drinks[(j + Math.floor(i / 2)) % drinks.length];
-        r.cyl(ink(c), bx, y, d / 2 - 0.1, 0.05, 0.19, { seg: 6, b: 0, m: 'gloss' });
+        r.lathe(
+          ink(c),
+          bx,
+          y,
+          d / 2 - 0.1,
+          [
+            [0.039, 0],
+            [0.05, 0.011],
+            [0.05, 0.145],
+            [0.045, 0.166, 's'],
+            [0.022, 0.183],
+            [0.022, 0.195],
+          ],
+          { seg: 9, stock: 'polymer' },
+        );
+        r.lathe(
+          ink('#dfd8c4'),
+          bx,
+          y + 0.062,
+          d / 2 - 0.1,
+          [
+            [0.0505, 0],
+            [0.0505, 0.048],
+          ],
+          { seg: 9, stock: 'paper' },
+        );
         r.cyl(ink(WHITE), bx, y + 0.19, d / 2 - 0.1, 0.022, 0.05, { seg: 5, b: 0 });
       }
     }
@@ -198,7 +230,7 @@ function sign(r, x, y, z, R) {
   });
 }
 
-/** The room of every Poké Mart. */
+/** The room of every Sloppy Mart. */
 export function mart() {
   const r = new Room(),
     north = -4.4,
@@ -372,7 +404,7 @@ export function mart() {
     0.55,
     north + 0.25,
     'Shelves',
-    'Potions in purple, Antidotes in yellow, Repel in green cans. The clerk sells Poké Balls and Potions over the counter; the rest is on order.',
+    'Potions in purple, Antidotes in yellow, Repel in green cans. The clerk sells Sloppy Balls and Potions over the counter; the rest is on order.',
     { h: 2.4 },
   );
   r.use(
@@ -388,7 +420,7 @@ export function mart() {
     -2.6,
     1.6,
     'This week’s offer',
-    'A pyramid of Poké Balls with a golden one on top. A small card says: “Not for sale. The clerk built it and is proud of it.”',
+    'A pyramid of Sloppy Balls with a golden one on top. A small card says: “Not for sale. The clerk built it and is proud of it.”',
     { h: 1.7 },
   );
   r.use(

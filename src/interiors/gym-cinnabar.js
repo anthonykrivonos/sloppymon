@@ -1,9 +1,13 @@
 // Cinnabar Gym, Blaine: the quiz. Two red walls cross the room, each with one door and a quiz
 // machine beside it; lava glows under grates along the walls; Blaine waits past the second door.
 import { Room, PI, TAU, arc, dice } from './kit.js';
-import { shell, tiles, ink, FLOOR } from './shell.js';
+import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, bookcase, pool, WHITE } from './props.js';
-import { statues, badge, mark } from './gymkit.js';
+import { statues, badge, mark, guide } from './gymkit.js';
+import { fighters } from './trainers.js';
+import { fireVolume } from './plume.js';
+
+const WHO = fighters('gym-cinnabar');
 
 const RED = '#d9483a',
   DEEP = '#9c3324',
@@ -79,7 +83,7 @@ export function barrier(r, z, hw, g0, g1) {
       w = x1 - x0;
     r.box(ink(DEEP), xc, 0, z, w, 0.16, 0.36, { r: 0.02 });
     r.box(ink(RED), xc, 0.14, z, w, 0.94, 0.3, { r: 0.03, m: 'gloss' });
-    r.box(ink(IRON), xc, 1.08, z, w + 0.02, 0.08, 0.36, { r: 0.025 });
+    r.box(dye('brushed', IRON), xc, 1.08, z, w + 0.02, 0.08, 0.36, { r: 0.025 });
     const n = Math.round(w / 0.32);
     for (let i = 0; i < n; i++)
       if (i % 2 === 0) r.rect(ink(AMBER, 'up'), x0 + (i + 0.5) * (w / n), z, w / n, 0.3, 1.162);
@@ -137,17 +141,17 @@ export function lava(r, x, z0, z1) {
     { m: 'glow:lava', cols: [a, b, a, b] },
   );
   for (let z = z0 + 0.2; z < z1; z += 0.42)
-    r.box(ink(IRON), x, FLOOR, z, 0.78, 0.035, 0.09, { r: 0.012 });
+    r.box(dye('brushed', IRON), x, FLOOR, z, 0.78, 0.035, 0.09, { r: 0.012 });
   for (const s of [-1, 1])
-    r.box(ink(IRON), x + s * 0.36, FLOOR, zc, 0.07, 0.04, z1 - z0, { r: 0.012 });
+    r.box(dye('brushed', IRON), x + s * 0.36, FLOOR, zc, 0.07, 0.04, z1 - z0, { r: 0.012 });
   for (let z = z0 + 0.8; z < z1; z += 1.7)
     r.glow(ink('#ff9a3d', 'raw'), x, FLOOR + 0.06, z, 1.25, { face: 'up', k: 0.2, m: 'halo:lava' });
 }
 // A torch on the far wall.
 export function torch(r, x, y, z, o = {}) {
-  const fire = o.fire || ['#ff7a2e', '#ffb347', '#fff0a0'];
+  const type = o.thermal || 1;
   r.lathe(
-    ink(IRON),
+    dye('brushed', IRON),
     x,
     y,
     z + 0.22,
@@ -160,26 +164,8 @@ export function torch(r, x, y, z, o = {}) {
     { seg: 10 },
   );
   r.box(ink(IRON), x, y - 0.2, z + 0.1, 0.06, 0.06, 0.24, { r: 0.015 });
-  [
-    [fire[0], 1, 1.2],
-    [fire[1], 0.68, 1.5],
-    [fire[2], 0.36, 1.9],
-  ].forEach(([c, s, k]) =>
-    r.lathe(
-      ink(c, 'raw', k),
-      x,
-      y + 0.08,
-      z + 0.22 + 0.15 * (1 - s) + (s < 1 ? 0.04 : 0),
-      [
-        [0, 0],
-        [0.15 * s, 0.1 * s, 's'],
-        [0.13 * s, 0.26 * s, 's'],
-        [0.05 * s, 0.44 * s, 's'],
-        [0, 0.58 * s],
-      ],
-      { seg: 8, m: 'glow:flame' },
-    ),
-  );
+  r.puck(dye('brushed', '#53423b'), x, y + 0.094, z + 0.22, 0.164, 0.025, { seg: 18, r: 0.004 });
+  fireVolume(r, x, y + 0.115, z + 0.22, 0.176, 0.61, type);
   r.glow(ink('#ff9a3d', 'raw'), x, y + 0.3, z + 0.1, 1.3, { k: 0.3, m: 'halo:flame' });
 }
 
@@ -229,7 +215,7 @@ export function gymCinnabar() {
     base: '#c08a76',
     gym: 'Cinnabar Gym',
     plate:
-      'Cinnabar Island Pokémon Gym. Leader: Blaine, the quiz master with the fiery head. Winners so far: Blue.',
+      'Cinnabar Island Sloppymon Gym. Leader: Blaine, the quiz master with the fiery head. Winners so far: Blue.',
   });
 
   barrier(r, 1.3, hw, 3.1, 4.7);
@@ -313,30 +299,13 @@ export function gymCinnabar() {
     parts['glow:flame'].updateMatrix();
   });
   // company and things to use
-  r.company(
-    'Super Nerd',
-    'supernerd',
-    -5.4,
-    0.1,
-    PI / 2,
-    'Blaine asks, you answer, the door opens. Today every door stands open. He says the heat has warped the locks.',
+  guide(
+    r,
+    'Hiya, champ in the making! Blaine’s team burns. Water puts it out, ground smothers it, rock shrugs it off. Do not send in anything made of leaves.',
   );
-  r.company(
-    'Burglar',
-    'hiker',
-    5.4,
-    3.0,
-    -0.8,
-    'I came for the quiz prizes. There are no prizes. There is only fire. Bring water, or dig in.',
-  );
-  r.company(
-    'Super Nerd',
-    'supernerd',
-    3.4,
-    -3.3,
-    -0.5,
-    'Ninetales, Rapidash, Arcanine. Hot, hotter, hottest. Stand back from the grates.',
-  );
+  r.fighter(WHO.erik, -5.4, 0.1, PI / 2);
+  r.fighter(WHO.quinn, 5.4, 3.0, -0.8);
+  r.fighter(WHO.zac, 3.4, -3.3, -0.5);
   r.use(
     'Answer the quiz',
     2.3,
@@ -350,7 +319,7 @@ export function gymCinnabar() {
     -2.3,
     -0.85,
     'Quiz machine',
-    'QUESTION: A Poké Ball works better on a Pokémon that has been weakened. — TRUE. The lamp turns green, and a lock that was open anyway clicks.',
+    'QUESTION: A Sloppy Ball works better on a Sloppymon that has been weakened. — TRUE. The lamp turns green, and a lock that was open anyway clicks.',
     { reach: 1.3, h: 2.1 },
   );
   r.use(

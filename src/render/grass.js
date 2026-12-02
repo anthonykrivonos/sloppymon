@@ -2,7 +2,7 @@
 // near; all tufts are one drawing, and so are all flowers. Close by the lawn is full, farther
 // off it thins out, each tuft sinking into the ground before it goes. A tuft takes the colour of
 // the ground it grows from, bends with the wind in passing gusts, and leans away from the
-// player's feet. Tall grass grows where wild Pokémon live, as thick as it is in the games.
+// player's feet. Tall grass grows where wild Sloppymon live, as thick as it is in the games.
 import * as T from 'three';
 import { fadeNearCamera } from '../dissolve.js';
 import { pictureTags } from './optics.js';
@@ -155,7 +155,7 @@ function plantMaterial(survey, shared, body, extra = '') {
         )
         .replace(
           '#include <lights_fragment_end>',
-          '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse+=material.diffuseColor*uLeafSky;',
+          `#include <lights_fragment_end>\n#ifdef KANTO_BEAM\n reflectedLight.indirectDiffuse+=material.diffuseColor*uLeafSky*kantoOpenSky;\n#else\n reflectedLight.indirectDiffuse+=material.diffuseColor*uLeafSky;\n#endif`,
         )
         // Narrow translucent blades, each with its own orientation and root-to-tip colour.
         .replace(
@@ -345,7 +345,11 @@ export function makeGrass(survey, low = false) {
     /** Once a frame, with the player's place. `still` is true for reduced motion: the wind then
      * holds its breath and nothing sways. */
     update(x, z, clock, still = false, look = null) {
-      if (look) shared.uLeafSky.value.copy(look.zenith).lerp(look.level, 0.44).multiplyScalar(0.59);
+      if (look)
+        shared.uLeafSky.value
+          .copy(look.zenith)
+          .lerp(look.skyLevel || look.level, 0.43)
+          .multiplyScalar(0.65);
       shared.uWind.value.z = still ? 0 : clock;
       shared.uWind.value.w = still ? 0 : 1;
       shared.uPlayer.value.set(x, 0, z);

@@ -175,6 +175,44 @@ export class FieldSound {
       }
     }
   }
+  // Brief cursor, selection and cancel sounds must not cover dialogue or a Sloppymon's call.
+  menu(kind) {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime + 0.008;
+    if (kind === 'move') this.note(82, t, 0.038, 0.035, 'sine');
+    if (kind === 'confirm') {
+      this.note(75, t, 0.058, 0.047);
+      this.note(82, t + 0.048, 0.085, 0.047);
+    }
+    if (kind === 'back') this.note(74, t, 0.095, 0.046, 'triangle', -5);
+  }
+  // Original calls, not sampled game audio. Mass supplies the vocal register, the category
+  // its timbre, and the species number the spacing and pitch sweep of its syllables.
+  cry(record) {
+    if (!this.ctx || this.muted || !record) return;
+    const { id, kg, category } = record,
+      t = this.ctx.currentTime + 0.09;
+    if (t < (this.cryUntil || 0)) return;
+    const bird = /bird|beak|duck/i.test(category),
+      bright = /magnet|virtual|ball/i.test(category),
+      heavy = kg >= 80,
+      weight = Math.log2(1 + kg),
+      base = 80 - 3.8 * weight + (id % 7) + (bird ? 8 : 0),
+      voice = bright ? 'square' : heavy ? 'sawtooth' : bird ? 'sine' : 'triangle',
+      span = 0.095 + weight * 0.013 + (id % 5) * 0.008,
+      gap = span + 0.025 + (id % 4) * 0.012;
+    this.note(base, t, span, bright ? 0.042 : 0.095, voice, 3 + (id % 9));
+    this.note(
+      base + 5 + (id % 5),
+      t + gap,
+      span * 1.4,
+      bright ? 0.038 : 0.082,
+      voice,
+      -4 - (id % 8),
+    );
+    if (heavy) this.rustle(t, span * 1.8, 330 + (id % 5) * 120, 0.17);
+    this.cryUntil = t + gap + span * 1.4;
+  }
   fx(type) {
     if (!this.ctx || this.muted) return;
     let q = this.ctx.currentTime + 0.013;

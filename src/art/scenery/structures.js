@@ -14,7 +14,6 @@ import {
   door,
   roof,
   lit,
-  pure,
   stock,
   white,
   cream,
@@ -22,7 +21,8 @@ import {
   brass,
 } from './kit.js';
 import { arch } from './architecture.js';
-import { rivet, turned, ropeCoil } from './fabrication.js';
+import { components } from './pigment.js';
+import { rivet, turned, ropeCoil, endSplit } from './fabrication.js';
 import { letters } from './lettering.js';
 import { soft, limb, ramp, smoothstep } from './soft.js';
 
@@ -40,21 +40,24 @@ const shell = (S, levels, sides, paint, o) =>
     paint,
     o,
   );
-const WOOD = pure('#c98f52'),
-  WOOD_PALE = pure('#e2b678'),
-  WOOD_DARK = pure('#9a6a3c'),
-  LAMP = pure('#ffe08a');
+const WOOD = '#988675',
+  WOOD_PALE = '#b1a18b',
+  WOOD_DARK = '#716456',
+  LAMP = '#e5d293';
 
 /** The windmill west of Route 1: a tapering tower 3 m across the foot and 2 m at the eave (7 m),
  * under a pointed cap that ends at 9.7 m. The door faces +Z; the sails turn on (0, 6.4, 2.42). */
 export function windmill(g) {
   const S = soft('stone'),
-    wall = ramp('#b9b2a4', '#e9dcc0', '#fbf0d8', '#fffaf0'),
-    cap = ramp('#17665f', '#249a8f', '#4fc1b3', '#8fe0d2');
+    wall = ramp('#a29b8d', '#c7beaa', '#dfd6bf', '#e7e1d3'),
+    cap = ramp('#3b5d57', '#547b6e', '#679082', '#8caa99');
   shell(
     S,
     [
-      [-0.4, 3],
+      // The ground at the downhill rim is 1.58 m below the sampled centre. Continue the
+      // masonry below datum; the tower, door, collision radius and axle stay put.
+      [-1.84, 2.96],
+      [-0.45, 3],
       [0, 3],
       [0.9, 2.87],
       [0.94, 2.865],
@@ -109,7 +112,16 @@ export function windmill(g) {
   slab(g, '#fbf0d8', 0, 0, 2.725, 1.66, 2.62, 0.55, 0.1);
   const f = group(g, 0, 0, 3.0);
   door(f, 0, 1.02, 2.0, { frame: timber, wood: '#b5683a', sash: white });
-  box(f, '#b9b2a4', 0, 0.09, 0.22, 1.5, 0.18, 0.44);
+  const foot = stock('stone', '#b9b2a4', { size: 0.37 });
+  box(f, foot, 0, -0.9, 0.1, 1.5, 1.8, 0.62);
+  box(f, foot, 0, 0.09, 0.22, 1.5, 0.18, 0.44);
+  // The old doorstep hung in space on the south face. Return the flight toward the uphill
+  // side, inside the old 6 m width and +3.44 m front; on a level display only the sill shows.
+  for (let j = 0; j < 3; j++) {
+    const top = 0.035 - j * 0.145,
+      bottom = -1.38;
+    box(f, foot, -0.89 - j * 0.29, (top + bottom) / 2, 0.075, 0.295, top - bottom, 0.61);
+  }
   roof(g, 0, 2.6, 2.74, 0.9, 1.96, 0.5, '#249a8f', {
     yaw: PI / 2,
     cols: 2,
@@ -187,8 +199,8 @@ export function sails(g) {
  * 6.15 m, a lamp room 1.04 m in radius at 9.3–10.6 m (it glows) and a cap that ends at 11.9 m. */
 export function lighthouse(g) {
   const S = soft('brick'),
-    wall = ramp('#cfc8b8', '#f5efe2', '#ffffff'),
-    red = ramp('#b02e27', '#e2473a', '#f37966'),
+    wall = ramp('#b2ad9e', '#ddd8c9', '#eae7dc'),
+    red = ramp('#94453d', '#b05244', '#ca7260'),
     at = (y) => 2.05 - (0.7 * y) / 9,
     plain = (t, d, p) =>
       wall(0.25 + 0.75 * smoothstep(0, 2.5, p[1]) - 0.3 * smoothstep(8.2, 9, p[1]));
@@ -322,10 +334,10 @@ const PORTHOLE = Array.from({ length: 10 }, (_, i) => [
 /** The S.S. Anne: bow towards -Z at z = -11.8, stern at z = 11, 7 m in the beam, main deck at
  * 2.9 m, two funnels that end at 7 m and a mast to 10 m. Windows and portholes glow. */
 export function liner(g) {
-  const S = soft('metal'),
-    navy = ramp('#1b3a63', '#2b5590'),
-    belt = ramp('#c23a31', '#e2473a'),
-    side = ramp('#dcd6c8', '#fdf8ee', '#ffffff'),
+  const S = soft('paint'),
+    navy = ramp('#293d4f', '#456078'),
+    belt = ramp('#924237', '#af5345'),
+    side = ramp('#b7b3a7', '#dedbd0', '#e9e6dc'),
     // half-beam along the keel: a fine bow, a long parallel body, a rounded stern
     stations = [];
   for (const t of [1, 0.95, 0.85, 0.7, 0.5, 0.25, 0])
@@ -364,7 +376,7 @@ export function liner(g) {
   }
   // The foredeck and the fantail, where the hull runs on past the deck house.
   S.use('wood', { flow: [0, 0, 1] });
-  const plank = [0.86, 0.62, 0.36];
+  const plank = components(WOOD_PALE);
   for (let k = 0; k < stations.length - 1; k++) {
     const p = (j, sx) => [sx * Math.max(0.02, stations[j][1] * 0.94), 2.88, stations[j][0]],
       a = S.point(p(k, 1), [0, 1, 0], plank),
@@ -374,7 +386,7 @@ export function liner(g) {
     S.quad(a, b, c, d);
   }
   softMesh(g, S);
-  const blue = '#2f6fb8';
+  const blue = '#486d8c';
   slab(g, WOOD_PALE, 0, 2.54, 0, 6.7, 0.36, 16.2, 1.5);
   slab(g, white, 0, 2.76, 0, 5.35, 1.8, 11.8, 0.7);
   slab(g, blue, 0, 4.545, 0, 5.8, 0.25, 12.5, 0.8);
@@ -533,7 +545,8 @@ export function bridgepost(g, v, o) {
 export function pier(g, v, o) {
   const len = Math.max(1, Math.round(o.length ?? o.len ?? 12)),
     w = o.width ?? o.w ?? 3,
-    geo = board(w, 0.23);
+    geo = board(w, 0.23),
+    boards = [WOOD, '#a2927c', WOOD_PALE, '#958574', '#a18f7e'];
   for (const s of [-1, 1])
     box(
       g,
@@ -550,7 +563,11 @@ export function pier(g, v, o) {
     mesh(
       g,
       geo,
-      stock('wood', i % 3 === 0 ? WOOD_PALE : WOOD, { flow: [1, 0, 0], size: 0.21 }),
+      stock('wood', boards.at((i * 3 + v) % boards.length), {
+        flow: [1, 0, 0],
+        size: 0.2,
+        finish: 0.17,
+      }),
       0,
       0,
       i * 0.68,
@@ -558,6 +575,18 @@ export function pier(g, v, o) {
       1,
       0.65,
     );
+    if (i % 3 !== 1) {
+      const s = i % 2 ? 1 : -1;
+      endSplit(
+        g,
+        s * (w / 2 - 0.075),
+        0.1165,
+        i * 0.68 + 0.17 * Math.sin(i * 2.71),
+        Math.min(w * 0.22, 0.2 + 0.2 * ((i % 5) / 4)),
+        s,
+        i % 2,
+      );
+    }
     if (i % 4 === 0)
       for (const s of [-1, 1]) {
         const x = s * (w * 0.5 - 0.11);

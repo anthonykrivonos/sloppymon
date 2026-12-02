@@ -33,7 +33,7 @@ motion is judged where a covered window draws one frame a second: start a move, 
 
 `bun run check` runs the tests below and then builds the game and the single-file edition.
 
-- **Campaign.** A scripted player starts with a level 5 Pikachu and uses only the game's own commands:
+- **Campaign.** A scripted player starts with a level 5 Ickatchu and uses only the game's own commands:
   fight, catch, switch, heal, shop. It beats the rival, all eight gyms, the Elite Four and the
   Champion on two fixed random seeds, and saves and reloads before every major fight. It never edits
   stats, items or results. This is a simulation of the rules, not a recording of somebody walking
@@ -57,33 +57,39 @@ motion is judged where a covered window draws one frame a second: start a move, 
   - Surface tests check the material tags, the direction of grain after baking and the night-glow
     mask. Coat tests exercise fur-only triangle selection, clone independence, distance and scene
     budgets, and the low-device and reduced-motion settings.
+  - Field particles have separate texture masks, fixed local sources and hard instance caps. Tests
+    check that boots mark dirt, not paving or fast-travel paths, water produces spray and rings,
+    and reduced motion clears the effects. Feet and marks sample the actual terrain triangles.
+  - Trainer tests drive the public animation API: the speaking jaw, the pointing finger and the
+    release of the ball from the moving palm. A wild foe never waits for a trainer command.
   - The resolution scaler gives up detail only for a device that is really slow, wins it back after
     a smooth stretch, and ignores a browser that is rationing frames.
-- **Rooms.** Each of the 41 buildings has a room; a walk over its floor by the game's own rule
+- **Rooms.** Each of the 65 buildings has a room; a walk over its floor by the game's own rule
   reaches the doormat, the person inside, anyone else in the room and everything in it that can
   be used. Room geometry is sound and within its drawing budget.
 - **Models.** Every species and trainer builds with finite, grounded geometry and animates without
-  moving its root. Every species has its own Pokédex number.
-- **Canon sizes.** Every species has its Pokédex height, and in the field its model measures that
+  moving its root. Every species has its own Sloppydex number.
+- **Canon sizes.** Every species has its Sloppydex height, and in the field its model measures that
   height to within 2% (its length or wingspan for fish, bats and crawlers). A battle keeps the order
   of sizes and draws them closer together.
 
 ## Browser playtest
 
-The `/` page plays these nine checkpoints in the production build, with WebGL 2:
+The `/` page plays these ten checkpoints in the production build, with WebGL 2:
 
 1. Draw the live 3D title and start a new journey.
-2. Find Pikachu and speak to Oak.
+2. Find Ickatchu and speak to Oak.
 3. Walk Route 1 on the movement keys, enter the Viridian Mart, collect the parcel, leave by the mat.
-4. Be refused travel to an unvisited town; return to Pallet by the map and receive the Pokédex.
-5. Open the party, inspect Pikachu's 3D model, enter and leave photo mode, reload and continue.
-6. Walk up to a visible wild Pokémon, enter battle, reload into the same fight, and escape.
-7. Catch a wild Pokémon through the battle interface, deposit it and withdraw it. The catch uses a
+4. Be refused travel to an unvisited town; return to Pallet by the map and receive the Sloppydex.
+5. Open the party, inspect Ickatchu's 3D model, enter and leave photo mode, reload and continue.
+6. Walk up to a visible wild Sloppymon, enter battle, reload into the same fight, and escape.
+7. Catch a wild Sloppymon through the battle interface, deposit it and withdraw it. The catch uses a
    fixed lucky roll so that it always succeeds.
-8. From a save staged at Pewter Gym's door: walk in, beat both of Brock's Pokémon, receive the badge.
-9. From a save staged in Mt. Moon: take the Helix Fossil, reload, travel to Cinnabar, revive Omanyte.
+8. From a save staged at Pewter Gym's door: walk in, beat both of Brock's Sloppymon, receive the badge.
+9. From a save staged in Mt. Moon: take the Helix Fossil, find it in the Bag’s Key Items, explicitly save, reload, travel to Cinnabar and revive Omanyte.
+10. At the Viridian Mart counter, select two Potions and check the quoted cost, the money spent and the inventory in the saved game.
 
-Checkpoints 8 and 9 start from staged saves; nobody walks there from Pallet. Gyms two to eight and
+Checkpoints 8–10 start from staged saves; nobody walks there from Pallet. Gyms two to eight and
 the League are covered by the campaign simulation above, not by the browser.
 
 ## What was looked at

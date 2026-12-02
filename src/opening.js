@@ -4,11 +4,14 @@ import { height, buildings } from './atlas.js';
 import { interiorFor } from './interiors.js';
 import { shadow } from './encounter-scene.js';
 import { fitCreature } from './scale.js';
+import { lightRoom } from './render/light.js';
+import { ballHand } from './trainer-acting.js';
+import { BALL } from './turn.js';
 const cuts = [
   [
     'Route 1 · Pallet outskirts',
     'Professor Oak',
-    'Wait! That grass is full of wild Pokémon. A trainer shouldn’t take the first step alone.',
+    'Wait! That grass is full of wild Sloppymon. A trainer shouldn’t take the first step alone.',
   ],
   [
     'Route 1 · The first meeting',
@@ -18,17 +21,17 @@ const cuts = [
   [
     'Pallet Town · Oak’s Laboratory',
     'Blue',
-    'Gramps, you said you had a Pokémon for me! That Eevee on the table? I’ll take it.',
+    'Gramps, you said you had a Sloppymon for me! That Eevee on the table? I’ll take it.',
   ],
   [
     'Pallet Town · A different partner',
     'Professor Oak',
-    'Well, that leaves the one we met on the trail. Pikachu has a mind of its own. Think you two could travel together?',
+    'Well, that leaves the one we met on the trail. Ickatchu has a mind of its own. Think you two could travel together?',
   ],
   [
     'Pallet Town · The journey begins',
     'Field notes',
-    'Pikachu slips straight back out of its Poké Ball. It looks up at you, then at the open door. Some partners would rather walk.',
+    'Ickatchu slips straight back out of its Sloppy Ball. It looks up at you, then at the open door. Some partners would rather walk.',
   ],
 ];
 export class Opening {
@@ -44,14 +47,10 @@ export class Opening {
     if (this.outdoor) return;
     this.outdoor = new T.Group();
     this.inside = new T.Scene();
-    this.inside.background = new T.Color('#c0c5af');
-    this.inside.add(new T.HemisphereLight('#fffada', '#b8b79b', 2.25));
-    const sun = new T.DirectionalLight('#ffe4b7', 2.16);
-    sun.position.set(-5, 9, 6);
-    this.inside.add(sun);
+    lightRoom(this.inside, this.world.low);
     this.inside.add(interiorFor(buildings.find((b) => b.id === 'oak-lab')).obj);
     this.actors = Object.fromEntries(
-      ['red', 'oak', 'blue', 'Pikachu', 'Eevee'].map((k) => {
+      ['red', 'oak', 'blue', 'Ickatchu', 'Eevee'].map((k) => {
         const creature = k[0] === k[0].toUpperCase(),
           g = creature ? makeCreature(k) : makePerson(k);
         return [k, { g, s: shadow(creature ? fitCreature(g, k).radius * 1.5 : 0.66) }];
@@ -73,7 +72,7 @@ export class Opening {
       new T.MeshStandardMaterial({ color: '#394748' }),
     );
     this.ball.add(m);
-    // A ball that sits in a hand, beside a Pikachu at its canon 0.4 m.
+    // A ball that sits in a hand, beside a Ickatchu at its canon 0.4 m.
     this.ball.scale.setScalar(0.62);
   }
   open(hasSave) {
@@ -90,7 +89,7 @@ export class Opening {
     d.setAttribute('aria-modal', 'true');
     d.setAttribute('aria-label', 'The Yellow prologue');
     d.innerHTML =
-      '<div class="pro-top"><span>KANTO FIELD FILMS &nbsp;/&nbsp; PICTURE 01</span><button class="pro-skip">Skip opening</button></div><article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button class="pro-next"></button></div></article>';
+      '<div class="pro-top"><span>Sloppymon YELLOW &nbsp;/&nbsp; OPENING</span><button class="pro-skip">Skip opening</button></div><article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button class="pro-next"></button></div></article>';
     document.getElementById('game').appendChild(d);
     this.el = d;
     d.querySelector('.pro-skip').onclick = () => this.close(false);
@@ -139,12 +138,12 @@ export class Opening {
       this.phase === 4
         ? this.hasSave
           ? 'Return to title'
-          : 'Set out with Pikachu  →'
+          : 'Set out with Ickatchu  →'
         : 'Next scene  →';
     this.elapsed = 0;
-    if (this.phase === 1) this.sound.fx('ball');
-    else if (this.phase === 4) this.sound.fx('buddy');
-    else this.sound.fx('talk');
+    this.release = null;
+    if (this.phase === 4) this.sound.fx('buddy');
+    else if (this.phase !== 1) this.sound.fx('talk'); // the throw sounds at release
   }
   place(k, on, sc, x, z, y, face, moving, mood = 'idle') {
     const { g, s } = this.actors[k];
@@ -171,16 +170,17 @@ export class Opening {
     if (field) {
       xx = -1.0;
       zz = 74;
-      const pos = (k, x, z, rot, move) => this.place(k, true, sc, x, z, height(x, z), rot, move);
+      const pos = (k, x, z, rot, move, mood) =>
+        this.place(k, true, sc, x, z, height(x, z), rot, move, mood);
       if (phase === 0) {
         pos('red', -1.22, 74.5, 0.62, 0);
-        pos('oak', 0.52, 75.75, -2.23, 0);
-        pos('Pikachu', 1.55, 72.7, -0.31, 0);
+        pos('oak', 0.52, 75.75, -2.23, 0, reduced ? 'idle' : 'talk');
+        pos('Ickatchu', 1.55, 72.7, -0.31, 0);
       } else {
         pos('red', -1.46, 74.7, 0.94, 0);
-        pos('oak', 0.0, 74.1, 2.22, 0);
+        pos('oak', 0.0, 74.1, 2.22, 0, !reduced && t < 0.94 ? 'throw' : 'idle');
         const f = 1 - Math.exp(-t * 2.1);
-        pos('Pikachu', 1.75 - 0.4 * f, 72.1 + 0.75 * f, -0.66, 0.5);
+        pos('Ickatchu', 1.75 - 0.4 * f, 72.1 + 0.75 * f, -0.66, 0.5);
       }
       this.place('blue', false);
       this.place('Eevee', false);
@@ -190,13 +190,21 @@ export class Opening {
       if (phase === 1) {
         sc.add(this.ball);
         this.ball.visible = true;
-        const u = Math.min(1, t / 1.25);
-        this.ball.position.set(
-          0.04 + 1.34 * u,
-          h + 0.85 + Math.sin(u * Math.PI) * 1.25 - u * 0.57,
-          74.1 - u * 1.13,
-        );
+        const start = reduced ? 0 : BALL.release;
+        if (t < start) this.ball.position.copy(ballHand(this.actors.oak.g));
+        else {
+          if (!this.release) {
+            this.release = ballHand(this.actors.oak.g);
+            this.sound.fx('ball');
+          }
+          const u = Math.min(1, (t - start) / 0.95),
+            end = this.actors.Ickatchu.g.position;
+          this.ball.position.copy(this.release).lerp(end, u);
+          this.ball.position.y += 0.22 * u;
+          if (!reduced) this.ball.position.y += 3.2 * u * (1 - u);
+        }
       } else this.ball.visible = false;
+      w.daylight.update(0, xx, h, zz);
       w.sets.update(xx, zz, t, reduced);
       w.land.update(xx, zz, t, this.cam, w.sun, 0.99, 0.06, w.fog.color, reduced);
       w.finish.render(w.scene, this.cam);
@@ -205,12 +213,12 @@ export class Opening {
         this.place(k, on, sc, x, z, y, rot, move, mood);
       // Oak stands beside the table with Blue, then steps clear of Red for the last two scenes.
       if (phase === 2) pos('oak', true, -1.3, -1.85, 0.06, 0.55);
-      else pos('oak', true, -2.3, -1.2, 0.06, 0.95);
-      pos('blue', phase === 2, 1.2, -1.6, 0.06, -0.32, 0.06);
+      else pos('oak', true, -2.3, -1.2, 0.06, 0.95, 0, phase === 3 && !reduced ? 'talk' : 'idle');
+      pos('blue', phase === 2, 1.2, -1.6, 0.06, -0.32, 0.06, reduced ? 'idle' : 'talk');
       pos('Eevee', phase === 2, 0.75, -2.68, 1.22, 0.28);
       pos('red', true, phase === 2 ? -0.52 : -0.65, 0.35, 0.06, phase === 2 ? 2.86 : 1.15);
       pos(
-        'Pikachu',
+        'Ickatchu',
         phase !== 2,
         0.53,
         phase === 4 ? 0.78 : -0.53,
@@ -232,7 +240,7 @@ export class Opening {
         phase === 2 ? 5.28 : 4.58 + (portrait ? 1.1 : 0),
       );
       this.cam.lookAt(0.05, phase === 2 ? 0.88 : 0.69, phase === 2 ? -1.28 : 0.0);
-      w.finish.render(sc, this.cam);
+      w.finish.render(sc, this.cam, null, 0);
     }
   }
   close(begin) {

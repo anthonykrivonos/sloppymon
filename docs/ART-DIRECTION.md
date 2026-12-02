@@ -2,13 +2,13 @@
 
 The first edition of this game was drawn in a bright, rounded cartoon style. The person it is made
 for looked at it and said: the graphics look low budget; the characters must be ultra realistic,
-the Pokémon highly realistic, the shaders of high quality; and the menus must be Pokémon's own,
+the Sloppymon highly realistic, the shaders of high quality; and the menus must be Sloppymon's own,
 not a generic interface. This page is the answer, and it replaces every earlier note on style.
 
 ## The picture we are making
 
-**A Pokémon film shot on location.** Think of the live-action _Detective Pikachu_ and of a nature
-documentary: every Pokémon keeps its canon shape, markings and colours, and is built from the real
+**A Sloppymon film shot on location.** Think of the live-action _Detective Ickatchu_ and of a nature
+documentary: every Sloppymon keeps its canon shape, markings and colours, and is built from the real
 materials of the animal, plant, mineral or machine it is modelled on, under real light. People are
 real people in canon clothes. Kanto is a real countryside with real small towns.
 
@@ -16,8 +16,8 @@ Not a cartoon, not a toy, not clay, not low-poly.
 
 ## Rules
 
-1. **Canon first.** A Pokémon must be recognised at a glance: silhouette, proportions, markings,
-   colours and size follow the official art and the Pokédex. Realism is in what it is made of and
+1. **Canon first.** A Sloppymon must be recognised at a glance: silhouette, proportions, markings,
+   colours and size follow the official art and the Sloppydex. Realism is in what it is made of and
    how it is put together, never in changing the design.
 2. **Real materials, never one paint.** Fur has length, lay, undercoat and sheen. Bare skin has
    pores, folds and blood under it. Scales overlap. Feathers have a shaft and barbs and lie in
@@ -39,10 +39,10 @@ Not a cartoon, not a toy, not clay, not low-poly.
 7. **A world to match.** Ground, grass, bark, leaves, rock, water, timber, plaster, tile, brick,
    glass and metal hold up at arm's length. Buildings keep their canon roles, colours and signs,
    as real small-town architecture.
-8. **Detail where the camera is.** Full detail for Pikachu at Red's heels, for Red, for whoever is
+8. **Detail where the camera is.** Full detail for Ickatchu at Red's heels, for Red, for whoever is
    spoken to and for both sides of a fight; less beyond twelve to fifteen metres.
-9. **Menus are Pokémon's.** The start menu, the text box, the battle commands, the party, the
-   Pokédex, the bag, the Trainer Card, the PC, the Mart and the Town Map work and read the way a
+9. **Menus are Sloppymon's.** The start menu, the text box, the battle commands, the party, the
+   Sloppydex, the bag, the Trainer Card, the PC, the Mart and the Town Map work and read the way a
    player of the games expects, drawn cleanly at today's resolution. (Laid out anew: no official
    artwork, fonts or screens are copied.)
 
@@ -94,6 +94,16 @@ coat(mesh, 16); // shells of fur, hair or feathers over a mesh; null when it has
 context. `setSurfaceQuality({ low, reducedMotion })` controls the optional coat layers without
 changing the base surface. The renderer thins layers with distance and screen size, up to the
 remaining triangle and draw budgets for the scene.
+
+## What counts as a visual pass
+
+Judge the playable build, not a material ball or a high-resolution still rendered elsewhere.
+With the same save and camera, compare a daylight face, a forest trail in side light, a room and
+a harbour at dusk. Feet, shadows, tracks and spray must meet the visible surface. Cloth, fur,
+leaves and stone must remain distinct both up close and at normal play distance; adding grain
+everywhere does not count. Particles need a source and an end: a chimney, canopy, boot or water.
+Check an actual turn, a moving camera, frame cost and reduced motion before accepting the change.
+Passing code tests is necessary, but it is not evidence of AAA visual quality.
 
 ## Budgets
 

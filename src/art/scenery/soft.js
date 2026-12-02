@@ -1,14 +1,11 @@
 import * as THREE from 'three';
 import { TAU, random } from './kit.js';
 import { recipe } from './stock.js';
+import { components } from './pigment.js';
 
 // Smooth, rounded forms. Corners are shared, so light rolls over a shape without facets, and the
 // paint sits in the vertices: lighter where a form faces the sky, darker underneath and in seams.
 
-const lin = (c) => {
-  const v = new THREE.Color(c);
-  return [v.r, v.g, v.b];
-};
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 export const smoothstep = (a, b, x) => {
   const t = clamp01((x - a) / (b - a));
@@ -16,7 +13,7 @@ export const smoothstep = (a, b, x) => {
 };
 /** A ramp of colours: 0 gives the first, 1 the last. */
 export function ramp(...colors) {
-  const stops = colors.map(lin),
+  const stops = colors.map(components),
     n = stops.length - 1;
   return (t) => {
     const x = clamp01(t) * n,
@@ -377,9 +374,10 @@ export function clump(S, masses, o) {
  * A smooth tapering limb through `path` with a radius at each point: trunks, boughs, posts, rails.
  * paint(t along the limb 0–1, outward direction, position, ring) → colour.
  * swell(ring, angle) scales the radius around a ring, for root flares and knuckles.
+ * grain(tangent, outward, position) may turn the lay across a peeling trunk.
  * cap: 1 closes the far end, 2 both ends.
  */
-export function limb(S, path, radii, sides, paint, { cap = 0, swell = null } = {}) {
+export function limb(S, path, radii, sides, paint, { cap = 0, swell = null, grain = null } = {}) {
   const n = path.length,
     start = S.mark().v;
   let U = null;
@@ -405,7 +403,7 @@ export function limb(S, path, radii, sides, paint, { cap = 0, swell = null } = {
         d = [U.x * c + W.x * s, U.y * c + W.y * s, U.z * c + W.z * s],
         k = rad * (swell ? swell(i, a2) : 1),
         p = [path[i][0] + d[0] * k, path[i][1] + d[1] * k, path[i][2] + d[2] * k];
-      S.point(p, d, paint(i / (n - 1), d, p, i), tangents[i]);
+      S.point(p, d, paint(i / (n - 1), d, p, i), grain ? grain(tangents[i], d, p) : tangents[i]);
     }
     if (i > 0)
       for (let j = 0; j < sides; j++) {

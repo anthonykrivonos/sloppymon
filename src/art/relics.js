@@ -18,11 +18,14 @@ import {
   ring,
   stamp,
   icon,
-  pure,
+  ink,
+  timber,
+  brass,
   lit,
 } from './scenery/kit.js';
 import { soft, clump, ramp } from './scenery/soft.js';
-import { rivet, turned, stratify } from './scenery/fabrication.js';
+import { rivet, stratify } from './scenery/fabrication.js';
+import { fieldFigure } from './scenery/field-figures.js';
 import { letters, plaque } from './scenery/lettering.js';
 import { leafyShoot } from './scenery/foliage.js';
 import { LEAF } from './scenery/trees.js';
@@ -31,18 +34,15 @@ import { random } from './scenery/kit.js';
 // Anything round and wider than a hand's breadth gets enough sides to look round.
 const cyl = (g, c, x, y, z, r, h, n = 8, ...rest) =>
   facetedCyl(g, c, x, y, z, r, h, n === 8 && r >= 0.2 ? 14 : n, ...rest);
-// The bright, clean palette of the scenery kit.
-const ink = pure('#3f4f66'),
-  stone = '#9ba1a8',
-  slate = '#5f6f82',
-  ivory = pure('#fff0cc'),
-  brass = pure('#f7bd3b'),
-  copper = '#d98a4e',
-  timber = pure('#8a5733'),
-  navy = '#2f5f9a',
-  teal = '#2ea096',
-  red = pure('#e2473a'),
-  lilac = '#b592ff';
+// Quarry stone, ivory, oxidised copper and the enamel on expedition signs.
+const stone = '#969b9d',
+  slate = '#63707a',
+  ivory = '#dfd5b9',
+  copper = '#ad784f',
+  navy = '#405f7c',
+  teal = '#53877d',
+  red = '#b44e41',
+  lilac = '#a38cb8';
 // A smooth, slightly lumpy stone that fits inside the unit sphere: paler on top, darker beneath.
 const rock = (g, c, x, y, z, w, h, d, yaw = 0) => {
   const m = mesh(
@@ -403,46 +403,6 @@ function berth(g) {
   );
   lifesaver(g, 0.7, 0.71, 0.14, 0.27);
 }
-// A cut jaw below the cheekbones and a wider cranium above the brow. The head reads in
-// profile without adding a full animated character to a static field exhibit.
-function faceShape(g, c, y, w, h, d) {
-  const head = group(g, 0, y, 0);
-  head.scale.set(w, h, d);
-  const profile = [
-    [0.29, -1],
-    [0.48, -0.88],
-    [0.68, -0.63],
-    [0.78, -0.26],
-    [0.91, 0.05],
-    [0.94, 0.36],
-    [0.84, 0.68],
-    [0.58, 0.9],
-    [0.12, 0.99],
-  ];
-  return turned(head, c, profile, 14);
-}
-function collar(g, x, y, z, w, coat) {
-  for (const s of [-1, 1]) {
-    const lapel = stamp(
-      g,
-      'folded-lapel',
-      [
-        [0, 0.52],
-        [0.41, 0.33],
-        [0.24, 0.12],
-        [0.38, 0.08],
-        [0, -0.5],
-      ],
-      coat,
-      x + s * w * 0.18,
-      y,
-      z,
-      w * 0.72,
-      w * 0.85,
-    );
-    lapel.scale.x *= s;
-  }
-}
 function helm(g) {
   // Put the wheel off centre so the captain reads as a character, not a sign on top of a person.
   const stand = group(g, 0.45, 0, 0.26);
@@ -460,43 +420,7 @@ function helm(g) {
   }
   disc(w, brass, 0, 0, 0.015, 0.104, 0.12);
   disc(w, ink, 0, 0, 0.085, 0.058, 0.035);
-  const p = madeOf(group(g, -0.32, 0, -0.09, 0.07), 'cloth'),
-    skin = stock('skin', '#bd805b');
-  for (let s of [-1, 1]) {
-    box(p, stock('leather', ink), s * 0.127, 0.044, 0.055, 0.185, 0.088, 0.31);
-    ball(p, stock('leather', ink), s * 0.127, 0.107, 0.072, 0.098, 0.075, 0.147);
-    cyl(p, navy, s * 0.127, 0.36, 0, 0.112, 0.46, 8, 0.91, 1);
-  }
-  cyl(p, '#e8dfc7', 0, 0.84, 0, 0.28, 0.53, 8, 0.88, 1, 0.22);
-  box(p, navy, 0, 0.591, 0, 0.46, 0.09, 0.33);
-  for (let s of [-1, 1]) {
-    beam(p, ivory, [s * 0.23, 1.05, 0], [s * 0.33, 0.87, 0.06], 0.101);
-    beam(p, '#f1e6cb', [s * 0.33, 0.87, 0.06], [s * 0.28, 0.84, 0.18], 0.084);
-    ball(p, skin, s * 0.28, 0.84, 0.211, 0.067);
-    box(p, brass, s * 0.22, 1.083, 0, 0.12, 0.048, 0.2);
-  }
-  for (let s of [-1, 1])
-    for (let j = 0; j < 2; j++) ball(p, brass, s * 0.062, 0.78 + j * 0.153, 0.21, 0.029);
-  collar(p, 0, 0.986, 0.19, 0.31, ivory);
-  faceShape(p, skin, 1.3, 0.202, 0.245, 0.196);
-  for (const s of [-1, 1]) {
-    ball(p, skin, s * 0.187, 1.295, -0.004, 0.032, 0.057, 0.029);
-    spar(
-      p,
-      stock('hair', '#968675'),
-      [s * 0.046, 1.359, 0.18],
-      [s * 0.112, 1.35, 0.155],
-      0.014,
-      0.012,
-    );
-  }
-  ball(p, stock('hair', '#e3d4af'), 0, 1.19, 0.137, 0.19, 0.143, 0.084);
-  for (let s of [-1, 1]) ball(p, stock('eye', ink), s * 0.078, 1.33, 0.183, 0.026, 0.023, 0.015);
-  ball(p, skin, 0, 1.277, 0.197, 0.059, 0.044, 0.042);
-  cyl(p, navy, 0, 1.493, 0, 0.224, 0.1, 12);
-  cyl(p, ivory, 0, 1.577, -0.015, 0.256, 0.113, 10, 1, 0.88);
-  ball(p, navy, 0, 1.483, 0.125, 0.213, 0.039, 0.15);
-  disc(p, brass, 0, 1.548, 0.225, 0.05, 0.027);
+  fieldFigure(g, 'sailor', -0.24, -0.12, 1.635, 2100).rotation.y = 0.36;
 }
 function brush(g) {
   for (let i = 0; i < 3; i++) {
@@ -630,35 +554,10 @@ function bell(g) {
   }
 }
 function fuji(g) {
-  const jacket = stock('cloth', '#e3d3b1'),
-    skin = stock('skin', '#bc895f'),
-    hair = stock('hair', '#d6ceb6');
   for (let x of [-0.37, 0.37])
     for (let z of [-0.16, 0.18]) box(g, timber, x, 0.232, z, 0.086, 0.464, 0.087);
   box(g, stock('wood', '#a77b56'), 0, 0.49, -0.01, 1.02, 0.11, 0.49);
-  for (let s of [-1, 1]) {
-    box(g, stock('leather', ink), s * 0.15, 0.047, 0.27, 0.205, 0.094, 0.327);
-    ball(g, stock('leather', ink), s * 0.15, 0.101, 0.271, 0.103, 0.067, 0.154);
-    beam(g, '#647868', [s * 0.15, 0.49, 0.24], [s * 0.15, 0.16, 0.18], 0.103);
-    ball(g, '#647868', s * 0.145, 0.54, 0.09, 0.14, 0.14, 0.23);
-  }
-  cyl(g, jacket, 0, 0.81, -0.03, 0.27, 0.48, 8, 0.87, 1, 0.22);
-  box(g, '#548171', 0, 0.98, 0.135, 0.13, 0.22, 0.069);
-  for (let s of [-1, 1]) {
-    beam(g, jacket, [s * 0.216, 0.97, -0.028], [s * 0.3, 0.78, 0.045], 0.097);
-    beam(g, jacket, [s * 0.3, 0.78, 0.045], [s * 0.26, 0.73, 0.18], 0.082);
-    ball(g, skin, s * 0.26, 0.72, 0.2, 0.078);
-  }
-  collar(g, 0, 0.939, 0.132, 0.31, jacket);
-  faceShape(g, skin, 1.22, 0.219, 0.254, 0.202); // bald crown, silver temples and a lidded glance
-  for (let s of [-1, 1]) {
-    ball(g, hair, s * 0.19, 1.23, -0.046, 0.081, 0.129, 0.134);
-    ball(g, skin, s * 0.216, 1.19, 0.04, 0.051, 0.065, 0.063);
-    spar(g, hair, [s * 0.045, 1.267, 0.192], [s * 0.131, 1.27, 0.159], 0.025);
-    spar(g, ink, [s * 0.05, 1.231, 0.2], [s * 0.104, 1.224, 0.183], 0.02);
-  }
-  ball(g, skin, 0, 1.198, 0.212, 0.055, 0.046, 0.043);
-  ball(g, hair, 0, 1.141, 0.182, 0.095, 0.04, 0.038);
+  fieldFigure(g, 'fuji', 0.005, 0.025, 1.475, 2700);
   beam(g, stock('wood', '#8f684a'), [0.273, 0.018, 0.27], [0.263, 0.726, 0.235], 0.032);
   ball(g, brass, 0.264, 0.739, 0.235, 0.051);
   cyl(g, '#a56f5c', -0.66, 0.14, 0.03, 0.18, 0.28, 8, 1, 0.7);

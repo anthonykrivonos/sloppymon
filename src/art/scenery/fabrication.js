@@ -41,7 +41,59 @@ export function board(g, c, x, y, z, w, h, d) {
     z,
   );
 }
-// Thin driven nail/rivet heads. A five-sided face, not a whole cylinder per fastener.
+// A continuous cast arm, returning from the back support to the seat rather than two square
+// bars joined at right angles. The bowed enamel catches a moving reflection at its shoulder.
+export function benchArm(g, x, c) {
+  const geo = cache('bench-cast-arm', () => {
+    const yz = [
+        [1.02, -0.413],
+        [0.88, -0.35],
+        [0.843, -0.27],
+        [0.844, -0.06],
+        [0.808, 0.16],
+        [0.755, 0.236],
+        [0.58, 0.256],
+        [0.51, 0.21],
+      ],
+      path = new T.CatmullRomCurve3(
+        yz.map(([y, z]) => new T.Vector3(0, y, z)),
+        false,
+        'centripetal',
+      );
+    return new T.TubeGeometry(path, 13, 0.037, 6, false);
+  });
+  return mesh(g, geo, stock('paint', c, { size: 0.002, finish: 0.53 }), x, 0, 0, 1.3, 1, 1);
+}
+// Checks begin on exposed end grain and taper into the board. The top is not covered by a
+// second sheet: these few narrow fibres are confined to a split at a bolt or a drying end.
+export function endSplit(g, x, y, z, length, side, salt) {
+  const geo = cache('end-check:' + salt, () => {
+    const f = forge(),
+      k = salt % 2 ? 1 : -1;
+    const a = [0, 0, -0.006],
+      b = [0, 0, 0.006],
+      m = [0.46, 0, k * 0.005],
+      n = [0.64, 0, k * 0.013],
+      p = [1, 0, k * 0.016];
+    f.tri(a, b, m, 0.35, 0.65, 0.48);
+    f.tri(a, m, n, 0.35, 0.48, 0.61);
+    f.tri(m, p, n, 0.48, 0.81, 0.61);
+    return f.done();
+  });
+  const m = mesh(
+    g,
+    geo,
+    stock('wood', '#766a59', { flow: [1, 0, 0], size: 0.2 }),
+    x,
+    y,
+    z,
+    length,
+    1,
+    1,
+  );
+  m.rotation.y = side > 0 ? PI : 0;
+}
+// Thin driven nail/rivet heads. A six-sided face, not a whole cylinder per fastener.
 export function rivet(g, x, y, z, r = 0.017, c = '#6e6860', normal = 'front') {
   const geo = cache('driven-head', () => {
     const f = forge(),
@@ -122,13 +174,29 @@ export function bedded(big, v) {
         sh = [];
       for (let i = 0; i < n; i++) {
         const [xx, zz, w, vein] = ring[i],
-          cut = xx + 0.5 * zz > 0.62 ? 0.9 : 1,
-          slip = j > 3 && i < n * 0.52 ? -0.046 : 0,
+          fault = xx + 0.45 * zz > 0.31,
+          cut = xx + 0.5 * zz > 0.62 ? 0.79 : 1,
+          slip = j > 3 && fault ? -0.074 : 0,
           x = A * (xx * k * cut + slip - 0.07 * t),
           z = B * (zz * k + 0.08 * t),
-          y = bottom + (H - bottom) * (t + (j === 0 ? 0 : 0.085 * w + 0.057 * zz - 0.05 * xx));
+          y =
+            bottom +
+            (H - bottom) *
+              (t +
+                (j === 0
+                  ? 0
+                  : 0.12 * w +
+                    0.13 * zz -
+                    0.097 * xx +
+                    (fault ? -0.075 : 0.024) * Math.sin(PI * t)));
         row.push([x, y, z]);
-        let shade = 0.28 + 0.39 * t + 0.11 * xx + 0.18 * vein + (j === 3 ? -0.22 : 0);
+        let shade =
+          0.23 +
+          0.43 * t +
+          0.15 * xx +
+          0.23 * vein +
+          (j === 3 ? -0.11 : 0) +
+          (fault && j > 3 ? -0.06 : 0);
         let c = color(shade);
         const patch =
           t > 0.65
@@ -164,7 +232,7 @@ export function bedded(big, v) {
         C[m][(i + 1) % n],
         C[m][i],
       );
-    return f.done(38);
+    return f.done(27);
   });
 }
 // Beds running across several boulders at a cave mouth; moss takes the upward-facing shelter.

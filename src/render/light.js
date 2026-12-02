@@ -7,6 +7,8 @@ import './grade.js';
 import { shadowsReady } from './shadows.js';
 import { installProbe } from './environment.js';
 import { horizonLight } from './atmosphere.js';
+import { enableWeather, cloudPhase, installLightMasks } from './weather.js';
+import { roomLight } from './room-light.js';
 
 /** Colour space, tone mapping and shadow settings of the game's renderer. */
 export function setupPicture(renderer) {
@@ -77,20 +79,22 @@ function skyAt(look, seconds) {
   paint(look.glow, tones.glow, dusk, dark).multiplyScalar(pick(tones.glowPower, dusk, dark));
   return look;
 }
-// Same direct source outdoors and in the sky seen through an indoor window. Cap only the
-// last eleven degrees of shadow direction, so its map remains numerically well behaved.
+// Same source as the visible disc. A two-degree floor keeps the shadow camera well behaved
+// at grazing incidence; below the disc's limb only twilight sky, then moonlight, remains.
 function directAt(look, direction, color) {
   const el = look.el,
     day = el > -0.08,
     src = day ? look.sunAt : moonAt;
-  direction.set(src.x, Math.max(src.y, 0.2 * Math.hypot(src.x, src.z)), src.z).normalize();
+  direction.set(src.x, Math.max(src.y, 0.035 * Math.hypot(src.x, src.z)), src.z).normalize();
   if (!day) {
     color.copy(tones.key[2]);
     return smooth(-0.08, -0.24, el) * tones.keyPower[2];
   }
   const low = smooth(0.55, 0.08, el);
   color.copy(tones.key[0]).lerp(tones.key[1], low);
-  return smooth(-0.08, 0.1, el) * pick(tones.keyPower, low, 0);
+  const limb = smooth(-0.00465, 0.025, src.y),
+    lowAir = 0.38 + 0.62 * smooth(0, 0.19, src.y);
+  return limb * lowAir * pick(tones.keyPower, low, 0);
 }
 const smallViewport = () =>
   typeof matchMedia === 'function' && matchMedia('(max-width:760px)').matches;
@@ -106,6 +110,7 @@ export function updateInteriorSky(scene, seconds) {
     pick(tones.fillPower, w.dusk, w.dark) * 0.3,
   );
   const power = directAt(w, w.direction, w.source);
+  (w.clearKey ??= new T.Color()).copy(w.source).multiplyScalar(0.3 * power);
   w.level.add(w.source.multiplyScalar(0.3 * power * w.direction.y));
   w.explicit = true;
 }
@@ -141,7 +146,6 @@ export function createDaylight(scene, low = false) {
   scene.fog = fog;
   scene.background = fog.color;
   const light = new T.DirectionalLight(),
-    front = new T.DirectionalLight(),
     hemi = new T.HemisphereLight(),
     size = low ? 1024 : 2048;
   light.castShadow = true;
@@ -160,7 +164,7 @@ export function createDaylight(scene, low = false) {
   light.shadow.bias = -0.000085;
   // Search radius = light angular radius × separation in light metres × texels/metre.
   light.shadow.radius = low ? 1 : (0.018 * (light.shadow.camera.far - 1) * size) / (2 * REACH);
-  scene.add(hemi, light, light.target, front, front.target);
+  scene.add(hemi, light, light.target);
   // One real local practical, at a real street lamp, not a rim tied to a character. The
   // finite inverse-square falloff lights a face/coat beside a lamp. Keep the shader variant
   // fixed through dusk; fade to zero between equally near lamps instead of jumping the light.
@@ -238,9 +242,15 @@ export function createDaylight(scene, low = false) {
   look.haze = fog.color;
   look.lightDir = sun;
   skyAt(look, 0);
+  look.clearKey = new T.Color();
+  look.clearLevel = new T.Color();
+  look.skyLevel = new T.Color();
+  cloudPhase(look, 0, 0, 0, 40);
   installProbe(scene, 'field', low, () => look);
-  scene.environmentIntensity = 0.705;
+  enableWeather(scene, look);
+  scene.environmentIntensity = 0.82;
   let eye = null,
+    reach = REACH,
     stale = 0;
   // Moves a point to the nearest whole texel of a shadow map that looks along the sun, so that
   // a shadow edge does not crawl when the map moves.
@@ -258,18 +268,39 @@ export function createDaylight(scene, low = false) {
   function cover(camera, x, h, z) {
     eye = camera || eye;
     aim.set(x, h, z);
+    ahead.set(0, 0, 0);
     if (eye) {
       eye.getWorldDirection(ahead);
-      const flat = Math.hypot(ahead.x, ahead.z);
-      if (flat > 1e-3) aim.addScaledVector(ahead.set(ahead.x / flat, 0, ahead.z / flat), AHEAD);
+      ahead.y = 0;
+      ahead.normalize();
+      // Portrait lenses cannot resolve an eyelid or a cap's contact shadow with a
+      // 24-metre box. Choose discrete footprints with hysteresis, still snapped to texels.
+      if (wide && eye.isPerspectiveCamera) {
+        const f =
+          Math.hypot(eye.position.x - x, eye.position.y - h - 1.2, eye.position.z - z) /
+          eye.projectionMatrix.elements[5];
+        const next =
+          f < (reach === 5.5 ? 0.83 : 0.66) ? 5.5 : f < (reach <= 12 ? 1.8 : 1.44) ? 12 : REACH;
+        if (next !== reach) {
+          reach = next;
+          const c = light.shadow.camera;
+          c.left = c.bottom = -reach;
+          c.right = c.top = reach;
+          c.updateProjectionMatrix();
+          light.shadow.bias = (-0.000085 * reach) / REACH;
+          light.shadow.normalBias = (0.009 * reach) / REACH;
+          light.shadow.radius = (0.018 * (c.far - c.near) * size) / (2 * reach);
+        }
+      }
     }
-    snap(place.copy(aim), (2 * REACH) / size);
+    snap(
+      place.copy(aim).addScaledVector(ahead, reach === REACH ? AHEAD : reach * 0.18),
+      (2 * reach) / size,
+    );
     light.target.position.copy(place);
     light.position.copy(place).addScaledVector(sun, DISTANCE);
-    front.target.position.copy(place);
-    front.position.set(place.x - sun.x, place.y + 0.16, place.z - sun.z);
     if (!wide) return;
-    snap(place.copy(aim), (2 * WIDE) / WIDE_SIZE);
+    snap(place.copy(aim).addScaledVector(ahead, AHEAD), (2 * WIDE) / WIDE_SIZE);
     if (stale < 24 && wideAt.distanceToSquared(place) < 36 && wideSun.dot(sun) > 0.99998) return;
     stale = 0;
     wideAt.copy(place);
@@ -278,7 +309,12 @@ export function createDaylight(scene, low = false) {
     wide.position.copy(place).addScaledVector(sun, WIDE_DISTANCE);
     wide.shadow.needsUpdate = true;
   }
-  rigs.set(scene, { look, cover });
+  function weather(x, h, z, t) {
+    cloudPhase(look, x, h, z, t);
+    key.copy(look.clearKey).multiplyScalar(look.directTransmission);
+    level.copy(look.skyLevel).add(part.copy(key).multiplyScalar(sun.y));
+  }
+  rigs.set(scene, { look, cover, weather });
   return {
     fog,
     sun,
@@ -293,16 +329,13 @@ export function createDaylight(scene, low = false) {
       paint(hemi.color, tones.sky, dusk, night);
       paint(hemi.groundColor, tones.ground, dusk, night);
       hemi.intensity = pick(tones.fillPower, dusk, night);
-      paint(front.color, tones.front, dusk, night);
-      front.intensity = pick(tones.frontPower, dusk, night);
       fog.density = pick(tones.haze, dusk, night);
-      key.copy(light.color).multiplyScalar(light.intensity * 0.3);
-      level
-        .copy(hemi.color)
-        .multiplyScalar(hemi.intensity * 0.3)
-        .add(part.copy(key).multiplyScalar(sun.y));
-      // The probe now supplies the rest of the ambient illumination of physical materials.
-      hemi.intensity *= 0.58;
+      look.clearKey.copy(light.color).multiplyScalar(light.intensity * 0.3);
+      look.skyLevel.copy(hemi.color).multiplyScalar(hemi.intensity * 0.3);
+      look.clearLevel.copy(look.skyLevel).add(part.copy(look.clearKey).multiplyScalar(sun.y));
+      // The blue dome supplies directional sky fill; do not counter-light faces with a second sun.
+      hemi.intensity *= 0.45;
+      weather(x, h, z, look.skyClock ?? 40);
       // The bloom opens up once the street lamps are well alight.
       look.night = clamp((0.55 - day) / 0.4);
       lampAt(x, z, clamp((1 - day - 0.25) / 0.45));
@@ -414,7 +447,8 @@ export function lightRoom(scene, low = smallViewport()) {
   scene.background = new T.Color('#a7b9ac');
   scene.fog = new T.Fog('#a7b9ac', 19, 45);
   indoorProbe(scene, 'room', low);
-  lamps(scene, ROOM);
+  installLightMasks();
+  roomLight(scene, low);
 }
 /** Lights the scene of an indoor battle hall: the field is about 14 m across around the origin,
  * and the fighters' shadows fall over it. */

@@ -1,14 +1,15 @@
 // Furniture shared by the rooms. Each piece stands on the floor at x, z, faces south (the
-// camera) unless turned, and brings its own contact shadow and, where it blocks the way, its
-// solid. Colours are given as seen on screen.
+// camera) unless turned, and declares where it blocks the way. Colours are sRGB swatches.
 import { PI, TAU, arc, pill, lit, mix, dice, roundRect, ring, sheer } from './kit.js';
-import { FLOOR, ink } from './shell.js';
+import { FLOOR, ink, dye } from './shell.js';
+import { curtain, seatPad, doorFront, vent, blade } from './joinery.js';
+import { fluted, counterpane } from './fittings.js';
 import { towns, routes, bounds as kanto } from '../atlas.js';
 
 const WHITE = '#fffaf0',
   DARK = '#3a3f4c';
 
-/** The Poké Ball as a flat mark. put(colour, points, level) draws one convex shape. */
+/** The Sloppy Ball as a flat mark. put(colour, points, level) draws one convex shape. */
 export function ballMark(put, cx, cy, R, o = {}) {
   const line = o.line || DARK,
     top = o.top || '#e8483f',
@@ -25,10 +26,14 @@ export function ballMark(put, cx, cy, R, o = {}) {
   put(line, arc(cx, cy, R * 0.3, 0, TAU, 20), 2);
   put(o.button || bottom, arc(cx, cy, R * 0.19, 0, TAU, 20), 3);
 }
-/** A Poké Ball mark inlaid in the floor; the red half is the far one. */
+/** A Sloppy Ball mark inlaid in the floor; the red half is the far one. */
 export function floorBall(r, x, z, R, o = {}) {
   ballMark(
-    (c, pts, l) => r.floor(ink(c, 'up'), pts, (o.y ?? FLOOR + 0.002) + l * 0.0015),
+    (c, pts, l) =>
+      r.floor(ink(c, 'up'), pts, (o.y ?? FLOOR + 0.002) + l * 0.0015, {
+        stock: o.stock || 'tile',
+        feature: o.feature ?? 0.32,
+      }),
     x,
     z,
     R,
@@ -38,58 +43,11 @@ export function floorBall(r, x, z, R, o = {}) {
     },
   );
 }
-/** A Poké Ball mark on a wall that faces south. */
+/** A Sloppy Ball mark on a wall that faces south. */
 export function wallBall(r, x, y, z, R, o = {}) {
   ballMark((c, pts, l) => r.wall(ink(c, 'south'), pts, z + l * 0.002, { m: o.m }), x, y, R, o);
 }
-/** A Poké Ball. x, y, z is its centre; turn is the way the button faces. */
-export function pokeball(r, x, y, z, R = 0.12, o = {}) {
-  const seg = o.seg || 12,
-    turn = o.turn || 0,
-    half = (a0, a1) => {
-      const p = [];
-      for (let i = 0; i <= 4; i++) {
-        const a = a0 + ((a1 - a0) * i) / 4;
-        p.push([Math.cos(a), Math.sin(a), 's']);
-      }
-      return p;
-    },
-    lo = half(-PI / 2, -0.07),
-    hi = half(0.07, PI / 2),
-    s = { seg, sx: R, sy: R, sz: R, m: 'gloss', ry: turn, rx: o.tilt || 0 };
-  lo[0][0] = hi[4][0] = 0;
-  r.lathe(ink(o.bottom || WHITE), x, y, z, lo, s);
-  r.lathe(ink(o.top || '#e8483f'), x, y, z, hi, s);
-  r.lathe(
-    ink(DARK),
-    x,
-    y,
-    z,
-    [
-      [0.99, -0.075],
-      [1.012, -0.07],
-      [1.012, 0.07],
-      [0.99, 0.075],
-    ],
-    s,
-  );
-  const fx = Math.sin(turn),
-    fz = Math.cos(turn);
-  r.cyl(ink(DARK), x + fx * R * 0.93, y, z + fz * R * 0.93, R * 0.27, R * 0.1, {
-    ry: turn,
-    rx: PI / 2,
-    seg: 10,
-    b: 0,
-    m: 'gloss',
-  });
-  r.cyl(ink(WHITE), x + fx * R * 0.97, y, z + fz * R * 0.97, R * 0.16, R * 0.1, {
-    ry: turn,
-    rx: PI / 2,
-    seg: 10,
-    b: 0,
-    m: 'gloss',
-  });
-}
+export { captureBall as pokeball } from './instruments.js';
 
 /** A pot. Returns the height of its rim. */
 export function pot(r, x, z, s = 1, col = WHITE, o = {}) {
@@ -108,9 +66,9 @@ export function pot(r, x, z, s = 1, col = WHITE, o = {}) {
       [0.29 * s, 0.52 * s],
       [0.26 * s, 0.5 * s],
     ],
-    { seg: 18, m: o.m || 'gloss' },
+    { seg: 18, stock: 'porcelain', m: o.m || 'gloss' },
   );
-  r.floor(ink('#6b4a3a', 'up'), arc(x, z, 0.265 * s, 0, TAU, 14), 0.47 * s);
+  r.floor(dye('earth', '#564337', 'up'), arc(x, z, 0.265 * s, 0, TAU, 14), 0.47 * s);
   if (o.band)
     r.lathe(
       ink(o.band),
@@ -136,7 +94,7 @@ export function plant(r, x, z, o = {}) {
   const s = o.s || 1,
     kind = o.kind || 'broad',
     rnd = dice(o.seed || Math.round(x * 31 + z * 17) + 5),
-    greens = (o.leaf || ['#3fa35a', '#57bb62', '#2f8f52']).map((c) => ink(c)),
+    greens = (o.leaf || ['#527347', '#6d864f', '#355b3d']).map((c) => dye('leaf', c)),
     y0 = pot(r, x, z, s, o.pot, { band: o.band });
   if (kind === 'broad') {
     const n = o.n || 9;
@@ -145,49 +103,39 @@ export function plant(r, x, z, o = {}) {
       const a = (i / n) * TAU + rnd() * 0.5,
         tilt = i < n * 0.34 ? 0.25 + rnd() * 0.2 : 0.75 + rnd() * 0.45,
         len = (0.42 + rnd() * 0.2) * s * (i < n * 0.34 ? 1.25 : 1),
-        d = Math.sin(tilt) * len * 0.55,
-        up = y0 + 0.08 * s + Math.cos(tilt) * len * 0.55;
-      r.ball(
+        spread = Math.sin(tilt);
+      blade(
+        r,
+        x,
+        y0 + 0.07 * s,
+        z,
+        len,
+        0.105 * s,
+        Math.cos(tilt),
+        spread,
+        a,
         greens[i % greens.length],
-        x + Math.sin(a) * d,
-        up,
-        z + Math.cos(a) * d,
-        0.17 * s,
-        len * 0.5,
-        0.045 * s,
-        {
-          ry: a,
-          rx: tilt,
-          seg: 8,
-          rings: 5,
-          m: 'gloss',
-        },
       );
     }
   } else if (kind === 'palm') {
     const h = (o.h || 1.15) * s;
-    r.cyl(ink('#8a6a48'), x, y0 - 0.02, z, 0.05 * s, h, { rt: 0.035 * s, seg: 8, b: 0 });
+    r.cyl(dye('bark', '#796045'), x, y0 - 0.02, z, 0.05 * s, h, { rt: 0.035 * s, seg: 8, b: 0 });
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * TAU + rnd() * 0.4,
         tilt = 0.75 + (i % 3) * 0.32,
         len = (0.62 + rnd() * 0.16) * s,
-        d = Math.sin(tilt) * len * 0.5,
-        up = y0 + h - 0.05 * s + Math.cos(tilt) * len * 0.5;
-      r.ball(
+        basal = y0 + h - 0.05 * s;
+      blade(
+        r,
+        x,
+        basal,
+        z,
+        len,
+        0.055 * s,
+        Math.cos(tilt) - 0.25,
+        Math.sin(tilt),
+        a,
         greens[i % greens.length],
-        x + Math.sin(a) * d,
-        up,
-        z + Math.cos(a) * d,
-        0.1 * s,
-        len * 0.52,
-        0.03 * s,
-        {
-          ry: a,
-          rx: tilt,
-          seg: 6,
-          rings: 5,
-          m: 'gloss',
-        },
       );
     }
   } else if (kind === 'bush') {
@@ -250,23 +198,34 @@ export function plant(r, x, z, o = {}) {
 export function sofa(r, x, z, w, o = {}) {
   r.at(x, 0, z, o.ry || 0, () => {
     const d = o.d || 0.78,
-      body = ink(o.body || WHITE),
-      cushion = ink(o.cushion || '#e8483f'),
+      body = dye('linen', o.body || WHITE),
+      cushion = dye(o.stock || 'linen', o.cushion || '#b54943'),
       back = o.back ?? 0.86,
       seats = o.seats || Math.max(1, Math.round(w / 0.8)),
       sw = (w - 0.1) / seats;
-    r.slab(ink(o.foot || '#b9a58c'), 0, 0, 0, w - 0.12, 0.09, d - 0.14, { cr: 0.08, r: 0 });
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        r.box(
+          dye('endgrain', o.foot || '#776651'),
+          sx * (w / 2 - 0.13),
+          0,
+          sz * (d / 2 - 0.11),
+          0.104,
+          0.13,
+          0.095,
+          { r: 0.007 },
+        );
     r.slab(body, 0, 0.08, 0, w, 0.25, d, { cr: 0.12, r: 0.03 });
     for (let i = 0; i < seats; i++)
-      r.slab(
-        cushion,
+      seatPad(
+        r,
         -w / 2 + 0.05 + sw * (i + 0.5),
         0.31,
         back ? 0.05 : 0,
         sw - 0.03,
         0.14,
         d - (back ? 0.2 : 0.08),
-        { cr: 0.1, r: 0.05 },
+        cushion,
       );
     if (back) {
       r.slab(body, 0, 0.08, -d / 2 + 0.09, w, back - 0.08, 0.18, { cr: 0.08, r: 0.04 });
@@ -291,9 +250,13 @@ export function sofa(r, x, z, w, o = {}) {
 }
 /** A round table on a foot. o: top, foot colours, rug. */
 export function roundTable(r, x, z, rad = 0.6, h = 0.5, o = {}) {
-  r.puck(ink(o.top || WHITE), x, h - 0.06, z, rad, 0.06, { r: 0.022, bottom: true, m: 'gloss' });
+  r.puck(dye('board', o.top || WHITE), x, h - 0.06, z, rad, 0.06, {
+    r: 0.022,
+    bottom: true,
+    m: 'gloss',
+  });
   r.lathe(
-    ink(o.foot || '#c9b9a2'),
+    dye('brushed', o.foot || '#a69d8e'),
     x,
     0,
     z,
@@ -313,17 +276,26 @@ export function roundTable(r, x, z, rad = 0.6, h = 0.5, o = {}) {
 /** A table with four legs. o: top, leg colours, cr corner radius, cloth. */
 export function table(r, x, z, w, d, h = 0.72, o = {}) {
   r.at(x, 0, z, o.ry || 0, () => {
-    const leg = ink(o.leg || o.top || '#c58a52');
-    r.slab(ink(o.top || '#c58a52'), 0, h - 0.07, 0, w, 0.07, d, {
+    const leg = dye(o.legStock || 'board', o.leg || o.top || '#a8825e');
+    r.slab(dye(o.stock || 'board', o.top || '#ad8662'), 0, h - 0.07, 0, w, 0.07, d, {
       cr: o.cr ?? 0.07,
       r: 0.02,
       bottom: true,
       m: o.m,
     });
-    r.box(leg, 0, h - 0.16, 0, w - 0.22, 0.09, d - 0.22, { r: 0 });
+    for (const s of [-1, 1]) {
+      r.box(leg, 0, h - 0.155, s * (d / 2 - 0.12), w - 0.24, 0.089, 0.044, { r: 0.004 });
+      r.box(leg, s * (w / 2 - 0.12), h - 0.155, 0, 0.044, 0.089, d - 0.24, {
+        r: 0.004,
+        flow: [0, 0, 1],
+      });
+    }
     for (const sx of [-1, 1])
       for (const sz of [-1, 1])
-        r.box(leg, sx * (w / 2 - 0.12), 0, sz * (d / 2 - 0.12), 0.09, h - 0.07, 0.09, { r: 0.015 });
+        r.box(leg, sx * (w / 2 - 0.12), 0, sz * (d / 2 - 0.12), 0.09, h - 0.07, 0.09, {
+          r: 0.007,
+          flow: [0, 1, 0],
+        });
     r.shadow(0, 0, w, d, { a: 0.24 });
     if (o.solid !== false) r.solid(0, 0, w, d);
   });
@@ -332,21 +304,37 @@ export function table(r, x, z, w, d, h = 0.72, o = {}) {
 export function stool(r, x, z, o = {}) {
   const h = o.h || 0.46,
     rad = o.r || 0.21;
-  r.puck(ink(o.col || '#e8483f'), x, h - 0.1, z, rad, 0.1, { r: 0.04, bottom: true, seg: 16 });
-  r.cyl(ink(o.leg || '#d9d4cc'), x, 0.03, z, 0.035, h - 0.12, { seg: 8, b: 0, m: 'gloss' });
-  r.puck(ink(o.leg || '#d9d4cc'), x, 0.02, z, rad * 0.8, 0.035, { r: 0.015, seg: 14, m: 'gloss' });
+  r.puck(dye('hide', o.col || '#b54e42'), x, h - 0.1, z, rad, 0.1, {
+    r: 0.04,
+    bottom: true,
+    seg: 16,
+  });
+  r.cyl(dye('brushed', o.leg || '#b9b7af'), x, 0.03, z, 0.035, h - 0.12, {
+    seg: 8,
+    b: 0,
+    m: 'gloss',
+  });
+  r.puck(dye('brushed', o.leg || '#b9b7af'), x, 0.02, z, rad * 0.8, 0.035, {
+    r: 0.015,
+    seg: 14,
+    m: 'gloss',
+  });
   r.blot(x, z, rad * 0.9, { a: 0.24 });
   if (o.solid !== false) r.solid(x, z, rad * 1.5, rad * 1.5);
 }
 /** A chair with a back; it faces south unless turned. */
 export function chair(r, x, z, o = {}) {
   r.at(x, 0, z, o.ry || 0, () => {
-    const wood = ink(o.wood || '#c58a52'),
-      seat = ink(o.seat || o.wood || '#c58a52');
+    const wood = dye('board', o.wood || '#ad8662'),
+      seat = dye(o.seat ? 'linen' : 'board', o.seat || o.wood || '#ad8662');
     r.slab(seat, 0, 0.42, 0, 0.46, 0.07, 0.44, { cr: 0.08, r: 0.025, bottom: true });
     for (const sx of [-1, 1]) {
-      r.box(wood, sx * 0.18, 0, 0.17, 0.055, 0.43, 0.055, { r: 0.012 });
-      r.box(wood, sx * 0.18, 0, -0.18, 0.055, 0.98, 0.055, { r: 0.012 });
+      r.box(wood, sx * 0.18, 0, 0.17, 0.055, 0.43, 0.055, { r: 0.006, flow: [0, 1, 0] });
+      r.box(wood, sx * 0.18, 0, -0.18, 0.055, 0.98, 0.055, { r: 0.006, flow: [0, 1, 0] });
+      r.rod(wood, [sx * 0.18, 0.18, -0.18], [sx * 0.18, 0.18, 0.17], 0.014, {
+        seg: 8,
+        flow: [0, 1, 0],
+      });
     }
     r.slab(wood, 0, 0.72, -0.18, 0.44, 0.24, 0.05, { cr: 0.02, r: 0.02, bottom: true });
     r.shadow(0, 0, 0.46, 0.44, { a: 0.22, soft: 0.2 });
@@ -357,20 +345,20 @@ export function chair(r, x, z, o = {}) {
 export function rug(r, x, z, w, d, cols, o = {}) {
   const cr = o.cr ?? 0.18,
     y = o.y ?? FLOOR;
-  r.prism(ink(cols[0], 'up'), roundRect(w, d, cr, 4, x, z), y - 0.01, 0.026, { r: 0.012 });
+  r.prism(dye('linen', cols[0], 'up'), roundRect(w, d, cr, 4, x, z), y - 0.01, 0.026, { r: 0.012 });
   r.floor(
-    ink(cols[1], 'up'),
+    dye('linen', cols[1], 'up'),
     pill(x, z, w - 0.32, d - 0.32, Math.max(0.02, cr - 0.12), 4),
     y + 0.018,
   );
   if (cols[2]) {
     r.floor(
-      ink(cols[2], 'up'),
+      dye('linen', cols[2], 'up'),
       pill(x, z, w - 0.62, d - 0.62, Math.max(0.02, cr - 0.24), 4),
       y + 0.0195,
     );
     r.floor(
-      ink(cols[1], 'up'),
+      dye('linen', cols[1], 'up'),
       pill(x, z, w - 0.74, d - 0.74, Math.max(0.02, cr - 0.3), 4),
       y + 0.021,
     );
@@ -379,10 +367,10 @@ export function rug(r, x, z, w, d, cols, o = {}) {
 /** A round rug of rings. cols from the rim inwards. */
 export function roundRug(r, x, z, rad, cols, o = {}) {
   const y = o.y ?? FLOOR;
-  r.prism(ink(cols[0], 'up'), ring(rad, 32, x, z), y - 0.01, 0.026, { r: 0.012 });
+  r.prism(dye('linen', cols[0], 'up'), ring(rad, 32, x, z), y - 0.01, 0.026, { r: 0.012 });
   for (let i = 1; i < cols.length; i++)
     r.floor(
-      ink(cols[i], 'up'),
+      dye('linen', cols[i], 'up'),
       arc(x, z, rad * (o.radii ? o.radii[i - 1] : 1 - i / cols.length), 0, TAU, 32),
       y + 0.017 + i * 0.0015,
     );
@@ -393,9 +381,9 @@ export function doormat(r, col, o = {}) {
     w = o.w || 2.3,
     d = o.d || 1.5,
     y = FLOOR;
-  r.prism(ink(col, 'up'), roundRect(w, d, 0.16, 4, 0, z), y - 0.01, 0.028, { r: 0.012 });
-  r.floor(ink(o.edge || WHITE, 'up'), pill(0, z, w - 0.22, d - 0.22, 0.1, 4), y + 0.0195);
-  r.floor(ink(col, 'up'), pill(0, z, w - 0.34, d - 0.34, 0.07, 4), y + 0.021);
+  r.prism(dye('tatami', col, 'up'), roundRect(w, d, 0.16, 4, 0, z), y - 0.01, 0.028, { r: 0.012 });
+  r.floor(dye('tatami', o.edge || WHITE, 'up'), pill(0, z, w - 0.22, d - 0.22, 0.1, 4), y + 0.0195);
+  r.floor(dye('tatami', col, 'up'), pill(0, z, w - 0.34, d - 0.34, 0.07, 4), y + 0.021);
   for (const dz of [-0.2, 0.18]) {
     const zz = z + dz,
       q = [
@@ -406,7 +394,7 @@ export function doormat(r, col, o = {}) {
         [0, zz - 0.01],
         [-0.34, zz - 0.27],
       ];
-    r.floor(ink(o.edge || WHITE, 'up'), q, y + 0.0225, { concave: true });
+    r.floor(dye('tatami', o.edge || WHITE, 'up'), q, y + 0.0225, { concave: true });
   }
 }
 
@@ -417,7 +405,7 @@ export function doormat(r, col, o = {}) {
 export function bookcase(r, x, z, w, h, o = {}) {
   r.at(x, 0, z, o.ry || 0, () => {
     const d = o.d || 0.42,
-      wood = ink(o.wood || '#c58a52'),
+      wood = dye(o.stock || 'board', o.wood || '#a9825a'),
       n = o.shelves || Math.max(2, Math.round((h - 0.2) / 0.42)),
       rnd = dice(o.seed || Math.round(x * 13 + z * 7 + w * 5) + 3),
       t = 0.05,
@@ -434,10 +422,22 @@ export function bookcase(r, x, z, w, h, o = {}) {
           '#f4efe2',
           '#2f6f9f',
         ]
-      ).map((c) => ink(c));
-    r.box(ink(o.kick || '#8a5f3c'), 0, 0, -0.01, w - 0.04, y0, d - 0.04, { r: 0 });
-    r.box(ink(o.back || '#8a5f3c'), 0, y0, -d / 2 + 0.02, w - 0.04, h - y0, 0.03, { r: 0 });
-    for (const s of [-1, 1]) r.box(wood, s * (w / 2 - t / 2), 0, 0, t, h, d, { r: 0.012 });
+      ).map((c) => dye('canvas', c));
+    r.box(dye(o.stock || 'board', o.kick || '#775b44'), 0, 0, -0.01, w - 0.04, y0, d - 0.04, {
+      r: 0,
+    });
+    r.box(
+      dye(o.stock || 'board', o.back || '#775b44'),
+      0,
+      y0,
+      -d / 2 + 0.02,
+      w - 0.04,
+      h - y0,
+      0.03,
+      { r: 0 },
+    );
+    for (const s of [-1, 1])
+      r.box(wood, s * (w / 2 - t / 2), 0, 0, t, h, d, { r: 0.006, flow: [0, 1, 0] });
     r.box(wood, 0, h - t, 0, w + 0.04, t + 0.01, d + 0.03, { r: 0.015 });
     for (let j = 0; j < n; j++) {
       const y = y0 + j * gap;
@@ -473,17 +473,32 @@ export function bookcase(r, x, z, w, h, o = {}) {
         }
         const bw = Math.min(end - u, 0.045 + rnd() * 0.05),
           bh = (gap - t) * (0.62 + rnd() * 0.3),
-          lean = roll > 0.93 ? 0.16 : 0;
-        r.box(
-          cols[Math.floor(rnd() * cols.length)],
-          u + bw / 2 + lean * bh * 0.5,
-          y + t,
-          0.05 - rnd() * 0.03,
-          bw - 0.006,
-          bh,
-          0.22,
-          { r: 0, rz: -lean },
-        );
+          lean = roll > 0.93 ? 0.16 : 0,
+          cover = cols[Math.floor(rnd() * cols.length)],
+          depth = 0.05 - rnd() * 0.03;
+        r.box(cover, u + bw / 2 + lean * bh * 0.5, y + t, depth, bw - 0.006, bh, 0.22, {
+          r: 0,
+          rz: -lean,
+        });
+        if (!lean) {
+          r.rect(
+            dye('paper', '#ded4b9'),
+            u + bw / 2,
+            depth,
+            bw - 0.016,
+            0.206,
+            y + t + bh + 0.0008,
+          );
+          if (roll > 0.59)
+            r.panel(
+              dye('paper', '#d1c5a2'),
+              u + bw / 2,
+              y + t + bh * 0.72,
+              bw * 0.62,
+              0.022,
+              depth + 0.111,
+            );
+        }
         u += bw + lean * bh;
       }
     }
@@ -498,12 +513,43 @@ export function bookcase(r, x, z, w, h, o = {}) {
  */
 export function windowN(r, x, y, w, h, o = {}) {
   const z = o.z ?? -5.3,
-    frame = ink(o.frame || WHITE, 'south'),
+    frame = dye('board', o.frame || '#d4cdc0', 'south'),
     sky = o.sky || ['#8fd3ff', '#e3f6ff'],
     t = 0.07;
-  r.box(frame, x, y - h / 2 - t, z + 0.025, w + t * 2, h + t * 2, 0.05, { r: 0.02 });
-  const a = ink(sky[0], 'raw', 1.25),
-    b = ink(sky[1], 'raw', 1.35);
+  // Jambs and glazing beads stand forward of the glass; a deep sill below them.
+  for (const s of [-1, 1]) {
+    r.box(frame, x + (s * (w + t)) / 2, y - h / 2 - t, z + 0.077, t, h + t * 2, 0.15, {
+      r: 0.006,
+      flow: [0, 1, 0],
+    });
+    r.box(frame, x, y + (s * (h + t)) / 2 - t / 2, z + 0.077, w, t, 0.15, { r: 0.006 });
+    r.box(
+      dye('rubber', '#514c44'),
+      x + (s * (w - 0.018)) / 2,
+      y - h / 2,
+      z + 0.032,
+      0.018,
+      h,
+      0.034,
+      { r: 0.002 },
+    );
+  }
+  const a = dye('litglass', sky[0], 'raw', 0.78),
+    b = dye('litglass', sky[1], 'raw', 0.97),
+    civic = ['museum', 'center', 'silph', 'lab', 'mart', 'department'].includes(r.address?.kind),
+    band =
+      o.outlook ||
+      (r.address?.town === 'celadon' && ['hall', 'gym'].includes(r.address?.kind)
+        ? 3
+        : civic
+          ? 2
+          : 1),
+    // Adjacent windows share a continuous panorama; different buildings see different yards.
+    seed = Array.from(r.address?.id || 'home').reduce(
+      (a, s) => (Math.imul(a, 31) + s.charCodeAt(0)) >>> 0,
+      7,
+    ),
+    view = band + (seed % 71) / 128;
   r.wall(
     a,
     [
@@ -512,36 +558,37 @@ export function windowN(r, x, y, w, h, o = {}) {
       [x + w / 2, y + h / 2],
       [x - w / 2, y + h / 2],
     ],
-    z + 0.052,
-    { m: 'glow', cols: [b, b, a, a] },
+    z + 0.026,
+    { m: 'glow', cols: [b, b, a, a], view },
   );
   const bars = o.bars ?? 2;
   for (let i = 1; i < bars; i++)
-    r.box(frame, x - w / 2 + (w * i) / bars, y - h / 2, z + 0.045, 0.045, h, 0.03, { r: 0 });
+    r.box(frame, x - w / 2 + (w * i) / bars, y - h / 2, z + 0.045, 0.04, h, 0.065, {
+      r: 0.003,
+      flow: [0, 1, 0],
+    });
   if (o.cross !== false)
-    r.box(frame, x, y - 0.0225 + (o.crossAt ?? 0), z + 0.045, w, 0.045, 0.03, { r: 0 });
-  r.box(frame, x, y - h / 2 - t - 0.035, z + 0.07, w + t * 2 + 0.12, 0.05, 0.14, { r: 0.02 });
+    r.box(frame, x, y - 0.0225 + (o.crossAt ?? 0), z + 0.075, w, 0.05, 0.055, { r: 0.004 });
+  r.box(frame, x, y - h / 2 - t - 0.035, z + 0.11, w + t * 2 + 0.12, 0.05, 0.22, { r: 0.008 });
   if (o.curtain) {
-    const c = ink(o.curtain, 'south');
     r.rod(
-      ink(o.rod || '#b98556', 'south'),
-      [x - w / 2 - 0.26, y + h / 2 + 0.16, z + 0.1],
-      [x + w / 2 + 0.26, y + h / 2 + 0.16, z + 0.1],
+      dye('brass', o.rod || '#92734e', 'south'),
+      [x - w / 2 - 0.26, y + h / 2 + 0.16, z + 0.21],
+      [x + w / 2 + 0.26, y + h / 2 + 0.16, z + 0.21],
       0.022,
       { seg: 6 },
     );
     for (const s of [-1, 1])
-      for (let i = 0; i < 3; i++)
-        r.slab(
-          c,
-          x + s * (w / 2 + 0.04 - i * 0.1),
-          y - h / 2 - 0.1,
-          z + 0.1 + (i % 2) * 0.015,
-          0.13,
-          h + 0.26,
-          0.05,
-          { cr: 0.024, r: 0.01, seg: 2 },
-        );
+      curtain(
+        r,
+        x + s * (w / 2 - 0.061),
+        y + h / 2 + 0.122,
+        z + 0.21,
+        Math.min(0.51, w * 0.27),
+        h + 0.24,
+        s,
+        o.curtain,
+      );
   }
   if (o.glow !== false)
     r.glow(ink(sky[1], 'raw'), x, y, z + 0.12, Math.min(1.9, w * 0.85), {
@@ -552,15 +599,25 @@ export function windowN(r, x, y, w, h, o = {}) {
 /** A framed picture on the far wall. art(put) draws it: put(colour, points) in metres from the centre. */
 export function picture(r, x, y, w, h, o = {}, art) {
   const z = o.z ?? -5.3;
-  r.box(ink(o.frame || '#c58a52', 'south'), x, y - h / 2, z + 0.02, w, h, 0.04, { r: 0.015 });
-  r.panel(ink(o.paper || WHITE, 'south'), x, y, w - 0.1, h - 0.1, z + 0.042);
+  const timber = dye('board', o.frame || '#97734f');
+  r.box(timber, x, y - h / 2, z + 0.02, w, h, 0.04, { r: 0.005 });
+  for (const side of [-1, 1]) {
+    r.box(timber, x + side * (w / 2 - 0.017), y - h / 2, z + 0.046, 0.034, h, 0.033, {
+      r: 0.004,
+      flow: [0, 1, 0],
+    });
+    r.box(timber, x, y + (side * (h - 0.034)) / 2 - 0.017, z + 0.046, w - 0.068, 0.034, 0.033, {
+      r: 0.004,
+    });
+  }
+  r.panel(dye('paper', o.paper || WHITE), x, y, w - 0.084, h - 0.084, z + 0.042);
   let level = 0;
   if (art)
     art((c, pts, f) =>
       r.wall(
         ink(c, 'south'),
         pts.map((p) => [x + p[0], y + p[1]]),
-        z + 0.044 + ++level * 0.0015,
+        z + 0.044 + (f?.plate ?? ++level) * 0.00022,
         f,
       ),
     );
@@ -572,7 +629,24 @@ export function picture(r, x, y, w, h, o = {}, art) {
 export function sidePicture(r, wall, dir, zc, yc, w, h, o = {}, art) {
   const face = dir < 0 ? 'west' : 'east',
     x = wall - dir * 0.02;
-  r.box(ink(o.frame || '#c58a52', face), x, yc - h / 2, zc, 0.04, h, w, { r: 0.015 });
+  const timber = dye('board', o.frame || '#97734f');
+  r.box(timber, x, yc - h / 2, zc, 0.04, h, w, { r: 0.005, flow: [0, 0, 1] });
+  for (const s of [-1, 1]) {
+    r.box(timber, wall - dir * 0.046, yc - h / 2, zc + s * (w / 2 - 0.017), 0.03, h, 0.034, {
+      r: 0.004,
+      flow: [0, 1, 0],
+    });
+    r.box(
+      timber,
+      wall - dir * 0.046,
+      yc + (s * (h - 0.034)) / 2 - 0.017,
+      zc,
+      0.03,
+      0.034,
+      w - 0.068,
+      { r: 0.004, flow: [0, 0, 1] },
+    );
+  }
   const quad = (c, pts, lift, f) =>
     r.side(
       ink(c, face),
@@ -592,7 +666,7 @@ export function sidePicture(r, wall, dir, zc, yc, w, h, o = {}, art) {
     0,
   );
   let level = 0;
-  if (art) art((c, pts, f) => quad(c, pts, ++level * 0.0015, f));
+  if (art) art((c, pts, f) => quad(c, pts, 0.001 + (f?.plate ?? ++level) * 0.00022, f));
 }
 /**
  * The Town Map: Kanto as the game has it, with its routes and towns. put(colour, points) draws
@@ -679,14 +753,14 @@ export function sconce(r, x, y, z, o = {}) {
   r.glow(ink(o.col || '#ffe2a8', 'raw'), x, y + 0.05, z + 0.02, o.r || 0.9, { k: o.k ?? 0.22 });
 }
 /**
- * The Pokémon storage PC: a terminal with a bright screen. It faces south unless turned.
+ * The Sloppymon storage PC: a terminal with a bright screen. It faces south unless turned.
  * o: body, trim, screen colours.
  */
 export function terminal(r, x, z, o = {}) {
   r.at(x, 0, z, o.ry || 0, () => {
-    const body = ink(o.body || '#eef1f4'),
-      trim = ink(o.trim || '#e8483f'),
-      dark = ink('#4b5262');
+    const body = dye('enamel', o.body || '#d6d8d3'),
+      trim = dye('polymer', o.trim || '#bd4c43'),
+      dark = dye('rubber', '#393d40');
     r.slab(ink('#9aa3b0'), 0, 0, 0.02, 0.98, 0.08, 0.6, { cr: 0.06, r: 0 });
     r.slab(body, 0, 0.07, 0, 1.06, 0.78, 0.66, { cr: 0.09, r: 0.035, m: 'gloss' });
     r.slab(trim, 0, 0.3, 0.01, 1.075, 0.09, 0.68, { cr: 0.095, r: 0.01, m: 'gloss' });
@@ -704,6 +778,31 @@ export function terminal(r, x, z, o = {}) {
         0.05,
         { r: 0.01, rx: 0.2, m: 'gloss' },
       );
+    vent(r, -0.15, 0.58, 0.335, 0.57, 0.27);
+    for (let row = 0; row < 3; row++)
+      for (let key = 0; key < 9; key++)
+        r.box(
+          dye('polymer', '#aeb5b1'),
+          -0.255 + key * 0.064,
+          0.91 - (row - 1) * 0.009,
+          0.123 + row * 0.052,
+          0.051,
+          0.012,
+          0.04,
+          { r: 0.003, rx: 0.18 },
+        );
+    r.pipe(
+      dye('rubber', '#353937'),
+      [
+        [0.5, 0.62, -0.16],
+        [0.564, 0.53, -0.16],
+        [0.556, 0.2, -0.11],
+        [0.45, 0.055, -0.22],
+        [0.24, 0.05, -0.37],
+      ],
+      0.014,
+      { seg: 6, steps: 14 },
+    );
     // monitor
     r.slab(body, 0, 0.85, -0.17, 0.94, 0.78, 0.26, { cr: 0.08, r: 0.04, m: 'gloss' });
     r.panel(dark, 0, 1.26, 0.76, 0.56, -0.038);
@@ -736,8 +835,8 @@ export function terminal(r, x, z, o = {}) {
 export function television(r, x, z, o = {}, show) {
   r.at(x, 0, z, o.ry || 0, () => {
     const w = o.w || 1.25,
-      wood = ink(o.wood || '#c58a52'),
-      body = ink(o.body || '#4b5262');
+      wood = dye('board', o.wood || '#a9825a'),
+      body = dye('polymer', o.body || '#45494c');
     r.slab(wood, 0, 0, 0, w + 0.35, 0.5, 0.52, { cr: 0.05, r: 0.025 });
     for (const s of [-1, 1]) {
       r.panel(
@@ -775,17 +874,41 @@ export function television(r, x, z, o = {}, show) {
     let level = 0;
     if (show)
       show(
-        (c, pts, k = 1.4) =>
+        (c, pts, k = 1.14, pass) =>
           r.wall(
             ink(c, 'raw', k),
             pts.map((p) => [p[0], sy + p[1]]),
-            0.158 + ++level * 0.001,
+            0.158 + (pass ?? ++level) * 0.00025,
             { m: 'glow' },
           ),
         sw,
         sh,
       );
-    r.glow(ink(o.screen || '#7fd0ff', 'raw'), 0, sy, 0.2, 0.95, { k: 0.16 });
+    // Convex glass over the raster. The reflection bends independently of the broadcast.
+    const P = [],
+      N = [],
+      I = [];
+    for (let j = 0; j <= 6; j++)
+      for (let i = 0; i <= 12; i++) {
+        const u = i / 6 - 1,
+          v = j / 3 - 1,
+          zz = 0.175 + 0.033 * (1 - u * u) * (1 - v * v);
+        P.push(u * sw * 0.502, sy + v * sh * 0.502, zz);
+        N.push(0.102 * u * (1 - v * v), 0.19 * v * (1 - u * u), 1);
+        if (i && j) {
+          const k = j * 13 + i;
+          I.push(k - 14, k - 13, k, k - 14, k, k - 1);
+        }
+      }
+    r.put('glass', P, N, sheer(dye('pane', '#889599'), 0.105), I);
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 16; i++)
+        r.panel(dye('rubber', '#282e2d'), -0.21 + i * 0.023, 0.547 + j * 0.01, 0.014, 0.004, 0.152);
+    for (let i = 0; i < 3; i++)
+      r.box(dye('polymer', '#626660'), w * 0.32 + i * 0.034, 0.538, 0.149, 0.024, 0.019, 0.012, {
+        r: 0.002,
+      });
+    r.glow(ink(o.screen || '#9aafab', 'raw'), 0, sy, 0.2, 0.78, { k: 0.07 });
     for (const s of [-1, 1])
       r.rod(ink('#9aa3b0'), [s * 0.12, 1.33, -0.05], [s * 0.42, 1.72, -0.12], 0.012, { seg: 5 });
     r.shadow(0, 0.04, w + 0.35, 0.52, { a: 0.3 });
@@ -794,12 +917,53 @@ export function television(r, x, z, o = {}, show) {
 }
 /** A spray bottle of medicine. lite leaves out the nozzle, for a full shelf. */
 export function potion(r, x, y, z, col, s = 1, lite = false) {
-  r.cyl(ink(col), x, y, z, 0.055 * s, 0.13 * s, {
-    seg: lite ? 6 : 8,
-    b: lite ? 0 : 0.012,
-    m: 'gloss',
-  });
-  r.cyl(ink(WHITE), x, y + 0.13 * s, z, 0.03 * s, 0.05 * s, { seg: 6, b: 0, m: 'gloss' });
+  const bottle = lite
+    ? [
+        [0.053, 0],
+        [0.053, 0.102],
+        [0.027, 0.139],
+        [0.027, 0.152],
+      ]
+    : [
+        [0.045, 0],
+        [0.053, 0.008],
+        [0.053, 0.1],
+        [0.048, 0.12, 's'],
+        [0.027, 0.143],
+        [0.027, 0.155],
+      ];
+  r.lathe(
+    dye('polymer', col),
+    x,
+    y,
+    z,
+    bottle.map(([u, v, k]) => [u * s, v * s, k]),
+    { seg: lite ? 6 : 12 },
+  );
+  r.lathe(
+    dye('polymer', '#deded2'),
+    x,
+    y + 0.146 * s,
+    z,
+    [
+      [0.031 * s, 0],
+      [0.031 * s, 0.035 * s],
+      [0, 0.035 * s],
+    ],
+    { seg: lite ? 6 : 12 },
+  );
+  r.lathe(
+    dye('paper', '#e0dac5'),
+    x,
+    y + 0.034 * s,
+    z,
+    [
+      [0.054 * s, 0],
+      [0.054 * s, 0.051 * s],
+    ],
+    { a0: 0.57, a1: 2.57, seg: lite ? 4 : 7 },
+  );
+  r.panel(dye('paint', col), x, y + 0.061 * s, 0.032 * s, 0.009 * s, z + 0.0542 * s);
   if (!lite)
     r.box(ink(WHITE), x + 0.02 * s, y + 0.17 * s, z, 0.09 * s, 0.035 * s, 0.04 * s, {
       r: 0.008,
@@ -808,15 +972,33 @@ export function potion(r, x, y, z, col, s = 1, lite = false) {
 }
 /** A can with a cap: Repel and the like. */
 export function can(r, x, y, z, col, s = 1) {
-  r.cyl(ink(col), x, y, z, 0.05 * s, 0.17 * s, { seg: 6, b: 0, m: 'gloss' });
-  r.cyl(ink(WHITE), x, y + 0.17 * s, z, 0.035 * s, 0.035 * s, { seg: 6, b: 0, m: 'gloss' });
+  r.lathe(
+    dye('enamel', col),
+    x,
+    y,
+    z,
+    [
+      [0.043, 0],
+      [0.05, 0.008],
+      [0.05, 0.153],
+      [0.046, 0.166],
+      [0.033, 0.172],
+    ].map(([u, v]) => [u * s, v * s]),
+    { seg: 8 },
+  );
+  r.cyl(dye('brushed', '#b9bcb3'), x, y + 0.169 * s, z, 0.037 * s, 0.027 * s, { seg: 8, b: 0 });
+  r.panel(dye('paper', '#ded6ba'), x, y + 0.094 * s, 0.063 * s, 0.028 * s, z + 0.049 * s);
 }
 /** A carton with a white label. */
 export function carton(r, x, y, z, col, w = 0.16, h = 0.2, d = 0.1) {
-  r.box(ink(col), x, y, z, w, h, d, { r: 0 });
-  r.panel(ink(WHITE, 'south'), x, y + h * 0.56, w * 0.62, h * 0.3, z + d / 2 + 0.002);
+  const paper = dye('paper', '#dfd6ba'),
+    front = z + d / 2 + 0.001;
+  r.box(dye('paper', col), x, y, z, w, h, d, { r: 0 });
+  r.panel(paper, x, y + h * 0.56, w * 0.76, h * 0.33, front);
+  r.panel(dye('paper', col), x - w * 0.115, y + h * 0.575, w * 0.36, h * 0.045, front + 0.0005);
+  r.rect(paper, x, z - d * 0.14, w * 0.93, d * 0.019, y + h + 0.0005);
 }
-/** A Poké Ball for a shelf: two halves and a dark belt, without the button. */
+/** A Sloppy Ball for a shelf: two halves and a dark belt, without the button. */
 export function shelfBall(r, x, y, z, R = 0.07, top = '#e8483f') {
   const lo = [
       [0, -1],
@@ -845,51 +1027,124 @@ export function shelfBall(r, x, y, z, R = 0.07, top = '#e8483f') {
 }
 /** A vase with flowers, for a table top at height y. */
 export function vase(r, x, y, z, o = {}) {
-  const s = o.s || 1;
-  r.lathe(
-    ink(o.col || '#7fc8f0'),
+  const blooms = (o.bloom || ['#d48e99', '#ddb95e', '#ece6d8']).map((c) => dye('petal', c));
+  r.at(
     x,
     y,
     z,
-    [
-      [0, 0],
-      [0.05 * s, 0, 'b'],
-      [0.065 * s, 0.015 * s],
-      [0.085 * s, 0.1 * s, 's'],
-      [0.04 * s, 0.2 * s, 's'],
-      [0.05 * s, 0.24 * s],
-    ],
-    { seg: 10, m: 'gloss' },
+    0,
+    () => {
+      const glaze = dye('porcelain', o.col || '#83a5b3'),
+        stalk = dye('leaf', '#58734c');
+      r.lathe(
+        glaze,
+        0,
+        0,
+        0,
+        [
+          [0.045, 0],
+          [0.054, 0.004],
+          [0.057, 0.014, 's'],
+          [0.077, 0.054, 's'],
+          [0.083, 0.096, 's'],
+          [0.071, 0.134, 's'],
+          [0.038, 0.185, 's'],
+          [0.033, 0.219, 's'],
+          [0.042, 0.231],
+          [0.041, 0.237],
+          [0.034, 0.237],
+          [0.031, 0.22],
+          [0.032, 0.203],
+        ],
+        { seg: 24 },
+      );
+      for (let i = 0; i < 5; i++) {
+        const a = i * 2.4,
+          d = 0.047 + (i % 3) * 0.03,
+          tx = Math.sin(a) * d,
+          tz = Math.cos(a) * d,
+          h = 0.35 + (i % 2) * 0.08 + 0.012 * i;
+        r.rod(stalk, [tx * 0.04, 0.19, tz * 0.04], [tx, h, tz], 0.0028, {
+          rt: 0.0018,
+          seg: 5,
+          cap: false,
+        });
+        blade(
+          r,
+          tx * 0.55,
+          0.19 + (h - 0.19) * 0.55,
+          tz * 0.55,
+          0.066,
+          0.011,
+          0.34,
+          0.86,
+          a + 0.6,
+          '#617d58',
+        );
+        const P = [],
+          N = [],
+          I = [],
+          col = blooms[i % blooms.length],
+          tilt = 0.73 + 0.14 * (i % 3);
+        // A composite flower: individual cupped rays with slightly different lengths and
+        // split tips around a small ochre disc. Turn the heads toward different windows.
+        r.at(tx, h, tz, a + 0.3, () => {
+          for (let p = 0; p < 10; p++) {
+            const t = (p * TAU) / 10,
+              length = 0.037 + 0.004 * Math.sin(2.8 * p + i),
+              c = Math.cos(t),
+              s = Math.sin(t),
+              base = P.length / 3;
+            for (const [u, v, arch] of [
+              [0, 0.006, 0],
+              [-0.23, 0.54, 0.12],
+              [0, 0.56, 0.042],
+              [0.23, 0.54, 0.12],
+              [-0.15, 0.96, 0.12],
+              [0, 0.92, 0.08],
+              [0.15, 0.96, 0.12],
+            ]) {
+              const px = (u * c + v * s) * length,
+                pz = (v * c - u * s) * length,
+                py = arch * length;
+              P.push(
+                px,
+                py * Math.cos(tilt) - pz * Math.sin(tilt),
+                py * Math.sin(tilt) + pz * Math.cos(tilt),
+              );
+              const nx = -u * c * 1.4,
+                nz = u * s * 1.4,
+                inv = 1 / Math.hypot(nx, 1, nz);
+              N.push(
+                nx * inv,
+                (Math.cos(tilt) - nz * Math.sin(tilt)) * inv,
+                (Math.sin(tilt) + nz * Math.cos(tilt)) * inv,
+              );
+            }
+            for (const id of [0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2, 2, 5, 6, 2, 6, 3])
+              I.push(base + id);
+          }
+          r.put('matte', P, N, col, I, null, {
+            stock: 'petal',
+            feature: 0.024,
+            flow: [0, 0.6, 0.8],
+          });
+          r.ball(dye('leaf', '#ad813d'), 0, 0.003, 0.003, 0.009, 0.006, 0.009, {
+            seg: 10,
+            rings: 4,
+            rx: tilt,
+          });
+        });
+      }
+    },
+    o.s || 1,
   );
-  const blooms = (o.bloom || ['#ff8fa0', '#ffd45c', '#ffffff']).map((c) => ink(c));
-  for (let i = 0; i < 5; i++) {
-    const a = i * 2.4,
-      d = (0.05 + (i % 3) * 0.03) * s,
-      h = (0.36 + (i % 2) * 0.08) * s;
-    r.rod(
-      ink('#3fa35a'),
-      [x, y + 0.2 * s, z],
-      [x + Math.sin(a) * d, y + h, z + Math.cos(a) * d],
-      0.008 * s,
-      { seg: 4, cap: false },
-    );
-    r.ball(
-      blooms[i % blooms.length],
-      x + Math.sin(a) * d,
-      y + h,
-      z + Math.cos(a) * d,
-      0.05 * s,
-      0.04 * s,
-      0.05 * s,
-      { seg: 7, rings: 4 },
-    );
-  }
 }
 /** A round column with a base and a capital. o: col, trim, r radius. */
 export function column(r, x, z, h, o = {}) {
   const rad = o.r || 0.3,
-    col = ink(o.col || '#f4efe6'),
-    trim = ink(o.trim || o.col || '#f4efe6');
+    col = dye('granite', o.col || '#ded6be'),
+    trim = dye('granite', o.trim || o.col || '#ded6be');
   r.slab(trim, x, 0, z, rad * 2.9, 0.16, rad * 2.9, { cr: 0.05, r: 0.03 });
   r.lathe(
     trim,
@@ -904,18 +1159,7 @@ export function column(r, x, z, h, o = {}) {
     ],
     { seg: 16 },
   );
-  r.lathe(
-    col,
-    x,
-    0.32,
-    z,
-    [
-      [rad, 0],
-      [rad * 0.9, (h - 0.72) * 0.5, 's'],
-      [rad * 0.86, h - 0.72],
-    ],
-    { seg: 16, m: o.m },
-  );
+  fluted(r, col, x, z, rad, h - 0.72);
   r.lathe(
     trim,
     x,
@@ -940,8 +1184,8 @@ export function column(r, x, z, h, o = {}) {
 }
 /** Posts joined by a rope, through the points [x, z]. o: post, rope colours, closed. */
 export function ropes(r, pts, o = {}) {
-  const post = ink(o.post || '#e2b23f'),
-    rope = ink(o.rope || '#c4343c');
+  const post = dye('brass', o.post || '#ae945b'),
+    rope = dye('canvas', o.rope || '#983c47');
   pts.forEach(([x, z], i) => {
     r.puck(post, x, 0, z, 0.13, 0.035, { r: 0.012, seg: 10, m: 'gloss' });
     r.cyl(post, x, 0.03, z, 0.028, 0.86, { seg: 6, b: 0, m: 'gloss' });
@@ -967,7 +1211,7 @@ export function showcase(r, x, z, o = {}, show) {
     d = o.d || 0.7,
     base = o.base || 0.85,
     h = o.h || 0.7;
-  r.slab(ink(o.col || '#c58a52'), x, 0, z, w, base, d, { cr: 0.05, r: 0.025 });
+  r.slab(dye('board', o.col || '#a9825a'), x, 0, z, w, base, d, { cr: 0.05, r: 0.025 });
   r.slab(ink(o.top || '#3d4450'), x, base, z, w + 0.04, 0.05, d + 0.04, {
     cr: 0.06,
     r: 0.02,
@@ -999,14 +1243,15 @@ export function showcase(r, x, z, o = {}, show) {
 export function bed(r, x, z, o = {}) {
   r.at(x, 0, z, o.ry || 0, () => {
     const w = o.w || 1.15,
-      wood = ink(o.wood || '#c58a52'),
-      quilt = ink(o.quilt || '#6fb8e8');
-    r.slab(wood, 0, 0, 0, w + 0.1, 0.3, 2.1, { cr: 0.06, r: 0.02 });
+      wood = dye('board', o.wood || '#a9825a'),
+      quilt = dye('linen', o.quilt || '#5a8cae');
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        r.box(wood, sx * w * 0.43, 0, sz * 0.93, 0.09, 0.26, 0.09, { r: 0.008, flow: [0, 1, 0] });
+    r.slab(wood, 0, 0.145, 0, w + 0.1, 0.155, 2.1, { cr: 0.025, r: 0.008, flow: [0, 0, 1] });
     r.slab(wood, 0, 0, -1.02, w + 0.14, 0.95, 0.1, { cr: 0.04, r: 0.03 });
-    r.slab(ink(WHITE), 0, 0.28, 0, w, 0.2, 2.0, { cr: 0.1, r: 0.06 });
-    r.slab(quilt, 0, 0.3, 0.3, w + 0.04, 0.22, 1.42, { cr: 0.12, r: 0.07 });
-    r.slab(ink(o.fold || WHITE), 0, 0.32, -0.36, w + 0.04, 0.21, 0.2, { cr: 0.08, r: 0.06 });
-    r.slab(ink(WHITE), 0, 0.46, -0.72, w * 0.7, 0.12, 0.4, { cr: 0.12, r: 0.05 });
+    r.slab(dye('linen', WHITE), 0, 0.28, 0, w, 0.2, 2.0, { cr: 0.1, r: 0.06 });
+    counterpane(r, w, quilt, dye('linen', o.fold || '#ddd8c7'));
     r.shadow(0, 0, w + 0.1, 2.1, { a: 0.3 });
     r.solid(0, 0, w + 0.1, 2.1);
   });
@@ -1016,16 +1261,16 @@ export function wardrobe(r, x, z, o = {}) {
   r.at(x, 0, z, o.ry || 0, () => {
     const w = o.w || 1.3,
       h = o.h || 2.05,
-      wood = ink(o.wood || '#c58a52');
-    r.slab(wood, 0, 0, 0, w, h, 0.56, { cr: 0.05, r: 0.03 });
-    for (const s of [-1, 1]) {
-      r.panel(ink(o.door || '#dba468', 'south'), s * w * 0.24, h * 0.52, w * 0.44, h * 0.84, 0.282);
-      r.ball(ink('#f6e2b5'), s * 0.06, h * 0.5, 0.29, 0.025, 0.05, 0.02, {
-        seg: 6,
-        rings: 4,
-        m: 'gloss',
+      wood = dye('board', o.wood || '#987452'),
+      face = dye('board', o.door || '#b18c67');
+    r.box(wood, 0, 0.06, 0, w, h - 0.09, 0.52, { r: 0.009, flow: [0, 1, 0] });
+    r.box(wood, 0, 0.015, 0, w + 0.02, 0.064, 0.54, { r: 0.008 });
+    r.box(wood, 0, h - 0.036, 0, w + 0.035, 0.048, 0.56, { r: 0.009 });
+    for (const s of [-1, 1])
+      doorFront(r, s * w * 0.241, h * 0.59, 0.257, w * 0.469, h * 0.745, face, {
+        knob: -s * w * 0.15,
       });
-    }
+    doorFront(r, 0, h * 0.141, 0.257, w * 0.949, h * 0.135, face, { drawer: true });
     r.shadow(0, 0.04, w, 0.56, { a: 0.3 });
     r.solid(0, 0, w, 0.56);
   });

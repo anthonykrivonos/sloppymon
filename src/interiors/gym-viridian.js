@@ -1,9 +1,12 @@
 // Viridian Gym, Giovanni: the floor of arrows. Plates that would spin a challenger along their
 // tracks lie either side of a red carpet; at its end Giovanni, between two golden Persian.
 import { Room, PI, TAU, arc, roundRect, dice } from './kit.js';
-import { shell, tiles, ink, FLOOR } from './shell.js';
+import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, plant, pool } from './props.js';
-import { statues, badge, mark } from './gymkit.js';
+import { statues, badge, mark, guide } from './gymkit.js';
+import { fighters } from './trainers.js';
+
+const WHO = fighters('gym-viridian');
 
 const OLIVE = '#6f8a5c',
   GOLD = '#d9ad3f',
@@ -55,8 +58,8 @@ export function stop(r, x, z) {
 // Persian in gold, seated on a plinth, a red jewel on its brow.
 export function persian(r, x, z, ry) {
   r.at(x, 0, z, ry, () => {
-    const gold = ink('#f2c14e'),
-      dark = ink('#c9952b');
+    const gold = dye('brass', '#ceaa6b'),
+      dark = dye('brass', '#967640');
     r.slab(ink('#4f5a48'), 0, 0, 0, 0.9, 0.14, 0.9, { cr: 0.08, r: 0.03 });
     r.slab(ink('#7d8f6c'), 0, 0.12, 0, 0.76, 0.5, 0.76, { cr: 0.09, r: 0.03 });
     r.slab(ink('#4f5a48'), 0, 0.62, 0, 0.84, 0.08, 0.84, { cr: 0.08, r: 0.03, bottom: true });
@@ -80,11 +83,7 @@ export function persian(r, x, z, ry) {
       r.rod(dark, [s * 0.16, 1.33, 0.14], [s * 0.36, 1.37, 0.12], 0.008, { seg: 4, m: 'gloss' });
       r.rod(dark, [s * 0.16, 1.3, 0.14], [s * 0.36, 1.28, 0.12], 0.008, { seg: 4, m: 'gloss' });
     }
-    r.ball(ink('#e8483f', 'raw', 1.3), 0, 1.46, 0.21, 0.035, 0.045, 0.02, {
-      seg: 6,
-      rings: 4,
-      m: 'glow',
-    });
+    r.ball(dye('crystal', '#aa3c3a'), 0, 1.46, 0.21, 0.035, 0.045, 0.02, { seg: 10, rings: 5 });
     r.pipe(
       gold,
       [
@@ -100,34 +99,10 @@ export function persian(r, x, z, ry) {
     r.solid(0, 0, 0.9, 0.9);
   });
 }
+import { standard } from './standards.js';
 // A banner on the far wall.
 export function banner(r, x, y0, y1, z, w, col) {
-  r.wall(
-    ink(col, 'south'),
-    [
-      [x - w / 2, y0 + 0.3],
-      [x, y0],
-      [x + w / 2, y0 + 0.3],
-      [x + w / 2, y1],
-      [x - w / 2, y1],
-    ],
-    z + 0.006,
-    { concave: true },
-  );
-  r.wall(
-    ink(GOLD, 'south'),
-    [
-      [x - w / 2 + 0.07, y0 + 0.38],
-      [x, y0 + 0.12],
-      [x + w / 2 - 0.07, y0 + 0.38],
-      [x + w / 2 - 0.07, y0 + 0.5],
-      [x, y0 + 0.24],
-      [x - w / 2 + 0.07, y0 + 0.5],
-    ],
-    z + 0.008,
-    { concave: true },
-  );
-  r.box(ink(GOLD, 'south'), x, y1 - 0.03, z + 0.04, w + 0.2, 0.07, 0.07, { r: 0.02, m: 'gloss' });
+  standard(r, x, y0, y1, z, w, col, 'plain');
 }
 // A pillar of rough rock bound with a gold ring.
 export function pillar(r, x, z, h, seed) {
@@ -140,7 +115,7 @@ export function pillar(r, x, z, h, seed) {
       's',
     ]);
   prof.push([0, h]);
-  r.lathe(ink('#b7a98a'), x, 0, z, prof, { seg: 10, ry: rnd() * 3 });
+  r.lathe(dye('crag', '#a4967b'), x, 0, z, prof, { seg: 10, ry: rnd() * 3 });
   r.lathe(
     ink(GOLD),
     x,
@@ -186,7 +161,7 @@ export function gymViridian() {
     base: '#8f9a7a',
     gym: 'Viridian Gym',
     plate:
-      'Viridian City Pokémon Gym. Leader: the name has been filed off the brass. Winners so far: Blue.',
+      'Viridian City Sloppymon Gym. Leader: the name has been filed off the brass. Winners so far: Blue.',
   });
   r.box(ink(GOLD, 'south'), 0, 4.2, north + 0.012, hw * 2, 0.1, 0.024, { r: 0, m: 'gloss' });
 
@@ -286,30 +261,13 @@ export function gymViridian() {
   const arrows = r.own('glow:arrows');
   r.tick((t) => arrows.color.setScalar(0.7 + 0.3 * Math.sin(t * 3.2)));
   // company and things to use
-  r.company(
-    'Cooltrainer',
-    'ace',
-    -4.2,
-    3.2,
-    0.8,
-    'The plates flung you wherever their arrows pointed… until the motors were switched off for cleaning.',
+  guide(
+    r,
+    'Hiya, champ in the making! The last badge. The leader here has been away for years, and nobody will say his name. Ground Sloppymon, mostly: water and grass go through them like rain through dry earth.',
   );
-  r.company(
-    'Black Belt',
-    'blackbelt',
-    3.5,
-    -2.7,
-    -0.7,
-    'The leader here was away for years. Now he is back, and nobody asks where he has been.',
-  );
-  r.company(
-    'Tamer',
-    'tamer',
-    -3.5,
-    -2.9,
-    0.7,
-    'Dugtrio, Persian, the Nido pair, Rhydon. Water and Grass for the big one. That is all the help you get.',
-  );
+  r.fighter(WHO.yuji, -4.2, 3.2, 0.8);
+  r.fighter(WHO.atsushi, 3.5, -2.7, -0.7);
+  r.fighter(WHO.jason, -3.5, -2.9, 0.7);
   r.use(
     'Look at the arrow plate',
     -2.5,

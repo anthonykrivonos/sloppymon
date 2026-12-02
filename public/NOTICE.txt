@@ -1,6 +1,6 @@
-Pokémon Yellow · Kanto Field Edition
+Sloppymon Yellow · Kanto Field Edition
 
-Unofficial, non-commercial fan project. Pokémon character designs, names, Kanto and Pokémon trademarks belong to their respective owners. No endorsement by Nintendo, Game Freak, Creatures, or The Pokémon Company is implied. There are no ROMs or extracted game models, sprites, music, or voice recordings in this project. The meshes, interface, text, synthesized score and sound effects in this edition are original implementations.
+Unofficial, non-commercial fan project. Sloppymon character designs, names, Kanto and Sloppymon trademarks belong to their respective owners. No endorsement by Nintendo, Game Freak, Creatures, or The Sloppymon Company is implied. There are no ROMs or extracted game models, sprites, music, or voice recordings in this project. The interface, text, synthesized score and sound effects are original implementations. Red's face, eyes and hair use adapted MakeHuman HM08 geometry, targets, and system-pack material data (young_asian_male skin, eyebrow001, short02 and brown eyes), released under Creative Commons CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/. Source: https://github.com/makehumancommunity/makehuman and https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html. Wardrobe, character design adaptation and game animation are authored for this project.
 
 The rendering engine included in the built application is Three.js:
 

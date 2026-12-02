@@ -1,9 +1,12 @@
 // Saffron Gym, Sabrina: nine chambers divided by low walls, each with warp pads glowing in its
 // corners. Sabrina stands in the middle one.
 import { Room, PI, TAU, arc } from './kit.js';
-import { shell, tiles, ink, FLOOR } from './shell.js';
+import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, pool } from './props.js';
-import { statues, badge, mark } from './gymkit.js';
+import { statues, badge, mark, guide } from './gymkit.js';
+import { fighters } from './trainers.js';
+
+const WHO = fighters('gym-saffron');
 
 const VIOLET = '#8a68d6',
   DEEP = '#5a3fa3',
@@ -17,8 +20,8 @@ export function wall(r, x0, z0, x1, z1) {
     w = Math.max(0.24, Math.abs(x1 - x0)),
     d = Math.max(0.24, Math.abs(z1 - z0));
   r.slab(ink(DEEP), xc, 0, zc, w + 0.06, 0.14, d + 0.06, { cr: 0.1, r: 0.02, seg: 2 });
-  r.slab(ink(VIOLET), xc, 0.12, zc, w, 0.82, d, { cr: 0.1, r: 0.02, seg: 2 });
-  r.slab(ink(GOLD), xc, 0.94, zc, w + 0.07, 0.07, d + 0.07, {
+  r.slab(dye('plaster', VIOLET), xc, 0.12, zc, w, 0.82, d, { cr: 0.1, r: 0.02, seg: 2 });
+  r.slab(dye('brass', '#bfaa78'), xc, 0.94, zc, w + 0.07, 0.07, d + 0.07, {
     cr: 0.12,
     r: 0.025,
     seg: 2,
@@ -38,8 +41,12 @@ function run(r, alongX, at, from, to, gaps) {
 }
 // A warp pad: a dark dish with a core of light and a soft column above it.
 export function pad(r, x, z, col, layer) {
-  r.puck(ink('#43356e'), x, FLOOR - 0.02, z, 0.46, 0.045, { r: 0.015, seg: 20, m: 'gloss' });
-  r.floor(ink(GOLD, 'up'), arc(x, z, 0.4, 0, TAU, 20), FLOOR + 0.027, { m: 'gloss' });
+  r.puck(dye('brushed', '#514d5e'), x, FLOOR - 0.02, z, 0.46, 0.045, {
+    r: 0.015,
+    seg: 20,
+    m: 'gloss',
+  });
+  r.floor(dye('brass', GOLD, 'up'), arc(x, z, 0.4, 0, TAU, 20), FLOOR + 0.027, { m: 'gloss' });
   r.floor(ink(col, 'raw', 1.5), arc(x, z, 0.33, 0, TAU, 20), FLOOR + 0.029, { m: layer });
   r.floor(ink('#ffffff', 'raw', 1.8), arc(x, z, 0.14, 0, TAU, 14), FLOOR + 0.031, { m: layer });
   r.glow(ink(col, 'raw'), x, FLOOR + 0.05, z, 0.85, { face: 'up', k: 0.34 });
@@ -110,7 +117,7 @@ export function gymSaffron() {
     base: '#9a86c9',
     gym: 'Saffron Gym',
     plate:
-      'Saffron City Pokémon Gym. Leader: Sabrina, the mistress of the mind. Winners so far: Blue.',
+      'Saffron City Sloppymon Gym. Leader: Sabrina, the mistress of the mind. Winners so far: Blue.',
     x: 1.62,
     z: 4.25,
   });
@@ -220,30 +227,15 @@ export function gymSaffron() {
     f.updateMatrix();
   });
   // company: one trainer in three of the chambers; two of them give the way away
-  r.company(
-    'Psychic',
-    'psychic',
-    4.72,
-    -3.5,
-    -0.6,
-    'Sabrina’s room? From here, the pad in the far left corner. After that I may not say. …The near left one. I said nothing.',
+  guide(
+    r,
+    'Hiya, champ in the making! Sabrina knows your next move before you make it. Her Sloppymon have thin skins, though: hit hard and hit first. They do not care for bugs, either.',
+    -1.35,
+    3.0,
   );
-  r.company(
-    'Channeler',
-    'channeler',
-    -4.72,
-    -0.1,
-    0.5,
-    'One pad in this room leads to her: the one in the near left corner. Bugs make her Alakazam flinch… forget that I said so.',
-  );
-  r.company(
-    'Psychic',
-    'psychic',
-    4.72,
-    3.65,
-    -0.5,
-    'This room leads round in circles. I have been walking them since breakfast. Abra, Kadabra, Alakazam: one mind, three times as strong each time.',
-  );
+  r.fighter(WHO.johan, 4.72, -3.5, -0.6);
+  r.fighter(WHO.tasha, -4.72, -0.1, 0.5);
+  r.fighter(WHO.tyron, 4.72, 3.65, -0.5);
 
   return {
     obj: r.build(),

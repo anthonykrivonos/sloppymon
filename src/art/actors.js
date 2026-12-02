@@ -119,7 +119,7 @@ export function makeCreature(name, options) {
 /** A trainer/NPC standing on the XZ plane, looking toward +Z. `options.detail` as for creatures. */
 export function makePerson(role = 'red', options) {
   const key = personKey(norm(role));
-  return instantiate('person', key, (g) => buildPerson(g, key), level(options));
+  return instantiate('person', key, (g, detail) => buildPerson(g, key, detail), level(options));
 }
 function pose(g) {
   let p = poses.get(g);
@@ -495,7 +495,7 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle') {
     H = box[4] - box[1],
     // how much of its travelling a body does: none of it once it is down
     going = walking * (1 - fall),
-    // Pikachu drops to all fours to keep up: the body lies forward and rocks with each bound, up
+    // Ickatchu drops to all fours to keep up: the body lies forward and rocks with each bound, up
     // in front as the hind feet drive it off, down as the fore paws land
     four = kind === 'bound' ? smooth(walking * 2.4) * (1 - fall) : 0,
     level = four,

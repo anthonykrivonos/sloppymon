@@ -101,22 +101,9 @@ const xform = (x, y, z, rx, ry, rz, sx = 1, sy = 1, sz = 1) =>
     new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')),
     v(sx, sy, sz),
   );
-// Pigments are deepened a little before they are baked: the game lights its actors strongly and
-// grades with a filmic curve, which would otherwise wash a canon colour out to a pastel.
-const hsl = { h: 0, s: 0, l: 0 };
+// Three decodes authored sRGB swatches to linear reflectance; the display grade belongs to the renderer.
 function rgb(c) {
-  if (!colors.has(c)) {
-    const k = new THREE.Color(c);
-    k.getHSL(hsl, THREE.SRGBColorSpace);
-    if (hsl.s > 0.07)
-      k.setHSL(
-        hsl.h,
-        Math.min(1, hsl.s * 1.3 + 0.04),
-        hsl.l > 0.55 ? 0.55 + (hsl.l - 0.55) * 0.86 : hsl.l,
-        THREE.SRGBColorSpace,
-      );
-    colors.set(c, k);
-  }
+  if (!colors.has(c)) colors.set(c, new THREE.Color(c));
   return colors.get(c);
 }
 // The mesh density of the model being built: 1 is full detail. A lower value thins the rings and
@@ -159,6 +146,10 @@ export function aside(g) {
   const f = frame(g);
   f.aside = true;
   return f;
+}
+// Author-cut cloth panels can use their own topology but still fuse into the joint's single draw.
+export function panelGeometry(g, geometry, brush) {
+  add(g, geometry, brush);
 }
 function add(g, geo, c, m = ident) {
   const base = g.base || g;
@@ -2175,7 +2166,7 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
   let result;
   quality = detail;
   try {
-    result = build(body) || {};
+    result = build(body, detail) || {};
     if (kind === 'creature')
       body.traverse((j) => {
         if (crania.has(j)) facialLandmarks(j, name);
@@ -2210,7 +2201,7 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
   const box = new THREE.Box3().setFromObject(root, true),
     height = result.h || 1,
     s = height / Math.max(0.01, box.max.y - box.min.y);
-  // The stature is the height of the body standing naturally, as a Pokédex measures it: up to
+  // The stature is the height of the body standing naturally, as a Sloppydex measures it: up to
   // the top of the head, ears, horn or crest, but without raised arms or claws, wings, tails,
   // or anything marked `aside`.
   let top = -Infinity;

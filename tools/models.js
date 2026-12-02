@@ -1,11 +1,12 @@
 // Contact sheet of the game's own 3D models, lit like the in-game specimen viewer.
-// /models?page=0|1|2  the 151 species in Pokédex order      /models?page=people  the trainer cast
+// /models?page=0|1|2  the 151 species in Sloppydex order      /models?page=people  the trainer cast
 // &size=160 tile width   &view=front|side|back|top   &only=Zapdos,Mewtwo  a few models, large
 import * as T from 'three';
 import { makeCreature, makePerson, animateActor } from '../src/art/actors.js';
 import { speciesNames } from '../src/core/content.js';
 import { registerNumber } from '../src/specimen.js';
 import { setupPicture } from '../src/render/light.js';
+import { lightSpecimen } from '../src/studio-light.js';
 
 const cast =
   'red blue oak mom brock misty surge erika koga sabrina blaine giovanni lorelei bruno agatha lance jessie james nurse clerk hiker lass bugcatcher rocket youngster fisher sailor swimmer beauty gentleman scientist blackbelt psychic channeler ace guard fuji'.split(
@@ -33,15 +34,7 @@ setupPicture(renderer); // the game's own colours
 renderer.shadowMap.enabled = false;
 renderer.setClearColor('#e9e6d2');
 const scene = new T.Scene();
-scene.add(new T.HemisphereLight('#fff3d6', '#c7d7c6', 1.9));
-for (const [colour, strength, x, y, z] of [
-  ['#fff2d5', 2.3, -4, 7, 5],
-  ['#b8dcde', 1.05, 3, 3, -3],
-]) {
-  const light = new T.DirectionalLight(colour, strength);
-  light.position.set(x, y, z);
-  scene.add(light);
-}
+lightSpecimen(scene);
 const camera = new T.PerspectiveCamera(33, 1, 0.01, 60);
 const angles = { front: [0.43, 0.14], side: [1.45, 0.1], back: [2.75, 0.2], top: [0.43, 0.95] };
 const [yaw, pitch] = angles[view] || angles.front;

@@ -4,13 +4,14 @@ import { SPECIES, BIOMES } from './core/content.js';
 import { pokedexHeight } from './scale.js';
 import { setupPicture } from './render/light.js';
 import { warmSurfaces } from './render/surfaces.js';
+import { lightSpecimen } from './studio-light.js';
 const ordered =
-  'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'
+  'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Ickatchu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'
     .split(' ')
     .map((s) => s.replace('_', ' ').replace('’', "'"));
 const notes = {
-  Pikachu:
-    'A twitch of the ears comes before the spark. When Pikachu is curious, watch the tip of its tail: it rises before the rest of its body moves.',
+  Ickatchu:
+    'A twitch of the ears comes before the spark. When Ickatchu is curious, watch the tip of its tail: it rises before the rest of its body moves.',
   Pidgey:
     'Pidgey keeps close to the trail edge. If disturbed, it kicks dust across its tracks before lifting into the trees.',
   Rattata:
@@ -29,7 +30,7 @@ const notes = {
   Mewtwo:
     'The cave is unusually still. Its long tail makes precise corrections while the rest of its body appears weightless.',
 };
-/** National Pokédex number, 1–151; 0 for a name outside the Kanto register. */
+/** National Sloppydex number, 1–151; 0 for a name outside the Kanto register. */
 export const registerNumber = (s) =>
   ordered.findIndex(
     (k) =>
@@ -66,18 +67,10 @@ export class Specimens {
       this.renderer.setClearColor(0, 0);
       // The same picture settings as the game, so a model has the colours it has in the field.
       setupPicture(this.renderer);
-      warmSurfaces(this.renderer); // the Pokédex viewer has its own WebGL context
+      warmSurfaces(this.renderer); // the Sloppydex viewer has its own WebGL context
       this.renderer.shadowMap.enabled = false;
       this.scene = new T.Scene();
-      this.scene.add(new T.HemisphereLight('#fff3d6', '#c7d7c6', 1.9));
-      for (const [c, i, x, y, z] of [
-        ['#fff2d5', 2.3, -4, 7, 5],
-        ['#b8dcde', 1.05, 3, 3, -3],
-      ]) {
-        let l = new T.DirectionalLight(c, i);
-        l.position.set(x, y, z);
-        this.scene.add(l);
-      }
+      lightSpecimen(this.scene);
       this.camera = new T.PerspectiveCamera(33, 1, 0.01, 50);
       return true;
     } catch {
@@ -165,7 +158,7 @@ export class Specimens {
     d.setAttribute('aria-modal', 'true');
     d.setAttribute('aria-label', name + ' model study');
     d.innerHTML =
-      '<article class="sp-card"><header><span>FIELD ATLAS &nbsp; / &nbsp; SPECIMEN STUDY</span><button aria-label="Close specimen viewer">×</button></header><div class="sp-layout"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>DRAG TO ROTATE</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>RECORDED HABITAT</b><span></span></div><footer><i></i> KANTO EXPEDITIONS</footer></div></div></article>';
+      '<article class="sp-card"><header><span>Sloppymon &nbsp; / &nbsp; MODEL VIEW</span><button aria-label="Close specimen viewer">×</button></header><div class="sp-layout"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>DRAG TO ROTATE</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>RECORDED HABITAT</b><span></span></div></div></div></article>';
     document.getElementById('game').append(d);
     const sel = (s) => d.querySelector(s);
     sel('h2').textContent = name;
@@ -179,7 +172,7 @@ export class Specimens {
       .map((b) => b.name);
     sel('.sp-note').textContent =
       notes[name] ||
-      `This ${spec.types.join(' and ')}-type Pokémon is part of the original Kanto field register.${spec.evolution ? ' Under the right conditions it can evolve into ' + spec.evolution.species + '.' : ''}`;
+      `This ${spec.types.join(' and ')}-type Sloppymon is part of the original Kanto field register.${spec.evolution ? ' Under the right conditions it can evolve into ' + spec.evolution.species + '.' : ''}`;
     sel('.sp-meta span').textContent =
       habitat.join('  ·  ') || 'Special encounter, training or evolution';
     sel('.sp-frame').append(this.renderer.domElement);

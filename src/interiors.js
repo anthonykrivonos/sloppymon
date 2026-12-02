@@ -1,12 +1,15 @@
-// The rooms behind the 41 doors. Each kind of building is the room it is in Pokémon Yellow:
-// a Pokémon Center, a Poké Mart, Oak's lab, a gym with its own trial. A room is a set seen from
+// The rooms behind Kanto's doors. Each kind of building is the room it is in Sloppymon Yellow:
+// a Sloppymon Center, a Sloppy Mart, Oak's lab, a gym with its own trial. A room is a set seen from
 // the open south side: floor at y = 0, three walls, the door mat in the middle of the south
 // edge. The builder and the furniture live in src/interiors/.
 import { buildings } from './atlas.js';
+import { atAddress } from './interiors/kit.js';
+import { isChallenger } from './core/game.js';
 import { center } from './interiors/center.js';
 import { mart } from './interiors/mart.js';
 import { lab } from './interiors/lab.js';
 import { home } from './interiors/homes.js';
+import { redsRoom } from './interiors/upstairs.js';
 import { rival, cottage } from './interiors/cottages.js';
 import { plainHouse } from './interiors/houses.js';
 import { bikeShop, gameCorner, prizeCorner, diner, hotel } from './interiors/shops.js';
@@ -20,12 +23,12 @@ import {
   warden,
   guru,
 } from './interiors/places.js';
-import { museum } from './interiors/museum.js';
-import { tower } from './interiors/tower.js';
+import { museum, museumFloor } from './interiors/museum.js';
+import { tower, towerFloor } from './interiors/tower.js';
 import { silph } from './interiors/silph.js';
-import { department } from './interiors/department.js';
+import { department, storeFloor } from './interiors/department.js';
 import { safari } from './interiors/safari.js';
-import { mansion } from './interiors/mansion.js';
+import { mansion, mansionFloor } from './interiors/mansion.js';
 import { league } from './interiors/league.js';
 import { gymPewter } from './interiors/gym-pewter.js';
 import { gymCerulean } from './interiors/gym-cerulean.js';
@@ -35,6 +38,7 @@ import { gymFuchsia } from './interiors/gym-fuchsia.js';
 import { gymSaffron } from './interiors/gym-saffron.js';
 import { gymCinnabar } from './interiors/gym-cinnabar.js';
 import { gymViridian } from './interiors/gym-viridian.js';
+import { roster } from './interiors/trainers.js';
 
 // The colour that stands for each kind of room, and for each gym.
 const accents = {
@@ -83,10 +87,10 @@ const PLACES = [
 ];
 const placeOf = (b) => PLACES.find(([re]) => re.test(`${b.id} ${b.label}`.toLowerCase()));
 const ordinary = (b) => b.kind === 'cottage' && !FIRST.has(b.id) && !placeOf(b);
-function townHouse(b) {
+function townHouse(b, floor) {
   if (FIRST.has(b.id)) return cottage(b);
   const place = placeOf(b);
-  if (place) return place[1](b);
+  if (place) return place[1](b, floor);
   // the house's place among the ordinary houses of its town decides its plan and its paper
   const row = buildings.filter((x) => x.town === b.town && ordinary(x));
   return plainHouse(
@@ -94,56 +98,114 @@ function townHouse(b) {
     row.findIndex((x) => x.id === b.id),
   );
 }
+// A design is called with the building and the floor wanted. Most buildings have one floor.
 const designs = {
-  home,
+  home: (b, floor) => (floor === 2 ? redsRoom() : home()),
   rival,
   lab,
   center,
   mart,
-  museum,
+  museum: (b, floor) => (floor === 2 ? museumFloor() : museum()),
   cottage: townHouse,
-  department,
+  department: (b, floor) => (floor > 1 ? storeFloor(floor) : department()),
   gate: safari,
   silph,
-  tower,
-  mansion,
+  tower: (b, floor) => (floor > 1 ? towerFloor(floor) : tower()),
+  mansion: (b, floor) => (floor > 1 ? mansionFloor(floor) : mansion()),
   league,
   gym: (b) => (gyms[b.town] || gyms.pewter)[0](b),
 };
+// How many floors the buildings of a kind have, where it is more than one.
+const FLOORS = { home: 2, department: 4, tower: 4, silph: 4, museum: 2, mansion: 3 };
+// A cottage is the Game Corner when the town plan names it so; under it is the hideout.
+const isPlace = (b, design) =>
+  b.kind === 'cottage' && !FIRST.has(b.id) && placeOf(b)?.[1] === design;
+/**
+ * The number of floors of a building. They are numbered from 1, the floor with the door; a
+ * number says nothing about height (the Game Corner's floor 2 is its cellar).
+ */
+export function floorsOf(b) {
+  return isPlace(b, gameCorner) ? 2 : isPlace(b, teaMansion) ? 3 : FLOORS[b.kind] || 1;
+}
+/**
+ * The trainers who fight on one floor of a building, for the game's rules:
+ * [{ id, name, team: [[species, level], …], role, gift?: { species, level } }]. No meshes are built. The same
+ * people stand in the cast of that floor, with the same id, their team, and what they say
+ * before the fight (`text`) and after it is won (`after`). To name everyone in a building,
+ * ask for each floor from 1 to floorsOf(b).
+ */
+export function trainersIn(b, floor = 1) {
+  return roster(
+    b.kind === 'gym'
+      ? `gym-${b.town}`
+      : b.kind === 'silph' || b.kind === 'tower' || b.kind === 'mansion'
+        ? b.kind
+        : isPlace(b, dojo)
+          ? 'dojo'
+          : isPlace(b, gameCorner)
+            ? 'hideout'
+            : '',
+    floor,
+  );
+}
+// Where the first stair or lift of a floor is: { x, z }, or null on a floor without one.
+function wayOn(spots) {
+  const s = spots.find((x) => x.action === 'floor');
+  return s ? { x: s.x, z: s.z } : null;
+}
 // One design may serve several buildings (the ten Centers, the nine Marts): its meshes are
 // built once, on first entry, and shared.
 const built = new Map();
 /**
- * The room of a building from src/atlas.js. Returns
+ * One floor of a building from src/atlas.js: floor 1 is the one with the door. Returns
  *   obj     the room: a mesh with its other layers as children, floor at y = 0;
- *   npc     { x, z } where the person inside stands;
- *   exit    { x: 0, z: 4.74 } the door mat;
+ *   npc     { x, z } where the person of the house stands, or null on a floor without them
+ *           (but see the first lines of the function for a caller that names no floor);
+ *   exit    { x: 0, z: 4.74 } the door mat, or null on an upper floor;
  *   bounds  { minX, maxX, minZ, maxZ } of the walkable floor;
  *   solids  [{ x, z, w, d }] the furniture that blocks the way;
- *   cast    [{ name, species | role, x, z, rot, text }] the others in the room;
- *   spots   [{ prompt, x, z, reach, h, name, text | action }] things to read or use;
+ *   cast    [{ name, species | role, x, z, rot, text }] the others in the room; one who fights
+ *           also has { id, team, after } (see trainersIn);
+ *   spots   [{ prompt, x, z, reach, h, name, text | action }] things to read or use; a stair
+ *           or a lift is { prompt, x, z, action: 'floor', floor, arrive: { x, z } };
  *   warps   [{ x, z, to: { x, z }, r }] pads that carry the player across the room;
  *   label, accent.
  * The game hangs its models on the cast, so each building gets a cast of its own. Where rooms
  * share a design (the Centers, the Marts) the design may add `guests(b)` and `things(b)`: who
  * and what is there in that one building.
  */
-export function interiorFor(b) {
+export function interiorFor(b, floor) {
+  // A caller that names no floor knows nothing of floors: for it a building is the room behind
+  // the door, with its person in it. Where the person is upstairs, such a caller is given the
+  // foot of the stairs instead: the place it can walk to on its way to them.
+  const unaware = floor === undefined;
+  floor ??= 1;
+  if (!Number.isInteger(floor) || floor < 1 || floor > floorsOf(b))
+    throw new Error(`${b.id} has no floor ${floor}`);
   const own = b.kind === 'gym' || b.kind === 'cottage' || b.id === 'league-center',
-    key = own ? b.id : b.kind;
-  if (!built.has(key)) built.set(key, (designs[b.kind] || townHouse)(b));
+    key = (own ? b.id : b.kind) + (floor > 1 ? `:${floor}` : '');
+  if (!built.has(key))
+    built.set(
+      key,
+      atAddress({ id: key, kind: b.kind, town: own ? b.town : '', floor }, () =>
+        (designs[b.kind] || townHouse)(b, floor),
+      ),
+    );
   const room = built.get(key),
     made = room.obj.userData; // what the builder was told is in the room
   return {
     obj: room.obj,
-    npc: { ...room.npc },
-    exit: { x: 0, z: 4.74 },
+    npc: room.npc ? { ...room.npc } : unaware ? wayOn(made.spots) : null,
+    exit: floor === 1 ? { x: 0, z: 4.74 } : null,
     label: b.label,
     accent:
       b.kind === 'gym' ? (gyms[b.town] || gyms.pewter)[1] : accents[b.kind] || accents.cottage,
     bounds: room.bounds,
     solids: room.solids,
-    cast: [...made.cast, ...(room.guests ? room.guests(b) : [])].map((c) => ({ ...c })),
+    // Someone with a team fights only once the game's rules know them; until then they talk.
+    cast: [...made.cast, ...(room.guests ? room.guests(b) : [])].map((c) =>
+      c.team && !isChallenger(c.id) ? { ...c, team: undefined } : { ...c },
+    ),
     spots: [...made.spots, ...(room.things ? room.things(b) : [])],
     warps: made.warps,
   };

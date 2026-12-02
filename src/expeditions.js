@@ -60,7 +60,7 @@ export const sites = Object.freeze([
     203.9,
     0.85,
     'Cinnabar Island',
-    'Look for the turquoise laboratory machine on the island square, in front of the Pokémon Center.',
+    'Look for the turquoise laboratory machine on the island square, in front of the Sloppymon Center.',
   ),
   point(
     'ss-ticket',
@@ -104,7 +104,7 @@ export const sites = Object.freeze([
   ),
   point(
     'tower-bell',
-    'Pokémon Tower memorial bell',
+    'Sloppymon Tower memorial bell',
     'bell',
     224,
     -13.8,
@@ -200,7 +200,7 @@ const atGrove =
   'Look along the east wall of Pewter Museum, just off Route 3, for the ribboned saplings.';
 const atLab = 'Take it to the turquoise revival machine on the west side of Cinnabar’s square.';
 const atBell =
-  'Follow Route 8 east from Saffron to Lavender. Try the brass bell just outside Pokémon Tower.';
+  'Follow Route 8 east from Saffron to Lavender. Try the brass bell just outside Sloppymon Tower.';
 const atPoster =
   'A shipping label says GAME CORNER, CELADON. Check the poster at the east end of Celadon’s shopping street.';
 const atFuji =
@@ -280,7 +280,7 @@ function revive(game, f) {
   if (!game.flags.dex)
     return say(
       speaker,
-      'I need your Pokédex to register a restored partner. Professor Oak can issue one in Pallet Town; I will not take your specimen yet.',
+      'I need your Sloppydex to register a restored partner. Professor Oak can issue one in Pallet Town; I will not take your specimen yet.',
     );
   const mon = createMonster(sample.species, 25);
   if (!mon)
@@ -458,13 +458,13 @@ export function useSite(game, field, site, _rng = Math.random) {
       );
     case 'mr-fuji':
       if (!f.towerQuiet)
-        return say('Garden note', `“Keeping watch at Pokémon Tower. — Mr. Fuji” ${atBell}`);
+        return say('Garden note', `“Keeping watch at Sloppymon Tower. — Mr. Fuji” ${atBell}`);
       if (f.thankedFuji) return say('Mr. Fuji', `Cubone is sleeping again. ${atShrines}`);
       f.thankedFuji = true;
       game.bag.potions += 2;
       return say(
         'Mr. Fuji',
-        `For helping Cubone, take two Potions from my rescue kit. ${game.flags.flute ? 'I see you recovered the Poké Flute. Keep it; its tune belongs on the road.' : 'The Poké Flute is still missing. Two people in white and a talkative Meowth were last seen between the arches at Mt. Moon.'}`,
+        `For helping Cubone, take two Potions from my rescue kit. ${game.flags.flute ? 'I see you recovered the Sloppy Flute. Keep it; its tune belongs on the road.' : 'The Sloppy Flute is still missing. Two people in white and a talkative Meowth were last seen between the arches at Mt. Moon.'}`,
         { ok: true, item: 'Potion', quantity: 2 },
       );
     default:

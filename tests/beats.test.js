@@ -9,7 +9,7 @@ import {
 } from '../src/core/game.js';
 
 // A turn is reported as lines of text and, beside each line, as a beat a view can act out.
-const ready = (species = 'Pikachu', level = 20) => {
+const ready = (species = 'Ickatchu', level = 20) => {
   const game = createGame();
   game.flags.dex = true;
   game.party = [createMonster(species, level)];
@@ -19,7 +19,7 @@ const ready = (species = 'Pikachu', level = 20) => {
 const half = () => 0.5;
 
 test('every line of a turn has a beat, in the same order and with the same words', () => {
-  const game = ready('Pikachu', 12);
+  const game = ready('Ickatchu', 12);
   encounter(game, 'route1', half, 'Pidgey');
   const foe = game.battle.enemy.species,
     before = game.battle.enemy.hp,
@@ -33,11 +33,11 @@ test('every line of a turn has a beat, in the same order and with the same words
   // A beat says how both sides stand just after it.
   expect(mine.foe.species).toBe(foe);
   if (mine.result === 'hit') expect(mine.foe.hp).toBe(before - mine.damage);
-  expect(mine.own.species).toBe('Pikachu');
+  expect(mine.own.species).toBe('Ickatchu');
   if (theirs) expect(theirs.own.hp).toBeLessThanOrEqual(mine.own.hp);
 });
 
-test('a knock-out is a beat of its own, and so is the next Pokémon a trainer sends', () => {
+test('a knock-out is a beat of its own, and so is the next Sloppymon a trainer sends', () => {
   registerTrainer({
     id: 'test-beats-lass',
     name: 'Lass Ada',
@@ -46,7 +46,7 @@ test('a knock-out is a beat of its own, and so is the next Pokémon a trainer se
       ['Pidgey', 4],
     ],
   });
-  const game = ready('Pikachu', 60);
+  const game = ready('Ickatchu', 60);
   interact(game, 'test-beats-lass');
   const r = battleAction(game, { type: 'move', index: 0 }, half),
     kinds = r.beats.map((b) => b.kind),
@@ -88,8 +88,8 @@ test('a thrown ball says whether it held and how often it rocked', () => {
   expect(rocks(0.99)).toBe(0);
 });
 
-test('a potion and a switch are beats, with the Pokémon they leave in front', () => {
-  const game = ready('Pikachu', 20);
+test('a potion and a switch are beats, with the Sloppymon they leave in front', () => {
+  const game = ready('Ickatchu', 20);
   game.party.push(createMonster('Pidgey', 18));
   game.bag.potions = 2;
   game.party[0].hp = 5;
