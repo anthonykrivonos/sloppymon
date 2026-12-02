@@ -6,5 +6,6 @@ import '../names/index.js';
 import { createMessages } from '../messages.js';
 import outdoors from './copy.en.json';
 import interiors from './interiors.en.json';
+import gyms from './gyms.en.json';
 
-export const { copy, has, resource } = createMessages('world', outdoors, interiors);
+export const { copy, has, resource } = createMessages('world', outdoors, interiors, gyms);

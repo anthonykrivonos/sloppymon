@@ -1,0 +1,379 @@
+file	count	text
+src/center/visit.js	1	${…} in party
+src/center/visit.js	1	Heal your party?
+src/center/visit.js	1	Healing party
+src/center/visit.js	1	Party restored
+src/center/visit.js	1	Party restored · save unavailable
+src/center/visit.js	1	Placing Poké Balls
+src/center/visit.js	1	Receiving party
+src/center/visit.js	1	Returning Poké Balls
+src/center/visit.js	1	Returning party
+src/core/battle.js	1	${…} ${…} lost ${…} HP.${…}
+src/core/battle.js	1	${…} ${…} restored ${…} HP.
+src/core/battle.js	1	${…} Ditto copied ${…}’s form and moves!
+src/core/battle.js	1	${…} It had no effect on ${…}.
+src/core/battle.js	1	${…} It had no effect.
+src/core/battle.js	1	${…} It missed.
+src/core/battle.js	1	${…} There was no new form to copy.
+src/core/battle.js	1	${…} awarded you the ${…}!
+src/core/battle.js	1	${…} broke free! Lower its HP or inflict a status to improve your odds.
+src/core/battle.js	1	${…} departed. This encounter is complete.
+src/core/battle.js	1	${…} drained ${…} HP.
+src/core/battle.js	1	${…} entrusted you with ${…}! ${…}
+src/core/battle.js	1	${…} gained ${…} XP.
+src/core/battle.js	1	${…} sent out ${…} (Lv. ${…}).
+src/core/battle.js	1	${…} sent out ${…} (Lv. ${…}). Go, ${…}!
+src/core/battle.js	1	A Trainer challenge cannot be fled.
+src/core/battle.js	1	A wild ${…} appeared (Lv. ${…})!
+src/core/battle.js	1	Choose Fight, Switch, Potion, Ball or Run.
+src/core/battle.js	1	Choose a battle action.
+src/core/battle.js	1	Choose a move your partner knows.
+src/core/battle.js	1	Choose a party member to switch to.
+src/core/battle.js	1	Come back, ${…}! Go, ${…}!
+src/core/battle.js	1	Deliver the Viridian Mart parcel to Oak for your Pokédex and Poké Balls.
+src/core/battle.js	1	Eight badges! The Indigo League is open.
+src/core/battle.js	1	Field research: ₽${…}.
+src/core/battle.js	2	Finish the current battle first.
+src/core/battle.js	1	Hall of Fame! You and your partners are the new Kanto Champions.
+src/core/battle.js	1	It joined your party.
+src/core/battle.js	1	Marowak’s spirit is at peace. The stairs are clear.
+src/core/battle.js	1	Next up: ${…} Gym.
+src/core/battle.js	1	No Poké Balls left. Buy more at a Poké Mart.
+src/core/battle.js	1	No challenger is waiting here.
+src/core/battle.js	1	Not very effective.
+src/core/battle.js	1	Poison cost ${…} ${…} HP.
+src/core/battle.js	1	Professor Oak is watching the grass.
+src/core/battle.js	1	Return here with the ${…} from Koga in Fuchsia.
+src/core/battle.js	1	Snorlax ambled off the trail.
+src/core/battle.js	1	Super effective!
+src/core/battle.js	1	That Pokémon already has a Trainer. No ball was used.
+src/core/battle.js	1	That move has no PP left. Choose another move.
+src/core/battle.js	1	The League medic restored your team. Speak to the attendant for ${…}.
+src/core/battle.js	1	The Rockets leave the tower. Mr. Fuji is by the memorial.
+src/core/battle.js	1	The ball passes through Marowak’s spirit.
+src/core/battle.js	1	The path is quiet. Try a patch of tall grass.
+src/core/battle.js	1	There is no battle in progress.
+src/core/battle.js	1	This place will reveal its visitor only to the Kanto Champion.
+src/core/battle.js	1	You and your partner got away safely.
+src/core/battle.js	1	You are already in battle.
+src/core/battle.js	1	You defeated ${…} and earned ₽${…}!
+src/core/battle.js	1	You got away. Snorlax wandered off the road.
+src/core/battle.js	1	Your encounter with ${…} is already in the field journal.
+src/core/battle.js	1	Your first partner and first match are waiting in Pallet Town.
+src/core/battle.js	1	Your new partner joined the party.
+src/core/battle.js	1	Your party is full; it went to storage.
+src/core/battle.js	1	Your party is full; your new partner went to storage.
+src/core/battle.js	1	could not change further
+src/core/battle.js	1	was paralyzed
+src/core/battle.js	1	was poisoned
+src/core/content.js	1	Ash lifts from the ridge in the shape of a wing.
+src/core/content.js	1	Every lamp in the old turbine hall flashes at once.
+src/core/content.js	1	Follow the road south. A Ground partner can shrug off Raichu’s electricity.
+src/core/content.js	1	Head south to the marsh. Flying and Psychic attacks cut through Koga’s bugs.
+src/core/content.js	1	Oak’s field notebook flips open by itself. A small pink visitor is hovering beside it.
+src/core/content.js	1	Return to the first city. Water and Grass are excellent against Rhydon.
+src/core/content.js	1	Route 2 Mankey knows Low Kick. Electric attacks cannot reach Ground types.
+src/core/content.js	1	Take the trail past Mt. Moon. Pikachu has the spark for this one.
+src/core/content.js	1	The cave falls silent before a footstep you cannot hear.
+src/core/content.js	1	The ice shelf rings like glass.
+src/core/content.js	1	Travel to the island. Bring Water or Ground moves.
+src/core/content.js	1	Try a Fire or Flying partner against the greenhouse team.
+src/core/content.js	1	Turn inland. Bug moves and a strong physical attacker can break her concentration.
+src/core/daycare.js	1	${…} (Lv. ${…}) is back in your party. Paid ₽${…}.
+src/core/daycare.js	1	Already at the highest level; there is nothing to train.
+src/core/daycare.js	1	Choose a Pokémon from your traveling party.
+src/core/daycare.js	2	Finish the battle first.
+src/core/daycare.js	1	I’ll look after ${…}. Come back to Route 5 when you’re ready.
+src/core/daycare.js	1	Keep at least one battle-ready partner with you.
+src/core/daycare.js	1	Save the remaining levels for evolution with you.
+src/core/daycare.js	1	There is room for just one guest. Collect your partner first.
+src/core/daycare.js	1	You don’t have a Pokémon staying here.
+src/core/daycare.js	1	You need ₽${…} more. A battle can earn it; your partner is safe here.
+src/core/daycare.js	1	Your party is full. Move a partner to the PC first. Your guest can stay here.
+src/core/game.js	1	${…} Come back with ${…}${…} and a Pokédex.
+src/core/game.js	1	${…} already chose you. Look after each other on the road!
+src/core/game.js	1	${…} is waiting for your earlier badges. Start with ${…} at ${…} Gym.
+src/core/game.js	1	${…} nods. That match is already yours.
+src/core/game.js	1	${…} recognizes your ${…}. ${…}
+src/core/game.js	1	${…} tips their cap. Your match is already in the journal.
+src/core/game.js	1	; it went to storage
+src/core/game.js	1	A ghost still bars the last stair in Pokémon Tower.
+src/core/game.js	1	Blue has already left the laboratory.
+src/core/game.js	1	Blue has moved on from this training spot.
+src/core/game.js	1	Bought ${…} ${…}${…} for ₽${…}.
+src/core/game.js	2	Bring a Pokédex before this challenge. ${…}
+src/core/game.js	1	Challenge ${…} at ${…} Gym for the ${…}. ${…}
+src/core/game.js	1	Choose a quantity from 1 to 99.
+src/core/game.js	1	Deliver the parcel to Professor Oak first. He has your starting supplies.
+src/core/game.js	1	Explore new habitats and train partners to evolve.
+src/core/game.js	1	Finish the battle before shopping.
+src/core/game.js	1	Finish the current battle first.
+src/core/game.js	1	Kanto Champion and field researcher! Your Pokédex holds all ${…} species.
+src/core/game.js	1	Kanto Champion! Your Pokédex holds ${…} of ${…} species. ${…}
+src/core/game.js	1	Mom set a place for you and Pikachu. Your party’s HP, status and move PP are restored. Home is your new rest point.
+src/core/game.js	1	Oak checks your Pokédex: ${…} seen, ${…} caught. ${…}
+src/core/game.js	1	Oak unpacked your parcel: fresh field journals! You received a Pokédex and 8 Poké Balls. Weaken wild Pokémon to catch them. Scout Route 2 for a Mankey before Pewter Gym.
+src/core/game.js	1	Oak: Pikachu has been waiting at the door all morning. Walk together to the Viridian Poké Mart, north of town, and collect my parcel.
+src/core/game.js	1	Oak’s parcel is in your bag. His lab is in Pallet Town, south of Route 1.
+src/core/game.js	1	Our dock patrol has a new recruit who would rather explore with you.
+src/core/game.js	1	Pewter Museum restored the other Mt. Moon fossil. Oak entrusted ${…} (Lv. 25) to you${…}.
+src/core/game.js	1	Pewter Museum • The stone cross-section shows why sparks disappear into Ground Pokémon. A Route 2 Mankey’s Low Kick, or a Grass move, works on Brock’s team.
+src/core/game.js	1	Poké Mart • Poké Ball ₽${…} • Potion ₽${…} (restores ${…} HP).
+src/core/game.js	1	Professor Oak saw a curious visitor in his lab. Return to Pallet Town.
+src/core/game.js	1	Register your Pokédex with Oak first. ${…}
+src/core/game.js	1	Return the parcel to Professor Oak in Pallet Town for your Pokédex and Poké Balls.
+src/core/game.js	1	Route 1 is just north of the laboratory. Pikachu can go with you now.
+src/core/game.js	1	Snorlax has left this spot.
+src/core/game.js	1	Snorlax is asleep. Use the Poké Flute from your Bag here.
+src/core/game.js	1	Snorlax is fast asleep. It doesn’t stir.
+src/core/game.js	1	Storage link connected. ${…} Pokémon in storage. Switch partners from the party menu.
+src/core/game.js	1	The Hall of Fame already carries your team’s names. The rest of Kanto is yours to explore.
+src/core/game.js	1	The League requires all eight badges. You still need the ${…} from ${…} in ${…}.
+src/core/game.js	1	The Pokémon Center restored your party’s HP and move PP and cleared all status conditions. You will return here if you black out.
+src/core/game.js	1	The Rockets have already left this spot.
+src/core/game.js	1	The clerk hands you a parcel marked OAK, PALLET TOWN. Take it south on Route 1 to the professor’s lab.
+src/core/game.js	1	The mart stocks Poké Balls and Potions.
+src/core/game.js	1	The road is quiet here. Check your journal for the next stop.
+src/core/game.js	1	The windowsill garden is getting small for this curious Bulbasaur.
+src/core/game.js	1	There is nothing to interact with here.
+src/core/game.js	1	This Charmander keeps watching the road. It wants a traveling partner.
+src/core/game.js	1	Travel to Indigo Plateau and speak to the League attendant. Your next challenge is ${…}.
+src/core/game.js	1	Walk north on Route 1 to the Viridian Poké Mart. A parcel is waiting for Professor Oak.
+src/core/game.js	1	Welcome to the Route 5 Pokémon Day Care.
+src/core/game.js	1	You need ₽${…} for that purchase. Defeat wild Pokémon or Trainers to earn money.
+src/core/game.js	1	and it joined your party
+src/core/game.js	1	joined your party
+src/core/game.js	1	was sent to your storage box
+src/core/hideout.js	1	Check the poster on the back wall inside the Game Corner.
+src/core/hideout.js	1	Collect the Lift Key beside the Rocket in the B4F storeroom.
+src/core/hideout.js	1	Giovanni is in the office in the east wing of B4F.
+src/core/hideout.js	1	Pick up the Silph Scope on the floor of Giovanni’s B4F office.
+src/core/hideout.js	1	Reach the office wing by lift first.
+src/core/hideout.js	1	Take the hideout stairs through B2F and B3F to the B4F storeroom.
+src/core/hideout.js	1	The Rockets guard the way to Giovanni.
+src/core/hideout.js	1	The guard has left the poster.
+src/core/hideout.js	1	The hideout entrance is still shut.
+src/core/hideout.js	1	Use the lift to reach the office wing on B4F.
+src/core/hideout.js	1	Visit the Rocket guarding the poster inside Celadon’s Game Corner.
+src/core/save.js	1	${…} sent out ${…}.
+src/core/save.js	1	A wild ${…} appeared.
+src/core/state.js	1	${…} already has full HP.
+src/core/state.js	1	${…} evolved into ${…}!
+src/core/state.js	1	${…} joined the party; ${…} went to storage.
+src/core/state.js	1	${…} needs a Pokémon Center first.
+src/core/state.js	1	${…} reached Lv. ${…}.
+src/core/state.js	1	${…} recovered ${…} HP with a Potion.
+src/core/state.js	1	; travel cost ₽${…}
+src/core/state.js	1	A fainted partner needs a Pokémon Center.
+src/core/state.js	1	Choose Potion in the battle menu.
+src/core/state.js	1	Choose a Pokémon in storage.
+src/core/state.js	2	Choose a partner in your party.
+src/core/state.js	1	Choose a partner to store.
+src/core/state.js	1	Choose a party slot to swap.
+src/core/state.js	2	Keep at least one battle-ready partner.
+src/core/state.js	1	No Potions left. The Poké Mart sells more.
+src/core/state.js	2	The storage link is offline during battle.
+src/core/state.js	1	Use Switch in battle.
+src/core/state.js	1	Your party is full. Select a partner to swap.
+src/core/state.js	1	Your team blacked out. You woke at your last healing spot with your whole party restored${…}.
+src/interiors/guardians.js	2	BASALT
+src/interiors/guardians.js	1	DRAGONAIR
+src/interiors/guardians.js	1	FOUNDRY
+src/interiors/guardians.js	1	IRONWOOD
+src/interiors/guardians.js	1	KANTO LEAGUE
+src/interiors/guardians.js	1	LEAGUE GYM
+src/interiors/guardians.js	1	LIMESTONE
+src/interiors/guardians.js	1	RESEARCH WING
+src/interiors/guardians.js	1	SERPENTINE
+src/interiors/guardians.js	1	TUFF
+src/interiors/guardians.js	1	VERDIGRIS
+src/interiors/gym-celadon.js	1	Celadon City Pokémon Gym. Leader: Erika, the princess who loves all that grows. Winners so far: Blue.
+src/interiors/gym-celadon.js	1	Each row is one colour, and each colour has a brass label: “For calm.” “For courage.” “For Gloom, who likes the smell.”
+src/interiors/gym-celadon.js	1	Flower bed
+src/interiors/gym-celadon.js	1	Hiya, champ in the making! Erika’s Pokémon are grass, and they scatter powders: sleep, poison, numbness. Fire burns through, and anything with wings stays above the pollen.
+src/interiors/gym-celadon.js	1	Look at the flower bed
+src/interiors/gym-celadon.js	1	Round bed
+src/interiors/gym-celadon.js	1	Smell the flowers
+src/interiors/gym-celadon.js	1	Tulips in rings of red, yellow and pink round a clipped tree. Not a petal out of place.
+src/interiors/gym-cerulean.js	1	Carved into the arm: “No running. No diving. No Magikarp jokes.”
+src/interiors/gym-cerulean.js	1	Cerulean City Pokémon Gym. Leader: Misty, the mermaid with a temper like the tide. Winners so far: Blue.
+src/interiors/gym-cerulean.js	1	Hiya, champ in the making! Misty’s team lives in the water, and water carries a current beautifully. Let Pikachu off the lead.
+src/interiors/gym-cerulean.js	1	Lifeguard’s chair
+src/interiors/gym-cerulean.js	1	Look at the high chair
+src/interiors/gym-cerulean.js	1	Look at the pool
+src/interiors/gym-cerulean.js	1	Pool
+src/interiors/gym-cerulean.js	1	The water is so clear that the lane lines look painted on the surface. A red ring drifts where a class has just finished.
+src/interiors/gym-cinnabar.js	4	Answer the quiz
+src/interiors/gym-cinnabar.js	1	Bookcase
+src/interiors/gym-cinnabar.js	1	Cinnabar Island Pokémon Gym. Leader: Blaine, the quiz master with the fiery head. Winners so far: Blue.
+src/interiors/gym-cinnabar.js	1	Cinnabar’s volcano at one to a thousand. Blaine has added a tiny figure on the rim, arms raised.
+src/interiors/gym-cinnabar.js	1	Grate
+src/interiors/gym-cinnabar.js	1	Hiya, champ in the making! Blaine’s team burns. Water puts it out, ground smothers it, rock shrugs it off. Do not send in anything made of leaves.
+src/interiors/gym-cinnabar.js	1	Lava crawls past under the bars, bright as a forge. The heat tightens your face.
+src/interiors/gym-cinnabar.js	1	Look at the books
+src/interiors/gym-cinnabar.js	1	Look at the model
+src/interiors/gym-cinnabar.js	1	Look into the grate
+src/interiors/gym-cinnabar.js	1	Model volcano
+src/interiors/gym-cinnabar.js	1	QUESTION: A Poké Ball works better on a Pokémon that has been weakened. — TRUE. The lamp turns green, and a lock that was open anyway clicks.
+src/interiors/gym-cinnabar.js	1	QUESTION: Caterpie grows straight into Butterfree. — FALSE: Metapod comes between. The door beside you is open already. Blaine says it is the thought that counts.
+src/interiors/gym-cinnabar.js	1	QUESTION: There are nine badges to win in Kanto. — FALSE: eight. The machine plays a sad little tune all the same.
+src/interiors/gym-cinnabar.js	1	QUESTION: Water puts out Fire. — TRUE. In small letters underneath: Blaine would rather you had not noticed.
+src/interiors/gym-cinnabar.js	1	Quiz books, hundreds of them. Every answer has been underlined in red.
+src/interiors/gym-cinnabar.js	4	Quiz machine
+src/interiors/gym-fuchsia.js	1	Cold, and perfectly clean. Your breath clouds it, and for a moment you can see the whole wall.
+src/interiors/gym-fuchsia.js	1	Fuchsia City Pokémon Gym. Leader: Koga, the master of poison and of patience. Winners so far: Blue.
+src/interiors/gym-fuchsia.js	1	Hiya, champ in the making! Koga fights with poison and patience: his Venonat put you to sleep first and hurt you after. A strong mind, or a pair of wings, cuts through.
+src/interiors/gym-fuchsia.js	1	Look at the throwing stars
+src/interiors/gym-fuchsia.js	1	Look at the training post
+src/interiors/gym-fuchsia.js	1	Rack
+src/interiors/gym-fuchsia.js	1	Straw wound tight round a post. The target has been hit so often that the paint is gone from its middle.
+src/interiors/gym-fuchsia.js	1	Throwing stars, polished and counted. One peg is empty.
+src/interiors/gym-fuchsia.js	1	Touch the glass
+src/interiors/gym-fuchsia.js	1	Training post
+src/interiors/gym-fuchsia.js	1	Wall of glass
+src/interiors/gym-pewter.js	1	Eight stones, taller than a Onix is thick. Each was carried down from Mt. Moon by a challenger who lost.
+src/interiors/gym-pewter.js	1	Hiya, champ in the making! Brock’s Pokémon are rock and ground: your Pikachu’s sparks will not so much as tickle them. A Mankey from Route 2 kicks low, and that they feel.
+src/interiors/gym-pewter.js	1	Look at the garden
+src/interiors/gym-pewter.js	1	Look at the standing stones
+src/interiors/gym-pewter.js	1	Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.
+src/interiors/gym-pewter.js	1	Rings raked round every stone, like ripples that have set. Brock does it himself, each morning.
+src/interiors/gym-pewter.js	1	Rock garden
+src/interiors/gym-pewter.js	1	Standing stones
+src/interiors/gym-saffron.js	1	Hiya, champ in the making! Sabrina knows your next move before you make it. Her Pokémon have thin skins, though: hit hard and hit first. They do not care for bugs, either.
+src/interiors/gym-saffron.js	1	Read the plate
+src/interiors/gym-saffron.js	1	Saffron City Pokémon Gym. Leader: Sabrina, the mistress of the mind. Winners so far: Blue.
+src/interiors/gym-saffron.js	1	“No door here opens to a hand. Step on a pad, and the room chooses you.”
+src/interiors/gym-vermilion.js	2	Bin
+src/interiors/gym-vermilion.js	1	Electric gate
+src/interiors/gym-vermilion.js	1	Generator
+src/interiors/gym-vermilion.js	1	Hiya, champ in the making! Lt. Surge has one Pokémon, a Raichu that served beside him. Electricity does little to electricity; ground does not feel it at all.
+src/interiors/gym-vermilion.js	1	It thrums through the soles of your shoes. A brass plate: “Property of the Lieutenant. Hands off, soldier.”
+src/interiors/gym-vermilion.js	1	Look at the gate
+src/interiors/gym-vermilion.js	1	Look at the generator
+src/interiors/gym-vermilion.js	2	Look in the bin
+src/interiors/gym-vermilion.js	1	Nothing but crumpled notes. One says: “The second switch is always beside the first.”
+src/interiors/gym-vermilion.js	1	Two pylons hum either side of the way through. The lightning arcs overhead, well clear of your cap. Just.
+src/interiors/gym-vermilion.js	1	Under the lid a switch glows green. Somebody has found it already today.
+src/interiors/gym-vermilion.js	1	Vermilion City Pokémon Gym. Leader: Lt. Surge, the lightning lieutenant. Winners so far: Blue.
+src/interiors/gym-viridian.js	1	A globe, a cactus, and a ledger locked with a little brass R.
+src/interiors/gym-viridian.js	1	Arrow plate
+src/interiors/gym-viridian.js	2	Golden Persian
+src/interiors/gym-viridian.js	1	Hiya, champ in the making! The last badge. The leader here has been away for years, and nobody will say his name. Ground Pokémon, mostly: water and grass go through them like rain through dry earth.
+src/interiors/gym-viridian.js	1	Look at the arrow plate
+src/interiors/gym-viridian.js	1	Look at the desk
+src/interiors/gym-viridian.js	2	Look at the statue
+src/interiors/gym-viridian.js	1	Persian in gold, a ruby at its brow. The plinth reads: “To the Boss, from his loyal staff.”
+src/interiors/gym-viridian.js	1	The leader’s desk
+src/interiors/gym-viridian.js	1	The twin of the other, down to the whiskers. Its ruby follows you across the room.
+src/interiors/gym-viridian.js	1	Two bright chevrons on a dark plate. In the old days one step sent you spinning down the hall like a top.
+src/interiors/gym-viridian.js	1	Viridian City Pokémon Gym. Leader: the name has been filed off the brass. Winners so far: Blue.
+src/interiors/gymkit.js	1	Read the statue
+src/interiors/league.js	1	A champion of long ago, cape thrown back. The plate reads only: “He asked for a harder league.”
+src/interiors/league.js	1	Dragonair in blue stone, rising out of its own coil. Its orbs are said to change the weather on the plateau.
+src/interiors/league.js	1	Hall of Fame
+src/interiors/league.js	1	Hrmph. Words are for afterwards. Train until your shadow is tired.
+src/interiors/league.js	1	Ice is patient. It waits in every drop of water for its moment. So do I.
+src/interiors/league.js	1	Look at the door
+src/interiors/league.js	2	Look at the portrait
+src/interiors/league.js	2	Look at the statue
+src/interiors/league.js	1	Oak’s youngster, are you? He was a fine trainer once. Now he keeps a book. Show me you are more than a page in it.
+src/interiors/league.js	2	Portrait
+src/interiors/league.js	1	The great door of the Hall of Fame. It opens for one trainer at a time, and only after five victories.
+src/interiors/league.js	1	The newest frame holds a face you do not know yet. The brass plate under it is blank, and freshly polished.
+src/interiors/league.js	1	The second Dragonair looks the other way, towards the sea. Lance set them so himself.
+src/interiors/trainers.js	1	A Ground Pokémon does not feel a thunderbolt at all. Lt. Surge calls that cheating. I call it preparation.
+src/interiors/trainers.js	1	All right, all right. The stairs are in the far corner. I was never here.
+src/interiors/trainers.js	1	All right, there is a switch. There is always a switch. Do not tell the boss it was me.
+src/interiors/trainers.js	1	Blaine asks, you answer, the door opens. Today every door stands open. He says the heat has warped the locks.
+src/interiors/trainers.js	1	Do not touch the tank! …There is nothing in the tank. That is the trouble.
+src/interiors/trainers.js	1	Dugtrio, Persian, the Nido pair, Rhydon. Water and Grass for the big one. That is all the help you get.
+src/interiors/trainers.js	1	East, back west, then north. But first: through me!
+src/interiors/trainers.js	1	East, back west, then north: I tell everyone. Master Koga says the walls test patience, not eyesight.
+src/interiors/trainers.js	1	Every coin lost upstairs ends up on that table. Did you think the machines were unlucky?
+src/interiors/trainers.js	1	Finders keepers, and I found this floor first. Out!
+src/interiors/trainers.js	1	Fine. But the tile upstairs is guarded, and he is meaner than I am.
+src/interiors/trainers.js	1	Hands off the prototypes! Everything in this lab belongs to Team Rocket now.
+src/interiors/trainers.js	1	He hid two switches under these bins to lock his gate. Today it stands open. He must be in a good mood.
+src/interiors/trainers.js	1	Hear that hum? That is my amp, and it is about to get loud!
+src/interiors/trainers.js	1	Hold it! Nobody walks up to Brock without getting past me first.
+src/interiors/trainers.js	1	Hot, hotter, hottest. I am “hotter”. Blaine is behind me.
+src/interiors/trainers.js	1	How did you get down here? Nobody finds the switch!
+src/interiors/trainers.js	1	Hwaaah! Nobody reaches the Master without crossing my fists!
+src/interiors/trainers.js	1	I am guarding this poster. I mean, I like this poster. …Hey, hands off it!
+src/interiors/trainers.js	1	I am the Karate Master! My two fighters kick and punch as one. Face them, and learn what this dojo is!
+src/interiors/trainers.js	1	I came back for my notes. Nobody was to know this house was ever a laboratory!
+src/interiors/trainers.js	1	I came for a swim and stayed to train. Your turn to get wet!
+src/interiors/trainers.js	1	I came for the quiz prizes. You look as if you were carrying some.
+src/interiors/trainers.js	1	I do work for Silph. Team Rocket simply pays better. You saw nothing!
+src/interiors/trainers.js	1	I have been walking these pads since breakfast. Abra, Kadabra, Alakazam: one mind, three times as strong each time.
+src/interiors/trainers.js	1	I knew you would step on that pad. I also know how this ends. …Mostly.
+src/interiors/trainers.js	1	I served under the Lieutenant. Allow me to show you what his drills taught my Pikachu.
+src/interiors/trainers.js	1	It broke out the night of the fire. Nobody has seen it since. I hope nobody does.
+src/interiors/trainers.js	1	Koga’s Venonat scatter powder that puts a whole team to sleep. Wings and strong minds get through.
+src/interiors/trainers.js	1	Last one before the boss. I mean, the leader. Forget that I said boss.
+src/interiors/trainers.js	1	Mind where you breathe. My darlings have been saving their powders for a guest.
+src/interiors/trainers.js	1	My whip cracks, my Pokémon strike. Master Koga taught me the rest.
+src/interiors/trainers.js	1	Ninetales, Rapidash, Arcanine. Hottest. Stand back from the grates.
+src/interiors/trainers.js	1	No Card Key, no entry. And no, I have not lost mine. …The tile behind me goes to the top. Go, then.
+src/interiors/trainers.js	1	Nobody on this floor is to leave their desk. That goes for visitors!
+src/interiors/trainers.js	1	Not bad at all. Brock is just up the court. Mind the raked gravel on your way.
+src/interiors/trainers.js	1	Nothing left worth taking anyway. Only diaries, and they give me the shivers.
+src/interiors/trainers.js	1	Now listen to the other hum. That is Raichu warming up. One Pokémon, and it hits like six.
+src/interiors/trainers.js	1	Oh! A boy? Then Erika has let you in, and I shall have to test your manners.
+src/interiors/trainers.js	1	One pad in this room leads to her: the one in the near left corner. Bugs make her Alakazam flinch… forget that I said so.
+src/interiors/trainers.js	1	One step in the beds and you answer to me. In fact, you answer to me anyway.
+src/interiors/trainers.js	1	Only girls train here, mostly. Erika let you in because your Pikachu was polite to the flowers.
+src/interiors/trainers.js	1	Osu! Did you see Hitmonlee bow to you before I did? I think I know who your next partner should be.
+src/interiors/trainers.js	1	Psychics. We do not speak of it. …You fight well. Of this we may speak.
+src/interiors/trainers.js	1	Question: who wins this battle? No, wait, do not press anything yet!
+src/interiors/trainers.js	1	Read the diaries if you must. We did something here that we could not undo.
+src/interiors/trainers.js	1	Rock and Ground together! Let us see what your Pikachu’s sparks do against that.
+src/interiors/trainers.js	1	Sabrina’s room? From here, the pad in the far left corner. After that I may not say. …The near left one. I said nothing.
+src/interiors/trainers.js	1	Sparks sink straight into the floor here, and still you found a way. Brock will like you.
+src/interiors/trainers.js	1	Splash! You are in my lane. Out of the pool, or into a battle!
+src/interiors/trainers.js	1	Starmie hits back with more than water, so finish it quickly.
+src/interiors/trainers.js	1	Tangela, Weepinbell, Gloom: powders and spores in the air. Bring something that burns, or something that flies.
+src/interiors/trainers.js	1	Tch. Take the stairs, then. The two at the top will have that grin off your face.
+src/interiors/trainers.js	1	The Lieutenant’s gate is my watch. Nobody passes without a fight, landlubber!
+src/interiors/trainers.js	1	The arrows below still run. Look for a brake before you choose a lane.
+src/interiors/trainers.js	1	The boss has an office downstairs. You haven’t been invited.
+src/interiors/trainers.js	1	The leader here was away for years. Now he is back, and nobody asks where he has been.
+src/interiors/trainers.js	1	The leader is back, and he asked for strong challengers only. Show me. Hiyah!
+src/interiors/trainers.js	1	The lift goes to his wing. Those stairs don’t.
+src/interiors/trainers.js	1	The lift is out of order. For you. Team Rocket runs this building now!
+src/interiors/trainers.js	1	The plates are switched off. I am not. Come on!
+src/interiors/trainers.js	1	The plates flung you wherever their arrows pointed… until the motors were switched off for cleaning.
+src/interiors/trainers.js	1	The spirits say a challenger has come. They say other things too. Ke-ke-ke…
+src/interiors/trainers.js	1	The water keeps Misty’s Staryu fast. Electricity is the one thing this pool fears.
+src/interiors/trainers.js	1	There are no prizes. There is only fire. Bring water, or dig in.
+src/interiors/trainers.js	1	They build a ball here that never misses. That is what the boss wants. You did not hear it from me.
+src/interiors/trainers.js	1	This door stays shut. Boss’s orders. And you look like somebody who wants it open.
+src/interiors/trainers.js	1	This room leads round in circles. So will this battle!
+src/interiors/trainers.js	1	Those two fighters grew up on this mat. Beat the Master and he’ll decide which one is ready to train with you.
+src/interiors/trainers.js	1	Walls you cannot see, and now a foe you did not expect. Catch!
+src/interiors/trainers.js	1	Watch for the thin line of light along the top of each wall. I juggled into three of them this morning.
+src/interiors/trainers.js	1	We lost to the gym next door, once. We shall not lose to a boy with a mouse!
+src/interiors/trainers.js	1	You are standing on Team Rocket’s takings. Step off them, and into a battle!
+src/interiors/trainers.js	1	You fight tidily. Keep to the path: Erika forgives a lost match sooner than a crushed tulip.
+src/presentation/battle-entry.js	1	<header class="be-band be-north"><div class="be-copy"><div class="be-category" id="be-kind"></div><h2 id="be-name"></h2></div><i class="be-rails" aria-hidden="true"></i></header><footer class="be-band be-south"><div class="be-bill"><small id="be-edition">SloppyMon · Enhanced intro</small><strong id="be-place"></strong><span id="be-partner"></span></div></footer><div class="be-controls"><button class="be-hold" type="button" aria-pressed="false">Hold text</button></div>
+src/presentation/battle-entry.js	1	Hold text
+src/presentation/battle-entry.js	1	Resume intro
+src/presentation/battle-slate.js	1	Champion battle
+src/presentation/battle-slate.js	1	Elite Four
+src/presentation/battle-slate.js	1	Gym Leader
+src/presentation/battle-slate.js	1	Poké Flute encounter
+src/presentation/battle-slate.js	1	Rival battle
+src/presentation/battle-slate.js	1	Special encounter
+src/presentation/battle-slate.js	1	Stationary encounter
+src/presentation/battle-slate.js	1	Trainer battle
+src/presentation/battle-slate.js	1	Wild encounter
+src/presentation/evolution-view.js	1	${…} · Pokédex measure ${…}
+src/presentation/evolution-view.js	1	${…} → ${…} · Pokédex measure ${…}
+src/presentation/evolution-view.js	1	<article><header><b id="ev-kind">POKÉDEX <i>/</i> EVOLUTION</b><small>Enhanced scene</small></header> <div class="ev-plate" aria-hidden="true"><span class="ev-mark"></span><div class="ev-photos"></div><div class="ev-dust"></div><span class="ev-index"></span><span class="ev-rule" hidden></span></div> <footer><div class="ev-meta"></div><p class="ev-name" aria-live="polite" aria-atomic="true"></p><p class="ev-note"></p> <div class="ev-actions"><button type="button" class="ev-next" aria-disabled="true"></button></div></footer></article>
+src/presentation/evolution-view.js	1	FIELD RECORD ${…} / ${…}
+src/presentation/evolution-view.js	1	Next evolution
+src/presentation/evolution-view.js	1	PARTY ${…} / LV. ${…}
+src/presentation/evolution-view.js	1	Return to report
+src/turn.js	1	Animation study: ${…}.
+src/turn.js	1	Energy returned to ${…}.
+src/turn.js	1	You threw a Poké Ball!

@@ -1,0 +1,8 @@
+# Strings in the files of list c that the inline-text lint may ignore because they are not copy.
+# Tab-separated: file, kind, value, reason. kind is
+#   text  one exact string as the lint reports it (bun tools/copy-lint.js);
+#   decl  every string inside the declaration (const, function or property) of that name;
+#   file  the whole file (value "-"): only for files with no player-facing text at all.
+# A reason is required. Text a player can read never belongs here: move it to the catalog.
+file	kind	value	reason
+src/moves/scores.js	decl	rows	Animation scores for the move workbench (tools/move-sampler); the descriptions are never shown in the game. Move names in them are IDs.

@@ -1,0 +1,7 @@
+# Strings in the files of list d that the inline-text lint may ignore because they are not copy.
+# Tab-separated: file, kind, value, reason. kind is
+#   text  one exact string as the lint reports it (bun tools/copy-lint.js);
+#   decl  every string inside the declaration (const, function or property) of that name;
+#   file  the whole file (value "-"): only for files with no player-facing text at all.
+# A reason is required. Text a player can read never belongs here: move it to the catalog.
+file	kind	value	reason

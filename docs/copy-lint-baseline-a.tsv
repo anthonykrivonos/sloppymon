@@ -1,0 +1,589 @@
+file	count	text
+src/interiors/center.js	1	Bookcase
+src/interiors/center.js	1	Chansey waits at the end of the counter with an egg-shaped smile, ready to carry the next tray of Poké Balls to the machine.
+src/interiors/center.js	1	Healing machine
+src/interiors/center.js	1	KANTO HEALTH SERVICE
+src/interiors/center.js	1	Kanto, from Pallet in the south to the plateau in the north-west. A red square marks every town.
+src/interiors/center.js	1	Look at the Town Map
+src/interiors/center.js	1	Look at the healing machine
+src/interiors/center.js	1	Look at the magazines
+src/interiors/center.js	1	Magazines for waiting trainers. This month: “Is your Pikachu getting enough walks?”
+src/interiors/center.js	1	Notice board
+src/interiors/center.js	1	POKEMON CENTER
+src/interiors/center.js	1	Pokémon Storage System
+src/interiors/center.js	1	Read the notice board
+src/interiors/center.js	1	Six cradles under glass. The lamps pulse while a team rests; the little tune at the end has not changed in years.
+src/interiors/center.js	1	The last shop before the League, and sold out since the last challenger came through. Stock up in Viridian before you climb. One thing is free: Lorelei’s ice cracks under a good spark.
+src/interiors/center.js	1	Use the PC
+src/interiors/center.js	1	“Lost: one Slowpoke. Answers to anything, eventually.” — “Trainers: your team is healed free of charge, as often as you need.”
+src/interiors/cerulean-cave.js	1	A brass scratch marks the height of the river outside. The lower pool hasn’t reached it in years. Follow the bank to the survey ladder.
+src/interiors/cerulean-cave.js	1	Approach Mewtwo
+src/interiors/cerulean-cave.js	1	Climb back to the spillway
+src/interiors/cerulean-cave.js	1	Descend to the Stillwater Vault
+src/interiors/cerulean-cave.js	1	Mewtwo turns as you approach.
+src/interiors/cerulean-cave.js	1	Read the flood gauge
+src/interiors/cerulean-cave.js	1	Read the survey plate
+src/interiors/cerulean-cave.js	1	Spillway gauge
+src/interiors/cerulean-cave.js	1	The hanging ribs were laid down a film of water at a time. An old pencil note beneath the plate reads: “The echo stops on the far shore.”
+src/interiors/cottages.js	1	A basket bed, still warm.
+src/interiors/cottages.js	1	A chalk Pikachu, rather good, and a Poké Ball with a note beside it: Weaken it first!
+src/interiors/cottages.js	1	A cushion with a hollow the length of a flute. Mr. Fuji says its tune could wake anything that sleeps.
+src/interiors/cottages.js	1	A doll of every member’s partner, sewn by hand. The Pikachu is the most worn.
+src/interiors/cottages.js	1	A fat green bulb is coming up through the soil. It turns, very slightly, to follow you.
+src/interiors/cottages.js	2	A pupil’s notebook
+src/interiors/cottages.js	1	A red square for every town. A little paper flag is pinned to Viridian: WE ARE HERE.
+src/interiors/cottages.js	1	An apple, a register, and a red pen worn to a stub.
+src/interiors/cottages.js	1	Basket
+src/interiors/cottages.js	2	Blackboard
+src/interiors/cottages.js	1	Blue’s room is upstairs. A sign hangs on the banister: KEEP OUT. ESPECIALLY RED.
+src/interiors/cottages.js	1	Blue’s trophies
+src/interiors/cottages.js	2	Bookcase
+src/interiors/cottages.js	1	Books on the care of Pokémon who have known hard days.
+src/interiors/cottages.js	1	Bookshelf
+src/interiors/cottages.js	1	Cabinet
+src/interiors/cottages.js	1	Check the clock
+src/interiors/cottages.js	1	Clefairy wears a ribbon and the patience of a Pokémon that has been hugged all morning.
+src/interiors/cottages.js	1	Cubone sits on the rug with its back against the basket. It lets you look, but not for long.
+src/interiors/cottages.js	1	Cups for “Glossiest Coat” and “Best Behaved at a Meeting”. The second has never been awarded.
+src/interiors/cottages.js	1	Empty cushion
+src/interiors/cottages.js	1	Every Pokémon is somebody’s whole world. When that somebody is gone, they may come here.
+src/interiors/cottages.js	1	Flower bed
+src/interiors/cottages.js	1	Four portraits in white frames: this month’s favourites, chosen by a show of hands.
+src/interiors/cottages.js	1	Grooming guides, mostly, with pressed flowers for bookmarks.
+src/interiors/cottages.js	1	I am learning the five conditions by heart. Sleep, poison… the one where you cannot move… lunch.
+src/interiors/cottages.js	1	Isn’t my Clefairy the dearest thing? The chairman says so. The chairman says so about all of them.
+src/interiors/cottages.js	1	It ticks slowly and runs four minutes fast. Blue set it so that he is never second.
+src/interiors/cottages.js	1	Kanto, spread flat under a teacup: Pallet at the bottom, the plateau at the top left, and every road between them inked in Daisy’s neat hand.
+src/interiors/cottages.js	1	Look at the Town Map
+src/interiors/cottages.js	1	Look at the basket
+src/interiors/cottages.js	1	Look at the bench
+src/interiors/cottages.js	2	Look at the books
+src/interiors/cottages.js	1	Look at the bookshelf
+src/interiors/cottages.js	1	Look at the bulb
+src/interiors/cottages.js	1	Look at the chart
+src/interiors/cottages.js	1	Look at the cups
+src/interiors/cottages.js	1	Look at the cushion
+src/interiors/cottages.js	1	Look at the desk
+src/interiors/cottages.js	1	Look at the dolls
+src/interiors/cottages.js	1	Look at the drawing
+src/interiors/cottages.js	1	Look at the map
+src/interiors/cottages.js	1	Look at the plants
+src/interiors/cottages.js	2	Look at the portraits
+src/interiors/cottages.js	1	Look at the trophies
+src/interiors/cottages.js	1	Look at the window box
+src/interiors/cottages.js	1	Look up the stairs
+src/interiors/cottages.js	1	Map of Kanto
+src/interiors/cottages.js	1	My Seel has its own cushion, its own bowl and its own chair at meetings. I stand.
+src/interiors/cottages.js	1	Nidorino keeps a careful distance from the sofa, as if it had been told about the cushions once.
+src/interiors/cottages.js	1	Oddish stands in the sunniest spot with its feet in a saucer of water, perfectly content.
+src/interiors/cottages.js	1	Plant stand
+src/interiors/cottages.js	1	Portraits
+src/interiors/cottages.js	1	Pots on every step: cactus, fern, something with spots. Each has its name on a stick. The cactus is “Colonel”.
+src/interiors/cottages.js	1	Potting bench
+src/interiors/cottages.js	1	Psyduck holds its head and stares at the wall. Mr. Fuji says the headaches are fewer here.
+src/interiors/cottages.js	1	Read the blackboard
+src/interiors/cottages.js	2	Read the notebook
+src/interiors/cottages.js	1	Seel claps its flippers whenever anyone says “cute”. People here say it often.
+src/interiors/cottages.js	1	Shelf of remembrance
+src/interiors/cottages.js	1	Stairs
+src/interiors/cottages.js	1	Swept clean, with the seed packets sorted by the month they like best.
+src/interiors/cottages.js	1	Tall clock
+src/interiors/cottages.js	1	Teacher says a Pokémon you caught yourself listens better than one you were given. My Rattata does not listen at all.
+src/interiors/cottages.js	1	Textbooks: “Types and their Quarrels”, “The Tall Grass and You”.
+src/interiors/cottages.js	1	The fifteen types in coloured squares. Somebody has drawn lightning bolts all round the yellow one.
+src/interiors/cottages.js	1	The five conditions: sleep, poison, paralysis, burn, freeze. Under them, underlined twice: A Pokémon Center cures them all.
+src/interiors/cottages.js	1	The teacher’s desk
+src/interiors/cottages.js	1	Three small portraits, each with flowers and a candle. No names. Mr. Fuji says the Pokémon know who they are.
+src/interiors/cottages.js	1	Toy cabinet
+src/interiors/cottages.js	1	Tulips on the sill, turned to the light. The glass is spotless.
+src/interiors/cottages.js	1	Type chart
+src/interiors/cottages.js	1	Window
+src/interiors/cottages.js	1	“Page 1. A trainer may carry six Pokémon. The rest wait in storage, at the PC of any Center.”
+src/interiors/cottages.js	1	“Page 2. Every gym gives a badge. Eight badges open the road to Indigo Plateau.” A Meowth fills the margin.
+src/interiors/cottages.js	1	“Pallet Junior Cup — Winner.” Three years running. A fourth space has been dusted in readiness.
+src/interiors/department.js	1	1F Service counter · 2F Trainer’s market · 3F Games · 4F Gifts and stones · 5F Medicines · Roof: drinks. The upper floors are being refitted; the clerk here sells the essentials.
+src/interiors/department.js	1	A pyramid of Poké Dolls. Somebody has turned every Clefairy to face the stairs.
+src/interiors/department.js	1	Call the lift
+src/interiors/department.js	1	Celadon from above
+src/interiors/department.js	1	Directory
+src/interiors/department.js	1	Dolls
+src/interiors/department.js	1	Drink machine
+src/interiors/department.js	1	Drink machines
+src/interiors/department.js	1	Evolution stones
+src/interiors/department.js	1	Fire, Water, Thunder, Leaf and Moon: five stones under glass, each waiting for the one Pokémon it was meant for.
+src/interiors/department.js	1	Fire, Water, Thunder, Leaf, and one grey as the moon. Each sits on its own cushion, under its own lamp.
+src/interiors/department.js	1	Five floors and a roof. I start at the top and let the escalator do the choosing.
+src/interiors/department.js	1	Five games at once. On the middle one a small yellow mouse is surfing.
+src/interiors/department.js	1	Five screens, five games. On one a tiny trainer walks into tall grass, and the picture flashes.
+src/interiors/department.js	1	Fresh Water, Soda Pop, Lemonade. A SOLD OUT lamp glows on all three.
+src/interiors/department.js	1	Fresh Water, Soda Pop, Lemonade. The lemonade button is worn down to the metal.
+src/interiors/department.js	1	Game corner
+src/interiors/department.js	2	Go downstairs
+src/interiors/department.js	1	Go up to the roof
+src/interiors/department.js	1	He thinks that is the last level. It is not. I am not going to tell him.
+src/interiors/department.js	1	I am sooo thirsty. Water is nice, but soda is nicer, and lemonade is nicest. …Mum says I may have one.
+src/interiors/department.js	1	In my day one television was a marvel. Now a whole wall of them, and every one shows a game.
+src/interiors/department.js	1	Lift
+src/interiors/department.js	1	Look at the discs
+src/interiors/department.js	2	Look at the dolls
+src/interiors/department.js	2	Look at the stones
+src/interiors/department.js	1	Look over the parapet
+src/interiors/department.js	1	My granddaughter wants the pink one. Or the round pink one. There are, I find, two pink ones.
+src/interiors/department.js	1	Pikachu and Clefairy, stitched smiles and all. The tag says they are good for distracting wild Pokémon.
+src/interiors/department.js	1	Poké Dolls
+src/interiors/department.js	1	Read the directory
+src/interiors/department.js	2	Ride the escalator up
+src/interiors/department.js	1	Roofs, the fountain, the Gym’s glass roof flashing in the sun. Far off, a windmill turns.
+src/interiors/department.js	1	Six discs under glass, each a different colour. The labels are numbers, 01 to 06. No prices: “Ask.”
+src/interiors/department.js	1	Stones
+src/interiors/department.js	1	Stuck between floors. A note: “Please take the escalator. Sorry. — The management.”
+src/interiors/department.js	1	Technical Machines
+src/interiors/department.js	1	Technical Machines: one disc teaches one move, once. The lorry with this month’s discs is stuck behind a Snorlax.
+src/interiors/department.js	1	Televisions
+src/interiors/department.js	1	The machine ate my coin and gave me nothing. I am telling the clerk. After one more try.
+src/interiors/department.js	2	Use the drink machine
+src/interiors/department.js	2	Watch the screens
+src/interiors/department.js	1	Welcome to gifts. Dolls on your left, stones behind you. A doll makes a wild Pokémon forget to chase you. A stone changes a Pokémon for good, so do think first.
+src/interiors/department.js	1	You can see the Game Corner from up here, and who goes in by the back door. Fascinating.
+src/interiors/department.js	1	…Shh. Last level. I have been on this stool since the shop opened.
+src/interiors/homes.js	1	A film is on: four boys walking along a railway line into the hills. …Time you were on your way, too.
+src/interiors/homes.js	1	Bookshelf
+src/interiors/homes.js	1	Game console
+src/interiors/homes.js	1	Go upstairs
+src/interiors/homes.js	1	Kitchen
+src/interiors/homes.js	1	Look at the bookshelf
+src/interiors/homes.js	1	Look at the console
+src/interiors/homes.js	1	Look at the kitchen
+src/interiors/homes.js	1	Mom’s cookbooks, and your old picture books about the Pokémon of far-off lands.
+src/interiors/homes.js	1	Something is simmering. Mom slaps your hand away without looking round.
+src/interiors/homes.js	1	Television
+src/interiors/homes.js	1	Watch television
+src/interiors/homes.js	1	Your console. The cartridge is still in it, saved just before the last castle.
+src/interiors/houses.js	1	A blue bowl with NIDO painted on it in a child’s hand. It is licked clean.
+src/interiors/houses.js	1	A cushion on the floor, dented in the middle by something small that sleeps curled up.
+src/interiors/houses.js	1	A heap of letters, each stamped with a small claw print for a postmark.
+src/interiors/houses.js	1	A heavy safe. The dial is worn smooth; the handle has been polished by one hand only.
+src/interiors/houses.js	1	A letter to a friend in Johto, half written, and a game paused behind it.
+src/interiors/houses.js	1	A list of names
+src/interiors/houses.js	1	Bed
+src/interiors/houses.js	2	Bookshelf
+src/interiors/houses.js	1	Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, Earth: all eight, cast in tin and pinned to blue felt. A card says: “Copies. The real ones must be won.”
+src/interiors/houses.js	1	Bowl
+src/interiors/houses.js	1	Check the clock
+src/interiors/houses.js	1	Computer
+src/interiors/houses.js	1	Cookbooks, a road atlas of Kanto, and a row of trainer magazines with every cover star circled.
+src/interiors/houses.js	1	Crates
+src/interiors/houses.js	1	Crates of slot-machine parts. Each is stencilled with a red R that somebody has tried to paint over.
+src/interiors/houses.js	1	Cubone hugs its club and stares towards the tower on the hill. It has stopped crying for the moment.
+src/interiors/houses.js	1	Cushion
+src/interiors/houses.js	1	Dug clean through from outside. The edges are scored by claws: a Pokémon did this, and somebody told it to.
+src/interiors/houses.js	1	Everything in its place, and a kettle just off the boil.
+src/interiors/houses.js	1	Farfetch’d holds its leek like a sword and looks past you, at the door.
+src/interiors/houses.js	1	Hole in the wall
+src/interiors/houses.js	1	It keeps good time, and strikes the hour a little flat.
+src/interiors/houses.js	1	Kitchen
+src/interiors/houses.js	1	Letters
+src/interiors/houses.js	1	Look at the badges
+src/interiors/houses.js	1	Look at the bed
+src/interiors/houses.js	2	Look at the bookshelf
+src/interiors/houses.js	1	Look at the bowl
+src/interiors/houses.js	1	Look at the computer
+src/interiors/houses.js	1	Look at the crates
+src/interiors/houses.js	1	Look at the cushion
+src/interiors/houses.js	1	Look at the hole
+src/interiors/houses.js	1	Look at the kitchen
+src/interiors/houses.js	1	Look at the letters
+src/interiors/houses.js	1	Look at the machine
+src/interiors/houses.js	1	Look at the safe
+src/interiors/houses.js	1	Look at the wardrobe
+src/interiors/houses.js	1	Made with hospital corners. A Poké Doll is tucked in on the pillow side.
+src/interiors/houses.js	1	Names tried and crossed out: “Beaky”, “Sir Peck”, “Sparrowhawk”. At the bottom, underlined: “Speary”.
+src/interiors/houses.js	1	Nidoran looks at you, looks at its bowl, and goes on not sitting.
+src/interiors/houses.js	1	Novels with cracked spines, and one very new book: “Your First Pokémon”.
+src/interiors/houses.js	1	Pidgey stands on one foot with a letter tied to the other, waiting to be told where.
+src/interiors/houses.js	1	Read the list
+src/interiors/houses.js	1	Safe
+src/interiors/houses.js	1	Spearow answers to “Speary” with a sharp look, and to nothing else with no look at all.
+src/interiors/houses.js	1	Tall clock
+src/interiors/houses.js	1	The eight badges
+src/interiors/houses.js	1	Trade machine
+src/interiors/houses.js	1	Travelling clothes at the front, good clothes at the back, and a single very old trainer’s cap on the shelf.
+src/interiors/houses.js	1	Two cradles joined by a cable. One ball goes in each, and each comes out belonging to somebody else.
+src/interiors/houses.js	1	Wardrobe
+src/interiors/instruments.js	1	RECOVERY
+src/interiors/instruments.js	1	VITAL
+src/interiors/kit.js	1	Stairs
+src/interiors/kit.js	1	The way to another floor of the building.
+src/interiors/lab.js	1	A Poké Ball turns slowly in the capsule, lit from below. The dials say that whatever is inside is asleep, and dreaming.
+src/interiors/lab.js	1	A letter, half written: “…and my grandson has gone off again without his map.”
+src/interiors/lab.js	1	Bookcases
+src/interiors/lab.js	1	Chart
+src/interiors/lab.js	1	Every Pokémon you catch tells the Pokédex a little more. Weaken them first: a tired Pokémon holds still for the ball.
+src/interiors/lab.js	1	How a Pokémon grows: three shapes joined by arrows. Beside the last arrow the professor has pencilled a question mark.
+src/interiors/lab.js	1	I wonder which Pokémon is in there.
+src/interiors/lab.js	1	Look at the books
+src/interiors/lab.js	1	Look at the computer
+src/interiors/lab.js	1	Look at the machine
+src/interiors/lab.js	1	Look at the research table
+src/interiors/lab.js	1	Look at the tank
+src/interiors/lab.js	1	Professor Oak’s computer
+src/interiors/lab.js	1	Read the chart
+src/interiors/lab.js	1	Research machine
+src/interiors/lab.js	1	Shelf after shelf of field journals. One spine reads: “Pikachu: on the refusal to stay in a ball.”
+src/interiors/lab.js	1	Something green drifts in the tank. A label says DO NOT TAP. Underneath, in pencil: it taps back.
+src/interiors/lab.js	1	Specimen tank
+src/interiors/lab.js	1	The professor forgets lunch whenever a new Pokédex entry comes in. So we eat his.
+src/interiors/lab.js	1	The professor’s table
+src/interiors/lab.js	1	There is an empty cradle for a Poké Ball.
+src/interiors/mansion.js	1	A Growlithe is asleep in what is left of an armchair. One ear follows you across the room.
+src/interiors/mansion.js	1	A Rattata sits where the floor has fallen in, washing its whiskers. It has plainly lived here longer than you have been alive.
+src/interiors/mansion.js	1	A brass key
+src/interiors/mansion.js	1	A heavy key on a tag: GYM. Blaine’s, then. The tag is chained to the table; it seems he forgets it often.
+src/interiors/mansion.js	1	A stone Pokémon with ruby eyes. Its tongue is a switch. You press it: far off something heavy slides, and stops.
+src/interiors/mansion.js	1	Autumn. It is too strong. It has stopped pretending to obey us. — The rest of the page is burnt.
+src/interiors/mansion.js	1	Burnt bed
+src/interiors/mansion.js	1	Chandelier
+src/interiors/mansion.js	1	Climb the great stair
+src/interiors/mansion.js	1	Down from the ceiling since the fire. Candle stubs still stand in three of its cups.
+src/interiors/mansion.js	1	Examine the statue
+src/interiors/mansion.js	1	Glass thick as your hand, burst outwards. Whatever was grown in here did not wait to be let out.
+src/interiors/mansion.js	1	Go back up
+src/interiors/mansion.js	1	Go down the great stair
+src/interiors/mansion.js	1	I am copying out what is left of the diaries. Whoever lived here made something, and then ran from it.
+src/interiors/mansion.js	5	Journal
+src/interiors/mansion.js	1	Late winter. Mew has had a child. We call the newborn Mewtwo. It does not blink when we come into the room.
+src/interiors/mansion.js	1	Look at the bed
+src/interiors/mansion.js	1	Look at the chandelier
+src/interiors/mansion.js	1	Look at the key
+src/interiors/mansion.js	1	Look at the tank
+src/interiors/mansion.js	1	Midsummer. Deep in a far jungle we met a Pokémon that no register holds: small, quick, the colour of dawn. We have named it Mew.
+src/interiors/mansion.js	1	Press the statue’s switch
+src/interiors/mansion.js	3	Read the journal
+src/interiors/mansion.js	1	Read the last page
+src/interiors/mansion.js	1	Read the torn pages
+src/interiors/mansion.js	1	Statue
+src/interiors/mansion.js	1	The page for February: “She has had a child. We call the newborn after her, with a number.” The ink has run.
+src/interiors/mansion.js	1	The tank
+src/interiors/mansion.js	1	Whoever slept here left in a hurry, and something large went out through the wall after them.
+src/interiors/mansion.js	1	“September. It is far too strong. We cannot hold it. We have …” The rest of the page is a scorch mark.
+src/interiors/mart.js	1	A pyramid of Poké Balls with a golden one on top. A small card says: “Not for sale. The clerk built it and is proud of it.”
+src/interiors/mart.js	1	Boxes
+src/interiors/mart.js	1	Cooler
+src/interiors/mart.js	1	Fresh Water, Soda Pop and Lemonade, all beaded with cold. A note on the door: “Display only. Thirsty trainers, try the roof of Celadon’s store.”
+src/interiors/mart.js	1	Look at the boxes
+src/interiors/mart.js	1	Look at the offer
+src/interiors/mart.js	1	Look at the shelves
+src/interiors/mart.js	1	Look in the cooler
+src/interiors/mart.js	1	New stock from the wholesaler in Celadon, still taped shut.
+src/interiors/mart.js	1	Potions in purple, Antidotes in yellow, Repel in green cans. The clerk sells Poké Balls and Potions over the counter; the rest is on order.
+src/interiors/mart.js	1	Shelves
+src/interiors/mart.js	1	This week’s offer
+src/interiors/museum.js	1	A hunter of the ancient skies, raised from a drop of amber. Its wings were wider than this plinth by a good deal.
+src/interiors/museum.js	1	A meteorite found on Mt. Moon. Some Pokémon change at its touch. Nobody yet knows why.
+src/interiors/museum.js	1	A model at one-tenth size. It flew to where the Moon Stones fall from, or so the label hopes.
+src/interiors/museum.js	1	A stone that fell on Mt. Moon, long before there were trainers to pick it up. Certain Pokémon change when they touch one. We do not let them touch this one.
+src/interiors/museum.js	1	AERODACTYL
+src/interiors/museum.js	1	Aerodactyl had teeth like saw blades. I asked if I could touch one. I could not.
+src/interiors/museum.js	1	Ancient resin, warm in colour. Something is caught inside it, folded small.
+src/interiors/museum.js	1	Black, pitted, and heavier than it has any right to be. A plate: “Fell near Pewter. Still warm when found (it was summer).”
+src/interiors/museum.js	1	Clefairy came from the moon. Everybody knows that. …The man with the telescope says nobody knows that.
+src/interiors/museum.js	1	DOME FOSSIL / 141
+src/interiors/museum.js	1	Front desk
+src/interiors/museum.js	1	Go downstairs
+src/interiors/museum.js	1	Go upstairs
+src/interiors/museum.js	1	Grey, and not quite still: it seems to glow a little when nobody is looking straight at it.
+src/interiors/museum.js	1	It is fixed on the painted moon across the hall. Through it the moon is still painted, but larger.
+src/interiors/museum.js	1	It swam with its sickles folded and cut down its prey in a single pass. Found in rock that was once a sea floor.
+src/interiors/museum.js	1	KABUTOPS
+src/interiors/museum.js	1	Look at the Moon Stone
+src/interiors/museum.js	1	Look at the desk
+src/interiors/museum.js	1	Look at the meteorite
+src/interiors/museum.js	4	Look in the case
+src/interiors/museum.js	1	Look through the telescope
+src/interiors/museum.js	1	Meteorite
+src/interiors/museum.js	1	NATURAL HISTORY
+src/interiors/museum.js	1	OLD AMBER / 142
+src/interiors/museum.js	1	PEWTER MUSEUM
+src/interiors/museum.js	3	Read the plate
+src/interiors/museum.js	1	Space shuttle
+src/interiors/museum.js	1	Telescope
+src/interiors/museum.js	1	The coiled shell of Omanyte. Mt. Moon gives one up in a lucky year.
+src/interiors/museum.js	1	The shield of Kabuto, plated like armour. Its twin from Mt. Moon is promised to this museum.
+src/interiors/museum.js	1	We brought the shuttle in through the roof, piece by piece. The Moon Stone came in my pocket.
+src/interiors/museum.js	1	“Admission ₽50. Children and Pikachu free.” The till is open and the attendant has gone to lunch.
+src/interiors/people.js	1	A bicycle costs more than this whole shop. I checked. Twice.
+src/interiors/people.js	1	Brock’s rocks shrug off a spark. Kicks and vines are what they fear. I learned that the slow way.
+src/interiors/people.js	1	Bruno is second in the League. He trains Onix alongside his Fighting Pokémon.
+src/interiors/people.js	1	Burn medicine sells out first on a volcano. I bring my own.
+src/interiors/people.js	1	Erika’s gym smells like a flower shop. Bring fire, or wings.
+src/interiors/people.js	1	Four masters and then the Champion, without a rest between. Heal here. Then breathe.
+src/interiors/people.js	1	I buy Potions by the armful before Mt. Moon. The Zubat in there never let you rest.
+src/interiors/people.js	1	I only came in for incense. They sell Potions and Poké Balls. No incense.
+src/interiors/people.js	1	Koga’s badge is the one the ferrymen ask for. Without it the southern sea is closed to you.
+src/interiors/people.js	1	Lt. Surge’s Raichu fells most teams in one bolt. A partner with its feet in the ground will not even blink.
+src/interiors/people.js	1	Misty trains in the deep end. Her Starmie is quicker than anything I have ever raced.
+src/interiors/people.js	1	Mr. Fuji takes in Pokémon that have nobody left. He keeps a house in town for them.
+src/interiors/people.js	1	Poké Balls first, Potions second. That is the whole secret of a first journey.
+src/interiors/people.js	1	Sabrina knew I would lose before I had chosen my first Pokémon. Bugs unsettle her team, they say.
+src/interiors/people.js	1	Shore leave! I spend it all on Potions and write home that I saw the sights.
+src/interiors/people.js	1	Silph built a prototype Poké Ball. Now Team Rocket has taken over the building to get at it.
+src/interiors/people.js	1	Silph makes half of what is on these shelves. With Rockets in the building, deliveries come late.
+src/interiors/people.js	1	Speak softly in the Tower. The ones who rest there were somebody’s partners.
+src/interiors/people.js	1	Stocking up for the Safari Zone? No use. In there they hand you their own.
+src/interiors/people.js	1	The S.S. Anne calls at Vermilion. Imagine sailing all that way with a seasick captain.
+src/interiors/people.js	1	The cave across the river is sealed. Only a Champion is let in, and nobody will say what waits inside.
+src/interiors/people.js	1	The department store has a floor for everything. I go in for one thing and come home with six.
+src/interiors/people.js	1	The gym at the top of town only opens for trainers who carry seven badges. I have watched that door stay shut for years.
+src/interiors/people.js	1	The laboratory on this island can wake what sleeps in a fossil. Bring a shell, and patience.
+src/interiors/people.js	1	The museum keeps a shell from Mt. Moon under glass. They say its twin is still up there in the rock.
+src/interiors/people.js	1	The nurse heals your team for nothing, as often as you ask. I asked four times today.
+src/interiors/people.js	1	The old mansion is full of diaries. Whoever wrote them was afraid of what they had made.
+src/interiors/people.js	1	They say the rarest Pokémon in the Safari Zone run the moment they hear a twig snap.
+src/interiors/people.js	1	This little Mart is quieter than the department store, and the clerk remembers your name.
+src/interiors/places.js	1	A Magikarp on a board, painted a prouder orange than any Magikarp has ever been. The plate reads: “Seven pounds. Honestly.”
+src/interiors/places.js	1	A Poké Ball
+src/interiors/places.js	1	A doll for every Pokémon she has ever copied. One place on the shelf is labelled POKé DOLL, and is empty.
+src/interiors/places.js	1	A dome of stone like a small shield, and a lump of amber with a shadow in it.
+src/interiors/places.js	1	A girl on the screen is doing an impression of the newsreader. It is very good. The newsreader has noticed.
+src/interiors/places.js	1	A small bright fire. On the mantel, three little bowls, each with a name on it.
+src/interiors/places.js	1	A velvet stand under glass, shaped for a set of teeth. Empty. A card: “Lost in the zone. A reward for their return.”
+src/interiors/places.js	1	Amber is the hardest. Whatever is inside has been angry for a very long time.
+src/interiors/places.js	1	Ball of glass
+src/interiors/places.js	1	Bed
+src/interiors/places.js	1	Bench
+src/interiors/places.js	1	Blackboard
+src/interiors/places.js	1	Blank brass plates, stacked and waiting for names worth engraving.
+src/interiors/places.js	1	Bookcase
+src/interiors/places.js	1	Boulders
+src/interiors/places.js	1	Celadon from the highest room in town. On the roof of the Department Store a girl is drinking lemonade.
+src/interiors/places.js	1	Certificates
+src/interiors/places.js	1	Clefairy holds its cup in both hands and hums between sips.
+src/interiors/places.js	1	Doduo’s two heads look at you, then at each other, then at you again, exactly in step.
+src/interiors/places.js	1	Dolls
+src/interiors/places.js	1	Doom. The whole floor hums. Both Black Belts bow to you without turning round.
+src/interiors/places.js	1	Drum
+src/interiors/places.js	1	Every name he has ever been asked about, in a small exact hand. The newest line is still wet.
+src/interiors/places.js	1	Fill your Pokédex, every page of it, and come back: I have a certificate here with a space for your name. Do not give up at a hundred and fifty.
+src/interiors/places.js	1	Fireplace
+src/interiors/places.js	1	Five brush strokes, each one a single breath. Under them, smaller: “Strike first. Bow second.”
+src/interiors/places.js	1	Five rods, oldest on the left. The oldest is mended with tape in four places and is plainly the favourite.
+src/interiors/places.js	1	Flasks of pink, green and gold. A label on each: “Do not drink. This means you, Slowpoke.”
+src/interiors/places.js	1	Floats like little Poké Balls, hooks without barbs, and a note: “Be patient. They are.”
+src/interiors/places.js	1	Fossil reader
+src/interiors/places.js	1	Four cups. Three of them are very small.
+src/interiors/places.js	1	Go downstairs
+src/interiors/places.js	1	Go up to the roof
+src/interiors/places.js	1	Go upstairs
+src/interiors/places.js	1	Ground floor: “Tea at four.” Upstairs: “Game designers. Do not knock while they are thinking.” Roof: a drawing of something with long ears.
+src/interiors/places.js	1	Heavy bag
+src/interiors/places.js	1	His own map, with pins where the herds were last seen and one red pin marked: “Teeth?”
+src/interiors/places.js	1	Hitmonchan’s ball rests on blue silk. On this stand too, the card says the choice of a partner is the Master’s.
+src/interiors/places.js	1	Hitmonlee’s ball rests on red silk. The card reads: “For a trainer who earns its trust. Master Koichi decides.”
+src/interiors/places.js	1	I am the one who taught every Pokémon in Kanto to stand still while you look at it. It took longer than the battles.
+src/interiors/places.js	1	I drew you, you know. The cap took four tries. Pikachu took one: Pikachu knows what it looks like.
+src/interiors/places.js	1	I write what people say. I am doing it now. …This is a strange job.
+src/interiors/places.js	1	In the ball: a small figure in a red cap, looking into a ball.
+src/interiors/places.js	1	It rocks once when you come near. The note beside it: “Eevee. It could become almost anything. Whoever takes it should not be in a hurry to decide.”
+src/interiors/places.js	1	Kadabra’s spoon turns slowly in the air between you. Its eyes are closed. It is still watching.
+src/interiors/places.js	1	Line after line of sums. The last one ends: “= one very surprised Omanyte.”
+src/interiors/places.js	1	Look at the Poké Ball
+src/interiors/places.js	1	Look at the bed
+src/interiors/places.js	1	Look at the bench
+src/interiors/places.js	1	Look at the books
+src/interiors/places.js	1	Look at the dolls
+src/interiors/places.js	1	Look at the machine
+src/interiors/places.js	1	Look at the map
+src/interiors/places.js	1	Look at the name plates
+src/interiors/places.js	1	Look at the papers
+src/interiors/places.js	2	Look at the prize
+src/interiors/places.js	1	Look at the rods
+src/interiors/places.js	1	Look at the scroll
+src/interiors/places.js	1	Look at the sketches
+src/interiors/places.js	1	Look at the stand
+src/interiors/places.js	1	Look at the tackle
+src/interiors/places.js	1	Look at the tea table
+src/interiors/places.js	1	Look at the trophy
+src/interiors/places.js	1	Look in the cases
+src/interiors/places.js	1	Look in the mirror
+src/interiors/places.js	1	Look in the tank
+src/interiors/places.js	1	Look into the ball
+src/interiors/places.js	1	Look out of the window
+src/interiors/places.js	1	Look past the boulders
+src/interiors/places.js	1	Magikarp goes round the tub, and round, and now and then tries the side to see whether it has changed.
+src/interiors/places.js	1	Map of the Safari Zone
+src/interiors/places.js	1	Meeting table
+src/interiors/places.js	1	Meowth sits very straight with a napkin tucked under its chin, and watches the cream jug.
+src/interiors/places.js	1	Minutes of the last meeting: “Agreed: no more reviving things in the canteen.”
+src/interiors/places.js	1	Mirror
+src/interiors/places.js	1	Name plates
+src/interiors/places.js	1	Nidoran has finished its cake and is looking at yours. You have no cake. It looks anyway.
+src/interiors/places.js	2	Prize
+src/interiors/places.js	1	Punch the bag
+src/interiors/places.js	1	Read the blackboard
+src/interiors/places.js	1	Read the certificates
+src/interiors/places.js	1	Read the ledger
+src/interiors/places.js	1	Read the list of residents
+src/interiors/places.js	1	Residents
+src/interiors/places.js	1	Rods
+src/interiors/places.js	1	Rooftops
+src/interiors/places.js	1	Round ones, pointed ones, one that is mostly tail. Under the yellow one somebody has written: “this one stays out of the ball”.
+src/interiors/places.js	1	Scroll
+src/interiors/places.js	1	Sketches
+src/interiors/places.js	1	Specimens
+src/interiors/places.js	1	Strike the drum
+src/interiors/places.js	1	Tackle box
+src/interiors/places.js	1	Tank
+src/interiors/places.js	1	Tea table
+src/interiors/places.js	1	Television
+src/interiors/places.js	1	The great ledger
+src/interiors/places.js	1	The one that did not get away
+src/interiors/places.js	1	Three boulders, each as big as an armchair. Behind them a Poké Ball glints. It would take real strength to shift them.
+src/interiors/places.js	1	Twelve framed judgements. “Sparky: adequate.” “Fluffy: for a Gyarados, brave.” “Pikachu: could not be bettered.”
+src/interiors/places.js	1	Two Goldeen and something white go round a plastic castle. The white one keeps the others in order.
+src/interiors/places.js	1	Two glass chambers and a great many dials. A fossil rests in the left one, lit amber; in the right one its living shape is being drawn in light, a line at a time.
+src/interiors/places.js	1	Two pillows, side by side, the same in every crease.
+src/interiors/places.js	1	Velvet stand
+src/interiors/places.js	1	Warm your hands
+src/interiors/places.js	1	Watch television
+src/interiors/places.js	1	We read a fossil here, grain by grain. The machine out on the square does the waking: we only tell it what to dream of.
+src/interiors/places.js	1	You hit it. It does not move. Your knuckles write to you about it for some time.
+src/interiors/places.js	1	You, and beside you a girl standing exactly as you stand. When you lift a hand, so does she, a little too soon.
+src/interiors/places.js	1	“Bending Spoons for Beginners.” “What Your Abra is Dreaming.” “You Were Going to Pick This One Up.”
+src/interiors/route-services.js	1	${…}ROUTE ${…}
+src/interiors/route-services.js	1	Climb to Route ${…}
+src/interiors/route-services.js	1	DAY CARE
+src/interiors/route-services.js	1	Descend to the path for Route ${…}
+src/interiors/route-services.js	1	ROUTE ${…}
+src/interiors/route-services.js	1	TO
+src/interiors/route-services.js	1	Underground Path · Routes ${…}–${…}
+src/interiors/safari.js	1	Beyond the gate the grass runs to the hills. Something large moves in it, unhurried.
+src/interiors/safari.js	1	Centre: ponds and reeds. East: long grass. North: the hills. West: the quiet woods, and the hut at the far end where the warden keeps his prize.
+src/interiors/safari.js	1	Crates
+src/interiors/safari.js	1	Crates of bait. The smell is… convincing.
+src/interiors/safari.js	1	Learn the prints before you follow them. Three toes, pressed deep: Rhyhorn. One long slide to the water: Dratini has crossed.
+src/interiors/safari.js	1	Look at the Safari Balls
+src/interiors/safari.js	1	Look at the crates
+src/interiors/safari.js	1	Look through the gate
+src/interiors/safari.js	1	No battling. Bait calms, a stone angers. Walk softly.
+src/interiors/safari.js	1	Painted like leaf shade. They only work inside the zone.
+src/interiors/safari.js	1	Read the map
+src/interiors/safari.js	2	Read the notice
+src/interiors/safari.js	1	Rules of the zone
+src/interiors/safari.js	1	Safari Balls
+src/interiors/safari.js	1	The Safari Zone
+src/interiors/safari.js	1	The four areas
+src/interiors/safari.js	1	The gate is open for looking, not for walking. The herds have young; the zone opens again when the warden says so.
+src/interiors/safari.js	1	Thirty balls and a bag of bait is all they give you. I used mine up on one Rhyhorn. It yawned at me.
+src/interiors/safari.js	1	Tracks
+src/interiors/shops.js	1	A Poké Ball on velvet. The card says ABRA. It has teleported out of its case twice this week.
+src/interiors/shops.js	1	A Poké Ball under two locks. The card says PORYGON. The price has more figures than the card has room for.
+src/interiors/shops.js	1	A Poké Ball with a pink ribbon. The card says CLEFAIRY, and somebody has drawn a moon on it.
+src/interiors/shops.js	1	A corner of the poster is loose.
+src/interiors/shops.js	1	A handwritten note is taped to the glass: “This one pays out. — A friend.” The handwriting is the clerk’s.
+src/interiors/shops.js	1	A million! I counted the noughts twice. I have forty.
+src/interiors/shops.js	1	A one, and six noughts after it. Underneath, smaller: “No refunds for rain.”
+src/interiors/shops.js	1	A red one for racing and a violet one for hills. The tags say the same thing: one million.
+src/interiors/shops.js	1	A stack of tyres, knobbly for the Cycling Road. They smell of new rubber.
+src/interiors/shops.js	1	Bell
+src/interiors/shops.js	1	Bicycles
+src/interiors/shops.js	1	Cake stand
+src/interiors/shops.js	1	Call the lift
+src/interiors/shops.js	1	Check the poster
+src/interiors/shops.js	1	Counting table
+src/interiors/shops.js	1	Descend the hidden stairs
+src/interiors/shops.js	1	Down to B2F
+src/interiors/shops.js	1	Enter the lift
+src/interiors/shops.js	1	Game Corner poster
+src/interiors/shops.js	1	Go back up
+src/interiors/shops.js	1	Gold paint, a bell like a temple’s, and tyres that have never touched a road. It turns slowly on its stand.
+src/interiors/shops.js	1	I came for one night at the Game Corner. That was in spring.
+src/interiors/shops.js	1	I came in for an hour. My Poliwag has learned to pull the lever for me. That was a mistake.
+src/interiors/shops.js	1	Key board
+src/interiors/shops.js	1	Lift
+src/interiors/shops.js	1	Look at the bicycle
+src/interiors/shops.js	1	Look at the bicycles
+src/interiors/shops.js	1	Look at the cake stand
+src/interiors/shops.js	1	Look at the coins
+src/interiors/shops.js	1	Look at the keys
+src/interiors/shops.js	1	Look at the luggage
+src/interiors/shops.js	1	Look at the prize
+src/interiors/shops.js	1	Look at the tables
+src/interiors/shops.js	1	Look at the tyres
+src/interiors/shops.js	1	Look up the stairs
+src/interiors/shops.js	1	Luggage
+src/interiors/shops.js	1	Menu
+src/interiors/shops.js	1	My coin case! Three hundred coins in it, and my best recipe written on the back. I am not lighting that stove until it is found.
+src/interiors/shops.js	1	One doughnut under a glass dome, with a flag in it: “The last one. Do not even ask.”
+src/interiors/shops.js	2	Play the machine
+src/interiors/shops.js	1	Price
+src/interiors/shops.js	1	Read the menu
+src/interiors/shops.js	1	Read the price
+src/interiors/shops.js	1	Red carpet, brass rods, and a sign: “Rooms 1–21. Quiet after nine, please: Pokémon are sleeping.”
+src/interiors/shops.js	1	Ring the bell
+src/interiors/shops.js	2	Slot machine
+src/interiors/shops.js	1	Soup of the day, noodles, a plate named “Snorlax’s Second Helping”. Across it all, in fresh chalk: CLOSED TODAY. SORRY.
+src/interiors/shops.js	1	Stacks of Game Corner coins, sorted by how badly they are bent. The machines upstairs do not pay out by accident.
+src/interiors/shops.js	1	Stairs
+src/interiors/shops.js	1	Table
+src/interiors/shops.js	1	The best bicycle
+src/interiors/shops.js	1	The chairs are up on the tables, legs in the air. The floor under them has been mopped twice out of boredom.
+src/interiors/shops.js	1	The lift is at the top floor and in no hurry. A brass plate: “Guests only.”
+src/interiors/shops.js	1	These cases have been waiting for a room since Tuesday. So has their owner.
+src/interiors/shops.js	1	Three cases, with labels from Johto and a ribbon from the S.S. Anne.
+src/interiors/shops.js	1	Three sevens! …No. Two sevens and a Magikarp. Again.
+src/interiors/shops.js	1	Ting! The receptionist looks at you, and at the bell, and at you.
+src/interiors/shops.js	1	Twelve coins. I have twelve coins. If I win at this rate I shall have a Porygon when the sea dries up.
+src/interiors/shops.js	1	Twenty-one hooks. Four keys. A red lamp above them says FULL.
+src/interiors/shops.js	1	Tyres
+src/interiors/shops.js	1	You have no coins. The machine shows you three cherries anyway, to let you know what you are missing.
+src/interiors/silph.js	1	A purple ball marked with an M: Silph’s prototype, said never to miss. It is chained to the desk.
+src/interiors/silph.js	1	A report, left open: “Porygon project, trial 12. It ate the spreadsheet again.”
+src/interiors/silph.js	1	A spreadsheet: POTION sales by town. Somebody has added a row at the bottom in red: MASTER BALL — units: 1.
+src/interiors/silph.js	1	Call the lift
+src/interiors/silph.js	1	Front desk
+src/interiors/silph.js	1	Go downstairs
+src/interiors/silph.js	1	Go upstairs
+src/interiors/silph.js	1	I am to sit here and type as if nothing were wrong. I have typed “help” four hundred times.
+src/interiors/silph.js	1	It hums, but nothing happens. Whoever came through last switched the far end off behind them.
+src/interiors/silph.js	1	Lift
+src/interiors/silph.js	1	Lobby. Offices. Laboratory. And at the top, in gold: THE PRESIDENT. A red sticker across the lot: UNDER NEW MANAGEMENT.
+src/interiors/silph.js	1	Look at the Master Ball
+src/interiors/silph.js	1	Look at the prototypes
+src/interiors/silph.js	2	Look at the screen
+src/interiors/silph.js	1	Look at the warp tile
+src/interiors/silph.js	1	Prototypes
+src/interiors/silph.js	1	Read the board
+src/interiors/silph.js	1	Read the visitors’ book
+src/interiors/silph.js	1	Screen
+src/interiors/silph.js	2	Security door
+src/interiors/silph.js	1	Shh. I am a plant. I have been a plant since they came through the door. Plants are not asked for their keys.
+src/interiors/silph.js	1	Staff computer
+src/interiors/silph.js	2	Step on the warp tile
+src/interiors/silph.js	1	Take the lift down
+src/interiors/silph.js	1	The button stays dark. A card on the door: KEY HOLDERS ONLY. Somebody has drawn a red R over it.
+src/interiors/silph.js	1	The last signatures in the book: “Jessie”, “James”, and a paw print.
+src/interiors/silph.js	1	The president’s diary is cancelled today. And tomorrow. Those two walked in as if they owned the place. Please do something.
+src/interiors/silph.js	2	The reader blinks red: CARD KEY REQUIRED.
+src/interiors/silph.js	1	The tile by the east wall carries you to the president’s floor. It was meant to save him the stairs. Now it saves them the stairs.
+src/interiors/silph.js	1	They marched the president up to his office and took the lift keys. Those two at his desk are not staff, whatever their badges say.
+src/interiors/silph.js	1	They took the lift keys first. Whoever planned this has been in the building before.
+src/interiors/silph.js	1	They want the Master Ball, and the plans with it. I told them it is not finished. They said they would wait, and put their feet on my desk.
+src/interiors/silph.js	1	Three balls under glass, each with a tag: “catches 3 in 4”, “catches 9 in 10”, and on the purple one only “M”.
+src/interiors/silph.js	2	Try the door
+src/interiors/silph.js	1	Warp tile
+src/interiors/silph.js	1	Welcome to Silph Co. All appointments are cancelled today. And tomorrow. Please do not ask me why. …The stairs are in the corner.
+src/interiors/upstairs.js	1	A plumber is frozen in mid-jump on the screen. You could go on from here… but Pikachu is tapping its foot by the stairs.
+src/interiors/upstairs.js	1	A yellow blanket with a scorch mark in the shape of a small lightning bolt. Somebody had a dream.
+src/interiors/upstairs.js	1	Bed
+src/interiors/upstairs.js	1	Console
+src/interiors/upstairs.js	1	Go downstairs
+src/interiors/upstairs.js	1	Look at the basket
+src/interiors/upstairs.js	1	Look at the bed
+src/interiors/upstairs.js	1	Look out of the window
+src/interiors/upstairs.js	1	Made, and tucked in tight. Mom has been in again. Under the pillow: a spare cap.
+src/interiors/upstairs.js	1	Pallet Town from above: the lab’s roof, the sea, and Route 1 running north like a promise.
+src/interiors/upstairs.js	1	Pikachu’s basket
+src/interiors/upstairs.js	1	Play the console
+src/interiors/upstairs.js	1	Red’s PC
+src/interiors/upstairs.js	1	Use the PC
+src/interiors/upstairs.js	1	Window

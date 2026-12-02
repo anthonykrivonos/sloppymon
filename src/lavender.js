@@ -7,6 +7,7 @@ import { startBattle } from './core/battle.js';
 import { interact } from './core/game.js';
 import { ghostId, rocketId, sleeperReach, sleepers } from './core/lavender-sites.js';
 import { personName, placeName } from './locales/names/index.js';
+import { copy } from './locales/story/index.js';
 
 // A pre-patch bell interaction really did settle the spirit. The old two-Potion thank-you
 // and shared Rocket win were NOT the rescue or a home gift. Never synthesize a Flute on load.
@@ -160,7 +161,7 @@ export function bindLavender({
         else if (!g.flags.towerRockets) rockets();
         else if (v.role === 'fuji' && !g.flags.fujiHome) {
           escort = true;
-          dialog(personName('Mr. Fuji'), 'Cubone’s mother can rest now. Come down to my house with me.', v.obj);
+          dialog(personName('Mr. Fuji'), copy('lavender.fujiEscort'), v.obj);
         }
       } else if (id === 'lavender-home' && kind === 'company' && v.role === 'fuji') {
         const r = homeGift(g);
