@@ -41,11 +41,11 @@ test('an effect shows, and is gone soon after the time the game gives it', () =>
       duration = kind === 'catch' ? 1.7 : 0.39;
     expect(fx.busy, kind).toBe(false);
     fx.play(kind, { from, to, size: 0.7, fromSize: 0.4, duration });
-    fx.update(0, 1 / 60, false);
+    fx.update(0, 1 / 60);
     expect(fx.busy, kind).toBe(true);
     let seconds = 1 / 60;
     while (fx.busy && seconds < 6) {
-      fx.update(seconds, 1 / 60, false);
+      fx.update(seconds, 1 / 60);
       seconds += 1 / 60;
     }
     // Smoke and falling leaves outlast the hit, but not by long.
@@ -55,31 +55,28 @@ test('an effect shows, and is gone soon after the time the game gives it', () =>
   }
 });
 
-test('with reduced motion nothing shakes the picture', () => {
+test('the picture shakes the same whatever an old caller asks: there is no calmer telling', () => {
   for (const kind of effectKinds) {
-    const fx = stage();
-    let most = 0,
-      calmest = 0;
-    fx.update(0, 1 / 60, false);
-    fx.play(kind, { from, to, size: 1.6, duration: 0.39 });
-    for (let i = 0; i < 60; i++) {
-      fx.update(i / 60, 1 / 60, false);
-      most = Math.max(most, fx.shake);
-      expect(fx.shake, kind).toBeGreaterThanOrEqual(0);
-      expect(fx.shake, kind).toBeLessThanOrEqual(1);
-    }
-    fx.clear();
-    expect(fx.busy, kind).toBe(false);
-    fx.update(0, 1 / 60, true);
-    fx.play(kind, { from, to, size: 1.6, duration: 0.39 });
-    for (let i = 0; i < 60; i++) {
-      fx.update(i / 60, 1 / 60, true);
-      calmest = Math.max(calmest, fx.shake);
-    }
-    expect(calmest, kind).toBe(0);
-    // The ground heaves under an earthquake when motion is allowed.
-    if (kind === 'ground') expect(most).toBeGreaterThan(0.5);
-    fx.dispose();
+    // Played twice: as the game plays it, and as an old caller that still passed a motion flag.
+    const shakes = [undefined, true].map((flag) => {
+      const fx = stage(),
+        seen = [];
+      fx.update(0, 1 / 60, flag);
+      fx.play(kind, { from, to, size: 1.6, duration: 0.39, reduced: flag });
+      for (let i = 0; i < 60; i++) {
+        fx.update(i / 60, 1 / 60, flag);
+        seen.push(fx.shake);
+        expect(fx.shake, kind).toBeGreaterThanOrEqual(0);
+        expect(fx.shake, kind).toBeLessThanOrEqual(1);
+      }
+      fx.clear();
+      expect(fx.busy, kind).toBe(false);
+      fx.dispose();
+      return seen;
+    });
+    expect(shakes[1], kind).toEqual(shakes[0]);
+    // The ground heaves under an earthquake.
+    if (kind === 'ground') expect(Math.max(...shakes[0])).toBeGreaterThan(0.5);
   }
 });
 
@@ -89,7 +86,7 @@ test('a broken catch lets go of the ball sooner than a held one', () => {
     fx.play('catch', { from, to, size: 0.7, duration: 1.7, ...o });
     let seconds = 0;
     while (fx.busy && seconds < 6) {
-      fx.update(seconds, 1 / 60, false);
+      fx.update(seconds, 1 / 60);
       seconds += 1 / 60;
     }
     return seconds;

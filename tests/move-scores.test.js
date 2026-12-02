@@ -116,7 +116,7 @@ test('unique visible geometry/trajectories per name, not changes of color, text,
   }
 });
 
-test('all recipes finite, bounded and stationary in reduced motion; start/rest synchronized on both sides', () => {
+test('all recipes finite and bounded, and the same whatever motion an old caller asks for; start/rest synchronized on both sides', () => {
   for (const s of all)
     for (const side of ['own', 'foe'])
       for (const result of ['hit', 'miss', 'none', 'fail', 'charge', 'recharge']) {
@@ -134,10 +134,8 @@ test('all recipes finite, bounded and stationary in reduced motion; start/rest s
         ]) {
           const { rows, pieces } = trace(b, { low, reduced });
           expect(rows.length).toBeGreaterThan(0);
-          expect(rows.length).toBeLessThanOrEqual(
-            reduced ? 1 : low ? MOVE_BUDGET.low : MOVE_BUDGET.normal,
-          );
-          expect(pieces.length).toBeLessThanOrEqual(reduced ? 0 : MOVE_BUDGET.solids);
+          expect(rows.length).toBeLessThanOrEqual(low ? MOVE_BUDGET.low : MOVE_BUDGET.normal);
+          expect(pieces.length).toBeLessThanOrEqual(MOVE_BUDGET.solids);
           expect(JSON.stringify([...rows, ...pieces])).not.toContain('null');
           const tm = moveTiming(b, reduced),
             start = moveStarts(b, reduced);
@@ -146,11 +144,15 @@ test('all recipes finite, bounded and stationary in reduced motion; start/rest s
           expect(performanceAt(b, -0.001, reduced)).toBeNull();
           expect(performanceAt(b, tm.end + 0.001, reduced)).toBeNull();
           if (reduced) {
-            const [r] = rows;
-            expect(r.v).toBeUndefined();
-            expect(r.grow).toBeUndefined();
-            expect(r.spin).toBeUndefined();
-            expect(performanceAt(b, tm.land, true)).toBeNull();
+            // There is no stationary telling: the flag draws, times and acts exactly the same.
+            const full = trace(b, { low });
+            expect(rows).toEqual(full.rows);
+            expect(pieces).toEqual(full.pieces);
+            expect(tm).toEqual(moveTiming(b));
+            expect(start).toBe(moveStarts(b));
+            expect(beatSeconds(b, true)).toBe(beatSeconds(b));
+            expect(performanceAt(b, tm.land, true)).toEqual(performanceAt(b, tm.land));
+            expect(rows.some((r) => r.v || r.grow || r.spin)).toBe(true);
           }
         }
       }
@@ -223,7 +225,8 @@ test('separate drain, recoil, faint, stat, status, copy and failed-copy notes ma
   expect(at('Amnesia')).toMatchObject({ result: 'stat', on: 'self', change: 2 });
   const stuck = at('Tackle', 'stuck');
   expect(stuck.kind).toBe('stuck');
-  expect(trace(stuck, { reduced: true }).rows).toHaveLength(1);
+  expect(trace(stuck).rows.length).toBeGreaterThan(0);
+  expect(trace(stuck, { reduced: true }).rows).toEqual(trace(stuck).rows);
   for (const name of ['Double Kick', 'Twineedle', 'Pin Missile', 'Dig', 'Fly', 'Hyper Beam']) {
     const c = makeCase(name);
     expect(c.beats.filter((b) => b.move === name && b.side === 'own')).toHaveLength(1);
@@ -253,7 +256,7 @@ test('director uses both fitted body sockets and separate floor elevations, even
       fn();
     }
   };
-  directMove(view, b, 0, false, base, mid, tall, {}, {}, once);
+  directMove(view, b, 0, base, mid, tall, {}, {}, once);
   expect(plays[0][1]).toMatchObject({
     from: mid('b'),
     to: mid('a'),
@@ -265,13 +268,13 @@ test('director uses both fitted body sockets and separate floor elevations, even
   });
   expect(swaps).toHaveLength(0);
   b.age = impact(b) + 0.001;
-  directMove(view, b, 0.001, false, base, mid, tall, {}, {}, once);
-  directMove(view, b, b.age, false, base, mid, tall, {}, {}, once);
+  directMove(view, b, 0.001, base, mid, tall, {}, {}, once);
+  directMove(view, b, b.age, base, mid, tall, {}, {}, once);
   expect(swaps).toEqual([['b', b.copied, true]]);
   expect(plays).toHaveLength(1);
 });
 
-test('actual instanced renderer: resource count constant, no jolt, interrupt clears live rows and reduced never starts moving rows', () => {
+test('actual instanced renderer: resource count constant, no jolt, interrupt clears live rows, and no motion flag stops or thins a move', () => {
   const cast = new Group(),
     fx = createEffects(cast),
     [sprites, , pieces] = cast.children,
@@ -296,18 +299,23 @@ test('actual instanced renderer: resource count constant, no jolt, interrupt cle
     run(s.name);
     expect(live(sprites)).toBeGreaterThan(0);
     expect(live(sprites)).toBeLessThanOrEqual(MOVE_BUDGET.normal);
-    fx.update(0, 0.01, false);
+    fx.update(0, 0.01);
     expect(fx.shake).toBe(0);
     expect(cast.children).toHaveLength(4);
     fx.clearMove();
     expect(live(sprites) + live(pieces)).toBe(0);
   }
+  // An old caller's flag neither clears a move that is playing nor starts a thinner one.
   run('Thunder');
+  const full = [live(sprites), live(pieces)];
+  expect(full[0]).toBeGreaterThan(1);
   fx.update(1, 0.1, true);
-  expect(live(sprites) + live(pieces)).toBe(0);
+  expect([live(sprites), live(pieces)]).toEqual(full);
+  fx.clearMove();
   run('Thunder', true);
   fx.update(2, 0.05, true);
-  expect(live(sprites)).toBe(1);
+  expect([live(sprites), live(pieces)]).toEqual(full);
+  expect(MOVE_BUDGET.reduced).toBeUndefined();
   fx.dispose();
   expect(cast.children.length).toBe(0);
 });

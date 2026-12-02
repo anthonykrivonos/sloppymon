@@ -21,7 +21,7 @@ function sample(n) {
   return g;
 }
 for (const n of [1, 2, 3, 6])
-  test(`${n} real party slots: load, treat, unload; normal and reduced keep the order`, () => {
+  test(`${n} real party slots: load, treat, unload in order; an old motion option changes nothing`, () => {
     for (const reduced of [false, true]) {
       const g = sample(n),
         plan = planTreatment(g),
@@ -42,6 +42,9 @@ for (const n of [1, 2, 3, 6])
       });
       expect(tx.accept()).toBe(true);
       expect(tx.accept()).toBe(false);
+      // One length, whatever is asked for: the moving treatment.
+      expect(tx.frame().duration).toBe(treatmentFrame(n, 0).duration);
+      expect(treatmentFrame(n, 1.3, true)).toEqual(treatmentFrame(n, 1.3));
       for (let i = 0; i < 1500; i++) {
         const f = tx.step(0.01);
         const on = f.slots.filter((s) => s.seated).length,
@@ -57,12 +60,13 @@ for (const n of [1, 2, 3, 6])
       expect(returned.at(-1)).toBe(0);
       expect(tx.frame().handover).toBe(1);
       expect(tx.frame().slots.some(s => s.seated || s.light > 0)).toBe(false);
+      expect(tx.state).toBe('finished');
       for (let j = 0; j < 25; j++) {
         tx.accept();
-        tx.skip();
         tx.step(500);
         tx.leave();
       }
+      expect(tx.state).toBe('closed');
       expect([heals, cues, tx.visits]).toEqual([1, 1, 1]);
       expect(
         g.party.every(
@@ -71,7 +75,7 @@ for (const n of [1, 2, 3, 6])
       ).toBe(true);
     }
   });
-test('cancel, skip before first frame, and late completion have one owner; unsupported party is refused', () => {
+test('cancel, a played treatment and a blackout recovery have one owner; unsupported party is refused', () => {
   const g = sample(3),
     p = planTreatment(g);
   let counter = 0,
@@ -84,23 +88,30 @@ test('cancel, skip before first frame, and late completion have one owner; unsup
       cues++;
     },
   };
+  // Play a session to its end the only way there is: one rendered frame after another.
+  const play = (tx) => {
+    for (let i = 0; i < 4000 && !tx.frame().done; i++) tx.step(1 / 60);
+    return tx.frame().done;
+  };
   const no = treatmentSession(p, options);
-  no.skip();
+  expect(no.state).toBe('offer');
+  no.step(50); // nothing was agreed: time does not start a treatment
   expect(no.leave()).toBe(true);
   no.accept();
   no.step(50);
-  expect(counter).toBe(0);
+  expect([counter, cues, no.state]).toEqual([0, 0, 'closed']);
   const yes = treatmentSession(p, options);
   yes.accept();
-  yes.skip();
-  yes.skip();
-  yes.leave();
+  expect(yes.leave()).toBe(false); // accepted: it cannot be left before it has been played
+  expect(play(yes)).toBe(true);
+  expect(yes.leave()).toBe(true);
   yes.step(80);
   expect([counter, cues]).toEqual([1, 1]);
   const recovery = treatmentSession(p, { ...options, recovery: true });
-  recovery.skip();
-  recovery.skip();
-  recovery.leave();
+  expect(recovery.state).toBe('pending');
+  expect(recovery.leave()).toBe(false);
+  expect(play(recovery)).toBe(true);
+  expect(recovery.leave()).toBe(true);
   expect([counter, cues, recovery.visits]).toEqual([1, 2, 0]);
   expect(treatmentSession({ party: [] }, options)).toBeNull();
 });

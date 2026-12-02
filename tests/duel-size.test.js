@@ -77,8 +77,8 @@ test('22,801 ordered pairs: clear stations, trainer setback and full outline ins
 }, 45000);
 test('arrive/switch/send/ball/recoil/fall: scales never animate; throw starts at Red’s moving palm and hits the fitted actor', () =>
   shadowCanvas(() => {
-    for (const reduced of [false, true]) {
-      const view = new BattleView(reduced),
+    for (const phone of [false, true]) {
+      const view = new BattleView(phone),
         s = state('Diglett', 'Gyarados', ['Onix']);
       view.enter(s, 'cave', { town: 'pewter', id: 'gym-pewter' });
       const log = [],
@@ -90,7 +90,7 @@ test('arrive/switch/send/ball/recoil/fall: scales never animate; throw starts at
       let time = 0;
       const frames = (n) => {
         for (let i = 0; i < n; i++) {
-          const c = view.update((time += 1 / 50), 1 / 50, reduced ? 390 / 844 : 16 / 9, reduced);
+          const c = view.update((time += 1 / 50), 1 / 50, phone ? 390 / 844 : 16 / 9);
           c.updateMatrixWorld();
           for (const g of [view.a, view.b])
             expect(g.scale.toArray()).toEqual(
@@ -141,7 +141,7 @@ test('a real-size Ditto copying Onix holds both stations and the same lens throu
       expect(plan.reserve[w].front).toBeGreaterThanOrEqual(creatureSize('Onix').front);
       view.enter(st, 'cave', { town: 'pewter', id: 'gym-pewter' });
       view.beat = null;
-      view.update(0, 0, 390 / 844, true);
+      view.update(0, 0, 390 / 844);
       const eye = view.cam.position.clone(),
         aim = view.aim.clone(),
         fov = view.cam.fov,
@@ -155,7 +155,7 @@ test('a real-size Ditto copying Onix holds both stations and the same lens throu
         copied: 'Onix',
       });
       for (let i = 0; i < 45; i++) {
-        view.update((i + 1) / 30, 1 / 30, 390 / 844, false);
+        view.update((i + 1) / 30, 1 / 30, 390 / 844);
         expect(view.cam.position.distanceTo(eye)).toBeLessThan(1e-8);
         expect(view.aim.distanceTo(aim)).toBeLessThan(1e-8);
         expect(view.cam.fov).toBe(fov);
@@ -193,7 +193,7 @@ test('the full-size open jaw clears the floor and an Onix recoil clears both tra
       v.leave();
       v.enter(state(a, b), 'cave', { town: 'pewter', id: 'gym-pewter' });
       v.beat = null;
-      v.update(0, 0.01, 1.5, true);
+      v.update(0, 0.01, 1.5);
       v.play({
         kind: 'move',
         move: (acting === 'foe' ? b : a) === 'Golbat' ? 'Bite' : 'Slash',
@@ -204,7 +204,7 @@ test('the full-size open jaw clears the floor and an Onix recoil clears both tra
       let low = Infinity,
         gap = Infinity;
       for (let i = 1; i < 14; i++) {
-        v.update(i * 0.045, 0.045, 390 / 844, false);
+        v.update(i * 0.045, 0.045, 390 / 844);
         v.cast.updateWorldMatrix(true, true);
         for (const g of [v.a, v.b])
           g.traverse((m) => {

@@ -17,12 +17,13 @@ test('a beat lasts long enough to act it out and to read its line', () => {
   expect(beatSeconds(hit)).toBeGreaterThanOrEqual(1);
   expect(beatSeconds(long)).toBeLessThanOrEqual(1.7);
   expect(beatSeconds(short)).toBeGreaterThan(0.4);
-  // Reduced motion is quicker but never a flicker.
-  expect(beatSeconds(hit, true)).toBeLessThan(beatSeconds(hit));
-  expect(beatSeconds(short, true)).toBeGreaterThanOrEqual(0.45);
+  // There is one telling. A caller that still asks for a shorter one gets the same beat.
+  expect(beatSeconds(hit, true)).toBe(beatSeconds(hit));
+  expect(beatSeconds(short, true)).toBe(beatSeconds(short));
+  expect(impact(hit, true)).toBe(impact(hit));
   // The result of a move shows as it lands, inside the beat.
   expect(impact(hit)).toBeGreaterThan(0);
-  expect(impact(hit)).toBeLessThan(beatSeconds(hit, true));
+  expect(impact(hit)).toBeLessThan(beatSeconds(hit));
 });
 
 test('a ball that breaks open is over sooner the less it rocked, and its line waits for the answer', () => {

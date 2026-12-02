@@ -152,7 +152,8 @@ test('breakout detail attaches to latch at the authoritative escape, ends within
           e = { releaseSprite: (o) => calls.push(o), size: 0.7, B: [2, 2.64, 0], low, still },
           t = impact({ kind: 'ball', shakes, caught: false }) - 0.8;
         releaseFilaments(e, [2, 2.13, 0], t);
-        expect(calls).toHaveLength(still ? 0 : low ? 3 : 7);
+        // An old `still` flag is not read: the filaments are drawn, fewer only on a low device.
+        expect(calls).toHaveLength(low ? 3 : 7);
         for (const o of calls) {
           expect(o.at[0]).toBeCloseTo(2, 0);
           expect(o.at[1]).toBeCloseTo(2.19, 2);
@@ -167,12 +168,12 @@ test('breakout detail attaches to latch at the authoritative escape, ends within
         expect(LID_TIME).toBeLessThan(0.6);
       }
 });
-test('only a failed, enhanced, moving catch retains the hinged shell past the escape point', () => {
+test('a failed, enhanced catch retains the hinged shell past the escape point, whatever motion is asked for', () => {
   try {
     for (const [flag, calm, stays] of [
       [true, false, true],
       [false, false, false],
-      [true, true, false],
+      [true, true, true], // an old caller's motion flag no longer takes the release away
     ]) {
       setEnhancedEvents(flag);
       const group = new Group(),
@@ -189,9 +190,10 @@ test('only a failed, enhanced, moving catch retains the hinged shell past the es
       for (let i = 0; i < 67; i++) fx.update(0, 1 / 60, calm);
       expect(group.children.at(-1).visible).toBe(stays);
       expect(fx.shake).toBe(0);
-      fx.skipRelease();
+      // Nothing can take the release off the screen early. It ends by itself, inside its beat.
+      expect(fx.skipRelease).toBeUndefined();
+      for (let i = 0; i < 60; i++) fx.update(0, 1 / 60, calm);
       expect(group.children.at(-1).visible).toBe(false);
-      fx.skipRelease();
       fx.clear();
       expect(fx.busy).toBe(false);
       fx.dispose();

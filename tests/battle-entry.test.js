@@ -88,12 +88,13 @@ test('one fresh invitation per actual battle object, never for a resumed turn-ze
   expect(first(b, true)).toBe(false);
   expect(first({ turn: 0 }, true)).toBe(true);
 });
-test('timings are bounded; low still spends time on the name, not more movement', () => {
+test('timings are bounded, and the same on every device: low detail is not less movement', () => {
   for (const kind of ['wild', 'trainer', 'gym', 'event', 'league', 'champion']) {
-    const a = entryTiming(kind, false),
+    const a = entryTiming(kind),
       b = entryTiming(kind, true);
-    expect(b.enter + b.leave).toBeLessThan(a.enter + a.leave);
-    expect(a.hold).toBe(b.hold);
+    expect(b).toEqual(a);
+    expect(a.enter).toBeGreaterThanOrEqual(245);
+    expect(a.leave).toBeGreaterThanOrEqual(230);
     expect(a.enter + a.hold + a.leave).toBeLessThan(3000);
   }
 });

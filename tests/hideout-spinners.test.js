@@ -53,7 +53,7 @@ function enter(n, at, side, offset = 0) {
   expect(drive.enter(board, start, p, face)).toBe(true);
   return { drive, p, start, face, board, n };
 }
-function run(sample, { dt = 1 / 60, reduced = false, ix = 0, iz = 0 } = {}) {
+function run(sample, { dt = 1 / 60, ix = 0, iz = 0 } = {}) {
   const { drive, p, n } = sample,
     steps = [],
     can = free(n);
@@ -68,7 +68,6 @@ function run(sample, { dt = 1 / 60, reduced = false, ix = 0, iz = 0 } = {}) {
           scans++;
           return can(x, z);
         },
-        reduced,
         ix,
         iz,
       );
@@ -183,25 +182,21 @@ test('independent decision table: correct, return and optional alcove branches r
   expect(() => traceRide({ floor: 3, rows: ['####', '#EW#', '####'] }, 1, 1)).toThrow(/cycle/);
   expect(() => traceRide({ floor: 3, rows: ['###', '#E#', '###'] }, 1, 1)).toThrow(/bulkhead/);
 });
-test('continuous turns, timing and input release agree at multiple frame rates; reduced motion translates without rotating', () => {
+test('continuous turns, timing and input release agree at multiple frame rates; the rider always turns', () => {
   const expected = center(9, 2),
     dur = [];
   let ref;
   for (const fps of [24, 30, 60, 120])
-    for (const reduced of [true, false]) {
+    for (const again of [1, 2]) {
       const s = enter(4, [9, 7], [-1, 0], 0.075);
-      const { steps, elapsed, scans } = run(s, { dt: 1 / fps, reduced });
+      const { steps, elapsed, scans } = run(s, { dt: 1 / fps });
       expect(close(s.p, expected)).toBe(true);
       expect(steps.length).toBeGreaterThan(55);
       expect(scans).toBeGreaterThan(125);
       expect(
         steps.some((f) => Math.abs(f.p.x - 4.4) < 0.001 && f.p.z > -0.95 && f.p.z < 1.75),
       ).toBe(true);
-      expect(
-        reduced
-          ? steps.every((f) => f.face === s.face)
-          : steps.some((f) => Math.abs(f.face - s.face) > 1),
-      ).toBe(true);
+      expect(steps.some((f) => Math.abs(f.face - s.face) > 1), 'run ' + again).toBe(true);
       expect(s.drive.mayWalk(1, 0)).toBe(true);
       dur.push(elapsed);
       const { distance } = s.drive.inspect().last;
@@ -210,15 +205,17 @@ test('continuous turns, timing and input release agree at multiple frame rates; 
     }
   expect(Math.max(...dur) - Math.min(...dur)).toBeLessThan(1 / 24 + 0.001);
 });
-test('changing motion preference during a ride freezes the current pose without snapping or changing its stop', () => {
+test('nothing holds the rider still during a ride: it turns on every frame, to the same stop', () => {
   const s = enter(4, [10, 3], [0, -1]);
   let m;
-  for (let i = 0; i < 23; i++) m = s.drive.advance(s.p, 1 / 60, free(4), false);
-  const face = m.face,
-    start = { ...s.p };
-  for (let i = 0; i < 25; i++) expect(s.drive.advance(s.p, 1 / 60, free(4), true).face).toBe(face);
+  for (let i = 0; i < 23; i++) m = s.drive.advance(s.p, 1 / 60, free(4));
+  const start = { ...s.p };
+  for (let i = 0; i < 25; i++) {
+    const face = m.face;
+    m = s.drive.advance(s.p, 1 / 60, free(4));
+    expect(m.face).not.toBe(face);
+  }
   expect(close(s.p, start)).toBe(false);
-  expect(s.drive.advance(s.p, 1 / 60, free(4), false).face).not.toBe(face);
   run(s, { dt: 1 / 60 });
   expect(s.p).toEqual(center(9, 2));
 });
@@ -428,7 +425,7 @@ test('pause and save stay usable; end-of-ride releases every field command; reje
     expect(blockedRideAction(true, a, false)).toBe(true);
     expect(blockedRideAction(false, a, false)).toBe(false);
   }
-  for (const a of ['close', 'save', 'settings', 'joystick', 'reduced'])
+  for (const a of ['close', 'save', 'settings', 'joystick'])
     expect(blockedRideAction(true, a, false)).toBe(false);
   expect(blockedRideAction(true, 'interact', true)).toBe(false);
   let deny = false;
@@ -459,8 +456,8 @@ test('pause and save stay usable; end-of-ride releases every field command; reje
   expect(db.write(partial)).toBe('conflict');
   expect([...memory.entries()]).toEqual(newer);
 });
-test('integrated rule walk earns the real Key and Scope in order in both motion modes; no spinner flag substitutes for a fight', async () => {
-  const runs = await Promise.all([ruleJourney(true), ruleJourney(false)]);
+test('integrated rule walk earns the real Key and Scope in order, the same on every run; no spinner flag substitutes for a fight', async () => {
+  const runs = await Promise.all([ruleJourney(), ruleJourney()]);
   for (const r of runs) {
     expect(r.rides).toBe(16);
     expect(r.checkpoints.map((s) => [s.key, s.scope])).toEqual([

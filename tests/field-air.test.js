@@ -76,7 +76,7 @@ test('walking prints alternating boot soles on a dirt trail; waiting, travel and
   a.dispose();
   expect(s.children).toHaveLength(0);
 });
-test('canopies and chimneys emit locally; reduced motion clears the layer, and spray comes off water', () => {
+test('canopies and chimneys emit locally; nothing switches the layer off, and spray comes off water', () => {
   const sc = new T.Scene(),
     sources = [
       { kind: 'plume', x: -2, y: 10, z: 96 },
@@ -87,9 +87,10 @@ test('canopies and chimneys emit locally; reduced motion clears the layer, and s
   expect(a.stats.plume).toBeGreaterThan(0);
   expect(a.stats.petal + a.stats.pollen).toBeGreaterThan(0);
   expect(a.mesh.geometry.instanceCount).toBeLessThanOrEqual(48);
+  // An old caller's motion flag is not an option of the layer any more: the air keeps moving.
   a.update(0, 98, 0.06, { still: true });
-  expect(a.mesh.visible).toBe(false);
-  expect(a.mesh.geometry.instanceCount).toBe(0);
+  expect(a.mesh.visible).toBe(true);
+  expect(a.mesh.geometry.instanceCount).toBeGreaterThan(0);
   for (let i = 0; i < 14; i++) a.update(20, 160 + 0.16 * i, 0.04, { water: true, moving: true });
   expect(a.stats.ring).toBeGreaterThan(0);
   expect(a.stats.spray).toBeGreaterThan(0);

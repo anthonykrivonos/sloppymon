@@ -85,10 +85,8 @@ test('unprepared, low, zero-detail and non-mist joints keep their original path'
     const m = sample();
     coat(m, 12);
     const v = m.children[0];
+    // No motion setting takes the veil away.
     setSurfaceQuality({ reducedMotion: true });
-    v.onBeforeRender(renderer);
-    expect(v.geometry.instanceCount).toBe(0);
-    setSurfaceQuality({ reducedMotion: false });
     v.onBeforeRender(renderer);
     expect(v.geometry.instanceCount).toBe(1);
     const soft = {

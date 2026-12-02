@@ -87,7 +87,7 @@ test('cloned coats recover near layers after distance culling, and obey hard ren
   expect(c.count).toBe(0);
 });
 
-test('low, software and reduced-motion paths draw no shells and never change the underlying pigment', () => {
+test('low and software paths draw no shells and never change the underlying pigment; no motion setting does', () => {
   const was = getSurfaceQuality(),
     m = joint(),
     c = coat(m, 6),
@@ -97,9 +97,11 @@ test('low, software and reduced-motion paths draw no shells and never change the
     setSurfaceQuality({ low: true });
     expect(coat(joint(), 6)).toBeNull();
     expect(c.count).toBe(0);
+    // A motion setting is not part of quality any more: asking for one takes no coat away.
     setSurfaceQuality({ low: false, reducedMotion: true });
-    expect(c.count).toBe(0);
-    setSurfaceQuality({ reducedMotion: false, maxLayers: 3 });
+    expect(getSurfaceQuality().reducedMotion).toBeUndefined();
+    expect(c.count).toBe(6);
+    setSurfaceQuality({ maxLayers: 3 });
     expect(c.count).toBe(3);
     c.onBeforeRender(renderer(true), sc, cam);
     expect(c.count).toBe(0);
