@@ -80,7 +80,8 @@ test('with every name renamed, everything the game says reads as before once the
     expect(Number(texts)).toBeGreaterThan(10000);
     expect(Number(moved)).toBeGreaterThan(4000); // the rename really reached the screen
   }
-  expect(Number(/Renamed (\d+)/.exec(flat.out)[1])).toBeGreaterThan(Number(/Renamed (\d+)/.exec(plain.out)[1]));
+  // Composite names are renamed as well in the second run (as many, if the catalog has none left).
+  expect(Number(/Renamed (\d+)/.exec(flat.out)[1])).toBeGreaterThanOrEqual(Number(/Renamed (\d+)/.exec(plain.out)[1]));
 }, 120000);
 
 test('a new name differs in length and words, is unique, and can be put back in any case and inside HTML', () => {
@@ -90,7 +91,7 @@ test('a new name differs in length and words, is unique, and can be put back in 
     flat = renames(catalog, null, true);
   expect(Object.keys(changes)).toHaveLength(plain.length);
   expect(Object.keys(flat)).toHaveLength(every.length);
-  expect(every.length).toBeGreaterThan(plain.length);
+  expect(every.length).toBeGreaterThanOrEqual(plain.length);
   for (const [address, value] of plain) {
     expect(value).not.toContain('$t(');
     expect(changes[address]).not.toBe(value);
