@@ -6,3 +6,7 @@
 # A reason is required. Text a player can read never belongs here: move it to the catalog.
 file	kind	value	reason
 src/towns.js	text	Underground Path · Route ${…}	builds the registered place IDs Underground Path · Route 5/6/7/8 (names:places.undergroundPathRoute5…8); the building label stays an ID and is shown through placeName
+src/expeditions.js	text	Museum curator	speaker ID (names:people.museumCurator) kept in the record that useSite returns; src/main.js shows r.speaker through displayName
+src/expeditions.js	text	Bill	speaker ID (names:people.bill) kept in the record that useSite returns; src/main.js shows r.speaker through displayName
+src/expeditions.js	text	Purser	speaker ID (names:people.purser) kept in the record that useSite returns; src/main.js shows r.speaker through displayName
+src/expeditions.js	text	S.S. Anne captain	speaker ID (names:people.ssAnneCaptain) kept in the record that useSite returns; src/main.js shows r.speaker through displayName

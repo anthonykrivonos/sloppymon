@@ -7,6 +7,8 @@
  */
 import { LEGENDARIES, legendaryUnlocked } from './core/content.js';
 import { createMonster, joinParty } from './core/state.js';
+import { itemName, speciesName } from './locales/names/index.js';
+import { copy } from './locales/story/index.js';
 export { makeRelic } from './art/relics.js';
 
 const point = (id, name, kind, x, z, rot, area, hint, extra = {}) =>
@@ -20,7 +22,7 @@ export const sites = Object.freeze([
     -90.4,
     -0.15,
     'Mt. Moon',
-    'Between the two stone arches, look on the north lip of the path, east of Jessie and James.',
+    copy('expeditions.fossilHelixHint'),
   ),
   point(
     'fossil-dome',
@@ -30,17 +32,17 @@ export const sites = Object.freeze([
     -89,
     -0.94,
     'Mt. Moon',
-    'Follow the fossil ledge east from the spiral bed. The round shell sits beside the bend before the second arch.',
+    copy('expeditions.fossilDomeHint'),
   ),
   point(
     'museum-grove',
-    'Museum side grove',
+    copy('expeditions.museumGroveName'),
     'brush',
     -5.1,
     -85.6,
     -1.88,
     'Pewter City',
-    'Walk north to the Museum at the top of the city. The ribboned saplings are against its east wall.',
+    copy('expeditions.museumGroveHint'),
   ),
   point(
     'old-amber',
@@ -50,37 +52,37 @@ export const sites = Object.freeze([
     -88.2,
     -2.0,
     'Pewter City',
-    'A specimen tray lies just behind the ribboned saplings on the east side of Pewter Museum.',
+    copy('expeditions.oldAmberHint'),
   ),
   point(
     'cinnabar-lab',
-    'Cinnabar Lab revival station',
+    copy('expeditions.cinnabarLabName'),
     'revival',
     -8.2,
     203.9,
     0.85,
     'Cinnabar Island',
-    'Look for the turquoise laboratory machine on the island square, in front of the Pokémon Center.',
+    copy('expeditions.cinnabarLabHint'),
   ),
   point(
     'ss-ticket',
-    'Bill’s passenger ledger',
+    copy('expeditions.ssTicketName'),
     'ledger',
     172,
     -112.7,
     -0.8,
     'Cerulean Cape',
-    'Go north across Nugget Bridge, then east on Route 25. Look for the pennant just before Bill.',
+    copy('expeditions.ssTicketHint'),
   ),
   point(
     'ss-anne-berth',
-    'S.S. Anne berth',
+    copy('expeditions.ssAnneBerthName'),
     'berth',
     143,
     71.5,
     Math.PI,
     'Vermilion City',
-    'Follow the main street south, past the square to the rope gate overlooking the liner.',
+    copy('expeditions.ssAnneBerthHint'),
   ),
   point(
     'ss-anne-captain',
@@ -90,91 +92,91 @@ export const sites = Object.freeze([
     77.4,
     Math.PI - 0.1,
     'Vermilion City',
-    'Beyond the rope gate, follow the dry gangway south to the captain’s brass wheel.',
+    copy('expeditions.ssAnneCaptainHint'),
   ),
   point(
     'silph-scope',
-    'Game Corner notice', // Keep the v1 outdoor discovery ID, not its obsolete item award.
+    copy('expeditions.gameCornerNoticeName'), // Keep the v1 outdoor discovery ID, not its obsolete item award.
     'poster',
     83,
     -3.55,
     -0.95,
     'Celadon City',
-    'An outdoor notice points to the Rocket Game Corner. Its guarded poster is inside the arcade.',
+    copy('expeditions.gameCornerNoticeHint'),
   ),
   point(
     'tower-bell',
-    'Pokémon Tower memorial bell',
+    copy('expeditions.towerBellName'),
     'bell',
     224,
     -13.8,
     -0.45,
     'Lavender Town',
-    'Take Route 8 east to Lavender. The brass bell stands just south of the tower entrance.',
+    copy('expeditions.towerBellHint'),
   ),
   point(
     'mr-fuji', // Keep the old discovery ID, not the outdoor giver or its model.
-    'Lavender garden',
+    copy('expeditions.lavenderGardenName'),
     'fuji',
     219.3,
     -6.35,
     -1.0,
     'Lavender Town',
-    'An old garden plot near the Volunteer Pokémon House.',
+    copy('expeditions.lavenderGardenHint'),
   ),
   point(
     'legendary-zapdos',
-    'Power Plant lightning rod',
+    copy('expeditions.legendaryZapdosName'),
     'conductor',
     199.5,
     -40.8,
     -1.85,
     'Power Plant',
-    'From Route 9, take the south fork before Rock Tunnel. Follow the dead-end spur to the copper coils.',
+    copy('expeditions.legendaryZapdosHint'),
     {
-      sign: 'The switchyard is grounded. The key bears Fuchsia’s Soul Badge.',
-      call: 'You turn the brass key. The rods crackle overhead; Zapdos spreads its wings!',
+      sign: copy('expeditions.legendaryZapdosSign'),
+      call: copy('expeditions.legendaryZapdosCall'),
     },
   ),
   point(
     'legendary-articuno',
-    'Seafoam Islands ice cairn',
+    copy('expeditions.legendaryArticunoName'),
     'icewing',
     38.5,
     178.5,
     0.45,
     'Seafoam Islands',
-    'Surf west from Fuchsia on Route 20. Land on the dry middle island and look just north of the sea lane.',
+    copy('expeditions.legendaryArticunoHint'),
     {
-      sign: 'The tide inscription bears Fuchsia’s Soul Badge. Earn it before you approach the ice.',
-      call: 'You brush the frost from a blue feather. The whole island falls silent as Articuno lands.',
+      sign: copy('expeditions.legendaryArticunoSign'),
+      call: copy('expeditions.legendaryArticunoCall'),
     },
   ),
   point(
     'legendary-moltres',
-    'Victory Road ember brazier',
+    copy('expeditions.legendaryMoltresName'),
     'brazier',
     -93.5,
     -42.7,
     0.65,
     'Victory Road',
-    'Climb Route 23. On Victory Road pass the rock arch; the brazier is on the right before Indigo Plateau.',
+    copy('expeditions.legendaryMoltresHint'),
     {
-      sign: 'Beneath the ashes a wing surrounds the mark of Fuchsia’s Soul Badge.',
-      call: 'Your badge case catches a single ember. The brazier flares, and Moltres beats its burning wings!',
+      sign: copy('expeditions.legendaryMoltresSign'),
+      call: copy('expeditions.legendaryMoltresCall'),
     },
   ),
   point(
     'legendary-mewtwo',
-    'Cerulean Cave seal',
+    copy('expeditions.legendaryMewtwoName'),
     'cave-seal',
     129,
     -108.3,
     0.85,
     'Cerulean Cave',
-    'From Cerulean, cross Nugget Bridge. Turn left at its north bank, before the path bends east.',
+    copy('expeditions.legendaryMewtwoHint'),
     {
-      sign: 'The cave warden’s seal admits only a trainer recorded in the Hall of Fame.',
+      sign: copy('expeditions.legendaryMewtwoSign'),
       roomId: 'cerulean-cave',
     },
   ),
@@ -208,13 +210,13 @@ const nextSample = (f) =>
       ? amber
       : null;
 const atCape =
-  'Go north from Cerulean across Nugget Bridge, then east to Bill’s passenger ledger on the cape.';
-const atDock = 'The S.S. Anne’s rope gate is at the south end of Vermilion’s main street.';
+  copy('expeditions.atCape');
+const atDock = copy('expeditions.atDock');
 const atGrove =
-  'Look along the east wall of Pewter Museum, just off Route 3, for the ribboned saplings.';
-const atLab = 'Take it to the turquoise revival machine on the west side of Cinnabar’s square.';
+  copy('expeditions.atGrove');
+const atLab = copy('expeditions.atLab');
 const atShrines =
-  'Three old perches mark my chart: copper at the end of the Power Plant spur, ice on Route 20’s middle island, and embers above the Victory Road arch.';
+  copy('expeditions.atShrines');
 const view = (prompt, visible = true) => ({ prompt: visible ? prompt : '', visible });
 const say = (speaker, text, extra = {}) => ({ text, speaker, ...extra });
 
@@ -231,36 +233,36 @@ export function querySite(game, field, site) {
   const s = resolve(site),
     f = field ?? {};
   if (!s) return view('', false);
-  if (s === seal) return view(shrineClosed(game, s) ? `Read the ${s.name}` : 'Enter Cerulean Cave');
+  if (s === seal) return view(shrineClosed(game, s) ? copy('expeditions.promptReadSeal', { site: s.name }) : copy('expeditions.promptEnterCave'));
   if (s.species)
     return view(
-      shrineSettled(game, s) || shrineClosed(game, s) ? `Read the ${s.name}` : `Call ${s.species}`,
+      shrineSettled(game, s) || shrineClosed(game, s) ? copy('expeditions.promptReadShrine', { site: s.name }) : copy('expeditions.promptCall', { species: speciesName(s.species) }),
     );
   switch (s.id) {
     case 'fossil-helix':
     case 'fossil-dome':
-      return view(`Choose ${s.name} (one fossil only)`, !hasMoon(f));
+      return view(copy('expeditions.promptChooseFossil', { fossil: itemName(s.name) }), !hasMoon(f));
     case 'museum-grove':
       return view(
-        f.cut ? 'Use Cut on the museum grove' : 'Inspect the ribboned saplings',
+        f.cut ? copy('expeditions.promptUseCut') : copy('expeditions.promptInspectSaplings'),
         !f.groveCleared,
       );
     case 'old-amber':
-      return view('Collect Old Amber', !!f.groveCleared && !f.oldAmber);
+      return view(copy('expeditions.promptCollectAmber'), !!f.groveCleared && !f.oldAmber);
     case 'cinnabar-lab': {
       const sample = nextSample(f);
-      return view(sample ? `Revive ${sample.item}` : 'Read the fossil lab register');
+      return view(sample ? copy('expeditions.promptRevive', { fossil: itemName(sample.item) }) : copy('expeditions.promptLabRegister'));
     }
     case 'ss-ticket':
-      return view(f.ssTicket ? 'Read Bill’s sea chart' : 'Open Bill’s passenger ledger');
+      return view(f.ssTicket ? copy('expeditions.promptSeaChart') : copy('expeditions.promptLedger'));
     case 'ss-anne-berth':
-      return view(f.anneBoarded ? 'Check the S.S. Anne boarding list' : 'Board the S.S. Anne');
+      return view(f.anneBoarded ? copy('expeditions.promptBoardingList') : copy('expeditions.promptBoard'));
     case 'ss-anne-captain':
-      return view(f.cut ? 'Talk to the captain' : 'Help the S.S. Anne captain', !!f.anneBoarded);
+      return view(f.cut ? copy('expeditions.promptCaptain') : copy('expeditions.promptHelpCaptain'), !!f.anneBoarded);
     case 'silph-scope':
-      return view('Read the Game Corner notice');
+      return view(copy('expeditions.promptGameCornerNotice'));
     case 'tower-bell':
-      return view('Read the tower entrance notice');
+      return view(copy('expeditions.promptTowerNotice'));
     case 'mr-fuji':
       return view('', false);
     default:
@@ -275,26 +277,29 @@ function revive(game, f) {
     return say(
       speaker,
       f.moonRevived || f.amberRevived
-        ? `Your restored partners are in the lab register. ${!f.moonRevived ? 'There are two fossil beds between the arches in Mt. Moon.' : !f.amberRevived ? atGrove : atShrines}`
-        : 'An empty cradle, shaped like a shell. Bring one of the fossils from between the arches in Mt. Moon, or Old Amber from the grove beside Pewter Museum.',
+        ? copy('expeditions.labRegister', { next: !f.moonRevived ? copy('expeditions.labTwoFossilBeds') : !f.amberRevived ? atGrove : atShrines })
+        : copy('expeditions.labEmptyCradle'),
     );
   if (!game.flags.dex)
     return say(
       speaker,
-      'I need your Pokédex to register a restored partner. Professor Oak can issue one in Pallet Town; I will not take your specimen yet.',
+      copy('expeditions.labNeedsPokedex'),
     );
   const mon = createMonster(sample.species, 25);
   if (!mon)
     return say(
       speaker,
-      `The ${sample.species} incubator is offline. You still have your ${sample.item}.`,
+      copy('expeditions.labIncubatorOffline', { species: speciesName(sample.species), fossil: itemName(sample.item) }),
     );
   const destination = joinParty(game, mon);
   f[sample === amber ? 'amberRevived' : 'moonRevived'] = true;
   const next = nextSample(f);
   return say(
     speaker,
-    `The ${sample.item} splits along an ancient seam. ${sample.species} (Lv. ${mon.level}) ${destination === 'party' ? 'joined your party' : 'was sent to your storage box'}!${next ? ` The cradle is ready for your ${next.item}, too.` : ''}`,
+    (destination === 'party'
+      ? copy('expeditions.labRevivedParty', { fossil: itemName(sample.item), species: speciesName(sample.species), level: mon.level })
+      : copy('expeditions.labRevivedBox', { fossil: itemName(sample.item), species: speciesName(sample.species), level: mon.level })) +
+      (next ? ' ' + copy('expeditions.labCradleReady', { fossil: itemName(next.item) }) : ''),
     { ok: true, gift: sample.species, destination },
   );
 }
@@ -304,17 +309,17 @@ export function useSite(game, field, site, _rng = Math.random) {
   const s = resolve(site),
     f = field;
   if (!s || !f || typeof f !== 'object' || Array.isArray(f))
-    return { text: 'There is no field record to open here.' };
-  if (game.battle) return { text: 'Finish the current battle before investigating the site.' };
+    return { text: copy('expeditions.noFieldRecord') };
+  if (game.battle) return { text: copy('expeditions.finishBattleFirst') };
   if (s === seal) {
     const room = expeditionRoom(game, s.roomId);
-    return room ? { room, text: 'The survey hatch opens onto the spillway.' } : say(s.name, s.sign);
+    return room ? { room, text: copy('expeditions.surveyHatch') } : say(s.name, s.sign);
   }
   if (s.species) {
     if (shrineSettled(game, s))
       return say(
         s.name,
-        `The inscription now records your meeting with ${s.species}. The perch is quiet.`,
+        copy('expeditions.shrineSettled', { species: speciesName(s.species) }),
       );
     const closed = shrineClosed(game, s);
     return closed
@@ -329,52 +334,52 @@ export function useSite(game, field, site, _rng = Math.random) {
     case 'fossil-dome': {
       if (hasMoon(f))
         return say(
-          'Fossil survey',
-          `Your field tag is already on the ${fossils[f.moonFossil].item}. The museum team reserved the other specimen.`,
+          copy('expeditions.fossilSurveySpeaker'),
+          copy('expeditions.fossilTagged', { fossil: itemName(fossils[f.moonFossil].item) }),
         );
       f.moonFossil = s.kind;
       return say(
-        'Fossil survey',
-        `You wrapped the ${s.name} in field cloth. The museum team takes the other fossil. ${atLab}`,
+        copy('expeditions.fossilSurveySpeaker'),
+        copy('expeditions.fossilWrapped', { fossil: itemName(s.name), directions: atLab }),
         { ok: true, item: s.name },
       );
     }
     case 'museum-grove':
       if (f.groveCleared)
         return say(
-          'Museum garden',
+          copy('expeditions.museumGardenSpeaker'),
           f.oldAmber
-            ? 'Two cut stems mark the way to the empty specimen tray.'
-            : 'The path is clear. Look for the amber sample just behind the stumps.',
+            ? copy('expeditions.groveCutStems')
+            : copy('expeditions.grovePathClear'),
         );
       if (!f.cut)
         return say(
-          'Museum garden',
-          `A specimen tray glints behind the stems. The tag reads “Prune with CUT.” The captain in Vermilion teaches it. ${atDock}`,
+          copy('expeditions.museumGardenSpeaker'),
+          copy('expeditions.groveNeedsCut', { directions: atDock }),
         );
       f.groveCleared = true;
       return say(
-        'Museum garden',
-        'You used Cut. The stems part without disturbing the flower bed. Just behind them sits the museum’s Old Amber tray.',
+        copy('expeditions.museumGardenSpeaker'),
+        copy('expeditions.groveCleared'),
         { ok: true },
       );
     case 'old-amber':
       if (!f.groveCleared)
         return say(
-          'Museum garden',
-          'The tray is tangled in saplings. Clear the ribboned grove with Cut first.',
+          copy('expeditions.museumGardenSpeaker'),
+          copy('expeditions.amberTangled'),
         );
       if (f.oldAmber)
         return say(
           'Museum curator',
           f.amberRevived
-            ? 'Our Old Amber lives on in your Aerodactyl.'
-            : `You already signed for the Old Amber. ${atLab}`,
+            ? copy('expeditions.amberLivesOn')
+            : copy('expeditions.amberSigned', { directions: atLab }),
         );
       f.oldAmber = true;
       return say(
         'Museum curator',
-        `See the tiny wing caught in the resin? I’ve signed this Old Amber over to you. ${atLab}`,
+        copy('expeditions.amberGiven', { directions: atLab }),
         { ok: true, item: 'Old Amber' },
       );
     case 'cinnabar-lab':
@@ -382,60 +387,60 @@ export function useSite(game, field, site, _rng = Math.random) {
     case 'ss-ticket':
       if (f.ssTicket)
         return say(
-          'Bill’s sea chart',
-          `You’ve signed for the ticket. ${!f.anneBoarded ? atDock : 'The cave on the west bank at the north end of Nugget Bridge is reserved for Hall of Fame teams.'}`,
+          copy('expeditions.seaChartSpeaker'),
+          copy('expeditions.ticketSigned', { next: !f.anneBoarded ? atDock : copy('expeditions.caveReserved') }),
         );
       f.ssTicket = true;
       return say(
         'Bill',
-        `I get seasick just looking at that chart. Take my spare S.S. Ticket! ${atDock}`,
+        copy('expeditions.ticketGiven', { directions: atDock }),
         { ok: true, item: 'S.S. Ticket' },
       );
     case 'ss-anne-berth':
       if (!f.ssTicket)
         return say(
           'Purser',
-          `Passage is by S.S. Ticket. Bill left a spare in his chart case. ${atCape}`,
+          copy('expeditions.purserNeedsTicket', { directions: atCape }),
         );
       if (f.anneBoarded)
         return say(
           'Purser',
           f.cut
-            ? 'Your name is still on the passenger list. The captain says a clean cut makes for a healthy tree.'
-            : 'Your ticket is punched. The captain needs a hand at the brass wheel, just south on this pier.',
+            ? copy('expeditions.purserStillListed')
+            : copy('expeditions.purserPunched'),
         );
       f.anneBoarded = true;
       return say(
         'Purser',
-        'One neat punch through your S.S. Ticket. Welcome aboard the S.S. Anne! The captain has come down to the gangway; find the brass wheel a few steps south.',
+        copy('expeditions.purserWelcome'),
         { ok: true },
       );
     case 'ss-anne-captain':
       if (!f.anneBoarded)
         return say(
           'Purser',
-          `Please check in at the rope gate first. ${f.ssTicket ? atDock : atCape}`,
+          copy('expeditions.purserCheckIn', { directions: f.ssTicket ? atDock : atCape }),
         );
       if (f.cut)
         return say(
           'S.S. Anne captain',
-          `HM01 Cut is yours. It clears marked saplings without replacing a battle move. ${atGrove}`,
+          copy('expeditions.captainCutYours', { directions: atGrove }),
         );
       f.cut = true;
       return say(
         'S.S. Anne captain',
-        `Thanks for steadying the wheel while I caught my breath. Here’s HM01, Cut! Use it at ribboned saplings. ${atGrove}`,
+        copy('expeditions.captainGivesCut', { directions: atGrove }),
         { ok: true, item: 'HM01 Cut' },
       );
     case 'silph-scope':
-      return say('Game Corner notice', 'The arcade entrance is on the south side. The Prize Corner is next door.');
+      return say(copy('expeditions.gameCornerNoticeSpeaker'), copy('expeditions.gameCornerNoticeText'));
     case 'tower-bell':
-      return say('Tower notice', game.flags.fujiHome ? 'Please leave the memorial undisturbed.'
-        : f.silphScope ? 'Mr. Fuji went upstairs. The entrance is just beyond the bell.'
-        : 'A ghost has been seen on the upper stairs. A Silph Scope can identify it.');
+      return say(copy('expeditions.towerNoticeSpeaker'), game.flags.fujiHome ? copy('expeditions.towerNoticeUndisturbed')
+        : f.silphScope ? copy('expeditions.towerNoticeFujiUpstairs')
+        : copy('expeditions.towerNoticeGhost'));
     case 'mr-fuji':
-      return say('Lavender garden', 'The garden is empty.');
+      return say(copy('expeditions.lavenderGardenSpeaker'), copy('expeditions.lavenderGardenEmpty'));
     default:
-      return { text: 'The site is quiet.' };
+      return { text: copy('expeditions.siteQuiet') };
   }
 }
