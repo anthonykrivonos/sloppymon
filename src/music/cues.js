@@ -24,12 +24,12 @@ cue('MUSIC_ROUTES4', 'route.11');
 cue('MUSIC_DUNGEON1', 'dungeon.hideout');
 cue('MUSIC_DUNGEON2', 'dungeon.forest');
 cue('MUSIC_DUNGEON3', 'dungeon.moon');
-cue('MUSIC_POKECENTER', 'room.center');
+cue('MUSIC_CENTER', 'room.center');
 cue('MUSIC_GYM', 'room.gym');
 cue('MUSIC_OAKS_LAB', 'room.oak-lab');
 cue('MUSIC_SILPH_CO', 'room.silph');
 cue('MUSIC_GAME_CORNER', 'room.game-corner');
-cue('MUSIC_POKEMON_TOWER', 'room.tower');
+cue('MUSIC_TOWER', 'room.tower');
 cue('MUSIC_CINNABAR_MANSION', 'room.mansion');
 cue('MUSIC_SAFARI_ZONE', 'area.safari');
 cue('MUSIC_SS_ANNE', 'area.ss-anne');
@@ -57,7 +57,7 @@ cue('SFX_DEX_PAGE_ADDED', 'event.dex-page', false);
 cue('SFX_LEVEL_UP', 'event.level', false);
 // Only channel two of the ball poof is heard for these two badges, not a generic badge fanfare.
 cue('YELLOW_BADGE_POOF_CH2', 'event.badge-poof', false);
-cue('SFX_POKEFLUTE', 'event.flute', false, true);
+cue('SFX_FLUTE', 'event.flute', false, true);
 // Reserved hooks: the scenes and modes these belong to do not exist in this game yet.
 cue('MUSIC_YELLOW_INTRO', 'intro.yellow', false, true);
 cue('MUSIC_CREDITS', 'ending.credits', false, true);
@@ -70,7 +70,7 @@ Object.assign(aliases, {
   'town.pewter': 'MUSIC_CITIES1',
   'town.saffron': 'MUSIC_CITIES1',
   'town.fuchsia': 'MUSIC_CITIES2',
-  'room.mart': 'MUSIC_POKECENTER',
+  'room.mart': 'MUSIC_CENTER',
   'battle.rival': 'MUSIC_TRAINER_BATTLE',
   'battle.lance': 'MUSIC_GYM_LEADER_BATTLE',
   'room.underground-path': 'MUSIC_ROUTES1',
@@ -103,11 +103,11 @@ const trails = Object.freeze({
   'Victory Road': 'MUSIC_DUNGEON3',
 });
 const kinds = Object.freeze({
-  center: 'MUSIC_POKECENTER',
-  mart: 'MUSIC_POKECENTER',
-  department: 'MUSIC_POKECENTER',
+  center: 'MUSIC_CENTER',
+  mart: 'MUSIC_CENTER',
+  department: 'MUSIC_CENTER',
   gym: 'MUSIC_GYM',
-  tower: 'MUSIC_POKEMON_TOWER',
+  tower: 'MUSIC_TOWER',
   mansion: 'MUSIC_CINNABAR_MANSION',
   silph: 'MUSIC_SILPH_CO',
   league: 'MUSIC_INDIGO_PLATEAU',

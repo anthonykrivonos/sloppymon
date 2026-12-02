@@ -46,20 +46,20 @@ interior	home	2	Red’s house	MUSIC_PALLET_TOWN	documented	REDS_HOUSE_2F	https:/
 interior	rival-home	1	Blue’s house	MUSIC_PALLET_TOWN	documented	BLUES_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L42
 interior	oak-lab	1	Oak’s Laboratory	MUSIC_OAKS_LAB	documented	OAKS_LAB	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L43
 interior	gym-viridian	1	Viridian Gym	MUSIC_GYM	documented	VIRIDIAN_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L48
-interior	center-viridian	1	SloppyMon Center	MUSIC_POKECENTER	documented	VIRIDIAN_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L44
-interior	mart-viridian	1	Sloppy Mart	MUSIC_POKECENTER	documented	VIRIDIAN_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L45
+interior	center-viridian	1	SloppyMon Center	MUSIC_CENTER	documented	VIRIDIAN_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L44
+interior	mart-viridian	1	Sloppy Mart	MUSIC_CENTER	documented	VIRIDIAN_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L45
 interior	viridian-school	1	Trainer School	MUSIC_CITIES1	documented	VIRIDIAN_SCHOOL_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L46
 interior	viridian-house	1	The name-giver’s house	MUSIC_CITIES1	documented	VIRIDIAN_NICKNAME_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L47
 interior	gym-pewter	1	Pewter Gym	MUSIC_GYM	documented	PEWTER_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L57
-interior	center-pewter	1	SloppyMon Center	MUSIC_POKECENTER	documented	PEWTER_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L61
-interior	mart-pewter	1	Sloppy Mart	MUSIC_POKECENTER	documented	PEWTER_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L59
+interior	center-pewter	1	SloppyMon Center	MUSIC_CENTER	documented	PEWTER_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L61
+interior	mart-pewter	1	Sloppy Mart	MUSIC_CENTER	documented	PEWTER_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L59
 interior	museum	1	Pewter Museum of Science	MUSIC_CITIES1	documented	MUSEUM_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L55
 interior	museum	2	Pewter Museum of Science	MUSIC_CITIES1	documented	MUSEUM_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L56
 interior	pewter-house-north	1	The Nidoran house	MUSIC_CITIES1	documented	PEWTER_NIDORAN_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L58
 interior	pewter-house-south	1	A Pewter house	MUSIC_CITIES1	inferred analogue; no exact one-to-one room	PEWTER_SPEECH_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L60
 interior	gym-cerulean	1	Cerulean Gym	MUSIC_GYM	documented	CERULEAN_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L68
-interior	center-cerulean	1	SloppyMon Center	MUSIC_POKECENTER	documented	CERULEAN_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L67
-interior	mart-cerulean	1	Sloppy Mart	MUSIC_POKECENTER	documented	CERULEAN_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L70
+interior	center-cerulean	1	SloppyMon Center	MUSIC_CENTER	documented	CERULEAN_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L67
+interior	mart-cerulean	1	Sloppy Mart	MUSIC_CENTER	documented	CERULEAN_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L70
 interior	cerulean-home	1	The plant keeper’s house	MUSIC_CITIES2	documented	CERULEAN_MELANIES_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L66
 interior	cerulean-badge-house	1	The badge collector’s house	MUSIC_CITIES1	documented	CERULEAN_BADGE_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L233
 interior	cerulean-trashed-house	1	The burgled house	MUSIC_CITIES2	documented	CERULEAN_TRASHED_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L65
@@ -69,8 +69,8 @@ interior	day-care	1	SloppyMon Day Care	MUSIC_CITIES1	documented	DAYCARE	https://
 interior	underground-5	1	Underground Path · Route 5	MUSIC_CITIES1	documented	UNDERGROUND_PATH_ROUTE_5	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L74
 interior	underground-5	2	Underground Path · Route 5	MUSIC_ROUTES1	documented	UNDERGROUND_PATH_NORTH_SOUTH	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L122
 interior	gym-vermilion	1	Vermilion Gym	MUSIC_GYM	documented	VERMILION_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L95
-interior	center-vermilion	1	SloppyMon Center	MUSIC_POKECENTER	documented	VERMILION_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L92
-interior	mart-vermilion	1	Sloppy Mart	MUSIC_POKECENTER	documented	VERMILION_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L94
+interior	center-vermilion	1	SloppyMon Center	MUSIC_CENTER	documented	VERMILION_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L92
+interior	mart-vermilion	1	Sloppy Mart	MUSIC_CENTER	documented	VERMILION_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L94
 interior	fan-club	1	SloppyMon Fan Club	MUSIC_VERMILION	documented	POKEMON_FAN_CLUB	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L93
 interior	vermilion-trade-house	1	The trader’s house	MUSIC_VERMILION	documented	VERMILION_TRADE_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L199
 interior	vermilion-rod-house	1	The fishing guru’s house	MUSIC_CITIES2	documented	VERMILION_OLD_ROD_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L166
@@ -78,12 +78,12 @@ interior	vermilion-pidgey-house	1	The Pidgey house	MUSIC_VERMILION	documented	VE
 interior	underground-6	1	Underground Path · Route 6	MUSIC_CITIES1	documented	UNDERGROUND_PATH_ROUTE_6	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L77
 interior	underground-6	2	Underground Path · Route 6	MUSIC_ROUTES1	documented	UNDERGROUND_PATH_NORTH_SOUTH	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L122
 interior	gym-celadon	1	Celadon Gym	MUSIC_GYM	documented	CELADON_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L137
-interior	center-celadon	1	SloppyMon Center	MUSIC_POKECENTER	documented	CELADON_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L136
-interior	mart-celadon	1	Sloppy Mart	MUSIC_POKECENTER	inferred analogue; no exact one-to-one room	CELADON_MART_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L125
-interior	department	1	Celadon Department Store	MUSIC_POKECENTER	documented cue across compressed floors	CELADON_MART_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L125
-interior	department	2	Celadon Department Store	MUSIC_POKECENTER	documented cue across compressed floors	CELADON_MART_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L126
-interior	department	3	Celadon Department Store	MUSIC_POKECENTER	documented cue across compressed floors	CELADON_MART_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L127
-interior	department	4	Celadon Department Store	MUSIC_POKECENTER	documented cue across compressed floors	CELADON_MART_ROOF	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L129
+interior	center-celadon	1	SloppyMon Center	MUSIC_CENTER	documented	CELADON_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L136
+interior	mart-celadon	1	Sloppy Mart	MUSIC_CENTER	inferred analogue; no exact one-to-one room	CELADON_MART_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L125
+interior	department	1	Celadon Department Store	MUSIC_CENTER	documented cue across compressed floors	CELADON_MART_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L125
+interior	department	2	Celadon Department Store	MUSIC_CENTER	documented cue across compressed floors	CELADON_MART_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L126
+interior	department	3	Celadon Department Store	MUSIC_CENTER	documented cue across compressed floors	CELADON_MART_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L127
+interior	department	4	Celadon Department Store	MUSIC_CENTER	documented cue across compressed floors	CELADON_MART_ROOF	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L129
 interior	celadon-mansion	1	Celadon Mansion	MUSIC_CELADON	documented cue across compressed floors	CELADON_MANSION_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L131
 interior	celadon-mansion	2	Celadon Mansion	MUSIC_CELADON	documented cue across compressed floors	CELADON_MANSION_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L132
 interior	celadon-mansion	3	Celadon Mansion	MUSIC_CELADON	documented cue across compressed floors	CELADON_MANSION_ROOF	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L134
@@ -100,13 +100,13 @@ interior	celadon-chief-house	1	The chief’s house	MUSIC_CELADON	documented	CELA
 interior	celadon-diner	1	Celadon Diner	MUSIC_CELADON	documented	CELADON_DINER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L141
 interior	celadon-hotel	1	Celadon Hotel	MUSIC_CELADON	documented	CELADON_HOTEL	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L143
 interior	gym-fuchsia	1	Fuchsia Gym	MUSIC_GYM	documented	FUCHSIA_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L160
-interior	center-fuchsia	1	SloppyMon Center	MUSIC_POKECENTER	documented	FUCHSIA_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L157
-interior	mart-fuchsia	1	Sloppy Mart	MUSIC_POKECENTER	documented	FUCHSIA_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L155
+interior	center-fuchsia	1	SloppyMon Center	MUSIC_CENTER	documented	FUCHSIA_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L157
+interior	mart-fuchsia	1	Sloppy Mart	MUSIC_CENTER	documented	FUCHSIA_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L155
 interior	fuchsia-good-rod	1	The Good Rod angler’s house	MUSIC_CITIES2	documented	FUCHSIA_GOOD_ROD_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L167
 interior	safari	1	Safari Warden’s Lodge	MUSIC_CITIES2	inferred analogue; no exact one-to-one room	WARDENS_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L158
 interior	gym-saffron	1	Saffron Gym	MUSIC_GYM	documented	SAFFRON_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L181
-interior	center-saffron	1	SloppyMon Center	MUSIC_POKECENTER	documented	SAFFRON_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L185
-interior	mart-saffron	1	Sloppy Mart	MUSIC_POKECENTER	documented	SAFFRON_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L183
+interior	center-saffron	1	SloppyMon Center	MUSIC_CENTER	documented	SAFFRON_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L185
+interior	mart-saffron	1	Sloppy Mart	MUSIC_CENTER	documented	SAFFRON_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L183
 interior	silph	1	Silph Company	MUSIC_SILPH_CO	documented cue across compressed floors	SILPH_CO_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L184
 interior	silph	2	Silph Company	MUSIC_SILPH_CO	documented cue across compressed floors	SILPH_CO_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L210
 interior	silph	3	Silph Company	MUSIC_SILPH_CO	documented cue across compressed floors	SILPH_CO_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L211
@@ -117,15 +117,15 @@ interior	saffron-pidgey-house	1	A Saffron house	MUSIC_CITIES1	documented	SAFFRON
 interior	mr-psychic-house	1	Mr. Psychic’s house	MUSIC_CITIES1	documented	MR_PSYCHICS_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L186
 interior	underground-7	1	Underground Path · Route 7	MUSIC_CITIES1	documented	UNDERGROUND_PATH_ROUTE_7	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L80
 interior	underground-7	2	Underground Path · Route 7	MUSIC_ROUTES1	documented	UNDERGROUND_PATH_WEST_EAST	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L124
-interior	center-lavender	1	SloppyMon Center	MUSIC_POKECENTER	documented	LAVENDER_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L144
-interior	mart-lavender	1	Sloppy Mart	MUSIC_POKECENTER	documented	LAVENDER_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L153
-interior	tower	1	Memorial hall	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L145
-interior	tower	2	Rival’s gallery	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L146
-interior	tower	3	Rows of stone	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L147
-interior	tower	4	Offering gallery	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_4F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L148
-interior	tower	5	Purified zone	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_5F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L149
-interior	tower	6	The last stair	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_6F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L150
-interior	tower	7	Summit memorial	MUSIC_POKEMON_TOWER	documented	POKEMON_TOWER_7F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L151
+interior	center-lavender	1	SloppyMon Center	MUSIC_CENTER	documented	LAVENDER_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L144
+interior	mart-lavender	1	Sloppy Mart	MUSIC_CENTER	documented	LAVENDER_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L153
+interior	tower	1	Memorial hall	MUSIC_TOWER	documented	POKEMON_TOWER_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L145
+interior	tower	2	Rival’s gallery	MUSIC_TOWER	documented	POKEMON_TOWER_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L146
+interior	tower	3	Rows of stone	MUSIC_TOWER	documented	POKEMON_TOWER_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L147
+interior	tower	4	Offering gallery	MUSIC_TOWER	documented	POKEMON_TOWER_4F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L148
+interior	tower	5	Purified zone	MUSIC_TOWER	documented	POKEMON_TOWER_5F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L149
+interior	tower	6	The last stair	MUSIC_TOWER	documented	POKEMON_TOWER_6F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L150
+interior	tower	7	Summit memorial	MUSIC_TOWER	documented	POKEMON_TOWER_7F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L151
 interior	lavender-home	1	House of Memories	MUSIC_LAVENDER	documented	MR_FUJIS_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L152
 interior	lavender-name-rater	1	The Name Rater’s house	MUSIC_CITIES2	documented	NAME_RATERS_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L232
 interior	lavender-cubone-house	1	The Cubone house	MUSIC_LAVENDER	documented	LAVENDER_CUBONE_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L154
@@ -133,8 +133,8 @@ interior	underground-8	1	Underground Path · Route 8	MUSIC_CITIES1	documented	UN
 interior	underground-8	2	Underground Path · Route 8	MUSIC_ROUTES1	documented	UNDERGROUND_PATH_WEST_EAST	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L124
 interior	route12-super-rod	1	The Super Rod angler’s house	MUSIC_CELADON	documented	ROUTE_12_SUPER_ROD_HOUSE	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L192
 interior	gym-cinnabar	1	Cinnabar Gym	MUSIC_GYM	documented	CINNABAR_GYM	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L169
-interior	center-cinnabar	1	SloppyMon Center	MUSIC_POKECENTER	documented	CINNABAR_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L174
-interior	mart-cinnabar	1	Sloppy Mart	MUSIC_POKECENTER	documented	CINNABAR_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L175
+interior	center-cinnabar	1	SloppyMon Center	MUSIC_CENTER	documented	CINNABAR_POKECENTER	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L174
+interior	mart-cinnabar	1	Sloppy Mart	MUSIC_CENTER	documented	CINNABAR_MART	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L175
 interior	mansion	1	SloppyMon Mansion	MUSIC_CINNABAR_MANSION	documented cue across compressed floors	POKEMON_MANSION_1F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L168
 interior	mansion	2	SloppyMon Mansion	MUSIC_CINNABAR_MANSION	documented cue across compressed floors	POKEMON_MANSION_2F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L217
 interior	mansion	3	SloppyMon Mansion	MUSIC_CINNABAR_MANSION	documented cue across compressed floors	POKEMON_MANSION_3F	https://github.com/pret/pokeyellow/blob/b452f2ab07185075140061c5084ab866d5e4a794/data/maps/songs.asm#L218

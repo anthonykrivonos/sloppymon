@@ -82,7 +82,7 @@ test('songs that end, end: the lengths of the jingles in frames', () => {
   expect(end('SFX_HEALING_MACHINE').end).toBe(10);
   // The flute plays on music channel 3 after all music was stopped, which leaves tempo 256;
   // its last twelve sixteenths are a rest.
-  expect(end('SFX_POKEFLUTE')).toEqual({ loops: false, end: 576, lastSound: 432 });
+  expect(end('SFX_FLUTE')).toEqual({ loops: false, end: 576, lastSound: 432 });
 });
 
 const song = (channels) => ({ id: 'test', channels: channels.map(([chan, list]) => flattenChannel(Uint8Array.from(list), 0, chan)) });

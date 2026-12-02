@@ -15,12 +15,12 @@ MUSIC_ROUTES4	route.11	yes	routed in base adaptation
 MUSIC_DUNGEON1	dungeon.hideout	yes	routed in base adaptation
 MUSIC_DUNGEON2	dungeon.forest	yes	routed in base adaptation
 MUSIC_DUNGEON3	dungeon.moon	yes	routed in base adaptation
-MUSIC_POKECENTER	room.center, room.mart	yes	routed in base adaptation
+MUSIC_CENTER	room.center, room.mart	yes	routed in base adaptation
 MUSIC_GYM	room.gym	yes	routed in base adaptation
 MUSIC_OAKS_LAB	room.oak-lab	yes	routed in base adaptation
 MUSIC_SILPH_CO	room.silph	yes	routed in base adaptation
 MUSIC_GAME_CORNER	room.game-corner	yes	routed in base adaptation
-MUSIC_POKEMON_TOWER	room.tower	yes	routed in base adaptation
+MUSIC_TOWER	room.tower	yes	routed in base adaptation
 MUSIC_CINNABAR_MANSION	room.mansion	yes	routed in base adaptation
 MUSIC_SAFARI_ZONE	area.safari, event.evolution	yes	routed in base adaptation
 MUSIC_SS_ANNE	area.ss-anne	yes	routed in base adaptation
@@ -47,7 +47,7 @@ SFX_CAUGHT_MON	event.caught	no	routed in base adaptation
 SFX_DEX_PAGE_ADDED	event.dex-page	no	routed in base adaptation
 SFX_LEVEL_UP	event.level	no	routed in base adaptation
 YELLOW_BADGE_POOF_CH2	event.badge-poof	no	routed in base adaptation
-SFX_POKEFLUTE	event.flute	no	routed in base adaptation
+SFX_FLUTE	event.flute	no	routed in base adaptation
 MUSIC_YELLOW_INTRO	intro.yellow	no	reserved for absent scripted mode
 MUSIC_CREDITS	ending.credits	no	reserved for absent scripted mode
 MUSIC_BIKE_RIDING	travel.bicycle	yes	reserved for absent scripted mode

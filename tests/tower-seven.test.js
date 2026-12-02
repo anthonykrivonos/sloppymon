@@ -114,7 +114,7 @@ test('seven different geometry AND collision plans; every reciprocal staircase, 
       expect(Math.hypot(x.arrive.x - other.x, x.arrive.z - other.z)).toBeLessThan(1.2);
     }
     expect(!!room(n).exit).toBe(n === 1);
-    expect(mapCue(null, tower, n)).toBe('MUSIC_POKEMON_TOWER');
+    expect(mapCue(null, tower, n)).toBe('MUSIC_TOWER');
   }
   expect(
     fs.slice(0, 6).map((r) => {

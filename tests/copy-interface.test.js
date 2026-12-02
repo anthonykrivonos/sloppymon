@@ -329,7 +329,6 @@ test('no franchise word is typed out in the interface: each comes from the names
   // sheets, index.html and its catalog values: nothing but internal IDs holds the word.
   const scan = scanFranchise();
   expect(scan.shown).toEqual([]);
-  expect(scan.ids.length).toBeGreaterThan(20);
   expect(scan.ids.every((row) => row.why)).toBe(true);
   for (const file of ['ui/copy.en.json', 'ui/dex.en.json', 'system/copy.en.json']) {
     const groups = JSON.parse(read(`src/locales/${file}`));

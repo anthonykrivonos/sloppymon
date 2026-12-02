@@ -471,9 +471,9 @@ async function fieldStory() {
     g().battle?.opponentId === 'snorlax-route12' && g().battle?.enemy.level === 30,
     'No Route 12 static encounter',
   );
-  await merged?.fresh('Route 12 wake','event','SFX_POKEFLUTE');
+  await merged?.fresh('Route 12 wake','event','SFX_FLUTE');
   await load();
-  merged?.resumed('Route 12 wake','SFX_POKEFLUTE');
+  merged?.resumed('Route 12 wake','SFX_FLUTE');
   pass(
     'Route 12: inspect leaves it sleeping; Bag → Sloppy Flute → Use starts a Lv.30 encounter; reload resumes it',
   );
@@ -535,7 +535,7 @@ async function legacy() {
     g().battle?.opponentId === 'snorlax' && g().battle.enemy.level === 30,
     'Old owner could not use the Flute without replaying rescue',
   );
-  await merged?.fresh('Route 16 wake','event','SFX_POKEFLUTE');
+  await merged?.fresh('Route 16 wake','event','SFX_FLUTE');
   hit('run');
   await until(() => d().mode !== 'battle' && vis(doc().querySelector('.pk-talk')), 'retreat');
   await dismiss();

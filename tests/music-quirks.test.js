@@ -74,7 +74,7 @@ test('battle and encounter songs stay tight: no swing, no missed beats, at most 
     for (const q of quirksOf(id)) if (q[0] === 'lean') expect(q[1] > 0 && q[1] <= 4, id).toBe(true);
   }
   // Lavender and the Tower are bent in pitch and slowed, never made to stumble.
-  for (const id of ['MUSIC_LAVENDER', 'MUSIC_POKEMON_TOWER'])
+  for (const id of ['MUSIC_LAVENDER', 'MUSIC_TOWER'])
     expect(quirksOf(id).map((q) => q[0]).sort()).toEqual(['lean', 'sag', 'wobble']);
 });
 

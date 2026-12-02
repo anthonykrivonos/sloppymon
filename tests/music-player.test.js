@@ -69,7 +69,7 @@ test('the lengths of the cues that end come from the songs themselves', () => {
   // One ball of the machine every 30 frames, as the game spaces them.
   expect(cueSeconds('SFX_HEALING_MACHINE')).toBeCloseTo(30 / FRAME_RATE, 6);
   // The flute's trailing rest is not waited for.
-  expect(cueSeconds('SFX_POKEFLUTE')).toBeCloseTo(432 / FRAME_RATE, 6);
+  expect(cueSeconds('SFX_FLUTE')).toBeCloseTo(432 / FRAME_RATE, 6);
   expect(cueSeconds('MUSIC_PALLET_TOWN')).toBe(Infinity);
   for (const [id, cue] of Object.entries(CUES)) expect(Number.isFinite(cueSeconds(id)), id).toBe(!cue.loop);
 });
@@ -87,7 +87,7 @@ test('a heal: one machine sound per ball, the healed jingle once, the bed silent
   expect(music.status().bgm).toBeNull();
   run(135 / FRAME_RATE);
   expect(music.status().event).toBeNull();
-  expect(music.status().bgm).toEqual({ id: 'MUSIC_POKECENTER', source: 'yellow', started: true });
+  expect(music.status().bgm).toEqual({ id: 'MUSIC_CENTER', source: 'yellow', started: true });
   const events = music.status().recent.filter((c) => c.lane === 'event').map((c) => c.id);
   expect(events).toEqual(['SFX_HEALING_MACHINE', 'SFX_HEALING_MACHINE', 'SFX_HEALING_MACHINE', 'MUSIC_PKMN_HEALED', null]);
 });

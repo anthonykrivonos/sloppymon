@@ -29,8 +29,8 @@ Source: the map song table of the reference (`data/maps/songs.asm`). Prefix each
 | Routes 1 and 2; 24 and 25 | `ROUTES1`; `ROUTES2` | |
 | Routes 3 to 10 and 16 to 22; 11 to 15; 23 | `ROUTES3`; `ROUTES4`; `INDIGO_PLATEAU` | Dry Route 20 is not a cave. |
 | Forest; Mt. Moon, Rock Tunnel, Victory Road; Power Plant, Cerulean Cave, the Hideout | `DUNGEON2`; `DUNGEON3`; `DUNGEON1` | The open-air passes of this game stand for the original dungeons. Safari Zone grounds use `SAFARI_ZONE`. |
-| Center, Mart, department store; gyms; Oak's Lab | `POKECENTER`; `GYM`; `OAKS_LAB` | A gym's map song is not the leader's battle song. The League's Center and hall use `INDIGO_PLATEAU`. |
-| Game Corner and its cellar; Tower; Silph Co.; the Mansion on Cinnabar | `GAME_CORNER` and `DUNGEON1`; `POKEMON_TOWER`; `SILPH_CO`; `CINNABAR_MANSION` | The prize exchange and Celadon Mansion use `CELADON`; Cinnabar's fossil lab uses `CINNABAR`. |
+| Center, Mart, department store; gyms; Oak's Lab | `CENTER`; `GYM`; `OAKS_LAB` | A gym's map song is not the leader's battle song. The League's Center and hall use `INDIGO_PLATEAU`. |
+| Game Corner and its cellar; Tower; Silph Co.; the Mansion on Cinnabar | `GAME_CORNER` and `DUNGEON1`; `TOWER`; `SILPH_CO`; `CINNABAR_MANSION` | The prize exchange and Celadon Mansion use `CELADON`; Cinnabar's fossil lab uses `CINNABAR`. |
 | Underground Path entrance and passage; Day Care; Dojo | `CITIES1` and `ROUTES1`; `CITIES1`; `CITIES1` | Taking the stairs changes the song. |
 | Houses | Usually their town | Exceptions in the table: Cerulean badge house `CITIES1`; Lavender Name Rater and Vermilion Old Rod house `CITIES2`; Route 12 Super Rod house `CELADON`; the Warden's house `CITIES2`. |
 | The gangway of the S.S. Anne; on the water | `SS_ANNE`; `SURFING` | Surfing follows the actual surfboard state, not every route with water. |
@@ -49,7 +49,7 @@ Source: the map song table of the reference (`data/maps/songs.asm`). Prefix each
 | Treatment at a Center; rest at home | `SFX_HEALING_MACHINE` once per party member, then `MUSIC_PKMN_HEALED`; at home the jingle alone | The bed is silent meanwhile and restarts for the current place. Potions and the League's rest play neither. |
 | Badges | `SFX_LEVEL_UP` (Brock, Giovanni); `YELLOW_BADGE_POOF_CH2` (Sabrina, Blaine); nothing extra for the other four | As the original texts do. `YELLOW_BADGE_POOF_CH2` is this project's ID for the noise half of the ball poof. |
 | Parcel, register, ticket, fossil, flute; gifts and found items | `SFX_GET_KEY_ITEM`; `SFX_GET_ITEM_1` | Decided by the actual reward, not by the kind of item. |
-| The captain's gift; waking the sleeper | `MUSIC_PKMN_HEALED` then `SFX_GET_KEY_ITEM`; `SFX_POKEFLUTE`, then the wild song | |
+| The captain's gift; waking the sleeper | `MUSIC_PKMN_HEALED` then `SFX_GET_KEY_ITEM`; `SFX_FLUTE`, then the wild song | |
 | Champion beaten | `DEFEATED_GYM_LEADER`, then `HALL_OF_FAME` for the record | |
 | Evolution | `SAFARI_ZONE` | As in the original evolution scene. |
 

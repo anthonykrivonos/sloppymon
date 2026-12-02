@@ -29,9 +29,11 @@ const JINGLES = [
   ['SFX_CAUGHT_MON', 'SFX_Caught_Mon', 'audio/sfx/caught_mon.asm'],
   ['SFX_DEX_PAGE_ADDED', 'SFX_Dex_Page_Added', 'audio/sfx/dex_page_added.asm'],
   ['SFX_LEVEL_UP', 'SFX_Level_Up', 'audio/sfx/level_up.asm'],
-  ['SFX_POKEFLUTE', 'SFX_Pokeflute', 'audio/sfx/pokeflute.asm'],
+  ['SFX_FLUTE', 'SFX_Pokeflute', 'audio/sfx/pokeflute.asm'],
   ['YELLOW_BADGE_POOF_CH2', 'SFX_Ball_Poof', 'audio/sfx/ball_poof.asm', [8]],
 ];
+// Where this project's cue ID differs from the constant of the disassembly: its constant → ours.
+const OURS = { MUSIC_POKECENTER: 'MUSIC_CENTER', MUSIC_POKEMON_TOWER: 'MUSIC_TOWER' };
 // Songs whose data is in the ROM but which no header of Yellow points to.
 const ORPHANS = [
   ['MUSIC_INTRO_BATTLE', 'Music_IntroBattle', 'audio/music/introbattle.asm'],
@@ -211,7 +213,7 @@ export async function build(read) {
   const constants = await read('constants/music_constants.asm'),
     cueOf = Object.create(null);
   for (const [, id, label] of table(constants, /^\s*music_const\s+(\w+),\s*(\w+)/gm, 'music_constants'))
-    cueOf[label] = id;
+    cueOf[label] = OURS[id] ?? id;
   // Which file defines which label: the include list of audio.asm names every music file.
   const includes = table(await read('audio.asm'), /^INCLUDE "(audio\/music\/[\w]+\.asm)"/gm, 'audio.asm').map((m) => m[1]);
   const files = Object.create(null),

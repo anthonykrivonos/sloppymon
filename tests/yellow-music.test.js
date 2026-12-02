@@ -81,8 +81,8 @@ test('every enterable address/floor resolves, including original map-table excep
     OAKS_LAB: ['oak-lab'],
     PALLET_TOWN: ['home', 'rival-home'],
     SILPH_CO: ['silph'],
-    POKEMON_TOWER: ['tower'],
-    POKECENTER: ['department', 'mart-viridian', 'center-cerulean'],
+    TOWER: ['tower'],
+    CENTER: ['department', 'mart-viridian', 'center-cerulean'],
   };
   for (const [cue, ids] of Object.entries(exceptions))
     for (const id of ids) {

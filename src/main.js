@@ -605,7 +605,7 @@ function enterBattle(text, toward, fresh = true) {
   if (fresh) {
     const meet = encounterCue(game.battle, trainerFor(game.battle.opponentId)?.role);
     if (meet) sound.music.previewUntilInput(meet);
-    if (waking) sound.music.events(['SFX_POKEFLUTE']);
+    if (waking) sound.music.events(['SFX_FLUTE']);
   }
   sound.music.select(stagedBattleMusic);
   keys.clear();

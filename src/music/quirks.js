@@ -277,7 +277,7 @@ const OPS = {
 /** Song → its quirks. Every imported song has an entry of its own. */
 export const QUIRKS = Object.freeze({
   MUSIC_PALLET_TOWN: [['slide', 'lead', 72, -200, 7], ['droop', 'lead', -350, 22]],
-  MUSIC_POKECENTER: [['swing', 48, 6], ['tick', 'block', 96, 48]],
+  MUSIC_CENTER: [['swing', 48, 6], ['tick', 'block', 96, 48]],
   MUSIC_GYM: [['oops', 'lead', 6, 1, 72], ['kazoo', 'harmony', 0]],
   MUSIC_CITIES1: [['wobble', 'lead', 96, 45, 5.5], ['miss', 3072, 2976, 96]],
   MUSIC_CITIES2: [['hiccup', 'lead', 5, 12, 24], ['lean', -3]],
@@ -316,7 +316,7 @@ export const QUIRKS = Object.freeze({
   MUSIC_DUNGEON2: [['wobble', 'lead', 48, 40, 4], ['hiccup', 'harmony', 8, 12, 48]],
   MUSIC_DUNGEON3: [['slide', 'lead', 72, -150, 6], ['sag', 'lead', 96, -80, 24]],
   MUSIC_CINNABAR_MANSION: [['kazoo', 'harmony', 0], ['oops', 'lead', 7, 1, 48]],
-  MUSIC_POKEMON_TOWER: [['wobble', 'lead', 96, 60, 3.8], ['sag', 'harmony', 84, -60, 24], ['lean', -2]],
+  MUSIC_TOWER: [['wobble', 'lead', 96, 60, 3.8], ['sag', 'harmony', 84, -60, 24], ['lean', -2]],
   MUSIC_SILPH_CO: [['kazoo', 'lead', 0], ['tick', 'block', 48, 24]],
   MUSIC_MEET_EVIL_TRAINER: [['wobble', 'lead', 48, 45, 7], ['walk', 'harmony', 1]],
   MUSIC_MEET_FEMALE_TRAINER: [['hiccup', 'lead', 3, 12, 24], ['kazoo', 'harmony', 0]],
@@ -333,7 +333,7 @@ export const QUIRKS = Object.freeze({
   SFX_CAUGHT_MON: [['droop', 'lead', -250, 20]],
   SFX_DEX_PAGE_ADDED: [['kazoo', 'lead', 0], ['tune', 'lead', -100]],
   SFX_LEVEL_UP: [['wobble', 'lead', 48, 60, 8], ['slide', 'harmony', 48, -200, 5]],
-  SFX_POKEFLUTE: [['wobble', 'bass', 48, 50, 4.2], ['oops', 'bass', 6, 1, 24]],
+  SFX_FLUTE: [['wobble', 'bass', 48, 50, 4.2], ['oops', 'bass', 6, 1, 24]],
   YELLOW_BADGE_POOF_CH2: [['rattle']],
   // The alternate entries are the same songs: they keep the quirks of the song they start.
   YELLOW_RIVAL_ALTERNATE_START: 'MUSIC_MEET_RIVAL',

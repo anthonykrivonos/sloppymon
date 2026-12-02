@@ -256,7 +256,7 @@
       step(3);
       await cue('taking stairs into tunnel', 'MUSIC_ROUTES1');
       await load('room=center-viridian&rx=0&rz=-1.40');
-      await cue('Center interior', 'MUSIC_POKECENTER');
+      await cue('Center interior', 'MUSIC_CENTER');
       await interact('center-viridian');
       // The offer's rows appear in the shared choice window once its question is printed.
       const heal = () => doc().querySelector('.pk-service .pk-talk-choices:not([hidden]) [data-fu=service][data-val=heal]');
@@ -273,7 +273,7 @@
       await until(() => played('MUSIC_PKMN_HEALED', 'event'), 'healing after machine');
       check('healing interrupts map', null, diag().music.bgm);
       await until(() => !diag().music.event, 'healing ends');
-      await cue('healing resumes Center', 'MUSIC_POKECENTER');
+      await cue('healing resumes Center', 'MUSIC_CENTER');
       const times = (id) => diag().music.recent.filter((c) => c.lane === 'event' && c.id === id).length;
       check('one machine sound for the one party member, the healed jingle once', [1, 1], [times('SFX_HEALING_MACHINE'), times('MUSIC_PKMN_HEALED')]);
       await load('x=-42&z=41');
