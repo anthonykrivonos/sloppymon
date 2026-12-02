@@ -12,3 +12,15 @@ src/interface.js	text	.pk-photo button	CSS selector of the photo-mode button
 src/specimen.js	decl	ordered	species IDs in register order, split into a list; never shown
 src/specimen.js	text	.sp-view small	CSS selector
 src/specimen.js	text	.sp-meta span	CSS selector
+src/opening.js	text	.pro-foot span	CSS selector
+src/navigation.js	decl	waypoint	nothing in the game calls waypoint(); its destination names are never shown
+src/art/scenery/lettering.js	text	Inscription:	prefix of a mesh name, for the scene inspector only
+src/art/actors/hero/groom.js	text	Red · cut hair	material name
+src/art/actors/hero/groom.js	text	Red · hair fibres	texture name
+src/art/actors/hero/groom.js	text	Red · strand relief	texture name
+src/render/lodge-detail.js	text	Kanto · measured headwall and plantable shelves	texture name
+src/render/lodge-detail.js	text	Kanto · local terrain horizon angles	texture name
+src/render/range-relief.js	text	Kanto · rock and wooded slopes	texture name
+src/render/range-relief.js	text	Kanto · surveyed ridge normals	texture name
+src/landscape.js	text	Kanto · high range	mesh name
+src/render/field-batches.js	text	Planting	prefix of a mesh name

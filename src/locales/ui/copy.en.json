@@ -28,7 +28,16 @@
     "pp": "PP"
   },
   "opening": {
-    "wildPikachu": "Wild $t(names:species.pikachu)"
+    "wildPikachu": "Wild $t(names:species.pikachu)",
+    "areaGrass": "$t(names:places.palletTown) · Northern grass",
+    "oakWarning": "Hold on a moment. You haven’t a $t(names:terms.pokemon) to protect you out here. Come back from the grass.",
+    "areaRoute1": "$t(names:places.palletTown) · At the edge of $t(names:places.route1)",
+    "oakCatch": "The grass shakes. A $t(names:species.pikachu) darts toward you! $t(names:people.oak) throws one $t(names:terms.pokeBall) and catches it. He takes you back to his laboratory.",
+    "labelStory": "$t(names:terms.sloppymon) · $t(names:people.oak) at the northern grass",
+    "labelPreview": "$t(names:terms.sloppymon) · Northern grass preview",
+    "followOak": "Follow $t(names:people.oak) to the lab",
+    "returnToTitle": "Return to title",
+    "lookAtGrass": "Look at the grass"
   },
   "center": {
     "heal": "HEAL",
@@ -488,5 +497,17 @@
     "genericNote": "This {{types}}-type $t(names:terms.pokemon) is part of the original $t(names:terms.kanto) field register.",
     "genericNoteEvolves": "This {{types}}-type $t(names:terms.pokemon) is part of the original $t(names:terms.kanto) field register. Under the right conditions it can evolve into {{species}}.",
     "noHabitat": "Special encounter, training or evolution"
+  },
+  "relics": {
+    "helixPlaque": "Helix",
+    "domePlaque": "Dome",
+    "revival": "Revival",
+    "highVoltage": "High Voltage",
+    "survey": "Survey"
+  },
+  "scenery": {
+    "restaurant": "Restaurant",
+    "hotel": "Hotel",
+    "laboratory": "Laboratory"
   }
 }

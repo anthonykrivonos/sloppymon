@@ -27,6 +27,8 @@ import { soft, clump, ramp } from './scenery/soft.js';
 import { rivet, stratify } from './scenery/fabrication.js';
 import { fieldFigure } from './scenery/field-figures.js';
 import { letters, plaque } from './scenery/lettering.js';
+import { itemName, placeName } from '../locales/names/index.js';
+import { copy } from '../locales/ui/index.js';
 import { leafyShoot } from './scenery/foliage.js';
 import { LEAF } from './scenery/trees.js';
 import { random } from './scenery/kit.js';
@@ -156,7 +158,7 @@ function helix(g) {
     return form.done(40);
   });
   mesh(bed, curl, stock('rock', '#d7c29c', { size: 0.019, finish: 0.48 }), 0, 0.01, 0.33);
-  plaque(g, 'Helix', -0.62, 0.84, 0.26, 0.42, 0.14, '#62594b');
+  plaque(g, copy('relics.helixPlaque'), -0.62, 0.84, 0.26, 0.42, 0.14, '#62594b');
   rock(bed, '#aa8864', -0.39, -0.32, 0.19, 0.14, 0.1, 0.12);
 }
 function dome(g) {
@@ -168,7 +170,7 @@ function dome(g) {
       w = 0.21 + i * 0.052;
     ball(bed, i % 2 ? '#bd955f' : '#d9ad70', 0, y, 0.36, w, 0.125, 0.08);
   }
-  plaque(g, 'Dome', -0.62, 0.84, 0.26, 0.42, 0.14, '#62594b');
+  plaque(g, copy('relics.domePlaque'), -0.62, 0.84, 0.26, 0.42, 0.14, '#62594b');
   const cap = ball(bed, '#ddb473', 0, 0.15, 0.34, 0.49, 0.32, 0.15);
   cap.rotation.z = 0.035;
   for (const side of [-1, 1]) {
@@ -241,7 +243,7 @@ function amberCase(g) {
   );
   for (let s of [-1, 1]) beam(g, brass, [s * 0.38, 0.97, 0.11], [s * 0.31, 1.1, 0.12], 0.038);
   box(g, ivory, 0.31, 0.991, 0.26, 0.32, 0.029, 0.115);
-  plaque(g, 'Old Amber', 0, 0.58, 0.239, 0.55, 0.18, '#665b42');
+  plaque(g, itemName('amber'), 0, 0.58, 0.239, 0.55, 0.18, '#665b42');
   for (const x of [-0.42, 0.42]) rivet(g, x, 0.88, 0.414, 0.021);
 }
 function revival(g) {
@@ -291,7 +293,7 @@ function revival(g) {
     );
     m.rotation.z = -a;
   }
-  letters(g, 'Revival', -0.24, 0.71, 0.524, 0.58, 0.079, ink);
+  letters(g, copy('relics.revival'), -0.24, 0.71, 0.524, 0.58, 0.079, ink);
   disc(g, red, -0.47, 0.52, 0.539, 0.092, 0.045);
   disc(g, teal, -0.24, 0.52, 0.538, 0.067, 0.045);
 }
@@ -482,7 +484,7 @@ function poster(g) {
     box(g, navy, x, 1.33, 0.211, 0.27, 0.46, 0.029);
     icon(g, i === 1 ? 'star' : 'diamond', i === 1 ? brass : '#e8b6a1', x, 1.33, 0.234, 0.21);
   }
-  letters(g, 'Game Corner', 0, 1.79, 0.205, 0.96, 0.105, ivory);
+  letters(g, placeName('Game Corner'), 0, 1.79, 0.205, 0.96, 0.105, ivory);
   for (const x of [-0.57, 0.57]) for (const y of [0.82, 1.87]) rivet(g, x, y, 0.181, 0.023);
   box(g, ink, 0.43, 0.847, 0.176, 0.28, 0.17, 0.049);
   const corner = stamp(
@@ -604,7 +606,7 @@ function conductor(g) {
   zig.rotation.y = -0.1;
   box(g, slate, 0, 0.338, 0.43, 0.61, 0.061, 0.2);
   for (const s of [-1, 1]) rivet(g, s * 0.46, 0.316, -0.17, 0.037, copper, 'up');
-  plaque(g, 'High Voltage', 0, 0.248, 0.563, 0.66, 0.128, '#635d43');
+  plaque(g, copy('relics.highVoltage'), 0, 0.248, 0.563, 0.66, 0.128, '#635d43');
 }
 function icewing(g) {
   base(g, '#74959e', 0.95, 0.19, 0.64);
@@ -765,7 +767,7 @@ function caveSeal(g) {
   for (const y of [0.25, 0.85]) cyl(hatch, edge, 0, y, 0.03, 0.044, 0.18, 10);
   for (let i = 0; i < 3; i++)
     box(g, stock('stone', '#817e73'), 0, 0.045 + i * 0.036, 0.91 - i * 0.21, 1.16, 0.09, 0.24);
-  plaque(hatch, 'Survey', 0.47, 0.74, 0.047, 0.46, 0.13, '#a99b75');
+  plaque(hatch, copy('relics.survey'), 0.47, 0.74, 0.047, 0.46, 0.13, '#a99b75');
 }
 const exhibitStock = {
   helix: 'rock',

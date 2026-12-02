@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { stock } from './stock.js';
 import { plaque, letters, titleOf } from './lettering.js';
+import { placeName } from '../../locales/names/index.js';
+import { copy } from '../../locales/ui/index.js';
 import {
   PI,
   cache,
@@ -362,7 +364,7 @@ const kinds = {
     const c = o.override ? o.roof : '#528d80',
       k = store(g, o, { w: 9, d: 7, color: c, roof: 'hip' });
     roundSign(k.f, 0, k.h + 0.62, 0.34, 0.86, c, null);
-    plaque(k.f, titleOf(o) || 'Bike Shop', 0, 2.97, 0.735, 2.75, 0.29, '#375b56', 0.4);
+    plaque(k.f, titleOf(o) || placeName('Bike Shop'), 0, 2.97, 0.735, 2.75, 0.29, '#375b56', 0.4);
     const from = k.f.children.length;
     bicycle(k.f, 0, k.h + 0.66, 0.475, 0.92, white);
     litFrom(k.f, from, 0.7);
@@ -371,7 +373,7 @@ const kinds = {
     const c = o.override ? o.roof : '#b65743',
       k = store(g, o, { w: 9, d: 7, color: c, roof: 'hip', wall: '#fff6e0' });
     roundSign(k.f, 0, k.h + 0.6, 0.34, 0.8, c, null);
-    plaque(k.f, titleOf(o) || 'Restaurant', 0, 2.97, 0.735, 2.75, 0.29, '#67403b', 0.4);
+    plaque(k.f, titleOf(o) || copy('scenery.restaurant'), 0, 2.97, 0.735, 2.75, 0.29, '#67403b', 0.4);
     lit(icon(k.f, 'bowl', white, 0, k.h + 0.44, 0.47, 0.72), 0.7);
     // Three wisps of steam over the bowl.
     for (const [i, x] of [-0.24, 0, 0.24].entries())
@@ -394,7 +396,7 @@ const kinds = {
     const c = o.override ? o.roof : '#bb9049',
       k = store(g, o, { w: 7, d: 6, h: 3.5, color: c });
     roundSign(k.f, 0, k.h + 0.5, 0.34, 0.7, '#a64b65', 'star', '#debf72');
-    plaque(k.f, titleOf(o) || 'Prize Exchange', 0, 2.96, 0.735, 2.77, 0.29, '#674d32', 0.4);
+    plaque(k.f, titleOf(o) || placeName('Prize Exchange'), 0, 2.96, 0.735, 2.77, 0.29, '#674d32', 0.4);
   },
   gamecorner: (g, o) => {
     const c = o.override ? o.roof : '#a64b65',
@@ -405,7 +407,7 @@ const kinds = {
     slab(group(k.f, 0, 0, 0.36), white, 0, k.h - 0.1, 0, 6.6, 1.5, 0.34, 0.16);
     box(k.f, '#57405f', 0, k.h + 0.65, 0.54, 6.2, 1.12, 0.04);
     for (const sx of [-1, 1]) icon(k.f, 'star', gold, sx * 2.7, k.h + 0.65, 0.57, 0.43);
-    letters(k.f, titleOf(o) || 'Game Corner', 0, k.h + 0.65, 0.572, 4.8, 0.52, '#ffe7b2');
+    letters(k.f, titleOf(o) || placeName('Game Corner'), 0, k.h + 0.65, 0.572, 4.8, 0.52, '#ffe7b2');
     for (let i = 0; i < 12; i++)
       for (const y of [-0.66, 0.66])
         icon(k.f, 'diamond', gold, -3.02 + i * 0.55, k.h + 0.65 + y, 0.565, 0.17);
@@ -428,7 +430,7 @@ const kinds = {
     door(f, 0, 1.8, 2.5, { frame: trim, wood: '#b5683a', sash: white, glazed: true, double: true });
     steps(f, 0, 2.3, STEP, 2, 0.3);
     portico(f, 0, 3.2, 3.1, 0.6, c, trim, false);
-    plaque(f, titleOf(o) || 'Celadon Mansion', 0, 3.13, 0.75, 3.0, 0.28, '#4b5042');
+    plaque(f, titleOf(o) || placeName('Celadon Mansion'), 0, 3.13, 0.75, 3.0, 0.28, '#4b5042');
     for (const sx of [-1, 1]) pane(f, sx * 3.1, 2.0, 1.5, 1.2, { frame: trim, sash: white });
     for (const i of [1, 2, 3]) {
       pane(ff[i], -2.0, 2.0, 1.4, 1.2, { frame: trim, sash: white });
@@ -467,7 +469,7 @@ const kinds = {
     door(f, 0, 1.9, 2.5, { frame: trim, wood: '#eef3f5', sash: white, glazed: true, double: true });
     steps(f, 0, 2.4, STONE, 2, 0.3);
     portico(f, 0, 3.6, 3.15, 0.75, c, white, false);
-    plaque(f, titleOf(o) || 'Hotel', 0, 3.17, 0.867, 3.15, 0.28, '#334c65', 0.34);
+    plaque(f, titleOf(o) || copy('scenery.hotel'), 0, 3.17, 0.867, 3.15, 0.28, '#334c65', 0.34);
     for (let k = 0; k < 3; k++) {
       const y = 2.05 + k * 2.5;
       for (const [i, face] of ff.entries())
@@ -495,7 +497,7 @@ const kinds = {
     box(k.f, c, 0, 3.16, 0.46, 3.4, 0.16, 0.95);
     box(k.f, white, 0, 3.06, 0.48, 3.52, 0.08, 1.0);
     roundSign(k.f, 0, k.h + 0.7, 0.3, 0.8, c, 'flask');
-    plaque(k.f, titleOf(o) || 'Pokémon Lab', 0, 3.11, 0.968, 3.32, 0.26, '#354d60', 0.34);
+    plaque(k.f, titleOf(o) || placeName('Pokémon Lab'), 0, 3.11, 0.968, 3.32, 0.26, '#354d60', 0.34);
     // Skylights and a dish on the roof.
     for (const x of [-3.4, -1.7, 1.7, 3.4])
       lit(box(g, stock('glass', '#8fd6f2'), x, k.h + 0.62, -0.6, 1.2, 0.1, 2.6), 0.6);

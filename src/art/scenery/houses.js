@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { stock } from './stock.js';
 import { plaque, letters, titleOf } from './lettering.js';
+import { placeName } from '../../locales/names/index.js';
+import { copy } from '../../locales/ui/index.js';
 import {
   PI,
   TAU,
@@ -214,7 +216,7 @@ export function lab(g, o) {
   door(f, entry, 1.79, 2.62, { wood: '#3f8f86', sash: cream, glazed: true, double: true });
   steps(f, entry, 2.14, '#d0cdc2', 2, 0.31);
   portico(f, entry, 2.77, 3.15, 0.75, roofC, constTrim, true);
-  plaque(f, titleOf(o) || 'Laboratory', entry, 3.08, 0.89, 2.63, 0.27, '#334842', 0.35);
+  plaque(f, titleOf(o) || copy('scenery.laboratory'), entry, 3.08, 0.89, 2.63, 0.27, '#334842', 0.35);
   for (const xx of [-2.71, 0, 2.71])
     pane(ba, xx, 2.15, 1.5, 1.28, { frame: constTrim, sash: cream });
   for (const fa of [le, ri])
@@ -303,7 +305,7 @@ export function service(g, kind, o) {
     // A red canopy over the doors, and above it the half-round sign with the Poké Ball.
     box(f, color, 0, 3.12, 0.46, 3.3, 0.16, 0.95);
     box(f, white, 0, 3.02, 0.48, 3.42, 0.08, 1.0);
-    plaque(f, titleOf(o) || 'Pokémon Center', 0, 3.09, 0.959, 3.16, 0.28, '#783a31', 0.65);
+    plaque(f, titleOf(o) || placeName('Pokémon Center'), 0, 3.09, 0.959, 3.16, 0.28, '#783a31', 0.65);
     const sign = f.children.length;
     vault(group(f, 0, h + 0.16, 0.3, PI / 2), 0, 0, 0, 0.3, 3.5, 1.72, color);
     vault(group(f, 0, h + 0.16, 0.34, PI / 2), 0, 0, 0, 0.3, 3.06, 1.5, white);
@@ -332,7 +334,7 @@ export function service(g, kind, o) {
     slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
     box(f, color, 0, h + 0.17, 0.46, 3.0, 0.72, 0.04);
     fieldBall(f, -0.95, h + 0.17, 0.44, 0.26, white, MART_BLUE);
-    letters(f, titleOf(o) || 'Poké Mart', 0.32, h + 0.17, 0.5, 1.97, 0.32);
+    letters(f, titleOf(o) || placeName('Poké Mart'), 0.32, h + 0.17, 0.5, 1.97, 0.32);
     litFrom(f, sign, 0.7);
     // Two wrapped parcels by the door.
     for (let i = 0; i < 2; i++) {
