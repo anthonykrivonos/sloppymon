@@ -3,31 +3,32 @@
 import { SPECIES } from './core/content.js';
 import { temperaments, knownTemperament } from './core/temperament.js';
 import { routes, towns } from './atlas.js';
+import { copy } from './locales/world/index.js';
 
 export const trailQuestions = Object.freeze({
   Bold: {
     action: 'chase',
-    title: 'The pursuit',
-    verb: 'gave chase',
-    hint: 'On Route 1, watch the grass at the bend south of Viridian. Leave yourself room to sprint.',
+    title: copy('trailSurvey.boldTitle'),
+    verb: copy('trailSurvey.boldVerb'),
+    hint: copy('trailSurvey.boldHint'),
   },
   Curious: {
     action: 'follow',
-    title: 'A few steps behind',
-    verb: 'followed at a distance',
-    hint: 'Near the Pallet end of Route 1, slow down at the verge. Give a curious resident space to follow.',
+    title: copy('trailSurvey.curiousTitle'),
+    verb: copy('trailSurvey.curiousVerb'),
+    hint: copy('trailSurvey.curiousHint'),
   },
   Timid: {
     action: 'flee',
-    title: 'Into cover',
-    verb: 'backed away',
-    hint: 'Walk near the low plants at the southern end of Viridian Forest. Watch without starting a battle.',
+    title: copy('trailSurvey.timidTitle'),
+    verb: copy('trailSurvey.timidVerb'),
+    hint: copy('trailSurvey.timidHint'),
   },
   Calm: {
     action: 'watch',
-    title: 'Standing its ground',
-    verb: 'stayed to watch',
-    hint: 'Take the western trail out of Viridian. Pause near a resident and give it time to look back.',
+    title: copy('trailSurvey.calmTitle'),
+    verb: copy('trailSurvey.calmVerb'),
+    hint: copy('trailSurvey.calmHint'),
   },
 });
 const areas = new Set([...routes, ...towns].map((r) => r.name));

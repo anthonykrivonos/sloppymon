@@ -1,6 +1,8 @@
 // New 3D decision boards, not cartridge tile maps or decoded movement tables. North is -Z.
 // Neutral track can be walked both ways. Enter any cardinal arrow and follow its direction
 // across ordinary cells; another arrow turns the rider, and an octagonal brake stops them.
+import { copy } from '../locales/world/index.js';
+
 export const CELL = 1.1;
 export const SPIN_LAYOUT = 1;
 export const DIR = Object.freeze({ N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] });
@@ -34,12 +36,12 @@ export const plans = Object.freeze({
     ],
     { entry: [11, 1], deep: [8, 1], lift: [11, 9], west: [11, 7] },
     {
-      '2,2': 'West brake',
-      '4,3': 'Inspection brake',
-      '2,9': 'Freight brake',
-      '9,3': 'Return brake',
-      '5,7': 'Relay brake',
-      '9,9': 'Lift brake',
+      '2,2': copy('spinnersBoard.b2fWestBrake'),
+      '4,3': copy('spinnersBoard.b2fInspectionBrake'),
+      '2,9': copy('spinnersBoard.b2fFreightBrake'),
+      '9,3': copy('spinnersBoard.b2fReturnBrake'),
+      '5,7': copy('spinnersBoard.b2fRelayBrake'),
+      '9,9': copy('spinnersBoard.b2fLiftBrake'),
     },
   ),
   4: board(
@@ -59,11 +61,11 @@ export const plans = Object.freeze({
     ],
     { entry: [11, 1], key: [2, 9] },
     {
-      '2,2': 'Stores alcove',
-      '9,2': 'Entry brake',
-      '4,4': 'Transfer brake',
-      '8,7': 'Loading brake',
-      '4,9': 'Key-stair brake',
+      '2,2': copy('spinnersBoard.b3fStoresAlcove'),
+      '9,2': copy('spinnersBoard.b3fEntryBrake'),
+      '4,4': copy('spinnersBoard.b3fTransferBrake'),
+      '8,7': copy('spinnersBoard.b3fLoadingBrake'),
+      '4,9': copy('spinnersBoard.b3fKeyStairBrake'),
     },
   ),
 });

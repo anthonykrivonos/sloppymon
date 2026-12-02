@@ -25,6 +25,7 @@ import { makeGroundPool } from './render/lamp-pool.js';
 import { fieldDepth, foliageView } from './render/field-batches.js';
 import { carryCrownChart, crownMaterial } from './render/canopy-material.js';
 import { surface, sceneryMaterial } from './render/surfaces.js';
+import { copy } from './locales/world/index.js';
 const box = new T.BoxGeometry(1, 1, 1);
 const materials = new Map();
 function pigment(color) {
@@ -385,7 +386,7 @@ export function createSets(scene, low) {
     if (['gym', 'lab', 'center', 'mart', 'league'].includes(b.kind)) {
       sign(
         b.kind === 'lab'
-          ? 'Oak Laboratory'
+          ? copy('setpieces.labSign')
           : b.kind === 'gym'
             ? t.name.split(' ')[0] + ' Gym'
             : b.kind === 'center'
@@ -400,7 +401,7 @@ export function createSets(scene, low) {
     }
   }
   for (const p of props) {
-    if (p.kind === 'sign') sign(p.label || 'Kanto trail', p.x, p.z, p.rot);
+    if (p.kind === 'sign') sign(p.label || copy('setpieces.trailSign'), p.x, p.z, p.rot);
     else {
       pp(p.kind, p.x, p.z, p.scale, p.rot, 0);
       // What a town plan sets down is solid: half-length, half-depth and height of each kind

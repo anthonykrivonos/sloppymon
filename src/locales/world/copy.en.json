@@ -424,5 +424,36 @@
     "liftDoorName": "Lift door",
     "liftLeaveText": "Return to the landing.",
     "liftSelect": "Select {{floor}}"
+  },
+  "spinnersBoard": {
+    "b2fWestBrake": "West brake",
+    "b2fInspectionBrake": "Inspection brake",
+    "b2fFreightBrake": "Freight brake",
+    "b2fReturnBrake": "Return brake",
+    "b2fRelayBrake": "Relay brake",
+    "b2fLiftBrake": "Lift brake",
+    "b3fStoresAlcove": "Stores alcove",
+    "b3fEntryBrake": "Entry brake",
+    "b3fTransferBrake": "Transfer brake",
+    "b3fLoadingBrake": "Loading brake",
+    "b3fKeyStairBrake": "Key-stair brake"
+  },
+  "trailSurvey": {
+    "boldTitle": "The pursuit",
+    "boldHint": "On $t(names:places.route1), watch the grass at the bend south of $t(names:places.viridian). Leave yourself room to sprint.",
+    "curiousTitle": "A few steps behind",
+    "curiousVerb": "followed at a distance",
+    "curiousHint": "Near the $t(names:places.pallet) end of $t(names:places.route1), slow down at the verge. Give a curious resident space to follow.",
+    "timidTitle": "Into cover",
+    "timidHint": "Walk near the low plants at the southern end of $t(names:places.viridianForest). Watch without starting a battle.",
+    "calmTitle": "Standing its ground",
+    "calmVerb": "stayed to watch",
+    "calmHint": "Take the western trail out of $t(names:places.viridian). Pause near a resident and give it time to look back.",
+    "boldVerb": "gave chase",
+    "timidVerb": "backed away"
+  },
+  "setpieces": {
+    "labSign": "$t(names:people.oak) Laboratory",
+    "trailSign": "$t(names:terms.kanto) trail"
   }
 }
