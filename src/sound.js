@@ -115,7 +115,7 @@ export class FieldSound {
       }
     }
   }
-  // Brief cursor, selection and cancel sounds must not cover dialogue or a Pokémon's call.
+  // Brief cursor, selection and cancel sounds must not cover dialogue or a creature's call.
   menu(kind) {
     if (!this.ctx || this.muted) return;
     const t = this.ctx.currentTime + 0.008;
