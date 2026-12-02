@@ -45,6 +45,15 @@ On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each 
 - **Battle rules and saves.** Turn order, PP, immunities, status, blackout, storage, one-time gifts,
   legendary encounters, Ditto, and broken or incompatible saves. Generation I details such as
   Normal-type Bite, Gust and Karate Chop.
+- **Old saves.** A save written before version 2 loads into the state it always gave and is
+  stored back as version 2 in both slots; a save of a newer edition is refused and left alone
+  (`tests/save-migration.test.js`, docs/ID-MIGRATION.md).
+- **Names.** Renaming anything in `src/locales/names/copy.en.json` breaks nothing: the game only
+  shows a name and never computes with one, and with every name renamed everything it says reads
+  as before once the names are put back (`tests/rename-proof.test.js`). To run the WHOLE suite
+  on a renamed working tree, by hand: `bun tools/rename-drill.js --suite` (40 names), `--all`
+  (every plain name) or `--flat` (every name); the catalog is put back byte for byte.
+  The old franchise word is in no tracked file (`tests/no-old-name.test.js`).
 - **Geography.**
   - Every town is connected, and every service a badge needs is behind a reachable door.
   - A flood fill over the real collision shapes reaches every mainland door on foot and every
