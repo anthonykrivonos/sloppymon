@@ -26,7 +26,7 @@ import { createGame, createMonster } from '../src/core/game.js';
 import { SPECIES } from '../src/core/content.js';
 import { towns, routes, atlas } from '../src/atlas.js';
 import { makePage } from './fixtures/mini-dom.js';
-import { scanFranchise } from '../tools/scan-franchise-d.js';
+import { holdsOldName } from '../tools/scan-old-name.js';
 
 const root = join(import.meta.dir, '..');
 // The franchise words as the names catalog has them today, so that these tests assert the
@@ -325,23 +325,20 @@ test('save, recovery and music-pack messages come from the system catalog', () =
 test('no franchise word is typed out in the interface: each comes from the names catalog', () => {
   // The catalogs of this list, the static page and the style sheets hold no literal "Sloppy…",
   // "Sloppydex" or "SloppyMon" in any case: outside a $t(names:…) reference there is none.
-  // tools/scan-franchise-d.js reads every string literal of this list's source files, its style
-  // sheets, index.html and its catalog values: nothing but internal IDs holds the word.
-  const scan = scanFranchise();
-  expect(scan.shown).toEqual([]);
-  expect(scan.ids.every((row) => row.why)).toBe(true);
+  // The old franchise word is nowhere in the repository at all: tests/no-old-name.test.js.
   for (const file of ['ui/copy.en.json', 'ui/dex.en.json', 'system/copy.en.json']) {
     const groups = JSON.parse(read(`src/locales/${file}`));
     for (const [group, entries] of Object.entries(groups))
       for (const [key, message] of Object.entries(entries)) {
         const typed = message.replace(/\$t\([^)]*\)/g, '').replace(/{{[^}]*}}/g, '');
-        expect(typed, `${file}:${group}.${key}`).not.toMatch(/Pok[ée]|POK[ée]|POKE|Sloppy|SLOPPY/);
+        expect(typed, `${file}:${group}.${key}`).not.toMatch(/Sloppy|SLOPPY/);
+        expect(holdsOldName(typed), `${file}:${group}.${key}`).toBe(false);
         // No em dash anywhere in copy.
         expect(message, `${file}:${group}.${key}`).not.toContain('—');
       }
   }
   for (const file of ['index.html', 'src/ui/handheld-layout.css', 'src/specimen.css', 'src/ui/cartridge.css', 'src/ui/classic.css', 'src/interface.css'])
-    expect(read(file).replace(/\/\*[\s\S]*?\*\//g, ''), file).not.toMatch(/Pok[ée]|POK[ée]|POKE/);
+    expect(holdsOldName(read(file).replace(/\/\*[\s\S]*?\*\//g, '')), file).toBe(false);
   // With every such word renamed in the names catalog alone, no screen of this list shows the
   // old word: menus, capitals, plurals, the bag, the card, the save page, the Start menu.
   rename({
@@ -358,7 +355,6 @@ test('no franchise word is typed out in the interface: each comes from the names
     'names:items.doll': 'Sloppy Doll',
     'names:items.dollCaps': 'SLOPPY DOLL',
   });
-  const old = /Pok[ée]|POK[ÉEée]/;
   for (const area of ['ui', 'system'])
     for (const [group, entries] of Object.entries(catalogs[area]))
       for (const key of Object.keys(entries)) {
@@ -367,7 +363,7 @@ test('no franchise word is typed out in the interface: each comes from the names
           [...entries[key].matchAll(/{{\s*([^},\s]+)/g)].map((m) => [m[1], m[1] === 'count' ? 2 : `‹${m[1]}›`]),
         );
         const text = area === 'ui' ? uiCopy(`${group}.${base}`, { count: 2, ...values }) : systemCopy(`${group}.${base}`, { count: 2, ...values });
-        expect(text, `${area}:${group}.${key}`).not.toMatch(old);
+        expect(holdsOldName(text), `${area}:${group}.${key}`).toBe(false);
       }
   const g = createGame();
   g.flags.flute = true;
@@ -407,7 +403,7 @@ test('no franchise word is typed out in the interface: each comes from the names
     JSON.stringify([controlHints(true), controlHints(false)]),
     renderShell(read('index.html')),
   ];
-  for (const [i, html] of screens.entries()) expect(html, `screen ${i}`).not.toMatch(old);
+  for (const [i, html] of screens.entries()) expect(holdsOldName(html), `screen ${i}`).toBe(false);
   // A newly made interface: title screen, Start menu and a sheet heading.
   const p = makePage();
   undo.push(p.install());
@@ -420,8 +416,8 @@ test('no franchise word is typed out in the interface: each comes from the names
     'SLOPPYMON',
   ]);
   expect(p.root.querySelector('.pk-start-tip').textContent).toBe('Check the SloppyMon you have seen and caught.');
-  expect(p.root.innerHTML).not.toMatch(old);
+  expect(holdsOldName(p.root.innerHTML)).toBe(false);
   p.key('Enter');
   expect(p.root.querySelector('#fu-sheet-name').textContent).toBe('Sloppydex');
-  expect(p.root.innerHTML).not.toMatch(old);
+  expect(holdsOldName(p.root.innerHTML)).toBe(false);
 });

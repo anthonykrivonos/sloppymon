@@ -2,6 +2,7 @@
 // and src/locales/story/copy.en.json (list B of docs/copy-split.md). These are the conversions
 // most likely to go wrong: values put into a message, sentences that were glued from clauses,
 // names nested inside a sentence, and labels that stay IDs beside labels that became copy.
+import { holdsOldName } from '../tools/scan-old-name.js';
 import { describe, expect, test } from 'bun:test';
 import { people, props, towns, townLore, placeAt } from '../src/atlas.js';
 import { createGame } from '../src/core/game.js';
@@ -200,7 +201,7 @@ describe('the scripted scenes read from the catalog', () => {
     for (const [file, groups] of [['world', outdoors], ['story', scenes]])
       for (const [group, entries] of Object.entries(groups))
         for (const [key, message] of Object.entries(entries))
-          expect(message.replace(/\$t\([^)]*\)/g, ''), `${file}:${group}.${key}`).not.toMatch(/Pok[ée]|POK[ée]|POKE/);
+          expect(holdsOldName(message.replace(/\$t\([^)]*\)/g, '')), `${file}:${group}.${key}`).toBe(false);
     const undo = overrideCopy({
       'names:terms.ball': 'Sloppy Ball',
       'names:terms.mart': 'Sloppy Mart',

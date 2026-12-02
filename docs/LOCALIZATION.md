@@ -69,7 +69,7 @@ them, and they never change. To show one, call its lookup from `src/locales/name
 | `personName(id)` | anyone who stands in the world or heads a text box: `name` of a person, cast member or trainer. A SloppyMon standing in a room is labelled with its species ID and resolves to the species name. | `personName('Professor Oak')`, `personName('Bug Catcher Ashby')` |
 | `trainerClassName(id)` | trainer class | `trainerClassName('Bug Catcher')` |
 | `placeName(id)` | town, route, biome, building label, room label, site area | `placeName('Route 24 · Nugget Bridge')` |
-| `term(key)` | catalog key in `terms` | `term('sloppymon')`, `term('sloppymon')`, `term('dex')` |
+| `term(key)` | catalog key in `terms` | `term('sloppymon')`, `term('ball')`, `term('dex')` |
 | `displayName(id)` | a label that may be a name ID **or** text that is already copy | see below |
 
 All lookups except `displayName` throw on an unknown ID. The ID → path maps are exported
@@ -117,8 +117,8 @@ Write a name inside another message as an i18next reference to the names catalog
   `places.route1Sign` (`ROUTE 1`), `places.viridianForestSign`, `places.mtMoonSign`,
   `people.bugCatcherLower` (`Bug catcher`), `people.teamRocketGruntLower`,
   `statuses.<id>Code`, `badges.<short>` (the word on the Trainer Card), and the menu capitals
-  with their small é: `terms.monCaps` (`SLOPPYMON`), `terms.dexCaps` (`SLOPPYDEX`),
-  `terms.ballCaps` (`SLOPPY BALL`), `terms.monEtched` (`POKEMON`, as cut into signs). A capitalised sentence
+  `terms.monCaps` (`SLOPPYMON`), `terms.dexCaps` (`SLOPPYDEX`), `terms.ballCaps`
+  (`SLOPPY BALL`) and `terms.monEtched` (the word as cut into signs). A capitalised sentence
   that contains an upper-case name (`“Prune with CUT.”`) keeps that word as plain text.
 - A value must never contain `$t(`: i18next then stops resolving references in that message.
 
@@ -131,7 +131,7 @@ Write a name inside another message as an i18next reference to the names catalog
 class nested and first name literal, so one trainer is renamed in one place and a class in one
 place. `places` holds town stems (`pallet`, `viridian`…, `silph`, `seafoam`), towns, routes,
 landmarks, biome names, every building label and every room label. `terms` holds the vocabulary
-with no ID in the rules: `sloppymon`, `pokemon`, `ball`, `dex`, `monCenter`,
+with no ID in the rules: `sloppymon` (the brand, and the word for a creature), `ball`, `dex`, `monCenter`,
 `mart`, `rocket`, `teamRocket`, `kanto`, `pc`, `hallOfFame`, `eliteFour`, `champion`,
 `leader`, `gymLeader`, `gym`, `trainer`, `trainerCard`, `dayCare`, `badge`, `professor`,
 `currency`, `hm`, `tm`, `storageSystem`, `gameBoy`, `league`, and the capital forms listed above.
@@ -152,7 +152,7 @@ Edit the value, never the key, in `src/locales/names/copy.en.json`, then run `bu
 - **The brand:** `terms.sloppymon` (title, tab title, credits, aria-labels). The title logo is an
   image (`src/ui/brand-logo.js`) and `index.html` still carries the word in its static shell
   (`<title>`, the description, the boot line): change those by hand until list D converts them.
-  `terms.sloppymon` renames the word “SloppyMon” wherever a message nests it.
+  The same key is the word for a creature wherever a message nests it.
 
 Tests that are about behaviour do not break on a rename. Tests that assert the English of a
 sentence do, on purpose: a rename is a deliberate rewording.

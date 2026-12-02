@@ -21,7 +21,7 @@ data of the external disassembly project (see "What may remain").
 | 3. Code identifiers, building and model keys, alias keys, cue symbols | `src/interiors/*`, `src/render/effects.js`, `src/scale.js`, `src/art/**`, `src/music/**`, `docs/yellow-*.tsv`, `tools/music-import.js` | 14 names, about 190 uses |
 | 4. Stored strings | the `room` of a save standing in the Cinnabar lab; the text of a saved battle log | 2 |
 | 5. Comments, docs, QA tools, test titles and fixtures | `docs/**`, `tools/**`, `tests/**`, READMEs under `src` | about 100 lines |
-| Stays (see the allowlist) | the disassembly's URLs, files and symbols; the species Slowpoke; base64 data; the English words spoken, bespoke, poked | about 330 lines |
+| Stays (see the allowlist) | addresses of external pages; the disassembly's files and symbols; the species Slowpoke; base64 data; the English words spoken, bespoke, poked | about 330 lines |
 
 No `localStorage` key contains the word (`kanto.field.journey.v1`, its `.previous` copy,
 `kanto.yellow.text-speed`, `kanto.yellow.exp-share`, the preferences record): no stored key is
@@ -97,33 +97,45 @@ keys with the same English; they become one, `terms.sloppymon`.
 ### 4. Stored strings and the save migration
 
 - `src/core/state.js`: `VERSION` 1 → 2.
-- `src/save-migration.js` holds the one table of old strings, built from parts. It maps, in a
+- `src/core/save-migration.js` holds the one table of old strings, built from parts. It maps, in a
   version 1 save: `room` and `centerReturn` equal to the old lab id; the same id inside
   `beaten` and `battle.opponentId`; the old words inside the lines of a saved battle log (text a
   player reads again when the fight resumes); and sets `version` to 2.
-- It runs where a save is read: `deserialize` accepts version 1 through it, `decodeSave` applies
-  it to the envelope, and `journeyStore.inspect` rewrites the primary slot and its backup copy in
-  place when the result differs. It is idempotent: a version 2 save is returned as the same
-  string. A save of a later version is not touched and is still refused.
+- It runs where a save is read: `deserialize` accepts version 1 through `upgradeGame`,
+  `decodeSave` applies `upgradeJourney` to the envelope, and `journeyStore.inspect` writes the
+  result back over the primary slot and over its backup copy when it differs. If that write
+  fails (storage full) the old string stays and is upgraded again on the next read. It is
+  idempotent: a version 2 save is returned as the same string. A save of a later version is not
+  touched and is still refused. Old words in a battle log become what the names catalog shows
+  today, read through its lookups.
 - No storage key is renamed, because none contains the word.
 
 ### 5. The rest
 
 Comments, docs, QA pages and test titles are reworded to SloppyMon / Sloppy Ball / Sloppydex.
-Prose that named an external fan site by a name containing the stem names it by its address.
+Prose that named an external fan site by a name containing the stem calls it "the fan
+walkthrough" and keeps its link. `tools/scan-franchise-d.js` (list D only) is replaced by
+`tools/scan-old-name.js` (the whole repository).
 
-## What may remain (checked by `tests/no-old-name.test.js`)
+## What may remain (`tools/scan-old-name.js`, run by `tests/no-old-name.test.js`)
 
-1. Addresses of external pages (`https://…`), which cannot be renamed, and the repository slug
-   of the public disassembly (`pret/<stem>yellow`).
-2. File and symbol names of that disassembly where they are data: the importer's source table,
-   the `label` fields and `source` line of `src/music/yellow/data.json`, the source-map column
-   of `docs/yellow-area-cues.tsv`, the header symbols quoted in `docs/YELLOW-MUSIC.md`.
-3. The species Slowpoke, its catalog key, model keys and row in the size fixtures.
-4. Base64 data in which the four letters occur by chance.
-5. The English words spoken, bespoke and poked.
-6. The migration table, built from parts so that it does not match.
-7. `README.md`, which another task is rewriting, until that lands.
+The scan reads every tracked text file and every tracked path for the stem followed by e or é,
+in any case. A hit passes only inside one of these, and the test fails on a rule that no longer
+lets anything through:
+
+| Rule | What | Where |
+| --- | --- | --- |
+| address | the address of an external page (`https://…`), which cannot be renamed | docs, `docs/yellow-area-cues.tsv` |
+| disassembly | the repository slug of the public disassembly, `pret/<stem>eyellow` | `tools/music-import.js`, `src/music/yellow/data.json`, one test, one doc |
+| importer | its two constants, one label and one file name that the importer maps to our cue IDs | `tools/music-import.js` only |
+| imported labels | the header label recorded for the three renamed cues | `src/music/yellow/data.json` only |
+| source maps | the map constant each area's music was checked against (20 rows) | `docs/yellow-area-cues.tsv` only |
+| Slowpoke | the species, its catalog key, model keys and fixture rows | anywhere |
+| English | spoke, spoken, bespoke, poked, as whole words | anywhere |
+| data | base64 data of 120 characters or more in which the letters occur by chance | anywhere |
+
+The save migration (`src/core/save-migration.js`) and the tests that stage old saves build the
+old strings from parts, so they need no entry.
 
 ## Order of work
 
