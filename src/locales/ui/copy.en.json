@@ -1,5 +1,13 @@
 {
   "fight": {
     "whatWill": "What will {{species}} do?"
+  },
+  "center": {
+    "heal": "HEAL",
+    "cancel": "CANCEL",
+    "done": "Done"
+  },
+  "dialogue": {
+    "choices": "Choices"
   }
 }
