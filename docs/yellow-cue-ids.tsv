@@ -1,56 +1,56 @@
-canonical_id	accepted_aliases	manifest_loop	status
-MUSIC_TITLE_SCREEN	title	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_PALLET_TOWN	town.pallet	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_CITIES1	town.viridian, town.pewter, town.saffron	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_CITIES2	town.cerulean, town.fuchsia	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_VERMILION	town.vermilion	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_CELADON	town.celadon	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_LAVENDER	town.lavender	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_CINNABAR	town.cinnabar	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_INDIGO_PLATEAU	town.indigo	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_ROUTES1	route.1, room.underground-path	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_ROUTES2	route.24	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_ROUTES3	route.3	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_ROUTES4	route.11	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_DUNGEON1	dungeon.hideout	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_DUNGEON2	dungeon.forest	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_DUNGEON3	dungeon.moon	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_POKECENTER	room.center, room.mart	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_GYM	room.gym	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_OAKS_LAB	room.oak-lab	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_SILPH_CO	room.silph	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_GAME_CORNER	room.game-corner	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_POKEMON_TOWER	room.tower	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_CINNABAR_MANSION	room.mansion	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_SAFARI_ZONE	area.safari, event.evolution	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_SS_ANNE	area.ss-anne	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_SURFING	travel.surf	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_MEET_PROF_OAK	encounter.oak	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_MEET_RIVAL	encounter.rival	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_MEET_JESSIE_JAMES	encounter.jessie-james	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_MEET_EVIL_TRAINER	encounter.evil	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_MEET_FEMALE_TRAINER	encounter.female	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_MEET_MALE_TRAINER	encounter.male	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_WILD_BATTLE	battle.wild	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_TRAINER_BATTLE	battle.trainer, battle.rival	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_GYM_LEADER_BATTLE	battle.leader, battle.lance	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_FINAL_BATTLE	battle.champion	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_DEFEATED_WILD_MON	victory.wild	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_DEFEATED_TRAINER	victory.trainer	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_DEFEATED_GYM_LEADER	victory.leader	[startSeconds,endSeconds]	routed in base adaptation
-MUSIC_HALL_OF_FAME	hall.induction	[startSeconds,endSeconds]	routed in base adaptation
-SFX_HEALING_MACHINE	event.healing-machine	false	routed in base adaptation
-MUSIC_PKMN_HEALED	event.healed	false	routed in base adaptation
-SFX_GET_KEY_ITEM	event.key-item	false	routed in base adaptation
-SFX_GET_ITEM_1	event.item	false	routed in base adaptation
-SFX_CAUGHT_MON	event.caught	false	routed in base adaptation
-SFX_DEX_PAGE_ADDED	event.dex-page	false	routed in base adaptation
-SFX_LEVEL_UP	event.level	false	routed in base adaptation
-YELLOW_BADGE_POOF_CH2	event.badge-poof	false	routed in base adaptation
-SFX_POKEFLUTE	event.flute	false	routed in base adaptation
-MUSIC_YELLOW_INTRO	intro.yellow	false	reserved for absent scripted mode
-MUSIC_CREDITS	ending.credits	false	reserved for absent scripted mode
-MUSIC_BIKE_RIDING	travel.bicycle	[startSeconds,endSeconds]	reserved for absent scripted mode
-YELLOW_RIVAL_ALTERNATE_START	encounter.rival-exit	[startSeconds,endSeconds]	reserved for absent scripted mode
-YELLOW_RIVAL_ALTERNATE_TEMPO	encounter.rival-late	[startSeconds,endSeconds]	reserved for absent scripted mode
-YELLOW_CITIES1_ALTERNATE_TEMPO	ending.oak	[startSeconds,endSeconds]	reserved for absent scripted mode
+canonical_id	accepted_aliases	loops	status
+MUSIC_TITLE_SCREEN	title	yes	routed in base adaptation
+MUSIC_PALLET_TOWN	town.pallet	yes	routed in base adaptation
+MUSIC_CITIES1	town.viridian, town.pewter, town.saffron	yes	routed in base adaptation
+MUSIC_CITIES2	town.cerulean, town.fuchsia	yes	routed in base adaptation
+MUSIC_VERMILION	town.vermilion	yes	routed in base adaptation
+MUSIC_CELADON	town.celadon	yes	routed in base adaptation
+MUSIC_LAVENDER	town.lavender	yes	routed in base adaptation
+MUSIC_CINNABAR	town.cinnabar	yes	routed in base adaptation
+MUSIC_INDIGO_PLATEAU	town.indigo	yes	routed in base adaptation
+MUSIC_ROUTES1	route.1, room.underground-path	yes	routed in base adaptation
+MUSIC_ROUTES2	route.24	yes	routed in base adaptation
+MUSIC_ROUTES3	route.3	yes	routed in base adaptation
+MUSIC_ROUTES4	route.11	yes	routed in base adaptation
+MUSIC_DUNGEON1	dungeon.hideout	yes	routed in base adaptation
+MUSIC_DUNGEON2	dungeon.forest	yes	routed in base adaptation
+MUSIC_DUNGEON3	dungeon.moon	yes	routed in base adaptation
+MUSIC_POKECENTER	room.center, room.mart	yes	routed in base adaptation
+MUSIC_GYM	room.gym	yes	routed in base adaptation
+MUSIC_OAKS_LAB	room.oak-lab	yes	routed in base adaptation
+MUSIC_SILPH_CO	room.silph	yes	routed in base adaptation
+MUSIC_GAME_CORNER	room.game-corner	yes	routed in base adaptation
+MUSIC_POKEMON_TOWER	room.tower	yes	routed in base adaptation
+MUSIC_CINNABAR_MANSION	room.mansion	yes	routed in base adaptation
+MUSIC_SAFARI_ZONE	area.safari, event.evolution	yes	routed in base adaptation
+MUSIC_SS_ANNE	area.ss-anne	yes	routed in base adaptation
+MUSIC_SURFING	travel.surf	yes	routed in base adaptation
+MUSIC_MEET_PROF_OAK	encounter.oak	yes	routed in base adaptation
+MUSIC_MEET_RIVAL	encounter.rival	yes	routed in base adaptation
+MUSIC_MEET_JESSIE_JAMES	encounter.jessie-james	yes	routed in base adaptation
+MUSIC_MEET_EVIL_TRAINER	encounter.evil	yes	routed in base adaptation
+MUSIC_MEET_FEMALE_TRAINER	encounter.female	yes	routed in base adaptation
+MUSIC_MEET_MALE_TRAINER	encounter.male	yes	routed in base adaptation
+MUSIC_WILD_BATTLE	battle.wild	yes	routed in base adaptation
+MUSIC_TRAINER_BATTLE	battle.trainer, battle.rival	yes	routed in base adaptation
+MUSIC_GYM_LEADER_BATTLE	battle.leader, battle.lance	yes	routed in base adaptation
+MUSIC_FINAL_BATTLE	battle.champion	yes	routed in base adaptation
+MUSIC_DEFEATED_WILD_MON	victory.wild	yes	routed in base adaptation
+MUSIC_DEFEATED_TRAINER	victory.trainer	yes	routed in base adaptation
+MUSIC_DEFEATED_GYM_LEADER	victory.leader	yes	routed in base adaptation
+MUSIC_HALL_OF_FAME	hall.induction	yes	routed in base adaptation
+SFX_HEALING_MACHINE	event.healing-machine	no	routed in base adaptation
+MUSIC_PKMN_HEALED	event.healed	no	routed in base adaptation
+SFX_GET_KEY_ITEM	event.key-item	no	routed in base adaptation
+SFX_GET_ITEM_1	event.item	no	routed in base adaptation
+SFX_CAUGHT_MON	event.caught	no	routed in base adaptation
+SFX_DEX_PAGE_ADDED	event.dex-page	no	routed in base adaptation
+SFX_LEVEL_UP	event.level	no	routed in base adaptation
+YELLOW_BADGE_POOF_CH2	event.badge-poof	no	routed in base adaptation
+SFX_POKEFLUTE	event.flute	no	routed in base adaptation
+MUSIC_YELLOW_INTRO	intro.yellow	no	reserved for absent scripted mode
+MUSIC_CREDITS	ending.credits	no	reserved for absent scripted mode
+MUSIC_BIKE_RIDING	travel.bicycle	yes	reserved for absent scripted mode
+YELLOW_RIVAL_ALTERNATE_START	encounter.rival-exit	yes	reserved for absent scripted mode
+YELLOW_RIVAL_ALTERNATE_TEMPO	encounter.rival-late	yes	reserved for absent scripted mode
+YELLOW_CITIES1_ALTERNATE_TEMPO	ending.oak	yes	reserved for absent scripted mode

@@ -177,7 +177,6 @@ Agree the shape of the data with D before changing what `v.name`, `v.label` or `
 | `src/fieldbook.js` | 28 | 21 | 1 |
 | `src/specimen.js` | 26 | 7 | 1 |
 | `src/ui/daycare.js` | 20 | 1 | 10 |
-| `src/music/local-pack.js` | 18 | 0 | 0 |
 | `src/ui/atlas.js` | 14 | 1 | 1 |
 | `src/ui/trail-notebook.js` | 14 | 6 | 1 |
 | `src/opening.js` | 11 | 6 | 3 |

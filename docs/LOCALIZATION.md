@@ -27,7 +27,7 @@ src/locales/names/index.js         the display lookups (speciesName, personName,
 | `battle` | battle messages, move and effect text, capture, evolution, experience, the battle-entry slate, the Center treatment | `copy.en.json` |
 | `story` | scripted scenes and quests | `copy.en.json` (scenes), `quests.en.json` (the rules' quest and service text) |
 | `world` | town and interior dialogue, trainer lines, signs, inscriptions, room and object labels, shop talk | `copy.en.json` (outdoors), `interiors.en.json`, `gyms.en.json` |
-| `system` | save/load/errors, the music and cue-pack interface, notices shown in the game | `copy.en.json` |
+| `system` | save/load/errors, notices shown in the game | `copy.en.json` |
 
 A message (`group.key`) may be written in only one file of its area; `createMessages` throws
 otherwise. To add a file to an area, import it in that area's `index.js` and pass it to

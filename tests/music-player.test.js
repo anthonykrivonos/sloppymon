@@ -143,3 +143,33 @@ test('an encounter preview gives way to the fight on input or after its time', (
   run(1.1);
   expect(music.status().bgm.id).toBe('MUSIC_TRAINER_BATTLE');
 });
+
+test('the music-pack feature is gone: no loader, no picker, no message, no mention', async () => {
+  const { existsSync, readFileSync, readdirSync } = await import('node:fs');
+  const root = new URL('../', import.meta.url),
+    read = (file) => readFileSync(new URL(file, root), 'utf8');
+  for (const file of ['src/music/local-pack.js', 'src/music/stand-in.js', 'docs/LOCAL-CUE-PACK.md'])
+    expect(existsSync(new URL(file, root)), file).toBe(false);
+  const prose = /local.?pack|cue.?pack|music.?pack|stand-in score|synthesized stand-in/i,
+    names = /packCount|packMessage|packCues|importPack|resetPack|setPack|music-files|music-reset|local-music/;
+  const files = [
+    'src/main.js', 'src/sound.js', 'src/interface.js', 'src/ui/pages.js', 'src/locales/system/copy.en.json',
+    'src/locales/ui/copy.en.json', 'public/NOTICE.txt', 'README.md', 'TESTING.md', 'tools/qa-music.html',
+    'docs/YELLOW-MUSIC.md', 'docs/MUSIC.md', 'docs/yellow-cue-ids.tsv',
+    ...readdirSync(new URL('src/music/', root)).filter((f) => f.endsWith('.js')).map((f) => `src/music/${f}`),
+  ];
+  for (const file of files) {
+    expect(read(file).match(prose)?.[0], file).toBeUndefined();
+    expect(read(file).match(names)?.[0], file).toBeUndefined();
+  }
+  // The catalogs keep no message of the old interface, and the player reports no pack.
+  const system = JSON.parse(read('src/locales/system/copy.en.json'));
+  expect(system.music).toBeUndefined();
+  expect(system.localPack).toBeUndefined();
+  const { music } = stage();
+  expect(Object.keys(music.status()).sort()).toEqual(['base', 'bgm', 'context', 'event', 'muted', 'recent']);
+  expect(music.pack).toBeUndefined();
+  // What the notices say about the music.
+  expect(read('public/NOTICE.txt')).toContain('The music is adapted from the soundtrack of the original Game Boy game');
+  expect(system.notices.fanProject).toContain('every song is altered for parody');
+});
