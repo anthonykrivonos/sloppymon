@@ -5,3 +5,4 @@
 #   file  the whole file (value "-"): only for files with no player-facing text at all.
 # A reason is required. Text a player can read never belongs here: move it to the catalog.
 file	kind	value	reason
+src/ui/roster.js	text	data-initial tabindex="0"	HTML attributes of the chosen row, not text
