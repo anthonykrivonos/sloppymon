@@ -11,6 +11,7 @@
     "pokemonCenter": "$t(names:terms.pokemon) Center",
     "pokeMart": "Poké Mart",
     "pokeDollars": "Poké Dollars",
+    "pokemonCompany": "The $t(names:terms.pokemon) Company",
     "rocket": "Rocket",
     "teamRocket": "Team $t(names:terms.rocket)",
     "kanto": "Kanto",
