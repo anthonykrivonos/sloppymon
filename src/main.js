@@ -8,6 +8,7 @@ import './navigation.css';
 import { Specimens } from './specimen.js';
 import { createEvolutionView } from './presentation/evolution-view.js';
 import { createBattleEntry } from './presentation/battle-entry.js';
+import { firstCommandGate } from './presentation/first-command.js';
 import { Opening } from './opening.js';
 // PALLET HOOKS: story owns the opening; movement, rendering, saves and battle stay shared.
 import { hidePalletPerson, newPalletJourney, palletPending } from './story/pallet.js';
@@ -23,8 +24,9 @@ import { createUI } from './interface.js';
 import { recordFor } from './ui/register.js';
 import { World } from './world.js';
 import { prepareDeparture } from './render/departure.js';
-import { getSurfaceQuality, setSurfaceQuality } from './render/surfaces.js';
+import { getSurfaceQuality } from './render/surfaces.js';
 import { expSharePreference } from './ui/exp-share.js';
+import { storedMute, storeMute } from './ui/preferences.js';
 import { FieldSound } from './sound.js';
 import { bindLavender, readLavenderLegacy } from './lavender.js';
 import { TOWER_LAYOUT } from './story/tower-plan.js';
@@ -41,8 +43,6 @@ import {
   SCENE_CUES,
 } from './music/cues.js';
 import { journeyStore, fromNewerEdition } from './journey-store.js';
-import { registerInduction } from './hall-record.js';
-import { lockGameSurface } from './ui/game-surface.js';
 import {
   PERSON_KEYS,
   displayName,
@@ -51,6 +51,8 @@ import {
   speciesName,
   term,
 } from './locales/names/index.js';
+import { registerInduction } from './hall-record.js';
+import { lockGameSurface } from './ui/game-surface.js';
 import { centerVisit } from './center/visit.js';
 import { registeredCenter, counterPos } from './center/treatment.js';
 import { createObserver, fileSurvey, trailQuestions } from './trail-survey.js';
@@ -58,7 +60,7 @@ import { studySight } from './survey-sight.js';
 import { indexFieldPrompts, pickFieldPrompt } from './field-prompts.js';
 import { shownSize } from './scale.js';
 import { padAt, roomSpeechClear } from './roomwalk.js';
-import { BALL, beatSeconds, impact, lead, moveStarts, script, showBeat } from './turn.js';
+import { BALL, beatSeconds, closingSeconds, impact, lead, moveStarts, script, showBeat } from './turn.js';
 import * as rooms from './interiors.js';
 import {
   atlas,
@@ -160,7 +162,6 @@ let game = createGame(),
   heldSprint = false,
   stick = { x: 0, z: 0 },
   mute = false,
-  reduced = matchMedia('(prefers-reduced-motion:reduce)').matches,
   failedSave = false,
   speedMotion = 0;
 const pallet = palletPlay({ game: () => game, room: () => room, openRoom: enterRoom,
@@ -174,8 +175,8 @@ let activeGamepad = false,
   padA = false,
   lastSeconds = 0;
 let centerReturn = null; // Only a presentation receipt; core.blackout already restored this team.
-const centerCare = centerVisit({ root, world: () => world, room: () => room, at: () => roomPos,
-  game: () => game, reduced: () => reduced, lock(on) { locked = on; keys.clear(); stick = {x:0,z:0}; heldSprint = false; setPrompt(null); },
+const centerCare = centerVisit({ ui: () => ui, world: () => world, room: () => room, at: () => roomPos,
+  game: () => game, lock(on) { locked = on; keys.clear(); stick = {x:0,z:0}; heldSprint = false; setPrompt(null); },
   restore() { const r = interact(game, 'center'); if (!r.healed) return false; sync(); return save(); },
   // One guarded sequence: a machine sound per occupied socket, then one completion cue.
   // For blackouts the rules already healed the party, but the treatment still has its cue.
@@ -194,21 +195,11 @@ function admitCenterReturn() {
   roomPos = {...counterPos}; facing = Math.PI;
   return centerCare.begin(true);
 }
+// Sound is the one thing this device remembers about the field. The game has one
+// presentation, full motion: no stored setting and no system setting changes it.
 function prefs() {
-  try {
-    const d = JSON.parse(localStorage.getItem(SETTINGS) || 'null');
-    if (d) {
-      mute = !!d.mute;
-      reduced = typeof d.reduced === 'boolean' ? d.reduced : reduced;
-    }
-  } catch {}
-  setSurfaceQuality({ reducedMotion: reduced });
+  mute = storedMute(mute);
   sound.setMute(mute);
-}
-function prefsSave() {
-  try {
-    localStorage.setItem(SETTINGS, JSON.stringify({ mute, reduced }));
-  } catch {}
 }
 function decodeSave(raw) {
   try {
@@ -302,7 +293,6 @@ function details() {
     expShare: expShare.enabled,
     packCount: sound.music.pack.size,
     packMessage,
-    reduced,
     visited: [...visited],
     biome: loc.biome || 'town',
     fps: Math.round(world.fps),
@@ -342,12 +332,6 @@ const noun = {
   mom: 'Mom',
   'gift-bulbasaur': 'Garden keeper',
   center: 'the Pokémon Center nurse',
-// sourceName is the ID of whoever keeps a room (a person, or the building itself); this is
-// what the player reads.
-function sourceLabel(b) {
-  const id = sourceName(b);
-  return Object.hasOwn(PERSON_KEYS, id) ? personName(id) : placeName(id);
-}
   mart: 'Mart clerk',
   'day-care': 'Day Care keeper',
   museum: 'Museum curator',
@@ -357,6 +341,12 @@ function sourceLabel(b) {
 function sourceName(b) {
   if(b.id === 'tower') return 'Channeler';
   return noun[b.service] || GYMS.find((g) => g.id === b.service)?.name || b.label;
+}
+// sourceName is the ID of whoever keeps a room (a person, or the building itself); this is
+// what the player reads.
+function sourceLabel(b) {
+  const id = sourceName(b);
+  return Object.hasOwn(PERSON_KEYS, id) ? personName(id) : placeName(id);
 }
 function start(mode) {
   stopTurn();
@@ -639,7 +629,6 @@ function enterBattle(text, toward, fresh = true) {
   sync();
   battleEntry.show(game.battle, {
     fresh,
-    reduced,
     low: world.low,
     location: placeName(((room?.id === 'game-corner' || room?.id === 'tower') && world.room?.label) || room?.label || toward?.area || placeAt(game.player.x, game.player.z).name),
   });
@@ -710,7 +699,9 @@ function service(id, name, fallback, toward, actor) {
 function talk() {
   if (!playing || photo || game.battle || locked) return;
   if (ui.isModal()) {
-    dispatch('close');
+    // A pad's A button on an open text window turns its page like Confirm does. It used to
+    // close the whole window at once, pages unread.
+    if (!ui.confirm()) dispatch('close');
     return;
   }
   const requested = nearest(near);
@@ -842,11 +833,15 @@ const evolutionView = createEvolutionView(root),
   battleEntry = createBattleEntry(root);
 let turnTimers = [];
 const later = (seconds, fn) => turnTimers.push(setTimeout(fn, seconds * 1000));
+// A command chosen while a new fight's send-out is still playing. It is kept, not dropped and
+// not allowed to cut the arrival short, and played by the loop when the arrival has finished.
+const firstCommand = firstCommandGate(() => !!world?.battle.arriving);
 function stopTurn() {
   battleEntry.close();
   evolutionView.reset();
   turnTimers.forEach(clearTimeout);
   turnTimers = [];
+  firstCommand.clear();
   locked = false;
 }
 const voice = (beat) =>
@@ -867,6 +862,7 @@ const voice = (beat) =>
       }[beat.kind] || null;
 function fight(cmd) {
   if (!playing || !game.battle || locked || battleEntry.active || !cmd) return;
+  if (firstCommand.hold(cmd, game.battle)) return;
   const bout = game.battle,
     beforeBadges = game.badges.length,
     wasChampion = game.flags.champion,
@@ -890,33 +886,30 @@ function fight(cmd) {
     won = result.outcome === 'won' || result.outcome === 'caught',
     levelGain = shown.party.some((m, i) => (game.party[i]?.level || 0) > m.level),
     finalFaint = acted.findLast((b) => b.kind === 'faint' && b.side === 'foe'),
-    plates = (text, beat) =>
-      ui.battle({ ...game, party: shown.party, battle: shown.battle }, text, {
-        busy: true,
-        ball: beat.kind === 'ball',
-      });
+    plates = (text) =>
+      ui.battle({ ...game, party: shown.party, battle: shown.battle }, text, { busy: true });
   let at = 0;
   for (const beat of acted) {
     beat.trainer = !!shown.battle.trainer;
     later(at, () => {
       world.battle.play(beat, () => performance.now() / 1000);
-      plates(lead(beat) || beat.text, beat);
+      plates(lead(beat) || beat.text);
     });
     const sounds = voice(beat);
     if (sounds)
       later(
         at +
           (beat.kind === 'move'
-            ? moveStarts(beat, reduced)
-            : beat.kind === 'ball' && !reduced
+            ? moveStarts(beat)
+            : beat.kind === 'ball'
               ? BALL.release
               : 0),
         () => sound.fx(sounds),
       );
     // The bars move when the blow lands; a ball gives its answer when it has settled.
-    later(at + impact(beat, reduced), () => {
+    later(at + impact(beat), () => {
       showBeat(shown, beat);
-      plates(beat.text, beat);
+      plates(beat.text);
       if (beat === finalFaint) {
         if (result.outcome === 'won') {
           stagedBattleMusic = victoryCue(shown.battle);
@@ -929,11 +922,11 @@ function fight(cmd) {
           newDexPage ? ['SFX_CAUGHT_MON', 'SFX_DEX_PAGE_ADDED'] : ['SFX_CAUGHT_MON'],
         );
     });
-    at += beatSeconds(beat, reduced);
+    at += beatSeconds(beat);
   }
-  if ((won || result.outcome === 'blackout') && !reduced) {
+  if (won || result.outcome === 'blackout') {
     later(at, () => world.battle.play({ kind: won ? 'cheer' : 'defeat' }));
-    at += won || shown.battle.trainer ? 1.2 : 0.9;
+    at += closingSeconds(won, !!shown.battle.trainer);
   }
   later(at, () => {
     turnTimers = [];
@@ -975,7 +968,14 @@ function fight(cmd) {
       travelSteps = -7;
       nextEncounter = 12 + Math.random() * 18;
       ui.close();
-      if (centerReturn && admitCenterReturn()) { sync(); save(); return; }
+      if (centerReturn && admitCenterReturn()) {
+        sync();
+        save();
+        // An evolution earned earlier in a fight that was then lost is still shown, first.
+        // The Center waits behind it (see the loop) and nothing is healed or played twice.
+        evolutionView.show(bout, world.low);
+        return;
+      }
       dialog(
         !wasChampion && game.flags.champion && result.outcome === 'won'
           ? 'Hall of Fame'
@@ -989,7 +989,7 @@ function fight(cmd) {
     }
     sync();
     save();
-    if (!game.battle) evolutionView.show(bout, reduced, world.low);
+    if (!game.battle) evolutionView.show(bout, world.low);
   });
 }
 function chooseLocalMusic() {
@@ -1019,11 +1019,6 @@ function chooseLocalMusic() {
 }
 function dispatch(action, payload) {
   if (interrupted) return;
-  if (centerCare.active) { if (action === 'interact') centerCare.input(); return; }
-  if (action === 'skip-ball-detail') {
-    if (locked) world.battle.skipBallDetail();
-    return;
-  }
   if (action === 'menu-sound') {
     if (!mute) {
       if (sound.ctx?.state !== 'running') sound.unlock();
@@ -1031,6 +1026,9 @@ function dispatch(action, payload) {
     }
     return;
   }
+  // The counter owns the screen until its treatment has been played. Its choices arrive from
+  // the shared interface; a pad's A is Confirm there; nothing else is taken.
+  if (centerCare.route(action, payload)) return;
   if (action === 'prologue' && !playing) {
     sound.unlock();
     opening.open(); // Title preview, never a save or a substitute for New Game.
@@ -1048,19 +1046,12 @@ function dispatch(action, payload) {
     mute = !mute;
     sound.unlock();
     sound.setMute(mute);
-    prefsSave();
+    storeMute(mute);
     sync();
     return;
   }
   if (action === 'exp-share') {
     expShare.set(payload);
-    sync();
-    return;
-  }
-  if (action === 'reduced') {
-    reduced = typeof payload === 'boolean' ? payload : !reduced;
-    setSurfaceQuality({ reducedMotion: reduced });
-    prefsSave();
     sync();
     return;
   }
@@ -1105,7 +1096,7 @@ function dispatch(action, payload) {
     return;
   }
   if (action === 'inspect') {
-    if (!specimens.open(payload, reduced))
+    if (!specimens.open(payload))
       ui.toast('The specimen viewer is unavailable on this device.');
     return;
   }
@@ -1190,8 +1181,10 @@ function movement(dt) {
       if (Math.abs(a[2]) > 0.16) world.yaw -= a[2] * dt * 2;
       if (Math.abs(a[3]) > 0.16) world.pitch = clamp(world.pitch + a[3] * dt * 0.9, 0.05, 1.06);
     }
+    // A scene on screen takes the pad's A as its own Continue, which answers only once the
+    // scene has been played. A never closes one early and never reaches what is beneath it.
     const b = !!gamepad.buttons[0]?.pressed;
-    if (b && !padA) battleEntry.active ? battleEntry.close() : dispatch('interact');
+    if (b && !padA && !battleEntry.confirm() && !evolutionView.confirm()) dispatch('interact');
     padA = b;
   }
   if (!playing || game.battle || locked || ui.isModal() || photo) return;
@@ -1202,7 +1195,7 @@ function movement(dt) {
   az += (+keys.has('KeyS') || +keys.has('ArrowDown')) - (+keys.has('KeyW') || +keys.has('ArrowUp'));
   const board = world.room?.spinner;
   if (board && spinner.active) {
-    const moved = spinner.advance(roomPos, dt, (x, z) => world.canMove(x, z), reduced, ax, az);
+    const moved = spinner.advance(roomPos, dt, (x, z) => world.canMove(x, z), ax, az);
     facing = moved.face;
     groundSpeed = moved.travelled / Math.max(0.001, dt);
     if (moved.done) {
@@ -1473,7 +1466,7 @@ function loop(ms) {
     const dt = Math.min(0.075, raw);
     clock += dt;
     if (opening?.active) {
-      opening.frame(dt, reduced);
+      opening.frame(dt);
       sound.tick(
         SCENE_CUES[opening.musicScene],
         null,
@@ -1518,14 +1511,16 @@ function loop(ms) {
       move: speedMotion,
       speed: groundSpeed, // metres a second over the ground, for the walk and run cycles
       face: facing,
-      reduced,
       photo,
       speaker: currentModal === 'dialogue' && ui.isModal() ? speaker : null,
       marker: near && near.kind !== 'buddy' && !ui.isModal() ? near : null,
       daySeconds,
     };
-    if (centerCare.active) centerCare.frame(dt, daySeconds);
+    // The counter's clock runs on frames the player can see, and waits behind another scene.
+    if (centerCare.active) centerCare.frame(evolutionView.active ? 0 : dt, daySeconds);
     else world.render(lastView, dt, raw);
+    const kept = firstCommand.release(game.battle);
+    if (kept) fight(kept);
     if (wildActive) {
       const type = observer.step(field.survey, world.nearWild, dt, inNotebookView, noteLocation);
       if (type) {
@@ -1586,7 +1581,7 @@ function diagnostics() {
     near: near?.v?.id || near?.v?.species || near?.kind,
     room: room?.id || null,
     floor: room ? roomFloor : null,
-    spinner: world?.room?.spinner ? {...spinner.inspect(), reduced, modelYaw:world.red.rotation.y} : null,
+    spinner: world?.room?.spinner ? {...spinner.inspect(), modelYaw:world.red.rotation.y} : null,
     // Read-only: these are actual mesh visibility values, not projected quest flags.
     hideoutPieces: room?.id === 'game-corner' ? Object.fromEntries(world.room.obj.children
       .filter(o => o.userData.hideoutPart).map(o => [o.userData.hideoutPart, o.visible])) : null,

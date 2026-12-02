@@ -70,6 +70,16 @@
     min-inline-size: 44px;
     min-block-size: 44px;
   }
+  /* A service's count shares the action row, left of ▼; the row exists even without ▼. */
+  #interface.gb-ui .pk-speechbox .pk-talk-note {
+    grid-area: 2 / 1;
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    min-block-size: 44px; /* the row keeps one height whether or not ▼ is showing */
+    margin: 0;
+    padding-inline-end: 52px;
+  }
   /* The fight guide is the commentary row; move/party/item choices are a distinct
      row below it. Changing narration doesn't move buttons under an absolute text box. */
   #interface.gb-ui .fu-command-box:not(.busy) {

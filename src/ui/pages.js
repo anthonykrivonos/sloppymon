@@ -67,14 +67,6 @@ function options(info, local) {
     [['on', 'On'], ['off', 'Off']],
     info.expShare === false ? 'off' : 'on',
   )}<p class="pk-footnote">On: healthy party members also earn XP when they sit out. Off: only Pokémon that fought that opponent earn XP.</p>${opt(
-    'Battle animations',
-    'anim',
-    [
-      ['on', 'On'],
-      ['off', 'Off'],
-    ],
-    info.reduced ? 'off' : 'on',
-  )}${opt(
     'Event scenes',
     'event-edition',
     [
@@ -82,7 +74,7 @@ function options(info, local) {
       ['on', 'Enhanced'],
     ],
     enhancedEvents() ? 'on' : 'off',
-  )}<p class="pk-footnote">Enhanced adds SloppyMon’s optional diagonal battle intros, evolution scenes and ball-release detail.</p>${opt(
+  )}<p class="pk-footnote">Enhanced adds SloppyMon’s diagonal battle intros, evolution scenes and ball-release detail. Either way, a scene that has started plays to its end.</p>${opt(
     'Sound',
     'audio',
     [

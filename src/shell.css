@@ -152,8 +152,3 @@ body {
     transform: translateX(110%);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .boot-line:after {
-    animation: none;
-  }
-}

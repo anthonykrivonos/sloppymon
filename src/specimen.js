@@ -156,13 +156,12 @@ export class Specimens {
     if (window.requestIdleCallback) requestIdleCallback(cb, { timeout: 600 });
     else setTimeout(cb, 50);
   }
-  open(name, reduce = false) {
+  open(name) {
     if (!Object.hasOwn(SPECIES, name) || !this.init() || this.dialog) return false;
     const spec = SPECIES[name];
     this.model(name);
     this.yaw = 0.4;
     this.pitch = 0.14;
-    this.reduce = reduce;
     this.focus = document.activeElement;
     this.root.inert = true;
     const d = document.createElement('section');
@@ -187,10 +186,10 @@ export class Specimens {
       centreline: 'curved body length',
       'length-z': 'resting length',
       stature: 'neutral stature',
-    const types = spec.types.map((t) => typeName(t).toLowerCase()); // shown in lower case here
     }[this.fit.mode];
+    const types = spec.types.map((t) => typeName(t).toLowerCase()); // shown in lower case here
     sel('.sp-types').textContent = [
-      ...spec.types,
+      ...types,
       `Dex ${yellowHeight(name)} (${pokedexHeight(name).toFixed(1)} m)`,
       `Model: ${rule}`,
     ].join('  ·  ');
@@ -261,12 +260,12 @@ export class Specimens {
       const rect = v.getBoundingClientRect(),
         dt = last ? Math.min(50, t - last) : 0;
       last = t;
-      if (!ptr && !reduce) this.yaw += dt * 0.00014;
+      if (!ptr) this.yaw += dt * 0.00014;
       this.draw(
         Math.max(1, Math.round(rect.width)),
         Math.max(1, Math.round(rect.height)),
         false,
-        reduce ? 0 : t / 1000,
+        t / 1000,
       );
       this.frame = requestAnimationFrame(render);
     };

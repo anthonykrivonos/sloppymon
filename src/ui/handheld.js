@@ -105,23 +105,36 @@ export function focus(node, reveal = true) {
 export function printer(win, node) {
   let timer = 0,
     value = '',
-    pos = 0;
+    pos = 0,
+    onDone = null;
   const stop = () => {
     win.clearTimeout(timer);
     timer = 0;
+  };
+  // Tells a waiting owner, once, that the whole line is on screen.
+  const fire = () => {
+    const f = onDone;
+    onDone = null;
+    f?.();
   };
   function finish() {
     stop();
     node.textContent = value;
     pos = value.length;
+    fire();
   }
   return {
-    set(s, speed = 'normal', instant = false) {
+    set(s, speed = 'normal', instant = false, done = null) {
       s = words(s);
-      if (s === value) return;
+      if (s === value) {
+        onDone = done;
+        if (pos >= value.length) fire();
+        return;
+      }
       stop();
       value = s;
       pos = 0;
+      onDone = done;
       if (instant || speed === 'instant') {
         finish();
         return;
@@ -133,7 +146,10 @@ export function printer(win, node) {
         pos = Math.min(value.length, 1 + Math.floor((Date.now() - start) / interval));
         node.textContent = value.slice(0, pos);
         if (pos < value.length) timer = win.setTimeout(tick, Math.max(12, interval));
-        else timer = 0;
+        else {
+          timer = 0;
+          fire();
+        }
       }
       tick();
     },
@@ -143,6 +159,7 @@ export function printer(win, node) {
       stop();
       value = '';
       pos = 0;
+      onDone = null;
       node.textContent = '';
     },
   };

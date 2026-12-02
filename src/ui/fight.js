@@ -1,4 +1,3 @@
-import { enhancedEvents, stillEvents } from '../presentation/event-edition.js';
 import {
   ball,
   btn,
@@ -16,9 +15,9 @@ import {
   expStrip,
   words,
   printer,
+} from './handheld.js';
 import { displayName, itemName, moveName } from '../locales/names/index.js';
 import { copy } from '../locales/ui/index.js';
-} from './handheld.js';
 const summary = (m) =>
   `<strong>${esc(speciesName(m))}</strong><small>Lv. ${num(m.level)} · ${num(m.hp)} / ${num(m.maxHp)} HP</small>`;
 const commands = [
@@ -35,19 +34,6 @@ export function fightView(root, dispatch, cursor, info) {
   const doc = root.ownerDocument,
     win = doc.defaultView;
   root.innerHTML = `<section class="pk-plate foe" aria-label="Opponent"></section><section class="pk-plate ally" aria-label="Your Pokémon"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="Battle choices"></section></div>`;
-  const skip = doc.createElement('button');
-  skip.type = 'button';
-  skip.textContent = 'Skip ball detail';
-  skip.className = 'ev-skip-ball';
-  skip.hidden = true;
-  root.querySelector('.pk-btext').append(skip);
-  let skipped = false;
-  function skipDetail() {
-    skipped = true;
-    skip.hidden = true;
-    dispatch('skip-ball-detail');
-  }
-  skip.onclick = skipDetail;
   const el = (s) => root.querySelector(s),
     foe = el('.foe'),
     ally = el('.ally'),
@@ -109,7 +95,7 @@ export function fightView(root, dispatch, cursor, info) {
   }
   function say(s) {
     line = words(s);
-    out.set(line, info().textSpeed, info().reduced);
+    out.set(line, info().textSpeed);
     ann.textContent = line;
   }
   function guide() {
@@ -194,7 +180,6 @@ export function fightView(root, dispatch, cursor, info) {
   function command(type, index) {
     if (busy) return;
     mode = 'command';
-    skipped = false;
     dispatch('battle', index == null ? { type } : { type, index });
   }
   return {
@@ -210,13 +195,6 @@ export function fightView(root, dispatch, cursor, info) {
     region: choices,
     focus: moveHelp,
     show(s, msg, opts = {}) {
-      skip.hidden = !(
-        opts.busy &&
-        opts.ball &&
-        !skipped &&
-        enhancedEvents() &&
-        !stillEvents(info().reduced)
-      );
       if (!s || !s.battle) {
         active = false;
         busy = false;
@@ -291,10 +269,6 @@ export function fightView(root, dispatch, cursor, info) {
       else if (op === 'btarget') command(mode === 'switch' ? 'switch' : 'potion', Number(val));
       else return false;
       return true;
-    },
-    skip() {
-      if (!skip.hidden) skipDetail();
-      out.finish();
     },
   };
 }

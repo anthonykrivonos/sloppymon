@@ -75,11 +75,16 @@ const selector =
 const readingPages = new Set(['notebook', 'notes', 'hall', 'credits', 'notices']);
 const signature = (n) => (n ? `${n.dataset.fu || n.dataset.fuSelect}:${n.dataset.val ?? ''}` : '');
 /** Game state belongs to main. Public API: title, play, sync, area, prompt, dialogue, toast,
- * panel, battle(state,text,{busy}), beat({text,own:{hp,maxHp},foe:{hp,maxHp}}), photo, close, isModal.
- * Existing commands: new, continue, prologue, interact, close, sound, reduced, photo, inspect(species),
+ * panel, battle(state,text,{busy}), beat({text,own:{hp,maxHp},foe:{hp,maxHp}}), photo, close, isModal,
+ * service({key,name,text,note,choices:[{id,label}],cancel,more:{id,label}} | null), serving, confirm,
+ * talking.
+ * A service is a counter prompt (the Pokémon Center): the ordinary text window with the ordinary
+ * choice window above it. It emits service(id) and never closes itself: the owner decides.
+ * Existing commands: new, continue, prologue, interact, close, sound, photo, inspect(species),
  * battle({type,index?}), travel(id), buy({item,quantity}), lead(index), potion(index), storage({party,box}),
  * joystick({x,z}), sprint(bool). Menu hierarchy and keyboard ownership live here.
- * Extension hooks: menu-sound('move'|'confirm'|'back'), save, text-speed('slow'|'normal'|'fast'|'instant'), cry(species).
+ * Extension hooks: menu-sound('move'|'confirm'|'back'), save, text-speed('slow'|'normal'|'fast'|'instant'), cry(species),
+ * service(id).
  */
 export function createUI(root, dispatch = () => {}, atlas = {}) {
   const doc = root.ownerDocument,
@@ -87,10 +92,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     mapArt = createAtlasArt(atlas),
     mem = new Map();
   let state = fresh(),
-    info = {
-      reduced: !!win.matchMedia?.('(prefers-reduced-motion:reduce)').matches,
-      textSpeed: 'normal',
-    },
+    info = { textSpeed: 'normal' },
     mode = 'title',
     hasSave = false,
     occupied = false,
@@ -139,6 +141,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     talkEl = q('.pk-talk'),
     ptext = q('#fu-speech'),
     talkPrinter = printer(win, ptext),
+    talkChoices = q('.pk-talk-choices'),
+    talkNote = q('.pk-talk-note'),
+    more = q('.pk-more'),
     toast = q('.pk-toast'),
     toastPrinter = printer(win, toast.firstElementChild),
     board = q('.pk-placeboard'),
@@ -267,7 +272,6 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   }
   function layout() {
     if (root.dataset.mode !== mode) root.dataset.mode = mode;
-    root.classList.toggle('pk-reduced', !!info.reduced);
     title.hidden = mode !== 'title' || !!menu;
     const leaving = mode !== 'play' || !!menu || !!talk || battling || photo,
       returning = field.hidden && !leaving;
@@ -390,6 +394,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       mart: 'shop',
     };
     name = aliases[name] || name;
+    if (talk?.service) return; // a counter service in progress keeps the screen until it ends
     if (name === 'exit') return leave();
     if (push && menu && menu !== name) stack.push(menu);
     if (menu !== name) {
@@ -407,9 +412,21 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     layout();
     renderPage(false, preferred);
   }
+  // The text window as ordinary speech uses it. A service borrows it and hands it back.
+  function plainTalk() {
+    talkEl.classList.remove('pk-service');
+    talkEl.removeAttribute('tabindex');
+    delete talkEl.dataset.service;
+    talkChoices.hidden = true;
+    talkNote.hidden = true;
+    more.hidden = false;
+    more.title = 'Continue dialogue';
+    more.setAttribute('aria-label', 'Continue dialogue');
+  }
   function vanish() {
     menu = '';
     stack = [];
+    if (talk?.service) plainTalk();
     talk = null;
     talkPrinter.clear();
     layout();
@@ -422,6 +439,10 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (menu || talk) vanish();
   }
   function back() {
+    if (talk?.service) {
+      if (talk.cancel && talk.ready) dispatch('service', talk.cancel);
+      return;
+    }
     if (talk) {
       leave();
       return;
@@ -457,6 +478,11 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   }
   function advance() {
     if (!talk) return;
+    if (talk.service) {
+      // Continue exists only once the owner offers it, after everything has been played.
+      if (talk.more && talk.ready) dispatch('service', talk.more.id);
+      return;
+    }
     if (talkPrinter.writing()) {
       talkPrinter.finish();
       return;
@@ -470,8 +496,28 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   function showLine() {
     const s = talk.parts[talk.i];
     q('#pk-fullspeech').textContent = s;
-    talkPrinter.set(s, info.textSpeed, info.reduced);
-    q('.pk-more').title = talk.i + 1 < talk.parts.length ? 'Next page' : 'Finish dialogue';
+    talkPrinter.set(s, info.textSpeed);
+    more.title = talk.i + 1 < talk.parts.length ? 'Next page' : 'Finish dialogue';
+  }
+  // Confirm in the text window: the chosen row of a service, otherwise the next page.
+  function confirmTalk() {
+    if (!talk) return;
+    if (!talk.service || !talk.choices.length) return advance();
+    if (!talk.ready) return;
+    const n = items(talkEl).find((b) => b === doc.activeElement) || items(talkEl)[0];
+    if (!n?.dataset.fu) return;
+    sound('confirm');
+    act(n.dataset.fu, n.dataset.val);
+  }
+  // Rows appear when their question has been printed, and take the cursor then.
+  function serviceReady() {
+    if (!talk?.service || talk.ready) return;
+    talk.ready = true;
+    talkChoices.hidden = !talk.choices.length;
+    more.hidden = !talk.more;
+    const first = talk.choices[0] && 'service:' + talk.choices[0].id;
+    cursor('service', talkEl, first);
+    if (!items(talkEl).length) focus(talkEl, false);
   }
   function fieldOpen() {
     if (mode === 'play' && !battling && !photo) {
@@ -524,6 +570,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     dialogue(name, s) {
       menu = '';
       stack = [];
+      if (talk?.service) plainTalk();
       const full = words(s);
       talk = { i: 0, parts: splitSpeech(full, win.innerWidth < 560 ? 145 : 250) };
       q('#pk-speaker').textContent = words(name) || term('pokemon');
@@ -531,6 +578,70 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       layout();
       showLine();
       cursor('speech', talkEl);
+    },
+    service(view) {
+      if (!view) {
+        if (talk?.service) vanish();
+        return;
+      }
+      const text = words(view.text),
+        choices = (view.choices || []).map((c) => ({ id: String(c.id), label: words(c.label) })),
+        rows = choices.map((c, i) =>
+          menuRow('service', esc(c.label), c.id, i ? {} : { extra: 'data-initial' }),
+        ),
+        box = talkChoices.firstElementChild,
+        same = talk?.service && talk.key === view.key,
+        note = words(view.note || '');
+      menu = '';
+      stack = [];
+      toast.hidden = true;
+      if (!same) {
+        // A new step: the window keeps its place, the old rows go before the new line is read.
+        talk = {
+          service: true,
+          key: view.key,
+          choices,
+          cancel: view.cancel || null,
+          more: view.more || null,
+          ready: false,
+        };
+        talkEl.classList.add('pk-service');
+        talkEl.tabIndex = -1;
+        talkEl.dataset.service = String(view.key ?? '');
+        talkChoices.hidden = true;
+        more.hidden = true;
+        if (box.dataset.html !== rows.join('')) {
+          box.dataset.html = rows.join('');
+          box.innerHTML = rows.join('');
+        }
+        const label = view.more ? words(view.more.label) : 'Continue dialogue';
+        more.title = label;
+        more.setAttribute('aria-label', label);
+        q('#pk-speaker').textContent = words(view.name) || 'Pokémon';
+        q('#pk-fullspeech').textContent = text;
+      }
+      if (talkNote.textContent !== note) talkNote.textContent = note;
+      talkNote.hidden = !note;
+      layout();
+      if (same) return;
+      // A question is printed like speech and its rows wait for it. A status line that takes
+      // no answer is shown whole, so a short step can never cut its own text off.
+      const asks = choices.length > 0;
+      talkPrinter.set(text, info.textSpeed, !asks, serviceReady);
+      if (!talk.ready && !items(talkEl).length) focus(talkEl, false);
+    },
+    /** A pad's A button: the same as Confirm on the text window. False when nothing took it. */
+    confirm() {
+      if (!talk || menu) return false;
+      confirmTalk();
+      return true;
+    },
+    talking() {
+      return !!talk && !menu;
+    },
+    /** True while a service has the text window. */
+    serving() {
+      return !!talk?.service;
     },
     toast(s) {
       noticeByInput = typeof s === 'function' ? s : null;
@@ -543,7 +654,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       toast.hidden = false;
       toastPrinter.clear();
       toast.lastElementChild.textContent = words(s);
-      toastPrinter.set(s, info.textSpeed, info.reduced);
+      toastPrinter.set(s, info.textSpeed);
       win.clearTimeout(noteTimer);
       noteTimer = win.setTimeout(() => (toast.hidden = true), clampTime(words(s).length));
     },
@@ -607,6 +718,10 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       case 'advance':
         advance();
         break;
+      case 'service':
+        if (talk?.service && talk.ready && talk.choices.some((c) => c.id === value))
+          dispatch('service', value);
+        break;
       case 'fresh':
         open('fresh');
         break;
@@ -616,7 +731,6 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       case 'music-files':
       case 'music-reset':
       case 'sound':
-      case 'reduced':
       case 'photo':
       case 'interact':
         dispatch(op);
@@ -687,9 +801,6 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         break;
       case 'exp-share':
         if ((info.expShare !== false) !== (value === 'on')) dispatch('exp-share', value === 'on');
-        break;
-      case 'anim':
-        if (info.reduced !== (value === 'off')) dispatch('reduced', value === 'off');
         break;
       case 'audio':
         if (info.muted !== (value === 'off')) dispatch('sound');
@@ -850,23 +961,16 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         const viewer = doc.querySelector('.sp-card'),
           movie = doc.querySelector('.prologue');
         if (!viewer && !movie) return;
+        // The opening scene has one control, and it answers only when its beat has been
+        // played (src/opening.js). Cancel closes the model viewer; it never ends a scene.
         if (code === 'Tab' && movie) {
           consume();
-          const next = movie.querySelector('.pro-next'),
-            skip = movie.querySelector('.pro-skip');
-          focus(
-            doc.activeElement === next
-              ? skip
-              : doc.activeElement === skip || e.shiftKey
-                ? next
-                : skip,
-          );
+          focus(movie.querySelector('.pro-next'));
           return;
         }
         if (cancel) {
           consume();
-          if (!e.repeat)
-            (viewer?.querySelector('button') || movie?.querySelector('.pro-skip'))?.click();
+          if (!e.repeat) viewer?.querySelector('button')?.click();
           return;
         }
         if (viewer && code === 'Space' && doc.activeElement?.matches('.sp-layout')) return;
@@ -883,11 +987,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         }
         if (dir && movie) {
           consume();
-          focus(
-            doc.activeElement === movie.querySelector('.pro-next')
-              ? movie.querySelector('.pro-skip')
-              : movie.querySelector('.pro-next'),
-          );
+          focus(movie.querySelector('.pro-next'));
           return;
         }
         if (viewer && (code === 'KeyA' || code === 'KeyD')) {
@@ -931,10 +1031,11 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       )
         return;
       if (battling && fight.busy && !talk) {
+        // A turn that is being told owns these keys and does nothing with them: no key
+        // shortens a beat, a thrown ball or its line.
         if (code === 'Tab' || dir || cancel || confirm || /^Digit[1-4]$/.test(code)) {
           consume();
-          if (code === 'Tab') focus(con.querySelector('.ev-skip-ball:not([hidden])') || con, false);
-          if (confirm) fight.skip();
+          if (code === 'Tab') focus(con, false);
         }
         return;
       }
@@ -949,7 +1050,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         return;
       if (cancel) {
         consume();
-        if (!e.repeat) {
+        // Inside a service Cancel is only what the service offers: nothing while it runs.
+        if (!e.repeat && (!talk?.service || (talk.cancel && talk.ready))) {
           sound('back');
           back();
         }
@@ -957,7 +1059,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       }
       if (talk && (confirm || code === 'KeyE')) {
         consume();
-        if (!e.repeat) advance();
+        if (!e.repeat) confirmTalk();
         return;
       }
       if (
