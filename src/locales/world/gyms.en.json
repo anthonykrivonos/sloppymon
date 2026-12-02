@@ -139,5 +139,30 @@
     "wallPlatePrompt": "Read the plate",
     "wallPlateText": "“No door here opens to a hand. Step on a pad, and the room chooses you.”",
     "guide": "Hiya, champ in the making! $t(names:people.sabrina) knows your next move before you make it. Her $t(names:terms.pokemon) have thin skins, though: hit hard and hit first. They do not care for bugs, either."
+  },
+  "gymCinnabar": {
+    "plate": "$t(names:places.cinnabarIsland) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.blaine), the quiz master with the fiery head. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.blaine)’s team burns. Water puts it out, ground smothers it, rock shrugs it off. Do not send in anything made of leaves.",
+    "quizEvolutionPrompt": "Answer the quiz",
+    "quizEvolutionName": "Quiz machine",
+    "quizEvolutionText": "QUESTION: $t(names:species.caterpie) grows straight into $t(names:species.butterfree). — FALSE: $t(names:species.metapod) comes between. The door beside you is open already. $t(names:people.blaine) says it is the thought that counts.",
+    "quizCapturePrompt": "Answer the quiz",
+    "quizCaptureName": "Quiz machine",
+    "quizCaptureText": "QUESTION: A $t(names:terms.pokeBall) works better on a $t(names:terms.pokemon) that has been weakened. — TRUE. The lamp turns green, and a lock that was open anyway clicks.",
+    "quizBadgesPrompt": "Answer the quiz",
+    "quizBadgesName": "Quiz machine",
+    "quizBadgesText": "QUESTION: There are nine badges to win in $t(names:terms.kanto). — FALSE: eight. The machine plays a sad little tune all the same.",
+    "quizElementsPrompt": "Answer the quiz",
+    "quizElementsName": "Quiz machine",
+    "quizElementsText": "QUESTION: $t(names:types.water) puts out $t(names:types.fire). — TRUE. In small letters underneath: $t(names:people.blaine) would rather you had not noticed.",
+    "modelVolcanoPrompt": "Look at the model",
+    "modelVolcanoName": "Model volcano",
+    "modelVolcanoText": "$t(names:places.cinnabar)’s volcano at one to a thousand. $t(names:people.blaine) has added a tiny figure on the rim, arms raised.",
+    "bookcasePrompt": "Look at the books",
+    "bookcaseName": "Bookcase",
+    "bookcaseText": "Quiz books, hundreds of them. Every answer has been underlined in red.",
+    "gratePrompt": "Look into the grate",
+    "grateName": "Grate",
+    "grateText": "Lava crawls past under the bars, bright as a forge. The heat tightens your face."
   }
 }

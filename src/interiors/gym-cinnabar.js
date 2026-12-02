@@ -6,6 +6,7 @@ import { doormat, bookcase, pool, WHITE } from './props.js';
 import { statues, badge, mark, guide } from './gymkit.js';
 import { fighters } from './trainers.js';
 import { fireVolume } from './plume.js';
+import { copy } from '../locales/world/index.js';
 
 const WHO = fighters('gym-cinnabar');
 
@@ -215,7 +216,7 @@ export function gymCinnabar() {
     base: '#c08a76',
     gym: 'Cinnabar Gym',
     plate:
-      'Cinnabar Island Pokémon Gym. Leader: Blaine, the quiz master with the fiery head. Winners so far: Blue.',
+      copy('gymCinnabar.plate'),
   });
 
   barrier(r, 1.3, hw, 3.1, 4.7);
@@ -301,65 +302,65 @@ export function gymCinnabar() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Blaine’s team burns. Water puts it out, ground smothers it, rock shrugs it off. Do not send in anything made of leaves.',
+    copy('gymCinnabar.guide'),
   );
   r.fighter(WHO.erik, -5.4, 0.1, PI / 2);
   r.fighter(WHO.quinn, 5.4, 3.0, -0.8);
   r.fighter(WHO.zac, 3.4, -3.3, -0.5);
   r.use(
-    'Answer the quiz',
+    copy('gymCinnabar.quizEvolutionPrompt'),
     2.3,
     2.15,
-    'Quiz machine',
-    'QUESTION: Caterpie grows straight into Butterfree. — FALSE: Metapod comes between. The door beside you is open already. Blaine says it is the thought that counts.',
+    copy('gymCinnabar.quizEvolutionName'),
+    copy('gymCinnabar.quizEvolutionText'),
     { reach: 1.3, h: 2.1 },
   );
   r.use(
-    'Answer the quiz',
+    copy('gymCinnabar.quizCapturePrompt'),
     -2.3,
     -0.85,
-    'Quiz machine',
-    'QUESTION: A Poké Ball works better on a Pokémon that has been weakened. — TRUE. The lamp turns green, and a lock that was open anyway clicks.',
+    copy('gymCinnabar.quizCaptureName'),
+    copy('gymCinnabar.quizCaptureText'),
     { reach: 1.3, h: 2.1 },
   );
   r.use(
-    'Answer the quiz',
+    copy('gymCinnabar.quizBadgesPrompt'),
     -4.6,
     2.15,
-    'Quiz machine',
-    'QUESTION: There are nine badges to win in Kanto. — FALSE: eight. The machine plays a sad little tune all the same.',
+    copy('gymCinnabar.quizBadgesName'),
+    copy('gymCinnabar.quizBadgesText'),
     { reach: 1.3, h: 2.1 },
   );
   r.use(
-    'Answer the quiz',
+    copy('gymCinnabar.quizElementsPrompt'),
     4.6,
     -0.85,
-    'Quiz machine',
-    'QUESTION: Water puts out Fire. — TRUE. In small letters underneath: Blaine would rather you had not noticed.',
+    copy('gymCinnabar.quizElementsName'),
+    copy('gymCinnabar.quizElementsText'),
     { reach: 1.3, h: 2.1 },
   );
   r.use(
-    'Look at the model',
+    copy('gymCinnabar.modelVolcanoPrompt'),
     -4.9,
     -4.4,
-    'Model volcano',
-    'Cinnabar’s volcano at one to a thousand. Blaine has added a tiny figure on the rim, arms raised.',
+    copy('gymCinnabar.modelVolcanoName'),
+    copy('gymCinnabar.modelVolcanoText'),
     { h: 1.7 },
   );
   r.use(
-    'Look at the books',
+    copy('gymCinnabar.bookcasePrompt'),
     4.9,
     north + 0.24,
-    'Bookcase',
-    'Quiz books, hundreds of them. Every answer has been underlined in red.',
+    copy('gymCinnabar.bookcaseName'),
+    copy('gymCinnabar.bookcaseText'),
     { h: 2.3 },
   );
   r.use(
-    'Look into the grate',
+    copy('gymCinnabar.gratePrompt'),
     -6.35,
     3.5,
-    'Grate',
-    'Lava crawls past under the bars, bright as a forge. The heat tightens your face.',
+    copy('gymCinnabar.grateName'),
+    copy('gymCinnabar.grateText'),
     { reach: 1.2, h: 0.8 },
   );
 
