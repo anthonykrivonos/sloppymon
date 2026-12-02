@@ -27,13 +27,13 @@ import { partyPage, trainerPage, bagPage, dexPage, notesPage, inspect } from './
 const titled = (title) => Object.defineProperty([0, ''], 2, { get: title, enumerable: true });
 export const pages = {
   party: titled(() => copy('pages.party')),
-  guide: titled(() => term('pokedex')),
+  guide: titled(() => term('dex')),
   bag: titled(() => copy('pages.bag')),
   card: titled(() => term('trainerCard')),
   hall: titled(() => term('hallOfFame')),
   map: titled(() => itemName('map')),
   box: titled(() => term('storageSystem')),
-  shop: titled(() => term('pokeMart')),
+  shop: titled(() => term('mart')),
   daycare: titled(() => copy('pages.daycare')),
   settings: titled(() => copy('pages.settings')),
   credits: titled(() => copy('pages.credits')),
@@ -48,7 +48,7 @@ export const legendRows = (touch) =>
     .legend.map(([a, b]) => keyline(a, b))
     .join('');
 function savePage(state, info) {
-  return `<p class="pk-question">${systemCopy('save.question')}</p><dl class="pk-save-summary">${keyline(systemCopy('save.player'), trainerName(state, info))}${keyline(systemCopy('save.location'), placeLabel(info.place))}${keyline(systemCopy('save.badges'), state.badges?.length || 0)}${keyline(term('pokedexCaps'), systemCopy('save.owned', { owned: state.dex?.caught?.length || 0 }))}${keyline(systemCopy('save.time'), duration(info.playTime ?? info.day))}</dl><div class="pk-save-choices">${menuRow('save-now', systemCopy('save.yes'), undefined, { extra: 'data-initial' })}${menuRow('back', systemCopy('save.no'))}</div>`;
+  return `<p class="pk-question">${systemCopy('save.question')}</p><dl class="pk-save-summary">${keyline(systemCopy('save.player'), trainerName(state, info))}${keyline(systemCopy('save.location'), placeLabel(info.place))}${keyline(systemCopy('save.badges'), state.badges?.length || 0)}${keyline(term('dexCaps'), systemCopy('save.owned', { owned: state.dex?.caught?.length || 0 }))}${keyline(systemCopy('save.time'), duration(info.playTime ?? info.day))}</dl><div class="pk-save-choices">${menuRow('save-now', systemCopy('save.yes'), undefined, { extra: 'data-initial' })}${menuRow('back', systemCopy('save.no'))}</div>`;
 }
 function options(info, local) {
   const opt = (label, op, values, current) =>

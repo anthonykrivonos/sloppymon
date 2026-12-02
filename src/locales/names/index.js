@@ -83,7 +83,7 @@ export const personName = lookup('person', PERSON_KEYS, SPECIES_KEYS);
 export const trainerClassName = lookup('trainer class', TRAINER_CLASS_KEYS);
 /** placeName('Pallet Town'), placeName('Route 24 · Nugget Bridge'), placeName('Pokémon Center') */
 export const placeName = lookup('place', PLACE_KEYS);
-/** term('sloppymon'), term('pokemon'), term('pokeBall'): the vocabulary that has no ID in the rules. */
+/** term('sloppymon'), term('sloppymon'), term('ball'): the vocabulary that has no ID in the rules. */
 export const term = (key) => read(`terms.${key}`);
 
 const order = [PERSON_KEYS, PLACE_KEYS, SPECIES_KEYS, ITEM_KEYS, BADGE_KEYS, MOVE_KEYS, TRAINER_CLASS_KEYS];

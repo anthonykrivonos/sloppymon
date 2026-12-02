@@ -41,8 +41,8 @@ const renames = {
   'names:badges.boulder': 'Pebble',
   'names:places.pewter': 'Slate',
   'names:places.cerulean': 'Azure',
-  'names:terms.pokeBall': 'Catch Ball',
-  'names:terms.pokedex': 'Fieldbook',
+  'names:terms.ball': 'Catch Ball',
+  'names:terms.dex': 'Fieldbook',
   'names:terms.currency': '¤',
   'names:terms.gym': 'Arena',
   'names:items.potion': 'Tonic',
@@ -321,7 +321,7 @@ test('no SloppyMon, person, badge, item or franchise term is typed out in the ca
   const names = catalogs.names;
   const said = (group, key) => namesCopy(`${group}.${key}`);
   const people = ['red', 'blue', 'oak', 'mom', 'daisy', 'bill', 'fuji', 'brock', 'misty', 'surge', 'erika', 'koga', 'sabrina', 'blaine', 'giovanni', 'lorelei', 'bruno', 'agatha', 'lance', 'jessie', 'james'];
-  const terms = ['sloppymon', 'pokemon', 'pokeBall', 'pokedex', 'pokeMart', 'rocket', 'kanto', 'hallOfFame', 'eliteFour', 'champion', 'gym', 'trainer', 'league', 'professor', 'currency'];
+  const terms = ['sloppymon', 'ball', 'dex', 'mart', 'rocket', 'kanto', 'hallOfFame', 'eliteFour', 'champion', 'gym', 'trainer', 'league', 'professor', 'currency'];
   const words = [
     ...Object.keys(names.species).map((key) => said('species', key)),
     ...Object.keys(names.badges).map((key) => said('badges', key)),

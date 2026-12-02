@@ -31,11 +31,11 @@ import { scanFranchise } from '../tools/scan-franchise-d.js';
 const root = join(import.meta.dir, '..');
 // The franchise words as the names catalog has them today, so that these tests assert the
 // sentences around them and keep passing when those words are renamed in the catalog.
-const MON = term('pokemon'),
-  MON_CAPS = term('pokemonCaps'),
-  DEX = term('pokedex'),
-  DEX_CAPS = term('pokedexCaps'),
-  MART = term('pokeMart');
+const MON = term('sloppymon'),
+  MON_CAPS = term('monCaps'),
+  DEX = term('dex'),
+  DEX_CAPS = term('dexCaps'),
+  MART = term('mart');
 const read = (file) => readFileSync(join(root, file), 'utf8');
 let undo = [];
 afterEach(() => {
@@ -184,7 +184,7 @@ test('menu titles, options and key items say what they said, and follow the name
     'lift-key': 'Operates the lift under the Game Corner.',
   });
   expect(partyPage(g, {})).toContain('title="Pikachu, level 5, ');
-  rename({ 'names:species.snorlax': 'Dozer', 'names:people.oak': 'Elm', 'names:places.viridian': 'Verdant', 'names:terms.pokemon': 'Critter' });
+  rename({ 'names:species.snorlax': 'Dozer', 'names:people.oak': 'Elm', 'names:places.viridian': 'Verdant', 'names:terms.sloppymon': 'Critter' });
   expect(keys().flute).toBe('A clear, high note can wake the Dozer on the road. Use it beside Dozer.');
   expect(keys().parcel).toBe('The clerk in Verdant City asked you to deliver this to Professor Elm.');
   expect(partyPage({ ...g, party: [] }, {})).toContain('No Critter are traveling with you yet.');
@@ -331,7 +331,7 @@ test('no franchise word is typed out in the interface: each comes from the names
   expect(scan.shown).toEqual([]);
   expect(scan.ids.length).toBeGreaterThan(20);
   expect(scan.ids.every((row) => row.why)).toBe(true);
-  for (const file of ['ui/copy.en.json', 'ui/pokedex.en.json', 'system/copy.en.json']) {
+  for (const file of ['ui/copy.en.json', 'ui/dex.en.json', 'system/copy.en.json']) {
     const groups = JSON.parse(read(`src/locales/${file}`));
     for (const [group, entries] of Object.entries(groups))
       for (const [key, message] of Object.entries(entries)) {
@@ -346,18 +346,18 @@ test('no franchise word is typed out in the interface: each comes from the names
   // With every such word renamed in the names catalog alone, no screen of this list shows the
   // old word: menus, capitals, plurals, the bag, the card, the save page, the Start menu.
   rename({
-    'names:terms.pokemon': 'SloppyMon',
-    'names:terms.pokemonCaps': 'SLOPPYMON',
-    'names:terms.pokemonEtched': 'SLOPPYMON',
-    'names:terms.pokeBall': 'Sloppy Ball',
-    'names:terms.pokeBallCaps': 'SLOPPY BALL',
-    'names:terms.pokedex': 'Sloppydex',
-    'names:terms.pokedexCaps': 'SLOPPYDEX',
-    'names:terms.pokeMart': 'Sloppy Mart',
-    'names:terms.pokeDollars': 'Sloppy Dollars',
-    'names:items.pokeFlute': 'Sloppy Flute',
-    'names:items.pokeDoll': 'Sloppy Doll',
-    'names:items.pokeDollCaps': 'SLOPPY DOLL',
+    'names:terms.sloppymon': 'SloppyMon',
+    'names:terms.monCaps': 'SLOPPYMON',
+    'names:terms.monEtched': 'SLOPPYMON',
+    'names:terms.ball': 'Sloppy Ball',
+    'names:terms.ballCaps': 'SLOPPY BALL',
+    'names:terms.dex': 'Sloppydex',
+    'names:terms.dexCaps': 'SLOPPYDEX',
+    'names:terms.mart': 'Sloppy Mart',
+    'names:terms.dollars': 'Sloppy Dollars',
+    'names:items.flute': 'Sloppy Flute',
+    'names:items.doll': 'Sloppy Doll',
+    'names:items.dollCaps': 'SLOPPY DOLL',
   });
   const old = /Pok[ée]|POK[ÉEée]/;
   for (const area of ['ui', 'system'])

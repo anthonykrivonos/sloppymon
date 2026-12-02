@@ -57,7 +57,7 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
         at.z = z;
         say(
           placeName('Pallet Town'),
-          copy('palletPlay.noPokemonForWoods'),
+          copy('palletPlay.noMonForWoods'),
         );
         return true;
       }

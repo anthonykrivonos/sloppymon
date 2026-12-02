@@ -909,7 +909,7 @@ export const plans = {
         -13.5,
         -4.7,
         0.1,
-        copy('towns.vermilionSignPokemonFanClub'),
+        copy('towns.vermilionSignMonFanClub'),
       ),
       sign(
         copy('towns.vermilionSignLeaderLabel'),
@@ -1894,7 +1894,7 @@ export const plans = {
         5.6,
         -2.6,
         0.1,
-        copy('towns.lavenderSignPokemonTower'),
+        copy('towns.lavenderSignMonTower'),
       ),
       sign('Route 10', -1.2, -19.6, 0.2, copy('towns.lavenderSignRoute10')),
       sign(
@@ -2010,7 +2010,7 @@ export const plans = {
         5.5,
         'Pokémon Lab',
         'scientist',
-        copy('towns.pokemonLabKeeper'),
+        copy('towns.monLabKeeper'),
         { look: 'pokemonlab', w: 12, d: 8, lane: [-12.4, 12.5] },
       ),
     ],

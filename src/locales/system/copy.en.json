@@ -19,7 +19,7 @@
     "heading": "Save",
     "savedAtArrow": "Game saved at the safe footing before this arrow.",
     "saved": "Your game was saved.",
-    "receiptNotSaved": "I couldn’t save the receipt. No $t(names:terms.pokemon) or money changed hands. {{warning}}"
+    "receiptNotSaved": "I couldn’t save the receipt. No $t(names:terms.sloppymon) or money changed hands. {{warning}}"
   },
   "recovery": {
     "reload": "Reload adventure",

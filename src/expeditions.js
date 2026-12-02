@@ -283,7 +283,7 @@ function revive(game, f) {
   if (!game.flags.dex)
     return say(
       speaker,
-      copy('expeditions.labNeedsPokedex'),
+      copy('expeditions.labNeedsDex'),
     );
   const mon = createMonster(sample.species, 25);
   if (!mon)

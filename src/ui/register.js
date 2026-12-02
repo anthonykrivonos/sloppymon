@@ -1,5 +1,5 @@
 // Kanto registration order: species ID, mass (kg), and the readers of its category and of the
-// newly written observation. Both texts live in src/locales/ui/pokedex.en.json, one group per
+// newly written observation. Both texts live in src/locales/ui/dex.en.json, one group per
 // species key; they are read when shown, so a rename in the catalog reaches the entry.
 // Height comes from the same scale table that sizes the actors in the world.
 import { pokedexHeight } from '../scale.js';

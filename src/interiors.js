@@ -17,7 +17,7 @@ import { bikeShop, gameCorner, prizeCorner, diner, hotel } from './interiors/sho
 import {
   dojo,
   teaMansion,
-  pokeLab,
+  monLab,
   nameRater,
   copycat,
   mrPsychic,
@@ -81,7 +81,7 @@ const PLACES = [
   [/celadon.?mansion/, teaMansion],
   [/diner|restaurant/, diner],
   [/hotel/, hotel],
-  [/\blab\b|laboratory/, pokeLab],
+  [/\blab\b|laboratory/, monLab],
   [/name.?rater/, nameRater],
   [/copycat/, copycat],
   [/psychic/, mrPsychic],

@@ -86,7 +86,7 @@ describe('town interiors read from the catalog', () => {
       'names:places.route6': 'Trail 6',
       'names:places.pallet': 'Maple',
       'names:terms.pc': 'Terminal',
-      'names:terms.pokeBall': 'Catch Ball',
+      'names:terms.ball': 'Catch Ball',
       'names:items.potion': 'Tonic',
       'names:people.koichi': 'Kenji',
       'names:badges.thunder': 'Volt',

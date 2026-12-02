@@ -3,13 +3,13 @@
     "fujiEscort": "$t(names:species.cubone)’s mother can rest now. Come down to my house with me.",
     "ghostBarsStairs": "A ghost bars the stairs. Without a $t(names:items.silphScope), you can’t identify it.",
     "ghostRevealed": "The $t(names:items.silphScope) reveals the ghost of $t(names:species.cubone)’s mother: $t(names:species.marowak)!",
-    "fujiStillAtTower": "$t(names:people.mrFuji) is still at $t(names:places.pokemonTower).",
-    "keepFluteClose": "Keep your $t(names:items.pokeFlute) close. Its call can wake a sleeping $t(names:species.snorlax).",
-    "takeFlute": "Take this $t(names:items.pokeFlute). Play it beside a sleeping $t(names:terms.pokemon) to wake it.",
+    "fujiStillAtTower": "$t(names:people.mrFuji) is still at $t(names:places.monTower).",
+    "keepFluteClose": "Keep your $t(names:items.flute) close. Its call can wake a sleeping $t(names:species.snorlax).",
+    "takeFlute": "Take this $t(names:items.flute). Play it beside a sleeping $t(names:terms.sloppymon) to wake it.",
     "finishBattleFirst": "Finish this battle first.",
-    "noFlute": "There’s no $t(names:items.pokeFlute) in your Bag.",
+    "noFlute": "There’s no $t(names:items.flute) in your Bag.",
     "fluteNothingStirs": "You play a few notes. Nothing stirs.",
-    "fluteWakesSnorlax": "The $t(names:items.pokeFlute) sounds. $t(names:species.snorlax) opens its eyes and rises!",
+    "fluteWakesSnorlax": "The $t(names:items.flute) sounds. $t(names:species.snorlax) opens its eyes and rises!",
     "purifiedZoneSpeaker": "Purified zone",
     "wardRestored": "The ward restored your party’s health, move PP and status.",
     "wardRestoredUnsaved": "Your party recovered, but this visit could not be saved.",
@@ -17,8 +17,8 @@
     "wardQuiet": "It is quiet inside the ward.",
     "ghostGuardsStair": "The ghost still guards the last stair. Return to the floor below.",
     "giftNotSaved": "The gift could not be saved. Speak to me again when saving is available.",
-    "fujiInBack": "$t(names:people.mrFuji) is in the back with the $t(names:terms.pokemon).",
-    "fujiAtTower": "$t(names:people.mrFuji) went to $t(names:places.pokemonTower). We’re looking after his $t(names:terms.pokemon)."
+    "fujiInBack": "$t(names:people.mrFuji) is in the back with the $t(names:terms.sloppymon).",
+    "fujiAtTower": "$t(names:people.mrFuji) went to $t(names:places.monTower). We’re looking after his $t(names:terms.sloppymon)."
   },
   "expeditions": {
     "fossilHelixHint": "Between the two stone arches, look on the north lip of the path, east of $t(names:people.jessie) and $t(names:people.james).",
@@ -27,7 +27,7 @@
     "museumGroveHint": "Walk north to the Museum at the top of the city. The ribboned saplings are against its east wall.",
     "oldAmberHint": "A specimen tray lies just behind the ribboned saplings on the east side of $t(names:places.pewter) Museum.",
     "cinnabarLabName": "$t(names:places.cinnabar) Lab revival station",
-    "cinnabarLabHint": "Look for the turquoise laboratory machine on the island square, in front of the $t(names:terms.pokemonCenter).",
+    "cinnabarLabHint": "Look for the turquoise laboratory machine on the island square, in front of the $t(names:terms.monCenter).",
     "ssTicketName": "$t(names:people.bill)’s passenger ledger",
     "ssTicketHint": "Go north across $t(names:places.nuggetBridge), then east on $t(names:places.route25). Look for the pennant just before $t(names:people.bill).",
     "ssAnneBerthName": "$t(names:places.ssAnne) berth",
@@ -35,10 +35,10 @@
     "ssAnneCaptainHint": "Beyond the rope gate, follow the dry gangway south to the captain’s brass wheel.",
     "gameCornerNoticeName": "$t(names:places.gameCorner) notice",
     "gameCornerNoticeHint": "An outdoor notice points to the $t(names:places.rocketGameCorner). Its guarded poster is inside the arcade.",
-    "towerBellName": "$t(names:places.pokemonTower) memorial bell",
+    "towerBellName": "$t(names:places.monTower) memorial bell",
     "towerBellHint": "Take $t(names:places.route8) east to $t(names:places.lavender). The brass bell stands just south of the tower entrance.",
     "lavenderGardenName": "$t(names:places.lavender) garden",
-    "lavenderGardenHint": "An old garden plot near the $t(names:places.volunteerPokemonHouse).",
+    "lavenderGardenHint": "An old garden plot near the $t(names:places.volunteerMonHouse).",
     "legendaryZapdosName": "$t(names:places.powerPlant) lightning rod",
     "legendaryZapdosHint": "From $t(names:places.route9), take the south fork before $t(names:places.rockTunnel). Follow the dead-end spur to the copper coils.",
     "legendaryZapdosSign": "The switchyard is grounded. The key bears $t(names:places.fuchsia)’s $t(names:badges.soulBadge).",
@@ -76,7 +76,7 @@
     "promptGameCornerNotice": "Read the $t(names:places.gameCorner) notice",
     "promptTowerNotice": "Read the tower entrance notice",
     "labEmptyCradle": "An empty cradle, shaped like a shell. Bring one of the fossils from between the arches in $t(names:places.mtMoon), or $t(names:items.oldAmber) from the grove beside $t(names:places.pewter) Museum.",
-    "labNeedsPokedex": "I need your $t(names:terms.pokedex) to register a restored partner. $t(names:people.professorOak) can issue one in $t(names:places.palletTown); I will not take your specimen yet.",
+    "labNeedsDex": "I need your $t(names:terms.dex) to register a restored partner. $t(names:people.professorOak) can issue one in $t(names:places.palletTown); I will not take your specimen yet.",
     "labIncubatorOffline": "The {{species}} incubator is offline. You still have your {{fossil}}.",
     "noFieldRecord": "There is no field record to open here.",
     "finishBattleFirst": "Finish the current battle before investigating the site.",
@@ -154,7 +154,7 @@
     "oakEscort": "My grandson got here before us. See that ball on the table beside me? Go over and pick it up.",
     "blueBlocksDoor": "$t(names:people.blue) steps between you and the door. {{start}}",
     "bedroomToast": "$t(names:places.palletTown). The stairs are in the far right corner of your bedroom.",
-    "noPokemonForWoods": "The road starts north of the houses. You have no $t(names:terms.pokemon) to take into the woods.",
+    "noMonForWoods": "The road starts north of the houses. You have no $t(names:terms.sloppymon) to take into the woods.",
     "redsPcSpeaker": "$t(names:people.red)’s $t(names:terms.pc)",
     "potionFromStorage": "One $t(names:items.potion) was in item storage. You put it in your bag.",
     "momOakCameBy": "$t(names:people.professorOak) came by looking for you. He might still be in town.",
@@ -164,12 +164,12 @@
     "basketBlanket": "There is a folded blanket inside.",
     "blueTakesBall": "I got to it first! The ball clicks shut in $t(names:people.blue)’s hand. $t(names:species.eevee) is his partner now.",
     "researchTableSpeaker": "Research table",
-    "tableNotYours": "A single $t(names:terms.pokeBall) sits in its cradle. It isn’t yours to take.",
+    "tableNotYours": "A single $t(names:terms.ball) sits in its cradle. It isn’t yours to take.",
     "tableBallTaken": "$t(names:people.blue) has already taken the ball.",
     "oakGivesPikachu": "Here. This is the $t(names:species.pikachu) I caught in the grass. I’d like you to be its trainer. You received $t(names:species.pikachu), Lv. 5.",
     "oakTableBeside": "The table is beside me.",
     "blueNoGrandpa": "Still no sign of Grandpa.",
-    "blueWonders": "I wonder which $t(names:terms.pokemon) is in there.",
+    "blueWonders": "I wonder which $t(names:terms.sloppymon) is in there.",
     "blueTakingEevee": "I’m taking $t(names:species.eevee) with me."
   },
   "hideout": {
@@ -195,14 +195,14 @@
   "pallet": {
     "grassGoal": "Walk to the tall grass at the north edge of $t(names:places.palletTown).",
     "catchGoal": "Watch $t(names:people.professorOak) at the grass, then go with him to his laboratory.",
-    "tableGoal": "In $t(names:people.oak)’s laboratory, examine the $t(names:terms.pokeBall) on the table to his right.",
+    "tableGoal": "In $t(names:people.oak)’s laboratory, examine the $t(names:terms.ball) on the table to his right.",
     "giftGoal": "$t(names:people.blue) took $t(names:species.eevee). Speak to $t(names:people.professorOak) for your first partner.",
     "duelGoal": "Head for the laboratory door with $t(names:species.pikachu). $t(names:people.blue) is waiting to challenge you.",
-    "duelWon": "$t(names:people.blue) pockets $t(names:species.eevee)’s ball and leaves the lab. $t(names:species.pikachu) pushes out of its $t(names:terms.pokeBall). $t(names:people.oak) watches it settle at your heels. It will walk with you.",
-    "duelLost": "$t(names:people.blue) wins the match and leaves the lab. $t(names:species.pikachu) pushes out of its $t(names:terms.pokeBall). $t(names:people.oak) watches it settle at your heels. It will walk with you."
+    "duelWon": "$t(names:people.blue) pockets $t(names:species.eevee)’s ball and leaves the lab. $t(names:species.pikachu) pushes out of its $t(names:terms.ball). $t(names:people.oak) watches it settle at your heels. It will walk with you.",
+    "duelLost": "$t(names:people.blue) wins the match and leaves the lab. $t(names:species.pikachu) pushes out of its $t(names:terms.ball). $t(names:people.oak) watches it settle at your heels. It will walk with you."
   },
   "palletLab": {
-    "tablePromptTake": "Take the $t(names:terms.pokeBall) on the table",
+    "tablePromptTake": "Take the $t(names:terms.ball) on the table",
     "tablePromptLook": "Look at the research table"
   }
 }

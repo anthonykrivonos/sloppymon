@@ -428,7 +428,7 @@ export function teaMansion(b, floor = 1) {
 }
 
 /** The SloppyMon Laboratory on Cinnabar: where fossils are read before they are woken. */
-export function pokeLab() {
+export function monLab() {
   const r = new Room(),
     north = -5.3,
     hw = 6.5;
@@ -615,7 +615,7 @@ export function pokeLab() {
     -2.9,
     -3.1,
     0.5,
-    copy('places.pokeLabScientistMachine'), 'fossil-reader',
+    copy('places.monLabScientistMachine'), 'fossil-reader',
   );
   r.company(
     'Scientist',
@@ -623,46 +623,46 @@ export function pokeLab() {
     2.9,
     0.8,
     -0.8,
-    copy('places.pokeLabScientistAmber'), 'amber-researcher',
+    copy('places.monLabScientistAmber'), 'amber-researcher',
   );
   r.use(
-    copy('places.pokeLabFossilReaderPrompt'),
+    copy('places.monLabFossilReaderPrompt'),
     0,
     mz,
-    copy('places.pokeLabFossilReaderName'),
-    copy('places.pokeLabFossilReaderText'),
+    copy('places.monLabFossilReaderName'),
+    copy('places.monLabFossilReaderText'),
     { reach: 1.7, h: 2.6 },
   );
   r.use(
-    copy('places.pokeLabBlackboardPrompt'),
+    copy('places.monLabBlackboardPrompt'),
     -4.6,
     north,
-    copy('places.pokeLabBlackboardName'),
-    copy('places.pokeLabBlackboardText'),
+    copy('places.monLabBlackboardName'),
+    copy('places.monLabBlackboardText'),
     { reach: 1.7, h: 3.2 },
   );
   r.use(
-    copy('places.pokeLabBenchPrompt'),
+    copy('places.monLabBenchPrompt'),
     4.6,
     -1.2,
-    copy('places.pokeLabBenchName'),
-    copy('places.pokeLabBenchText'),
+    copy('places.monLabBenchName'),
+    copy('places.monLabBenchText'),
     { reach: 1.5, h: 1.5 },
   );
   r.use(
-    copy('places.pokeLabSpecimensPrompt'),
+    copy('places.monLabSpecimensPrompt'),
     4.25,
     north + 0.5,
-    copy('places.pokeLabSpecimensName'),
-    copy('places.pokeLabSpecimensText'),
+    copy('places.monLabSpecimensName'),
+    copy('places.monLabSpecimensText'),
     { reach: 1.6, h: 2.0 },
   );
   r.use(
-    copy('places.pokeLabMeetingTablePrompt'),
+    copy('places.monLabMeetingTablePrompt'),
     -3.9,
     2.6,
-    copy('places.pokeLabMeetingTableName'),
-    copy('places.pokeLabMeetingTableText'),
+    copy('places.monLabMeetingTableName'),
+    copy('places.monLabMeetingTableText'),
     { reach: 1.6, h: 1.3 },
   );
   pool(r, 0, -2.4, 3.4, '#eaf6ff', 0.09, 2.0);

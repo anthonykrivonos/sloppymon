@@ -84,7 +84,7 @@ export function createEvolutionView(root) {
     try {
       modal.className = 'ev-film';
       modal.setAttribute('aria-labelledby', 'ev-kind');
-      modal.innerHTML = `<article><header><b id="ev-kind">${term('pokedex').toUpperCase()} <i>/</i> ${copy('evolutionView.evolution')}</b></header>
+      modal.innerHTML = `<article><header><b id="ev-kind">${term('dex').toUpperCase()} <i>/</i> ${copy('evolutionView.evolution')}</b></header>
         <div class="ev-plate" aria-hidden="true"><span class="ev-mark"></span><div class="ev-photos"></div><div class="ev-dust"></div><span class="ev-index"></span><span class="ev-rule" hidden></span></div>
         <footer><div class="ev-meta"></div><p class="ev-name" aria-live="polite" aria-atomic="true"></p><p class="ev-note"></p>
         <div class="ev-actions"><button type="button" class="ev-next" aria-disabled="true"></button></div></footer></article>`;

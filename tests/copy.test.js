@@ -67,7 +67,7 @@ describe('the message reader', () => {
     'probe',
     { greet: { hello: 'Hello {{who}}, meet $t(names:species.pikachu)!', plain: 'OAK: That one. a.b' } },
     {
-      greet: { caught_one: '{{count}} $t(names:terms.pokemon) caught', caught_other: '{{count}} $t(names:terms.pokemon) were caught' },
+      greet: { caught_one: '{{count}} $t(names:terms.sloppymon) caught', caught_other: '{{count}} $t(names:terms.sloppymon) were caught' },
       broken: { nest: 'See $t(names:species.missingno).' },
     },
   );
@@ -234,8 +234,8 @@ describe('the names catalog', () => {
     expect(personName('Chansey')).toBe('Chansey'); // a SloppyMon standing in a room
     expect(trainerClassName('Bug Catcher')).toBe('Bug Catcher');
     expect(placeName('Route 24 · Nugget Bridge')).toBe('Route 24 · Nugget Bridge');
-    expect([term('sloppymon'), term('pokemon'), term('pokeBall'), term('pokedex'), term('pokemonCenter'), term('pokeMart'), term('teamRocket'), term('currency')]).toEqual([
-      'SloppyMon', 'SloppyMon', 'Sloppy Ball', 'Sloppydex', 'SloppyMon Center', 'Sloppy Mart', 'Team Rocket', '₽',
+    expect([term('sloppymon'), term('ball'), term('dex'), term('monCenter'), term('mart'), term('teamRocket'), term('currency')]).toEqual([
+      'SloppyMon', 'Sloppy Ball', 'Sloppydex', 'SloppyMon Center', 'Sloppy Mart', 'Team Rocket', '₽',
     ]);
     expect(displayName('Bookcase')).toBe('Bookcase'); // not a name: shown as written
     expect(displayName('Mr. Fuji')).toBe('Mr. Fuji');
@@ -282,7 +282,7 @@ describe('a rename in the names catalog', () => {
     'names:items.potion': 'Tonic',
     'names:places.pallet': 'Maple',
     'names:terms.sloppymon': 'MudMon',
-    'names:terms.pokeBall': 'Catch Ball',
+    'names:terms.ball': 'Catch Ball',
     'names:badges.boulder': 'Pebble',
     'names:types.electric': 'Spark',
     'names:places.viridian': 'Verdant',

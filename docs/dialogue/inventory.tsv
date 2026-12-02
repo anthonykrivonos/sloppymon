@@ -14,7 +14,7 @@ binding/core/game/gift	system	binding	Router	gift · code governing delivery	src
 binding/core/game/interact	system	binding	Router	interact · code governing delivery	src/core/game.js:210	d93f09c44834311cb178223e566dd3072a1ac46a393193f71c01d27bea6d7759
 binding/core/game/objective	system	binding	Router	objective · code governing delivery	src/core/game.js:124	dda3d44b7b9fe300abea0a05503ca0521f6f52dec7ceef54abdcc1feec668032
 binding/expeditions/querySite	system	binding	Router	querySite · code governing delivery	src/expeditions.js:232	b18add746c71bbafdefa24baf600ad86677e1862ada3c24ae96f0628113cc58b
-binding/expeditions/revive	system	binding	Router	revive · code governing delivery	src/expeditions.js:273	d71bcb9308772247a4b1b5da520b47e7cc7267c3e775753edd6df39683a192ba
+binding/expeditions/revive	system	binding	Router	revive · code governing delivery	src/expeditions.js:273	0f9786dde2e66ce6632574718e9fa0ec9ff03180e420620c42846117528d7605
 binding/expeditions/useSite	system	binding	Router	useSite · code governing delivery	src/expeditions.js:308	62fb6574dcb712c24e6160371950acd45c5a884a1b39288f0e6673a7ac5f753b
 binding/fieldbook/studyList	system	binding	Router	studyList · code governing delivery	src/fieldbook.js:32	81b05ac26747c431576e4d22aac6182f7c4d97bda735229449b92eb065d1d066
 binding/interiors/floorsOf	system	binding	Router	floorsOf · code governing delivery	src/interiors.js:135	b6ca9ca326b5b1c98845980549069a8b8a5079e92d2a6b8a4093e3579737e6c8
@@ -26,12 +26,12 @@ binding/main/register-people	system	binding	Router	registration sweep	src/main.j
 binding/main/service	system	binding	Router	service · code governing delivery	src/main.js:666	622d824b12bf874e8b167b2ef71f7569c5844c415d3d181b5dd9cfa9663a1098
 binding/main/sourceName	system	binding	Router	sourceName · code governing delivery	src/main.js:338	9e89758175c6a4075a3276966e02789caa39004d2a0ed55eee2ed6036d07224d
 binding/main/talk	system	binding	Router	talk · code governing delivery	src/main.js:703	2063111dbe8fdb84591ac0a97934351b56c2fa5f895b704ed343c54bd9b26088
-binding/story/pallet-play/palletPlay	system	binding	Router	palletPlay · code governing delivery	src/story/pallet-play.js:9	f0b6bc20eb0e51abf80aeb90d7539f69d40bafc76516d929f8a85d9fa5793c0f
+binding/story/pallet-play/palletPlay	system	binding	Router	palletPlay · code governing delivery	src/story/pallet-play.js:9	a53164a0432b96ad1dcd2d6b8b77b53aaddc67686ce807916ce9ee6ce8ad1741
 binding/turn/script	system	binding	Router	script · code governing delivery	src/turn.js:84	75e78509be519925ffdf96905c57bb6d38d61617646b715e3b979038a6dad867
-binding/ui/daycare/dayCarePage	system	binding	Router	dayCarePage · code governing delivery	src/ui/daycare.js:23	de8117104b437c5c4150ed8cb81de967e3f797336895b2aa2e8db46d173d87c0
+binding/ui/daycare/dayCarePage	system	binding	Router	dayCarePage · code governing delivery	src/ui/daycare.js:23	f8f06d1d10028a63a57018e90e773b853fa3ad3bfeed66f44e3009f4e8d0ac12
 binding/ui/hall-record/hallPage	system	binding	Router	hallPage · code governing delivery	src/ui/hall-record.js:8	52991e9be788c6a351b925bab356dec4dfb6a53fc21933c58a2002236094127d
 binding/ui/handheld/splitSpeech	system	binding	Router	splitSpeech · code governing delivery	src/ui/handheld.js:168	8a987e6b92532d976bf94f3f7773d45c7dce0018bae6eca84f3178279e56a639
-binding/ui/pages/savePage	system	binding	Router	savePage · code governing delivery	src/ui/pages.js:50	3280ed613bf7c466ec5388831732c8b57a3b244418d160d320136e0af4c1818b
+binding/ui/pages/savePage	system	binding	Router	savePage · code governing delivery	src/ui/pages.js:50	37c25902014e6ecc4ef0927d3faf2fd1e45ee5f0c498c985ecd5ef3e3e50c67e
 binding/ui/pages/shop	system	binding	Router	shop · code governing delivery	src/ui/pages.js:127	303a7fdcfa7c3e144c42aab1115cf0579df875fcc8566539bcaa930c53ff5b0b
 binding/ui/roster/keyItems	system	binding	Router	keyItems · code governing delivery	src/ui/roster.js:173	d4530d41868ce78e2630d219b2175f0c5a48c07010c530441b2a7a0af1371c37
 binding/ui/roster/notesPage	system	binding	Router	notesPage · code governing delivery	src/ui/roster.js:240	0b172b80b914e1da442264f3d161d0cd556ca1602af179ae212d9abf90bcdfe5
@@ -446,7 +446,7 @@ emit/expeditions/querySite/prompt/13	system	source	Interaction prompt	querySite 
 emit/expeditions/querySite/prompt/14	system	source	Interaction prompt	querySite	src/expeditions.js:269	6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede
 emit/expeditions/revive/say/01N	fan	source	speaker	revive · !sample · not f.moonRevived || f.amberRevived	src/expeditions.js:281	09dbe9183edf923b35f4e4eb2eb01fb652da597f64eabf8580d48e76692bce9a
 emit/expeditions/revive/say/01Y	fan	source	speaker	revive · !sample · f.moonRevived || f.amberRevived	src/expeditions.js:280	0c9419dfa63a580f7c03a7d4cd58d627628c43397d94d99982581ad76c9c74e1
-emit/expeditions/revive/say/02	fan	source	speaker	revive · !game.flags.dex	src/expeditions.js:286	82cd5357b08fa8330dfa64ec2ee16667c9f1c558e8e170d23e2b2214f7a64b36
+emit/expeditions/revive/say/02	fan	source	speaker	revive · !game.flags.dex	src/expeditions.js:286	847087d61efb06731ce73eecbfa1d02ba65ee424945b7804cbd1281c24a32709
 emit/expeditions/revive/say/03	fan	source	speaker	revive · !mon	src/expeditions.js:292	3f9a376794cfed870bccaa8bda6fb33c625003ddb0614205942967828348ea6b
 emit/expeditions/revive/say/04	fan	source	speaker	revive	src/expeditions.js:299	97db6c105ecd9c7359b03e35d7cf1327fe9d58fa08a1a1f20380177ba436c22c
 emit/expeditions/useSite/declared-text/01	narrative	source	Unbound source	useSite · !s || !f || typeof f !== 'object' || Array.isArray(f) · declaration; not proof of delivery	src/expeditions.js:312	2b5eeef96ab306bc8270e7e3187b1837dca2c166509d202cbacd0247323fd2b0
@@ -567,7 +567,7 @@ emit/interiors/department/department/room-use/01	narrative	source	Directory	depa
 emit/interiors/department/department/room-use/02	narrative	source	Drink machines	department · authoring site; see placed room IDs	src/interiors/department.js:415	2672685379e8d458a2f047f323d318ae705d75cfb508687b00750c533f5655c1
 emit/interiors/department/department/room-use/03	narrative	source	Televisions	department · authoring site; see placed room IDs	src/interiors/department.js:423	dab9fad7233ce5db8461ab8bd2bee7df5665a9452d0ba69ba39b969dafd6c08c
 emit/interiors/department/department/room-use/04	narrative	source	Lift	department · authoring site; see placed room IDs	src/interiors/department.js:431	d6af7d9aee63c5620c1b5c14753a09f4001e8946a92057b66948388dfcdea181
-emit/interiors/department/department/room-use/05	narrative	source	Sloppy Dolls	department · authoring site; see placed room IDs	src/interiors/department.js:440	a6a54c52534115b11a2e0d7b543bb42a2e7bd5bfb7c2dc9cc0e25637fe48eb1a
+emit/interiors/department/department/room-use/05	narrative	source	Sloppy Dolls	department · authoring site; see placed room IDs	src/interiors/department.js:440	aab5d53c05f57170bca8c69f8235eee52c0fbd96080b20f9cbaee3978346fe1a
 emit/interiors/department/department/room-use/06	narrative	source	Stones	department · authoring site; see placed room IDs	src/interiors/department.js:448	29118696dbfa6272a7edcdee16fc2be4e695f66da1e8a4ed8323317021c956b8
 emit/interiors/department/roof/room-company/01	narrative	source	Thirsty girl	roof · authoring site; see placed room IDs	src/interiors/department.js:554	d35414b0368616d2bd6ad4a533077d1d70758d267b60647c0c537956e1d80965
 emit/interiors/department/roof/room-company/02	narrative	source	Sightseer	roof · authoring site; see placed room IDs	src/interiors/department.js:562	590c420b4b33ba6b4cf25426c1dc7a55d15c505b9b2834002eaa4ef8f1146ad7
@@ -777,19 +777,19 @@ emit/interiors/places/mansionUpstairs/room-stairs/02	system	source	Room binding	
 emit/interiors/places/mansionUpstairs/room-use/01	narrative	source	Sketches	mansionUpstairs · n === 2 · authoring site; see placed room IDs	src/interiors/places.js:1344	6ff189cb98487e0a5890d958f626bc6338f63adbcc65b50c84b21f2347358c3c
 emit/interiors/places/mansionUpstairs/room-use/02	narrative	source	A Sloppy Ball	mansionUpstairs · not n === 2 · authoring site; see placed room IDs	src/interiors/places.js:1371	110d3b97b5a95d6dde94236f4511403ec2820e8af45dc0024f0075a258b4c463
 emit/interiors/places/mansionUpstairs/room-use/03	narrative	source	Rooftops	mansionUpstairs · not n === 2 · authoring site; see placed room IDs	src/interiors/places.js:1379	529220f43bbe7d5b88cbaeef5b24213ade35070485bd5089d1a7f5d0b4188957
+emit/interiors/places/monLab/room-company/01	narrative	source	Scientist	monLab · authoring site; see placed room IDs	src/interiors/places.js:618	66cc187fdee99afbeb5cdc0ce1f98d402f69b15157fd1e6177c3630126b6a6f7
+emit/interiors/places/monLab/room-company/02	narrative	source	Scientist	monLab · authoring site; see placed room IDs	src/interiors/places.js:626	1b660b4d6438eb2d22a22aee697b60819bb20cb94d9412eaef68908dd578d534
+emit/interiors/places/monLab/room-use/01	narrative	source	Fossil reader	monLab · authoring site; see placed room IDs	src/interiors/places.js:633	acd093f4dca12a9df6444da59bc86a4c66f66cde79de301b0da8ee275e08e3f5
+emit/interiors/places/monLab/room-use/02	narrative	source	Blackboard	monLab · authoring site; see placed room IDs	src/interiors/places.js:641	48729c6c24922f1e52bd19f623e7c6f00e5482e46e15084a61e79a0ff15235bb
+emit/interiors/places/monLab/room-use/03	narrative	source	Bench	monLab · authoring site; see placed room IDs	src/interiors/places.js:649	7a30e4c447c25f620438143d976c1c441d1d1468c8e5bafb63bbdd9305c1256b
+emit/interiors/places/monLab/room-use/04	narrative	source	Specimens	monLab · authoring site; see placed room IDs	src/interiors/places.js:657	972396f5bd9d511a9ebd11ea6c5848be41dcf5568d89773e251490563bb94f3e
+emit/interiors/places/monLab/room-use/05	narrative	source	Meeting table	monLab · authoring site; see placed room IDs	src/interiors/places.js:665	b8c7758f2bed998138a75951b672b50012654be40fd192a6fdf52d3c66a7cdcd
 emit/interiors/places/mrPsychic/room-company/01	narrative	source	Kadabra	mrPsychic · authoring site; see placed room IDs	src/interiors/places.js:935	000ce94156f2f0be8035a7373ff3d284d2a7d2f0ebe26e0313d6a351d269aafd
 emit/interiors/places/mrPsychic/room-use/01	narrative	source	Ball of glass	mrPsychic · authoring site; see placed room IDs	src/interiors/places.js:942	3cfa7bbb83f767f24c13fdb97bb96c08777e5e31592f2d6dfb776eb39ae688c9
 emit/interiors/places/mrPsychic/room-use/02	narrative	source	Bookcase	mrPsychic · authoring site; see placed room IDs	src/interiors/places.js:950	91c0cb4a1dfe5641f756e5c3b1ff9b4809f3156b75661102f4a9c1d0291ff9a6
 emit/interiors/places/nameRater/room-use/01	narrative	source	Certificates	nameRater · authoring site; see placed room IDs	src/interiors/places.js:743	4dfd3f25b8c6e4eb88dc46cb11bcb351616d453bb0c4ae59b0f0e922b4caa8ca
 emit/interiors/places/nameRater/room-use/02	narrative	source	The great ledger	nameRater · authoring site; see placed room IDs	src/interiors/places.js:751	cdb134b5a21c6060c6484dd210ebb7b3eb8d8e25086122390865f2a607d28d9e
 emit/interiors/places/nameRater/room-use/03	narrative	source	Name plates	nameRater · authoring site; see placed room IDs	src/interiors/places.js:759	d0d0ff193abfe611e417a2dc9c945ff74518b4c561ce4d4ee50110afcd92bf4f
-emit/interiors/places/pokeLab/room-company/01	narrative	source	Scientist	pokeLab · authoring site; see placed room IDs	src/interiors/places.js:618	e4318be65db7887d78cc76a76c159ed403df1adeba50fc766a325a63dd25526f
-emit/interiors/places/pokeLab/room-company/02	narrative	source	Scientist	pokeLab · authoring site; see placed room IDs	src/interiors/places.js:626	3cd2fd798f9932b362fe92d2b4952c90b837edf549442f1a72dc535368c0dd0e
-emit/interiors/places/pokeLab/room-use/01	narrative	source	Fossil reader	pokeLab · authoring site; see placed room IDs	src/interiors/places.js:633	16a968823ae077d8aa83f1abe0188fbd215f50dea2cba6b22340a78d19808575
-emit/interiors/places/pokeLab/room-use/02	narrative	source	Blackboard	pokeLab · authoring site; see placed room IDs	src/interiors/places.js:641	9fda8fa174ee10a6f14e0da31fbcd0a3983b2835e5c5829f73cbcdb5faa999e8
-emit/interiors/places/pokeLab/room-use/03	narrative	source	Bench	pokeLab · authoring site; see placed room IDs	src/interiors/places.js:649	2bddf9f32db5897e3698d15101858cbabf1eba8f1198b32920b9e9e16d99cdf7
-emit/interiors/places/pokeLab/room-use/04	narrative	source	Specimens	pokeLab · authoring site; see placed room IDs	src/interiors/places.js:657	1b5b54cc92f7eab4bdee8951e8e77bee5dde86cf25520cde0f15024f8f22eadf
-emit/interiors/places/pokeLab/room-use/05	narrative	source	Meeting table	pokeLab · authoring site; see placed room IDs	src/interiors/places.js:665	79ffc380a57340e3b67e037937d02f543442deee5e648ab1ff6df6fca740bdfa
 emit/interiors/places/teaMansion/room-company/01	narrative	source	Meowth	teaMansion · authoring site; see placed room IDs	src/interiors/places.js:373	fd2866ffc2edabaed3d42f6b02e56853be11b9a69a7257df59c5448f2a3245d4
 emit/interiors/places/teaMansion/room-company/02	narrative	source	Clefairy	teaMansion · authoring site; see placed room IDs	src/interiors/places.js:381	1101aae90da02d974da01c4fac25ae2a02e1b091d9cf8176185246178a7b1d1f
 emit/interiors/places/teaMansion/room-company/03	narrative	source	Nidoran	teaMansion · authoring site; see placed room IDs	src/interiors/places.js:389	317edcf502fbbc9f799a1908967c74a2e054b22760856ecb60fb7aeded2f9a72
@@ -991,7 +991,7 @@ emit/story/pallet-play/act/say/08Y	narrative	source	Blue	act · kind === 'compan
 emit/story/pallet-play/act/say/09	narrative	source	Professor Oak	act · kind === 'exit' && p !== 'grass' · not p === 'duel' · live Pallet story interaction	src/story/pallet-play.js:145	47fd6e6b1bf78e0779417ca7f4c7fede02e658e80bb4debf73509e2ba429918d
 emit/story/pallet-play/escort/say/01	narrative	source	Professor Oak	escort · live Pallet story interaction	src/story/pallet-play.js:24	fee2012db0750211a6341a0e847d40051428562ce21192bd996216003f3fba74
 emit/story/pallet-play/resume/toast/01	system	source	Status notice	resume · fresh	src/story/pallet-play.js:36	5409b83b7d9144a598dd330cc70b1de68076c45fa9bfb190202aca425daef1af
-emit/story/pallet-play/step/say/01	narrative	source	Pallet Town	step · Math.abs(at.x) > 20 || at.z > 117 · live Pallet story interaction	src/story/pallet-play.js:60	4adc4cca71889425170ff45a157e0d0f2e9bc3782f91a0efab4033cf2eff89e2
+emit/story/pallet-play/step/say/01	narrative	source	Pallet Town	step · Math.abs(at.x) > 20 || at.z > 117 · live Pallet story interaction	src/story/pallet-play.js:60	341a3fbe38672fc92e7f6a8286cebeb3dd32f5e0b3f4138c403b37f66142b906
 emit/towns/module/declared-after/01	narrative	source	Unbound source	module · declaration; not proof of delivery	src/towns.js:799	9c0c731fef364ffd4b557abf5dbfec2cbe29b56ea0517ef545c7c6a713830af6
 emit/towns/module/declared-after/02	narrative	source	Unbound source	module · declaration; not proof of delivery	src/towns.js:1022	d63d698dcb6d30c8915cea91e18105d6cca279bf8b2e70c7fefbe044b7399605
 emit/towns/module/declared-after/03	narrative	source	Unbound source	module · declaration; not proof of delivery	src/towns.js:1277	4070de78020e1500108ac10822959eca09d575748315e4f0f03d1611922ae1f6

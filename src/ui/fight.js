@@ -24,7 +24,7 @@ const summary = (m) =>
 const battleCommands = () => [
   ['fight', copy('fight.commandFight'), 'electric'],
   ['bbag', copy('fight.commandBag'), 'bag'],
-  ['switch', term('pokemonCaps'), 'ball'],
+  ['switch', term('monCaps'), 'ball'],
   ['run', copy('fight.commandRun'), 'run'],
 ];
 const balls = (b) =>
@@ -111,7 +111,7 @@ export function fightView(root, dispatch, cursor, info) {
           : mode === 'potion'
             ? itemName('potions').toUpperCase()
             : mode === 'switch'
-              ? term('pokemonCaps')
+              ? term('monCaps')
               : copy('fight.captionBattle');
     if (mode === 'command') say(copy('fight.whatWill', { species: speciesName(m).toUpperCase() }));
     else if (mode === 'moves') say(copy('fight.whichMove'));

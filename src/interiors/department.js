@@ -433,11 +433,11 @@ export function department() {
   );
   r.stairs(copy('department.groundEscalatorUpPrompt'), 5.4, -3.9, 2, [-6.1, -2.0], { reach: 1.4, h: 2.8 });
   r.use(
-    copy('department.groundPokeDollsPrompt'),
+    copy('department.groundDollsPrompt'),
     -4.6,
     2.9,
-    copy('department.groundPokeDollsName'),
-    copy('department.groundPokeDollsText'),
+    copy('department.groundDollsName'),
+    copy('department.groundDollsText'),
     { h: 1.5 },
   );
   r.use(

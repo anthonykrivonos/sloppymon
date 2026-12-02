@@ -38,8 +38,8 @@ const fresh = () => ({
 });
 // Read when the menu is drawn, so the rows follow the catalogs as they are then.
 const startEntries = () => [
-  ['guide', term('pokedexCaps'), 'guide'],
-  ['party', term('pokemonCaps'), 'ball'],
+  ['guide', term('dexCaps'), 'guide'],
+  ['party', term('monCaps'), 'ball'],
   ['bag', copy('startMenu.bag'), 'bag'],
   ['card', '', 'badge'],
   ['save', copy('startMenu.save'), 'journal'],
@@ -347,7 +347,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         bag: copy('sheet.bag'),
         save: copy('sheet.save'),
         card: term('trainerCard'),
-        guide: term('pokedex'),
+        guide: term('dex'),
         notes: copy('sheet.notes'),
         map: itemName('map'),
         settings: copy('sheet.settings'),
@@ -386,7 +386,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     const aliases = {
       menu: 'start',
       journal: 'card',
-      pokedex: 'guide',
+      sloppydex: 'guide',
       dex: 'guide',
       controls: 'settings',
       options: 'settings',
@@ -574,7 +574,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       if (talk?.service) plainTalk();
       const full = words(s);
       talk = { i: 0, parts: splitSpeech(full, win.innerWidth < 560 ? 145 : 250) };
-      q('#pk-speaker').textContent = words(name) || term('pokemon');
+      q('#pk-speaker').textContent = words(name) || term('sloppymon');
       toast.hidden = true;
       layout();
       showLine();
@@ -618,7 +618,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         const label = view.more ? words(view.more.label) : copy('dialogue.continue');
         more.title = label;
         more.setAttribute('aria-label', label);
-        q('#pk-speaker').textContent = words(view.name) || term('pokemon');
+        q('#pk-speaker').textContent = words(view.name) || term('sloppymon');
         q('#pk-fullspeech').textContent = text;
       }
       if (talkNote.textContent !== note) talkNote.textContent = note;

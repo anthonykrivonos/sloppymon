@@ -11,9 +11,9 @@
     "vermilionDwayneBefore": "The Lieutenant’s gate is my watch. Nobody passes without a fight, landlubber!",
     "vermilionDwayneAfter": "He hid two switches under these bins to lock his gate. Today it stands open. He must be in a good mood.",
     "vermilionTuckerBefore": "I served under the Lieutenant. Allow me to show you what his drills taught my $t(names:species.pikachu).",
-    "vermilionTuckerAfter": "A $t(names:types.ground) $t(names:terms.pokemon) does not feel a thunderbolt at all. $t(names:people.ltSurge) calls that cheating. I call it preparation.",
+    "vermilionTuckerAfter": "A $t(names:types.ground) $t(names:terms.sloppymon) does not feel a thunderbolt at all. $t(names:people.ltSurge) calls that cheating. I call it preparation.",
     "vermilionVinceBefore": "Hear that hum? That is my amp, and it is about to get loud!",
-    "vermilionVinceAfter": "Now listen to the other hum. That is $t(names:species.raichu) warming up. One $t(names:terms.pokemon), and it hits like six.",
+    "vermilionVinceAfter": "Now listen to the other hum. That is $t(names:species.raichu) warming up. One $t(names:terms.sloppymon), and it hits like six.",
     "celadonKayBefore": "Oh! A boy? Then $t(names:people.erika) has let you in, and I shall have to test your manners.",
     "celadonKayAfter": "Only girls train here, mostly. $t(names:people.erika) let you in because your $t(names:species.pikachu) was polite to the flowers.",
     "celadonBridgetBefore": "Mind where you breathe. My darlings have been saving their powders for a guest.",
@@ -22,7 +22,7 @@
     "celadonMaryAfter": "You fight tidily. Keep to the path: $t(names:people.erika) forgives a lost match sooner than a crushed tulip.",
     "fuchsiaKaydenBefore": "Walls you cannot see, and now a foe you did not expect. Catch!",
     "fuchsiaKaydenAfter": "Watch for the thin line of light along the top of each wall. I juggled into three of them this morning.",
-    "fuchsiaPhilBefore": "My whip cracks, my $t(names:terms.pokemon) strike. Master $t(names:people.koga) taught me the rest.",
+    "fuchsiaPhilBefore": "My whip cracks, my $t(names:terms.sloppymon) strike. Master $t(names:people.koga) taught me the rest.",
     "fuchsiaPhilAfter": "$t(names:people.koga)’s $t(names:species.venonat) scatter powder that puts a whole team to sleep. Wings and strong minds get through.",
     "fuchsiaNateBefore": "East, back west, then north. But first: through me!",
     "fuchsiaNateAfter": "East, back west, then north: I tell everyone. Master $t(names:people.koga) says the walls test patience, not eyesight.",
@@ -76,8 +76,8 @@
     "mansionKeeperAfter": "It broke out the night of the fire. Nobody has seen it since. I hope nobody does."
   },
   "gymPewter": {
-    "plate": "$t(names:places.pewterCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.brock), the trainer as steady as stone. Winners so far: $t(names:people.blue).",
-    "guide": "Hiya, champ in the making! $t(names:people.brock)’s $t(names:terms.pokemon) are rock and ground: your $t(names:species.pikachu)’s sparks will not so much as tickle them. A $t(names:species.mankey) from $t(names:places.route2) kicks low, and that they feel.",
+    "plate": "$t(names:places.pewterCity) $t(names:terms.sloppymon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.brock), the trainer as steady as stone. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.brock)’s $t(names:terms.sloppymon) are rock and ground: your $t(names:species.pikachu)’s sparks will not so much as tickle them. A $t(names:species.mankey) from $t(names:places.route2) kicks low, and that they feel.",
     "rockGardenPrompt": "Look at the garden",
     "rockGardenName": "Rock garden",
     "rockGardenText": "Rings raked round every stone, like ripples that have set. $t(names:people.brock) does it himself, each morning.",
@@ -86,7 +86,7 @@
     "standingStonesText": "Eight stones, taller than a $t(names:species.onix) is thick. Each was carried down from $t(names:places.mtMoon) by a challenger who lost."
   },
   "gymCerulean": {
-    "plate": "$t(names:places.ceruleanCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.misty), the mermaid with a temper like the tide. Winners so far: $t(names:people.blue).",
+    "plate": "$t(names:places.ceruleanCity) $t(names:terms.sloppymon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.misty), the mermaid with a temper like the tide. Winners so far: $t(names:people.blue).",
     "guide": "Hiya, champ in the making! $t(names:people.misty)’s team lives in the water, and water carries a current beautifully. Let $t(names:species.pikachu) off the lead.",
     "poolPrompt": "Look at the pool",
     "poolName": "Pool",
@@ -96,8 +96,8 @@
     "lifeguardChairText": "Carved into the arm: “No running. No diving. No $t(names:species.magikarp) jokes.”"
   },
   "gymVermilion": {
-    "plate": "$t(names:places.vermilionCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.ltSurge), the lightning lieutenant. Winners so far: $t(names:people.blue).",
-    "guide": "Hiya, champ in the making! $t(names:people.ltSurge) has one $t(names:terms.pokemon), a $t(names:species.raichu) that served beside him. Electricity does little to electricity; ground does not feel it at all.",
+    "plate": "$t(names:places.vermilionCity) $t(names:terms.sloppymon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.ltSurge), the lightning lieutenant. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.ltSurge) has one $t(names:terms.sloppymon), a $t(names:species.raichu) that served beside him. Electricity does little to electricity; ground does not feel it at all.",
     "switchBinPrompt": "Look in the bin",
     "switchBinName": "Bin",
     "switchBinText": "Under the lid a switch glows green. Somebody has found it already today.",
@@ -112,8 +112,8 @@
     "generatorText": "It thrums through the soles of your shoes. A brass plate: “Property of the Lieutenant. Hands off, soldier.”"
   },
   "gymCeladon": {
-    "plate": "$t(names:places.celadonCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.erika), the princess who loves all that grows. Winners so far: $t(names:people.blue).",
-    "guide": "Hiya, champ in the making! $t(names:people.erika)’s $t(names:terms.pokemon) are grass, and they scatter powders: sleep, poison, numbness. Fire burns through, and anything with wings stays above the pollen.",
+    "plate": "$t(names:places.celadonCity) $t(names:terms.sloppymon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.erika), the princess who loves all that grows. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.erika)’s $t(names:terms.sloppymon) are grass, and they scatter powders: sleep, poison, numbness. Fire burns through, and anything with wings stays above the pollen.",
     "roundBedPrompt": "Smell the flowers",
     "roundBedName": "Round bed",
     "roundBedText": "Tulips in rings of red, yellow and pink round a clipped tree. Not a petal out of place.",
@@ -122,7 +122,7 @@
     "flowerBedText": "Each row is one colour, and each colour has a brass label: “For calm.” “For courage.” “For $t(names:species.gloom), who likes the smell.”"
   },
   "gymFuchsia": {
-    "plate": "$t(names:places.fuchsiaCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.koga), the master of poison and of patience. Winners so far: $t(names:people.blue).",
+    "plate": "$t(names:places.fuchsiaCity) $t(names:terms.sloppymon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.koga), the master of poison and of patience. Winners so far: $t(names:people.blue).",
     "guide": "Hiya, champ in the making! $t(names:people.koga) fights with poison and patience: his $t(names:species.venonat) put you to sleep first and hurt you after. A strong mind, or a pair of wings, cuts through.",
     "glassWallPrompt": "Touch the glass",
     "glassWallName": "Wall of glass",
@@ -135,20 +135,20 @@
     "trainingPostText": "Straw wound tight round a post. The target has been hit so often that the paint is gone from its middle."
   },
   "gymSaffron": {
-    "plate": "$t(names:places.saffronCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.sabrina), the mistress of the mind. Winners so far: $t(names:people.blue).",
+    "plate": "$t(names:places.saffronCity) $t(names:terms.sloppymon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.sabrina), the mistress of the mind. Winners so far: $t(names:people.blue).",
     "wallPlatePrompt": "Read the plate",
     "wallPlateText": "“No door here opens to a hand. Step on a pad, and the room chooses you.”",
-    "guide": "Hiya, champ in the making! $t(names:people.sabrina) knows your next move before you make it. Her $t(names:terms.pokemon) have thin skins, though: hit hard and hit first. They do not care for bugs, either."
+    "guide": "Hiya, champ in the making! $t(names:people.sabrina) knows your next move before you make it. Her $t(names:terms.sloppymon) have thin skins, though: hit hard and hit first. They do not care for bugs, either."
   },
   "gymCinnabar": {
-    "plate": "$t(names:places.cinnabarIsland) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.blaine), the quiz master with the fiery head. Winners so far: $t(names:people.blue).",
+    "plate": "$t(names:places.cinnabarIsland) $t(names:terms.sloppymon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.blaine), the quiz master with the fiery head. Winners so far: $t(names:people.blue).",
     "guide": "Hiya, champ in the making! $t(names:people.blaine)’s team burns. Water puts it out, ground smothers it, rock shrugs it off. Do not send in anything made of leaves.",
     "quizEvolutionPrompt": "Answer the quiz",
     "quizEvolutionName": "Quiz machine",
     "quizEvolutionText": "QUESTION: $t(names:species.caterpie) grows straight into $t(names:species.butterfree). FALSE: $t(names:species.metapod) comes between. The door beside you is open already. $t(names:people.blaine) says it is the thought that counts.",
     "quizCapturePrompt": "Answer the quiz",
     "quizCaptureName": "Quiz machine",
-    "quizCaptureText": "QUESTION: A $t(names:terms.pokeBall) works better on a $t(names:terms.pokemon) that has been weakened. TRUE. The lamp turns green, and a lock that was open anyway clicks.",
+    "quizCaptureText": "QUESTION: A $t(names:terms.ball) works better on a $t(names:terms.sloppymon) that has been weakened. TRUE. The lamp turns green, and a lock that was open anyway clicks.",
     "quizBadgesPrompt": "Answer the quiz",
     "quizBadgesName": "Quiz machine",
     "quizBadgesText": "QUESTION: There are nine badges to win in $t(names:terms.kanto). FALSE: eight. The machine plays a sad little tune all the same.",
@@ -166,8 +166,8 @@
     "grateText": "Lava crawls past under the bars, bright as a forge. The heat tightens your face."
   },
   "gymViridian": {
-    "plate": "$t(names:places.viridianCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): the name has been filed off the brass. Winners so far: $t(names:people.blue).",
-    "guide": "Hiya, champ in the making! The last badge. The leader here has been away for years, and nobody will say his name. $t(names:types.ground) $t(names:terms.pokemon), mostly: water and grass go through them like rain through dry earth.",
+    "plate": "$t(names:places.viridianCity) $t(names:terms.sloppymon) $t(names:terms.gym). $t(names:terms.leader): the name has been filed off the brass. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! The last badge. The leader here has been away for years, and nobody will say his name. $t(names:types.ground) $t(names:terms.sloppymon), mostly: water and grass go through them like rain through dry earth.",
     "arrowPlatePrompt": "Look at the arrow plate",
     "arrowPlateName": "Arrow plate",
     "arrowPlateText": "Two bright chevrons on a dark plate. In the old days one step sent you spinning down the hall like a top.",

@@ -159,13 +159,13 @@ describe('the scripted scenes read from the catalog', () => {
     const undo = overrideCopy({
       'names:species.snorlax': 'Dozer',
       'names:species.omanyte': 'Whorl',
-      'names:items.pokeFlute': 'Reed Pipe',
+      'names:items.flute': 'Reed Pipe',
       'names:items.helixFossil': 'Spiral Fossil',
       'names:items.silphScope': 'Ghost Lens',
       'names:people.brock': 'Flint',
       'names:people.fuji': 'Fugue',
       'names:people.bill': 'Will',
-      'names:places.pokemonTower': 'Memorial Spire',
+      'names:places.monTower': 'Memorial Spire',
       'names:terms.leader': 'Captain',
       'names:terms.hallOfFame': 'Honour Roll',
       'names:moves.cut': 'Prune',
@@ -203,18 +203,18 @@ describe('the scripted scenes read from the catalog', () => {
         for (const [key, message] of Object.entries(entries))
           expect(message.replace(/\$t\([^)]*\)/g, ''), `${file}:${group}.${key}`).not.toMatch(/Pok[ée]|POK[ée]|POKE/);
     const undo = overrideCopy({
-      'names:terms.pokeBall': 'Sloppy Ball',
-      'names:terms.pokeMart': 'Sloppy Mart',
-      'names:terms.pokedex': 'Sloppydex',
-      'names:terms.pokeDollars': 'Sloppy Dollars',
-      'names:items.pokeFlute': 'Sloppy Flute',
+      'names:terms.ball': 'Sloppy Ball',
+      'names:terms.mart': 'Sloppy Mart',
+      'names:terms.dex': 'Sloppydex',
+      'names:terms.dollars': 'Sloppy Dollars',
+      'names:items.flute': 'Sloppy Flute',
     });
     try {
       expect(worldCopy('towns.gameCornerKeeper')).toBe('Welcome to the Rocket Game Corner! A thousand Sloppy Dollars buys fifty coins. The machines are honest. Mostly.');
       expect(worldCopy('towns.celadonShopper')).toContain('I came in for one Sloppy Ball and');
       expect(worldCopy('towns.fuchsiaSignVoltorb')).toContain('mistaken for a lost Sloppy Ball.');
       expect(storyCopy('pallet.tableGoal')).toBe('In Oak’s laboratory, examine the Sloppy Ball on the table to his right.');
-      expect(storyCopy('expeditions.labNeedsPokedex')).toStartWith('I need your Sloppydex to register a restored partner.');
+      expect(storyCopy('expeditions.labNeedsDex')).toStartWith('I need your Sloppydex to register a restored partner.');
       // The shop's label and the board lettered over its door are the place ID, shown by lookup.
       const mart = plans.viridian.buildings.find((b) => b.id === 'mart-viridian').label;
       expect([mart, placeName(mart), displayName(mart).toUpperCase()]).toEqual(['Poké Mart', 'Sloppy Mart', 'SLOPPY MART']);

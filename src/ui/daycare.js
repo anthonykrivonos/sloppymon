@@ -63,7 +63,7 @@ export function dayCarePage(state, local) {
       question(copy('daycare.leaveQuestion', { species: `<b>${esc(speciesName(mon))}</b>`, level: mon.level })) +
       note(identify(mon, local.careSlot)) +
       note(costs) +
-      menuRow('care-board', esc(copy('daycare.leaveThis', { pokemon: term('pokemon').toUpperCase() })), local.careSlot) +
+      menuRow('care-board', esc(copy('daycare.leaveThis', { mon: term('sloppymon').toUpperCase() })), local.careSlot) +
       menuRow('back', copy('daycare.chooseAgain'))
     );
   }
