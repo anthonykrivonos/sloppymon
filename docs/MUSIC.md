@@ -110,6 +110,27 @@ The rows are in the order of `QUIRKS` in `src/music/quirks.js`, which holds the 
 | Rival, alternate tempo | The late rival meeting | As "Rival appears". |
 | Cities, first tune, alternate tempo | Reserved for the ending | As "Cities, first tune". |
 
+## How it is checked
+
+- `bun test tests/music-import.test.js tests/music-timing.test.js tests/music-chip.test.js
+  tests/music-quirks.test.js tests/music-player.test.js tests/yellow-music.test.js`: the assembler
+  byte for byte and its refusal of unknown commands; every song read to its end or to a loop that
+  equals the data followed command by command; tempo arithmetic against songs counted by hand;
+  vibrato, pitch slide and drum rules; the waveforms and the noise; scheduling on a recorded audio
+  clock (no drift over minutes, a clean resume after a pause); every song altered; every cue the
+  game can ask for present.
+- In a browser, every song was rendered through the real Web Audio graph and measured: none
+  silent, none clipping, and the loop heard in the rendered sound within a fiftieth of a second of
+  the loop in the data.
+- `tools/qa-music.html` (`/music` on `bun tools/qa-server.js`) replays title, towns, routes, a
+  heal, encounters, fights, victories, a catch, a flight and a blackout in the real game and reads
+  the cues from `kantoDiagnostics().music`.
+
+Nobody has listened to it in these checks: they prove that the right notes are scheduled at the
+right times with the right waveforms, not that it sounds good. The parts most likely to need an
+ear: the two songs on the sixth wave (Lavender, the Tower), the drums of the noise channel, the
+loudness of the wave channel against the pulses, and the swing songs.
+
 ## Limits
 
 - The voices imitate the hardware; they are not an emulator. The noise channel and the envelopes
