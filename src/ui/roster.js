@@ -30,6 +30,7 @@ import {
   personName,
   placeName,
   speciesName as nameOfSpecies,
+  temperamentName,
 } from '../locales/names/index.js';
 export const inspect = (name) =>
   btn('inspect', `${icon('compass')} 3D VIEW`, name, { cls: 'pk-chip', title: 'Inspect 3D model' });
@@ -71,7 +72,7 @@ export function partyPage(state, local) {
             .join('')}</dl>`
         : tab === 'moves'
           ? `<ul class="pk-moves-list">${(m.moves || []).map((v) => `<li>${typeBadge(v.type)}<strong>${esc(moveName(v.name))}</strong><span>${v.pp}/${v.maxPp} PP</span></li>`).join('')}</ul>`
-          : `<div class="pk-summary-fields"><p><small>Species</small><strong>${esc(rec?.category || 'Unknown')} Pokémon</strong></p>${knownTemperament(m.temperament) ? `<p><small>Field temperament</small><strong>${esc(m.temperament)}</strong></p>` : ''}<p><small>Condition</small><strong>${esc(m.hp === 0 ? 'Fainted' : m.status || 'Healthy')}</strong></p>${meter(m)}${expStrip(m)}<p><small>To next level</small><strong>${m.level >= 100 ? '—' : Math.max(0, num(m.xpNext) - num(m.xp)) + ' EXP'}</strong></p></div>`
+          : `<div class="pk-summary-fields"><p><small>Species</small><strong>${esc(rec?.category || 'Unknown')} Pokémon</strong></p>${knownTemperament(m.temperament) ? `<p><small>Field temperament</small><strong>${esc(temperamentName(m.temperament))}</strong></p>` : ''}<p><small>Condition</small><strong>${esc(m.hp === 0 ? 'Fainted' : m.status || 'Healthy')}</strong></p>${meter(m)}${expStrip(m)}<p><small>To next level</small><strong>${m.level >= 100 ? '—' : Math.max(0, num(m.xpNext) - num(m.xp)) + ' EXP'}</strong></p></div>`
     }</div></div>`;
   }
   const plates = Array.from({ length: 6 }, (_, i) => {

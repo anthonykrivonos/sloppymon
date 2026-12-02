@@ -11,9 +11,10 @@ import {
 import { knownTemperament } from '../core/temperament.js';
 import { credits } from './marks.js';
 import { esc, expStrip, menuRow, speciesName, statusTag } from './handheld.js';
+import { temperamentName } from '../locales/names/index.js';
 
 const trait = (mon) =>
-  knownTemperament(mon.temperament) ? `Field temperament: ${esc(mon.temperament)}` : '';
+  knownTemperament(mon.temperament) ? `Field temperament: ${esc(temperamentName(mon.temperament))}` : '';
 const identify = (mon, slot) => [`Party slot ${slot + 1}`, trait(mon)].filter(Boolean).join(' · ');
 
 export function dayCarePage(state, local) {

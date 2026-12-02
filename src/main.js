@@ -49,6 +49,7 @@ import {
   personName,
   placeName,
   speciesName,
+  temperamentName,
   term,
 } from './locales/names/index.js';
 import { registerInduction } from './hall-record.js';
@@ -569,7 +570,7 @@ function nearest(offered) {
         e.x,
         e.z,
         2.85,
-        `Encounter ${speciesName(e.species)} · ${e.temperament}`,
+        `Encounter ${speciesName(e.species)} · ${temperamentName(e.temperament)}`,
         shownSize(e.species) + 0.36,
       );
     }

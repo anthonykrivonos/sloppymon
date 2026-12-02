@@ -348,6 +348,12 @@
     "freeze": "statuses.freeze",
     "fainted": "statuses.fainted"
   },
+  "temperaments": {
+    "Bold": "temperaments.bold",
+    "Curious": "temperaments.curious",
+    "Timid": "temperaments.timid",
+    "Calm": "temperaments.calm"
+  },
   "items": {
     "Poké Ball": "items.pokeBall",
     "balls": "items.pokeBall",
@@ -620,6 +626,9 @@
     "Bug Catcher Fern": "trainers.bugCatcherFern",
     "Hiker Flint": "trainers.hikerFlint",
     "Swimmer Bay": "trainers.swimmerBay",
+    "Cinnabar Lab technician": "people.cinnabarLabTechnician",
+    "S.S. Anne captain": "people.ssAnneCaptain",
+    "Purser": "people.purser",
     "Garden keeper": "people.gardenKeeper",
     "the Pokémon Center nurse": "people.thePokemonCenterNurse",
     "Mart clerk": "people.martClerk",

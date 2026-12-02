@@ -12,7 +12,7 @@ export const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/
 export const areaNames = Object.keys(catalogs);
 /** The name lookups of src/locales/names/index.js that take one ID and return display text. */
 export const lookups = [
-  'speciesName', 'moveName', 'itemName', 'typeName', 'statusName', 'statusCode', 'badgeName',
+  'speciesName', 'moveName', 'itemName', 'typeName', 'statusName', 'statusCode', 'temperamentName', 'badgeName',
   'badgeShortName', 'personName', 'trainerClassName', 'placeName', 'term', 'displayName',
 ];
 const walkDir = (dir) =>

@@ -1,6 +1,9 @@
 // Hand-lettered enamel fascias, cut as simple strokes rather than per-object text textures.
 // Coordinates of a sign painter's capitals on a five by seven grid, including the acute of É.
 import { cache, forge, mesh, box, lit, stock } from './kit.js';
+import { displayName } from '../../locales/names/index.js';
+/** What is lettered on a building: its label is a place ID in the atlas, so show its name. */
+export const titleOf = (o) => (o.label ? displayName(o.label) : '');
 const strokes = {
   A: '00 26 40/13 33',
   B: '00 06 36 45 44 33 03/33 42 41 30 00',

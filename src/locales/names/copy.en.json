@@ -383,6 +383,12 @@
     "fainted": "fainted",
     "faintedCode": "FNT"
   },
+  "temperaments": {
+    "bold": "Bold",
+    "curious": "Curious",
+    "timid": "Timid",
+    "calm": "Calm"
+  },
   "items": {
     "pokeBall": "$t(names:terms.pokeBall)",
     "potion": "Potion",
@@ -545,6 +551,9 @@
     "ltSurge": "Lt. $t(names:people.surge)",
     "championBlue": "$t(names:terms.champion) $t(names:people.blue)",
     "jessieAndJames": "$t(names:people.jessie) & $t(names:people.james)",
+    "cinnabarLabTechnician": "$t(names:places.cinnabar) Lab technician",
+    "ssAnneCaptain": "$t(names:places.ssAnne) captain",
+    "purser": "Purser",
     "gardenKeeper": "Garden keeper",
     "thePokemonCenterNurse": "the $t(names:terms.pokemonCenter) nurse",
     "martClerk": "Mart clerk",

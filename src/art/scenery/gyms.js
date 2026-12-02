@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { stock } from './stock.js';
-import { plaque } from './lettering.js';
+import { plaque, titleOf } from './lettering.js';
 import {
   PI,
   TAU,
@@ -411,7 +411,7 @@ export function gym(g, o) {
     double: true,
   });
   steps(f, 0, 2.53, tint(base, cream, 0.35), 3, 0.26);
-  plaque(f, o.label || `${key} Gym`, -2.04, 1.06, 0.234, 1.58, 0.26, '#394342');
+  plaque(f, titleOf(o) || `${key} Gym`, -2.04, 1.06, 0.234, 1.58, 0.26, '#394342');
   ({
     pewter: rockHall,
     cerulean: waterHall,

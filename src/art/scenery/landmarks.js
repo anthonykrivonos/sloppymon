@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { stock } from './stock.js';
-import { plaque } from './lettering.js';
+import { plaque, titleOf } from './lettering.js';
 import {
   PI,
   TAU,
@@ -287,7 +287,7 @@ function museum(g, o) {
   for (const x of [-2.62, -1.82, 1.82, 2.62])
     column(f, x, 0.61, 0.33, 3.94, 0.201, stone, '#c6bda1');
   box(f, trim, 0, 4.22, 0.36, 5.92, 0.24, 0.98);
-  plaque(f, o.label || 'Museum of Science', 0, 4.21, 0.864, 5.47, 0.31, '#4a4e46');
+  plaque(f, titleOf(o) || 'Museum of Science', 0, 4.21, 0.864, 5.47, 0.31, '#4a4e46');
   const over = 1.71;
   roof(f, 0, 4.4, 0.11, over, 6.03, 1.2, c, {
     yaw: PI / 2,
@@ -487,7 +487,7 @@ function victory(g, o) {
   arch(f, 0, 0.28, 2.33, 3.16, { frame: dark, fill: '#7b8387', sash: '#d5c797', door: true });
   steps(f, 0, 3.25, '#aeafa0', 3, 0.31);
   box(f, base, 0, 3.92, 0.29, 4.56, 0.36, 0.78);
-  plaque(f, o.label || 'Indigo League', 0, 3.92, 0.699, 3.95, 0.33, '#344456');
+  plaque(f, titleOf(o) || 'Indigo League', 0, 3.92, 0.699, 3.95, 0.33, '#344456');
   roof(f, 0, 4.12, 0.26, 1.61, 4.82, 1.04, c, {
     yaw: PI / 2,
     tiles: false,

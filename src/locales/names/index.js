@@ -16,6 +16,7 @@ export const MOVE_KEYS = Object.freeze(ids.moves);
 export const ITEM_KEYS = Object.freeze(ids.items);
 export const TYPE_KEYS = Object.freeze(ids.types);
 export const STATUS_KEYS = Object.freeze(ids.statuses);
+export const TEMPERAMENT_KEYS = Object.freeze(ids.temperaments);
 export const BADGE_KEYS = Object.freeze(ids.badges);
 export const PERSON_KEYS = Object.freeze(ids.people);
 export const TRAINER_CLASS_KEYS = Object.freeze(ids.trainerClasses);
@@ -26,6 +27,7 @@ export const NAME_KEYS = Object.freeze({
   items: ITEM_KEYS,
   types: TYPE_KEYS,
   statuses: STATUS_KEYS,
+  temperaments: TEMPERAMENT_KEYS,
   badges: BADGE_KEYS,
   people: PERSON_KEYS,
   trainerClasses: TRAINER_CLASS_KEYS,
@@ -63,6 +65,8 @@ export const statusCode = (id) => {
   if (!Object.hasOwn(STATUS_KEYS, id)) throw new Error(`Unknown status "${id}"`);
   return read(`${STATUS_KEYS[id]}Code`);
 };
+/** temperamentName('Curious'): the field temperament of a wild Pokémon. */
+export const temperamentName = lookup('temperament', TEMPERAMENT_KEYS);
 /** badgeName('Boulder Badge'); badgeShortName('Boulder Badge') is the word on the Trainer Card. */
 export const badgeName = lookup('badge', BADGE_KEYS);
 export const badgeShortName = (id) => {

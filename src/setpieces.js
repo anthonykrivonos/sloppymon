@@ -19,6 +19,7 @@ import {
   clamp,
 } from './atlas.js';
 import { sites } from './expeditions.js';
+import { displayName } from './locales/names/index.js';
 import { makeBuilding, makeProp } from './art/scenery.js';
 import { makeGroundPool } from './render/lamp-pool.js';
 import { fieldDepth, foliageView } from './render/field-batches.js';
@@ -185,7 +186,7 @@ function letterBoards(signs) {
     p.strokeStyle = '#ccb57e';
     p.strokeRect(x + 5, top + 5, px - 10, py - 10);
     p.fillStyle = '#f7e7ae';
-    p.fillText(label.toUpperCase(), x + px / 2, top + py / 2 + 2, px - 42);
+    p.fillText(displayName(label).toUpperCase(), x + px / 2, top + py / 2 + 2, px - 42); // names: mixed
   });
   const sheet = new T.CanvasTexture(canvas);
   sheet.colorSpace = T.SRGBColorSpace;
