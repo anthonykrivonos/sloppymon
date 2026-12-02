@@ -49,7 +49,8 @@
   display: none;
 }
 .sp-card header:before {
-  content: 'Pokémon  /  Model view';
+  /* From the ui catalog (specimen.cardHeading): specimen.js writes it to data-heading. */
+  content: attr(data-heading);
   font-weight: 800;
   font-size: 18px;
 }

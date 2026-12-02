@@ -132,11 +132,13 @@
     monospace;
   pointer-events: none;
 }
+/* The captions come from the ui catalog (shell.interactCaption, shell.runCaption): interface.js
+   writes them to data-caption. */
 .gb-ui .pk-thumb-buttons [data-fu='interact']:before {
-  content: 'INTERACT';
+  content: attr(data-caption);
 }
 .gb-ui .pk-thumb-buttons .fu-touch-run:before {
-  content: 'RUN';
+  content: attr(data-caption);
 }
 /* Don't frame the entire picture like a keyboard-focused canvas after a phone tap. */
 #game:has(.gb-ui[data-input-hints='touch']) #world:focus-visible {

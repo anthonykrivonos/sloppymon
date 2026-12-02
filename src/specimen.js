@@ -178,6 +178,7 @@ export class Specimens {
     d.setAttribute('aria-modal', 'true');
     d.setAttribute('aria-label', copy('specimen.dialogLabel', { species: speciesName(name) }));
     d.innerHTML = `<article class="sp-card"><header><span></span><button type="button">×</button></header><div class="sp-layout" data-scroll tabindex="0" role="region"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>${copy('specimen.dragToRotate')}</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>${copy('specimen.habitatHeading')}</b><span></span></div></div></div></article>`;
+    d.querySelector('header').dataset.heading = copy('specimen.cardHeading'); // shown by specimen.css
     d.querySelector('header span').textContent = copy('specimen.heading');
     d.querySelector('header button').setAttribute('aria-label', copy('specimen.close'));
     d.querySelector('.sp-layout').setAttribute('aria-label', copy('specimen.regionLabel'));

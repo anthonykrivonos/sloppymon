@@ -7,6 +7,8 @@ export async function standalone(dir) {
       (n) => readFile(path.join(dir, n), 'utf8'),
     ),
   );
+  // dist/index.html was written by build.js with its words filled in from the catalogs.
+  if (/__COPY_[A-Z_]+__/.test(html)) throw new Error('index.html still holds copy tokens');
   const page = html
     .replace(
       '</body>',

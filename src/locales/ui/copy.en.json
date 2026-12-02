@@ -390,7 +390,9 @@
     "battleLabel": "$t(names:terms.pokemon) battle",
     "back": "Back",
     "goBack": "Go back",
-    "noDexData": "No data for this $t(names:terms.pokemon) yet."
+    "noDexData": "No data for this $t(names:terms.pokemon) yet.",
+    "interactCaption": "INTERACT",
+    "runCaption": "RUN"
   },
   "field": {
     "addedToMap": "{{place}} added to your travel map.",
@@ -496,7 +498,8 @@
     "typePair": "{{first}} and {{second}}",
     "genericNote": "This {{types}}-type $t(names:terms.pokemon) is part of the original $t(names:terms.kanto) field register.",
     "genericNoteEvolves": "This {{types}}-type $t(names:terms.pokemon) is part of the original $t(names:terms.kanto) field register. Under the right conditions it can evolve into {{species}}.",
-    "noHabitat": "Special encounter, training or evolution"
+    "noHabitat": "Special encounter, training or evolution",
+    "cardHeading": "$t(names:terms.pokemon)  /  Model view"
   },
   "relics": {
     "helixPlaque": "Helix",
@@ -509,5 +512,11 @@
     "restaurant": "Restaurant",
     "hotel": "Hotel",
     "laboratory": "Laboratory"
+  },
+  "page": {
+    "description": "Walk from $t(names:places.palletTown) to the $t(names:places.indigoPlateau) with $t(names:species.pikachu) in this unofficial, handcrafted 3D $t(names:terms.kanto) adventure.",
+    "landscape": "3D $t(names:terms.kanto) landscape",
+    "loading": "Loading $t(names:terms.sloppymon)",
+    "noscript": "This adventure needs JavaScript and WebGL 2."
   }
 }
