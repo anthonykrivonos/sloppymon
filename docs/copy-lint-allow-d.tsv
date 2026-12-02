@@ -24,3 +24,4 @@ src/render/range-relief.js	text	Kanto · rock and wooded slopes	texture name
 src/render/range-relief.js	text	Kanto · surveyed ridge normals	texture name
 src/landscape.js	text	Kanto · high range	mesh name
 src/render/field-batches.js	text	Planting	prefix of a mesh name
+src/music/yellow/sequence.js	decl	where	position appended to thrown parser errors only (developer text); the file belongs to the music import work, not to this list
