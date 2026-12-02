@@ -1,6 +1,5 @@
 import './battle-entry.css';
 import { battleSlate, entryGate, entryTiming } from './battle-slate.js';
-import { enhancedEvents } from './event-edition.js';
 
 // A HUD-only wipe on the already-created, saved battle. No scene/camera reference, second
 // renderer, animation-frame loop, game callback, save marker or input that resolves a turn.
@@ -21,7 +20,7 @@ export function createBattleEntry(root) {
   win.addEventListener('pagehide', () => current?.away());
   win.addEventListener('pageshow', () => current?.back());
   function show(bout, { fresh, location, low }) {
-    if (!first(bout, fresh) || !enhancedEvents() || doc.hidden || root.inert || current)
+    if (!first(bout, fresh) || doc.hidden || root.inert || current)
       return false;
     const slate = battleSlate(bout, location);
     if (!slate) return false;

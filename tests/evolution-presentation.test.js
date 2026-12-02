@@ -11,7 +11,7 @@ import {
   SPECIES,
 } from '../src/core/game.js';
 import { grantXp } from '../src/core/state.js';
-import { evolutionQueue, setEnhancedEvents } from '../src/presentation/event-edition.js';
+import { evolutionQueue } from '../src/presentation/event-edition.js';
 import { evolutionFraming } from '../src/presentation/evolution-plates.js';
 import { escapeLid, LID_TIME, releaseFilaments } from '../src/presentation/ball-release.js';
 import { beatSeconds, impact } from '../src/turn.js';
@@ -168,14 +168,13 @@ test('breakout detail attaches to latch at the authoritative escape, ends within
         expect(LID_TIME).toBeLessThan(0.6);
       }
 });
-test('a failed, enhanced catch retains the hinged shell past the escape point, whatever motion is asked for', () => {
-  try {
-    for (const [flag, calm, stays] of [
-      [true, false, true],
-      [false, false, false],
-      [true, true, true], // an old caller's motion flag no longer takes the release away
+test('a failed catch always retains the hinged shell past the escape point: no setting or motion flag removes it', () => {
+  {
+    // The second value is where an old caller passed "reduced". The release plays either way.
+    for (const [calm, stays] of [
+      [false, true],
+      [true, true],
     ]) {
-      setEnhancedEvents(flag);
       const group = new Group(),
         fx = createEffects(group);
       fx.update(0, 0, calm);
@@ -198,7 +197,5 @@ test('a failed, enhanced catch retains the hinged shell past the escape point, w
       expect(fx.busy).toBe(false);
       fx.dispose();
     }
-  } finally {
-    setEnhancedEvents(false);
   }
 });

@@ -1,22 +1,7 @@
-// Presentation preference only. Do not put an illustration or playback cursor in a journey.
-const key = 'kanto.yellow.enhanced-events';
-let enabled;
-export function enhancedEvents() {
-  if (enabled === undefined) {
-    try {
-      enabled = globalThis.localStorage?.getItem(key) === 'on';
-    } catch {
-      enabled = false;
-    }
-  }
-  return enabled;
-}
-export function setEnhancedEvents(value) {
-  enabled = value === true;
-  try {
-    globalThis.localStorage?.setItem(key, enabled ? 'on' : 'off');
-  } catch {}
-}
+// The battle entrance, the evolution scene and the ball's release detail are part of the game
+// for every player. There is no setting that leaves them out: the old "Event scenes: Standard /
+// Enhanced" choice is gone, and what a device stored for it (`kanto.yellow.enhanced-events`) is
+// never read. Do not put an illustration or playback cursor in a journey.
 
 // One in-memory mailbag per actual fight. A repeated result, stale finish callback, reload or
 // discarded battle cannot replay an observation. Multiple slots and chained stages keep order.

@@ -13,7 +13,6 @@ import { Opening, openingBeatSeconds, openingCuts } from '../src/opening.js';
 import { createBattleEntry } from '../src/presentation/battle-entry.js';
 import { entryTiming } from '../src/presentation/battle-slate.js';
 import { createEvolutionView, evolutionTiming } from '../src/presentation/evolution-view.js';
-import { enhancedEvents, setEnhancedEvents } from '../src/presentation/event-edition.js';
 import { firstCommandGate } from '../src/presentation/first-command.js';
 import { continueReady, offerContinue, requiredBeat } from '../src/presentation/required-beat.js';
 import { BattleView } from '../src/encounter-scene.js';
@@ -44,7 +43,6 @@ const flush = async () => {
 };
 let undo = null;
 afterEach(() => {
-  setEnhancedEvents(false);
   undo?.();
   undo = null;
   setSystemTime(); // the real clock again, whatever a test did with its page
@@ -84,15 +82,19 @@ test('a required beat is moved by time alone', () => {
   expect(continueReady(el)).toBe(false);
 });
 
-// A device that used an older build: "Battle animations: Off" is still in its storage and its
-// system asks for reduced motion. Every scene below must play on it exactly as on a new one.
-const LEGACY = { 'kanto.field.preferences.v1': JSON.stringify({ mute: false, reduced: true }) };
+// A device that used an older build: "Battle animations: Off" and "Event scenes: Standard" are
+// still in its storage and its system asks for reduced motion. Every scene below must play on
+// it exactly as on a new one.
+const LEGACY = {
+  'kanto.field.preferences.v1': JSON.stringify({ mute: false, reduced: true }),
+  'kanto.yellow.enhanced-events': 'off',
+};
 const device = (legacy) => (legacy ? { reducedMotion: true, storage: { ...LEGACY } } : {});
-const named = (legacy) => (legacy ? 'a device with stored Off and a system asking for less motion' : 'a new device');
+const named = (legacy) => (legacy ? 'a device with stored Off and Standard and a system asking for less motion' : 'a new device');
 /** Nothing asked the system about motion, and what the device had stored is untouched. */
 function untouched(p, legacy) {
   expect(p.win.mediaAsked.filter((q) => /reduced-motion/.test(q))).toEqual([]);
-  if (legacy) expect(p.storage['kanto.field.preferences.v1']).toBe(LEGACY['kanto.field.preferences.v1']);
+  if (legacy) for (const key in LEGACY) expect(p.storage[key], key).toBe(LEGACY[key]);
 }
 
 // ---------------------------------------------------------------- Oak at the northern grass
@@ -236,7 +238,6 @@ const wild = () => ({ kind: 'wild', biome: 'route1', enemy: { species: 'Mankey',
 const leader = () => ({ kind: 'trainer', trainer: 'Brock', opponentId: 'gym-pewter', enemy: { species: 'Geodude', level: 12 } });
 function entrance(bout, { legacy = false, low = false } = {}) {
   const p = page(device(legacy));
-  setEnhancedEvents(true);
   const view = createBattleEntry(p.root),
     // `reduced` is what an old caller passed. It is not read.
     shown = view.show(bout, { fresh: true, location: 'Route 1', reduced: legacy, low });
@@ -322,7 +323,7 @@ test('holding and resuming over and over only ever lengthens the entrance', () =
   e.p.win.advance(1 + t.leave);
   expect(e.view.active).toBe(false);
 });
-test('the entrance survives a hidden page, a preference change, a system that starts asking for less motion and a browser that closes its dialog', () => {
+test('the entrance survives a hidden page, a system that starts asking for less motion and a browser that closes its dialog', () => {
   const t = entryTiming('wild');
   // Hidden part-way: held, then its whole reading time once the player is back.
   let e = entrance(wild());
@@ -334,14 +335,6 @@ test('the entrance survives a hidden page, a preference change, a system that st
   e.p.win.advance(t.hold - 1);
   expect(e.plane().dataset.phase).toBe('read');
   e.p.win.advance(1 + t.leave);
-  expect(e.view.active).toBe(false);
-  undo();
-  // Standard chosen while an Enhanced entrance is on screen: it plays on.
-  e = entrance(wild());
-  setEnhancedEvents(false);
-  e.p.win.advance(t.enter + t.hold + t.leave - 1);
-  expect(e.view.active).toBe(true);
-  e.p.win.advance(1);
   expect(e.view.active).toBe(false);
   undo();
   // The system starts asking for less motion part-way: nobody is listening. Same bars, same time.
@@ -367,16 +360,22 @@ test('the entrance survives a hidden page, a preference change, a system that st
   e.p.win.advance(t.hold + t.leave);
   expect(e.view.active).toBe(false);
 });
-test('the entrance is still one per fight, never on a resumed fight, and Standard has none to end', () => {
-  const p = page();
+test('every new fight has its entrance, once, whatever a device stored; a resumed fight has none', () => {
+  // "Event scenes: Standard" stored by an older build is not read: the entrance still plays.
+  const p = page({ storage: { 'kanto.yellow.enhanced-events': 'off' } });
   const view = createBattleEntry(p.root),
-    a = wild();
-  expect(view.show(a, { fresh: true, location: 'Route 1' })).toBe(false); // Standard
+    a = wild(),
+    t = entryTiming('wild');
   expect(view.confirm()).toBe(false); // nothing on screen: the pad's A belongs to the game
-  setEnhancedEvents(true);
-  expect(view.show(a, { fresh: true, location: 'Route 1' })).toBe(false); // that fight has begun
   expect(view.show(wild(), { fresh: false, location: 'Route 1' })).toBe(false); // Continue
   expect(p.doc.querySelector('.be-plane')).toBeNull();
+  expect(view.show(a, { fresh: true, location: 'Route 1' })).toBe(true);
+  expect(p.doc.querySelector('.be-plane').open).toBe(true);
+  expect(view.show(wild(), { fresh: true, location: 'Route 1' })).toBe(false); // one at a time
+  p.win.advance(t.enter + t.hold + t.leave);
+  expect(view.active).toBe(false);
+  expect(view.show(a, { fresh: true, location: 'Route 1' })).toBe(false); // that fight has begun
+  expect(p.storage['kanto.yellow.enhanced-events']).toBe('off'); // left as it was found
 });
 
 // --------------------------------------------------------------------------- evolution
@@ -398,7 +397,6 @@ function evolution({ changes = chain(), legacy = false, low = false, hidden = fa
   report.className = 'report';
   p.root.append(report);
   report.focus();
-  setEnhancedEvents(true);
   const view = createEvolutionView(p.root),
     bout = {};
   view.record(bout, { evolutions: changes });
@@ -482,7 +480,7 @@ test('an evolution whose photographs cannot be made shows its written receipt fo
   e.p.key('Space');
   expect(e.view.active).toBe(false);
 });
-test('an evolution survives a hidden page, a preference change, a system that starts asking for less motion and a closed dialog', async () => {
+test('an evolution survives a hidden page, a system that starts asking for less motion and a closed dialog', async () => {
   const t = evolutionTiming();
   // Hidden part-way: this evolution is played again from its old form when the player is back.
   const e = evolution();
@@ -504,8 +502,6 @@ test('an evolution survives a hidden page, a preference change, a system that st
   e.p.visibility(false);
   await flush();
   expect([e.view.state, e.name(), e.view.active]).toEqual(['finished', 'Metapod', true]);
-  // Standard chosen while the scenes are due: the one on screen and the next still play.
-  setEnhancedEvents(false);
   e.p.key('Enter');
   await flush();
   expect([e.view.state, e.name()]).toEqual(['pending', 'Metapod']);
@@ -527,11 +523,10 @@ test('an evolution survives a hidden page, a preference change, a system that st
   expect(e.view.active).toBe(false);
   untouched(e.p, false);
 });
-test('a scene that came due on a hidden page waits for the player; Standard after the fact removes nothing', async () => {
+test('a scene that came due on a hidden page waits for the player, and is shown once', async () => {
   const e = evolution({ hidden: true });
   await flush();
   expect([e.view.active, e.film()]).toEqual([false, null]);
-  setEnhancedEvents(false); // changed after the evolutions were recorded
   e.p.win.advance(600_000);
   e.p.visibility(false);
   await flush();
@@ -544,30 +539,33 @@ test('a scene that came due on a hidden page waits for the player; Standard afte
   await flush();
   expect(e.view.active).toBe(false);
 });
-test('Standard records no evolution scene; an Enhanced one is shown once and never after a reload', async () => {
-  const p = page(),
-    view = createEvolutionView(p.root),
-    bout = {};
-  view.record(bout, { evolutions: chain() }); // Standard
-  view.show(bout, false);
+test('every evolution has its scene, whatever a device stored; it is shown once and never after a reload', async () => {
+  // "Event scenes: Standard" stored by an older build is not read: the scene still plays.
+  const e = evolution({ legacy: true, changes: [chain()[0]] });
   await flush();
-  expect([view.active, view.confirm(), enhancedEvents()]).toEqual([false, false, false]);
+  expect([e.view.active, e.name()]).toEqual([true, 'Caterpie']);
+  e.p.win.advance(evolutionTiming().settled);
+  e.p.key('Enter');
+  expect(e.view.active).toBe(false);
+  // Nothing is queued any more: showing again plays nothing.
+  e.view.show(e.bout, false);
+  await flush();
+  expect([e.view.active, e.view.confirm()]).toEqual([false, false]);
   // A reload is a new page: a new view has nothing queued, so nothing is replayed or regranted.
-  const fresh = createEvolutionView(p.root);
-  setEnhancedEvents(true);
-  fresh.show(bout, false);
+  const fresh = createEvolutionView(e.p.root);
+  fresh.show(e.bout, false);
   await flush();
   expect(fresh.active).toBe(false);
+  untouched(e.p, true);
 });
 
 // ------------------------------------------------------------------- the turn of a fight
 const mon = (species, hp = 20) => ({ species, hp, maxHp: 20, level: 5, status: null, xp: 0, xpNext: 10, moves: [{ name: 'Tackle', type: 'normal', pp: 5, maxPp: 5 }] });
 const fightState = () => ({ party: [mon('Pikachu')], bag: { balls: 3, potions: 0 }, battle: { enemy: mon('Rattata'), active: 0, remaining: [] } });
 test('while a turn is told, and while a ball is in the air, no key or control shortens anything', () => {
-  for (const enhanced of [false, true]) {
-    const p = page(),
+  for (const legacy of [false, true]) {
+    const p = page(device(legacy)),
       sent = [];
-    setEnhancedEvents(enhanced);
     const ui = createUI(p.root, (a, v) => sent.push([a, v]));
     ui.play();
     const s = fightState();

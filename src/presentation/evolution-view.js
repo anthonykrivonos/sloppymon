@@ -1,5 +1,5 @@
 import './evolution.css';
-import { enhancedEvents, evolutionQueue } from './event-edition.js';
+import { evolutionQueue } from './event-edition.js';
 import { preparePlates } from './evolution-plates.js';
 import { continueReady, offerContinue } from './required-beat.js';
 import { pokedexHeight } from '../scale.js';
@@ -48,8 +48,7 @@ export function createEvolutionView(root) {
       waiting = [bout, low];
       return;
     }
-    // Whether these scenes are shown was settled when each change was recorded. Changing
-    // the preference later neither adds nor removes one that is already due.
+    // Every evolution that was recorded is shown: no setting leaves one out.
     const changes = queue.take(bout);
     if (!changes.length) return;
     const modal = doc.createElement('dialog');
@@ -254,7 +253,7 @@ export function createEvolutionView(root) {
     reset,
     show,
     record(bout, result) {
-      if (!enhancedEvents() || !result?.evolutions?.length) return;
+      if (!result?.evolutions?.length) return;
       queue.record(bout, result);
       for (const change of result.evolutions)
         if (!prepared.has(change))

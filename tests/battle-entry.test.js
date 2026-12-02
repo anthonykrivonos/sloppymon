@@ -10,7 +10,6 @@ import {
 } from '../src/core/game.js';
 import { battleSlate, entryGate, entryTiming } from '../src/presentation/battle-slate.js';
 import { createBattleEntry } from '../src/presentation/battle-entry.js';
-import { setEnhancedEvents } from '../src/presentation/event-edition.js';
 import { fieldFlute, towerStair } from '../src/lavender.js';
 import { sleepers, rocketId } from '../src/core/lavender-sites.js';
 
@@ -98,7 +97,7 @@ test('timings are bounded, and the same on every device: low detail is not less 
     expect(a.enter + a.hold + a.leave).toBeLessThan(3000);
   }
 });
-test('Standard, missing native dialog and hidden-page paths cannot take over the game', () => {
+test('missing native dialog and hidden-page paths cannot take over the game', () => {
   let made = 0;
   const root = {
     ownerDocument: {
@@ -112,21 +111,14 @@ test('Standard, missing native dialog and hidden-page paths cannot take over the
   };
   const view = createBattleEntry(root),
     b = () => ({ kind: 'wild', enemy: { species: 'Mankey', level: 7 } });
-  try {
-    setEnhancedEvents(false);
-    expect(view.show(b(), { fresh: true })).toBe(false);
-    expect(made).toBe(0);
-    setEnhancedEvents(true);
-    root.ownerDocument.hidden = true;
-    expect(view.show(b(), { fresh: true })).toBe(false);
-    root.ownerDocument.hidden = false;
-    expect(view.show(b(), { fresh: true })).toBe(false);
-    expect(made).toBe(1);
-    view.close();
-    view.close();
-    expect(view.active).toBe(false);
-    expect(root.inert).toBeUndefined();
-  } finally {
-    setEnhancedEvents(false);
-  }
+  root.ownerDocument.hidden = true;
+  expect(view.show(b(), { fresh: true })).toBe(false);
+  expect(made).toBe(0);
+  root.ownerDocument.hidden = false;
+  expect(view.show(b(), { fresh: true })).toBe(false);
+  expect(made).toBe(1);
+  view.close();
+  view.close();
+  expect(view.active).toBe(false);
+  expect(root.inert).toBeUndefined();
 });

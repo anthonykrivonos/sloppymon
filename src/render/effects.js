@@ -36,7 +36,6 @@ import {
 import { recipes, effectKinds } from './effect-recipes.js';
 import { drawMove, drawCondition, MOVE_BUDGET } from '../moves/draw.js';
 import { COLS, ROWS, leaseMarks, releaseMarks } from '../moves/marks.js';
-import { enhancedEvents } from '../presentation/event-edition.js';
 import { LID_TIME, EGRESS_LEAD, escapeLid } from '../presentation/ball-release.js';
 import { getSurfaceQuality } from './surfaces/quality.js';
 import { FOCUS_MARK_LAYER, pictureTags } from './optics.js';
@@ -727,7 +726,8 @@ export function createEffects(parent) {
         floor: o.ground ?? B[1] - 0.55 * size,
         shakes: Math.round(clamp(o.shakes ?? 3, 0, 3)),
         held: o.held !== false,
-        enhanced: kind === 'catch' && o.held === false && enhancedEvents(),
+        // a ball that does not hold always opens with its release detail
+        enhanced: kind === 'catch' && o.held === false,
         low: o.low ?? getSurfaceQuality().low,
         rnd,
         R,

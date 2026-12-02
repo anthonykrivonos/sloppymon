@@ -1360,11 +1360,7 @@ export const recipes = {
     if (!e.held) {
       // it bursts open again
       const t = (ROCK_FROM + ROCK_EACH * e.shakes) * e.D;
-      if (e.enhanced) return releaseFilaments(e, rest, t);
-      flash(e, rest, '#ffffff', 0.8, t, 1.6);
-      star(e, rest, 0.5, 7, '#ff9aa0', '#ffffff', t, 0.18);
-      sparks(e, rest, 10, '#ffffff', t, { fast: 5, power: 3.5, lift: 0.6 });
-      return;
+      return releaseFilaments(e, rest, t);
     }
     // the click: it stays shut
     const click = 0.96 * e.D;

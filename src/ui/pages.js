@@ -1,6 +1,5 @@
 import { SHOP } from '../core/content.js';
 import notices from '../../public/NOTICE.txt' with { type: 'text' };
-import { enhancedEvents } from '../presentation/event-edition.js';
 import { POTION_HEAL } from '../core/state.js';
 import { credits } from './marks.js';
 import { hallPage } from './hall-record.js';
@@ -67,14 +66,6 @@ function options(info, local) {
     [['on', 'On'], ['off', 'Off']],
     info.expShare === false ? 'off' : 'on',
   )}<p class="pk-footnote">On: healthy party members also earn XP when they sit out. Off: only Pokémon that fought that opponent earn XP.</p>${opt(
-    'Event scenes',
-    'event-edition',
-    [
-      ['off', 'Standard'],
-      ['on', 'Enhanced'],
-    ],
-    enhancedEvents() ? 'on' : 'off',
-  )}<p class="pk-footnote">Enhanced adds SloppyMon’s diagonal battle intros, evolution scenes and ball-release detail. Either way, a scene that has started plays to its end.</p>${opt(
     'Sound',
     'audio',
     [

@@ -108,7 +108,8 @@ test('the interface on an old device: no motion option, no reduced class, text p
     // Options: the choices that exist, in order. Nothing about animations or motion.
     ui.panel('settings', game);
     const options = p.root.querySelectorAll('.pk-option legend').map((l) => l.textContent);
-    expect(options).toEqual(['Text speed', 'Exp. Share', 'Event scenes', 'Sound', 'Music source']);
+    expect(options).toEqual(['Text speed', 'Exp. Share', 'Sound', 'Music source']);
+    expect(p.root.querySelector('[data-fu=event-edition]')).toBeNull();
     expect(p.root.querySelector('[data-fu=anim]')).toBeNull();
     expect(p.root.querySelector('.pk-body').textContent).not.toMatch(/animation|motion|reduced/i);
     // A press of every option value reaches the game as that option and nothing else.
@@ -158,7 +159,7 @@ test('the timing of every scene is one number: asking for less motion, or a low 
   expect(evolutionTiming(true)).toEqual({ change: 1100, settled: 2400 });
   for (const kind of ['wild', 'gym', 'champion']) expect(entryTiming(kind, true)).toEqual(entryTiming(kind, false));
   expect(Object.keys(MOVE_BUDGET).sort()).toEqual(['low', 'normal', 'solids']);
-  expect(edition.stillEvents).toBeUndefined();
+  expect(Object.keys(edition)).toEqual(['evolutionQueue']); // no still mode, no edition choice
   expect(roomKit.calm).toBeUndefined();
 });
 
@@ -291,6 +292,10 @@ test('no setting, class, option or branch for less motion is left in the game', 
   // `reduced` and `reduce` as a name in code. One comment about leaf light uses the word.
   expect(lines(/\breduced?\b(?!\()/, { code: true })).toEqual([]);
   expect(lines(/\breduced\b/)).toEqual(['src/render/shelter-columns.js:299']);
+  // What an older build stored for "Event scenes" is named in one comment and read nowhere.
+  expect(lines(/enhanced-events/)).toEqual(['src/presentation/event-edition.js:3']);
+  expect(lines(/enhancedEvents|setEnhancedEvents|event-edition'/, { code: true })).toEqual([]);
+  expect(lines(/'Standard'|'Enhanced'|Event scenes/, { code: true })).toEqual([]);
   // The stored record is read in one place, and only for sound.
   expect(lines(/kanto\.field\.preferences\.v1/)).toEqual(['src/ui/preferences.js:1']);
   const prefs = read(src + 'ui/preferences.js');

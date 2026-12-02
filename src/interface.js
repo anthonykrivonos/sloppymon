@@ -1,6 +1,5 @@
 import './interface.css';
 import { SHOP } from './core/content.js';
-import { setEnhancedEvents } from './presentation/event-edition.js';
 import './ui/team.css';
 import { createAtlasArt } from './ui/atlas.js';
 import { controlHints, touchLayout } from './ui/control-hints.js';
@@ -794,10 +793,6 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         } catch {}
         dispatch('text-speed', value);
         renderPage(true, 'speed:' + value);
-        break;
-      case 'event-edition':
-        setEnhancedEvents(value === 'on');
-        renderPage(true, 'event-edition:' + value);
         break;
       case 'exp-share':
         if ((info.expShare !== false) !== (value === 'on')) dispatch('exp-share', value === 'on');
