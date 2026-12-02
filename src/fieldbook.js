@@ -2,6 +2,7 @@ import { sites, querySite } from './expeditions.js';
 import { readInduction } from './hall-record.js';
 import { hideoutHint } from './core/hideout.js';
 import { readSurvey } from './trail-survey.js';
+import { copy } from './locales/ui/index.js';
 const bools = [
   'moonRevived',
   'oldAmber',
@@ -33,46 +34,46 @@ export function studyList(g, f) {
     marked = legend.filter((s) => g.flags[s.flag] || g.dex.caught.includes(s.species)).length;
   return [
     [
-      'Fossil restoration',
+      copy('fieldbook.fossilTitle'),
       f.moonRevived
-        ? 'Specimen revived at Cinnabar Lab.'
+        ? copy('fieldbook.fossilRevived')
         : f.moonFossil
-          ? 'Carry your fossil to the revival station in Cinnabar’s square.'
-          : 'Look for a pair of shell impressions between the arches in Mt. Moon.',
+          ? copy('fieldbook.fossilCarry')
+          : copy('fieldbook.fossilLook'),
       !!f.moonRevived,
     ],
     [
-      'The captain’s favour',
+      copy('fieldbook.favourTitle'),
       f.amberRevived
-        ? 'Old Amber restored as Aerodactyl.'
+        ? copy('fieldbook.amberRestored')
         : f.oldAmber
-          ? 'Take Old Amber to Cinnabar’s revival station.'
+          ? copy('fieldbook.amberTake')
           : f.groveCleared
-            ? 'The museum’s amber tray is uncovered.'
+            ? copy('fieldbook.amberUncovered')
             : f.cut
-              ? 'Use Cut at the east wall of Pewter Museum.'
+              ? copy('fieldbook.useCut')
               : f.anneBoarded
-                ? 'The captain is waiting at the brass wheel on the gangway.'
+                ? copy('fieldbook.captainWaiting')
                 : f.ssTicket
-                  ? 'Take Bill’s ticket to the S.S. Anne berth in Vermilion.'
-                  : 'North of Cerulean, cross Nugget Bridge and visit Bill’s cape.',
+                  ? copy('fieldbook.takeTicket')
+                  : copy('fieldbook.visitBill'),
       !!f.amberRevived,
     ],
     [
-      'Mr. Fuji and Pokémon Tower',
+      copy('fieldbook.towerTitle'),
       g.flags.fujiHome
-        ? g.flags.flute ? 'Play the Poké Flute from your Bag beside a sleeping Snorlax.' : 'Speak to Mr. Fuji inside the Volunteer Pokémon House.'
-        : g.flags.towerRockets ? 'Speak to Mr. Fuji by the memorial at the top of Pokémon Tower.'
-        : g.flags.towerSpirit || f.towerQuiet ? 'Take the south stair on 6F and follow the aisle on 7F.'
-        : f.silphScope ? 'Take the Silph Scope to the last staircase, on the south side of Pokémon Tower 6F.'
+        ? g.flags.flute ? copy('fieldbook.playFlute') : copy('fieldbook.fujiAtHome')
+        : g.flags.towerRockets ? copy('fieldbook.fujiAtMemorial')
+        : g.flags.towerSpirit || f.towerQuiet ? copy('fieldbook.southStair')
+        : f.silphScope ? copy('fieldbook.takeScope')
         : hideoutHint(g),
       !!(g.flags.fujiHome && g.flags.flute),
     ],
     [
-      'Legendary perches',
+      copy('fieldbook.perchesTitle'),
       marked === 4
-        ? 'All four encounters are recorded.'
-        : `${marked} of 4 recorded. Follow the Power Plant spur, Seafoam crossing and Victory Road. A fourth seal opens to a Champion.`,
+        ? copy('fieldbook.perchesDone')
+        : copy('fieldbook.perchesProgress', { recorded: marked }),
       marked === 4,
     ],
   ];
@@ -94,15 +95,15 @@ export function pikaNote(g, f, location) {
   const p = g.party.find((m) => m.species === 'Pikachu');
   if (!p) return '';
   if (p.hp < p.maxHp / 3)
-    return 'Pikachu leans against your boot. A stop at the Pokémon Center would do you both good.';
+    return copy('fieldbook.pikaTired');
   if (f.bond > 174)
-    return 'Pikachu taps your hand with its paw and rests its forehead against yours. It knows it’s home, even this far from Pallet.';
-  if (g.badges.length > 3) return 'Pikachu looks up at your badge case, then beams at you.';
+    return copy('fieldbook.pikaHome');
+  if (g.badges.length > 3) return copy('fieldbook.pikaBadges');
   if (location === 'Viridian Forest')
-    return 'Pikachu freezes. One ear follows the sound of wings overhead; the other stays pointed at you.';
+    return copy('fieldbook.pikaForest');
   if (/Cinnabar|Seafoam|coast|Route 2[01]/i.test(location))
-    return 'Sea spray catches on Pikachu’s whiskers. It blinks, shakes itself dry, and points at the waves.';
+    return copy('fieldbook.pikaSea');
   if (f.bond > 111)
-    return 'Pikachu circles you once and offers a paw. Its red cheeks give a soft, contented crackle.';
-  return 'Pikachu’s ears tilt toward you. It gives a bright “pika!” and falls into step at your side.';
+    return copy('fieldbook.pikaFond');
+  return copy('fieldbook.pikaStep');
 }

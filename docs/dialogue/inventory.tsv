@@ -16,7 +16,7 @@ binding/core/game/objective	system	binding	Router	objective · code governing de
 binding/expeditions/querySite	system	binding	Router	querySite · code governing delivery	src/expeditions.js:232	b18add746c71bbafdefa24baf600ad86677e1862ada3c24ae96f0628113cc58b
 binding/expeditions/revive	system	binding	Router	revive · code governing delivery	src/expeditions.js:273	d71bcb9308772247a4b1b5da520b47e7cc7267c3e775753edd6df39683a192ba
 binding/expeditions/useSite	system	binding	Router	useSite · code governing delivery	src/expeditions.js:308	62fb6574dcb712c24e6160371950acd45c5a884a1b39288f0e6673a7ac5f753b
-binding/fieldbook/studyList	system	binding	Router	studyList · code governing delivery	src/fieldbook.js:31	346be9a450162177ce5023b600f779903c2dd39ce2dc1be447d24f8bd83f06fa
+binding/fieldbook/studyList	system	binding	Router	studyList · code governing delivery	src/fieldbook.js:32	81b05ac26747c431576e4d22aac6182f7c4d97bda735229449b92eb065d1d066
 binding/interiors/floorsOf	system	binding	Router	floorsOf · code governing delivery	src/interiors.js:135	b6ca9ca326b5b1c98845980549069a8b8a5079e92d2a6b8a4093e3579737e6c8
 binding/interiors/interiorFor	system	binding	Router	interiorFor · code governing delivery	src/interiors.js:186	fef81ed613f65214016cc900e2c6dc626674fb03e27e744bf748c02c71e8c1ea
 binding/interiors/trainersIn	system	binding	Router	trainersIn · code governing delivery	src/interiors.js:146	a95b7cbd98a760df7189201bc0256eabfd9e202649e4bd2dcbfb47e9de2dbb70
@@ -36,13 +36,13 @@ binding/ui/pages/shop	system	binding	Router	shop · code governing delivery	src/
 binding/ui/roster/keyItems	system	binding	Router	keyItems · code governing delivery	src/ui/roster.js:168	d4530d41868ce78e2630d219b2175f0c5a48c07010c530441b2a7a0af1371c37
 binding/ui/roster/notesPage	system	binding	Router	notesPage · code governing delivery	src/ui/roster.js:235	0b172b80b914e1da442264f3d161d0cd556ca1602af179ae212d9abf90bcdfe5
 binding/ui/trail-notebook/notebookPage	system	binding	Router	notebookPage · code governing delivery	src/ui/trail-notebook.js:17	125ed4fc49bb1fb25f96a97ea54d906e7d27c4c290a139cc5aa2ab70829f6b34
-buddy/badges	fan	sample	Pikachu	Inspect partner · badges · observational prose, not spoken words	src/fieldbook.js:100	6f91fd7e9355cf32b89edc4ff5227df0b6eee2f4e12fb85dee2a72c18ad0fa5b
-buddy/coast	fan	sample	Pikachu	Inspect partner · coast · observational prose, not spoken words	src/fieldbook.js:104	55597b5ad915854b464d330959ad8960e365ee24b3ee97e0212600a0701b6a12
-buddy/default	fan	sample	Pikachu	Inspect partner · default · observational prose, not spoken words	src/fieldbook.js:107	895bae21e4b4c79f96d811af317b42a7ff8a9bd195f8fc8b255ec4f2e936589d
-buddy/forest	fan	sample	Pikachu	Inspect partner · forest · observational prose, not spoken words	src/fieldbook.js:102	31bd2a90e3f0a0b0cd2b7aa1358572ae3faea788b3b08a479f10a4563bf96f0a
-buddy/friendly	fan	sample	Pikachu	Inspect partner · friendly · observational prose, not spoken words	src/fieldbook.js:106	85a6b0bbd8aeb9d87ac0db3e05a4e3c05ec0debf8e9e3f51503e689a6f690df8
-buddy/high-bond	fan	sample	Pikachu	Inspect partner · high-bond · observational prose, not spoken words	src/fieldbook.js:99	84595e683217e6c314f3a73620674f303cf6a00210ef76c90cdd165def64088b
-buddy/low-hp	fan	sample	Pikachu	Inspect partner · low-hp · observational prose, not spoken words	src/fieldbook.js:97	41081bc9593b6871de34fe2ad5e7830741db4f11eb87fb460c055f48a37c2093
+buddy/badges	fan	sample	Pikachu	Inspect partner · badges · observational prose, not spoken words	src/fieldbook.js:101	6f91fd7e9355cf32b89edc4ff5227df0b6eee2f4e12fb85dee2a72c18ad0fa5b
+buddy/coast	fan	sample	Pikachu	Inspect partner · coast · observational prose, not spoken words	src/fieldbook.js:105	55597b5ad915854b464d330959ad8960e365ee24b3ee97e0212600a0701b6a12
+buddy/default	fan	sample	Pikachu	Inspect partner · default · observational prose, not spoken words	src/fieldbook.js:108	895bae21e4b4c79f96d811af317b42a7ff8a9bd195f8fc8b255ec4f2e936589d
+buddy/forest	fan	sample	Pikachu	Inspect partner · forest · observational prose, not spoken words	src/fieldbook.js:103	31bd2a90e3f0a0b0cd2b7aa1358572ae3faea788b3b08a479f10a4563bf96f0a
+buddy/friendly	fan	sample	Pikachu	Inspect partner · friendly · observational prose, not spoken words	src/fieldbook.js:107	85a6b0bbd8aeb9d87ac0db3e05a4e3c05ec0debf8e9e3f51503e689a6f690df8
+buddy/high-bond	fan	sample	Pikachu	Inspect partner · high-bond · observational prose, not spoken words	src/fieldbook.js:100	84595e683217e6c314f3a73620674f303cf6a00210ef76c90cdd165def64088b
+buddy/low-hp	fan	sample	Pikachu	Inspect partner · low-hp · observational prose, not spoken words	src/fieldbook.js:98	41081bc9593b6871de34fe2ad5e7830741db4f11eb87fb460c055f48a37c2093
 celadon/key/pickup	system	line	Lift Key	Game Corner / Hideout · key/pickup	src/hideout.js:106	46c79e5eb417555d277bbb54f74c18e54f6174ad26174e3563f0cfd727a4bce7
 celadon/lift/locked	system	line	Lift panel	Game Corner / Hideout · lift/locked	src/hideout.js:119	7c703b296ae85de2330cde5c736ae2b57768ed73130652cda8c759a93e9209be
 celadon/poster/guarded	system	line	Game Corner poster	Game Corner / Hideout · poster/guarded	src/hideout.js:94	87bdf5a4e195d0e4d36765c87e2722606851ce726cbf927d8e8352623bf2da80
@@ -485,14 +485,14 @@ emit/expeditions/useSite/text/01	system	source	Field report	useSite · !s || !f 
 emit/expeditions/useSite/text/02	system	source	Field report	useSite · game.battle	src/expeditions.js:313	10d54d93366a4527399571c27d99edab904fade9438d0322cb988a1d80623a61
 emit/expeditions/useSite/text/03	system	source	Field report	useSite · s === seal · room	src/expeditions.js:316	20b40a805a8dc6ed9bdd74abf6af2bc97f80724af5dcc31702ac90181c9230c3
 emit/expeditions/useSite/text/04	system	source	Field report	useSite	src/expeditions.js:444	4ddbfb81922c848efc332d53bf2edfd44c43b31b662001475ae98b7254ec25de
-emit/fieldbook/pikaNote/return/01	fan	source	Pikachu (observed)	pikaNote · !p	src/fieldbook.js:95	6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede
-emit/fieldbook/pikaNote/return/02	fan	source	Pikachu (observed)	pikaNote · p.hp < p.maxHp / 3	src/fieldbook.js:97	43fe9c33c65e327c8ae82e675e6610023f44134885ac808ad35b4bfd415e7562
-emit/fieldbook/pikaNote/return/03	fan	source	Pikachu (observed)	pikaNote · f.bond > 174	src/fieldbook.js:99	731308acbc9cbf2aca93c749ace0014a38926465509561e3fb58ac07f70e17c5
-emit/fieldbook/pikaNote/return/04	fan	source	Pikachu (observed)	pikaNote · g.badges.length > 3	src/fieldbook.js:100	ffede54d551d62d041cddb7e46e0f33716c702b07977aad10f5e7ee9b814d9bc
-emit/fieldbook/pikaNote/return/05	fan	source	Pikachu (observed)	pikaNote · location === 'Viridian Forest'	src/fieldbook.js:102	4451371476ec68826d73b9a4fc5b92c95e7fc998be3451e155901ea70e53988f
-emit/fieldbook/pikaNote/return/06	fan	source	Pikachu (observed)	pikaNote · /Cinnabar|Seafoam|coast|Route 2[01]/i.test(location)	src/fieldbook.js:104	f6c163d5d3e9183d094fe747acbd942faf51127ed48d3e1678cf23e8f2debf26
-emit/fieldbook/pikaNote/return/07	fan	source	Pikachu (observed)	pikaNote · f.bond > 111	src/fieldbook.js:106	b27addf1d7e9380c3fbced6de140a5934e468dc40c66506e5f22bfcb514308e5
-emit/fieldbook/pikaNote/return/08	fan	source	Pikachu (observed)	pikaNote	src/fieldbook.js:107	91b6cfa1d1f4726de2136ec40b94b8e0ae1db5ce1ae3bcd290688d8253bcde24
+emit/fieldbook/pikaNote/return/01	fan	source	Pikachu (observed)	pikaNote · !p	src/fieldbook.js:96	6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede
+emit/fieldbook/pikaNote/return/02	fan	source	Pikachu (observed)	pikaNote · p.hp < p.maxHp / 3	src/fieldbook.js:98	9a357da8f8c0a3b431d83b9e5a14dbba144aa50c4fee9d029ab04a168151961f
+emit/fieldbook/pikaNote/return/03	fan	source	Pikachu (observed)	pikaNote · f.bond > 174	src/fieldbook.js:100	89b0d7ac37bee44e345cd104063baa417f1d0efbf3b0c52b94c1c9fc3967514c
+emit/fieldbook/pikaNote/return/04	fan	source	Pikachu (observed)	pikaNote · g.badges.length > 3	src/fieldbook.js:101	099b5ecf394d5ddb69f731c2c6d1eff07295ad6e31d803ff74a8f435c2dc618c
+emit/fieldbook/pikaNote/return/05	fan	source	Pikachu (observed)	pikaNote · location === 'Viridian Forest'	src/fieldbook.js:103	fba23d276f6f5aa3f6d991f7e5c0ac72f8ba92a86ff29ac3ba7670529d8dd807
+emit/fieldbook/pikaNote/return/06	fan	source	Pikachu (observed)	pikaNote · /Cinnabar|Seafoam|coast|Route 2[01]/i.test(location)	src/fieldbook.js:105	4a84f1f699fdf3716c21954b6d18fd86671d0d0364eb19ca6e4f2ae4b34ccefd
+emit/fieldbook/pikaNote/return/07	fan	source	Pikachu (observed)	pikaNote · f.bond > 111	src/fieldbook.js:107	13139d7bc98d578a728af7b6a6e348959cd6e9dbad5f1dc2e3dd73d03f860052
+emit/fieldbook/pikaNote/return/08	fan	source	Pikachu (observed)	pikaNote	src/fieldbook.js:108	204c905d2e34290752caf37da3b75d7cf59f4d447ed8d024e58c0434977a4919
 emit/hideout/act/say/01N	narrative	source	Unbound speaker	act · kind === 'company' · not n === 1 && v.id === 'hideout:guard' · n === 5 && v.hideoutFight === 'hideout-key-rocket' · g.flags.keyGuard · not g.flags.liftKey	src/hideout.js:85	09b31ab56c548bb795ec797554084e0d1e93510c364e55e003e486bee225fbdc
 emit/hideout/act/say/01Y	narrative	source	Unbound speaker	act · kind === 'company' · not n === 1 && v.id === 'hideout:guard' · n === 5 && v.hideoutFight === 'hideout-key-rocket' · g.flags.keyGuard · g.flags.liftKey	src/hideout.js:85	daad143328b1cd9fab0627edc97caf6f021d9bd97af13929e692ba9d10a8d49d
 emit/hideout/act/say/02	narrative	source	Unbound speaker	act · n === 1 && v.action === 'hideout-switch' · !posterClear(g)	src/hideout.js:94	cb2a3a6761e6a1466b92c994e330e08f10258e10d6db992db74a544f70ae9028
@@ -1137,20 +1137,20 @@ field/tower-bell/quiet/prompt	system	prompt	Interaction prompt	Lavender Town · 
 field/tower-bell/quiet/result	fan	sample	Tower notice	Lavender Town · quiet	src/expeditions.js:440	68156600b2a930085e4ab2add4aaf38aa07f59dc5a3bb67c0e3399c9e5ba7180
 field/tower-bell/scope/prompt	system	prompt	Interaction prompt	Lavender Town · scope	src/expeditions.js:265	e59dcf4251be58712d1029540d1a50c8713a69a53be89baa358ed46fbed7e26b
 field/tower-bell/scope/result	fan	sample	Tower notice	Lavender Town · scope	src/expeditions.js:439	cbeef9a9ab1f8eee08bc400dfab703cf68021f941d0c59be8a9dfef4971fd503
-journal/1/fresh	fan	sample	Field journal	Fossil restoration · fresh	src/fieldbook.js:41	8d1fce8a979b32d9ca5b304bbc782a2d15a5410dd039e458e34157f8b06292c5
-journal/1/moonFossil	fan	sample	Field journal	Fossil restoration · moonFossil	src/fieldbook.js:40	f7212a6cb63c6de6c39b0c7840066e836e62efb7fad6ccba617888b57c8b343a
-journal/1/moonRevived	fan	sample	Field journal	Fossil restoration · moonRevived	src/fieldbook.js:38	4935a592ca53391d2b92793788d9b9b7537ff85f9c65cb27f18cfdf873a55bc7
-journal/2/amberRevived	fan	sample	Field journal	The captain’s favour · amberRevived	src/fieldbook.js:47	5d04f09dd10e12ab0ad628800538835dcc29f9304efe07d9b8ceb9d7c1c53b8d
-journal/2/anneBoarded	fan	sample	Field journal	The captain’s favour · anneBoarded	src/fieldbook.js:55	29e7cfa68d24ccca4b0c649d3c358a34d5c892f9e8077170e36b6a55b5259abc
-journal/2/cut	fan	sample	Field journal	The captain’s favour · cut	src/fieldbook.js:53	2f201a43c8fb394ca4bff61baca0dea621c1936b52634fc4639e9836d4939cce
-journal/2/fresh	fan	sample	Field journal	The captain’s favour · fresh	src/fieldbook.js:58	765609d7bab41b09616c3b3fd04ac39ffb3b0d2e69879b69b06bd78cdf5bb3e5
-journal/2/groveCleared	fan	sample	Field journal	The captain’s favour · groveCleared	src/fieldbook.js:51	29ab9415de7cf813d4bb3ba3261756c027cb8f6a2855030c354a212c328183ee
-journal/2/oldAmber	fan	sample	Field journal	The captain’s favour · oldAmber	src/fieldbook.js:49	15c89f479696d1df2124d9904075fdde67e99e3e1d3055882310aa2f3a8cb97f
-journal/2/ssTicket	fan	sample	Field journal	The captain’s favour · ssTicket	src/fieldbook.js:57	7671818ce3bbff39f5a0ef2c0785a0c90bdb7efad505b4e6b93b6b6348c47bcc
+journal/1/fresh	fan	sample	Field journal	Fossil restoration · fresh	src/fieldbook.js:42	8d1fce8a979b32d9ca5b304bbc782a2d15a5410dd039e458e34157f8b06292c5
+journal/1/moonFossil	fan	sample	Field journal	Fossil restoration · moonFossil	src/fieldbook.js:41	f7212a6cb63c6de6c39b0c7840066e836e62efb7fad6ccba617888b57c8b343a
+journal/1/moonRevived	fan	sample	Field journal	Fossil restoration · moonRevived	src/fieldbook.js:39	4935a592ca53391d2b92793788d9b9b7537ff85f9c65cb27f18cfdf873a55bc7
+journal/2/amberRevived	fan	sample	Field journal	The captain’s favour · amberRevived	src/fieldbook.js:48	5d04f09dd10e12ab0ad628800538835dcc29f9304efe07d9b8ceb9d7c1c53b8d
+journal/2/anneBoarded	fan	sample	Field journal	The captain’s favour · anneBoarded	src/fieldbook.js:56	29e7cfa68d24ccca4b0c649d3c358a34d5c892f9e8077170e36b6a55b5259abc
+journal/2/cut	fan	sample	Field journal	The captain’s favour · cut	src/fieldbook.js:54	2f201a43c8fb394ca4bff61baca0dea621c1936b52634fc4639e9836d4939cce
+journal/2/fresh	fan	sample	Field journal	The captain’s favour · fresh	src/fieldbook.js:59	765609d7bab41b09616c3b3fd04ac39ffb3b0d2e69879b69b06bd78cdf5bb3e5
+journal/2/groveCleared	fan	sample	Field journal	The captain’s favour · groveCleared	src/fieldbook.js:52	29ab9415de7cf813d4bb3ba3261756c027cb8f6a2855030c354a212c328183ee
+journal/2/oldAmber	fan	sample	Field journal	The captain’s favour · oldAmber	src/fieldbook.js:50	15c89f479696d1df2124d9904075fdde67e99e3e1d3055882310aa2f3a8cb97f
+journal/2/ssTicket	fan	sample	Field journal	The captain’s favour · ssTicket	src/fieldbook.js:58	7671818ce3bbff39f5a0ef2c0785a0c90bdb7efad505b4e6b93b6b6348c47bcc
 journal/3/fresh	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · fresh	src/core/hideout.js:70	ef45786c15b5b4cccd1cdbe9cd728e01d44eb36ae21d3149d9fca88a84c23ee6
-journal/3/silphScope	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · silphScope	src/fieldbook.js:67	5d52ba431e72b6bc809f534fe25177f2f1bb8f7621978c581e934eab5528432e
-journal/3/towerQuiet	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · towerQuiet	src/fieldbook.js:66	4dce477aad87f2520e0794aaebce59bf9b6623c75bb18ea4c1d5685b4eaa8094
-journal/4/completed	fan	sample	Field journal	Legendary perches · all four marked	src/fieldbook.js:74	c47d088a834f43f59cede64f28cb5bba0deac15bb70bd59fa29753a24d124fb8
+journal/3/silphScope	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · silphScope	src/fieldbook.js:68	5d52ba431e72b6bc809f534fe25177f2f1bb8f7621978c581e934eab5528432e
+journal/3/towerQuiet	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · towerQuiet	src/fieldbook.js:67	4dce477aad87f2520e0794aaebce59bf9b6623c75bb18ea4c1d5685b4eaa8094
+journal/4/completed	fan	sample	Field journal	Legendary perches · all four marked	src/fieldbook.js:75	c47d088a834f43f59cede64f28cb5bba0deac15bb70bd59fa29753a24d124fb8
 journal/4/fresh	fan	sample	Field journal	Legendary perches · fresh	src/fieldbook.js#studyList	60990ca8f9755d25ebfef408480830e0b371009a0fb0bc74ba3751884844bbba
 lavender/home-fuji/first	narrative	line	Mr. Fuji	Volunteer Pokémon House · after Tower rescue · first	src/lavender.js:33	0b68e71966eba96132679dfa55e17f3a9063c87d4c02a555748064d67890421f
 lavender/home-fuji/repeat	narrative	line	Mr. Fuji	Volunteer Pokémon House · after Tower rescue · repeat	src/lavender.js:31	dcf74a3a5c094b861238d9a6d3cb9a4e1bdd47d2fc3778e4f3ec47b755d86c06

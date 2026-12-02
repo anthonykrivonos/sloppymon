@@ -6,7 +6,8 @@ import { setupPicture } from './render/light.js';
 import { warmSurfaces } from './render/surfaces.js';
 import { lightSpecimen } from './studio-light.js';
 import { scrollReading } from './ui/reader.js';
-import { placeName, speciesName, typeName } from './locales/names/index.js';
+import { placeName, speciesName, term, typeName } from './locales/names/index.js';
+import { copy } from './locales/ui/index.js';
 const ordered =
   'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'
     .split(' ')
@@ -18,26 +19,18 @@ export const specimenHabitats = (name) =>
   Object.values(BIOMES)
     .filter((b) => b.pool.some(([n, w]) => n === name && w > 0))
     .map((b) => placeName(b.name));
+// Field notes of the species that have one, read from the catalog when the card opens.
 const notes = {
-  Pikachu:
-    'A twitch of the ears comes before the spark. When Pikachu is curious, watch the tip of its tail: it rises before the rest of its body moves.',
-  Pidgey:
-    'Pidgey keeps close to the trail edge. If disturbed, it kicks dust across its tracks before lifting into the trees.',
-  Rattata:
-    'Its whiskers touch the ground before each quick change of direction. Look for paired tooth marks on fallen nuts.',
-  Mankey:
-    'An amber flash in the brush often gives it away. The balance in its toes lets it spring before its opponent can settle.',
-  Eevee:
-    'Eevee tests an unfamiliar sound with one ear at a time. The pale collar breaks up its silhouette among dry leaves.',
-  Onix: 'A string of giant boulders is not always a ridge. Fine stone powder at the base betrays an Onix that has just moved.',
-  Butterfree:
-    'Look under the canopy, where the air is still. The scales on its wings catch the light like pollen.',
-  Starmie:
-    'The outer arms turn against one another, keeping the central jewel steady even in a strong current.',
-  Snorlax:
-    'Grass folds outward around its resting place. Tall stems spring back only long after it moves on.',
-  Mewtwo:
-    'The cave is unusually still. Its long tail makes precise corrections while the rest of its body appears weightless.',
+  Pikachu: () => copy('specimen.notePikachu'),
+  Pidgey: () => copy('specimen.notePidgey'),
+  Rattata: () => copy('specimen.noteRattata'),
+  Mankey: () => copy('specimen.noteMankey'),
+  Eevee: () => copy('specimen.noteEevee'),
+  Onix: () => copy('specimen.noteOnix'),
+  Butterfree: () => copy('specimen.noteButterfree'),
+  Starmie: () => copy('specimen.noteStarmie'),
+  Snorlax: () => copy('specimen.noteSnorlax'),
+  Mewtwo: () => copy('specimen.noteMewtwo'),
 };
 /** National Pokédex number, 1–151; 0 for a name outside the Kanto register. */
 export const registerNumber = (s) =>
@@ -118,7 +111,14 @@ export class Specimens {
       const pxPerM = h / (2 * d * Math.tan((this.camera.fov * Math.PI) / 360));
       const length = [2, 1, 0.5, 0.25, 0.1, 0.05, 0.01].find((m) => m * pxPerM <= w * 0.27) || 0.01;
       this.bar.style.width = length * pxPerM + 'px';
-      this.bar.textContent = length >= 1 ? length + ' m' : Math.round(length * 100) + ' cm';
+      // Drawn every frame: the label is read from the catalog only when the bar changes step.
+      if (this.bar.dataset.length !== String(length)) {
+        this.bar.dataset.length = String(length);
+        this.bar.textContent =
+          length >= 1
+            ? copy('specimen.barMetres', { length })
+            : copy('specimen.barCentimetres', { length: Math.round(length * 100) });
+      }
     }
     this.camera.position.set(
       this.center.x + d * Math.sin(yaw) * Math.cos(pitch),
@@ -176,36 +176,45 @@ export class Specimens {
     d.className = 'sp-backdrop';
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-modal', 'true');
-    d.setAttribute('aria-label', speciesName(name) + ' model study');
-    d.innerHTML =
-      '<article class="sp-card"><header><span>POKéDEX / MODEL VIEW</span><button type="button" aria-label="Close specimen viewer">×</button></header><div class="sp-layout" data-scroll tabindex="0" role="region" aria-label="Specimen and field notes"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>DRAG TO ROTATE</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>RECORDED HABITAT</b><span></span></div></div></div></article>';
+    d.setAttribute('aria-label', copy('specimen.dialogLabel', { species: speciesName(name) }));
+    d.innerHTML = `<article class="sp-card"><header><span></span><button type="button">×</button></header><div class="sp-layout" data-scroll tabindex="0" role="region"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>${copy('specimen.dragToRotate')}</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>${copy('specimen.habitatHeading')}</b><span></span></div></div></div></article>`;
+    d.querySelector('header span').textContent = copy('specimen.heading');
+    d.querySelector('header button').setAttribute('aria-label', copy('specimen.close'));
+    d.querySelector('.sp-layout').setAttribute('aria-label', copy('specimen.regionLabel'));
     document.getElementById('game').append(d);
     const sel = (s) => d.querySelector(s);
     sel('h2').textContent = speciesName(name);
-    sel('.sp-number').textContent =
-      'KANTO REGISTER    /    Nº ' + String(registerNumber(name)).padStart(3, '0');
+    sel('.sp-number').textContent = copy('specimen.registerNumber', {
+      region: term('kanto').toUpperCase(),
+      number: String(registerNumber(name)).padStart(3, '0'),
+    });
     this.bar = document.createElement('span');
     this.bar.className = 'sp-measure';
-    this.bar.title = 'Scale at model centre; inspection camera zooms to fit.';
+    this.bar.title = copy('specimen.barTitle');
     sel('.sp-view').append(this.bar);
-    sel('.sp-view small').textContent = 'INSPECTION ZOOM · DRAG TO ROTATE';
+    sel('.sp-view small').textContent = copy('specimen.inspectionZoom');
     const rule = {
-      centreline: 'curved body length',
-      'length-z': 'resting length',
-      stature: 'neutral stature',
+      centreline: copy('specimen.ruleCentreline'),
+      'length-z': copy('specimen.ruleLength'),
+      stature: copy('specimen.ruleStature'),
     }[this.fit.mode];
     const types = specimenTypes(name);
     sel('.sp-types').textContent = [
       ...types,
-      `Dex ${yellowHeight(name)} (${pokedexHeight(name).toFixed(1)} m)`,
-      `Model: ${rule}`,
+      copy('specimen.dexLine', { imperial: yellowHeight(name), metres: pokedexHeight(name).toFixed(1) }),
+      copy('specimen.modelLine', { rule }),
     ].join('  ·  ');
-    const habitat = specimenHabitats(name);
+    const habitat = specimenHabitats(name),
+      typeList = types.length
+        ? types.reduce((first, second) => copy('specimen.typePair', { first, second }))
+        : '';
     sel('.sp-note').textContent =
-      notes[name] ||
-      `This ${types.join(' and ')}-type Pokémon is part of the original Kanto field register.${spec.evolution ? ' Under the right conditions it can evolve into ' + speciesName(spec.evolution.species) + '.' : ''}`;
+      notes[name]?.() ||
+      (spec.evolution
+        ? copy('specimen.genericNoteEvolves', { types: typeList, species: speciesName(spec.evolution.species) })
+        : copy('specimen.genericNote', { types: typeList }));
     sel('.sp-meta span').textContent =
-      habitat.join('  ·  ') || 'Special encounter, training or evolution';
+      habitat.join('  ·  ') || copy('specimen.noHabitat');
     sel('.sp-frame').append(this.renderer.domElement);
     const close = () => this.close(),
       reader = sel('.sp-layout'),

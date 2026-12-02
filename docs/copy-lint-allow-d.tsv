@@ -9,3 +9,6 @@ src/ui/roster.js	text	data-initial tabindex="0"	HTML attributes of the chosen ro
 src/ui/control-hints.js	decl	touchLayout	CSS media query that decides the touch layout
 src/ui/marks.js	text	Partner	fallback species ID of a monster without one; shown through copy(marks.partner) in speciesName
 src/interface.js	text	.pk-photo button	CSS selector of the photo-mode button
+src/specimen.js	decl	ordered	species IDs in register order, split into a list; never shown
+src/specimen.js	text	.sp-view small	CSS selector
+src/specimen.js	text	.sp-meta span	CSS selector

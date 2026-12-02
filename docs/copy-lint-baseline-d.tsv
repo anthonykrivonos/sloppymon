@@ -11,34 +11,6 @@ src/art/scenery/houses.js	1	Laboratory
 src/art/scenery/lettering.js	1	Inscription:
 src/art/scenery/quarters.js	1	Hotel
 src/art/scenery/quarters.js	1	Restaurant
-src/fieldbook.js	1	${…} of 4 recorded. Follow the Power Plant spur, Seafoam crossing and Victory Road. A fourth seal opens to a Champion.
-src/fieldbook.js	1	All four encounters are recorded.
-src/fieldbook.js	1	Carry your fossil to the revival station in Cinnabar’s square.
-src/fieldbook.js	1	Fossil restoration
-src/fieldbook.js	1	Legendary perches
-src/fieldbook.js	1	Look for a pair of shell impressions between the arches in Mt. Moon.
-src/fieldbook.js	1	Mr. Fuji and Pokémon Tower
-src/fieldbook.js	1	North of Cerulean, cross Nugget Bridge and visit Bill’s cape.
-src/fieldbook.js	1	Old Amber restored as Aerodactyl.
-src/fieldbook.js	1	Pikachu circles you once and offers a paw. Its red cheeks give a soft, contented crackle.
-src/fieldbook.js	1	Pikachu freezes. One ear follows the sound of wings overhead; the other stays pointed at you.
-src/fieldbook.js	1	Pikachu leans against your boot. A stop at the Pokémon Center would do you both good.
-src/fieldbook.js	1	Pikachu looks up at your badge case, then beams at you.
-src/fieldbook.js	1	Pikachu taps your hand with its paw and rests its forehead against yours. It knows it’s home, even this far from Pallet.
-src/fieldbook.js	1	Pikachu’s ears tilt toward you. It gives a bright “pika!” and falls into step at your side.
-src/fieldbook.js	1	Play the Poké Flute from your Bag beside a sleeping Snorlax.
-src/fieldbook.js	1	Sea spray catches on Pikachu’s whiskers. It blinks, shakes itself dry, and points at the waves.
-src/fieldbook.js	1	Speak to Mr. Fuji by the memorial at the top of Pokémon Tower.
-src/fieldbook.js	1	Speak to Mr. Fuji inside the Volunteer Pokémon House.
-src/fieldbook.js	1	Specimen revived at Cinnabar Lab.
-src/fieldbook.js	1	Take Bill’s ticket to the S.S. Anne berth in Vermilion.
-src/fieldbook.js	1	Take Old Amber to Cinnabar’s revival station.
-src/fieldbook.js	1	Take the Silph Scope to the last staircase, on the south side of Pokémon Tower 6F.
-src/fieldbook.js	1	Take the south stair on 6F and follow the aisle on 7F.
-src/fieldbook.js	1	The captain is waiting at the brass wheel on the gangway.
-src/fieldbook.js	1	The captain’s favour
-src/fieldbook.js	1	The museum’s amber tray is uncovered.
-src/fieldbook.js	1	Use Cut at the east wall of Pewter Museum.
 src/landscape.js	1	Kanto · high range
 src/navigation.js	1	Gym
 src/navigation.js	1	Northern grass
@@ -60,29 +32,3 @@ src/render/lodge-detail.js	1	Kanto · local terrain horizon angles
 src/render/lodge-detail.js	1	Kanto · measured headwall and plantable shelves
 src/render/range-relief.js	1	Kanto · rock and wooded slopes
 src/render/range-relief.js	1	Kanto · surveyed ridge normals
-src/specimen.js	1	.sp-meta span
-src/specimen.js	1	.sp-view small
-src/specimen.js	1	A string of giant boulders is not always a ridge. Fine stone powder at the base betrays an Onix that has just moved.
-src/specimen.js	1	A twitch of the ears comes before the spark. When Pikachu is curious, watch the tip of its tail: it rises before the rest of its body moves.
-src/specimen.js	1	An amber flash in the brush often gives it away. The balance in its toes lets it spring before its opponent can settle.
-src/specimen.js	1	Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew
-src/specimen.js	1	Close specimen viewer
-src/specimen.js	1	DRAG TO ROTATE
-src/specimen.js	1	Eevee tests an unfamiliar sound with one ear at a time. The pale collar breaks up its silhouette among dry leaves.
-src/specimen.js	1	Grass folds outward around its resting place. Tall stems spring back only long after it moves on.
-src/specimen.js	1	INSPECTION ZOOM · DRAG TO ROTATE
-src/specimen.js	1	Its whiskers touch the ground before each quick change of direction. Look for paired tooth marks on fallen nuts.
-src/specimen.js	1	KANTO REGISTER / Nº
-src/specimen.js	1	Look under the canopy, where the air is still. The scales on its wings catch the light like pollen.
-src/specimen.js	1	POKéDEX / MODEL VIEW
-src/specimen.js	1	Pidgey keeps close to the trail edge. If disturbed, it kicks dust across its tracks before lifting into the trees.
-src/specimen.js	1	RECORDED HABITAT
-src/specimen.js	1	Scale at model centre; inspection camera zooms to fit.
-src/specimen.js	1	Special encounter, training or evolution
-src/specimen.js	1	Specimen and field notes
-src/specimen.js	1	The cave is unusually still. Its long tail makes precise corrections while the rest of its body appears weightless.
-src/specimen.js	1	The outer arms turn against one another, keeping the central jewel steady even in a strong current.
-src/specimen.js	1	This ${…}-type Pokémon is part of the original Kanto field register.${…}
-src/specimen.js	1	Under the right conditions it can evolve into
-src/specimen.js	1	cm
-src/specimen.js	1	model study
