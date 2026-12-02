@@ -7,6 +7,7 @@ import { shell, tiles, ink, FLOOR } from './shell.js';
 import { pokeball, table, stool } from './props.js';
 import { stairwell } from './homes.js';
 import { lift, rocketBanner } from './silph.js';
+import { copy } from '../locales/world/index.js';
 const wall = {
   upper: '#89929a',
   dado: '#4e5a67',
@@ -97,9 +98,9 @@ export function hideoutWing(n) {
   if (!cab) rocketBanner(r,0,1.25,3.6,north,1.15);
   if (n === 5) {
     const p=landing(4,'key');
-    stair(r,-1,4,'Up to B3F',[p.x,p.z]);
-    role(r, 'Rocket', 'rocket', 2.1, -2.0, 'hideout-key-rocket', 'The lift is for our crew.');
-    r.use('Pick up the Lift Key', 0.65, -2.0, 'Lift Key', 'A dropped item.', {
+    stair(r,-1,4,copy('hideoutWings.storeroomStairsUp'),[p.x,p.z]);
+    role(r, 'Rocket', 'rocket', 2.1, -2.0, 'hideout-key-rocket', copy('hideoutWings.storeroomRocket'));
+    r.use(copy('hideoutWings.liftKeyPrompt'), 0.65, -2.0, 'Lift Key', copy('hideoutWings.liftKeyText'), {
       action: 'hideout-key',
       hideoutWhen: 'key-drop',
       reach: 1.45,
@@ -114,12 +115,12 @@ export function hideoutWing(n) {
       store(r, x, z);
   } else if (n === 6) {
     lift(r, -4.2, north);
-    r.stairs('Enter the lift', -4.2, -4.45, 7, [0, 1.2], { announce: true });
+    r.stairs(copy('hideoutWings.officeLiftPrompt'), -4.2, -4.45, 7, [0, 1.2], { announce: true });
     table(r, 3.65, -3.65, 2.2, 1.15, 0.85, { top: '#694c39' });
     stool(r, 4.88, -3.3, { col: '#8f3a34' });
     r.rect(ink('#854044', 'up'), 1.2, -1.0, 2.6, 5.7, FLOOR + 0.004);
-    role(r, 'Rocket', 'jessie', -0.9, 1.2, 'hideout-pair', 'Stop there.', 'jessie');
-    role(r, 'Rocket', 'james', 2.25, 1.05, 'hideout-pair', 'This office is off limits.', 'james');
+    role(r, 'Rocket', 'jessie', -0.9, 1.2, 'hideout-pair', copy('hideoutWings.officeJessie'), 'jessie');
+    role(r, 'Rocket', 'james', 2.25, 1.05, 'hideout-pair', copy('hideoutWings.officeJames'), 'james');
     role(
       r,
       'Giovanni',
@@ -127,10 +128,10 @@ export function hideoutWing(n) {
       1.25,
       -2.75,
       'hideout-giovanni',
-      'So you found my office.',
+      copy('hideoutWings.officeGiovanni'),
       'giovanni',
     );
-    r.use('Pick up the Silph Scope', 1.25, -3.43, 'Silph Scope', 'An item on the office floor.', {
+    r.use(copy('hideoutWings.silphScopePrompt'), 1.25, -3.43, 'Silph Scope', copy('hideoutWings.silphScopeText'), {
       action: 'hideout-scope',
       hideoutWhen: 'scope-drop',
       reach: 1.55,
@@ -155,13 +156,13 @@ export function hideoutWing(n) {
           0.025,
           { m: 'glow' },
         );
-      r.stairs('Select ' + title, x, back + 0.35, to, arrive, {
+      r.stairs(copy('hideoutWings.liftSelect', { floor: title }), x, back + 0.35, to, arrive, {
         reach: 1.35,
         announce: true,
         h: 1.6,
       });
     }
-    r.use('Leave the lift', 0, 2.0, 'Lift door', 'Return to the landing.', {
+    r.use(copy('hideoutWings.liftLeavePrompt'), 0, 2.0, copy('hideoutWings.liftDoorName'), copy('hideoutWings.liftLeaveText'), {
       action: 'lift-back',
       reach: 1,
       h: 1,

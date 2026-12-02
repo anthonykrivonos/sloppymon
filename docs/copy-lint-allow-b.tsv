@@ -12,3 +12,5 @@ src/expeditions.js	text	Purser	speaker ID (names:people.purser) kept in the reco
 src/expeditions.js	text	S.S. Anne captain	speaker ID (names:people.ssAnneCaptain) kept in the record that useSite returns; src/main.js shows r.speaker through displayName
 src/story/tower-plan.js	decl	towerNames	floor names that src/interiors/tower-upper.js builds into the registered room-label IDs Pokémon Tower · nF · … (names:places.pokemonTower1fMemorialHall…7fSummitMemorial); shown through placeName
 src/interiors/tower-upper.js	text	Pokémon Tower · ${…}F · ${…}	builds the registered room-label IDs Pokémon Tower · 2F…7F · … (names:places.pokemonTower2fRivalsGallery…7fSummitMemorial); shown through placeName
+src/interiors/hideout-wings.js	decl	label	floor parts of the registered room-label IDs Rocket Hideout · B4F · West storeroom / East office / Lift (names:places.rocketHideoutB4fWestStoreroom, …EastOffice, …Lift); shown through placeName
+src/interiors/hideout-wings.js	text	Rocket Hideout ·	prefix of the same registered room-label IDs (names:places.rocketHideout…); shown through placeName

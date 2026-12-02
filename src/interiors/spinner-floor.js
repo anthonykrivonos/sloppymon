@@ -16,6 +16,7 @@ import {
   isArrow,
   B1_GATE_X,
 } from '../spinners/board.js';
+import { copy } from '../locales/world/index.js';
 const floorH = FLOOR + 0.012,
   steel = '#42515d',
   lip = '#9bafb0',
@@ -93,6 +94,9 @@ function bumper(r, c0, c1, row, n) {
     );
   r.solid(x, z, w, CELL, true);
 }
+// The floor code lettered over a landing comes from where its stairs lead, not from the wording of
+// the prompt: floors 2–5 of the building are B1F–B4F.
+const FLOOR_CODE = { 2: 'B1F', 3: 'B2F', 4: 'B3F', 5: 'B4F' };
 function port(r, p, title, to, arrive, kind = 'stairs', board = null) {
   const { x, z } = p;
   r.rect(ink('#33434c', 'up'), x, z, 0.92, 0.9, floorH);
@@ -134,7 +138,7 @@ function port(r, p, title, to, arrive, kind = 'stairs', board = null) {
       r.box(dye('brushed', dark), 0, y, 0.035, 0.98, 0.39, 0.068, { r: 0.012 });
       etch(
         r,
-        kind === 'lift' ? 'LIFT' : title.match(/B[1-4]F/)[0],
+        kind === 'lift' ? copy('spinnerFloor.liftPlate') : FLOOR_CODE[to],
         0,
         y + 0.1,
         0.074,
@@ -188,7 +192,7 @@ export function spinnerFloor(n) {
       }
     }
   // Repair bays / hardware: fragments above the collision envelope, fused into the room meshes.
-  const legend = n === 3 ? 'B2F   SORTING WORKS' : 'B3F   RELAY WORKS';
+  const legend = n === 3 ? copy('spinnerFloor.b2fLegend') : copy('spinnerFloor.b3fLegend');
   r.box(dye('brushed', '#394750'), -1.65, 2.05, back + 0.061, 4.75, 0.7, 0.08, { r: 0.02 });
   etch(r, legend, -1.65, 2.25, back + 0.109, 0.22, ink(ivory, 'south'));
   for (let i = 0; i < 4; i++)
@@ -196,38 +200,38 @@ export function spinnerFloor(n) {
       r: 0.025,
     });
   if (n === 3) {
-    port(r, landing(3, 'entry'), 'Up to B1F main hall', 2, { x: 3.8, z: -3.45 }, 'stairs', b);
-    port(r, landing(3, 'deep'), 'Down to B3F', 4, landing(4, 'entry'), 'stairs', b);
-    port(r, landing(3, 'lift'), 'Enter the lift', 7, { x: 0, z: 1.2 }, 'lift', b);
-    port(r, landing(3, 'west'), 'Up to B1F west landing', 2, { x: -4.13, z: 3.85 }, 'stairs', b);
+    port(r, landing(3, 'entry'), copy('spinnerFloor.b2fUpMainHall'), 2, { x: 3.8, z: -3.45 }, 'stairs', b);
+    port(r, landing(3, 'deep'), copy('spinnerFloor.b2fDownB3f'), 4, landing(4, 'entry'), 'stairs', b);
+    port(r, landing(3, 'lift'), copy('spinnerFloor.b2fEnterLift'), 7, { x: 0, z: 1.2 }, 'lift', b);
+    port(r, landing(3, 'west'), copy('spinnerFloor.b2fUpWestLanding'), 2, { x: -4.13, z: 3.85 }, 'stairs', b);
     const p = center(2, 9);
     r.use(
-      'Read the freight tag',
+      copy('spinnerFloor.freightTagPrompt'),
       p.x,
       p.z,
-      'Freight bay',
-      'Loading lane: east leads to the lift bank. The west return leads back to the relay.',
+      copy('spinnerFloor.freightTagName'),
+      copy('spinnerFloor.freightTagText'),
       { reach: 0.72, h: 1.0 },
     );
     const q = center(4, 3);
     r.use(
-      'Read the routing chart',
+      copy('spinnerFloor.routingChartPrompt'),
       q.x,
       q.z,
-      'Inspection bay',
-      'Solid arrows carry you. The double bar inside a ring is a brake. Walk off it to choose again.',
+      copy('spinnerFloor.routingChartName'),
+      copy('spinnerFloor.routingChartText'),
       { reach: 0.72, h: 1.0 },
     );
   } else {
-    port(r, landing(4, 'entry'), 'Up to B2F', 3, landing(3, 'deep'), 'stairs', b);
-    port(r, landing(4, 'key'), 'Down to B4F storeroom', 5, { x: -5.7, z: -1.7 }, 'stairs', b);
+    port(r, landing(4, 'entry'), copy('spinnerFloor.b3fUpB2f'), 3, landing(3, 'deep'), 'stairs', b);
+    port(r, landing(4, 'key'), copy('spinnerFloor.b3fDownStoreroom'), 5, { x: -5.7, z: -1.7 }, 'stairs', b);
     const p = center(2, 2);
     r.use(
-      'Read the stores placard',
+      copy('spinnerFloor.storesPlacardPrompt'),
       p.x,
       p.z,
-      'Stores alcove',
-      'Key storage is below. The east arrow returns to the transfer brake.',
+      copy('spinnerFloor.storesPlacardName'),
+      copy('spinnerFloor.storesPlacardText'),
       { reach: 0.72, h: 1.0 },
     );
   }
@@ -261,14 +265,14 @@ export function b1ReturnLanding(r) {
     floorH + 0.007,
   );
   r.box(dye('brushed', dark), x, 0.86, 1.71, 0.79, 0.32, 0.08, { r: 0.012 });
-  etch(r, 'EXIT', x, 0.935, 1.757, 0.14, ink(ivory, 'south'));
+  etch(r, copy('spinnerFloor.exitPlate'), x, 0.935, 1.757, 0.14, ink(ivory, 'south'));
   r.use(
-    'Read the exit sign',
+    copy('spinnerFloor.exitSignPrompt'),
     x + 0.48,
     2.83,
-    'B1F exit',
-    'Exit only from the lift landing. Reach this side of the lift through the B2F sorting works.',
+    copy('spinnerFloor.exitSignName'),
+    copy('spinnerFloor.exitSignText'),
     { reach: 0.83, h: 1 },
   );
-  port(r, { x: -4.13, z: 3.85 }, 'Down to B2F lift bank', 3, landing(3, 'west'));
+  port(r, { x: -4.13, z: 3.85 }, copy('spinnerFloor.b1DownLiftBank'), 3, landing(3, 'west'));
 }

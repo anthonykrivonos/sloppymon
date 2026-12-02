@@ -19,46 +19,6 @@ src/hideout.js	1	You picked up the Lift Key.
 src/hideout.js	1	You picked up the Silph Scope.
 src/hideout.js	1	You press the switch. A stairway opens to the right.
 src/hideout.js	1	You took the key.
-src/interiors/hideout-wings.js	1	A dropped item.
-src/interiors/hideout-wings.js	1	An item on the office floor.
-src/interiors/hideout-wings.js	1	B4F · East office
-src/interiors/hideout-wings.js	1	B4F · West storeroom
-src/interiors/hideout-wings.js	1	Enter the lift
-src/interiors/hideout-wings.js	1	Leave the lift
-src/interiors/hideout-wings.js	1	Lift
-src/interiors/hideout-wings.js	1	Lift door
-src/interiors/hideout-wings.js	1	Pick up the Lift Key
-src/interiors/hideout-wings.js	1	Pick up the Silph Scope
-src/interiors/hideout-wings.js	1	Return to the landing.
-src/interiors/hideout-wings.js	1	Rocket Hideout ·
-src/interiors/hideout-wings.js	1	Select
-src/interiors/hideout-wings.js	1	So you found my office.
-src/interiors/hideout-wings.js	1	Stop there.
-src/interiors/hideout-wings.js	1	The lift is for our crew.
-src/interiors/hideout-wings.js	1	This office is off limits.
-src/interiors/hideout-wings.js	1	Up to B3F
-src/interiors/spinner-floor.js	1	B2F SORTING WORKS
-src/interiors/spinner-floor.js	1	B3F RELAY WORKS
-src/interiors/spinner-floor.js	1	Down to B2F lift bank
-src/interiors/spinner-floor.js	1	Down to B3F
-src/interiors/spinner-floor.js	1	Down to B4F storeroom
-src/interiors/spinner-floor.js	1	EXIT
-src/interiors/spinner-floor.js	1	Enter the lift
-src/interiors/spinner-floor.js	1	Exit only from the lift landing. Reach this side of the lift through the B2F sorting works.
-src/interiors/spinner-floor.js	1	Freight bay
-src/interiors/spinner-floor.js	1	Inspection bay
-src/interiors/spinner-floor.js	1	Key storage is below. The east arrow returns to the transfer brake.
-src/interiors/spinner-floor.js	1	LIFT
-src/interiors/spinner-floor.js	1	Loading lane: east leads to the lift bank. The west return leads back to the relay.
-src/interiors/spinner-floor.js	1	Read the exit sign
-src/interiors/spinner-floor.js	1	Read the freight tag
-src/interiors/spinner-floor.js	1	Read the routing chart
-src/interiors/spinner-floor.js	1	Read the stores placard
-src/interiors/spinner-floor.js	1	Solid arrows carry you. The double bar inside a ring is a brake. Walk off it to choose again.
-src/interiors/spinner-floor.js	1	Stores alcove
-src/interiors/spinner-floor.js	1	Up to B1F main hall
-src/interiors/spinner-floor.js	1	Up to B1F west landing
-src/interiors/spinner-floor.js	1	Up to B2F
 src/lavender.js	1	A ghost bars the stairs. Without a Silph Scope, you can’t identify it.
 src/lavender.js	1	Finish this battle first.
 src/lavender.js	1	It is quiet inside the ward.
