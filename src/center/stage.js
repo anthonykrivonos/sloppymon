@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { animateActor } from '../art/actors.js';
+import { ballParts, looseBall } from '../art/loose-ball.js';
 import { ballHand } from '../trainer-acting.js';
 import { machine, sockets } from './treatment.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -10,28 +11,11 @@ const tray = sockets.map((_, i) =>
 );
 const perch = V(-0.51, 1.015, -2.18);
 function balls() {
-  const mat = (color, roughness) => new T.MeshStandardMaterial({ color, roughness });
-  const top = mat('#b52c33', 0.28),
-    bottom = mat('#f1eee1', 0.4),
-    inset = mat('#25292a', 0.45);
-  const shell = [
-    new T.SphereGeometry(0.084, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    new T.SphereGeometry(0.084, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
-    new T.CylinderGeometry(0.0848, 0.0848, 0.013, 20),
-    new T.SphereGeometry(0.019, 10, 8),
-  ];
+  const parts = ballParts(0.084, { rough: [0.4, 0.45, 0.28] });
   const halo = new T.RingGeometry(0.085, 0.111, 30),
     items = [];
   for (let i = 0; i < 6; i++) {
-    const g = new T.Group();
-    [top, bottom, inset, bottom].forEach((m, j) => {
-      const mesh = new T.Mesh(shell[j], m);
-      if (j === 3) {
-        mesh.position.z = 0.081;
-        mesh.scale.z = 0.45;
-      }
-      g.add(mesh);
-    });
+    const g = looseBall(parts);
     const lamp = new T.Mesh(
       halo,
       new T.MeshBasicMaterial({
