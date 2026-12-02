@@ -74,5 +74,15 @@
     "mansionScientistAfter": "Read the diaries if you must. We did something here that we could not undo.",
     "mansionKeeperBefore": "Do not touch the tank! …There is nothing in the tank. That is the trouble.",
     "mansionKeeperAfter": "It broke out the night of the fire. Nobody has seen it since. I hope nobody does."
+  },
+  "gymPewter": {
+    "plate": "$t(names:places.pewterCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.brock), the trainer as steady as stone. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.brock)’s $t(names:terms.pokemon) are rock and ground: your $t(names:species.pikachu)’s sparks will not so much as tickle them. A $t(names:species.mankey) from $t(names:places.route2) kicks low, and that they feel.",
+    "rockGardenPrompt": "Look at the garden",
+    "rockGardenName": "Rock garden",
+    "rockGardenText": "Rings raked round every stone, like ripples that have set. $t(names:people.brock) does it himself, each morning.",
+    "standingStonesPrompt": "Look at the standing stones",
+    "standingStonesName": "Standing stones",
+    "standingStonesText": "Eight stones, taller than a $t(names:species.onix) is thick. Each was carried down from $t(names:places.mtMoon) by a challenger who lost."
   }
 }

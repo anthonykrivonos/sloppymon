@@ -6,6 +6,7 @@ import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, pool } from './props.js';
 import { statues, badge, mark, court, masonry, rock, guide } from './gymkit.js';
 import { fighters } from './trainers.js';
+import { copy } from '../locales/world/index.js';
 
 const WHO = fighters('gym-pewter');
 
@@ -129,7 +130,7 @@ export function gymPewter() {
     base: '#8f8474',
     gym: 'Pewter Gym',
     plate:
-      'Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.',
+      copy('gymPewter.plate'),
   });
 
   // the court of packed earth in the middle, and the gravel beds either side
@@ -184,24 +185,24 @@ export function gymPewter() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Brock’s Pokémon are rock and ground: your Pikachu’s sparks will not so much as tickle them. A Mankey from Route 2 kicks low, and that they feel.',
+    copy('gymPewter.guide'),
   );
   r.fighter(WHO.liam, -2.95, 0.3, PI / 2);
   r.fighter(WHO.ren, 2.95, -1.3, -PI / 2);
   r.use(
-    'Look at the garden',
+    copy('gymPewter.rockGardenPrompt'),
     -4.5,
     0.6,
-    'Rock garden',
-    'Rings raked round every stone, like ripples that have set. Brock does it himself, each morning.',
+    copy('gymPewter.rockGardenName'),
+    copy('gymPewter.rockGardenText'),
     { h: 1.4 },
   );
   r.use(
-    'Look at the standing stones',
+    copy('gymPewter.standingStonesPrompt'),
     -4.6,
     -3.8,
-    'Standing stones',
-    'Eight stones, taller than a Onix is thick. Each was carried down from Mt. Moon by a challenger who lost.',
+    copy('gymPewter.standingStonesName'),
+    copy('gymPewter.standingStonesText'),
     { h: 3.2 },
   );
 
