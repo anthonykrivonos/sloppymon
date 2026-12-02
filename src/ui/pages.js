@@ -18,9 +18,10 @@ import {
   partnerArt,
   speciesName,
   trainerName,
-  labelOf,
+  placeLabel,
   duration,
 } from './handheld.js';
+import { itemName, term } from '../locales/names/index.js';
 import { partyPage, trainerPage, bagPage, dexPage, notesPage, inspect } from './roster.js';
 export const pages = {
   party: [0, '', 'Traveling party'],
@@ -45,7 +46,7 @@ export const legendRows = (touch) =>
     .legend.map(([a, b]) => keyline(a, b))
     .join('');
 function savePage(state, info) {
-  return `<p class="pk-question">Would you like to save your game?</p><dl class="pk-save-summary">${keyline('PLAYER', trainerName(state, info))}${keyline('LOCATION', labelOf(info.place))}${keyline('BADGES', state.badges?.length || 0)}${keyline('POKéDEX', `${state.dex?.caught?.length || 0} owned`)}${keyline('TIME', duration(info.playTime ?? info.day))}</dl><div class="pk-save-choices">${menuRow('save-now', 'YES', undefined, { extra: 'data-initial' })}${menuRow('back', 'NO')}</div>`;
+  return `<p class="pk-question">Would you like to save your game?</p><dl class="pk-save-summary">${keyline('PLAYER', trainerName(state, info))}${keyline('LOCATION', placeLabel(info.place))}${keyline('BADGES', state.badges?.length || 0)}${keyline('POKéDEX', `${state.dex?.caught?.length || 0} owned`)}${keyline('TIME', duration(info.playTime ?? info.day))}</dl><div class="pk-save-choices">${menuRow('save-now', 'YES', undefined, { extra: 'data-initial' })}${menuRow('back', 'NO')}</div>`;
 }
 function options(info, local) {
   const opt = (label, op, values, current) =>
@@ -113,7 +114,7 @@ function storage(state, local) {
         })
       : `<span class="pk-cell empty" aria-label="Empty slot ${j + 1}"><i></i></span>`;
   }).join('');
-  return `<div class="pk-pc-layout"><div class="pk-pc-box"><header>${btn('pc-page', '◀', -1, { disabled: pg === 0, title: 'Previous box' })}<strong>BOX ${String(pg + 1).padStart(2, '0')}</strong>${btn('pc-page', '▶', 1, { disabled: pg + 1 >= pages, title: 'Next box' })}</header><div class="pk-box-grid" data-cols="6" aria-label="Storage slots">${cells}</div><p>${m ? `<b>${esc(m.species)}</b> · Lv. ${num(m.level)} · ${num(m.hp)} / ${num(m.maxHp)} HP` : 'No Pokémon in this box.'}</p></div><div class="pk-pc-party"><h3>PARTY <small>${party.length}/6</small></h3>${party.map((mon, i) => menuRow('pc-party', `<span class="pk-pc-mini">${partnerArt(mon)}</span><b>${esc(mon.species)}</b>`, i, { cls: i === target ? 'chosen' : '' })).join('')}</div></div><div class="pk-pc-transfer"><div><label for="fu-deposit">Deposit from your party</label><select id="fu-deposit" data-fu-select="deposit">${party.map((mon, i) => `<option value="${i}"${i === target ? ' selected' : ''}>${esc(mon.species)} · Lv. ${num(mon.level)}</option>`).join('')}</select>${btn('deposit', 'DEPOSIT', target, { cls: 'pk-chip', disabled: !party.some((mon, i) => i !== target && mon.hp > 0) })}</div>${m ? `<div><label for="fu-pc-target">Withdraw ${esc(m.species)}</label><select id="fu-pc-target" data-fu-select="swap">${party.length < 6 ? `<option value="-1"${local.swap == null || local.swap === -1 ? ' selected' : ''}>Empty party slot</option>` : ''}${party.map((mon, i) => `<option value="${i}"${(local.swap ?? (party.length < 6 ? -1 : 5)) === i ? ' selected' : ''}>Swap with ${esc(mon.species)}</option>`).join('')}</select>${btn('withdraw', party.length < 6 && (local.swap == null || local.swap < 0) ? 'WITHDRAW' : 'SWAP', ix, { cls: 'pk-chip' })}</div>` : ''}</div>`;
+  return `<div class="pk-pc-layout"><div class="pk-pc-box"><header>${btn('pc-page', '◀', -1, { disabled: pg === 0, title: 'Previous box' })}<strong>BOX ${String(pg + 1).padStart(2, '0')}</strong>${btn('pc-page', '▶', 1, { disabled: pg + 1 >= pages, title: 'Next box' })}</header><div class="pk-box-grid" data-cols="6" aria-label="Storage slots">${cells}</div><p>${m ? `<b>${esc(speciesName(m))}</b> · Lv. ${num(m.level)} · ${num(m.hp)} / ${num(m.maxHp)} HP` : 'No Pokémon in this box.'}</p></div><div class="pk-pc-party"><h3>PARTY <small>${party.length}/6</small></h3>${party.map((mon, i) => menuRow('pc-party', `<span class="pk-pc-mini">${partnerArt(mon)}</span><b>${esc(speciesName(mon))}</b>`, i, { cls: i === target ? 'chosen' : '' })).join('')}</div></div><div class="pk-pc-transfer"><div><label for="fu-deposit">Deposit from your party</label><select id="fu-deposit" data-fu-select="deposit">${party.map((mon, i) => `<option value="${i}"${i === target ? ' selected' : ''}>${esc(speciesName(mon))} · Lv. ${num(mon.level)}</option>`).join('')}</select>${btn('deposit', 'DEPOSIT', target, { cls: 'pk-chip', disabled: !party.some((mon, i) => i !== target && mon.hp > 0) })}</div>${m ? `<div><label for="fu-pc-target">Withdraw ${esc(speciesName(m))}</label><select id="fu-pc-target" data-fu-select="swap">${party.length < 6 ? `<option value="-1"${local.swap == null || local.swap === -1 ? ' selected' : ''}>Empty party slot</option>` : ''}${party.map((mon, i) => `<option value="${i}"${(local.swap ?? (party.length < 6 ? -1 : 5)) === i ? ' selected' : ''}>Swap with ${esc(speciesName(mon))}</option>`).join('')}</select>${btn('withdraw', party.length < 6 && (local.swap == null || local.swap < 0) ? 'WITHDRAW' : 'SWAP', ix, { cls: 'pk-chip' })}</div>` : ''}</div>`;
 }
 function shopQuote(state, local) {
   const cash = num(state.money),
@@ -150,14 +151,14 @@ function shop(state, local) {
       .map(([k, v]) =>
         menuRow(
           'stock',
-          `${icon(k === 'balls' ? 'ball' : 'potion')} <b>${esc(v.name)}</b> <small>${credits(v.price)}</small>`,
+          `${icon(k === 'balls' ? 'ball' : 'potion')} <b>${esc(itemName(k))}</b> <small>${credits(v.price)}</small>`,
           k,
           { disabled: cash < v.price, extra: k === key ? 'data-initial' : '' },
         ),
       )
       .join('')}${menuRow('back', 'CANCEL')}</div>`;
   } else {
-    content = `<div class="pk-product"><div>${icon(key === 'balls' ? 'ball' : 'potion')}</div><span><strong>${esc(item.name)}</strong><small>${key === 'balls' ? 'For catching wild Pokémon.' : `Restores up to ${POTION_HEAL} HP.`}</small></span></div><div class="pk-quantity"><span>How many?</span>${btn('qty', '−', -1, { cls: 'pk-chip', extra: `aria-disabled="${qty <= 1}" aria-describedby="pk-qty"`, title: 'Decrease quantity' })}<output id="pk-qty" aria-label="Quantity" aria-live="polite" aria-atomic="true">×${qty}</output>${btn('qty', '+', 1, { cls: 'pk-chip', extra: `aria-disabled="${qty >= max}" aria-describedby="pk-qty"`, title: 'Increase quantity' })}</div><p class="pk-total">Total <b>${credits(item.price * qty)}</b></p><div class="pk-tools">${btn('buy', `BUY ×${qty}`, key, { cls: 'pk-chip', disabled: max < 1, extra: 'data-initial' })}${btn('back', 'CANCEL', undefined, { cls: 'pk-chip' })}</div>`;
+    content = `<div class="pk-product"><div>${icon(key === 'balls' ? 'ball' : 'potion')}</div><span><strong>${esc(itemName(key))}</strong><small>${key === 'balls' ? 'For catching wild Pokémon.' : `Restores up to ${POTION_HEAL} HP.`}</small></span></div><div class="pk-quantity"><span>How many?</span>${btn('qty', '−', -1, { cls: 'pk-chip', extra: `aria-disabled="${qty <= 1}" aria-describedby="pk-qty"`, title: 'Decrease quantity' })}<output id="pk-qty" aria-label="Quantity" aria-live="polite" aria-atomic="true">×${qty}</output>${btn('qty', '+', 1, { cls: 'pk-chip', extra: `aria-disabled="${qty >= max}" aria-describedby="pk-qty"`, title: 'Increase quantity' })}</div><p class="pk-total">Total <b>${credits(item.price * qty)}</b></p><div class="pk-tools">${btn('buy', `BUY ×${qty}`, key, { cls: 'pk-chip', disabled: max < 1, extra: 'data-initial' })}${btn('back', 'CANCEL', undefined, { cls: 'pk-chip' })}</div>`;
   }
   return `<div class="pk-shop-money">MONEY <strong>${credits(cash)}</strong></div>${content}`;
 }
@@ -167,7 +168,7 @@ export function pageBody(page, state, info, local, atlas, mapArt) {
       return (
         partyPage(state, local) +
         (state.dayCare && !local.section
-          ? `<p class="pk-footnote">${esc(state.dayCare.mon.species)} is staying at the Route 5 Day Care.</p>`
+          ? `<p class="pk-footnote">${esc(speciesName(state.dayCare.mon))} is staying at the Route 5 Day Care.</p>`
           : '')
       );
     case 'guide':
@@ -191,7 +192,7 @@ export function pageBody(page, state, info, local, atlas, mapArt) {
     case 'shop':
       return shop(state, local);
     case 'credits':
-      return `<article class="pk-credits"><h3>SloppyMon</h3><p>An unofficial, non-commercial Kanto fan adventure. The interface, text, synthesized score and sound effects are original implementations.</p><dl>${keyline('3D engine', 'Three.js authors · MIT')}${keyline('Character geometry', 'MakeHuman community · CC0')}${keyline('Mountain elevations', 'USGS · 3DEP')}${keyline('Cliff relief', 'Amal Kumar · Poly Haven · CC0')}</dl><p>Pokémon names, designs and trademarks belong to their respective owners. This project is not endorsed by the rights holders.</p>${menuRow('open', 'FULL NOTICES', 'notices')}</article>`;
+      return `<article class="pk-credits"><h3>${esc(term('sloppymon'))}</h3><p>An unofficial, non-commercial Kanto fan adventure. The interface, text, synthesized score and sound effects are original implementations.</p><dl>${keyline('3D engine', 'Three.js authors · MIT')}${keyline('Character geometry', 'MakeHuman community · CC0')}${keyline('Mountain elevations', 'USGS · 3DEP')}${keyline('Cliff relief', 'Amal Kumar · Poly Haven · CC0')}</dl><p>Pokémon names, designs and trademarks belong to their respective owners. This project is not endorsed by the rights holders.</p>${menuRow('open', 'FULL NOTICES', 'notices')}</article>`;
     case 'notices':
       return `<article class="pk-notices">${notices
         .trim()

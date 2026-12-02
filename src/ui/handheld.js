@@ -6,12 +6,20 @@ import {
   num,
   clamp,
   speciesName,
+  speciesOf,
   typeOf,
   typeBadge,
   partnerArt,
   slug,
 } from './marks.js';
-export { esc, icon, num, clamp, speciesName, typeOf, typeBadge, partnerArt, slug };
+import {
+  STATUS_KEYS,
+  displayName,
+  personName,
+  statusCode,
+  statusName,
+} from '../locales/names/index.js';
+export { esc, icon, num, clamp, speciesName, speciesOf, typeOf, typeBadge, partnerArt, slug };
 export const btn = (op, label, value, opts = {}) => action(op, label, null, { value, ...opts });
 export const menuRow = (op, label, value, opts = {}) =>
   btn(op, `<i class="pk-cursor" aria-hidden="true"></i><span>${label}</span>`, value, {
@@ -21,19 +29,23 @@ export const menuRow = (op, label, value, opts = {}) =>
 export const dexNo = (n) => String(n).padStart(3, '0');
 export const ball = (style = '') =>
   `<svg class="pk-ball ${style}" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="11.3" fill="var(--ball-base,#fffdf5)" stroke="var(--ball-ink,#253141)" stroke-width="2.4"/><path d="M3 13.8a11 11 0 0 1 22 0Z" fill="var(--ball-top,#ec4850)"/><path d="M3.3 14h21.4" fill="none" stroke="var(--ball-ink,#253141)" stroke-width="2.6"/><circle cx="14" cy="14" r="3.8" fill="var(--ball-base,#fffdf5)" stroke="var(--ball-ink,#253141)" stroke-width="2"/></svg>`;
-const statusCodes = {
-  sleep: ['SLP', '#575d94'],
-  paralysis: ['PAR', '#92640d'],
-  poison: ['PSN', '#824776'],
-  burn: ['BRN', '#a04b32'],
-  freeze: ['FRZ', '#34718a'],
-  fainted: ['FNT', '#85474b'],
+const statusColors = {
+  sleep: '#575d94',
+  paralysis: '#92640d',
+  poison: '#824776',
+  burn: '#a04b32',
+  freeze: '#34718a',
+  fainted: '#85474b',
 };
 export function statusTag(m) {
   const key = m && m.hp === 0 ? 'fainted' : m?.status;
   if (!key) return '';
-  const [code, color] = statusCodes[key] || [String(key).slice(0, 3).toUpperCase(), '#52687a'];
-  return `<svg class="pk-status" role="img" aria-label="${esc(key)}" viewBox="0 0 39 18"><rect x=".8" y=".8" width="37.4" height="16.4" rx="3.5" fill="${color}"/><text x="19.5" y="13" text-anchor="middle" fill="white" font-size="12" font-family="system-ui,sans-serif" font-weight="850">${esc(code)}</text></svg>`;
+  // A status this edition does not know (an older save) is shown as it was written.
+  const known = Object.hasOwn(STATUS_KEYS, key),
+    code = known ? statusCode(key) : String(key).slice(0, 3).toUpperCase(),
+    color = statusColors[key] || '#52687a',
+    label = known ? statusName(key) : key;
+  return `<svg class="pk-status" role="img" aria-label="${esc(label)}" viewBox="0 0 39 18"><rect x=".8" y=".8" width="37.4" height="16.4" rx="3.5" fill="${color}"/><text x="19.5" y="13" text-anchor="middle" fill="white" font-size="12" font-family="system-ui,sans-serif" font-weight="850">${esc(code)}</text></svg>`;
 }
 export function hpValues(m) {
   const max = Math.max(1, num(m?.maxHp, 1)),
@@ -62,11 +74,14 @@ export function expStrip(m) {
     pct = max ? clamp((num(m.xp) / max) * 100, 0, 100) : 100;
   return `<div class="pk-exp" aria-label="Experience ${num(m?.xp)} of ${max}"><b>EXP</b><span><i style="width:${pct}%"></i></span></div>`;
 }
+/** The ID of a place (its English name in the atlas); placeLabel is what the player reads. */
 export function labelOf(place) {
   return typeof place === 'string' ? place : place?.name || place?.town?.name || 'Pallet Town';
 }
+export const placeLabel = (place) => displayName(labelOf(place));
 export function trainerName(state, info) {
-  return String(info.trainerName || state.trainerName || state.player?.name || 'Red');
+  // 'Red' is the player's ID in the cast; a name the player was given would be shown as written.
+  return String(info.trainerName || state.trainerName || state.player?.name || personName('Red'));
 }
 export function duration(sec) {
   sec = Math.max(0, Math.floor(num(sec)));

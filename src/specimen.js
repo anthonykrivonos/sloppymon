@@ -6,6 +6,7 @@ import { setupPicture } from './render/light.js';
 import { warmSurfaces } from './render/surfaces.js';
 import { lightSpecimen } from './studio-light.js';
 import { scrollReading } from './ui/reader.js';
+import { placeName, speciesName, typeName } from './locales/names/index.js';
 const ordered =
   'Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate Spearow Fearow Ekans Arbok Pikachu Raichu Sandshrew Sandslash Nidoran♀ Nidorina Nidoqueen Nidoran♂ Nidorino Nidoking Clefairy Clefable Vulpix Ninetales Jigglypuff Wigglytuff Zubat Golbat Oddish Gloom Vileplume Paras Parasect Venonat Venomoth Diglett Dugtrio Meowth Persian Psyduck Golduck Mankey Primeape Growlithe Arcanine Poliwag Poliwhirl Poliwrath Abra Kadabra Alakazam Machop Machoke Machamp Bellsprout Weepinbell Victreebel Tentacool Tentacruel Geodude Graveler Golem Ponyta Rapidash Slowpoke Slowbro Magnemite Magneton Farfetch’d Doduo Dodrio Seel Dewgong Grimer Muk Shellder Cloyster Gastly Haunter Gengar Onix Drowzee Hypno Krabby Kingler Voltorb Electrode Exeggcute Exeggutor Cubone Marowak Hitmonlee Hitmonchan Lickitung Koffing Weezing Rhyhorn Rhydon Chansey Tangela Kangaskhan Horsea Seadra Goldeen Seaking Staryu Starmie Mr._Mime Scyther Jynx Electabuzz Magmar Pinsir Tauros Magikarp Gyarados Lapras Ditto Eevee Vaporeon Jolteon Flareon Porygon Omanyte Omastar Kabuto Kabutops Aerodactyl Snorlax Articuno Zapdos Moltres Dratini Dragonair Dragonite Mewtwo Mew'
     .split(' ')
@@ -169,12 +170,12 @@ export class Specimens {
     d.className = 'sp-backdrop';
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-modal', 'true');
-    d.setAttribute('aria-label', name + ' model study');
+    d.setAttribute('aria-label', speciesName(name) + ' model study');
     d.innerHTML =
       '<article class="sp-card"><header><span>POKéDEX / MODEL VIEW</span><button type="button" aria-label="Close specimen viewer">×</button></header><div class="sp-layout" data-scroll tabindex="0" role="region" aria-label="Specimen and field notes"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>DRAG TO ROTATE</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>RECORDED HABITAT</b><span></span></div></div></div></article>';
     document.getElementById('game').append(d);
     const sel = (s) => d.querySelector(s);
-    sel('h2').textContent = name;
+    sel('h2').textContent = speciesName(name);
     sel('.sp-number').textContent =
       'KANTO REGISTER    /    Nº ' + String(registerNumber(name)).padStart(3, '0');
     this.bar = document.createElement('span');
@@ -186,6 +187,7 @@ export class Specimens {
       centreline: 'curved body length',
       'length-z': 'resting length',
       stature: 'neutral stature',
+    const types = spec.types.map((t) => typeName(t).toLowerCase()); // shown in lower case here
     }[this.fit.mode];
     sel('.sp-types').textContent = [
       ...spec.types,
@@ -194,10 +196,10 @@ export class Specimens {
     ].join('  ·  ');
     const habitat = Object.values(BIOMES)
       .filter((b) => b.pool.some(([n, w]) => n === name && w > 0))
-      .map((b) => b.name);
+      .map((b) => placeName(b.name));
     sel('.sp-note').textContent =
       notes[name] ||
-      `This ${spec.types.join(' and ')}-type Pokémon is part of the original Kanto field register.${spec.evolution ? ' Under the right conditions it can evolve into ' + spec.evolution.species + '.' : ''}`;
+      `This ${types.join(' and ')}-type Pokémon is part of the original Kanto field register.${spec.evolution ? ' Under the right conditions it can evolve into ' + speciesName(spec.evolution.species) + '.' : ''}`;
     sel('.sp-meta span').textContent =
       habitat.join('  ·  ') || 'Special encounter, training or evolution';
     sel('.sp-frame').append(this.renderer.domElement);

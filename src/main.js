@@ -43,6 +43,14 @@ import {
 import { journeyStore, fromNewerEdition } from './journey-store.js';
 import { registerInduction } from './hall-record.js';
 import { lockGameSurface } from './ui/game-surface.js';
+import {
+  PERSON_KEYS,
+  displayName,
+  personName,
+  placeName,
+  speciesName,
+  term,
+} from './locales/names/index.js';
 import { centerVisit } from './center/visit.js';
 import { registeredCenter, counterPos } from './center/treatment.js';
 import { createObserver, fileSurvey, trailQuestions } from './trail-survey.js';
@@ -93,7 +101,7 @@ const $ = (s) => document.querySelector(s),
   root = $('#interface'),
   boot = $('#boot');
 lockGameSurface(document.getElementById('game'));
-const SETTINGS = 'kanto.field.preferences.v1';
+document.title = term('sloppymon'); // the tab shows the brand from the names catalog
 const expShare = expSharePreference();
 const saves = journeyStore(
   () => window.localStorage,
@@ -334,6 +342,12 @@ const noun = {
   mom: 'Mom',
   'gift-bulbasaur': 'Garden keeper',
   center: 'the Pokémon Center nurse',
+// sourceName is the ID of whoever keeps a room (a person, or the building itself); this is
+// what the player reads.
+function sourceLabel(b) {
+  const id = sourceName(b);
+  return Object.hasOwn(PERSON_KEYS, id) ? personName(id) : placeName(id);
+}
   mart: 'Mart clerk',
   'day-care': 'Day Care keeper',
   museum: 'Museum curator',
@@ -428,10 +442,10 @@ function updatePlace(force = false) {
     if (p.town && !visited.has(p.id)) {
       visited.add(p.id);
       field.bond = Math.min(255, field.bond + 4);
-      ui.toast(`${p.name} added to your travel map.`);
+      ui.toast(`${placeName(p.name)} added to your travel map.`);
       save();
     }
-    if (!photo) ui.area(p.name, p.subtitle);
+    if (!photo) ui.area(placeName(p.name), p.subtitle);
     sync();
   }
 }
@@ -446,7 +460,7 @@ function enterRoom(b, quiet = false, floor = 1, at = { x: 0, z: 3 }) {
   if (!quiet) {
     facing = Math.PI; // A freshly entered door faces inward; Continue keeps the saved heading.
     sound.fx('enter');
-    ui.area(b.label, townById[b.town].name);
+    ui.area(placeName(b.label), placeName(townById[b.town].name));
     save();
     sync();
   }
@@ -467,7 +481,7 @@ function changeFloor(spot) {
   roomFloor = spot.floor;
   world.roomSet(room, roomFloor);
   if (spot.facing != null) facing = spot.facing;
-  if (spot.announce) ui.area(world.room.label);
+  if (spot.announce) ui.area(placeName(world.room.label));
   const at = spot.arrive || { x: 0, z: 3 };
   roomPos = { x: at.x, z: at.z };
   onPad = true;
@@ -515,7 +529,7 @@ function nearest(offered) {
     // The person of the house and the doormat are on the floor that has them.
     const n = world.room.npc,
       mat = world.room.exit;
-    if (n && !(room.service === 'center' && centerCare.blocked())) add('service', room, n.x, n.z, 2.6, `Talk to ${sourceName(room)}`, 2.05);
+    if (n && !(room.service === 'center' && centerCare.blocked())) add('service', room, n.x, n.z, 2.6, `Talk to ${sourceLabel(room)}`, 2.05);
     if (mat) add('exit', room, mat.x, mat.z, 1.32, 'Step outside', 0.66);
     // Others in the room, and things in it that can be used or read.
     for (const c of world.room.cast || [])
@@ -525,7 +539,7 @@ function nearest(offered) {
         c.x,
         c.z,
         2.2,
-        c.prompt || (c.species ? `Look at ${c.name}` : `Talk to ${c.name}`),
+        c.prompt || (c.species ? `Look at ${personName(c.name)}` : `Talk to ${personName(c.name)}`),
         c.species ? shownSize(c.species) + 0.6 : 2.05,
         0.2,
       );
@@ -545,13 +559,13 @@ function nearest(offered) {
         n.sleepFlag
           ? 'Inspect sleeping Snorlax'
           : n.species
-            ? `Look at ${n.name}`
-            : `Talk to ${n.name}`,
+            ? `Look at ${personName(n.name)}`
+            : `Talk to ${personName(n.name)}`,
         n.species ? shownSize(n.species) + 0.6 : 2.0,
       );
     }
     for (const b of fixed.buildings)
-      add('building', b, b.door.x, b.door.z, 2.28, `Enter ${b.label}`, 1.45);
+      add('building', b, b.door.x, b.door.z, 2.28, `Enter ${placeName(b.label)}`, 1.45);
     for (const s of fixed.sites) {
       if (Math.hypot(s.x - p.x, s.z - p.z) > 2.35) continue;
       const v = querySite(game, field, s);
@@ -565,14 +579,14 @@ function nearest(offered) {
         e.x,
         e.z,
         2.85,
-        `Encounter ${e.species} · ${e.temperament}`,
+        `Encounter ${speciesName(e.species)} · ${e.temperament}`,
         shownSize(e.species) + 0.36,
       );
     }
     for (const s of fixed.signs)
-      add('sign', s, s.x, s.z, 1.65, `Read ${s.label || 'sign'}`, 1.88, 0.2);
+      add('sign', s, s.x, s.z, 1.65, `Read ${s.label ? displayName(s.label) : 'sign'}`, 1.88, 0.2); // names: mixed
     for (const f of fixed.ferries)
-      add('ferry', f, f.x, f.z, 2.35, `Board ferry to ${townById[f.to].name}`, 1.3);
+      add('ferry', f, f.x, f.z, 2.35, `Board ferry to ${placeName(townById[f.to].name)}`, 1.3);
     const b = world.buddyPos;
     if (b && world.buddy.visible) add('buddy', null, b.x, b.z, 1.65, 'Check on Pikachu', 1.26, 4.6);
   }
@@ -627,7 +641,7 @@ function enterBattle(text, toward, fresh = true) {
     fresh,
     reduced,
     low: world.low,
-    location: ((room?.id === 'game-corner' || room?.id === 'tower') && world.room?.label) || room?.label || toward?.area || placeAt(game.player.x, game.player.z).name,
+    location: placeName(((room?.id === 'game-corner' || room?.id === 'tower') && world.room?.label) || room?.label || toward?.area || placeAt(game.player.x, game.player.z).name),
   });
 }
 // LAVENDER: room-cast visibility, the atomic trip home, and the ordinary Bag action.
@@ -651,10 +665,10 @@ for (const p of people)
 for (const b of buildings) for (const t of rooms.trainersIn?.(b) || []) registerTrainer(t);
 /** Talks to someone who carries a team: a challenge the first time, a word once it is won. */
 function challenge(who, actor) {
-  if (game.beaten.includes(who.id)) return dialog(who.name, who.after || who.text || '…', actor);
+  if (game.beaten.includes(who.id)) return dialog(personName(who.name), who.after || who.text || '…', actor);
   const r = interact(game, who.id);
   if (game.battle) return enterBattle([who.text, r.text].filter(Boolean).join(' '), who);
-  dialog(who.name, r.text, actor);
+  dialog(personName(who.name), r.text, actor);
 }
 function service(id, name, fallback, toward, actor) {
   if (id === 'center' && room?.kind === 'center' && actor === world.room?.patron) { centerCare.begin(); return; }
@@ -713,25 +727,25 @@ function talk() {
   if (kind === 'person')
     return service(
       v.id,
-      v.name,
+      personName(v.name),
       v.text,
       v,
       !v.species && world.npcs.find((n) => n.id === v.id)?.obj,
     );
   if (kind === 'company') {
-    if (v.encounter) return service(v.encounter, v.name, null, v);
-    return v.team ? challenge(v, v.obj) : dialog(v.name, v.text, !v.species && v.obj);
+    if (v.encounter) return service(v.encounter, personName(v.name), null, v);
+    return v.team ? challenge(v, v.obj) : dialog(personName(v.name), v.text, !v.species && v.obj);
   }
   if (kind === 'spot') {
     // A Pokémon Center's computer opens the storage boxes; anything else is read.
     if (v.action === 'storage') return dispatch('storage-pc');
     if (v.action === 'floor') return changeFloor(v);
-    return dialog(v.name || room.label, v.text);
+    return dialog(v.name ? displayName(v.name) : placeName(room.label), v.text); // names: mixed
   }
   if (kind === 'service')
     return service(
       v.service,
-      sourceName(v),
+      sourceLabel(v),
       !v.service ? v.text || townLore[v.town] || 'A peaceful stop on the Kanto trail.' : null,
       null,
       world.room?.patron,
@@ -753,12 +767,12 @@ function talk() {
         enterBattle(`${r.text} ${start.text}`, v);
         return;
       }
-      dialog(v.name, start.text);
+      dialog(displayName(v.name), start.text); // names: mixed
     } else {
       const cues = rewardCues(v.id, r);
       if (cues.length) sound.music.events(cues);
       else sound.fx('talk');
-      dialog(r.speaker || v.name, r.text);
+      dialog(displayName(r.speaker || v.name), r.text); // names: mixed
     }
     setPrompt(null);
     save();
@@ -768,7 +782,7 @@ function talk() {
   if (kind === 'ferry') {
     if (!game.badges.includes('Soul Badge'))
       return dialog(
-        'Ferry captain',
+        personName('Ferry captain'),
         'The southern currents are strong. Bring Koga’s Soul Badge from Fuchsia to borrow a surfboard or take the island ferry.',
       );
     return travel(v.to, true);
@@ -776,7 +790,7 @@ function talk() {
   if (kind === 'sign') {
     const t = towns.find((t) => t.name === v.label);
     return dialog(
-      v.label || 'Trail sign',
+      v.label ? displayName(v.label) : 'Trail sign', // names: mixed
       v.text
         ? v.text
         : t
@@ -796,7 +810,7 @@ function talk() {
     }
     world.cheer();
     save();
-    return dialog('Pikachu', pikaNote(game, field, placeAt(game.player.x, game.player.z).name));
+    return dialog(speciesName('Pikachu'), pikaNote(game, field, placeAt(game.player.x, game.player.z).name));
   }
 }
 function travel(id, byFerry = false) {
@@ -1118,7 +1132,7 @@ function dispatch(action, payload) {
       text = `I couldn’t save the receipt. No Pokémon or money changed hands. ${saveWarning()}`;
     }
     sync();
-    dialog(sourceName(room), text, world.room.patron);
+    dialog(sourceLabel(room), text, world.room.patron);
     return;
   }
   if (action === 'storage-pc') {
@@ -1482,8 +1496,8 @@ function loop(ms) {
         if (chaser)
           ui.toast((touch) =>
             touch
-              ? `${chaser.species} is giving chase! Hold B to run, or stop and tap A to meet it.`
-              : `${chaser.species} is giving chase! Hold Shift to run, or stop and press E to meet it.`,
+              ? `${speciesName(chaser.species)} is giving chase! Hold B to run, or stop and tap A to meet it.`
+              : `${speciesName(chaser.species)} is giving chase! Hold Shift to run, or stop and press E to meet it.`,
           );
       }
       if (clock > lastSeconds + 0.1) {
@@ -1518,7 +1532,7 @@ function loop(ms) {
         const page = field.survey.pages[type];
         if (save())
           ui.toast(
-            `Field note: ${page.species} ${trailQuestions[type].verb}. Trainer Card → Wildlife notebook.`,
+            `Field note: ${speciesName(page.species)} ${trailQuestions[type].verb}. Trainer Card → Wildlife notebook.`,
           );
       }
     } else observer.reset();

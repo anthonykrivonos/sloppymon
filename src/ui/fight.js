@@ -16,6 +16,8 @@ import {
   expStrip,
   words,
   printer,
+import { displayName, itemName, moveName } from '../locales/names/index.js';
+import { copy } from '../locales/ui/index.js';
 } from './handheld.js';
 const summary = (m) =>
   `<strong>${esc(speciesName(m))}</strong><small>Lv. ${num(m.level)} · ${num(m.hp)} / ${num(m.maxHp)} HP</small>`;
@@ -102,7 +104,7 @@ export function fightView(root, dispatch, cursor, info) {
         }
       }
     }
-    plate(foe, e, true, b.trainer ? String(b.trainer) : 'Wild Pokémon', b.trainer ? balls(b) : '');
+    plate(foe, e, true, b.trainer ? displayName(String(b.trainer)) : 'Wild Pokémon', b.trainer ? balls(b) : '');
     plate(ally, h, false, 'Your Pokémon', '');
   }
   function say(s) {
@@ -123,7 +125,7 @@ export function fightView(root, dispatch, cursor, info) {
             : mode === 'switch'
               ? 'POKéMON'
               : 'BATTLE';
-    if (mode === 'command') say(`What will ${speciesName(m).toUpperCase()} do?`);
+    if (mode === 'command') say(copy('fight.whatWill', { species: speciesName(m).toUpperCase() }));
     else if (mode === 'moves') say('Which move will you use?');
     else if (mode === 'bag') say('Choose an item.');
     else
@@ -153,14 +155,14 @@ export function fightView(root, dispatch, cursor, info) {
       const slots = Array.from({ length: 4 }, (_, i) => {
         const m = moves[i];
         if (i === 0 && out)
-          return menuRow('move', 'Struggle', 0, { cls: 'pk-move', title: 'Struggle' });
+          return menuRow('move', esc(moveName('Struggle')), 0, { cls: 'pk-move', title: moveName('Struggle') });
         return m
-          ? menuRow('move', esc(m.name), i, { cls: 'pk-move', disabled: !m.pp })
+          ? menuRow('move', esc(moveName(m.name)), i, { cls: 'pk-move', disabled: !m.pp })
           : `<span class="pk-unused" aria-hidden="true">—</span>`;
       });
       html = `<div class="pk-moves" data-cols="2">${slots.join('')}</div><div class="pk-move-foot"><span class="pk-move-help"></span>${btn('bback', 'Back')}</div>`;
     } else if (mode === 'bag')
-      html = `<div class="pk-bagcommands">${menuRow('ball', `Poké Ball <small>×${num(bag.balls)}</small>`, undefined, { disabled: !!b.trainer || !bag.balls, title: b.trainer ? 'Trainer Pokémon cannot be caught' : 'Throw a Poké Ball' })}${menuRow('potion', `Potion <small>×${num(bag.potions)}</small>`, undefined, { disabled: !bag.potions || !party.some((m) => m.hp > 0 && m.hp < m.maxHp) })}${menuRow('bback', 'Cancel')}</div>`;
+      html = `<div class="pk-bagcommands">${menuRow('ball', `${esc(itemName('balls'))} <small>×${num(bag.balls)}</small>`, undefined, { disabled: !!b.trainer || !bag.balls, title: b.trainer ? 'Trainer Pokémon cannot be caught' : 'Throw a Poké Ball' })}${menuRow('potion', `${esc(itemName('potions'))} <small>×${num(bag.potions)}</small>`, undefined, { disabled: !bag.potions || !party.some((m) => m.hp > 0 && m.hp < m.maxHp) })}${menuRow('bback', 'Cancel')}</div>`;
     else
       html = `<div class="pk-bpartners" data-cols="2">${party.map((m, i) => menuRow('btarget', `<span class="pk-small-art">${partnerArt(m)}</span><span>${summary(m)}</span>`, i, { disabled: !m.hp || (mode === 'switch' ? i === b.active : m.hp >= m.maxHp) })).join('')}${menuRow('bback', 'Cancel')}</div>`;
     if (last !== html || force) {
@@ -180,7 +182,7 @@ export function fightView(root, dispatch, cursor, info) {
       m = moves[Number(b?.dataset.val) || 0];
     if (!el || !m) return;
     el.innerHTML = moves.every((v) => !v.pp)
-      ? '<b>STRUGGLE</b> · No PP remaining'
+      ? `<b>${esc(moveName('Struggle').toUpperCase())}</b> · No PP remaining`
       : `${typeBadge(m.type)} <b>PP</b> ${num(m.pp)} / ${num(m.maxPp)}`;
   }
   function sub(next) {
