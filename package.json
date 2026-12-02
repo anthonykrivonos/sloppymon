@@ -11,6 +11,10 @@
     "test": "bun test tests src",
     "qa:browser": "bun tools/qa-server.js",
     "package:review": "bun tools/release-package.js",
+    "copy:review": "bun tools/copy-review.js",
+    "copy:lint": "bun tools/copy-lint.js --quiet",
+    "copy:snapshot": "bun tools/copy-snapshot.js",
+    "copy:digest": "bun tools/copy-digest.js",
     "check": "bun run test && bun tools/build.js",
     "deploy": "bun run check && bunx vercel deploy --prod"
   },
