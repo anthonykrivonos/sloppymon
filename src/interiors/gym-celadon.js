@@ -5,6 +5,7 @@ import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, windowN, pool, WHITE } from './props.js';
 import { statues, badge, guide } from './gymkit.js';
 import { fighters } from './trainers.js';
+import { copy } from '../locales/world/index.js';
 
 const WHO = fighters('gym-celadon');
 
@@ -209,7 +210,7 @@ export function gymCeladon() {
     base: '#8fbf86',
     gym: 'Celadon Gym',
     plate:
-      'Celadon City Pokémon Gym. Leader: Erika, the princess who loves all that grows. Winners so far: Blue.',
+      copy('gymCeladon.plate'),
   });
 
   // the stone path: up from the door, round the middle bed, on to the terrace
@@ -310,25 +311,25 @@ export function gymCeladon() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Erika’s Pokémon are grass, and they scatter powders: sleep, poison, numbness. Fire burns through, and anything with wings stays above the pollen.',
+    copy('gymCeladon.guide'),
   );
   r.fighter(WHO.kay, -2.6, 2.0, 0.6);
   r.fighter(WHO.bridget, 2.4, -1.2, -0.9);
   r.fighter(WHO.mary, -1.9, -2.6, 0.5);
   r.use(
-    'Smell the flowers',
+    copy('gymCeladon.roundBedPrompt'),
     0,
     0.35,
-    'Round bed',
-    'Tulips in rings of red, yellow and pink round a clipped tree. Not a petal out of place.',
+    copy('gymCeladon.roundBedName'),
+    copy('gymCeladon.roundBedText'),
     { reach: 1.9, h: 2.3 },
   );
   r.use(
-    'Look at the flower bed',
+    copy('gymCeladon.flowerBedPrompt'),
     5.1,
     1.7,
-    'Flower bed',
-    'Each row is one colour, and each colour has a brass label: “For calm.” “For courage.” “For Gloom, who likes the smell.”',
+    copy('gymCeladon.flowerBedName'),
+    copy('gymCeladon.flowerBedText'),
     { h: 1.1 },
   );
 

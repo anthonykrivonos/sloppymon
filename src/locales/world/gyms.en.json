@@ -110,5 +110,15 @@
     "generatorPrompt": "Look at the generator",
     "generatorName": "Generator",
     "generatorText": "It thrums through the soles of your shoes. A brass plate: “Property of the Lieutenant. Hands off, soldier.”"
+  },
+  "gymCeladon": {
+    "plate": "$t(names:places.celadonCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.erika), the princess who loves all that grows. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.erika)’s $t(names:terms.pokemon) are grass, and they scatter powders: sleep, poison, numbness. Fire burns through, and anything with wings stays above the pollen.",
+    "roundBedPrompt": "Smell the flowers",
+    "roundBedName": "Round bed",
+    "roundBedText": "Tulips in rings of red, yellow and pink round a clipped tree. Not a petal out of place.",
+    "flowerBedPrompt": "Look at the flower bed",
+    "flowerBedName": "Flower bed",
+    "flowerBedText": "Each row is one colour, and each colour has a brass label: “For calm.” “For courage.” “For $t(names:species.gloom), who likes the smell.”"
   }
 }
