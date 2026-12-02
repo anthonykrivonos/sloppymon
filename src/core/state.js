@@ -3,7 +3,7 @@ import { hideoutFlags } from './hideout.js';
 import { moveName, speciesName } from '../locales/names/index.js';
 import { copy } from '../locales/battle/index.js';
 
-export const VERSION = 1;
+export const VERSION = 2; // 2: no stored string holds the old franchise word (save-migration.js)
 export const PARTY_LIMIT = 6;
 export const POTION_HEAL = 30;
 export const SPAWN = Object.freeze({ x: 0, z: 99 });

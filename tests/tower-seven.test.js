@@ -7,6 +7,7 @@ import {
   deserialize,
   battleAction,
   trainerFor,
+  VERSION,
 } from '../src/core/game.js';
 import { fieldBook } from '../src/fieldbook.js';
 import { bindLavender, homeGift, readLavenderLegacy } from '../src/lavender.js';
@@ -376,12 +377,12 @@ test('unknown legacy progress does not grant wins: old 2→3, 3→6, early summi
     expect(roomFree(r, p.x, p.z)).toBe(true);
   }
   expect(
-    fromNewerEdition(JSON.stringify({ room: 'tower', towerLayout: 8, game: serialize(g) }), 1),
+    fromNewerEdition(JSON.stringify({ room: 'tower', towerLayout: 8, game: serialize(g) }), VERSION),
   ).toBe(true);
   expect(
     fromNewerEdition(
       JSON.stringify({ room: 'game-corner', towerLayout: 8, game: serialize(g) }),
-      1,
+      VERSION,
     ),
   ).toBe(false);
 });

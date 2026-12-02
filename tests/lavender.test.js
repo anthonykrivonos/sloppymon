@@ -230,6 +230,7 @@ for (const [label, oldFlags, field] of [
 ])
   test('v1 legacy: ' + label, () => {
     const raw = ready();
+    raw.version = 1; // written by an edition before the save migration: read through it
     raw.flags = { ...raw.flags, ...oldFlags };
     for (const k of ['fujiHome', 'towerRockets', 'towerSpirit', 'snorlax12']) delete raw.flags[k];
     const p = raw.bag.potions,
@@ -261,7 +262,9 @@ test('legacy route-16 battle resumes at 22 without releveling; new site never ac
   fieldFlute(g);
   g.battle.enemy = createMonster('Snorlax', 22);
   g.battle.enemy.hp = 7;
+  g.version = 1;
   const old = reload(g);
+  expect(old.version).toBe(2);
   expect(old.battle.enemy).toMatchObject({ species: 'Snorlax', level: 22, hp: 7 });
   g.battle.opponentId = sleepers[1].id;
   expect(reload(g).battle).toBeNull();

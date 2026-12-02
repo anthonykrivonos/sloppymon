@@ -29,6 +29,7 @@ import { validPalletParty } from '../story/pallet.js';
 import { CARE_METRES_PER_XP, careCeiling } from './daycare.js';
 import { displayName, speciesName } from '../locales/names/index.js';
 import { copy } from '../locales/battle/index.js';
+import { upgradeGame } from './save-migration.js';
 
 export const serialize = (state) => JSON.stringify(state);
 const object = (obj) => obj !== null && typeof obj === 'object' && !Array.isArray(obj);
@@ -211,7 +212,7 @@ export function deserialize(raw) {
   if (typeof raw !== 'string' || !raw.length || raw.length > 16_000_000) return null;
   let data;
   try {
-    data = JSON.parse(raw);
+    data = upgradeGame(JSON.parse(raw)); // a version 1 save is read as version 2
   } catch {
     return null;
   }

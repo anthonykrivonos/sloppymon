@@ -2005,7 +2005,7 @@ export const plans = {
         text: copy('towns.mansionKeeper'),
       },
       house(
-        'pokemon-lab',
+        'mon-lab',
         -12.4,
         5.5,
         'SloppyMon Lab',

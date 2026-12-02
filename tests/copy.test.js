@@ -59,6 +59,8 @@ const plural = /_(zero|one|two|few|many|other)$/;
 const messages = allMessages();
 const usages = allCopyUsages();
 const fixture = readFileSync(join(root, 'tests/fixtures/pre-locales-save.json'), 'utf8').trim();
+// The fixture holds none of the strings the version 2 migration renames: only its version moves.
+const written = fixture.replace('{"version":1,', '{"version":2,');
 
 describe('the message reader', () => {
   // A catalog of its own, so that nothing here depends on (or adds to) the game's text.
@@ -360,21 +362,23 @@ describe('a rename in the names catalog', () => {
       expect([after.gym.name, after.gym.location, after.gym.detail]).toEqual(['Lt. Volt', 'Slate Gym', 'Sparky · Lv. 6']);
       expect(after.specimen).toBe('spark · fire · flying · Verdant Forest');
       // The save made before the rename loads to the same state, with the same IDs, and is
-      // written back byte for byte.
+      // written back byte for byte apart from the save version.
       expect(after.state).toEqual(before.state);
       expect(after.state.party[0].species).toBe('Pikachu');
       expect(after.state.party[0].moves[0].name).toBe('Thunder Shock');
       expect(after.state.badges).toEqual(['Boulder Badge', 'Cascade Badge']);
-      expect(serialize(after.state)).toBe(fixture);
+      expect(serialize(after.state)).toBe(written);
     } finally {
       undo();
     }
     expect(lines().roster).toContain('<strong>Pikachu</strong>');
   });
-  test('a save written before the catalogs existed loads and is written back unchanged', () => {
+  test('a save written before the catalogs existed loads and is written back unchanged, as version 2', () => {
     const state = deserialize(fixture);
     expect(state).not.toBeNull();
-    expect(serialize(state)).toBe(fixture);
+    expect(written).not.toBe(fixture);
+    expect(serialize(state)).toBe(written);
+    expect(serialize(deserialize(written))).toBe(written);
     expect(state.battle.enemy.species).toBe('Mankey');
     expect(state.battle.log[0]).toBe('A wild Mankey appeared (Lv. 7)!');
     expect(state.party.map((m) => m.species)).toEqual(['Pikachu', 'Mr. Mime', "Farfetch'd", 'Nidoran♀']);

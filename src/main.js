@@ -43,6 +43,7 @@ import {
   SCENE_CUES,
 } from './music/cues.js';
 import { journeyStore, fromNewerEdition } from './journey-store.js';
+import { upgradeJourney } from './core/save-migration.js';
 import {
   PERSON_KEYS,
   displayName,
@@ -112,6 +113,7 @@ const saves = journeyStore(
   () => window.localStorage,
   decodeSave,
   (raw) => fromNewerEdition(raw, VERSION),
+  upgradeJourney,
 );
 let freshJourney = false,
   returningFromBlackout = false,
@@ -204,7 +206,7 @@ function prefs() {
 }
 function decodeSave(raw) {
   try {
-    const packet = JSON.parse(raw);
+    const packet = JSON.parse(upgradeJourney(raw)); // an older edition's strings, renamed
     if (!packet || futureSpinner(packet) || (packet.room === 'tower' && packet.towerLayout > TOWER_LAYOUT)) return null;
     const g = deserialize(packet.game);
     if (!g) return null;

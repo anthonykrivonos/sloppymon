@@ -1,11 +1,15 @@
 import { TOWER_LAYOUT } from './story/tower-plan.js';
 import { futureSpinner } from './spinners/save.js';
-// Keep the v1 envelope readable by previous editions. Web Storage replaces one key atomically;
+// The key names are the ones every edition has used. Web Storage replaces one key atomically;
 // the second key is a last-good checkpoint, not a transaction or a cloud backup.
+// `upgrade` (src/core/save-migration.js) turns the stored string of an older edition into
+// today's. `inspect` writes its result back over the primary slot and over the backup copy; when
+// that write fails the old string stays and `decode`, which upgrades too, still reads it. A save
+// that `newer` recognises is never rewritten.
 export const JOURNEY = 'kanto.field.journey.v1';
 export const PREVIOUS = JOURNEY + '.previous';
 const unseen = Symbol('storage not read');
-export function journeyStore(storage, decode, newer = () => false) {
+export function journeyStore(storage, decode, newer = () => false, upgrade = (raw) => raw) {
   let observed = unseen,
     good = null;
   const unpack = (raw) => {
@@ -15,20 +19,40 @@ export function journeyStore(storage, decode, newer = () => false) {
       return null;
     }
   };
+  const current = (db, key) => {
+    const raw = db.getItem(key);
+    if (raw === null || newer(raw)) return raw;
+    let next;
+    try {
+      next = upgrade(raw);
+    } catch {
+      return raw;
+    }
+    if (typeof next !== 'string' || next === raw) return raw;
+    try {
+      db.setItem(key, next);
+      return next;
+    } catch {
+      return raw; // still the old string in storage; decode upgrades what it reads
+    }
+  };
   const inspect = () => {
     try {
       const db = storage(),
-        raw = db.getItem(JOURNEY);
+        raw = current(db, JOURNEY);
       observed = raw;
       const value = unpack(raw);
       if (value) {
         good = raw;
+        try {
+          current(db, PREVIOUS); // the backup copy is brought up to date with it
+        } catch {}
         return { value, occupied: true, status: 'current' };
       }
       good = null;
       // Do not silently downgrade a journey written by a future edition.
       if (newer(raw)) return { value: null, occupied: true, status: 'newer' };
-      const previous = db.getItem(PREVIOUS),
+      const previous = current(db, PREVIOUS),
         fallback = unpack(previous);
       if (fallback) return { value: fallback, occupied: true, status: 'recovered' };
       const occupied = raw !== null || previous !== null;

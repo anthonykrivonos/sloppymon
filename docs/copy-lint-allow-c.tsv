@@ -8,3 +8,4 @@ file	kind	value	reason
 src/moves/scores.js	decl	rows	Animation scores for the move workbench (tools/move-sampler); the descriptions are never shown in the game. Move names in them are IDs.
 src/interiors/guardians.js	decl	works	Stone and metal recipes of the gym statues by town; the first column names the material for the author and is never drawn or read out.
 src/turn.js	text	Animation study: ${…}.	Only the move workbench (tools/move-sampler, tools/move-cases) makes beats with result "study"; the rules never do, so the game never shows this line.
+src/core/save-migration.js	file	-	The table of strings an older edition stored in a save, in parts; each is replaced by a name read from the catalog. No text of its own is shown.

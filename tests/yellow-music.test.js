@@ -75,7 +75,7 @@ test('every enterable address/floor resolves, including original map-table excep
       'bike-shop',
     ],
     CELADON: ['prize-corner', 'route12-super-rod', 'celadon-mansion'],
-    CINNABAR: ['pokemon-lab'],
+    CINNABAR: ['mon-lab'],
     INDIGO_PLATEAU: ['league', 'league-center'],
     CINNABAR_MANSION: ['mansion'],
     OAKS_LAB: ['oak-lab'],

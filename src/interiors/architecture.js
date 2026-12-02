@@ -9,7 +9,7 @@ export function overhead(r, { hw, north, south, h, open }, dye) {
     gym = a.town,
     industry =
       ['silph', 'lab', 'center', 'mart', 'department'].includes(kind) ||
-      /bike|game-corner|pokemon-lab/.test(id) ||
+      /bike|game-corner|mon-lab/.test(id) ||
       (kind === 'gym' && ['vermilion', 'cinnabar', 'cerulean'].includes(gym)),
     masonry =
       ['league', 'museum', 'tower'].includes(kind) ||

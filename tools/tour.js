@@ -123,7 +123,7 @@ const sets = {
     ['Copycat’s house', 'copycat-house'],
     ['Mr. Psychic’s house', 'mr-psychic-house'],
     ['Name Rater', 'lavender-name-rater'],
-    ['SloppyMon Lab', 'pokemon-lab'],
+    ['SloppyMon Lab', 'mon-lab'],
     ['a house in Viridian', 'viridian-house'],
     ['a house in Pewter', 'pewter-house-north'],
   ].map(([label, id]) => inside('Interior · ' + label, id)),
