@@ -5,13 +5,14 @@ import { standalone } from './standalone.js';
 import { measuredPlates, packPlateBook } from './evolution-measures.js';
 import { renderShell } from '../src/page-shell.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
-export async function build(dev = false) {
-  await mkdir(path.join(root, 'dist'), { recursive: true });
+/** Builds the game into `out` (dist by default; a test builds into a folder of its own). */
+export async function build(dev = false, out = path.join(root, 'dist')) {
+  await mkdir(out, { recursive: true });
   const plates = await Bun.file(path.join(root, 'src/presentation/plates.generated.json')).json();
   const book = packPlateBook(measuredPlates(plates));
   const result = await Bun.build({
     entrypoints: [path.join(root, 'src/main.js')],
-    outdir: path.join(root, 'dist'),
+    outdir: out,
     target: 'browser',
     format: 'esm',
     minify: !dev,
@@ -24,15 +25,18 @@ export async function build(dev = false) {
   });
   if (!result.success) throw new Error(result.logs.map(String).join('\n'));
   await Promise.all([
-    Bun.write(path.join(root, 'dist/event-plates.json'), book.text),
+    Bun.write(path.join(out, 'event-plates.json'), book.text),
     // index.html holds tokens for its words; they are filled from the catalogs (src/page-shell.js).
+    // The loading screen in it says how much game is on its way: the size of app.js as built.
     Bun.write(
-      path.join(root, 'dist/index.html'),
-      renderShell(await Bun.file(path.join(root, 'index.html')).text()),
+      path.join(out, 'index.html'),
+      renderShell(await Bun.file(path.join(root, 'index.html')).text(), {
+        megabytes: result.outputs.find((o) => path.basename(o.path) === 'app.js').size / 1e6,
+      }),
     ),
-    cp(path.join(root, 'public'), path.join(root, 'dist'), { recursive: true }),
+    cp(path.join(root, 'public'), out, { recursive: true }),
   ]);
-  if (!dev) await standalone(path.join(root, 'dist'));
+  if (!dev) await standalone(out);
   return result.outputs
     .map((o) => `${path.basename(o.path)} ${(o.size / 1024).toFixed(0)} KiB`)
     .join(', ');

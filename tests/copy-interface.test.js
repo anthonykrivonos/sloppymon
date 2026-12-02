@@ -47,9 +47,12 @@ afterEach(() => {
 const rename = (changes) => undo.push(overrideCopy({ ...composites, ...changes }));
 
 test('the static page holds tokens, and the build fills them with the same five sentences', () => {
-  const source = read('index.html');
+  const source = read('index.html'),
+    facts = { megabytes: 4.2 }; // what only the build knows: the size of app.js
   // No English is left in the file: every word a player or a screen reader meets is a token.
+  // The loading screen is one more token, for markup (tests/boot-screen.test.js).
   expect(source.match(/__COPY_[A-Z_]+__/g).sort()).toEqual([
+    '__COPY_BOOT_SCENE__',
     '__COPY_DESCRIPTION__',
     '__COPY_LANDSCAPE__',
     '__COPY_LOADING__',
@@ -59,7 +62,7 @@ test('the static page holds tokens, and the build fills them with the same five 
   // The shell types no name and no sentence: whatever the catalog says today is not in it.
   for (const name of [N.term('sloppymon'), N.term('kanto'), N.speciesName('Pikachu'), N.placeName('Pallet')]) expect(source).not.toContain(name);
   expect(source).not.toMatch(/adventure|Loading/);
-  const page = renderShell(source);
+  const page = renderShell(source, facts);
   expect(page).not.toMatch(/__COPY_/);
   expect(page).toContain(`<title>${N.term('sloppymon')}</title>`);
   expect(page).toContain(
@@ -69,11 +72,13 @@ test('the static page holds tokens, and the build fills them with the same five 
   expect(page).toContain(`<h1>Loading ${N.term('sloppymon')}<span>…</span></h1>`);
   expect(page).toContain('<noscript>This adventure needs JavaScript and WebGL 2.</noscript>');
   // A token nobody fills, or a sentence with no place in the page, stops the build.
-  expect(() => renderShell(source.replace('__COPY_TITLE__', 'x'))).toThrow('index.html has no __COPY_TITLE__');
-  expect(() => renderShell(source + '__COPY_EXTRA__')).toThrow('no copy for __COPY_EXTRA__');
+  expect(() => renderShell(source.replace('__COPY_TITLE__', 'x'), facts)).toThrow('index.html has no __COPY_TITLE__');
+  expect(() => renderShell(source.replace('__COPY_BOOT_SCENE__', 'x'), facts)).toThrow('index.html has no __COPY_BOOT_SCENE__');
+  expect(() => renderShell(source + '__COPY_EXTRA__', facts)).toThrow('no copy for __COPY_EXTRA__');
+  expect(() => renderShell(source)).toThrow('size of app.js');
   // The page follows a rename, and text is escaped for HTML.
   rename({ 'names:terms.sloppymon': 'Mud & Mon', 'names:species.pikachu': 'Sparky', 'names:terms.kanto': 'Johto' });
-  const renamed = renderShell(source);
+  const renamed = renderShell(source, facts);
   expect(renamed).toContain('<title>Mud &amp; Mon</title>');
   expect(renamed).toContain('<h1>Loading Mud &amp; Mon<span>…</span></h1>');
   expect(renamed).toContain('with Sparky in this unofficial, handcrafted 3D Johto adventure.');
@@ -333,7 +338,7 @@ test('no franchise word is typed out in the interface: each comes from the names
   // The old franchise word is nowhere in the repository at all: tests/no-old-name.test.js.
   const franchise = [N.term('sloppymon'), N.term('ball'), N.term('dex'), N.term('mart'), N.term('dollars'), N.itemName('Sloppy Flute'), N.itemName('Sloppy Doll')];
   const typedOut = (text) => franchise.filter((word) => text.toLowerCase().includes(word.toLowerCase()));
-  for (const file of ['ui/copy.en.json', 'ui/dex.en.json', 'system/copy.en.json']) {
+  for (const file of ['ui/copy.en.json', 'ui/dex.en.json', 'ui/boot.en.json', 'system/copy.en.json']) {
     const groups = JSON.parse(read(`src/locales/${file}`));
     for (const [group, entries] of Object.entries(groups))
       for (const [key, message] of Object.entries(entries)) {
@@ -408,7 +413,7 @@ test('no franchise word is typed out in the interface: each comes from the names
     JSON.stringify(studyList(g, fieldBook())),
     JSON.stringify(keyItems({ flags: { parcel: true, flute: true, liftKey: true } }, { field: { ssTicket: true, silphScope: true } })),
     JSON.stringify([controlHints(true), controlHints(false)]),
-    renderShell(read('index.html')),
+    renderShell(read('index.html'), { megabytes: 4.2 }),
   ];
   for (const [i, html] of screens.entries()) expect(holdsOldName(html), `screen ${i}`).toBe(false);
   // A newly made interface: title screen, Start menu and a sheet heading.

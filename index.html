@@ -20,12 +20,29 @@
       <canvas id="world" tabindex="0" aria-label="__COPY_LANDSCAPE__"></canvas>
       <div id="interface"></div>
       <section id="boot" role="status">
-        <span class="boot-mark" aria-hidden="true">ϟ</span>
         <h1>__COPY_LOADING__<span>…</span></h1>
-        <div class="boot-line"></div>
+        <div class="boot-console" aria-hidden="true">__COPY_BOOT_SCENE__</div>
+        <noscript>__COPY_NOSCRIPT__</noscript>
+        <script>
+          // The text box shows one line of the list: a different first one on each visit, then
+          // the next every few seconds until the screen goes. Nothing here waits for app.js.
+          (function (list) {
+            var lines = list.children,
+              at = Math.floor(Math.random() * lines.length),
+              turn = 0;
+            lines[at].className = 'on';
+            list.setAttribute('data-turn', 0);
+            var timer = setInterval(function () {
+              if (!list.isConnected || list.closest('[hidden]')) return clearInterval(timer);
+              lines[at].className = '';
+              at = (at + 1) % lines.length;
+              lines[at].className = 'on';
+              list.setAttribute('data-turn', ++turn % 2);
+            }, 3600);
+          })(document.getElementById('boot-lines'));
+        </script>
       </section>
     </main>
-    <noscript>__COPY_NOSCRIPT__</noscript>
     <script type="module" src="./app.js"></script>
   </body>
 </html>

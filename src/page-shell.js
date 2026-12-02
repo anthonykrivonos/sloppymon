@@ -3,6 +3,7 @@
 // says and follow a rename. Nothing in the game imports this file; it is not in the bundle.
 import { term } from './locales/names/index.js';
 import { copy } from './locales/ui/index.js';
+import { bootScene } from './boot-scene.js';
 
 const escapeHtml = (text) =>
   String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -14,13 +15,24 @@ export const shellCopy = () => ({
   __COPY_LOADING__: copy('page.loading'),
   __COPY_NOSCRIPT__: copy('page.noscript'),
 });
-/** index.html with every token replaced. Throws on a token without text or text without a token. */
-export function renderShell(html) {
+/** Token in index.html → the markup it stands for: the loading screen (src/boot-scene.js). */
+export const shellMarkup = (facts) => ({
+  __COPY_BOOT_SCENE__: bootScene(facts),
+});
+/**
+ * index.html with every token replaced. Throws on a token without text or text without a token.
+ * `facts` is what only the build knows: { megabytes }, the size of app.js.
+ */
+export function renderShell(html, facts = {}) {
   let page = html;
-  for (const [token, text] of Object.entries(shellCopy())) {
-    if (!page.includes(token)) throw new Error(`index.html has no ${token}`);
-    page = page.replaceAll(token, () => escapeHtml(text));
-  }
+  const fill = (tokens, write) => {
+    for (const [token, value] of Object.entries(tokens)) {
+      if (!page.includes(token)) throw new Error(`index.html has no ${token}`);
+      page = page.replaceAll(token, () => write(value));
+    }
+  };
+  fill(shellCopy(), escapeHtml);
+  fill(shellMarkup(facts), (markup) => markup);
   const left = page.match(/__COPY_[A-Z_]+__/);
   if (left) throw new Error(`index.html: no copy for ${left[0]}`);
   return page;

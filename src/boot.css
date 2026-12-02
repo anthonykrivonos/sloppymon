@@ -1,0 +1,838 @@
+/* The loading screen. Its markup is drawn at build time (src/boot-scene.js) and sits in the
+   static page, so this paints before app.js has arrived. One picture: a handheld. On its
+   screen a battle against the wait itself; on its body the wordmark and three lamps, one for
+   each stage src/main.js reports in #boot[data-stage]. Only transform and opacity move, so the
+   picture keeps going while the game is being built on the same thread. The same element
+   becomes the start-up failure dialog (#boot[role='alertdialog']). docs/LOADING-SCREEN.md. */
+#boot {
+  --ink: #081820;
+  --ink2: #346856;
+  --mist: #88c070;
+  --paper: #e0f8d0;
+  --lamp: #ec4b3c;
+  --safe-x: calc(env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px));
+  --safe-y: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px));
+  --tall: 100vh;
+  /* One screen pixel of the handheld. Upright, the console is 196 of them wide and 304 high. */
+  --unit: min(
+    calc((100vw - var(--safe-x) - 20px) / 196),
+    calc((var(--tall) - var(--safe-y) - 20px) / 304),
+    4px
+  );
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font:
+    400 16px/1.4 PocketInk,
+    ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+@supports (height: 100dvh) {
+  #boot {
+    --tall: 100dvh;
+  }
+}
+#boot[hidden] {
+  display: none;
+}
+/* The heading is for a screen reader; the picture is hidden from it. */
+#boot[role='status'] > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------------------ the body */
+.boot-console {
+  font-size: var(--unit); /* 1em is one screen pixel from here down */
+  display: grid;
+  grid-template-columns: 180em;
+  row-gap: 6em;
+  padding: 8em;
+  border-radius: 6em 6em 28em 6em;
+  background: var(--ink2);
+  box-shadow:
+    inset 0 1em 0 rgba(136, 192, 112, 0.4),
+    inset 0 -2em 0 rgba(8, 24, 32, 0.45);
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+:where(.boot-console) :where(p, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.boot-console) :where(b, em, i, u) {
+  display: block;
+  font: inherit;
+  text-decoration: none;
+}
+.boot-art {
+  display: block;
+}
+.boot-art .s1 {
+  fill: var(--ink);
+}
+.boot-art .s2 {
+  fill: var(--ink2);
+}
+.boot-art .s3 {
+  fill: var(--mist);
+}
+.boot-art .s4 {
+  fill: var(--paper);
+}
+.boot-art .s6 {
+  fill: #ffe75f;
+}
+.boot-art .s7 {
+  fill: #fbb81d;
+}
+.boot-art .s8 {
+  fill: #2c60d6;
+}
+.boot-art .s9 {
+  fill: #0d2868;
+}
+.boot-lens {
+  position: relative;
+  height: 166em;
+  padding: 0 10em;
+  border-radius: 4em 4em 20em 4em;
+  background: var(--ink);
+  color: var(--mist);
+}
+.boot-lens-top {
+  display: flex;
+  align-items: center;
+  gap: 4em;
+  height: 12em;
+}
+.boot-lens-top i {
+  flex: 1;
+  height: 4em;
+  border: solid;
+  border-width: 1em 0;
+  border-color: var(--mist) transparent var(--ink2);
+}
+.boot-lens-top span,
+.boot-battery span {
+  font-size: 5em;
+}
+.boot-battery {
+  position: absolute;
+  left: 10em;
+  bottom: 2.5em;
+  display: flex;
+  align-items: center;
+  gap: 2.5em;
+}
+.boot-battery i {
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  background: var(--lamp);
+  animation: boot-dying 2.6s steps(1) infinite;
+}
+.boot-side {
+  display: grid;
+  row-gap: 5em;
+  align-content: center;
+}
+.boot-brand {
+  display: grid;
+  row-gap: 3em;
+}
+/* The wordmark is lettered on the body, half as large again as a screen pixel. */
+.boot-art-wordmark {
+  font-size: 1.5em;
+  animation: boot-hiccup 6.5s steps(1) infinite;
+}
+.boot-brand p {
+  display: flex;
+  align-items: center;
+  gap: 4em;
+  height: 8em;
+}
+.boot-brand i {
+  flex: 1;
+  height: 1em;
+  background: var(--mist);
+  opacity: 0.6;
+}
+.boot-brand span {
+  font-size: 8em;
+}
+.boot-stages li {
+  display: flex;
+  align-items: center;
+  gap: 4em;
+  height: 10em;
+}
+.boot-stages i {
+  width: 4em;
+  height: 4em;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1em rgba(8, 24, 32, 0.45);
+}
+.boot-stages span {
+  overflow: hidden;
+  font-size: 8em;
+  opacity: 0.5;
+}
+.boot-fine {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 20em;
+  color: var(--mist);
+}
+.boot-fine span {
+  font-size: 6em;
+}
+/* The speaker: six slanted slots in the corner of the body. */
+.boot-grille {
+  width: 32em;
+  height: 18em;
+  margin-right: 14em;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2em, transparent 2em 6em);
+  transform: skewX(-24deg);
+}
+/* A lamp is dark until its stage starts, blinks red while it runs and stays green after.
+   The first one blinks from the first paint: the page cannot know how much of app.js has
+   arrived, so it shows that it is waiting and claims no percentage. */
+#boot:not([data-stage]) .boot-stages li:first-child i,
+#boot[data-stage='script'] .boot-stages li:nth-child(2) i,
+#boot[data-stage='world'] .boot-stages li:nth-child(3) i {
+  background: var(--lamp);
+  animation: boot-blink 0.5s steps(1) infinite;
+}
+#boot[data-stage] .boot-stages li:first-child i,
+#boot:is([data-stage='world'], [data-stage='ready']) .boot-stages li:nth-child(2) i,
+#boot[data-stage='ready'] .boot-stages li:nth-child(3) i {
+  background: var(--mist);
+  box-shadow:
+    0 0 0 1em rgba(8, 24, 32, 0.45),
+    0 0 4em var(--mist);
+}
+.boot-stages li:first-child span,
+#boot:is([data-stage='script'], [data-stage='world'], [data-stage='ready']) .boot-stages li:nth-child(2) span,
+#boot:is([data-stage='world'], [data-stage='ready']) .boot-stages li:nth-child(3) span {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------------------- the screen */
+.boot-lcd {
+  position: relative;
+  width: 160em;
+  height: 144em;
+  overflow: hidden;
+  contain: layout paint;
+  background: var(--paper);
+  color: var(--ink);
+}
+.boot-lcd > * {
+  position: absolute;
+}
+.boot-hud {
+  overflow: hidden;
+  max-width: 84em;
+}
+.boot-hud-foe {
+  left: 6em;
+  top: 4em;
+}
+.boot-hud-you {
+  right: 5em;
+  top: 60em;
+}
+.boot-hud > :is(b, span) {
+  font-size: 8em;
+}
+.boot-hud > span {
+  display: block;
+  margin: 0.25em 0 0 3em;
+}
+.boot-hp {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2em;
+  width: 72em;
+  margin-top: 2em;
+  padding: 0 0 2em 2em;
+  border: solid var(--ink);
+  border-width: 0 0 1em 1em;
+}
+.boot-hp::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 3em;
+  height: 3em;
+  background: var(--ink);
+  clip-path: polygon(0 100%, 100% 100%, 0 0);
+  transform: translateX(100%);
+}
+.boot-hud-you .boot-hp {
+  justify-content: flex-end;
+  margin-left: 6em;
+  padding: 0 2em 2em 0;
+  border-width: 0 1em 1em 0;
+}
+.boot-hud-you .boot-hp::after {
+  right: auto;
+  left: 0;
+  clip-path: polygon(0 100%, 100% 100%, 100% 0);
+  transform: translateX(-100%);
+}
+.boot-hud-you {
+  padding-left: 3em;
+}
+.boot-hp em {
+  font-size: 8em;
+}
+.boot-hp > i {
+  width: 52em;
+  height: 5em;
+  overflow: hidden;
+  border: 1em solid var(--ink);
+  border-radius: 2.5em;
+}
+.boot-hp u {
+  height: 100%;
+  background: var(--ink2);
+  transform-origin: 0 50%;
+}
+/* The foe loses a third of its bar at each stage the game really reaches. */
+.boot-hud-foe u {
+  transition: transform 0.45s steps(6);
+}
+#boot[data-stage='script'] .boot-hud-foe u {
+  transform: scaleX(0.66);
+}
+#boot[data-stage='world'] .boot-hud-foe u {
+  transform: scaleX(0.3);
+}
+#boot[data-stage='ready'] .boot-hud-foe u {
+  transform: scaleX(0);
+  transition-duration: 0.2s;
+}
+/* The other bar is the player's patience. It measures time, and says so. */
+.boot-hud-you u {
+  animation: boot-patience 48s steps(24) forwards;
+}
+.boot-foe {
+  left: 116em;
+  top: 4em;
+  animation: boot-bob 1.3s steps(1) infinite;
+}
+.boot-foe-catch {
+  position: relative;
+  animation: boot-caught 7s infinite;
+}
+.boot-sand {
+  position: absolute;
+  left: 15em;
+  top: 19em;
+  width: 2em;
+  height: 7em;
+  overflow: hidden;
+}
+.boot-sand::before {
+  content: '';
+  display: block;
+  height: 9em;
+  background: repeating-linear-gradient(transparent 0 1em, var(--paper) 1em 2em);
+  animation: boot-pour 0.32s steps(2) infinite;
+}
+#boot[data-stage='script'] .boot-foe-hit {
+  animation: boot-hit-script 0.6s steps(1);
+}
+#boot[data-stage='world'] .boot-foe-hit {
+  animation: boot-hit-world 0.6s steps(1);
+}
+#boot[data-stage='ready'] .boot-foe-hit {
+  animation: boot-faint 0.3s steps(4) forwards;
+}
+.boot-burst {
+  left: 124em;
+  top: 16em;
+  opacity: 0;
+  animation: boot-flash-hit 7s steps(1) infinite;
+}
+.boot-burst-pop {
+  top: 30em;
+  animation-name: boot-flash-pop;
+}
+.boot-ball {
+  left: 126em;
+  top: 32em;
+  animation: boot-throw 7s linear infinite;
+}
+.boot-ball-rise {
+  animation: boot-arc 7s infinite;
+}
+.boot-art-ball {
+  animation: boot-wobble 7s linear infinite;
+}
+.boot-partner {
+  left: 1em;
+  top: 44em;
+  animation: boot-breathe 2.8s steps(1) infinite;
+}
+.boot-snore {
+  left: 7.375em;
+  top: 6.75em;
+  font-size: 8em;
+  opacity: 0;
+  animation: boot-snore 2.8s linear infinite;
+}
+.boot-snore-late {
+  animation-delay: -1.4s;
+}
+/* The text box: one line of the list at a time, typed out a row after the other by three
+   covers that slide off to the right. The list restarts them by changing data-turn. */
+.boot-say {
+  left: 1em;
+  top: 97em;
+  width: 158em;
+  height: 46em;
+  overflow: hidden;
+  border: 3em double var(--ink);
+  border-radius: 2em;
+  background: var(--paper);
+}
+#boot-lines {
+  margin: 0.5em 1.375em 0 0.625em;
+  font-size: 8em;
+  line-height: 1.25;
+  white-space: normal;
+  text-transform: none;
+}
+#boot-lines li {
+  display: none;
+}
+#boot-lines li.on,
+#boot-lines:not([data-turn]) li:first-child {
+  display: block;
+}
+.boot-say > i {
+  position: absolute;
+  left: 4em;
+  top: 4em;
+  width: 148em;
+  height: 10em;
+  background: var(--paper);
+  animation: boot-type-even 0.55s steps(22) both;
+}
+.boot-say > i:nth-of-type(2) {
+  top: 14em;
+  animation-delay: 0.55s;
+}
+.boot-say > i:nth-of-type(3) {
+  top: 24em;
+  animation-delay: 1.1s;
+}
+#boot-lines[data-turn='1'] ~ i {
+  animation-name: boot-type-odd;
+}
+.boot-say > b {
+  position: absolute;
+  right: 3em;
+  bottom: 2em;
+  animation: boot-blink 0.9s steps(1) infinite;
+}
+.boot-say > b::before {
+  content: '▼';
+  font-size: 8em;
+}
+
+/* ------------------------------------------------------------------------ the short screen */
+/* A wide window or a phone on its side: the screen on the left, the body's lettering beside
+   it. The console is then 356 pixels wide and 178 high. */
+@media (min-aspect-ratio: 5/4) {
+  #boot {
+    --unit: min(
+      calc((100vw - var(--safe-x) - 16px) / 356),
+      calc((var(--tall) - var(--safe-y) - 12px) / 178),
+      3.4px
+    );
+  }
+  .boot-console {
+    grid-template-columns: 180em 152em;
+    column-gap: 12em;
+    padding: 6em;
+  }
+  .boot-art-wordmark {
+    font-size: 1.25em;
+  }
+}
+
+/* ------------------------------------------------------------------------------- leaving */
+/* The game is ready: the foe faints, the last lamp turns green and the handheld is gone in
+   just over half a second. The title screen underneath is already live and takes every
+   press; nothing shortens this, and nothing holds the game for it. */
+#boot[role='status'][data-stage='ready'] {
+  pointer-events: none;
+  animation:
+    boot-fade 0.56s steps(1) forwards,
+    boot-zoom 0.56s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+
+/* -------------------------------------------------------- no JavaScript, and failed start */
+#boot noscript,
+#boot[role='alertdialog']::before {
+  border: 6px double var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    7px 7px 0 3px rgba(8, 24, 32, 0.6);
+}
+#boot noscript {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: min(calc(100% - 48px), 26em);
+  padding: 16px 18px;
+  color: var(--ink);
+  transform: translate(-50%, -50%);
+}
+#boot[role='alertdialog'] {
+  grid-template: auto auto auto / minmax(0, 26em);
+  place-content: center;
+  place-items: start;
+  gap: 14px;
+  padding: 40px 36px;
+  background: var(--ink2);
+  color: var(--ink);
+}
+#boot[role='alertdialog']::before {
+  content: '';
+  grid-area: 1 / 1 / 4 / 2;
+  place-self: stretch;
+  margin: -20px -22px;
+}
+#boot[role='alertdialog'] > * {
+  position: relative;
+  grid-column: 1;
+  margin: 0;
+}
+#boot[role='alertdialog'] > h1 {
+  grid-row: 1;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+#boot[role='alertdialog'] > p {
+  grid-row: 2;
+}
+#boot[role='alertdialog'] > button {
+  grid-row: 3;
+  padding: 7px 12px 7px 10px;
+  border: 5px double var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#boot[role='alertdialog'] > button::before {
+  content: '▶ ';
+}
+#boot[role='alertdialog'] > button:is(:hover, :focus-visible) {
+  background: var(--mist);
+  outline: none;
+}
+
+/* ------------------------------------------------------------------------------- motion */
+@keyframes boot-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes boot-dying {
+  0%,
+  72%,
+  84% {
+    opacity: 1;
+  }
+  66%,
+  78%,
+  90% {
+    opacity: 0.25;
+  }
+}
+@keyframes boot-hiccup {
+  0%,
+  96% {
+    transform: none;
+  }
+  90% {
+    transform: translateY(-2em) rotate(-2deg);
+  }
+  93% {
+    transform: translateY(1em) rotate(1.5deg);
+  }
+}
+@keyframes boot-patience {
+  to {
+    transform: scaleX(0.04);
+  }
+}
+@keyframes boot-bob {
+  50% {
+    transform: translateY(1em);
+  }
+}
+@keyframes boot-pour {
+  from {
+    transform: translateY(-2em);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes boot-breathe {
+  55% {
+    transform: translateY(1em);
+  }
+}
+@keyframes boot-snore {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1.25em, -1.75em);
+  }
+}
+/* The seven-second round: the ball is thrown at 8%, hits at 20%, lands, rocks three times,
+   and at 74% bursts open. The foe is back, and pleased with itself. */
+@keyframes boot-throw {
+  0%,
+  8% {
+    transform: translateX(-66em);
+  }
+  20%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes boot-arc {
+  0%,
+  8% {
+    transform: translateY(20em);
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  15.7% {
+    transform: translateY(-30em);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  20%,
+  24% {
+    transform: translateY(-14em);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  28% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.33, 0.67, 0.67, 1);
+  }
+  30% {
+    transform: translateY(-4em);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  32%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes boot-wobble {
+  0%,
+  7.9% {
+    opacity: 0;
+    transform: rotate(-540deg);
+  }
+  8% {
+    opacity: 1;
+    transform: rotate(-540deg);
+  }
+  20%,
+  40%,
+  44%,
+  52%,
+  56%,
+  64%,
+  68%,
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+  42%,
+  66% {
+    opacity: 1;
+    transform: translateX(-2.5em) rotate(-24deg);
+  }
+  54% {
+    opacity: 1;
+    transform: translateX(2.5em) rotate(24deg);
+  }
+  74.1%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes boot-caught {
+  0%,
+  20% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  25%,
+  74% {
+    transform: scale(0);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
+  }
+  78% {
+    transform: scale(1.18);
+  }
+  81%,
+  86%,
+  90%,
+  100% {
+    transform: none;
+  }
+  88% {
+    transform: translateY(-3em);
+  }
+}
+@keyframes boot-flash-hit {
+  0%,
+  24.5% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  21.5% {
+    opacity: 1;
+    transform: none;
+  }
+  23% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+@keyframes boot-flash-pop {
+  0%,
+  78.5% {
+    opacity: 0;
+  }
+  74% {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  75.5% {
+    opacity: 1;
+    transform: none;
+  }
+  77% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+/* Two names for the same typing, so that a new line starts it again. */
+@keyframes boot-type-even {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes boot-type-odd {
+  to {
+    transform: translateX(100%);
+  }
+}
+/* Likewise two names for the blink when a stage lands a hit. */
+@keyframes boot-hit-script {
+  0%,
+  34%,
+  68% {
+    opacity: 0;
+  }
+  17%,
+  51%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes boot-hit-world {
+  0%,
+  34%,
+  68% {
+    opacity: 0;
+  }
+  17%,
+  51%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes boot-faint {
+  to {
+    opacity: 0;
+    transform: translateY(16em);
+  }
+}
+@keyframes boot-fade {
+  0% {
+    opacity: 1;
+  }
+  44% {
+    opacity: 0.75;
+  }
+  58% {
+    opacity: 0.5;
+  }
+  72% {
+    opacity: 0.25;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes boot-zoom {
+  0%,
+  40% {
+    transform: none;
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}

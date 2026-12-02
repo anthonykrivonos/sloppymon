@@ -3,6 +3,7 @@ import { b1Walk, SPIN_LAYOUT } from './spinners/board.js';
 import { blockedRideAction, createSpinner, manualSpinnerStep } from './spinners/motion.js';
 import { futureSpinner, spinnerEnvelope, spinnerStand, usesSpinnerLayout } from './spinners/save.js';
 import './shell.css';
+import './boot.css';
 import './specimen.css';
 import './navigation.css';
 import { Specimens } from './specimen.js';
@@ -106,6 +107,13 @@ const $ = (s) => document.querySelector(s),
   canvas = $('#world'),
   root = $('#interface'),
   boot = $('#boot');
+// The loading screen shows the stages this file really reaches (src/boot.css): the script has
+// arrived and runs, the world is built, the game is ready.
+const bootStage = (stage) => {
+  boot.dataset.stage = stage;
+  performance.mark(`boot:${stage}`);
+};
+bootStage('script');
 lockGameSurface(document.getElementById('game'));
 document.title = term('sloppymon'); // the tab shows the brand from the names catalog
 const expShare = expSharePreference();
@@ -1611,6 +1619,9 @@ function diagnostics() {
     prefs();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     world = new World(canvas);
+    bootStage('world');
+    // One frame for the loading screen to show it, as before the build.
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
     ui = createUI(root, dispatch, atlas);
     specimens = new Specimens(root);
     bearing = navigatorHUD($('#game'));
@@ -1650,7 +1661,11 @@ function diagnostics() {
         return frames;
       },
     });
-    boot.hidden = true;
+    // The game starts now, under the loading screen's last half second (it takes no input).
+    bootStage('ready');
+    setTimeout(() => {
+      if (!interrupted) boot.hidden = true;
+    }, 560);
     requestAnimationFrame(loop);
   } catch (e) {
     fail(e);
