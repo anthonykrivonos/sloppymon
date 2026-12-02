@@ -19,6 +19,7 @@ import {
   statusCode,
   statusName,
 } from '../locales/names/index.js';
+import { copy } from '../locales/ui/index.js';
 export { esc, icon, num, clamp, speciesName, speciesOf, typeOf, typeBadge, partnerArt, slug };
 export const btn = (op, label, value, opts = {}) => action(op, label, null, { value, ...opts });
 export const menuRow = (op, label, value, opts = {}) =>
@@ -55,7 +56,7 @@ export function hpValues(m) {
 }
 export function meter(m, figures = true) {
   const { max, hp, pct, color } = hpValues(m);
-  return `<div class="pk-vitals"><span class="pk-meter"><b>HP</b><span class="pk-track" role="meter" aria-label="Hit points" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${pct}%;background:${color}"></i></span></span>${figures ? `<span class="pk-hpnum">${hp} / ${max}</span>` : ''}</div>`;
+  return `<div class="pk-vitals"><span class="pk-meter"><b>${copy('handheld.hp')}</b><span class="pk-track" role="meter" aria-label="${copy('handheld.hitPoints')}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${pct}%;background:${color}"></i></span></span>${figures ? `<span class="pk-hpnum">${hp} / ${max}</span>` : ''}</div>`;
 }
 export function updateMeter(root, m) {
   if (!m) return;
@@ -72,7 +73,7 @@ export function updateMeter(root, m) {
 export function expStrip(m) {
   const max = num(m?.xpNext),
     pct = max ? clamp((num(m.xp) / max) * 100, 0, 100) : 100;
-  return `<div class="pk-exp" aria-label="Experience ${num(m?.xp)} of ${max}"><b>EXP</b><span><i style="width:${pct}%"></i></span></div>`;
+  return `<div class="pk-exp" aria-label="${copy('handheld.experience', { xp: num(m?.xp), next: max })}"><b>${copy('handheld.exp')}</b><span><i style="width:${pct}%"></i></span></div>`;
 }
 /** The ID of a place (its English name in the atlas); placeLabel is what the player reads. */
 export function labelOf(place) {

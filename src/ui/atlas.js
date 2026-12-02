@@ -1,5 +1,6 @@
 import { esc, clamp, visitedSet } from './marks.js';
-import { displayName, placeName } from '../locales/names/index.js';
+import { displayName, itemName, placeName, term } from '../locales/names/index.js';
+import { copy } from '../locales/ui/index.js';
 import { btn, icon } from './handheld.js';
 // Sample the actual walkable world's coastline, including the gaps for rivers and lakes.
 export function survey(shore, mapXY, bounds) {
@@ -91,7 +92,7 @@ export function createAtlasArt(atlas = {}) {
     )
     .join(
       '',
-    )}</g>${paths}<text x="423" y="351" text-anchor="middle" fill="#507d92" font-family="system-ui,sans-serif" font-size="12" font-weight="750" letter-spacing="2">SOUTHERN SEA</text><g transform="translate(565 366)" fill="#416b83"><path d="m0-9 5 12-5-3-5 3Z"/><text y="-13" font-size="10" font-weight="750" text-anchor="middle">N</text></g>`;
+    )}</g>${paths}<text x="423" y="351" text-anchor="middle" fill="#507d92" font-family="system-ui,sans-serif" font-size="12" font-weight="750" letter-spacing="2">${copy('atlas.sea')}</text><g transform="translate(565 366)" fill="#416b83"><path d="m0-9 5 12-5-3-5 3Z"/><text y="-13" font-size="10" font-weight="750" text-anchor="middle">${copy('atlas.north')}</text></g>`;
   return (state = {}, info = {}, selected) => {
     const known = visitedSet(state, info),
       t =
@@ -115,7 +116,9 @@ export function createAtlasArt(atlas = {}) {
         return btn('town', '', q.id, {
           cls: 'fu-at-town',
           pressed: q === t,
-          title: `${placeName(q.name)}, ${known.has(q.id) ? 'visited' : 'unvisited'}`,
+          title: known.has(q.id)
+            ? copy('atlas.visited', { town: placeName(q.name) })
+            : copy('atlas.unvisited', { town: placeName(q.name) }),
           extra: `style="left:${(100 * x) / 620}%;top:${(100 * y) / 454}%"`,
         });
       })
@@ -129,8 +132,8 @@ export function createAtlasArt(atlas = {}) {
       .join('');
     const you =
       p && Number.isFinite(p.x) && Number.isFinite(p.z)
-        ? `<g transform="translate(${coord(p.x, p.z)})" aria-label="Your location" pointer-events="none"><circle r="4" fill="#194d8a" stroke="white" stroke-width="1.7"/></g>`
+        ? `<g transform="translate(${coord(p.x, p.z)})" aria-label="${copy('atlas.yourLocation')}" pointer-events="none"><circle r="4" fill="#194d8a" stroke="white" stroke-width="1.7"/></g>`
         : '';
-    return `<div class="pk-town-layout"><div class="pk-map-display"><header>KANTO <span>TOWN MAP</span></header><div class="pk-map-surface" role="group" aria-label="Kanto Town Map"><svg viewBox="0 0 620 454" class="fu-at-svg" aria-hidden="true" focusable="false">${fixed}${sites}${points}${you}</svg>${targets}</div><footer><span><i class="you"></i>You</span><span><i class="yes"></i>Visited</span><span><i></i>Unvisited</span></footer></div><div class="pk-map-choice"><label for="fu-destinations">Destination</label><select id="fu-destinations" data-initial data-fu-select="town">${towns.map((q) => `<option value="${esc(q.id)}" ${q === t ? 'selected' : ''}>${esc(placeName(q.name))}</option>`).join('')}</select><p>${esc(t?.subtitle || 'Choose a town.')}</p>${t ? btn('travel', known.has(t.id) ? 'TRAVEL HERE' : 'NOT YET VISITED', t.id, { cls: 'pk-chip', disabled: !known.has(t.id), title: known.has(t.id) ? `Travel to ${t.name}` : 'Visit this town on foot first' }) : ''}<small>Visit a town once to return here using the map.</small></div></div>`;
+    return `<div class="pk-town-layout"><div class="pk-map-display"><header>${esc(term('kanto').toUpperCase())} <span>${esc(itemName('map').toUpperCase())}</span></header><div class="pk-map-surface" role="group" aria-label="${esc(copy('atlas.mapLabel'))}"><svg viewBox="0 0 620 454" class="fu-at-svg" aria-hidden="true" focusable="false">${fixed}${sites}${points}${you}</svg>${targets}</div><footer><span><i class="you"></i>${copy('atlas.legendYou')}</span><span><i class="yes"></i>${copy('atlas.legendVisited')}</span><span><i></i>${copy('atlas.legendUnvisited')}</span></footer></div><div class="pk-map-choice"><label for="fu-destinations">${copy('atlas.destination')}</label><select id="fu-destinations" data-initial data-fu-select="town">${towns.map((q) => `<option value="${esc(q.id)}" ${q === t ? 'selected' : ''}>${esc(placeName(q.name))}</option>`).join('')}</select><p>${esc(t?.subtitle || copy('atlas.chooseTown'))}</p>${t ? btn('travel', known.has(t.id) ? copy('atlas.travelHere') : copy('atlas.notYetVisited'), t.id, { cls: 'pk-chip', disabled: !known.has(t.id), title: known.has(t.id) ? copy('atlas.travelTo', { town: placeName(t.name) }) : copy('atlas.visitFirst') }) : ''}<small>${copy('atlas.returnHint')}</small></div></div>`;
   };
 }

@@ -16,15 +16,15 @@ import {
   words,
   printer,
 } from './handheld.js';
-import { displayName, itemName, moveName } from '../locales/names/index.js';
+import { displayName, itemName, moveName, term } from '../locales/names/index.js';
 import { copy } from '../locales/ui/index.js';
 const summary = (m) =>
-  `<strong>${esc(speciesName(m))}</strong><small>Lv. ${num(m.level)} · ${num(m.hp)} / ${num(m.maxHp)} HP</small>`;
+  `<strong>${esc(speciesName(m))}</strong><small>${copy('fight.targetStats', { level: num(m.level), hp: num(m.hp), max: num(m.maxHp) })}</small>`;
 const commands = [
-  ['fight', 'FIGHT', 'electric'],
-  ['bbag', 'BAG', 'bag'],
-  ['switch', 'POKéMON', 'ball'],
-  ['run', 'RUN', 'run'],
+  ['fight', copy('fight.commandFight'), 'electric'],
+  ['bbag', copy('fight.commandBag'), 'bag'],
+  ['switch', term('pokemonCaps'), 'ball'],
+  ['run', copy('fight.commandRun'), 'run'],
 ];
 const balls = (b) =>
   Array.from({ length: 6 }, (_, i) =>
@@ -33,7 +33,7 @@ const balls = (b) =>
 export function fightView(root, dispatch, cursor, info) {
   const doc = root.ownerDocument,
     win = doc.defaultView;
-  root.innerHTML = `<section class="pk-plate foe" aria-label="Opponent"></section><section class="pk-plate ally" aria-label="Your Pokémon"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="Battle choices"></section></div>`;
+  root.innerHTML = `<section class="pk-plate foe" aria-label="${copy('fight.opponentLabel')}"></section><section class="pk-plate ally" aria-label="${esc(copy('fight.allyLabel'))}"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="${copy('fight.choicesLabel')}"></section></div>`;
   const el = (s) => root.querySelector(s),
     foe = el('.foe'),
     ally = el('.ally'),
@@ -69,7 +69,7 @@ export function fightView(root, dispatch, cursor, info) {
       }
       node.querySelector('.pk-plate-role').textContent = role;
       node.querySelector('.pk-plate-name strong').textContent = speciesName(m);
-      node.querySelector('.pk-level').textContent = 'Lv. ' + m.level;
+      node.querySelector('.pk-level').textContent = copy('fight.level', { level: m.level });
       const st = node.querySelector('.pk-status-slot');
       if (st.dataset.s !== (m.status || '') + '|' + (m.hp === 0)) {
         st.dataset.s = (m.status || '') + '|' + (m.hp === 0);
@@ -90,8 +90,8 @@ export function fightView(root, dispatch, cursor, info) {
         }
       }
     }
-    plate(foe, e, true, b.trainer ? displayName(String(b.trainer)) : 'Wild Pokémon', b.trainer ? balls(b) : '');
-    plate(ally, h, false, 'Your Pokémon', '');
+    plate(foe, e, true, b.trainer ? displayName(String(b.trainer)) : copy('fight.roleWild'), b.trainer ? balls(b) : '');
+    plate(ally, h, false, copy('fight.roleYours'), '');
   }
   function say(s) {
     line = words(s);
@@ -103,20 +103,20 @@ export function fightView(root, dispatch, cursor, info) {
     if (!m) return;
     caption.textContent =
       mode === 'moves'
-        ? 'FIGHT'
+        ? copy('fight.captionFight')
         : mode === 'bag'
-          ? 'BAG'
+          ? copy('fight.captionBag')
           : mode === 'potion'
-            ? 'POTION'
+            ? itemName('potions').toUpperCase()
             : mode === 'switch'
-              ? 'POKéMON'
-              : 'BATTLE';
+              ? term('pokemonCaps')
+              : copy('fight.captionBattle');
     if (mode === 'command') say(copy('fight.whatWill', { species: speciesName(m).toUpperCase() }));
-    else if (mode === 'moves') say('Which move will you use?');
-    else if (mode === 'bag') say('Choose an item.');
+    else if (mode === 'moves') say(copy('fight.whichMove'));
+    else if (mode === 'bag') say(copy('fight.chooseItem'));
     else
       say(
-        mode === 'potion' ? 'Use a Potion on which Pokémon?' : 'Which Pokémon will you send out?',
+        mode === 'potion' ? copy('fight.potionTarget') : copy('fight.sendOut'),
       );
   }
   function draw(force = false) {
@@ -128,13 +128,13 @@ export function fightView(root, dispatch, cursor, info) {
     choices.hidden = busy;
     frame.classList.toggle('busy', busy);
     if (busy) {
-      caption.textContent = 'BATTLE';
+      caption.textContent = copy('fight.captionBattle');
       if (doc.activeElement !== root) root.focus({ preventScroll: true });
       return;
     }
     let html = '';
     if (mode === 'command') {
-      html = `<div class="pk-command-grid" data-cols="2">${commands.map(([op, n, ic], i) => menuRow(op, `<span>${icon(ic)}${n}</span>`, undefined, { cls: 'pk-command tone' + i, disabled: op === 'run' && !!b.trainer, title: op === 'run' && b.trainer ? 'Cannot run from a Trainer battle' : n })).join('')}</div>`;
+      html = `<div class="pk-command-grid" data-cols="2">${commands.map(([op, n, ic], i) => menuRow(op, `<span>${icon(ic)}${n}</span>`, undefined, { cls: 'pk-command tone' + i, disabled: op === 'run' && !!b.trainer, title: op === 'run' && b.trainer ? copy('fight.cannotRun') : n })).join('')}</div>`;
     } else if (mode === 'moves') {
       const moves = h.moves || [],
         out = moves.length && moves.every((s) => !s.pp);
@@ -146,11 +146,11 @@ export function fightView(root, dispatch, cursor, info) {
           ? menuRow('move', esc(moveName(m.name)), i, { cls: 'pk-move', disabled: !m.pp })
           : `<span class="pk-unused" aria-hidden="true">—</span>`;
       });
-      html = `<div class="pk-moves" data-cols="2">${slots.join('')}</div><div class="pk-move-foot"><span class="pk-move-help"></span>${btn('bback', 'Back')}</div>`;
+      html = `<div class="pk-moves" data-cols="2">${slots.join('')}</div><div class="pk-move-foot"><span class="pk-move-help"></span>${btn('bback', copy('fight.back'))}</div>`;
     } else if (mode === 'bag')
-      html = `<div class="pk-bagcommands">${menuRow('ball', `${esc(itemName('balls'))} <small>×${num(bag.balls)}</small>`, undefined, { disabled: !!b.trainer || !bag.balls, title: b.trainer ? 'Trainer Pokémon cannot be caught' : 'Throw a Poké Ball' })}${menuRow('potion', `${esc(itemName('potions'))} <small>×${num(bag.potions)}</small>`, undefined, { disabled: !bag.potions || !party.some((m) => m.hp > 0 && m.hp < m.maxHp) })}${menuRow('bback', 'Cancel')}</div>`;
+      html = `<div class="pk-bagcommands">${menuRow('ball', `${esc(itemName('balls'))} <small>×${num(bag.balls)}</small>`, undefined, { disabled: !!b.trainer || !bag.balls, title: b.trainer ? copy('fight.trainerNoCatch') : copy('fight.throwBall') })}${menuRow('potion', `${esc(itemName('potions'))} <small>×${num(bag.potions)}</small>`, undefined, { disabled: !bag.potions || !party.some((m) => m.hp > 0 && m.hp < m.maxHp) })}${menuRow('bback', copy('fight.bagCancel'))}</div>`;
     else
-      html = `<div class="pk-bpartners" data-cols="2">${party.map((m, i) => menuRow('btarget', `<span class="pk-small-art">${partnerArt(m)}</span><span>${summary(m)}</span>`, i, { disabled: !m.hp || (mode === 'switch' ? i === b.active : m.hp >= m.maxHp) })).join('')}${menuRow('bback', 'Cancel')}</div>`;
+      html = `<div class="pk-bpartners" data-cols="2">${party.map((m, i) => menuRow('btarget', `<span class="pk-small-art">${partnerArt(m)}</span><span>${summary(m)}</span>`, i, { disabled: !m.hp || (mode === 'switch' ? i === b.active : m.hp >= m.maxHp) })).join('')}${menuRow('bback', copy('fight.partnersCancel'))}</div>`;
     if (last !== html || force) {
       last = html;
       choices.innerHTML = html;
@@ -168,8 +168,8 @@ export function fightView(root, dispatch, cursor, info) {
       m = moves[Number(b?.dataset.val) || 0];
     if (!el || !m) return;
     el.innerHTML = moves.every((v) => !v.pp)
-      ? `<b>${esc(moveName('Struggle').toUpperCase())}</b> · No PP remaining`
-      : `${typeBadge(m.type)} <b>PP</b> ${num(m.pp)} / ${num(m.maxPp)}`;
+      ? copy('fight.noPp', { move: `<b>${esc(moveName('Struggle').toUpperCase())}</b>` })
+      : `${typeBadge(m.type)} <b>${copy('fight.pp')}</b> ${num(m.pp)} / ${num(m.maxPp)}`;
   }
   function sub(next) {
     win.clearTimeout(temporary);

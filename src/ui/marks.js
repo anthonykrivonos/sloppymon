@@ -3,8 +3,10 @@ import {
   SPECIES_KEYS,
   TYPE_KEYS,
   speciesName as speciesLabel,
+  term,
   typeName,
 } from '../locales/names/index.js';
+import { copy } from '../locales/ui/index.js';
 export const esc = (value) =>
   String(value ?? '').replace(
     /[&<>"']/g,
@@ -153,7 +155,8 @@ export function speciesOf(m) {
 /** What the player reads for that monster: its name from the names catalog. */
 export function speciesName(m) {
   const id = speciesOf(m);
-  return Object.hasOwn(SPECIES_KEYS, id) ? speciesLabel(id) : id;
+  // 'Partner' stands for a monster with no species: an ID in speciesOf, a word on the screen.
+  return Object.hasOwn(SPECIES_KEYS, id) ? speciesLabel(id) : id === 'Partner' ? copy('marks.partner') : id;
 }
 export function typeOf(m) {
   const raw = m?.types?.[0] ?? (Array.isArray(m?.type) ? m.type[0] : m?.type);
@@ -177,7 +180,7 @@ export function hpBar(m, showText = true) {
   const max = Math.max(1, num(m?.maxHp ?? m?.maxHP ?? m?.hp, 1)),
     hp = clamp(m?.hp ?? max, 0, max),
     percent = (hp / max) * 100;
-  return `<div class="fu-hpline"><small>HP</small><span class="fu-hp" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${percent.toFixed(1)}%;--hp-color:${percent <= 20 ? '#d87560' : percent <= 50 ? '#deac4e' : '#76bb83'}"></i></span>${showText ? `<span class="fu-hp-numbers">${hp}<em> / ${max}</em></span>` : ''}</div>`;
+  return `<div class="fu-hpline"><small>${copy('marks.hp')}</small><span class="fu-hp" role="meter" aria-label="${copy('marks.health')}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${percent.toFixed(1)}%;--hp-color:${percent <= 20 ? '#d87560' : percent <= 50 ? '#deac4e' : '#76bb83'}"></i></span>${showText ? `<span class="fu-hp-numbers">${hp}<em> / ${max}</em></span>` : ''}</div>`;
 }
 export function typeBadge(type) {
   const t = slug(type || 'normal');
@@ -231,9 +234,9 @@ export function objectiveOf(info = {}, state = {}) {
       .filter(Boolean)
       .filter((v, i, a) => a.indexOf(v) === i)
       .join(' — ');
-  return value ? String(value) : 'Explore Kanto with your partner.';
+  return value ? String(value) : copy('marks.defaultObjective');
 }
-export const credits = (n) => `₽${Math.max(0, Math.floor(num(n))).toLocaleString('en-US')}`;
+export const credits = (n) => `${term('currency')}${Math.max(0, Math.floor(num(n))).toLocaleString('en-US')}`;
 export function action(op, label, mark, options = {}) {
   const { value, cls = '', title, disabled = false, pressed, extra = '' } = options;
   return `<button type="button" class="${cls}" data-fu="${esc(op)}"${value !== undefined ? ` data-val="${esc(value)}"` : ''}${title ? ` title="${esc(title)}" aria-label="${esc(title)}"` : ''}${pressed !== undefined ? ` aria-pressed="${!!pressed}"` : ''}${disabled ? ' disabled' : ''}${extra ? ` ${extra}` : ''}>${mark ? icon(mark) : ''}${label}</button>`;

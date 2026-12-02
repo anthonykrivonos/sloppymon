@@ -1,3 +1,5 @@
+import { itemName } from '../locales/names/index.js';
+import { copy } from '../locales/ui/index.js';
 // Exactly the breakpoints that mount the on-screen pad in interface.css. A real keyboard
 // can take over on a tablet; touching the controls immediately restores the A/B labels.
 export const touchLayout =
@@ -5,40 +7,38 @@ export const touchLayout =
 export function controlHints(touch) {
   return touch
     ? {
-        interact: 'A',
-        run: 'B',
-        start: 'TAP',
-        landscape:
-          '3D Kanto landscape. Drag the left pad to move, tap A to interact, hold B to run, and drag the scenery to look.',
+        interact: copy('controlHints.touchInteract'),
+        run: copy('controlHints.touchRun'),
+        start: copy('controlHints.touchStart'),
+        landscape: copy('controlHints.touchLandscape'),
         legend: [
-          ['Move', 'Drag the left pad'],
-          ['Interact', 'Tap A or the action prompt'],
-          ['Run', 'Hold B while moving'],
-          ['Look', 'Drag the scenery'],
-          ['Start menu', 'Tap MENU'],
-          ['Choose / confirm', 'Tap the item or button'],
-          ['Dialogue', 'Tap ▼ to continue'],
-          ['Back', 'Tap Back'],
-          ['Party', 'MENU → Pokémon'],
-          ['Town Map', 'MENU → Bag → Key items → Town Map → Use'],
+          [copy('controlHints.touchMove'), copy('controlHints.touchMoveHow')],
+          [copy('controlHints.touchInteractLabel'), copy('controlHints.touchInteractHow')],
+          [copy('controlHints.touchRunLabel'), copy('controlHints.touchRunHow')],
+          [copy('controlHints.touchLook'), copy('controlHints.touchLookHow')],
+          [copy('controlHints.touchMenu'), copy('controlHints.touchMenuHow')],
+          [copy('controlHints.touchChoose'), copy('controlHints.touchChooseHow')],
+          [copy('controlHints.touchDialogue'), copy('controlHints.touchDialogueHow')],
+          [copy('controlHints.touchBack'), copy('controlHints.touchBackHow')],
+          [copy('controlHints.touchParty'), copy('controlHints.touchPartyHow')],
+          [itemName('map'), copy('controlHints.touchMapHow')],
         ],
       }
     : {
-        interact: 'E',
-        run: 'Shift',
-        start: 'ENTER',
-        landscape:
-          '3D Kanto landscape. Use WASD or arrow keys to move, drag to look, E to interact, and hold Shift to run.',
+        interact: copy('controlHints.keysInteract'),
+        run: copy('controlHints.keysRun'),
+        start: copy('controlHints.keysStart'),
+        landscape: copy('controlHints.keysLandscape'),
         legend: [
-          ['Move / choose', 'WASD / arrows'],
-          ['Interact', 'E'],
-          ['Confirm', 'Enter / Z / Space'],
-          ['Back', 'Esc / X / Backspace'],
-          ['Start menu', 'Enter / Esc'],
-          ['Run', 'Hold Shift'],
-          ['Camera', 'Drag / scroll'],
-          ['Town Map / Party', 'M / P'],
-          ['Photo mode', 'V / F'],
+          [copy('controlHints.keysMove'), copy('controlHints.keysMoveHow')],
+          [copy('controlHints.keysInteractLabel'), copy('controlHints.keysInteractHow')],
+          [copy('controlHints.keysConfirm'), copy('controlHints.keysConfirmHow')],
+          [copy('controlHints.keysBack'), copy('controlHints.keysBackHow')],
+          [copy('controlHints.keysMenu'), copy('controlHints.keysMenuHow')],
+          [copy('controlHints.keysRunLabel'), copy('controlHints.keysRunHow')],
+          [copy('controlHints.keysCamera'), copy('controlHints.keysCameraHow')],
+          [copy('controlHints.keysMapParty'), copy('controlHints.keysMapPartyHow')],
+          [copy('controlHints.keysPhoto'), copy('controlHints.keysPhotoHow')],
         ],
       };
 }

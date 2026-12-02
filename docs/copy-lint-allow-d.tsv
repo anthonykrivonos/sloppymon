@@ -6,3 +6,5 @@
 # A reason is required. Text a player can read never belongs here: move it to the catalog.
 file	kind	value	reason
 src/ui/roster.js	text	data-initial tabindex="0"	HTML attributes of the chosen row, not text
+src/ui/control-hints.js	decl	touchLayout	CSS media query that decides the touch layout
+src/ui/marks.js	text	Partner	fallback species ID of a monster without one; shown through copy(marks.partner) in speciesName
