@@ -1,5 +1,4 @@
 import { SHOP } from '../core/content.js';
-import notices from '../../public/NOTICE.txt' with { type: 'text' };
 import { POTION_HEAL } from '../core/state.js';
 import { credits } from './marks.js';
 import { hallPage } from './hall-record.js';
@@ -181,10 +180,20 @@ export function pageBody(page, state, info, local, atlas, mapArt) {
     case 'credits':
       return `<article class="pk-credits"><h3>${esc(term('sloppymon'))}</h3><p>${esc(copy('credits.about'))}</p><dl>${keyline(copy('credits.engine'), copy('credits.engineCredit'))}${keyline(copy('credits.characterGeometry'), copy('credits.characterCredit'))}${keyline(copy('credits.elevations'), copy('credits.elevationsCredit'))}${keyline(copy('credits.cliffRelief'), copy('credits.cliffCredit'))}</dl><p>${esc(copy('credits.trademarks'))}</p>${menuRow('open', copy('credits.fullNotices'), 'notices')}</article>`;
     case 'notices':
-      return `<article class="pk-notices">${notices
-        .trim()
-        .split(/\n\s*\n/)
-        .map((p) => `<p>${esc(p.replace(/\s+/g, ' '))}</p>`)
+      // The paragraphs of public/NOTICE.txt, read from the system catalog so that the names in
+      // them follow the names catalog. The file itself ships beside the game as before.
+      return `<article class="pk-notices">${[
+        systemCopy('notices.heading'),
+        systemCopy('notices.fanProject'),
+        systemCopy('notices.terrain'),
+        systemCopy('notices.engine'),
+        systemCopy('notices.mitTitle'),
+        systemCopy('notices.mitCopyright'),
+        systemCopy('notices.mitGrant'),
+        systemCopy('notices.mitCondition'),
+        systemCopy('notices.mitWarranty'),
+      ]
+        .map((p) => `<p>${esc(p)}</p>`)
         .join('')}</article>`;
     case 'save':
       return savePage(state, info);

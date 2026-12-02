@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { overrideCopy } from '../src/locales/messages.js';
 import { catalogs } from '../src/locales/catalogs.js';
-import { SPECIES_KEYS } from '../src/locales/names/index.js';
+import { SPECIES_KEYS, term } from '../src/locales/names/index.js';
 import { copy as uiCopy } from '../src/locales/ui/index.js';
 import { copy as systemCopy } from '../src/locales/system/index.js';
 import { renderShell, shellCopy } from '../src/page-shell.js';
@@ -27,8 +27,16 @@ import { createGame, createMonster } from '../src/core/game.js';
 import { SPECIES } from '../src/core/content.js';
 import { towns, routes, atlas } from '../src/atlas.js';
 import { makePage } from './fixtures/mini-dom.js';
+import { scanFranchise } from '../tools/scan-franchise-d.js';
 
 const root = join(import.meta.dir, '..');
+// The franchise words as the names catalog has them today, so that these tests assert the
+// sentences around them and keep passing when those words are renamed in the catalog.
+const MON = term('pokemon'),
+  MON_CAPS = term('pokemonCaps'),
+  DEX = term('pokedex'),
+  DEX_CAPS = term('pokedexCaps'),
+  MART = term('pokeMart');
 const read = (file) => readFileSync(join(root, file), 'utf8');
 let undo = [];
 afterEach(() => {
@@ -105,7 +113,7 @@ test('each of the 151 Pokédex entries and categories is a message of its own, r
   expect(recordFor('Growlithe').description).toContain('catch up with its Keeper.');
   const state = { ...createGame(), dex: { seen: ['Pikachu'], caught: ['Pikachu'] } };
   const entry = dexPage(state, { dex: 'Pikachu', section: 'entry' });
-  expect(entry).toContain('<strong class="pk-category">Spark Mouse Pokémon</strong>');
+  expect(entry).toContain(`<strong class="pk-category">Spark Mouse ${MON}</strong>`);
   expect(entry).toContain('<h3>Sparky</h3>');
   expect(entry).toContain('data-model="Pikachu"');
   expect(recordFor('Pikachu').name).toBe('Pikachu');
@@ -123,12 +131,12 @@ test('the Day Care counts levels in the singular and the plural, as whole senten
   expect(stay(13, 10)).toContain('<b>Mankey</b> · Lv. 13 ');
   expect(stay(13, 10)).toMatch(/PAY ₽[\d,]+ AND COLLECT/);
   const g = createGame();
-  expect(dayCarePage(g, {})).toContain('<p class="pk-question">I can raise one Pokémon. Who will stay?</p>');
+  expect(dayCarePage(g, {})).toContain(`<p class="pk-question">I can raise one ${MON}. Who will stay?</p>`);
   expect(dayCarePage(g, {})).toContain('Pay at pickup: ₽100 plus ₽100 per level gained. Never more than ₽500.');
   expect(dayCarePage(g, { section: 'care-confirm', careSlot: 0 })).toContain(
     'Leave <b>Pikachu</b> (Lv. 5) with the keeper?',
   );
-  expect(dayCarePage(g, { section: 'care-confirm', careSlot: 0 })).toContain('<span>LEAVE THIS POKÉMON</span>');
+  expect(dayCarePage(g, { section: 'care-confirm', careSlot: 0 })).toContain(`<span>LEAVE THIS ${MON.toUpperCase()}</span>`);
   // The currency sign is a term, like any other name.
   expect(credits(1234567)).toBe('₽1,234,567');
   rename({ 'names:terms.currency': '¥' });
@@ -138,13 +146,13 @@ test('the Day Care counts levels in the singular and the plural, as whole senten
 test('menu titles, options and key items say what they said, and follow the names catalog', () => {
   expect(Object.fromEntries(Object.entries(pages).map(([k, v]) => [k, v[2]]))).toEqual({
     party: 'Traveling party',
-    guide: 'Pokédex',
+    guide: DEX,
     bag: 'Bag',
     card: 'Trainer Card',
     hall: 'Hall of Fame',
     map: 'Town Map',
-    box: 'Pokémon Storage System',
-    shop: 'Poké Mart',
+    box: `${MON} Storage System`,
+    shop: MART,
     daycare: 'Route 5 Day Care',
     settings: 'Options',
     credits: 'Credits',
@@ -160,13 +168,13 @@ test('menu titles, options and key items say what they said, and follow the name
   expect(options).not.toMatch(/animation|reduced|motion|skip|Event scenes|Enhanced|Standard/i);
   const save = pageBody('save', g, { place: 'Pallet Town', playTime: 3725 }, {});
   expect(save).toContain('<p class="pk-question">Would you like to save your game?</p>');
-  expect(save).toContain('<div><dt>POKéDEX</dt><dd>1 owned</dd></div>');
+  expect(save).toContain(`<div><dt>${DEX_CAPS}</dt><dd>1 owned</dd></div>`);
   expect(save).toContain('<div><dt>LOCATION</dt><dd>Pallet Town</dd></div>');
   const shop = pageBody('shop', { ...g, money: 5000 }, {}, { section: 'qty', qty: 3 });
   expect(shop).toContain('>BUY ×3</button>');
-  expect(shop).toContain('<small>For catching wild Pokémon.</small>');
+  expect(shop).toContain(`<small>For catching wild ${MON}.</small>`);
   expect(pageBody('credits', g, {}, {})).toContain(
-    '<p>Pokémon names, designs and trademarks belong to their respective owners. This project is not endorsed by the rights holders.</p>',
+    `<p>${MON} names, designs and trademarks belong to their respective owners. This project is not endorsed by the rights holders.</p>`,
   );
   const keys = () => Object.fromEntries(keyItems({ flags: { parcel: true, flute: true, liftKey: true } }, { field: { ssTicket: true } }).map((r) => [r[0], r[2]]));
   expect(keys()).toEqual({
@@ -206,7 +214,7 @@ test('control hints for a keyboard and for a touch screen', () => {
     ['Photo mode', 'V / F'],
   ]);
   expect(touch.legend.at(-1)).toEqual(['Town Map', 'MENU → Bag → Key items → Town Map → Use']);
-  expect(touch.legend.at(-2)).toEqual(['Party', 'MENU → Pokémon']);
+  expect(touch.legend.at(-2)).toEqual(['Party', `MENU → ${MON}`]);
   expect(legendRows(true)).toContain('<div><dt>Dialogue</dt><dd>Tap ▼ to continue</dd></div>');
 });
 
@@ -234,8 +242,8 @@ test('the title screen, the Start menu and the text window, in the real interfac
   ui.play();
   ui.sync(game, {});
   p.key('Enter');
-  expect(rows('.pk-start-list button')).toEqual(['POKéDEX', 'POKéMON', 'BAG', 'RED', 'SAVE', 'OPTIONS', 'EXIT']);
-  expect(p.root.querySelector('.pk-start-tip').textContent).toBe('Check the Pokémon you have seen and caught.');
+  expect(rows('.pk-start-list button')).toEqual([DEX_CAPS, MON_CAPS, 'BAG', 'RED', 'SAVE', 'OPTIONS', 'EXIT']);
+  expect(p.root.querySelector('.pk-start-tip').textContent).toBe(`Check the ${MON} you have seen and caught.`);
   p.key('Escape');
   // The touch captions used to be written in the style sheet; now the catalog supplies them.
   expect(p.root.querySelector('.pk-thumb-buttons [data-fu=interact]').getAttribute('data-caption')).toBe('INTERACT');
@@ -243,10 +251,10 @@ test('the title screen, the Start menu and the text window, in the real interfac
   expect(read('src/ui/handheld-layout.css')).not.toMatch(/content:\s*'[A-Za-z]/);
   expect(read('src/specimen.css')).not.toMatch(/content:\s*'[A-Za-z]/);
   expect(read('src/specimen.css')).toContain('content: attr(data-heading);');
-  expect(uiCopy('specimen.cardHeading')).toBe('Pokémon  /  Model view');
+  expect(uiCopy('specimen.cardHeading')).toBe(`${MON}  /  Model view`);
   // Speech: the button says what it will do; a speaker with no name is a Pokémon.
   ui.dialogue('', 'A short line.');
-  expect(p.root.querySelector('#pk-speaker').textContent).toBe('Pokémon');
+  expect(p.root.querySelector('#pk-speaker').textContent).toBe(MON);
   expect(p.root.querySelector('.pk-more').getAttribute('title')).toBe('Finish dialogue');
   ui.close();
   // No control anywhere offers to skip, and the removed options have not come back.
@@ -309,7 +317,7 @@ test('save, recovery and music-pack messages come from the system catalog', () =
     'Another tab changed the saved journey. This tab did not overwrite it. Reload to continue the saved copy.',
   );
   expect(systemCopy('save.receiptNotSaved', { warning: systemCopy('save.failed') })).toBe(
-    'I couldn’t save the receipt. No Pokémon or money changed hands. Your game could not be saved. Free space or allow local storage, then try again.',
+    `I couldn’t save the receipt. No ${MON} or money changed hands. Your game could not be saved. Free space or allow local storage, then try again.`,
   );
   expect(systemCopy('recovery.couldNotStart')).toBe('SloppyMon could not start');
   expect(systemCopy('music.notLoaded', { reason: systemCopy('music.invalidPack') })).toBe('Not loaded: invalid pack');
@@ -325,13 +333,20 @@ test('save, recovery and music-pack messages come from the system catalog', () =
 test('no franchise word is typed out in the interface: each comes from the names catalog', () => {
   // The catalogs of this list, the static page and the style sheets hold no literal "Poké…",
   // "Pokédex" or "Pokémon" in any case: outside a $t(names:…) reference there is none.
+  // tools/scan-franchise-d.js reads every string literal of this list's source files, its style
+  // sheets, index.html and its catalog values: nothing but internal IDs holds the word.
+  const scan = scanFranchise();
+  expect(scan.shown).toEqual([]);
+  expect(scan.ids.length).toBeGreaterThan(20);
+  expect(scan.ids.every((row) => row.why)).toBe(true);
   for (const file of ['ui/copy.en.json', 'ui/pokedex.en.json', 'system/copy.en.json']) {
     const groups = JSON.parse(read(`src/locales/${file}`));
     for (const [group, entries] of Object.entries(groups))
       for (const [key, message] of Object.entries(entries)) {
         const typed = message.replace(/\$t\([^)]*\)/g, '').replace(/{{[^}]*}}/g, '');
         expect(typed, `${file}:${group}.${key}`).not.toMatch(/Pok[ée]|POK[ée]|POKE|Sloppy|SLOPPY/);
-        expect(message, `${file}:${group}.${key}`).not.toContain('—');
+        // The one dash is the heading of the notices, as public/NOTICE.txt has it.
+        if (`${group}.${key}` !== 'notices.heading') expect(message, `${file}:${group}.${key}`).not.toContain('—');
       }
   }
   for (const file of ['index.html', 'src/ui/handheld-layout.css', 'src/specimen.css', 'src/ui/cartridge.css', 'src/ui/classic.css', 'src/interface.css'])
@@ -377,6 +392,12 @@ test('no franchise word is typed out in the interface: each comes from the names
   expect(pageBody('save', g, info, {})).toContain('<dt>SLOPPYDEX</dt>');
   expect(dexPage(g, {})).toContain('aria-label="Kanto Sloppydex"');
   expect(dayCarePage({ ...g, dayCare: null }, { section: 'care-confirm', careSlot: 0 })).toContain('LEAVE THIS SLOPPYMON');
+  // The notices page is read from the catalog too, the name of the rights holder included.
+  expect(pageBody('notices', g, info, {})).toContain(
+    '<p>Unofficial, non-commercial fan project. SloppyMon character designs, names, Kanto and SloppyMon trademarks belong to their respective owners.',
+  );
+  expect(pageBody('notices', g, info, {})).toContain('or The SloppyMon Company is implied.');
+  expect(pageBody('notices', g, info, {})).toContain('<p>The MIT License</p><p>Copyright © 2010-2025 three.js authors</p>');
   const screens = [
     bag,
     bagPage(g, info, { pocket: 'key', item: 'flute' }),
@@ -389,7 +410,7 @@ test('no franchise word is typed out in the interface: each comes from the names
     dayCarePage(g, {}),
     notebookPage({ field: { survey: { pages: {} } } }),
     hallPage({ flags: {} }, {}),
-    ...['party', 'save', 'settings', 'credits', 'shop', 'box'].map((page) => pageBody(page, { ...g, money: 900 }, info, {})),
+    ...['party', 'save', 'settings', 'credits', 'notices', 'shop', 'box'].map((page) => pageBody(page, { ...g, money: 900 }, info, {})),
     JSON.stringify(studyList(g, fieldBook())),
     JSON.stringify(keyItems({ flags: { parcel: true, flute: true, liftKey: true } }, { field: { ssTicket: true, silphScope: true } })),
     JSON.stringify([controlHints(true), controlHints(false)]),
