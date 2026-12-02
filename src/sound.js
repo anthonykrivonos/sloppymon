@@ -1,4 +1,5 @@
-// Built-in synthesized arrangement/stand-in and original effects; no cartridge audio files.
+// The sound of the game: the music player (the original Yellow soundtrack on chip voices, each
+// song with its quirks; see docs/MUSIC.md) and this edition's own effects, calls and footsteps.
 import { CuePlayer } from './music/player.js';
 import { loadLocalPack } from './music/local-pack.js';
 const mtof = (n) => 440 * 2 ** ((n - 69) / 12);

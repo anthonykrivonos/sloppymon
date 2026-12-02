@@ -254,7 +254,10 @@ export function measure(song) {
     sounds = [];
   if (song.channels.every((c) => c.loop < 0)) {
     seq.advance(Infinity, (v) => sounds.push(v));
-    const lastSound = Math.max(0, ...sounds.filter((v) => v.frames).map((v) => v.frame + v.frames));
+    const lastSound = Math.max(
+      0,
+      ...sounds.map((v) => (v.k === 'drum' ? v.frame + v.segments.reduce((n, s) => n + s[0], 0) : v.frames ? v.frame + v.frames : 0)),
+    );
     return { loops: false, end: seq.endFrame, lastSound };
   }
   // Run until every looping channel has gone round three times; report the second lap.

@@ -1,7 +1,25 @@
 import { CUES, cueId } from './cues.js';
-import { hasMark, playMark, scheduleBed } from './stand-in.js';
+import { ChipTrack } from './chip.js';
+import { quirkedSong } from './quirks.js';
+import { FRAME_RATE, measure } from './yellow/timing.js';
+
+// The game sounds the healing machine once per ball and waits 30 frames each time, although
+// the effect itself is shorter (engine/overworld/healing_machine.asm of the reference).
+const SLOT_FRAMES = { SFX_HEALING_MACHINE: 30 };
+const lengths = new Map();
+/** Seconds a cue that ends takes: up to its last sound, as the quirked song plays it. */
+export function cueSeconds(id) {
+  if (!lengths.has(id)) {
+    const length = measure(quirkedSong(id));
+    lengths.set(id, length.loops ? Infinity : Math.max(length.lastSound, SLOT_FRAMES[id] || 0) / FRAME_RATE);
+  }
+  return lengths.get(id);
+}
+// The hardware channels (0 to 3) a jingle takes from the music under it.
+const channelsOf = (id) => quirkedSong(id).channels.map((c) => (c.chan - 1) & 3);
 
 // One map/battle bed, one foreground fanfare. No timers touch game state or block controls.
+// Both play the imported Yellow songs through the chip voices, each with its quirks.
 export class CuePlayer {
   constructor(sound, clock = () => performance.now() / 1000) {
     this.sound = sound;
@@ -10,15 +28,11 @@ export class CuePlayer {
     this.preview = null;
     this.event = null;
     this.queue = [];
-    this.pack = new Map();
+    this.pack = new Map(); // read by the Options page until the cue-pack interface is removed
     this.lanes = { bgm: null, event: null };
     this.history = [];
   }
-  setPack(pack) {
-    this.pack = pack;
-    this.clearEvents();
-    this.retire('bgm');
-    this.retire('event');
+  setPack() {
     this.tick();
   }
   select(id) {
@@ -56,32 +70,25 @@ export class CuePlayer {
     if (this.event && now >= this.event.end) this.event = null;
     if (!this.event && this.queue.length) {
       const id = this.queue.shift();
-      this.event = {
-        id,
-        start: now,
-        end: now + (this.pack.get(id)?.buffer.duration || CUES[id].seconds),
-      };
+      this.event = { id, start: now, end: now + cueSeconds(id) };
     }
     const music =
       this.event && CUES[this.event.id].exclusive ? null : this.preview?.id || this.base;
     this.apply('bgm', music, 0);
     this.apply('event', this.event?.id || null, this.event?.start || 0);
+    // A fanfare that does not stop the music takes its channels, as the hardware does: the bed
+    // goes on underneath, unheard on those channels until the fanfare is over.
+    const bed = this.lanes.bgm,
+      fanfare = this.lanes.event;
+    if (bed?.track && fanfare?.track && bed.ducked !== fanfare.start) {
+      bed.ducked = fanfare.start;
+      const from = fanfare.track.t0,
+        to = from + cueSeconds(fanfare.id);
+      bed.track.duck(channelsOf(fanfare.id), from, to);
+    }
   }
   retire(which) {
-    const lane = this.lanes[which];
-    if (lane?.gain) {
-      const at = this.sound.ctx.currentTime,
-        gain = lane.gain;
-      gain.gain.cancelScheduledValues(at);
-      gain.gain.setTargetAtTime(0, at, 0.004);
-      if (lane.node) {
-        try {
-          lane.node.stop(at + 0.025);
-        } catch {}
-      }
-      // Music notes may already have been scheduled. Disconnect THIS bus, not cries/menu/footsteps.
-      setTimeout(() => gain.disconnect(), 32);
-    }
+    this.lanes[which]?.track?.stop();
     this.lanes[which] = null;
   }
   apply(which, id, start) {
@@ -92,55 +99,34 @@ export class CuePlayer {
     if ((lane?.id || null) !== id || (lane && lane.start !== start)) {
       this.retire(which);
       lane = null;
-      const source = id ? (this.pack.has(id) ? 'local-pack' : 'stand-in') : 'off';
-      this.history.push({ lane: which, id, source });
+      this.history.push({ lane: which, id, source: id ? 'yellow' : 'off' });
       if (this.history.length > 32) this.history.shift();
     }
     if (!id) return;
-    if (!lane) lane = this.lanes[which] = { id, start, gain: null, node: null };
+    if (!lane) lane = this.lanes[which] = { id, start, track: null, ducked: null };
     if (!enabled) {
-      if (lane.gain) {
+      if (lane.track) {
         this.retire(which);
-        this.lanes[which] = { id, start, gain: null, node: null };
+        this.lanes[which] = { id, start, track: null, ducked: null };
       }
       return;
     }
-    const cue = CUES[id],
-      asset = this.pack.get(id),
-      now = ctx.currentTime;
-    if (!lane.gain) {
-      lane.gain = ctx.createGain();
-      lane.gain.connect(sound.main);
-      lane.step = 0;
-      lane.next = now + 0.015;
-      const offset = which === 'event' ? Math.max(0, this.clock() - start) : 0;
-      if (asset) {
-        const node = ctx.createBufferSource();
-        node.buffer = asset.buffer;
-        node.loop = !!asset.loop;
-        if (asset.loop) [node.loopStart, node.loopEnd] = asset.loop;
-        node.connect(lane.gain);
-        node.onended = () => node.disconnect();
-        lane.node = node;
-        if (offset < asset.buffer.duration) node.start(now, offset);
-      } else if (hasMark(cue.family)) playMark(sound, lane, cue, now + 0.01, offset);
+    if (!lane.track) {
+      // A fanfare that began while the sound was off is joined where it would be by now.
+      const late = which === 'event' ? Math.max(0, this.clock() - start) : 0;
+      lane.track = new ChipTrack(ctx, sound.main, quirkedSong(id), { from: Math.round(late * FRAME_RATE) });
     }
-    if (!asset && !hasMark(cue.family)) scheduleBed(sound, lane, cue, now);
+    lane.track.pump(ctx.currentTime);
   }
   status() {
-    const view = (lane) =>
-      lane && {
-        id: lane.id,
-        source: this.pack.has(lane.id) ? 'local-pack' : 'stand-in',
-        started: !!lane.gain,
-      };
+    const view = (lane) => lane && { id: lane.id, source: 'yellow', started: !!lane.track };
     return {
       base: this.base,
       bgm: view(this.lanes.bgm),
       event: view(this.lanes.event),
       muted: this.sound.muted,
       context: this.sound.ctx?.state || 'locked',
-      packCues: this.pack.size,
+      packCues: 0,
       recent: this.history.map((change) => ({ ...change })),
     };
   }

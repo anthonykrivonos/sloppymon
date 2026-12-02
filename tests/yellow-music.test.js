@@ -290,17 +290,17 @@ test('loop/one-shot priority, no restart for shared cues, no stale encounter aft
   equal(music.status().bgm, null);
   equal(music.status().event.id, 'MUSIC_PKMN_HEALED');
   music.select('room.oak-lab');
-  t = 2;
+  t = 3; // the healed jingle is 135 frames, 2.26 s; the key-item fanfare 120 frames, 2.01 s
   music.tick();
   equal(music.status().bgm.id, 'MUSIC_OAKS_LAB');
   equal(music.status().event.id, 'SFX_GET_KEY_ITEM');
-  t = 4;
+  t = 6;
   music.tick();
   equal(music.status().event, null);
   equal(music.status().bgm.id, 'MUSIC_OAKS_LAB');
   music.previewUntilInput('encounter.jessie-james', 1);
   music.select('battle.trainer');
-  t = 6;
+  t = 8;
   music.tick();
   equal(music.status().bgm.id, 'MUSIC_TRAINER_BATTLE');
 });
