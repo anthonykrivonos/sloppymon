@@ -9,6 +9,7 @@ import { stairwell } from './homes.js';
 import { column, ropes, pool, vase } from './props.js';
 import { etch } from './inscription.js';
 import { towerNames, towerStairs, towerTrainers } from '../story/tower-plan.js';
+import { copy } from '../locales/world/index.js';
 const north = -5.3,
   h = 5.15;
 // Individual building sections, stone, grout, height of the waist moulding and accent.
@@ -29,7 +30,7 @@ function stairs(r, n, to, wall) {
   const link = towerStairs[Math.min(n, to)],
     up = to > n,
     south = link.z > 0,
-    dir = south ? 'south' : link.x > 0 ? 'east' : 'west';
+    dir = south ? copy('towerUpper.sideSouth') : link.x > 0 ? copy('towerUpper.sideEast') : copy('towerUpper.sideWest');
   if (south) {
     // An open southern well: low rails instead of a solid wall cutting off the camera.
     southTablet(r, n);
@@ -59,7 +60,7 @@ function stairs(r, n, to, wall) {
     floorTablet(r, n, c, 2.98, -2.9);
   }
   r.stairs(
-    `Go ${up ? 'upstairs' : 'downstairs'} to ${to}F · ${dir}`,
+    up ? copy('towerUpper.stairsUp', { floor: to, side: dir }) : copy('towerUpper.stairsDown', { floor: to, side: dir }),
     link.x,
     link.z,
     to,
@@ -138,7 +139,7 @@ function gallery(r) {
     column(r, x, -4.45, 3.6, { r: 0.23, col: '#b6b9b5' });
     niche(r, x, north + 0.12, 1.55);
   }
-  cast(r, 'Blue', 'blue', 3.4, -2.65, PI / 2, 'I didn’t expect to see you here.', 'blue', true);
+  cast(r, 'Blue', 'blue', 3.4, -2.65, PI / 2, copy('towerUpper.galleryBlue'), 'blue', true);
   cast(
     r,
     'Channeler',
@@ -146,7 +147,7 @@ function gallery(r) {
     -4.55,
     -2.1,
     PI / 2,
-    'The west stair leads among the graves.',
+    copy('towerUpper.galleryChanneler'),
     'room:tower:1:channeler-channeler',
   );
 }
@@ -170,11 +171,11 @@ function rows(r) {
   for (const x of [-2.55, -0.85, 0.85, 2.55])
     for (const y of [0.82, 1.54]) niche(r, x, north + 0.04, y, 1.43);
   r.use(
-    'Read the names',
+    copy('towerUpper.namesWallPrompt'),
     -2.4,
     -4.25,
-    'Remembrance wall',
-    'Small brass plates mark the places where the families return.',
+    copy('towerUpper.namesWallName'),
+    copy('towerUpper.namesWallText'),
     { reach: 1.35 },
   );
 }
@@ -248,7 +249,7 @@ function ward(r) {
     2.15,
     0.1,
     -PI / 2,
-    'The pale tiles are purified. Step inside and your party can rest.',
+    copy('towerUpper.wardChanneler'),
     'tower:ward-keeper',
   );
 }
@@ -282,11 +283,11 @@ function gate(r) {
     0.16,
   );
   r.use(
-    'Inspect the worn marker',
+    copy('towerUpper.wornMarkerPrompt'),
     -2.42,
     2.64,
-    'Worn marker',
-    'The stone beside the southern stair has worn smooth.',
+    copy('towerUpper.wornMarkerName'),
+    copy('towerUpper.wornMarkerText'),
     { reach: 1.25, h: 1.3 },
   );
 }
@@ -298,15 +299,15 @@ function summit(r) {
     for (const z of [-2.15, 0.1, 2.35]) grave(r, s * 4.38, z, 2 + (s > 0 ? 2 : 0));
     stand(r, s * 1.89, -3.86, 0.78);
   }
-  cast(r, 'Rocket', 'jessie', -1.45, -0.25, 0.2, 'Not another step.', 'jessie', true);
-  cast(r, 'Rocket', 'james', 1.45, -0.25, -0.2, 'This floor is closed.', 'james', true);
-  cast(r, 'Mr. Fuji', 'fuji', 0, -2.55, 0, 'I came to pay my respects.', 'fuji', true);
+  cast(r, 'Rocket', 'jessie', -1.45, -0.25, 0.2, copy('towerUpper.summitJessie'), 'jessie', true);
+  cast(r, 'Rocket', 'james', 1.45, -0.25, -0.2, copy('towerUpper.summitJames'), 'james', true);
+  cast(r, 'Mr. Fuji', 'fuji', 0, -2.55, 0, copy('towerUpper.summitFuji'), 'fuji', true);
   r.use(
-    'Look at the memorial',
+    copy('towerUpper.summitMemorialPrompt'),
     0,
     -4.36,
-    'Summit memorial',
-    'Fresh flowers and a small bone lie on the stone.',
+    copy('towerUpper.summitMemorialName'),
+    copy('towerUpper.summitMemorialText'),
     { reach: 1.5, h: 2.0 },
   );
 }

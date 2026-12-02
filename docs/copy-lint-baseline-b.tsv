@@ -59,38 +59,6 @@ src/interiors/spinner-floor.js	1	Stores alcove
 src/interiors/spinner-floor.js	1	Up to B1F main hall
 src/interiors/spinner-floor.js	1	Up to B1F west landing
 src/interiors/spinner-floor.js	1	Up to B2F
-src/interiors/tower-upper.js	1	Fresh flowers and a small bone lie on the stone.
-src/interiors/tower-upper.js	1	Go ${…} to ${…}F · ${…}
-src/interiors/tower-upper.js	1	I came to pay my respects.
-src/interiors/tower-upper.js	1	I didn’t expect to see you here.
-src/interiors/tower-upper.js	1	Inspect the worn marker
-src/interiors/tower-upper.js	1	Look at the memorial
-src/interiors/tower-upper.js	1	Not another step.
-src/interiors/tower-upper.js	1	Pokémon Tower · ${…}F · ${…}
-src/interiors/tower-upper.js	1	Read the names
-src/interiors/tower-upper.js	1	Remembrance wall
-src/interiors/tower-upper.js	1	Small brass plates mark the places where the families return.
-src/interiors/tower-upper.js	1	Summit memorial
-src/interiors/tower-upper.js	1	The pale tiles are purified. Step inside and your party can rest.
-src/interiors/tower-upper.js	1	The stone beside the southern stair has worn smooth.
-src/interiors/tower-upper.js	1	The west stair leads among the graves.
-src/interiors/tower-upper.js	1	This floor is closed.
-src/interiors/tower-upper.js	1	Worn marker
-src/interiors/tower.js	1	A small stone for a Pidgey. Someone leaves a fresh feather here every week.
-src/interiors/tower.js	1	A sprig of lavender rests on the stone.
-src/interiors/tower.js	1	For Growlithe, who waited at the gate each evening. “Good dog.”
-src/interiors/tower.js	1	Go upstairs to 2F · east
-src/interiors/tower.js	5	Gravestone
-src/interiors/tower.js	1	Here rests a Raticate that crossed the sea in a trainer’s arms. “Faster than the ferry.”
-src/interiors/tower.js	1	I still remember the sound of his feet.
-src/interiors/tower.js	1	I used to walk here with Growlithe.
-src/interiors/tower.js	1	In memory of every Pokémon that walked beside us. — The people of Lavender Town.
-src/interiors/tower.js	1	Memorial
-src/interiors/tower.js	1	Read the memorial
-src/interiors/tower.js	5	Read the stone
-src/interiors/tower.js	1	The name has worn away. The flowers are new.
-src/interiors/tower.js	1	We brought flowers from the garden.
-src/interiors/tower.js	1	Welcome. The stairs are on the east side of the hall.
 src/lavender.js	1	A ghost bars the stairs. Without a Silph Scope, you can’t identify it.
 src/lavender.js	1	Finish this battle first.
 src/lavender.js	1	It is quiet inside the ward.

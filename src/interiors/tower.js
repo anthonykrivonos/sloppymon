@@ -9,6 +9,7 @@ import { doormat, pokeball } from './props.js';
 import { masonry } from './gymkit.js';
 import { stairwell } from './homes.js';
 import { floorTablet } from './tower-signs.js';
+import { copy } from '../locales/world/index.js';
 
 const STONE = '#bdb6d2',
   DEEP = '#54428a',
@@ -341,56 +342,56 @@ export function tower() {
   // The lobby is for the living. The established mourner has come downstairs; the other
   // noncombatant Channeler is on 2F. Do not reveal an identified wild ghost in reception.
   const resident=(id,name,role,x,z,rot,text)=>{r.company(name,role,x,z,rot,text);r.cast.at(-1).id=id;};
-  resident('tower:reception','Receptionist','clerk',2.3,3.68,-.75,'Welcome. The stairs are on the east side of the hall.');
-  resident('tower:lobby-woman','Mourner','beauty',-3.48,-2.24,.4,'We brought flowers from the garden.');
-  resident('room:tower:2:mourner-gentleman','Mourner','gentleman',-2.86,1.65,.5,'I used to walk here with Growlithe.');
-  resident('tower:lobby-girl','Mourner','lass',3.17,-2.36,-.35,'I still remember the sound of his feet.');
+  resident('tower:reception','Receptionist','clerk',2.3,3.68,-.75,copy('tower.receptionist'));
+  resident('tower:lobby-woman','Mourner','beauty',-3.48,-2.24,.4,copy('tower.lobbyWoman'));
+  resident('room:tower:2:mourner-gentleman','Mourner','gentleman',-2.86,1.65,.5,copy('tower.mournerGentleman'));
+  resident('tower:lobby-girl','Mourner','lass',3.17,-2.36,-.35,copy('tower.lobbyGirl'));
   floorTablet(r, 1, 1.64, 2.08, north + 0.04, true);
   r.use(
-    'Read the stone',
+    copy('tower.stonePrompt'),
     -2.6,
     2.5,
-    'Gravestone',
-    'Here rests a Raticate that crossed the sea in a trainer’s arms. “Faster than the ferry.”',
+    copy('tower.stoneName'),
+    copy('tower.raticateStoneText'),
     { reach: 1.2, h: 1.6 },
   );
   r.use(
-    'Read the stone',
+    copy('tower.stonePrompt'),
     2.6,
     0.6,
-    'Gravestone',
-    'A small stone for a Pidgey. Someone leaves a fresh feather here every week.',
+    copy('tower.stoneName'),
+    copy('tower.pidgeyStoneText'),
     { reach: 1.2, h: 1.6 },
   );
   r.use(
-    'Read the stone',
+    copy('tower.stonePrompt'),
     -4.1,
     -1.3,
-    'Gravestone',
-    'For Growlithe, who waited at the gate each evening. “Good dog.”',
+    copy('tower.stoneName'),
+    copy('tower.growlitheStoneText'),
     { reach: 1.2, h: 1.6 },
   );
-  r.use('Read the stone', 4.1, 2.5, 'Gravestone', 'The name has worn away. The flowers are new.', {
+  r.use(copy('tower.stonePrompt'), 4.1, 2.5, copy('tower.stoneName'), copy('tower.wornStoneText'), {
     reach: 1.2,
     h: 1.6,
   });
   r.use(
-    'Read the stone',
+    copy('tower.stonePrompt'),
     5.6,
     0.6,
-    'Gravestone',
-    'A sprig of lavender rests on the stone.',
+    copy('tower.stoneName'),
+    copy('tower.lavenderStoneText'),
     { reach: 1.2, h: 1.6 },
   );
   r.use(
-    'Read the memorial',
+    copy('tower.memorialPrompt'),
     0.9,
     -3.8,
-    'Memorial',
-    'In memory of every Pokémon that walked beside us. — The people of Lavender Town.',
+    copy('tower.memorialName'),
+    copy('tower.memorialText'),
     { h: 2.8 },
   );
-  r.stairs('Go upstairs to 2F · east', 6.1, -2.7, 2, [6.05,-1.85], { h: 2.6, announce:true });
+  r.stairs(copy('tower.stairsUp'), 6.1, -2.7, 2, [6.05,-1.85], { h: 2.6, announce:true });
 
   const obj = r.build();
   obj.userData.towerFloor = 1;
