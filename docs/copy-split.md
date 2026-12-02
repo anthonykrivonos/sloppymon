@@ -197,5 +197,6 @@ Agree the shape of the data with D before changing what `v.name`, `v.label` or `
 | **27 files** | **506** | **130** | **62** |
 
 `index.html` (list D) is not scanned by the lint: its `<title>`, description, canvas aria-label,
-boot line and `<noscript>` text are five more strings. The tab title is already set from
+boot line and `<noscript>` text are five more strings (now tokens filled by the build, with the
+loading screen: docs/LOADING-SCREEN.md). The tab title is already set from
 `term('sloppymon')` when the game starts.

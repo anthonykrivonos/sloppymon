@@ -23,7 +23,7 @@ src/locales/names/index.js         the display lookups (speciesName, personName,
 | Area | Holds | Files |
 | --- | --- | --- |
 | `names` | the rename surface: species, moves, types, statuses, temperaments, items, badges, people, trainerClasses, trainers, places, terms | `copy.en.json`, `ids.json` |
-| `ui` | menus, options, HUD, control hints, prompts, title/boot/opening screens, notebook, specimen viewer, map, credits, aria-labels | `copy.en.json` |
+| `ui` | menus, options, HUD, control hints, prompts, title/boot/opening screens, notebook, specimen viewer, map, credits, aria-labels | `copy.en.json`, `dex.en.json`, `boot.en.json` (the loading screen, docs/LOADING-SCREEN.md) |
 | `battle` | battle messages, move and effect text, capture, evolution, experience, the battle-entry slate, the Center treatment | `copy.en.json` |
 | `story` | scripted scenes and quests | `copy.en.json` (scenes), `quests.en.json` (the rules' quest and service text) |
 | `world` | town and interior dialogue, trainer lines, signs, inscriptions, room and object labels, shop talk | `copy.en.json` (outdoors), `interiors.en.json`, `gyms.en.json` |
@@ -159,9 +159,10 @@ fine. `tests/rename-proof.test.js` says so if one does.
   badge's own word; `badges.boulderBadge` is the full name built from it).
 - **A place:** the stem `places.pallet` renames `Pallet Town` and every sentence that nests it;
   `places.monTower` renames the tower and its seven floor labels.
-- **The brand:** `terms.sloppymon` (title, tab title, credits, aria-labels). The title logo is an
-  image (`src/ui/brand-logo.js`) and `index.html` still carries the word in its static shell
-  (`<title>`, the description, the boot line): change those by hand until list D converts them.
+- **The brand:** `terms.sloppymon` (title, tab title, credits, aria-labels, and the static page,
+  whose words are filled in by the build). Two pictures spell it and are changed by hand: the
+  title logo (`src/ui/brand-logo.js`) and the pixel wordmark of the loading screen (`LETTERS`
+  and `WORD` in `src/boot-scene.js`).
   The same key is the word for a creature wherever a message nests it.
 
 - **A name in capitals:** where a sentence letters a name in capitals it nests a `…Caps` entry
