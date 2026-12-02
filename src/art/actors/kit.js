@@ -2283,7 +2283,7 @@ export function buildActor(kind, name, build, detail = 1, like = null) {
   const box = new THREE.Box3().setFromObject(root, true),
     height = result.h || 1,
     s = height / Math.max(0.01, box.max.y - box.min.y);
-  // The stature is the height of the body standing naturally, as a Pokédex measures it: up to
+  // The stature is the height of the body standing naturally, as a Sloppydex measures it: up to
   // the top of the head, ears, horn or crest, but without raised arms or claws, wings, tails,
   // or anything marked `aside`.
   let top = -Infinity;

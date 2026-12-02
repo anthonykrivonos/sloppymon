@@ -1,5 +1,5 @@
 // What the battle effects share: the pictures a sprite can be and the ways it can lie, the forms
-// of a solid piece, the measures of the Poké Ball, and small sums on points, which are [x, y, z].
+// of a solid piece, the measures of the Sloppy Ball, and small sums on points, which are [x, y, z].
 import { Color } from 'three';
 
 // The pictures a sprite can be.
@@ -27,7 +27,7 @@ export const FACING = 0,
 export const ROCK = 0,
   CRYSTAL = 1;
 
-/** The radius of the Poké Ball in metres: larger than life, as the games draw it. */
+/** The radius of the Sloppy Ball in metres: larger than life, as the games draw it. */
 export const BALL = 0.13;
 /** How far above the middle of its target the open ball hangs while it draws the target in. */
 export const hoverAbove = (size) => 0.5 * size + 0.3;

@@ -9,7 +9,7 @@ import { towns, routes, bounds as kanto } from '../atlas.js';
 const WHITE = '#fffaf0',
   DARK = '#3a3f4c';
 
-/** The Poké Ball as a flat mark. put(colour, points, level) draws one convex shape. */
+/** The Sloppy Ball as a flat mark. put(colour, points, level) draws one convex shape. */
 export function ballMark(put, cx, cy, R, o = {}) {
   const line = o.line || DARK,
     top = o.top || '#e8483f',
@@ -26,7 +26,7 @@ export function ballMark(put, cx, cy, R, o = {}) {
   put(line, arc(cx, cy, R * 0.3, 0, TAU, 20), 2);
   put(o.button || bottom, arc(cx, cy, R * 0.19, 0, TAU, 20), 3);
 }
-/** A Poké Ball mark inlaid in the floor; the red half is the far one. */
+/** A Sloppy Ball mark inlaid in the floor; the red half is the far one. */
 export function floorBall(r, x, z, R, o = {}) {
   ballMark(
     (c, pts, l) =>
@@ -43,7 +43,7 @@ export function floorBall(r, x, z, R, o = {}) {
     },
   );
 }
-/** A Poké Ball mark on a wall that faces south. */
+/** A Sloppy Ball mark on a wall that faces south. */
 export function wallBall(r, x, y, z, R, o = {}) {
   ballMark((c, pts, l) => r.wall(ink(c, 'south'), pts, z + l * 0.002, { m: o.m }), x, y, R, o);
 }
@@ -753,7 +753,7 @@ export function sconce(r, x, y, z, o = {}) {
   r.glow(ink(o.col || '#ffe2a8', 'raw'), x, y + 0.05, z + 0.02, o.r || 0.9, { k: o.k ?? 0.22 });
 }
 /**
- * The Pokémon storage PC: a terminal with a bright screen. It faces south unless turned.
+ * The SloppyMon storage PC: a terminal with a bright screen. It faces south unless turned.
  * o: body, trim, screen colours.
  */
 export function terminal(r, x, z, o = {}) {
@@ -998,7 +998,7 @@ export function carton(r, x, y, z, col, w = 0.16, h = 0.2, d = 0.1) {
   r.panel(dye('paper', col), x - w * 0.115, y + h * 0.575, w * 0.36, h * 0.045, front + 0.0005);
   r.rect(paper, x, z - d * 0.14, w * 0.93, d * 0.019, y + h + 0.0005);
 }
-/** A Poké Ball for a shelf: two halves and a dark belt, without the button. */
+/** A Sloppy Ball for a shelf: two halves and a dark belt, without the button. */
 export function shelfBall(r, x, y, z, R = 0.07, top = '#e8483f') {
   const lo = [
       [0, -1],

@@ -37,7 +37,7 @@ test('every line of a turn has a beat, in the same order and with the same words
   if (theirs) expect(theirs.own.hp).toBeLessThanOrEqual(mine.own.hp);
 });
 
-test('a knock-out is a beat of its own, and so is the next Pokémon a trainer sends', () => {
+test('a knock-out is a beat of its own, and so is the next SloppyMon a trainer sends', () => {
   registerTrainer({
     id: 'test-beats-lass',
     name: 'Lass Ada',
@@ -88,7 +88,7 @@ test('a thrown ball says whether it held and how often it rocked', () => {
   expect(rocks(0.99)).toBe(0);
 });
 
-test('a potion and a switch are beats, with the Pokémon they leave in front', () => {
+test('a potion and a switch are beats, with the SloppyMon they leave in front', () => {
   const game = ready('Pikachu', 20);
   game.party.push(createMonster('Pidgey', 18));
   game.bag.potions = 2;

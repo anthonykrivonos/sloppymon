@@ -2,7 +2,7 @@
 // under the two trainers. A hall is wider and taller than a room, because the battle camera
 // stands further back and, on a tall screen, looks much higher up the far wall.
 //
-// The stage (src/stage.js): the two Pokémon stand either side of the origin, the trainers behind
+// The stage (src/stage.js): the two SloppyMon stand either side of the origin, the trainers behind
 // them; the camera looks north from about (-0.8, 1.6, 5.8). So the middle is kept clear and
 // flat, and a hall is dressed along its far wall (z < -4.3) and out on its wings (|x| > 5.3).
 import { TAU, arc, roundRect } from './kit.js';

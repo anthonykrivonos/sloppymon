@@ -3,7 +3,7 @@
 import { Vector3 } from 'three';
 import { fieldActorTemplate } from './art/actors.js';
 
-// Pokédex heights in metres, in Pokédex order.
+// Sloppydex heights in metres, in Sloppydex order.
 const metres = Object.fromEntries(
   `Bulbasaur 0.7, Ivysaur 1, Venusaur 2, Charmander 0.6, Charmeleon 1.1, Charizard 1.7,
   Squirtle 0.5, Wartortle 1, Blastoise 1.6, Caterpie 0.3, Metapod 0.7, Butterfree 1.1,
@@ -52,7 +52,7 @@ const fieldPads = new Map(
 export const fieldRadius = (name) => fieldPads.get(key(name))?.[0] ?? 0.4;
 export const fieldCeiling = (name) => fieldPads.get(key(name))?.[1] ?? 1;
 
-/** The Pokédex height of a species in metres, or undefined for a name that is not in it. */
+/** The Sloppydex height of a species in metres, or undefined for a name that is not in it. */
 export const pokedexHeight = (name) =>
   Object.hasOwn(metres, key(name)) ? metres[key(name)] : undefined;
 export function yellowHeight(name) {

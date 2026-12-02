@@ -1,6 +1,6 @@
 import { createDaylight } from './render/light.js';
 
-/** The Pokédex backdrop can be transparent, but its subjects still see the real midday sky. */
+/** The Sloppydex backdrop can be transparent, but its subjects still see the real midday sky. */
 export function lightSpecimen(scene) {
   const background = scene.background,
     fog = scene.fog;

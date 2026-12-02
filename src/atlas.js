@@ -627,7 +627,7 @@ function build(
     });
 }
 function npc(id, name, role, x, z, rot = 0, text = null, species, fight) {
-  // With `species`, the townsperson is a Pokémon: it stands at its canon size and keeps still.
+  // With `species`, the townsperson is a SloppyMon: it stands at its canon size and keeps still.
   // With `fight` = { team, payout, after }, the person is a trainer who can be challenged once:
   // `text` is said before the fight and `after` once it is won.
   people.push({

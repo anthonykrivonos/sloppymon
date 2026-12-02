@@ -72,8 +72,8 @@ On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each 
   reaches the doormat, the person inside, anyone else in the room and everything in it that can
   be used. Room geometry is sound and within its drawing budget.
 - **Models.** Every species and trainer builds with finite, grounded geometry and animates without
-  moving its root. Every species has its own Pokédex number.
-- **Pokédex sizes.** `tests/scale.test.js` compares all 151 names to the English Yellow
+  moving its root. Every species has its own Sloppydex number.
+- **Sloppydex sizes.** `tests/scale.test.js` compares all 151 names to the English Yellow
   display and independently measures neutral skin/tapes at the five shipping mesh levels.
   `tests/duel-size.test.js` checks physical scale, spacing, effect anchors and frusta in battle.
   [Measurement conventions, scope and limits](docs/YELLOW-SIZES.md).
@@ -97,12 +97,12 @@ The `/` page plays these ten checkpoints in the production build, with WebGL 2:
 1. Draw the live 3D title and start a new journey.
 2. Play from the upstairs bedroom through Oak’s grass capture, Blue taking Eevee, Oak’s gift and the compulsory laboratory battle.
 3. Walk Route 1 on the movement keys, enter the Viridian Mart, collect the parcel, leave by the mat.
-4. Be refused travel to an unvisited town; return to Pallet by the map and receive the Pokédex.
+4. Be refused travel to an unvisited town; return to Pallet by the map and receive the Sloppydex.
 5. Open the party, inspect Pikachu's 3D model, enter and leave photo mode, reload and continue.
-6. Walk up to a visible wild Pokémon, enter battle, reload into the same fight, and escape.
-7. Catch a wild Pokémon through the battle interface, deposit it and withdraw it. The catch uses a
+6. Walk up to a visible wild SloppyMon, enter battle, reload into the same fight, and escape.
+7. Catch a wild SloppyMon through the battle interface, deposit it and withdraw it. The catch uses a
    fixed lucky roll so that it always succeeds.
-8. From a save staged at Pewter Gym's door: walk in, beat both of Brock's Pokémon, receive the badge.
+8. From a save staged at Pewter Gym's door: walk in, beat both of Brock's SloppyMon, receive the badge.
 9. From a save staged in Mt. Moon: take the Helix Fossil, find it in the Bag’s Key Items, explicitly save, reload, travel to Cinnabar and revive Omanyte.
 10. At the Viridian Mart counter, select two Potions and check the quoted cost, the money spent and the inventory in the saved game.
 
@@ -118,7 +118,7 @@ After a production build, choose a fresh unused loopback port (48000–65535): `
 
 On a disposable QA origin, `/?release&services&stepped` exercises all four tunnel crossings, their return doors and reloads, plus Route 5 check-in, training by walking, pickup, a refused save, a damaged primary and a stale second session. A captured resident keeps its temperament through Day Care; the Hall record must remain the team actually inducted. Append `&standalone` for the self-contained HTML served over loopback. Touch coordinates are emulated, not a physical-device test.
 
-The Wildlife notebook credits sustained, on-camera behaviour, not captures, party contents or an initial temperament roll. Speak to Oak in Pallet with four distinct field notes and a Pokédex to file the survey. Loading a legacy save never backfills notes. The signed sheet is cosmetic and repeat-safe.
+The Wildlife notebook credits sustained, on-camera behaviour, not captures, party contents or an initial temperament roll. Speak to Oak in Pallet with four distinct field notes and a Sloppydex to file the survey. Loading a legacy save never backfills notes. The signed sheet is cosmetic and repeat-safe.
 
 ## Individual wild behaviour and ground cover
 

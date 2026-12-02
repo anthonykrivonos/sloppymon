@@ -49,7 +49,7 @@ export function lockGameSurface(game) {
       finger = point.identifier;
       lastY = point.clientY;
       // Do not chain or rubber-band at either boundary. If the nearest list cannot scroll,
-      // a containing sheet can still handle one finger (e.g. a short Pokédex ledger).
+      // a containing sheet can still handle one finger (e.g. a short Sloppydex ledger).
       for (let s = scroller(e.target); s && game.contains(s); s = scroller(s.parentElement)) {
         const max = s.scrollHeight - s.clientHeight;
         if (

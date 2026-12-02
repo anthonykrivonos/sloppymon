@@ -1,5 +1,5 @@
 // The plan of every settlement: its buildings, streets, street furniture and townspeople.
-// Each town follows its plan in Pokémon Yellow: the same buildings in the same places relative
+// Each town follows its plan in Yellow: the same buildings in the same places relative
 // to each other, the same squares, fences and gardens. Positions are metres from the town's
 // centre: east is +dx, south is +dz. Every door faces south, as in the games. src/atlas.js reads
 // these plans and adds the path to each door, the level ground under each building and the
@@ -26,7 +26,7 @@
 // share one sheet; exhibits can have their own readable plaques without another draw per label.
 // A local person has { id, name, role, dx, dz, rot, text }. A trainer also has a team and an
 // after-win line. The wayfarers below use world x,z instead; their ids are permanent save keys.
-// With `species: 'Chansey'` it is a Pokémon on show instead: `text` says what it does.
+// With `species: 'Chansey'` it is a SloppyMon on show instead: `text` says what it does.
 // A turn of 0 faces south, towards the usual camera; half a turn (3.14) faces north.
 
 import { copy } from './locales/world/index.js';
@@ -248,7 +248,7 @@ export const plans = {
   },
   // Viridian City. The road from Pallet runs north through the middle and on to the forest; the
   // road to the League leaves west. Everything stands east of the main street, as in the game:
-  // the Pokémon Center first, the Mart across the wide street, the Trainer School and a house
+  // the SloppyMon Center first, the Mart across the wide street, the Trainer School and a house
   // up the road, and the Gym alone in the north-east corner. West of the street are the fenced
   // wood and, in the south-west, the pond lot.
   viridian: {
@@ -299,7 +299,7 @@ export const plans = {
       [-17.3, 3.9, -9.5, 3.4, 1.35],
       // Bare ground under the basin keeps the lawn from growing through the water.
       [-11.6, 8, -7.4, 8, 2.85],
-      // The small square before the Pokémon Center, the first thing seen from Route 1.
+      // The small square before the SloppyMon Center, the first thing seen from Route 1.
       [3.4, 17.4, 14.6, 17.4, 2.2],
     ],
     props: [
@@ -429,7 +429,7 @@ export const plans = {
   },
   // Pewter City. The road from the forest comes up from the south to the crossing; Route 3 leaves
   // east. The Museum stands at the top of the north street, the Gym and the Mart face each other
-  // across it, the Pokémon Center is south-west behind a row of trees, and the fenced garden
+  // across it, the SloppyMon Center is south-west behind a row of trees, and the fenced garden
   // with the town sign fills the south-east. One house in the north-east, one in the south-west.
   pewter: {
     r: 27,
@@ -506,7 +506,7 @@ export const plans = {
         [8.6, 17.6, 0.8, 3],
         [13.2, 17.4, 0.85, 5.5],
       ]),
-      // The row of trees between the Gym street and the Pokémon Center.
+      // The row of trees between the Gym street and the SloppyMon Center.
       ...each('oak', [
         [-20.6, 4.5, 0.85, 0.3],
         [-16.6, 4.3, 0.9, 1.9],
@@ -593,7 +593,7 @@ export const plans = {
     ],
   },
   // Cerulean City. Four roads meet at the crossing: Nugget Bridge to the north, Mt. Moon to the
-  // west, Saffron to the south, Rock Tunnel to the east. North-west of it stand the Pokémon
+  // west, Saffron to the south, Rock Tunnel to the east. North-west of it stand the SloppyMon
   // Center and the plant keeper's house; north-east the Gym and the house Team Rocket broke
   // into; along the south the Bike Shop, a house and the Mart in a row, with the long row of
   // trees behind them; the badge collector lives out west.
@@ -830,7 +830,7 @@ export const plans = {
   },
   // Vermilion City. The road from Saffron comes in at the north; Route 11 leaves east; the main
   // street runs on south to the rope gate and the pier of the S.S. Anne. In the north row the
-  // Pokémon Center and the fishing guru's house; in the middle row the Fan Club and the trade
+  // SloppyMon Center and the fishing guru's house; in the middle row the Fan Club and the trade
   // house west of the street and the Mart east of it; by the water the Gym in the south-west
   // behind its small tree and the Pidgey house in the south-east. North-east, the fenced lot
   // where a Machop stamps the ground flat. The streets and the quay are bare, trodden ground.
@@ -1026,7 +1026,7 @@ export const plans = {
   },
   // Celadon City. One broad avenue runs through it from Route 16 in the west to Route 7 in the
   // east. Along its north side stand the Department Store, the Celadon Mansion, a house and the
-  // Pokémon Center. South of it lie the pond, the Game Corner with the prize exchange beside it
+  // SloppyMon Center. South of it lie the pond, the Game Corner with the prize exchange beside it
   // and the Mart; the Gym is in the south-west behind its small tree. Along the south road the
   // diner is west of the chief’s house, and the hotel east of it, as on the Yellow map.
   celadon: {
@@ -1283,7 +1283,7 @@ export const plans = {
   // the north-west, Route 15 in from the east, and the Safari Zone road leaves north past the
   // warden's gate. The public zoo has three walks: the town pens, the western shore and nursery,
   // and the Slowpoke marsh on the Safari approach. Every exhibit has its own board. The Gym is
-  // north-west of the crossing, where Route 18 arrives; the Pokémon Center faces the landing on
+  // north-west of the crossing, where Route 18 arrives; the SloppyMon Center faces the landing on
   // the southern point; the Mart has the dry lot on the eastern shore, because the west is beach.
   fuchsia: {
     r: 34.2,
@@ -1317,7 +1317,7 @@ export const plans = {
     streets: [
       [0, 0, 1, 16, 2.6],
       [0, -16.5, 0, 0, 2.3],
-      // The visitors' walk along the zoo, and the alley between the Pokémon Center and the Mart.
+      // The visitors' walk along the zoo, and the alley between the SloppyMon Center and the Mart.
       [0, -8.1, 20.5, -8.1, 1.9],
       [13.8, 5.55, 13.8, -3.4, 0.9],
       [-6, 10.2, 0.65, 10.3, 0.92],
@@ -1547,7 +1547,7 @@ export const plans = {
   // south, Route 7 from the west, Route 8 from the east, each through a gap in the city rail
   // with a guard beside it. Silph Co. and the Mart face the avenue at the crossing; the Fighting
   // Dojo and the Gym stand side by side in the north-east; Copycat's house is in the north-west;
-  // the Pokémon Center is south-west and Mr. Psychic's house south-east. The heart of the city is
+  // the SloppyMon Center is south-west and Mr. Psychic's house south-east. The heart of the city is
   // paved along the two avenues; planted verges separate the quieter side streets from them.
   saffron: {
     r: 31,
@@ -1806,8 +1806,8 @@ export const plans = {
     ],
   },
   // Lavender Town. Rock Tunnel's road comes down from the north, Route 8 in from the west, and
-  // the road to Silence Bridge leaves south. The Pokémon Tower fills the north-east with its
-  // bell before the door; the Pokémon Center is north-west; Mr. Fuji's house stands in the
+  // the road to Silence Bridge leaves south. The SloppyMon Tower fills the north-east with its
+  // bell before the door; the SloppyMon Center is north-west; Mr. Fuji's house stands in the
   // middle with the Mart south of it; the Name Rater and the Cubone house are in the south-west.
   lavender: {
     r: 29,
@@ -1985,8 +1985,8 @@ export const plans = {
     ],
   },
   // Cinnabar Island. The sea lanes from Pallet and Seafoam land on the north shore and the ferry
-  // leaves from the south. The burned Pokémon Mansion is north-west and the Gym north-east of the
-  // island square; along the south side stand the Pokémon Lab, the Pokémon Center and the Mart,
+  // leaves from the south. The burned SloppyMon Mansion is north-west and the Gym north-east of the
+  // island square; along the south side stand the SloppyMon Lab, the SloppyMon Center and the Mart,
   // west to east, as in the game.
   cinnabar: {
     buildings: [
@@ -2095,7 +2095,7 @@ export const plans = {
     ],
   },
   // Indigo Plateau. Victory Road climbs to the foot of one long approach, lined with statues and
-  // low terrace rails as in the game; the League stands alone at its head, with its Pokémon
+  // low terrace rails as in the game; the League stands alone at its head, with its SloppyMon
   // Center beside the way up.
   indigo: {
     buildings: [
@@ -2185,7 +2185,7 @@ const wayfarer = (id, name, role, [x, z, rot], team, text, after) => ({
   after,
 });
 export const wayfarers = [
-  // Route 1 • the first practice partners, after Oak entrusts Red with a Pokédex.
+  // Route 1 • the first practice partners, after Oak entrusts Red with a Sloppydex.
   wayfarer(
     'trail-01-pip',
     'Bug Catcher Pip',

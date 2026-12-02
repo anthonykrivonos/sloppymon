@@ -331,7 +331,7 @@ test('save, recovery and music-pack messages come from the system catalog', () =
 });
 
 test('no franchise word is typed out in the interface: each comes from the names catalog', () => {
-  // The catalogs of this list, the static page and the style sheets hold no literal "Poké…",
+  // The catalogs of this list, the static page and the style sheets hold no literal "Sloppy…",
   // "Sloppydex" or "SloppyMon" in any case: outside a $t(names:…) reference there is none.
   // tools/scan-franchise-d.js reads every string literal of this list's source files, its style
   // sheets, index.html and its catalog values: nothing but internal IDs holds the word.

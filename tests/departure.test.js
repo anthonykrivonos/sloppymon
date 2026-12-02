@@ -4,7 +4,7 @@ import { fieldActorTemplate, makeCreature, makePerson } from '../src/art/actors.
 import { departureModels, prepareDeparture } from '../src/render/departure.js';
 import { sceneryMaterial } from '../src/render/surfaces.js';
 
-test('regional loading plans the actual residents and LODs, not the town name or the whole Pokédex', () => {
+test('regional loading plans the actual residents and LODs, not the town name or the whole Sloppydex', () => {
   const w = {
     npcs: [
       { role: 'lass', x: 0, z: 0 },

@@ -401,7 +401,7 @@
 .pk-more span {
   animation: pk-bob 0.8s ease-in-out infinite;
 }
-/* A counter service (the Pokémon Center) is the same text window with the ordinary choice
+/* A counter service (the SloppyMon Center) is the same text window with the ordinary choice
    window stacked above its right-hand end. Both are flow boxes in one column: rows can never
    lie over the words, and the status line stays where it was when the rows come and go. */
 .pk-talk.pk-service {

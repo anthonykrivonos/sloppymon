@@ -170,7 +170,7 @@ const MART = {
 };
 const person = ([role, name, text], x, z, rot) => ({ name, role, x, z, rot, text });
 
-/** The two trainers resting in a town's Pokémon Center. */
+/** The two trainers resting in a town's SloppyMon Center. */
 export function centerGuests(town, shop = false) {
   const pair = CENTER[town] || CENTER.viridian;
   // Where the League's Center has its shop counter, the second trainer waits by the door.
@@ -179,7 +179,7 @@ export function centerGuests(town, shop = false) {
     shop ? person(pair[1], 3.9, 2.9, -0.7) : person(pair[1], 5.25, 1.0, -PI / 2),
   ];
 }
-/** The shopper in a town's Poké Mart. */
+/** The shopper in a town's Sloppy Mart. */
 export function martGuests(town) {
   return [person(MART[town] || MART.viridian, 0.6, -2.95, PI)];
 }

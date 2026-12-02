@@ -1,6 +1,6 @@
 // The halls of fights in every other room. Silph Co. has its own, for Jessie and James; any
 // other building gets a hall in the colours and with a few of the things of its room, so that a
-// fight which starts in the Pokémon Tower is not fought in a gym.
+// fight which starts in the SloppyMon Tower is not fought in a gym.
 import { PI, TAU, arc, roundRect } from './kit.js';
 import { FLOOR, ink, planks } from './shell.js';
 import { hallShell, field, rings, bag, HW } from './hallkit.js';

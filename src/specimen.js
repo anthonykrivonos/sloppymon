@@ -32,7 +32,7 @@ const notes = {
   Snorlax: () => copy('specimen.noteSnorlax'),
   Mewtwo: () => copy('specimen.noteMewtwo'),
 };
-/** National Pokédex number, 1–151; 0 for a name outside the Kanto register. */
+/** National Sloppydex number, 1–151; 0 for a name outside the Kanto register. */
 export const registerNumber = (s) =>
   ordered.findIndex(
     (k) =>
@@ -69,7 +69,7 @@ export class Specimens {
       this.renderer.setClearColor(0, 0);
       // The same picture settings as the game, so a model has the colours it has in the field.
       setupPicture(this.renderer);
-      warmSurfaces(this.renderer); // the Pokédex viewer has its own WebGL context
+      warmSurfaces(this.renderer); // the Sloppydex viewer has its own WebGL context
       this.renderer.shadowMap.enabled = false;
       this.scene = new T.Scene();
       lightSpecimen(this.scene);

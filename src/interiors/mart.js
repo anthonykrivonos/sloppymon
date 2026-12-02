@@ -1,4 +1,4 @@
-// The Poké Mart: the blue counter in the far left corner with the clerk behind it, walls of
+// The Sloppy Mart: the blue counter in the far left corner with the clerk behind it, walls of
 // goods, a drinks cooler and two aisles of shelves.
 import { Room, PI, TAU, arc, outline, dice, sheer } from './kit.js';
 import { shell, tiles, ink } from './shell.js';
@@ -231,7 +231,7 @@ function sign(r, x, y, z, R) {
   });
 }
 
-/** The room of every Poké Mart. */
+/** The room of every Sloppy Mart. */
 export function mart() {
   const r = new Room(),
     north = -4.4,

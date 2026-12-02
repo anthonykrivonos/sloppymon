@@ -1,5 +1,5 @@
-// The rooms behind Kanto's doors. Each kind of building is the room it is in Pokémon Yellow:
-// a Pokémon Center, a Poké Mart, Oak's lab, a gym with its own trial. A room is a set seen from
+// The rooms behind Kanto's doors. Each kind of building is the room it is in Yellow:
+// a SloppyMon Center, a Sloppy Mart, Oak's lab, a gym with its own trial. A room is a set seen from
 // the open south side: floor at y = 0, three walls, the door mat in the middle of the south
 // edge. The builder and the furniture live in src/interiors/.
 import { buildings } from './atlas.js';

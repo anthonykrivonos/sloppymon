@@ -1,4 +1,4 @@
-// Pokémon Tower in Lavender: rows of graves either side of a carpet, mist over the floor, a
+// SloppyMon Tower in Lavender: rows of graves either side of a carpet, mist over the floor, a
 // window of coloured glass above the memorial, candles, and the stairs up in the corner.
 // Preserve the existing import path for room inspectors. The floor factory runs only on demand.
 export { towerFloor } from './tower-upper.js';
@@ -136,7 +136,7 @@ export function wisp(r, x, y, z, o = {}) {
   r.glow(ink('#a47cff', 'raw'), x, y + 0.3, z + 0.1, 1.4, { k: 0.3, m: 'halo:flame' });
 }
 
-/** Pokémon Tower. */
+/** SloppyMon Tower. */
 export function tower() {
   const r = new Room(),
     north = -5.3,

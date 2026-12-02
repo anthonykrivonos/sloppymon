@@ -31,7 +31,7 @@ Press **Run private route checks**. Copy each report before starting the next on
 
 ## Independent manual route / required observations
 
-1. Start outside the Tower. Before rescuing anyone, visit the Volunteer Pokémon House. The volunteer speaks, Fuji is absent, and no Flute is awarded.
+1. Start outside the Tower. Before rescuing anyone, visit the Volunteer SloppyMon House. The volunteer speaks, Fuji is absent, and no Flute is awarded.
 2. Enter the Tower at the south doormat. Record one player-camera view on each floor. Confirm both the legibility of the floor numeral/stair prompt and that the geometry/landmark changes; a UI label alone does not pass. Inspect at least one 1F mourner and the memorial. Take the **east** stair up, then immediately back to the same side on 1F.
 3. Re-enter **2F**. Approach Blue or speak to him, win or deliberately lose and retry. Fresh battle: Fearow 25 first, Eevee 25 last. Correct middle pair for the two early results. No old lab credit, badge or Flute changes. Reload in the battle and again after the win; Blue must not fight twice. Continue **west**.
 4. On **3F** cross a Channeler’s sight lane; fight using an actual move, talk again after victory, and leave/re-enter. Confirm no rematch or duplicate money and no fight through a solid headstone. Climb **east**. At **4F** compare the flower stands and warm gallery with 3F, then go back to 3F once using the same stair. Return to 4F and climb **west**.

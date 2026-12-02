@@ -39,7 +39,7 @@ import {
   clear,
 } from './effect-kit.js';
 
-/** The kinds play() knows: the fifteen types, then the ball and what happens to a Pokémon. */
+/** The kinds play() knows: the fifteen types, then the ball and what happens to a SloppyMon. */
 export const effectKinds = [
   'normal',
   'fire',
@@ -1381,7 +1381,7 @@ export const recipes = {
       });
     ring(e, rest, 0.1, 0.42, '#fff3b8', click, { life: 0.22, thick: 0.1 });
   },
-  // A Pokémon comes out of its ball in a burst of light.
+  // A SloppyMon comes out of its ball in a burst of light.
   send(e) {
     const S = e.size,
       foot = [e.B[0], e.floor + 0.04, e.B[2]];
@@ -1424,7 +1424,7 @@ export const recipes = {
     // the red of the ball's own light
     twinkles(e, e.B, 0.5 * S, 5, '#ff8a94', 0, { rise: 0.4, life: 0.4, over: 0.2 * e.D });
   },
-  // A Pokémon that can fight no more sinks away.
+  // A SloppyMon that can fight no more sinks away.
   faint(e) {
     const S = e.size,
       foot = [e.B[0], e.floor + 0.04, e.B[2]],

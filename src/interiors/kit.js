@@ -343,7 +343,7 @@ export class Room {
   /**
    * Someone else in the room. who: a trainer role ('lass', 'sailor' …) or, with a capital, a
    * species ('Chansey'). They face south unless turned; text is what they say, or what looking
-   * at the Pokémon tells.
+   * at the SloppyMon tells.
    */
   company(name, who, x, z, rot, text, castSlot) {
     const [px, pz, turn] = this.spotAt(x, z, rot || 0),

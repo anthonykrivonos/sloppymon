@@ -10,7 +10,7 @@ The face, hair and clothing have separate distance meshes. Face and hair maps ar
 
 ## Source assets and license
 
-All imported model/texture inputs are MakeHuman system assets under **CC0 1.0**, not extracted Pokémon models. Red's angles, proportions, wardrobe, hairline and the fit to the game's animation are adaptations. No identity or participation by an actual performer is asserted.
+All imported model/texture inputs are MakeHuman system assets under **CC0 1.0**, not extracted SloppyMon models. Red's angles, proportions, wardrobe, hairline and the fit to the game's animation are adaptations. No identity or participation by an actual performer is asserted.
 
 - [HM08 base, eye mesh / fitting weights, brown eye map, and expression and body targets](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data). [Asset license at the pinned revision](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md).
 - [Official CC0 system pack and per-asset listing](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html): `skins/young_asian_male/young_lightskinned_male_diffuse3.png`, `eyebrows/eyebrow001/`, `hair/short02/`. Only the used head/ear/oral UV islands are included. [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/).

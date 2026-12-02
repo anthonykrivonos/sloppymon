@@ -100,7 +100,7 @@ export function createMonster(species, level = 5, palletPartner = false) {
 export const STORY_FLAGS = Object.freeze({
   ...hideoutFlags,
   parcel: false,
-  dex: false, // Carrying Oak’s parcel / delivered and registered the Pokédex.
+  dex: false, // Carrying Oak’s parcel / delivered and registered the Sloppydex.
   blue: false,
   blueRoute22: false, // Optional rival wins affect Blue’s Champion team.
   jessie: false, // Existing Mt. Moon / Silph encounter; not the Tower duo.

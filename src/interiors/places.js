@@ -269,7 +269,7 @@ export function dojo() {
   return room(r, { x: 3.1, z: -3.2 }, hw, north);
 }
 
-/** Celadon Mansion: tea with the old lady and her Pokémon. */
+/** Celadon Mansion: tea with the old lady and her SloppyMon. */
 export function teaMansion(b, floor = 1) {
   if (floor > 1) return mansionUpstairs(floor);
   const r = new Room(),
@@ -427,7 +427,7 @@ export function teaMansion(b, floor = 1) {
   return room(r, { x: -1.4, z: -1.0 }, hw, north);
 }
 
-/** The Pokémon Laboratory on Cinnabar: where fossils are read before they are woken. */
+/** The SloppyMon Laboratory on Cinnabar: where fossils are read before they are woken. */
 export function pokeLab() {
   const r = new Room(),
     north = -5.3,
@@ -1247,7 +1247,7 @@ export function guru(b) {
 }
 
 // The upper floors of Celadon Mansion: 2 the studio of those who make games, 3 the room on the
-// roof, where a Poké Ball waits on the table.
+// roof, where a Sloppy Ball waits on the table.
 function mansionUpstairs(n) {
   const r = new Room(),
     north = -4.4,

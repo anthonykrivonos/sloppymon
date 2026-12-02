@@ -766,7 +766,7 @@ function garden() {
 }
 
 export { doll };
-// A poster of a Pokémon's face on the far wall.
+// A poster of a SloppyMon's face on the far wall.
 export function poster(r, x, y, z, kind) {
   const bg = { pikachu: '#bfe6ff', clefairy: '#fff0c4', jigglypuff: '#d9f2d0', seel: '#ffd0d9' }[
       kind
@@ -1042,7 +1042,7 @@ function memories() {
   r.solid(0, north + 0.28, 3.0, 0.56);
   windowN(r, -3.0, 1.95, 1.1, 1.05, { z: north, curtain: '#b79be0', bars: 2 });
   bookcase(r, 3.2, north + 0.23, 1.7, 1.95, { wood: WOOD, seed: 21 });
-  // beds and bowls for the Pokémon that live here, toys on the rugs
+  // beds and bowls for the SloppyMon that live here, toys on the rugs
   roundRug(r, -2.4, 0.4, 1.5, ['#9a7fc9', '#efe6fb', '#c9b4ea'], { radii: [0.84, 0.48] });
   petBed(r, -2.9, -0.4, '#f7b9c4');
   petBed(r, -2.0, 1.5, '#b9d9f7', 0.85);

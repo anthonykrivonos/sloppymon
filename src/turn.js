@@ -12,7 +12,7 @@ export const ballLands = () => BALL.fly + BALL.release;
 export const breakout = (shakes) => (ROCK_FROM + ROCK_EACH * shakes) * BALL.shut;
 // The trainer's command is separate from the named move's wind-up, flight and recovery.
 export const STRIKE = Object.freeze({ command: 0.27, lasts: 0.39, lands: 0.195 }); // legacy anonymous beats only
-/** A wild Pokémon needs no command. A trainer points before their partner moves. */
+/** A wild SloppyMon needs no command. A trainer points before their partner moves. */
 export const moveStarts = (beat) => (beat.side !== 'foe' || beat.trainer ? STRIKE.command : 0);
 
 const acting = {

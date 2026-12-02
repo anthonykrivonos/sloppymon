@@ -807,7 +807,7 @@ export const SHOP = {
 const CHALLENGERS = {};
 export const TRAINER_ID = /^[a-z0-9][a-z0-9:_-]{1,63}$/;
 /** Adds an ordinary trainer: { id, name, team: [[species, level], …], payout, role, gift }.
- * `role` is the model that stands opposite in the fight. `gift` is { species, level }: a Pokémon
+ * `role` is the model that stands opposite in the fight. `gift` is { species, level }: a SloppyMon
  * handed over once, when that trainer is first beaten. Naming the same id again replaces the
  * entry. */
 export function registerTrainer({ id, name, team, payout, role, gift } = {}) {

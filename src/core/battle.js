@@ -50,7 +50,7 @@ const statNames = {
   speed: () => copy('battle.statSpeed'),
 };
 // A turn is reported as lines of text. For a view that acts the turn out, each line may also say
-// what happened (a move, a faint, a Pokémon sent out, a thrown ball) and how both sides stood
+// what happened (a move, a faint, a SloppyMon sent out, a thrown ball) and how both sides stood
 // just after it. The rules never read these notes; they only write them.
 const notes = new WeakMap();
 const seen = (m) =>
@@ -408,7 +408,7 @@ function victory(state, b, lines) {
     if (t.flag) state.flags[t.flag] = true;
     if (t.challenger && !state.beaten.includes(t.id)) {
       state.beaten.push(t.id);
-      // Some hand over a Pokémon to whoever beats them, once.
+      // Some hand over a SloppyMon to whoever beats them, once.
       if (t.gift) {
         const mon = createMonster(t.gift.species, t.gift.level),
           where = joinParty(state, mon);

@@ -1,6 +1,6 @@
 # Optional local cue packs (version 1)
 
-The game needs no pack. Its built-in music is an original browser-edition stand-in, not the Game Boy music. Supply only audio you created and own, or have explicit permission to use in this way. Owning a cartridge, an album or a stream does not by itself license synchronization or redistribution. No Nintendo/Pokémon soundtrack, score, conversion, rip, sheet music or download is included or needed.
+The game needs no pack. Its built-in music is an original browser-edition stand-in, not the Game Boy music. Supply only audio you created and own, or have explicit permission to use in this way. Owning a cartridge, an album or a stream does not by itself license synchronization or redistribution. No Nintendo/SloppyMon soundtrack, score, conversion, rip, sheet music or download is included or needed.
 
 1. Make a plain JSON manifest and your own uncompressed PCM WAVs in one folder. Use the [complete list of canonical IDs and accepted aliases](yellow-cue-ids.tsv). A partial pack works; missing IDs use the stand-in.
 2. In **Options → Music source → Choose local cue pack**, select the JSON **and** the referenced WAVs together. Names must match, including case. In the resulting status, verify the number of loaded local cues. An invalid replacement leaves the previous pack alone. No form or network transfer occurs.

@@ -98,7 +98,7 @@ describe('the original Kanto register', () => {
       expect(s.dex.caught).toContain(evolved);
       expect(loaded(s)).toEqual(s);
     });
-  test('either Mt. Moon choice leaves the entire Pokédex attainable: Oak has the other museum fossil after the League', () => {
+  test('either Mt. Moon choice leaves the entire Sloppydex attainable: Oak has the other museum fossil after the League', () => {
     for (const [first, second] of [
       ['Omanyte', 'Kabuto'],
       ['Kabuto', 'Omanyte'],
@@ -234,7 +234,7 @@ describe('stationary expedition encounters', () => {
     expect(upgraded.flags.articuno).toBe(false);
     expect(interact(upgraded, 'legendary-articuno').started).toBe(true);
   });
-  test('Mew, originally an event Pokémon, can actually be found by a Champion at Oak’s existing lab', () => {
+  test('Mew, originally an event SloppyMon, can actually be found by a Champion at Oak’s existing lab', () => {
     const s = ready(8, true);
     expect(objective(s)).toMatch(/Oak/);
     expect(interact(s, 'oak').started).toBe(true);

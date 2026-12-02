@@ -551,7 +551,7 @@ function nearest(offered) {
         n,
         n.x,
         n.z,
-        // A Pokémon on show is looked at over the fence of its pen.
+        // A SloppyMon on show is looked at over the fence of its pen.
         n.species && !n.sleepFlag ? 4.2 : 2.8,
         () =>
           n.sleepFlag
@@ -598,7 +598,7 @@ const ferries = [
   { x: 70, z: 140, to: 'cinnabar' },
 ];
 const localPrompts = indexFieldPrompts(people, buildings, sites, props, ferries);
-// `toward` is where the opponent was met: a wild Pokémon, a trainer or a shrine. Outdoors the
+// `toward` is where the opponent was met: a wild SloppyMon, a trainer or a shrine. Outdoors the
 // fight is staged on that side of the player, in the world itself.
 function enterBattle(text, toward, fresh = true) {
   if (!game.battle) return;
@@ -736,7 +736,7 @@ function talk() {
     return v.team ? challenge(v, v.obj) : dialog(personName(v.name), v.text, !v.species && v.obj);
   }
   if (kind === 'spot') {
-    // A Pokémon Center's computer opens the storage boxes; anything else is read.
+    // A SloppyMon Center's computer opens the storage boxes; anything else is read.
     if (v.action === 'storage') return dispatch('storage-pc');
     if (v.action === 'floor') return changeFloor(v);
     return dialog(v.name ? displayName(v.name) : placeName(room.label), v.text); // names: mixed

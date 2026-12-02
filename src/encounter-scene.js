@@ -138,7 +138,7 @@ export class BattleView {
     this.shadows = [shadow(1.05), shadow(1.1)];
     // Everything that takes part in a fight hangs on one group. Indoors it stands in the hall
     // of this view's own scene; outdoors the world lends its scene and the group is set down
-    // where the player met the Pokémon, so the fight happens in the place itself.
+    // where the player met the SloppyMon, so the fight happens in the place itself.
     this.cast = new T.Group();
     this.scene.add(this.cast);
     this.field = null;
@@ -165,7 +165,7 @@ export class BattleView {
     this.redShadow.position.set(-3.1, 0.035, -1.64);
     this.cast.add(this.redShadow, this.trainerShadow);
   }
-  /** Puts a Pokémon on one side: `which` is 'a' for the player's, 'b' for the opponent's. */
+  /** Puts a SloppyMon on one side: `which` is 'a' for the player's, 'b' for the opponent's. */
   setActor(which, name, keepFrame = false) {
     if (this[which]?.userData.fieldName !== name) {
       if (this[which]) this.cast.remove(this[which]);
@@ -237,7 +237,7 @@ export class BattleView {
     }
     this.join(state);
   }
-  /** Puts the two Pokémon and the opposing trainer on the stage as the rules have them now:
+  /** Puts the two SloppyMon and the opposing trainer on the stage as the rules have them now:
    * at the start of a fight, and again after each turn has been acted out. */
   join(state) {
     const fresh = !this.active,
@@ -287,12 +287,12 @@ export class BattleView {
     this.b.visible = !this.down.b;
     this.won = false;
     this.active = true;
-    // A new fight opens with the Pokémon coming out; a wild one is simply there.
+    // A new fight opens with the SloppyMon coming out; a wild one is simply there.
     this.beat = fresh ? { kind: 'arrive', trainer: !!who, age: 0, done: {} } : null;
   }
   /**
    * Acts out one beat of a turn (see src/core/battle.js and src/turn.js): a move and how it
-   * came out, a fall, a Pokémon sent out, a switch, a thrown ball, a potion. The beat says how
+   * came out, a fall, a SloppyMon sent out, a switch, a thrown ball, a potion. The beat says how
    * both sides stand after it. { kind: 'cheer' } closes a fight that was won.
    */
   play(beat, clock = null) {
@@ -382,7 +382,7 @@ export class BattleView {
     this.a.rotation.y = Math.atan2(B.x - A.x, B.z - A.z);
     this.b.rotation.y = this.a.rotation.y + Math.PI;
     // Each side strikes when its move comes and reels when it is struck. Whoever was put down
-    // stays down, and the player's Pokémon jumps for joy over a win.
+    // stays down, and the player's SloppyMon jumps for joy over a win.
     const mood = {
       a: this.down.a ? 'faint' : this.won ? 'happy' : 'idle',
       b: this.down.b ? 'faint' : 'idle',

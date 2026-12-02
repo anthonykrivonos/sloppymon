@@ -372,7 +372,7 @@ export function fieldMaterial(
     low.value = narrowDevice() || device(r).soft ? 1 : 0;
     if (actor) cheap.value = low.value || noCoats() ? 1 : 0;
     if (vapour) {
-      // The HDR alpha is a material/focus tag, not opacity. The canvas used by the Pokédex,
+      // The HDR alpha is a material/focus tag, not opacity. The canvas used by the Sloppydex,
       // on the other hand, composites over a real DOM background and needs source-over alpha.
       mat.blendSrcAlpha = pictureTags.value ? T.ZeroFactor : T.OneFactor;
       mat.blendDstAlpha = pictureTags.value ? T.OneFactor : T.OneMinusSrcAlphaFactor;

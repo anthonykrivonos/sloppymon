@@ -2,7 +2,7 @@
 
 Every piece of English a player can read (and every accessible label) lives in JSON catalogs
 under `src/locales`. The game keeps its internal ID strings; what is shown is looked up. Renaming
-a Pokémon, a character, an item, a move, a place or the brand is a one-line edit in
+a SloppyMon, a character, an item, a move, a place or the brand is a one-line edit in
 `src/locales/names/copy.en.json`, and it shows up everywhere, including inside dialogue.
 
 English is the only language shipped. There is no language picker and nothing is fetched: the
@@ -66,7 +66,7 @@ them, and they never change. To show one, call its lookup from `src/locales/name
 | `statusName(id)`, `statusCode(id)` | status id | `sleep`, `SLP` |
 | `temperamentName(id)` | field temperament | `temperamentName('Curious')` |
 | `badgeName(id)`, `badgeShortName(id)` | badge ID | `Boulder Badge`, `Boulder` |
-| `personName(id)` | anyone who stands in the world or heads a text box: `name` of a person, cast member or trainer. A Pokémon standing in a room is labelled with its species ID and resolves to the species name. | `personName('Professor Oak')`, `personName('Bug Catcher Ashby')` |
+| `personName(id)` | anyone who stands in the world or heads a text box: `name` of a person, cast member or trainer. A SloppyMon standing in a room is labelled with its species ID and resolves to the species name. | `personName('Professor Oak')`, `personName('Bug Catcher Ashby')` |
 | `trainerClassName(id)` | trainer class | `trainerClassName('Bug Catcher')` |
 | `placeName(id)` | town, route, biome, building label, room label, site area | `placeName('Route 24 · Nugget Bridge')` |
 | `term(key)` | catalog key in `terms` | `term('sloppymon')`, `term('pokemon')`, `term('pokedex')` |
@@ -140,7 +140,7 @@ with no ID in the rules: `sloppymon`, `pokemon`, `pokeBall`, `pokedex`, `pokemon
 
 Edit the value, never the key, in `src/locales/names/copy.en.json`, then run `bun run check`.
 
-- **A Pokémon:** `species.pikachu`. Its ID stays `Pikachu` in saves and in the model lookup.
+- **A SloppyMon:** `species.pikachu`. Its ID stays `Pikachu` in saves and in the model lookup.
 - **A character:** `people.oak` renames Oak wherever he is mentioned, including `Professor Oak`
   and `Oak’s Laboratory`. A named trainer: `trainers.bugCatcherAshby`. A class:
   `trainerClasses.bugCatcher` (all Bug Catchers at once).
@@ -152,7 +152,7 @@ Edit the value, never the key, in `src/locales/names/copy.en.json`, then run `bu
 - **The brand:** `terms.sloppymon` (title, tab title, credits, aria-labels). The title logo is an
   image (`src/ui/brand-logo.js`) and `index.html` still carries the word in its static shell
   (`<title>`, the description, the boot line): change those by hand until list D converts them.
-  `terms.pokemon` renames the word “Pokémon” wherever a message nests it.
+  `terms.pokemon` renames the word “SloppyMon” wherever a message nests it.
 
 Tests that are about behaviour do not break on a rename. Tests that assert the English of a
 sentence do, on purpose: a rename is a deliberate rewording.
@@ -173,7 +173,7 @@ text that is not shown to the player, the QA tools under `tools/`, and the docs.
 3. Every name the rules and the world can produce (species, moves, badges, trainers, every
    person outdoors, every cast member and label of every floor of every building) resolves.
 4. Rename canary: with one species, person, move, item, place, badge and the brand overridden in
-   memory, the roster, the move list, the bag, the Trainer Card, the Pokédex list, a battle line
+   memory, the roster, the move list, the bag, the Trainer Card, the Sloppydex list, a battle line
    and a scripted line show the new names; IDs and `data-model` do not move; a save made before
    loads to the same state and is written back byte for byte.
 5. Inline-text lint (below): no new findings.

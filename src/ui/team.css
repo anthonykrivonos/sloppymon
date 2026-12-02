@@ -1,4 +1,4 @@
-/* Pokémon party, the Pokédex instrument and the League card have their own physical layouts. */
+/* SloppyMon party, the Sloppydex instrument and the League card have their own physical layouts. */
 .pk-body .pk-chip,
 .pk-tabs button {
   border: 2px solid var(--ink);

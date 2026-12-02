@@ -1,4 +1,4 @@
-// The Pokémon Mansion on Cinnabar: a ruin. Cracked walls, broken columns, a great stair with
+// The SloppyMon Mansion on Cinnabar: a ruin. Cracked walls, broken columns, a great stair with
 // steps missing, the statues with their secret switches, and the journals left on the tables.
 import { Room, PI, TAU, arc, dice } from './kit.js';
 import { shell, tiles, ink, FLOOR } from './shell.js';
@@ -150,7 +150,7 @@ export function ivy(r, x, z, h, seed, face) {
   }
 }
 
-/** The Pokémon Mansion. */
+/** The SloppyMon Mansion. */
 export function mansion() {
   const r = new Room(),
     north = -5.3,

@@ -1,5 +1,5 @@
 // What a move looks like in a fight: a forked bolt, a stream of flame, a jet and its splash,
-// leaves, shards of ice, thrown rocks … and the Poké Ball, a Pokémon coming out and going down.
+// leaves, shards of ice, thrown rocks … and the Sloppy Ball, a SloppyMon coming out and going down.
 //
 //   const fx = createEffects(stage);          stage: the Object3D the fight stands on
 //   fx.play('fire', { from, to, size, duration });
@@ -362,7 +362,7 @@ function pieceForms() {
   return g;
 }
 
-// ---- the Poké Ball ----------------------------------------------------------------------------
+// ---- the Sloppy Ball ----------------------------------------------------------------------------
 function ballMesh(uniforms) {
   const position = [],
     normal = [],
@@ -685,7 +685,7 @@ export function createEffects(parent) {
    *   duration   how long the game shows it, in seconds (0.39 for a move)
    * Optional: fromSize, the user's height (taken as the target's when left out); ground, the
    * height of the ground under the target (else 0.55 × size below its middle). For 'catch':
-   * shakes, how many times the ball rocks (0 to 3, else 3), and held: false when the Pokémon
+   * shakes, how many times the ball rocks (0 to 3, else 3), and held: false when the SloppyMon
    * breaks out after them, so the ball bursts open instead of clicking shut.
    */
   function play(kind, o = {}) {
@@ -804,7 +804,7 @@ export function createEffects(parent) {
     return e.enhanced ? EGRESS_LEAD : 0;
   }
 
-  // The Poké Ball is the one thing moved by hand, frame by frame.
+  // The Sloppy Ball is the one thing moved by hand, frame by frame.
   function moveBall() {
     const a = act,
       t = clock - a.t0,
@@ -845,7 +845,7 @@ export function createEffects(parent) {
     p.set(a.B[0] + roll * BALL, y, a.B[2]);
     rot.set(0, 0, -roll);
     uniforms.uOpen.value = open * 1.15;
-    // It lies shut a moment longer; or, when the Pokémon breaks out, it is gone in the burst.
+    // It lies shut a moment longer; or, when the SloppyMon breaks out, it is gone in the burst.
     const afterRelease = t - D * (ROCK_FROM + ROCK_EACH * a.shakes);
     if (a.drawRelease && afterRelease >= 0) {
       uniforms.uOpen.value = escapeLid(afterRelease);

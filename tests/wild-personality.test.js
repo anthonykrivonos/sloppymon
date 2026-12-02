@@ -97,7 +97,7 @@ test('a curious animal trails at a respectful distance; timid gives ground; calm
   expect(off(calm)).toBe(0);
   expect(c.notices).toHaveLength(0);
 });
-test('only one bold Pokémon pursues, Red can outrun it, no boundary overshoot or teleport through the leash', () => {
+test('only one bold SloppyMon pursues, Red can outrun it, no boundary overshoot or teleport through the leash', () => {
   const a = rat(),
     b = rat();
   b.baseZ += 0.5;

@@ -20,7 +20,7 @@ the lint and the tests use.
 name” are findings whose text contains a name that is in the names catalog and must therefore be
 written with `$t(names:…)`. “Take a value” are template strings with `${…}`, which become
 `{{value}}` messages. Two findings hide more than one message each: `src/ui/register.js` (list
-D) is one template with 151 Pokédex entries and their categories, and `src/moves/scores.js`
+D) is one template with 151 Sloppydex entries and their categories, and `src/moves/scores.js`
 (list C) is the 165 animation scores, already allowlisted because they are never shown in the
 game.
 

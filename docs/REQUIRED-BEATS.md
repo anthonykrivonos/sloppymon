@@ -22,7 +22,7 @@
 | Scene | Beats | While pending | When finished |
 |---|---|---|---|
 | Oak at the northern grass (`src/opening.js`), new journey and title preview | Oak's warning; Oak's throw and catch | The one control waits. Enter, Space, Z, E, Escape, X, Backspace, Tab and arrows do nothing. | The control moves to the next cut, then to the lab or the title. |
-| Pokémon Center (`src/center/`) | Handoff, placing, healing, returning, handover | Nothing in the window can be pressed. No key or pad button moves it. | ▼ (named Done) returns the party. |
+| SloppyMon Center (`src/center/`) | Handoff, placing, healing, returning, handover | Nothing in the window can be pressed. No key or pad button moves it. | ▼ (named Done) returns the party. |
 | Battle entrance (`src/presentation/battle-entry.js`) | Bars in, reading time, bars out | Leaves by itself. It has no control: no button, key, pad or pointer holds it, resumes it or ends it. | Closes itself. |
 | Send-out at the start of a fight (`arrive` in `src/encounter-scene.js`) | Ball release and light | A command chosen now is kept and played afterwards. | The kept command plays, once. |
 | A turn of a fight, including a thrown ball (`src/main.js` `fight`, `src/turn.js`) | Each move, faint, send-out, switch, item and ball | Keys are taken and do nothing. | The next command, or the report. |
@@ -36,7 +36,7 @@ Times come from the game's existing figures. `readSeconds` in `src/turn.js` is t
 | Where | What was removed |
 |---|---|
 | Oak's scene | The "Skip animation · follow Oak" and "Return to title" buttons. Escape, X and Backspace as skip keys. Pressing Continue before a cut had played. |
-| Pokémon Center | The "Skip animation" button. Enter, Space, Z, E, Escape, X and Backspace as skip keys. A pad's A on the focused skip button. `treatmentSession.skip()`. A single long frame running the treatment to its end. |
+| SloppyMon Center | The "Skip animation" button. Enter, Space, Z, E, Escape, X and Backspace as skip keys. A pad's A on the focused skip button. `treatmentSession.skip()`. A single long frame running the treatment to its end. |
 | Battle entrance | The "Skip intro" and "Enter battle" buttons. Escape, X, Backspace, Enter, Space, Z and E as skip keys. A pad's A. Escape on the native dialog. Closing when the page was hidden. |
 | Send-out | Choosing a command before the light had finished, which cut it off. |
 | Thrown ball | The "Skip ball detail" button, Confirm during a busy turn, the `skip-ball-detail` action, `skipBallDetail()` and `skipRelease()`. |
@@ -61,7 +61,7 @@ What each used to suppress or replace, and what plays now:
 |---|---|---|
 | Menus and text (`interface.css`, `shell.css`, `interface.js`, `ui/fight.js`) | Turn off every interface animation and transition (`.pk-reduced`, `@media`); show speech, notices and battle text at once | Windows pop, the ▼ bobs, the boot line runs; text prints at the chosen text speed |
 | Oak's scene (`opening.js`) | Throw in 0.18 s with no arc, no throwing pose, a fixed camera | The 0.3 s wind-up, the 0.95 s arc, the pose and the drifting camera |
-| Pokémon Center (`center/`) | Teleport balls, snap lamps, drop Pikachu's hop and the camera move, finish in 0.9 to 2.5 s | Balls travel hand to machine to tray, lamps warm up, Pikachu hops, the camera moves in; 3.2 to 8.0 s |
+| SloppyMon Center (`center/`) | Teleport balls, snap lamps, drop Pikachu's hop and the camera move, finish in 0.9 to 2.5 s | Balls travel hand to machine to tray, lamps warm up, Pikachu hops, the camera moves in; 3.2 to 8.0 s |
 | Battle entrance (`battle-entry.js`, `.css`) | A still caption with an Enter battle button | Bars in, reading time, bars out |
 | Evolution (`evolution-view.js`, `.css`) | Two stills with one cut and no flecks | The dissolve and the flecks |
 | Moves (`moves/`, `render/effects.js`, `effect-recipes.js`) | One stationary mark per move, no wind-up, no flashes, no solids, no shake, half the sparks, a 0.14 s cue | The scored wind-up, flight and recovery, flashes, solids, sparks and shake |
@@ -157,19 +157,19 @@ Expect every flag `true`, every height at least 44, and a font that starts with 
 2. NEW GAME. Go downstairs, out, and north until Oak stops you.
    - One button, dimmed. Tap it at once and press Escape: the scene stays on Oak's warning.
    - After about two seconds it lights. Tap it. On the throw, Oak winds up and the ball flies in an arc for about a second. The catch sound plays once, and the lab follows.
-3. Play on: take the Poké Ball, receive Pikachu, fight Blue. Walk to the Viridian City Pokémon Center with a hurt Pokémon and tap A at the nurse.
-   - The ordinary green text window, speaker tab "Pokémon Center", "Heal your party?" printing letter by letter, "1 in party" beneath it. Then a two-row window, HEAL above CANCEL, at the right, cursor on HEAL.
+3. Play on: take the Sloppy Ball, receive Pikachu, fight Blue. Walk to the Viridian City SloppyMon Center with a hurt SloppyMon and tap A at the nurse.
+   - The ordinary green text window, speaker tab "SloppyMon Center", "Heal your party?" printing letter by letter, "1 in party" beneath it. Then a two-row window, HEAL above CANCEL, at the right, cursor on HEAL.
    - Run "window clear".
-4. Tap CANCEL: the field returns and the Pokémon is still hurt. Tap A at the nurse, then HEAL.
-   - The line reads Receiving party, Placing Poké Balls, Healing party, Returning Poké Balls, Returning party, each long enough to read. The nurse turns to the machine, the ball travels from her hand, its lamp warms up, and Pikachu hops onto the counter. With one Pokémon it takes a little over three seconds.
+4. Tap CANCEL: the field returns and the SloppyMon is still hurt. Tap A at the nurse, then HEAL.
+   - The line reads Receiving party, Placing Sloppy Balls, Healing party, Returning Sloppy Balls, Returning party, each long enough to read. The nurse turns to the machine, the ball travels from her hand, its lamp warms up, and Pikachu hops onto the counter. With one SloppyMon it takes a little over three seconds.
    - No button anywhere. Tap the window; press Enter, Space, E, Escape: the line does not jump ahead. Run "window clear": `heights` is empty.
-   - The healing sound plays once. "Party restored" and one ▼ follow. Run "window clear". Tap ▼. The Pokémon is healed, and A at the nurse does nothing until you step away.
-5. Walk into the grass on Route 1 until a wild Pokémon appears.
+   - The healing sound plays once. "Party restored" and one ▼ follow. Run "window clear". Tap ▼. The SloppyMon is healed, and A at the nurse does nothing until you step away.
+5. Walk into the grass on Route 1 until a wild SloppyMon appears.
    - Black bars slide in with its name. No button at all: no "Hold text", no "Skip intro", no "Enter battle", and no "Enhanced" label. Press Escape, Enter and Space and tap the bars: nothing happens.
    - The bars slide out by themselves about a second and a half after they arrive.
    - Tap FIGHT and a move as fast as you can. The entrance light finishes first; then the move plays, once, with its wind-up, its flight and a shake on the hit.
-6. Throw a Poké Ball at a wild Pokémon. Red winds up, the ball rocks, and no "Skip ball detail" button appears. Tap the text window during the shakes: nothing changes.
-7. Win fights until a Pokémon evolves (a caught Caterpie evolves at level 7).
+6. Throw a Sloppy Ball at a wild SloppyMon. Red winds up, the ball rocks, and no "Skip ball detail" button appears. Tap the text window during the shakes: nothing changes.
+7. Win fights until a SloppyMon evolves (a caught Caterpie evolves at level 7).
    - The evolution window has one dimmed button, "Return to report". The old form dissolves into the new one with a few flecks crossing. The button lights when the new form has settled. Escape does nothing before or after.
 8. **An old device.** In the console run `localStorage.setItem('kanto.field.preferences.v1', JSON.stringify({ mute: false, reduced: true }))`. In this window's developer tools only, emulate `prefers-reduced-motion: reduce` (Rendering panel). Do not change the system setting. Reload and CONTINUE.
    - Repeat steps 4, 5, 6 and 7. Everything moves exactly as before: the Center takes the same time, the bars slide, moves wind up and shake, the evolution dissolves, grass and water move in the field, the ▼ bobs and text prints letter by letter.

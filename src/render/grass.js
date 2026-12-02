@@ -2,7 +2,7 @@
 // near; all tufts are one drawing, and so are all flowers. Close by the lawn is full, farther
 // off it thins out, each tuft sinking into the ground before it goes. A tuft takes the colour of
 // the ground it grows from, bends with the wind in passing gusts, and leans away from the
-// player's feet. Tall grass grows where wild Pokémon live, as thick as it is in the games.
+// player's feet. Tall grass grows where wild SloppyMon live, as thick as it is in the games.
 import * as T from 'three';
 import { fadeNearCamera } from '../dissolve.js';
 import { pictureTags } from './optics.js';

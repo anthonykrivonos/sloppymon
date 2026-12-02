@@ -1,4 +1,4 @@
-// The rename surface: every Pokémon, move, item, type, status, badge, person, trainer class,
+// The rename surface: every SloppyMon, move, item, type, status, badge, person, trainer class,
 // place and franchise term the player can read. The game keeps its English ID strings
 // (`'Pikachu'`, `'Thunder Shock'`, `'Pallet Town'`, `'balls'`) in saves, rules, models and cues;
 // what is SHOWN comes from here, so changing one value in copy.en.json renames it everywhere,
@@ -65,7 +65,7 @@ export const statusCode = (id) => {
   if (!Object.hasOwn(STATUS_KEYS, id)) throw new Error(`Unknown status "${id}"`);
   return read(`${STATUS_KEYS[id]}Code`);
 };
-/** temperamentName('Curious'): the field temperament of a wild Pokémon. */
+/** temperamentName('Curious'): the field temperament of a wild SloppyMon. */
 export const temperamentName = lookup('temperament', TEMPERAMENT_KEYS);
 /** badgeName('Boulder Badge'); badgeShortName('Boulder Badge') is the word on the Trainer Card. */
 export const badgeName = lookup('badge', BADGE_KEYS);
@@ -75,7 +75,7 @@ export const badgeShortName = (id) => {
 };
 /**
  * personName('Professor Oak'), personName('Bug Catcher Ashby'), personName('Old man'): anyone who
- * can stand in the world or be named above a line. A Pokémon that stands in a room is labelled
+ * can stand in the world or be named above a line. A SloppyMon that stands in a room is labelled
  * with its species ID and resolves to the species name.
  */
 export const personName = lookup('person', PERSON_KEYS, SPECIES_KEYS);

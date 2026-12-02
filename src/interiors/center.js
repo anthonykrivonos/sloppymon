@@ -1,5 +1,5 @@
-// The Pokémon Center: the red counter with the healing machine, the PC in the far right corner,
-// a lounge on the left, a waiting bench on the right, and the Poké Ball in the floor.
+// The SloppyMon Center: the red counter with the healing machine, the PC in the far right corner,
+// a lounge on the left, a waiting bench on the right, and the Sloppy Ball in the floor.
 import { Room, PI, TAU, arc, roundRect } from './kit.js';
 import { shell, tiles, ink, dye } from './shell.js';
 import { vent } from './joinery.js';
@@ -155,7 +155,7 @@ function noticeBoard(r, x, z0, z1, y0, y1) {
   }
 }
 
-/** The room of every Pokémon Center. */
+/** The room of every SloppyMon Center. */
 export function center(b) {
   const r = new Room(),
     north = -4.6,

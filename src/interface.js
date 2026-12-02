@@ -79,7 +79,7 @@ const signature = (n) => (n ? `${n.dataset.fu || n.dataset.fuSelect}:${n.dataset
  * panel, battle(state,text,{busy}), beat({text,own:{hp,maxHp},foe:{hp,maxHp}}), photo, close, isModal,
  * service({key,name,text,note,choices:[{id,label}],cancel,more:{id,label}} | null), serving, confirm,
  * talking.
- * A service is a counter prompt (the Pokémon Center): the ordinary text window with the ordinary
+ * A service is a counter prompt (the SloppyMon Center): the ordinary text window with the ordinary
  * choice window above it. It emits service(id) and never closes itself: the owner decides.
  * Existing commands: new, continue, prologue, interact, close, sound, photo, inspect(species),
  * battle({type,index?}), travel(id), buy({item,quantity}), lead(index), potion(index), storage({party,box}),

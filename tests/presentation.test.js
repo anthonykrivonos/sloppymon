@@ -64,7 +64,7 @@ test('every non-sea trail centerline remains traversable before Surf, southern s
   expect(walkableGround(-3, 153, true)).toBe(true);
   expect(walkableGround(999, 999, true)).toBe(false);
 });
-test('the specimen viewer gives every species its own Pokédex number, 1 to 151', () => {
+test('the specimen viewer gives every species its own Sloppydex number, 1 to 151', () => {
   const numbers = Object.keys(SPECIES).map(registerNumber);
   expect(new Set(numbers).size).toBe(151);
   expect(Math.min(...numbers)).toBe(1);

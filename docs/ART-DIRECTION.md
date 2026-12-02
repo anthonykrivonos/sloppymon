@@ -2,13 +2,13 @@
 
 The first edition of this game was drawn in a bright, rounded cartoon style. The person it is made
 for looked at it and said: the graphics look low budget; the characters must be ultra realistic,
-the Pokémon highly realistic, the shaders of high quality; and the menus must be Pokémon's own,
+the SloppyMon highly realistic, the shaders of high quality; and the menus must be SloppyMon's own,
 not a generic interface. This page is the answer, and it replaces every earlier note on style.
 
 ## The picture we are making
 
-**A Pokémon film shot on location.** Think of the live-action _Detective Pikachu_ and of a nature
-documentary: every Pokémon keeps its canon shape, markings and colours, and is built from the real
+**A SloppyMon film shot on location.** Think of the live-action _Detective Pikachu_ and of a nature
+documentary: every SloppyMon keeps its canon shape, markings and colours, and is built from the real
 materials of the animal, plant, mineral or machine it is modelled on, under real light. People are
 real people in canon clothes. Kanto is a real countryside with real small towns.
 
@@ -16,8 +16,8 @@ Not a cartoon, not a toy, not clay, not low-poly.
 
 ## Rules
 
-1. **Canon first.** A Pokémon must be recognised at a glance: silhouette, proportions, markings,
-   colours and size follow the official art and the Pokédex. Realism is in what it is made of and
+1. **Canon first.** A SloppyMon must be recognised at a glance: silhouette, proportions, markings,
+   colours and size follow the official art and the Sloppydex. Realism is in what it is made of and
    how it is put together, never in changing the design.
 2. **Real materials, never one paint.** Fur has length, lay, undercoat and sheen. Bare skin has
    pores, folds and blood under it. Scales overlap. Feathers have a shaft and barbs and lie in
@@ -41,8 +41,8 @@ Not a cartoon, not a toy, not clay, not low-poly.
    as real small-town architecture.
 8. **Detail where the camera is.** Full detail for Pikachu at Red's heels, for Red, for whoever is
    spoken to and for both sides of a fight; less beyond twelve to fifteen metres.
-9. **Menus are Pokémon's.** The start menu, the text box, the battle commands, the party, the
-   Pokédex, the bag, the Trainer Card, the PC, the Mart and the Town Map work and read the way a
+9. **Menus are SloppyMon's.** The start menu, the text box, the battle commands, the party, the
+   Sloppydex, the bag, the Trainer Card, the PC, the Mart and the Town Map work and read the way a
    player of the games expects, drawn cleanly at today's resolution. (Laid out anew: no official
    artwork, fonts or screens are copied.)
 

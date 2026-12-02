@@ -350,7 +350,7 @@ family(
   { head: 'bulb', crest: 'bulb', crestTop: 'leaf' },
   { leaf: '5aa64e 6fba5c 3f8a44', lip: '9a7f42' },
 );
-// Skull mask and club are weathered bone; the Pokémon behind them is not. The soft tongue,
+// Skull mask and club are weathered bone; the SloppyMon behind them is not. The soft tongue,
 // newborn in a pouch, calcified egg and living sea-star core likewise keep separate surfaces.
 family(
   'cubone marowak',

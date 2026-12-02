@@ -246,7 +246,7 @@ export class World {
     this.buddyInit = false;
     this.yaw = 0;
     this.pitch = 0.34;
-    // Close enough that a 0.4 m Pikachu and the wild Pokémon read at their canon sizes.
+    // Close enough that a 0.4 m Pikachu and the wild SloppyMon read at their canon sizes.
     this.distance = 5.6;
     this.aim = vec();
     this.cameraPoint = vec();
@@ -343,7 +343,7 @@ export class World {
           room.patron.position.set(room.npc.x, 0, room.npc.z);
           room.ps.position.set(room.npc.x, 0.084, room.npc.z);
         }
-        // A room may have more company: other people, or Pokémon at their canon size.
+        // A room may have more company: other people, or SloppyMon at their canon size.
         const storyFloor = floor; // not the model's physical support plane
         for (const c of room.cast || []) {
           // Rooms hold up to eight others; they get the thinner models of the townspeople.
@@ -395,7 +395,7 @@ export class World {
   }
   /** Chooses where an outdoor fight is staged. Red stays where he stands; the opponent appears
    * towards `toward` (a point, or straight ahead when there is none); and the stage is turned
-   * until both Pokémon and the other trainer stand on free ground and the camera sees them.
+   * until both SloppyMon and the other trainer stand on free ground and the camera sees them.
    * Test the real pads and lens. If the site cannot fit, return null: cut to the biome's
    * clear battle set, never push a giant into a wall or move the player/save. */
   battleSpot(x, z, face, toward, state) {
@@ -535,7 +535,7 @@ export class World {
       // The Rocket pair has two real people. Check the second mark before bringing
       // the field's James onto it; unlike an actor's silhouette a prop is not passable.
       mateFree: (x,z)=>walkableGround(x,z,false) && !insideBuilding(x,z,.36) && !this.sets.blocked(x,z,.36) && !this.npcs.some(n=>n.cast?.id!=='person:james'&&n.cast?.id!=='person:jessie'&&Math.hypot(n.x-x,n.z-z)<.74),
-      redYaw: Math.atan2(bx - x, bz - z), // Red turns to face the opponent's Pokémon
+      redYaw: Math.atan2(bx - x, bz - z), // Red turns to face the opponent's SloppyMon
       rival: toward?.id, // whoever started the fight has stepped onto the field
     };
   }
@@ -543,7 +543,7 @@ export class World {
     group.detail = detail;
     group.obj = isPerson && group.cast ? performer(group.cast,{detail}) : isPerson ? makePerson(kind, { detail }) : makeCreature(kind, { detail });
     this.scene.add(group.obj);
-    // Pokémon stand at their Pokédex height beside the 1.6 m trainers. One that stands in the
+    // SloppyMon stand at their Sloppydex height beside the 1.6 m trainers. One that stands in the
     // way, like the sleeping Snorlax, blocks as much ground as its body covers.
     const body = isPerson ? null : fitCreature(group.obj, kind);
     if (body) group.reach = Math.max(0.37, body.radius + 0.15);
@@ -607,7 +607,7 @@ export class World {
   }
   wilds(x, z, t, flags, fight, speaker, fieldActive) {
     this.nearWild = [];
-    // While a fight is on, wild Pokémon keep off the field, and the trainer who is fighting
+    // While a fight is on, wild SloppyMon keep off the field, and the trainer who is fighting
     // has stepped onto it.
     const field = fight ? this.battle.aim : null;
     for (const e of this.wild) {

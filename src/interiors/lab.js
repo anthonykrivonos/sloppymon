@@ -1,5 +1,5 @@
 // Professor Oak's laboratory: his computer and the research machines along the far wall, the
-// table with the Poké Balls, tall bookcases, and the two rows of low bookcases across the room.
+// table with the Sloppy Balls, tall bookcases, and the two rows of low bookcases across the room.
 import { Room, PI, TAU, arc, sheer } from './kit.js';
 import { shell, tiles, ink, dye } from './shell.js';
 import { vent } from './joinery.js';
@@ -24,7 +24,7 @@ const TEAL = '#45a593',
   STEEL = '#e9eef1',
   WOOD = '#c58a52';
 
-/** A desk with a big monitor, keyboard, drawers, lamp and papers; dex adds the two Pokédexes. */
+/** A desk with a big monitor, keyboard, drawers, lamp and papers; dex adds the two Sloppydexes. */
 export function desk(r, x, z, o = {}) {
   r.at(x, 0, z, 0, () => {
     table(r, 0, 0, 2.3, 0.85, 0.78, {
@@ -95,7 +95,7 @@ export function desk(r, x, z, o = {}) {
       0.007,
       { seg: 5, steps: 13 },
     );
-    // the two Pokédexes
+    // the two Sloppydexes
     for (const dx of o.dex === false ? [] : [0.82, 1.0]) {
       r.box(ink('#e8483f'), dx, 0.78, 0.12, 0.14, 0.035, 0.22, {
         r: 0.012,
@@ -342,7 +342,7 @@ export function lab() {
   windowN(r, -4.45, 3.0, 1.7, 1.1, { z: north, bars: 3, cross: false });
   windowN(r, 3.6, 3.35, 2.6, 0.8, { z: north, bars: 4, cross: false });
   picture(r, 0.55, 2.55, 1.5, 1.9, { z: north, frame: WOOD, paper: '#fffaf0' }, (put) => {
-    // how a Pokémon grows: three stages joined by arrows
+    // how a SloppyMon grows: three stages joined by arrows
     [
       ['#7fd08a', -0.42, 0.52, 0.16],
       ['#59b8f5', 0, 0.02, 0.22],
