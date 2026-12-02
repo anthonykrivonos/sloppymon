@@ -8,7 +8,7 @@ import { createSets, walkableGround, made } from './setpieces.js';
 import { actorContact, groundContact, partnerMark, footingSlope } from './field-contact.js';
 import { Finish } from './finish.js';
 import { createFieldAir } from './field-air.js';
-import { wildIndividual, advanceWildlife, settleWildHomes } from './wild-behavior.js';
+import { wildIndividual, wildRoll, advanceWildlife, settleWildHomes } from './wild-behavior.js';
 import { wildBrush } from './render/wild-brush.js';
 import { createPacer } from './pacing.js';
 import { clearView, followClearance } from './camera.js';
@@ -590,6 +590,10 @@ export class World {
       }
       obj.visible = true;
     }
+  }
+  /** The rng of a fight with this field individual: its level is the one it has shown. */
+  levelDraw(e) {
+    return () => wildRoll(e);
   }
   stepWildlife(player, dt) {
     // This is called only by the field simulation, never the renderer, bench or photo step.

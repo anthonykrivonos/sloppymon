@@ -138,6 +138,27 @@ export function startLegendary(state, site) {
   }
   return r;
 }
+// The first Route 2 fight after the Sloppydex is a set one: a Mankey at this level.
+const SCOUT_LEVEL = 7;
+const scoutPending = (state, biome, species) =>
+  biome === 'route2' &&
+  !!state.flags.dex &&
+  !state.flags.route2Scouted &&
+  (!species || species === 'Mankey');
+const habitatLevel = (field, roll) => field.min + Math.floor(roll * (field.max - field.min + 1));
+/**
+ * The level a wild SloppyMon that can be seen in the field has in a fight started now, for the
+ * number between 0 and 1 that this individual drew when it appeared. `encounter` gives exactly
+ * this level when its rng returns that number, so the field can show the truth before the fight.
+ * Null where no fight would start with this species here.
+ */
+export function fieldLevel(state, biome, species, roll) {
+  if (!Object.hasOwn(BIOMES, biome) || typeof species !== 'string' || !Object.hasOwn(SPECIES, species))
+    return null;
+  if (Object.hasOwn(LEGEND_BY_SPECIES, species)) return LEGEND_BY_SPECIES[species].level;
+  if (scoutPending(state, biome, species)) return SCOUT_LEVEL;
+  return habitatLevel(BIOMES[biome], unit(() => roll));
+}
 /** Ordinary visible actors use the habitat level; legendary actors use their unique event. Unknown names draw from grass. */
 export function encounter(
   state,
@@ -156,15 +177,10 @@ export function encounter(
   if (visibleSpecies && Object.hasOwn(LEGEND_BY_SPECIES, visibleSpecies))
     return startLegendary(state, LEGEND_BY_SPECIES[visibleSpecies]);
   let species, level;
-  if (
-    biome === 'route2' &&
-    state.flags.dex &&
-    !state.flags.route2Scouted &&
-    (!visibleSpecies || visibleSpecies === 'Mankey')
-  ) {
+  if (scoutPending(state, biome, visibleSpecies)) {
     // A visible non-Mankey keeps its species and leaves the guaranteed grass encounter available.
     species = 'Mankey';
-    level = 7;
+    level = SCOUT_LEVEL;
     state.flags.route2Scouted = true;
   } else {
     if (visibleSpecies) species = visibleSpecies;
@@ -172,7 +188,7 @@ export function encounter(
       let draw = unit(rng) * field.pool.reduce((total, [, weight]) => total + weight, 0);
       species = field.pool.find(([, weight]) => (draw -= weight) < 0)?.[0] ?? field.pool.at(-1)[0];
     }
-    level = field.min + Math.floor(unit(rng) * (field.max - field.min + 1));
+    level = habitatLevel(field, unit(rng));
   }
   const mon = createMonster(species, level);
   if (visibleSpecies && knownTemperament(temperament)) mon.temperament = temperament;

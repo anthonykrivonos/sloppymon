@@ -12,6 +12,21 @@ const homeDistance = (e, x, z) => Math.hypot(x - e.baseX, z - e.baseZ);
 const active = (e) =>
   e.behavior === 'chase' || (e.behavior === 'alert' && e.temperament === 'Bold');
 const hashRoll = (e, visit) => trailHash(`${e.identity}:approach:${visit}`) / 4294967296;
+/**
+ * The number between 0 and 1 from which this individual's level comes (see `fieldLevel` in
+ * src/core/battle.js). It is drawn when the individual appears and kept for as long as it can
+ * be seen, so what the field shows is what the fight gives. After a fight it goes out of sight
+ * (`hidden`); the one that comes back is a new appearance and draws again. Each draw depends
+ * only on who it is and which appearance this is, never on the clock or the battle rolls.
+ */
+export function wildRoll(e) {
+  if (e.rolledAt !== e.hidden) {
+    e.rolledAt = e.hidden;
+    e.appearance = (e.appearance ?? -1) + 1;
+    e.roll = trailHash(`${e.identity}:level:${e.appearance}`) / 4294967296;
+  }
+  return e.roll;
+}
 export function wildIndividual(species, biome, x, z, phase, authored) {
   const identity = `${species}:${biome}:${x.toFixed(2)}:${z.toFixed(2)}`;
   return {

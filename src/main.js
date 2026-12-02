@@ -756,7 +756,8 @@ function talk() {
       world.room?.patron,
     );
   if (kind === 'wild') {
-    const r = encounter(game, v.biome, Math.random, v.species, v.temperament);
+    // The level is the one this individual has worn since it appeared (see wildRoll).
+    const r = encounter(game, v.biome, world.levelDraw(v), v.species, v.temperament);
     if (game.battle) {
       v.hidden = world.wildTime + 38;
       enterBattle(r.text, v);

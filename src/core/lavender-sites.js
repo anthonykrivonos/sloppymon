@@ -7,6 +7,9 @@ export const sleepers = Object.freeze(
   ].map(Object.freeze),
 );
 export const sleeperAt = (id) => sleepers.find((s) => s.id === id);
+// What wakes at either site, and the level it wakes at: the field shows it as it will fight.
+export const sleeperSpecies = 'Snorlax';
+export const sleeperLevel = 30;
 export const sleeperReach = 2.8;
 export const ghostId = 'tower-spirit';
 export const rocketId = 'tower-rockets';

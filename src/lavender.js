@@ -5,7 +5,14 @@ import { purified, towerRival } from './story/tower-plan.js';
 import { towerWalkEvent } from './story/tower-step.js';
 import { startBattle } from './core/battle.js';
 import { interact } from './core/game.js';
-import { ghostId, rocketId, sleeperReach, sleepers } from './core/lavender-sites.js';
+import {
+  ghostId,
+  rocketId,
+  sleeperLevel,
+  sleeperReach,
+  sleeperSpecies,
+  sleepers,
+} from './core/lavender-sites.js';
 import { itemName, personName, placeName } from './locales/names/index.js';
 import { copy } from './locales/story/index.js';
 
@@ -45,7 +52,7 @@ export function fieldFlute(game, indoors = false) {
         !game.flags[s.flag] && Math.hypot(game.player.x - s.x, game.player.z - s.z) < sleeperReach,
     );
   if (!site) return message(copy('lavender.fluteNothingStirs'));
-  const r = startBattle(game, site.id, [createMonster('Snorlax', 30)]);
+  const r = startBattle(game, site.id, [createMonster(sleeperSpecies, sleeperLevel)]);
   if (r.started) {
     r.text = copy('lavender.fluteWakesSnorlax');
     game.battle.log = [r.text];

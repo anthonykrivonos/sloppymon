@@ -66,7 +66,8 @@ export {
   usePotion,
   xpForNext,
 } from './state.js';
-export { battleAction, catchChance, encounter, estimateDamage } from './battle.js';
+export { battleAction, catchChance, encounter, estimateDamage, fieldLevel } from './battle.js';
+export { AURA_TIERS, auraAgainst, auraTier, foeAura, partyTop } from './aura.js';
 export { deserialize, serialize } from './save.js';
 export { boardPartner, collectPartner, walkDayCare } from './daycare.js';
 

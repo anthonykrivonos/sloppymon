@@ -25,7 +25,7 @@ binding/main/register-buildings	system	binding	Router	registration sweep	src/mai
 binding/main/register-people	system	binding	Router	registration sweep	src/main.js:657	f95473ffffc3f5f24a58646a3d315c0a77def3ed858175283ba5f36c16aac088
 binding/main/service	system	binding	Router	service · code governing delivery	src/main.js:668	622d824b12bf874e8b167b2ef71f7569c5844c415d3d181b5dd9cfa9663a1098
 binding/main/sourceName	system	binding	Router	sourceName · code governing delivery	src/main.js:340	9e89758175c6a4075a3276966e02789caa39004d2a0ed55eee2ed6036d07224d
-binding/main/talk	system	binding	Router	talk · code governing delivery	src/main.js:705	2063111dbe8fdb84591ac0a97934351b56c2fa5f895b704ed343c54bd9b26088
+binding/main/talk	system	binding	Router	talk · code governing delivery	src/main.js:705	fd428f626c392e6ce638d122e1150fce05fe2854b231669ac10871d6676b6a30
 binding/story/pallet-play/palletPlay	system	binding	Router	palletPlay · code governing delivery	src/story/pallet-play.js:9	724261208a1d5d446cf7a0d880cc1b18ac2e7783fbbd4606d0012a88e70e7fb1
 binding/turn/script	system	binding	Router	script · code governing delivery	src/turn.js:84	75e78509be519925ffdf96905c57bb6d38d61617646b715e3b979038a6dad867
 binding/ui/daycare/dayCarePage	system	binding	Router	dayCarePage · code governing delivery	src/ui/daycare.js:23	f8f06d1d10028a63a57018e90e773b853fa3ad3bfeed66f44e3009f4e8d0ac12
