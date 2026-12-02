@@ -1,5 +1,6 @@
 // Browser player inputs, no state assignments or warps. A dedicated outcome replay can
 // fix the battle rolls during the synchronous move command; the general smoke test does not.
+import { said, saidAnyCase, term, speciesName, personName, moveName } from './qa-names.js';
 export async function playPalletOpening(api, requested = null) {
   const lose = requested === 'loss', integrated = new URLSearchParams(location.search).has('entry-check');
   const {
@@ -52,7 +53,7 @@ export async function playPalletOpening(api, requested = null) {
   );
   tap('KeyP');
   verify(
-    doc().body.innerText.includes('No SloppyMon are traveling with you yet'),
+    doc().body.innerText.includes(`No ${term('sloppymon')} are traveling with you yet`),
     'Empty party is safe to open',
   );
   close();
@@ -102,15 +103,15 @@ export async function playPalletOpening(api, requested = null) {
   await reload();
   assert(diag().room === 'oak-lab', 'Lab checkpoint');
   await walkInRoom({ x: 2.9, z: -1.48 }, 0.92);
-  await e(/Take the Sloppy Ball/);
+  await e(said`Take the ${term('ball')}`);
   verify(
-    save().flags.pallet === 'gift' && !diag().party.length && /Eevee/.test(say()),
+    save().flags.pallet === 'gift' && !diag().party.length && say().includes(speciesName('Eevee')),
     'Blue takes the table ball containing Eevee; no premature starter',
   );
   close();
   await reload();
   await walkInRoom({ x: 0.3, z: -1.6 }, 1);
-  await e(/Talk to Professor Oak/);
+  await e(said`Talk to ${personName('Professor Oak')}`);
   let g = save();
   verify(
     g.party.length === 1 &&
@@ -130,7 +131,7 @@ export async function playPalletOpening(api, requested = null) {
     const slate = doc().querySelector('dialog.be-plane[open]');
     // The entrance always moves and leaves by itself. It has no control.
     verify(
-      /Blue/i.test(slate?.querySelector('#be-name')?.textContent) &&
+      saidAnyCase`${personName('Blue')}`.test(slate?.querySelector('#be-name')?.textContent) &&
         slate.dataset.phase === 'enter' &&
         slate.querySelectorAll('button').length === 0,
       'Fresh lab battle: one labeled, moving entrance with no control',
@@ -176,7 +177,7 @@ export async function playPalletOpening(api, requested = null) {
     await until(() => diag().mode !== 'battle' || find('fight'), 'The turn resolves');
     if (integrated) {
       verify(!doc().querySelector('.be-plane'), 'No entrance on turn ' + (turns + 1));
-      for (let i = 1; i < samples.length; i++) if (/^Pikachu used Thunder Shock\.$/i.test(samples[i-1].line) && samples[i].hp < samples[i-1].hp) landed = true;
+      for (let i = 1; i < samples.length; i++) if (saidAnyCase`^${speciesName('Pikachu')} used ${moveName('Thunder Shock')}\.$`.test(samples[i-1].line) && samples[i].hp < samples[i-1].hp) landed = true;
     }
     if (++turns > 33) throw Error('No decision in 33 player turns');
   }
@@ -215,7 +216,7 @@ export async function deliverPalletParcel({ walk, walkInRoom, e, diag, close, ta
   await walk(10, 107.8);
   await e(/Enter .*Laboratory/);
   await walkInRoom({ x: 0.3, z: -1.6 }, 1);
-  await e(/Talk to Professor Oak/);
+  await e(said`Talk to ${personName('Professor Oak')}`);
   if (!diag().dex || diag().parcel) throw Error('Parcel not delivered inside the lab');
   close();
   await walkInRoom({ x: 0, z: 4.74 }, 1);

@@ -3,6 +3,7 @@
 // do not come from the Tower planner; a wrong stair/link must fail an independent route.
 import { createMonster } from '../src/core/game.js';
 import examples from './tower7-03-examples.json';
+import { said, placeName, personName } from './qa-names.js';
 const floorAt = (a, n) =>
   a.assert(a.d().room === 'tower' && a.d().floor === n, 'Expected Tower ' + n + 'F');
 const south = { x: 0, z: 3.8 };
@@ -33,7 +34,7 @@ export async function towerWalkingControl(a) {
     const speaker = a.who();
     if (speaker === 'Purified zone') {
       await a.dismiss();
-    } else if (speaker === 'SloppyMon Tower') return true;
+    } else if (speaker === placeName('SloppyMon Tower')) return true;
   }
   return false;
 }
@@ -50,7 +51,7 @@ export async function climbToTowerGhost(a, { focus = false } = {}) {
     if (n === 2 && !a.g().flags.towerRival) {
       await a.inside(4.42, -2.58);
       if (!a.g().flags.towerRival) {
-        if (!a.g().battle) await a.talk(/Talk to Blue/);
+        if (!a.g().battle) await a.talk(said`Talk to ${personName('Blue')}`);
         await towerWalkingControl(a);
       }
       a.assert(a.g().flags.towerRival, 'Missing actual rival battle');
@@ -58,7 +59,7 @@ export async function climbToTowerGhost(a, { focus = false } = {}) {
     if (n === 3 && focus && !a.g().beaten.includes('tower:hope')) {
       await a.inside(0.55, -2.4);
       if (!a.g().beaten.includes('tower:hope')) {
-        if (!a.g().battle) await a.talk(/Talk to Channeler/);
+        if (!a.g().battle) await a.talk(said`Talk to ${personName('Channeler')}`);
         await towerWalkingControl(a);
       }
       a.assert(a.g().beaten.includes('tower:hope'), 'Wrong 3F Channeler');
@@ -147,7 +148,7 @@ export async function focusedTower(a) {
   a.assert(a.g().battle.enemy.species === 'Arbok', 'Wrong new second slot');
   await a.bout();
   await a.inside(0, -1.7);
-  await a.talk(/Mr. Fuji/);
+  await a.talk(said`${personName('Mr. Fuji')}`);
   a.assert(!a.g().flags.flute && a.d().floor === 7, 'Item paid in tower');
   await a.dismiss();
   await a.load();
@@ -156,11 +157,11 @@ export async function focusedTower(a) {
     'Escort or pending gift lost',
   );
   await a.inside(1.65, -1.5);
-  await a.talk(/Mr. Fuji/);
+  await a.talk(said`${personName('Mr. Fuji')}`);
   a.assert(a.g().flags.flute, 'No home gift');
   await a.dismiss();
   await a.load();
-  await a.talk(/Mr. Fuji/);
+  await a.talk(said`${personName('Mr. Fuji')}`);
   a.assert(!/Take this/.test(a.words()), 'Gift repeated');
   a.pass('Tower rescue and exactly one later home gift survive Continue');
   for (const [name, n] of [

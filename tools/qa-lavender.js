@@ -9,6 +9,7 @@ import { combinedChecks } from './qa-lavender-seams.js';
 import { touchInput } from './qa-celadon-touch.mjs';
 import { celadonCheck, oldScopeCheck } from './qa-hideout.js';
 import { focusedSpinners } from './qa-spinners.js';
+import { said, saidAnyCase, placeName, personName, speciesName } from './qa-names.js';
 const frame = document.querySelector('iframe'),
   status = document.querySelector('#status'),
   log = document.querySelector('#log'),
@@ -345,12 +346,12 @@ async function fieldStory() {
     [225.5, -2.35],
   ])
     await walk(...p);
-  await talk(/Enter Volunteer/);
+  await talk(said`Enter ${placeName('Volunteer SloppyMon House')}`);
   assert(d().room === 'lavender-home', 'Did not enter house');
   await inside(0, -0.8);
-  await talk(/Volunteer/);
+  await talk(said`${personName('Volunteer')}`);
   assert(
-    who() === 'Volunteer' && words().includes('SloppyMon Tower') && !g().flags.flute,
+    who() === personName('Volunteer') && words().includes(placeName('SloppyMon Tower')) && !g().flags.flute,
     'Early home awarded item or wrong speaker',
   );
   pass('Early home: volunteer directs the player to the Tower; no Fuji or Flute');
@@ -364,7 +365,7 @@ async function fieldStory() {
     [225, -16.4],
   ])
     await walk(...p);
-  await talk(/Enter SloppyMon Tower/);
+  await talk(said`Enter ${placeName('SloppyMon Tower')}`);
   await climbToTowerGhost(playerActions);
   assert(
     g().battle?.opponentId === 'tower-spirit' && g().battle.enemy.level === 30,
@@ -399,8 +400,8 @@ async function fieldStory() {
   merged?.noReceipt('Tower Rocket victory has neither key nor key-item cue');
   pass('Won the separate three-member Rocket battle; still no rescue or item');
   await inside(0, -1.65);
-  await talk(/Mr. Fuji/);
-  assert(who() === 'Mr. Fuji' && d().room === 'tower', 'Wrong summit speaker');
+  await talk(said`${personName('Mr. Fuji')}`);
+  assert(who() === personName('Mr. Fuji') && d().room === 'tower', 'Wrong summit speaker');
   pass('Mr. Fuji asks to go home; no gift in the Tower');
   await load();
   assert(
@@ -408,7 +409,7 @@ async function fieldStory() {
     'Interrupted conversation should be repeatable',
   );
   await inside(0,-1.65);
-  await talk(/Mr. Fuji/);
+  await talk(said`${personName('Mr. Fuji')}`);
   await dismiss();
   assert(
     d().room === 'lavender-home' && g().flags.fujiHome && !g().flags.flute,
@@ -420,15 +421,15 @@ async function fieldStory() {
   merged?.homeAnchor();
   await inside(1.65, -1.5);
   if (merged) await merged.refuseGift();
-  await talk(/Mr. Fuji/);
+  await talk(said`${personName('Mr. Fuji')}`);
   merged?.handed();
   assert(
-    who() === 'Mr. Fuji' && g().flags.flute && g().bag.potions === 3,
+    who() === personName('Mr. Fuji') && g().flags.flute && g().bag.potions === 3,
     'Wrong donor, item or Potion reward',
   );
   pass('Separate home conversation with Mr. Fuji awards the Sloppy Flute, not Potions');
   await load();
-  await talk(/Mr. Fuji/);
+  await talk(said`${personName('Mr. Fuji')}`);
   assert(!words().includes('Take this') && g().bag.potions === 3, 'Second gift');
   merged?.repeat();
   await dismiss();
@@ -463,7 +464,7 @@ async function fieldStory() {
     [201.5, 47.85],
   ])
     await walk(...p);
-  await talk(/sleeping Snorlax/i);
+  await talk(saidAnyCase`sleeping ${speciesName('Snorlax')}`);
   assert(!g().battle && words().includes('Bag'), 'Inspection should not start a battle');
   await dismiss();
   await play();
@@ -496,7 +497,7 @@ async function legacy() {
     }),
     true,
   );
-  await talk(/Volunteer/);
+  await talk(said`${personName('Volunteer')}`);
   assert(
     !g().flags.flute && !g().flags.fujiHome && g().flags.towerSpirit,
     'Legacy status invented a gift or erased settled spirit',
@@ -527,7 +528,7 @@ async function legacy() {
     fixture({ player: { x: 40.1, z: 1.6 }, flags: { flute: true, jessie: true } }),
     true,
   );
-  await talk(/sleeping Snorlax/i);
+  await talk(saidAnyCase`sleeping ${speciesName('Snorlax')}`);
   assert(!g().battle, 'Interaction woke a legacy sleeper');
   await dismiss();
   await play();

@@ -1,7 +1,7 @@
 // bun tools/copy-digest.js [--base <rev>] [--list] [--map <file.json>]
 // Proof that moving text into the catalogs changed no wording. Rebuilds the dialogue inventory
 // (tools/dialogue-audit) from the working tree and compares it, id by id, with the inventory
-// committed at the base revision (default: the tag `pre-locales`).
+// committed at the base revision (default: HEAD, the last commit).
 //   Delivered rows (line, sample, fragment, prompt, panel, guard, indirect, transition, dormant)
 //   hold the English a player reads: their id, speaker and digest must all be identical.
 //   Code rows (source, binding) hash the source expression or the governing function itself, so
@@ -18,7 +18,7 @@ import { buildInventory } from './dialogue-audit/inventory.js';
 import { root } from './copy-catalog.js';
 
 const args = process.argv.slice(2);
-const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : 'pre-locales';
+const base = args.includes('--base') ? args[args.indexOf('--base') + 1] : 'HEAD';
 const list = args.includes('--list');
 const code = new Set(['source', 'binding']);
 const pairs = args.includes('--map') ? JSON.parse(readFileSync(args[args.indexOf('--map') + 1], 'utf8')) : [];

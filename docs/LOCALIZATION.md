@@ -53,9 +53,12 @@ copy('fight.whatWill', { species: speciesName(mon.species).toUpperCase() });
 
 ## Names: IDs versus what is shown
 
-The English names in the source (`'Pikachu'`, `'Thunder Shock'`, `'Pallet Town'`, `'Bug Catcher
-Ashby'`, bag keys such as `balls`) are **IDs**. Saves, rules, models, music cues and tests use
-them, and they never change. To show one, call its lookup from `src/locales/names/index.js`:
+The strings in the source (`'Pikachu'`, `'Thunder Shock'`, `'Pallet Town'`, `'Bug Catcher
+Ashby'`, `'SloppyMon Center'`, bag keys such as `balls`) are **IDs**. Saves, rules, models, music
+cues and tests use them, and they never change. Many read like the English of the day they were
+made, but **an ID is not a name**: what a player reads is whatever the names catalog says today,
+and nothing may assume the two are equal. To show an ID, call its lookup from
+`src/locales/names/index.js`:
 
 | Lookup | Takes | Example |
 | --- | --- | --- |
@@ -118,8 +121,10 @@ Write a name inside another message as an i18next reference to the names catalog
   `people.bugCatcherLower` (`Bug catcher`), `people.teamRocketGruntLower`,
   `statuses.<id>Code`, `badges.<short>` (the word on the Trainer Card), and the menu capitals
   `terms.monCaps` (`SLOPPYMON`), `terms.dexCaps` (`SLOPPYDEX`), `terms.ballCaps`
-  (`SLOPPY BALL`) and `terms.monEtched` (the word as cut into signs). A capitalised sentence
-  that contains an upper-case name (`“Prune with CUT.”`) keeps that word as plain text.
+  (`SLOPPY BALL`) and `terms.monEtched` (the word as cut into signs). A name that a
+  sentence letters in capitals has an entry of its own beside the base one, nested like any
+  other: `moves.cutCaps` (`“Prune with CUT.”`), `people.oakCaps` and `places.palletTownCaps`
+  (the parcel marked `OAK, PALLET TOWN`). Rename both forms together.
 - A value must never contain `$t(`: i18next then stops resolving references in that message.
 
 ### The groups of `names`
@@ -139,6 +144,8 @@ with no ID in the rules: `sloppymon` (the brand, and the word for a creature), `
 ## How to rename
 
 Edit the value, never the key, in `src/locales/names/copy.en.json`, then run `bun run check`.
+That is all: one name or all of them, longer or shorter, no test, snapshot or other file moves
+(see "A rename breaks nothing" below).
 
 - **A SloppyMon:** `species.pikachu`. Its ID stays `Pikachu` in saves and in the model lookup.
 - **A character:** `people.oak` renames Oak wherever he is mentioned, including `Professor Oak`
@@ -154,8 +161,64 @@ Edit the value, never the key, in `src/locales/names/copy.en.json`, then run `bu
   (`<title>`, the description, the boot line): change those by hand until list D converts them.
   The same key is the word for a creature wherever a message nests it.
 
-Tests that are about behaviour do not break on a rename. Tests that assert the English of a
-sentence do, on purpose: a rename is a deliberate rewording.
+- **A name in capitals:** where a sentence letters a name in capitals it nests a `…Caps` entry
+  (`people.oakCaps`, `places.palletTownCaps`, `moves.cutCaps`, `terms.monCaps`, `terms.dexCaps`,
+  `terms.ballCaps`, `items.dollCaps`); rename it with its base entry.
+- A composite name keeps its references (`"professorOak": "$t(names:terms.professor)
+  $t(names:people.oak)"`), so renaming Oak renames Professor Oak. Rewriting a composite as plain
+  text is allowed too; it then no longer follows its parts.
+
+`bun tools/rename-drill.js --typed` lists every text that would still show an old name after a
+rename because the name is typed out somewhere instead of being read from the catalog.
+
+## A rename breaks nothing
+
+Renaming is an edit of `src/locales/names/copy.en.json` and of nothing else. Three rules keep it so.
+
+**The game computes with IDs and only shows names.** A displayed name (what a lookup returns) is
+never compared, cut up (`split`, `slice`, its first word), measured in characters, searched,
+sorted on or used as a key; upper and lower case, trimming and escaping are still showing.
+Layout wraps or measures the drawn text, never counts letters. `bun tools/name-uses.js` lists
+every place that breaks this (none), following a name through one `const` and through helpers
+that hand it on; `tests/rename-proof.test.js` runs it.
+
+**Tests and tools never spell a name.** An expectation reads each name through its lookup, or
+builds the sentence with `copy()`:
+
+```js
+expect(lead(beat)).toBe(`${speciesName('Caterpie')} used ${moveName('Tackle')}.`);
+expect(objective(game)).toContain(personName('Professor Oak'));
+```
+
+- IDs passed INTO the game stay literal (`createMonster('Pikachu', 5)`), and so do IDs read back
+  from the rules or a save (`expect(state.party[0].species).toBe('Pikachu')`).
+- Use the lookup of the entry the game really reads: `placeName('Pewter Gym')`, not
+  `` `${placeName('Pewter')} Gym` ``. The second spells out how a composite is built today.
+- A test that renames names ITSELF and expects English (`'Slate Arena'`) states every name its
+  sentences contain: its own renames, the other names as plain values, and the composite names
+  from `tests/composites.js` (`overrideCopy({ ...composites, ...renames })`).
+- The browser checks under `tools/` do the same through `tools/qa-names.js`:
+  ``await talk(said`Talk to ${personName('Professor Oak')}`)``.
+- The dialogue inventory (`docs/dialogue/inventory.tsv`) is built with neutral names: a name is
+  recorded as the catalog entry it comes from (`‹people.professorOak›`), so its rows and digests
+  do not move on a rename, while any other change to a sentence still shows. Read a row in
+  English with `AUDIT_NAMES=english bun tools/dialogue-audit.js show ID`.
+
+**The drill proves it.**
+
+```
+bun tools/rename-drill.js            in memory: every plain value renamed; everything the game says
+                                     (names, all messages, the menus, the dialogue inventory) must
+                                     read as before once the names are put back
+bun tools/rename-drill.js --flat     the same with composite names replaced too
+bun tools/rename-drill.js --suite    renames 40 names in the working tree, runs the WHOLE suite,
+                                     puts the file back byte for byte (--all: every plain value;
+                                     --flat: every value)
+```
+
+The first two run with the suite (`tests/rename-proof.test.js`). A new name is a marker word
+plus the old name backwards (`Zq24q uhcakiP`): another length, another number of words, so
+anything that cuts a name up or counts its letters shows up as a text that cannot be put back.
 
 ## What is not copy
 
@@ -175,8 +238,12 @@ text that is not shown to the player, the QA tools under `tools/`, and the docs.
 4. Rename canary: with one species, person, move, item, place, badge and the brand overridden in
    memory, the roster, the move list, the bag, the Trainer Card, the Sloppydex list, a battle line
    and a scripted line show the new names; IDs and `data-model` do not move; a save made before
-   loads to the same state and is written back byte for byte.
+   loads to the same state and is written back byte for byte apart from its version.
 5. Inline-text lint (below): no new findings.
+
+`tests/rename-proof.test.js`: the game never computes with a displayed name, and the in-memory
+drill holds for every name (see "A rename breaks nothing"). `tests/no-old-name.test.js`: the old
+franchise word is in no tracked file or path (docs/ID-MIGRATION.md).
 
 ### Inline-text lint
 
@@ -202,11 +269,13 @@ expressions around a finding when converting it.
 ### Proof that wording did not change
 
 - `bun tools/copy-digest.js` rebuilds the dialogue inventory and compares it with the one
-  committed at the tag `pre-locales`. Every delivered row (id, speaker, digest of the English)
-  must be identical; rows that hash source code are listed as changed where the code was edited.
-  The inventory reads `copy('…')` and the name lookups as the English they produce
-  (`tools/copy-catalog.js`), so a converted line keeps its row as long as the `copy()` call
-  stands where the literal stood.
+  committed at `HEAD` (`--base <rev>` for another commit). Every delivered row (id, speaker,
+  digest of the text) must be identical; rows that hash source code are listed as changed where
+  the code was edited. The inventory reads `copy('…')` and the name lookups as the text they
+  produce (`tools/copy-catalog.js`), with neutral names, so a converted line keeps its row as
+  long as the `copy()` call stands where the literal stood, and a rename moves nothing. A base
+  from before the inventory was neutral is compared in English:
+  `AUDIT_NAMES=english bun tools/copy-digest.js --base <rev>`.
 - After it says OK, refresh the lock that `tests/dialogue-audit.test.js` checks:
   `bun tools/dialogue-audit.js snapshot`, and commit `docs/dialogue/inventory.tsv`.
 - `bun tools/copy-snapshot.js > before.txt` … `> after.txt` and `diff`: every message rendered
@@ -277,16 +346,17 @@ the code; only the text between the tags and the `aria-label`/`title` values mov
 5. Commit the source file, the list's catalog file(s), the list's baseline and
    `docs/dialogue/inventory.tsv` with explicit paths.
 
-Tests that assert English keep asserting the same English. Do not change an expected string to
-make a test pass.
+Tests keep asserting the same sentences, with each name read through its lookup (see "A rename
+breaks nothing"). Do not reword an expected sentence to make a test pass.
 
 ## Adding a name
 
 Add the English to the right group of `src/locales/names/copy.en.json` (nest the names it is made
 of) and its ID to the same group of `src/locales/names/ids.json` as `"The ID": "group.key"`.
 Both files are shared by all tasks: add single lines, re-read the file just before editing and
-commit at once. `tests/copy.test.js` checks that IDs and entries match and, for everything except
-items, types and statuses, that the English equals the ID.
+commit at once. `tests/copy.test.js` checks that every ID maps to an entry that says something.
+The ID is the stable string the rules use; choose it once and never change it, whatever the
+entry is renamed to later.
 
 ## Other languages later
 

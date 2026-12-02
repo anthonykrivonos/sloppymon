@@ -4,6 +4,7 @@ import { buildings } from '../src/atlas.js';
 import { createMonster } from '../src/core/game.js';
 import { careJourney, fieldThumbs } from './qa-service-journey.js';
 
+import { term, speciesName, placeName } from './qa-names.js';
 export async function checkRouteServices({
   key,
   frame,
@@ -95,7 +96,7 @@ export async function checkRouteServices({
       'A rejected handover changed a stored checkpoint',
     );
     assert(
-      /No SloppyMon or money changed hands/.test(speech()) && /free space/i.test(speech()),
+      speech().includes(`No ${term('sloppymon')} or money changed hands`) && /free space/i.test(speech()),
       'Failed receipt was not rolled back',
     );
     close();
@@ -210,12 +211,12 @@ export async function checkRouteServices({
   await load();
   await keeper();
   assert(
-    /Caterpie/.test(desk()) && /₽100/.test(find('care-collect').textContent),
+    desk().includes(speciesName('Caterpie')) && find('care-collect').textContent.includes(`${term('currency')}100`),
     'Receipt or starting fee lost on reload',
   );
   close();
   tap('KeyP');
-  assert(/Caterpie is staying at the Route 5 Day Care/.test(desk()), 'Party reminder');
+  assert(desk().includes(`${speciesName('Caterpie')} is staying at the ${placeName('Route 5')} ${term('dayCare')}`), 'Party reminder');
   close();
   pass('Legacy save, last fit partner, cancel, disk-full check-in, successful boarding and reload');
   await outside('day-care');

@@ -4,6 +4,7 @@ import { releaseChecks } from './release-checks.js';
 import { checkRouteServices } from './qa-services.js';
 import { playPalletOpening, deliverPalletParcel } from './qa-pallet.js';
 import { checkLegacyPallet } from './qa-pallet-legacy.js';
+import { said, itemName } from './qa-names.js';
 const options = new URLSearchParams(location.search),
   stepped = options.has('stepped'),
   standalone = options.has('standalone');
@@ -350,14 +351,14 @@ async function test() {
   await openGame();
   click('continue');
   await until(() => diag()?.playing, 'Load fossil fixture');
-  await e(/Helix Fossil/);
-  assert(/Helix Fossil/.test(speech()), 'Discovered physical fossil: ' + speech());
+  await e(said`${itemName('Helix Fossil')}`);
+  assert(speech().includes(itemName('Helix Fossil')), 'Discovered physical fossil: ' + speech());
   close();
   tap('Enter');
   click('open', 'bag');
   click('pocket', 'key');
   assert(
-    find('item', 'fossil')?.textContent.includes('Helix Fossil'),
+    find('item', 'fossil')?.textContent.includes(itemName('Helix Fossil')),
     'Collected fossil in Key Items',
   );
   close();

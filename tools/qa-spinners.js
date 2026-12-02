@@ -1,5 +1,6 @@
 // Deferred, unrun real-input route. No imports from the production board or movement
 // solver: wrong plates, turns or returns must fail. Letter/row map is in the handoff.
+import { itemName } from './qa-names.js';
 const pt = ([col, row]) => [(col - 6) * 1.1, (row - 5) * 1.1];
 export function spinnerRoutes(a) {
   const go = async (...cells) => {
@@ -134,7 +135,7 @@ export async function focusedSpinners(a) {
   await a.talk(/Enter the lift/);
   await a.inside(2, -1.68);
   await a.talk(/Select B4F/);
-  a.assert(!a.g().flags.liftKey && /Lift Key/.test(a.words()), 'Lift unlocked by riding');
+  a.assert(!a.g().flags.liftKey && a.words().includes(itemName('Lift Key')), 'Lift unlocked by riding');
   await a.dismiss();
   await a.inside(0, 1.85);
   await a.talk(/Leave the lift/);

@@ -1,5 +1,6 @@
 // Combined field / menu / save regression. The initial postgame fixture has already visited
 // Cerulean. From the Route 1 encounter onward no party member, level, or wallet is staged.
+import { speciesName, temperamentName, term } from './qa-names.js';
 export async function careJourney({
   key,
   frame,
@@ -49,7 +50,7 @@ export async function careJourney({
     assert(
       same(packet().field.induction, induction) &&
         [...doc().querySelectorAll('.pk-hall-team li b')].map((el) => el.textContent).join(',') ===
-          'Lapras,Pikachu',
+          ['Lapras', 'Pikachu'].map(speciesName).join(','),
       'The historical team was replaced by today’s party',
     );
     close();
@@ -105,7 +106,7 @@ export async function careJourney({
   await walk(1.5, 0.35);
   await keeper();
   assert(
-    find('care-pick', 1).textContent.includes('Party slot 2 · Field temperament: Curious'),
+    find('care-pick', 1).textContent.includes(`Party slot 2 · Field temperament: ${temperamentName('Curious')}`),
     'Cannot identify the captured guest at check-in',
   );
   assert(
@@ -116,7 +117,7 @@ export async function careJourney({
   );
   click('care-pick', 1);
   assert(
-    desk().includes('Party slot 2 · Field temperament: Curious') &&
+    desk().includes(`Party slot 2 · Field temperament: ${temperamentName('Curious')}`) &&
       find('care-board', 1).getBoundingClientRect().height >= 44,
     'Keeper confirmation lost identity or touch target',
   );
@@ -197,7 +198,7 @@ export async function careJourney({
   // leave both durable checkpoints untouched and roll back its own in-memory transfer.
   await keeper();
   assert(
-    desk().includes('Field temperament: Curious') &&
+    desk().includes(`Field temperament: ${temperamentName('Curious')}`) &&
       find('care-collect').getBoundingClientRect().height >= 44,
     'Receipt identity or touch target missing',
   );
@@ -238,7 +239,7 @@ export async function careJourney({
     click('care-collect');
     assert(
       /another tab/i.test(speech()) &&
-        /No SloppyMon or money changed hands/.test(speech()) &&
+        speech().includes(`No ${term('sloppymon')} or money changed hands`) &&
         diag().party.length === 1 &&
         read(key) === winner &&
         read(previous) === backup,

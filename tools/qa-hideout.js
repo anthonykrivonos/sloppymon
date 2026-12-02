@@ -14,6 +14,7 @@ async function pictureStop(which) {
   b.remove();
 }
 import { climbToTowerGhost } from './qa-tower-seven.js';
+import { said, placeName, personName, itemName } from './qa-names.js';
 export async function celadonCheck(a) {
   const {
     stage,
@@ -60,7 +61,7 @@ export async function celadonCheck(a) {
     'Celadon → Lavender · new quest progression',
     fixture({ player: { x: 83, z: -4.7 } }),
   );
-  await talk(/Game Corner notice/);
+  await talk(said`${placeName('Game Corner')} notice`);
   assert(!scope() && !g().flags.hideoutOpen, 'Exterior notice granted a key or unlocked hideout');
   await dismiss();
   await travel('lavender');
@@ -70,14 +71,14 @@ export async function celadonCheck(a) {
     [225, -16.4],
   ])
     await walk(...p);
-  await talk(/Enter SloppyMon Tower/);
+  await talk(said`Enter ${placeName('SloppyMon Tower')}`);
   await climbToTowerGhost(a);
   assert(
     d().floor === 6 &&
       !g().battle &&
       !scope() &&
       !g().dex.seen.includes('Marowak') &&
-      words().includes('Without a Silph Scope'),
+      words().includes(`Without a ${itemName('Silph Scope')}`),
     'Early last stair identified ghost',
   );
   pass('Tower before Celadon: no Scope, no identified Marowak and no passage');
@@ -90,7 +91,7 @@ export async function celadonCheck(a) {
     [73.6, 9.6],
   ])
     await walk(...p);
-  await talk(/Enter Rocket Game Corner/);
+  await talk(said`Enter ${placeName('Rocket Game Corner')}`);
   on(1);
   assert(piece('stairs') === false, 'Hidden stair mesh visible before switch');
   await inside(6.22, -4.65);
@@ -98,7 +99,7 @@ export async function celadonCheck(a) {
   await talk(/Check the poster/);
   assert(!scope() && !g().flags.hideoutOpen && words().includes('guarding'), 'Guard bypass');
   await dismiss();
-  await use(4.5, -3.65, /Talk to Team Rocket Grunt/);
+  await use(4.5, -3.65, said`Talk to ${personName('Team Rocket Grunt')}`);
   assert(g().battle?.opponentId === 'corner-poster-rocket', 'Wrong poster guard');
   checks.encounter('Poster guard','trainer','MUSIC_MEET_EVIL_TRAINER');
   await bout();
@@ -127,7 +128,7 @@ export async function celadonCheck(a) {
   on(7);
   await use(2, -1.68, /Select B4F/);
   assert(
-    d().floor === 7 && !g().flags.liftKey && words().includes('Lift Key'),
+    d().floor === 7 && !g().flags.liftKey && words().includes(itemName('Lift Key')),
     'Lift accepted missing key',
   );
   await dismiss();
@@ -139,7 +140,7 @@ export async function celadonCheck(a) {
   await spins.b3Key();await talk(/Down to B4F/);
   on(5);
   assert(piece('key-drop') === false, 'Key spawned early');
-  await use(2.1, -1.13, /Talk to Rocket/);
+  await use(2.1, -1.13, said`Talk to ${personName('Rocket')}`);
   assert(g().battle?.opponentId === 'hideout-key-rocket', 'Wrong key guard');
   checks.encounter('West key-keeper','trainer','MUSIC_MEET_EVIL_TRAINER');
   await bout();
@@ -155,8 +156,8 @@ export async function celadonCheck(a) {
   );
   checks.before('key-drop','Continue before Lift Key keeps the item on the floor, not in the Bag');
   await inside(0.62, -1.35);
-  await checks.refused('key-drop',/Pick up the Lift Key/);
-  await talk(/Pick up the Lift Key/);
+  await checks.refused('key-drop', said`Pick up the ${itemName('Lift Key')}`);
+  await talk(said`Pick up the ${itemName('Lift Key')}`);
   checks.pickup('key-drop');
   assert(g().flags.liftKey && piece('key-drop') === false && !scope(), 'Wrong Lift Key pickup');
   pass(
@@ -204,7 +205,7 @@ export async function celadonCheck(a) {
     'Pre-Giovanni reload changed progress',
   );
   pass('Reload before starting Giovanni: he is still present and no Scope is on the floor');
-  await talk(/Talk to Giovanni/);
+  await talk(said`Talk to ${personName('Giovanni')}`);
   assert(
     g().battle?.opponentId === 'hideout-giovanni' && g().battle.enemy.species === 'Onix',
     'Wrong Giovanni',
@@ -242,8 +243,8 @@ export async function celadonCheck(a) {
   );
   checks.before('scope-drop','Continue before the Scope keeps the office drop without a pickup cue');
   await pictureStop('office drop');
-  await checks.refused('scope-drop',/Pick up the Silph Scope/);
-  await talk(/Pick up the Silph Scope/);
+  await checks.refused('scope-drop', said`Pick up the ${itemName('Silph Scope')}`);
+  await talk(said`Pick up the ${itemName('Silph Scope')}`);
   checks.pickup('scope-drop');
   assert(
     scope() && piece('scope-drop') === false && words().includes('picked up'),

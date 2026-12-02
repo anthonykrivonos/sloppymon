@@ -9,6 +9,7 @@ import {
   joinParty,
   serialize,
 } from '../src/core/game.js';
+import { term, speciesName } from './qa-names.js';
 export async function releaseChecks({
   frame,
   w,
@@ -77,7 +78,7 @@ export async function releaseChecks({
   await resume('battle');
   await win('Champion Blue');
   assert(
-    doc().querySelector('#pk-speaker')?.textContent === 'Hall of Fame' &&
+    doc().querySelector('#pk-speaker')?.textContent === term('hallOfFame') &&
       game().flags.champion &&
       game().flags.leagueStep === 5,
     'Hall of Fame or saved Champion missing',
@@ -93,7 +94,7 @@ export async function releaseChecks({
   );
   assert(
     visible(doc().querySelector('.pk-hall-team')) &&
-      inductees.join(',') === 'Dragonite,Lapras,Pikachu' &&
+      inductees.join(',') === ['Dragonite', 'Lapras', 'Pikachu'].map(speciesName).join(',') &&
       read().field.induction.team.length === 3,
     'Trainer Card lost the first winning party after reload',
   );

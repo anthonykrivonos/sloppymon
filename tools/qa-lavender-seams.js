@@ -3,6 +3,7 @@
 import { createMonster, serialize } from '../src/core/game.js';
 import { fieldFlute } from '../src/lavender.js';
 import { sleepers } from '../src/core/lavender-sites.js';
+import { said, personName } from './qa-names.js';
 export function combinedChecks({ w, doc, d, g, packet, assert, hit, activate, until, talk, dismiss, walk, bout, stage, fixture, house }) {
   const checks = [];
   const num = (id, lane = 'event') => d().music.recent.filter(e => e.lane === lane && e.id === id).length;
@@ -24,7 +25,7 @@ export function combinedChecks({ w, doc, d, g, packet, assert, hit, activate, un
     const store = w().Storage.prototype, original = store.setItem, K='kanto.field.journey.v1';
     const before=[localStorage.getItem(K),localStorage.getItem(K+'.previous')];let attempted=0;
     try { store.setItem=function(k,v){if(k===K){attempted++;throw new w().DOMException('Private quota fixture','QuotaExceededError');}return original.call(this,k,v);};
-      await talk(/Mr. Fuji/);const say=doc().querySelector('#pk-fullspeech').textContent;
+      await talk(said`${personName('Mr. Fuji')}`);const say=doc().querySelector('#pk-fullspeech').textContent;
       const equal=before[0]===localStorage.getItem(K) && before[1]===localStorage.getItem(K+'.previous');
       read('Refused home save rolls back the item and plays no receipt',attempted>0&&equal&&!g().flags.flute&&!num('SFX_GET_KEY_ITEM')&&/could not be saved/.test(say),{attempted,unchangedSlots:equal,home:g().flags.fujiHome,keyCues:num('SFX_GET_KEY_ITEM')});
     } finally {store.setItem=original;} await dismiss();
@@ -37,7 +38,7 @@ export function combinedChecks({ w, doc, d, g, packet, assert, hit, activate, un
     read('Actual walk into the cleared '+id+' footprint',!!g().flags[s.flag] && d().mode==='field' && delta>1 && Math.hypot(end[0]-s.x,end[1]-s.z)<.36,{start,end,metres:delta,site:s.flag});}
   async function extra() {
     await stage('outside Tower: actual shared Rocket battle',fixture({player:{x:56,z:-83.4}}));
-    await until(()=>d().near==='jessie','approach overworld Rocket'); await talk(/Jessie|Rocket/i); await fresh('Original Rocket pair','rocket','MUSIC_MEET_JESSIE_JAMES','bgm');await bout();
+    await until(()=>d().near==='jessie','approach overworld Rocket'); await talk(said`${personName('Jessie')}`); await fresh('Original Rocket pair','rocket','MUSIC_MEET_JESSIE_JAMES','bgm');await bout();
     noReceipt('Non-Tower Rocket victory does not give the Flute or a key-item cue');read('Shared Rocket flag stays separate from the rescue',g().flags.jessie&&!g().flags.towerRockets&&!g().flags.fujiHome,{jessie:g().flags.jessie,towerRockets:g().flags.towerRockets,fujiHome:g().flags.fujiHome});
     const p=fixture({player:{x:40.1,z:1.6},flags:{flute:true,jessie:true}}), h=JSON.parse(p.game); fieldFlute(h); const foe=createMonster('Snorlax',22);foe.hp-=4;foe.moves[0].pp--;h.battle.enemy=foe;h.battle.turn=2;p.game=serialize(h);
     await stage('legacy in-progress level-22 Route 16 (staged)',p,true);resumed('Legacy level 22', 'SFX_FLUTE');const after=g().battle;
