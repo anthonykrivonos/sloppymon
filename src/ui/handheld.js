@@ -29,7 +29,7 @@ export const menuRow = (op, label, value, opts = {}) =>
   });
 export const dexNo = (n) => String(n).padStart(3, '0');
 export const ball = (style = '') =>
-  `<svg class="pk-ball ${style}" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="11.3" fill="var(--ball-base,#fffdf5)" stroke="var(--ball-ink,#253141)" stroke-width="2.4"/><path d="M3 13.8a11 11 0 0 1 22 0Z" fill="var(--ball-top,#ec4850)"/><path d="M3.3 14h21.4" fill="none" stroke="var(--ball-ink,#253141)" stroke-width="2.6"/><circle cx="14" cy="14" r="3.8" fill="var(--ball-base,#fffdf5)" stroke="var(--ball-ink,#253141)" stroke-width="2"/></svg>`;
+  `<svg class="pk-ball ${style}" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="11.3" fill="var(--ball-base,#fffdf5)" stroke="var(--ball-ink,#253141)" stroke-width="2.4"/><circle cx="14" cy="14" r="5.6" fill="var(--ball-base,#fffdf5)" stroke="var(--ball-ink,#253141)" stroke-width="1.7"/><circle cx="14" cy="14" r="2.9" fill="var(--ball-top,#ec4850)"/></svg>`;
 const statusColors = {
   sleep: '#575d94',
   paralysis: '#92640d',

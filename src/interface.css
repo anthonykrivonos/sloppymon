@@ -88,6 +88,7 @@
   vertical-align: middle;
   flex: none;
 }
+/* --ball-top is the dot in the middle, the only colour on a ball. */
 .pk-ball.empty {
   --ball-top: #d6dcdf;
   --ball-ink: #a5adb2;

@@ -49,6 +49,12 @@
   ) {
   filter: url(#sloppy-lcd);
 }
+/* The ball in the four shades: paper shell, ink outline and ring, the dot in the darkest shade. */
+.gb-ui .pk-ball:not(.empty, .spent) {
+  --ball-base: var(--paper);
+  --ball-ink: var(--ink);
+  --ball-top: var(--ink);
+}
 .gb-ui .pk-title .pk-title-choices {
   background: var(--paper);
   border: 6px double var(--ink);
