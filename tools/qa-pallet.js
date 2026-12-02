@@ -128,13 +128,12 @@ export async function playPalletOpening(api, requested = null) {
   );
   if (integrated) {
     const slate = doc().querySelector('dialog.be-plane[open]');
-    // The entrance always moves and leaves by itself. Its one control holds the text.
+    // The entrance always moves and leaves by itself. It has no control.
     verify(
       /Blue/i.test(slate?.querySelector('#be-name')?.textContent) &&
         slate.dataset.phase === 'enter' &&
-        slate.querySelectorAll('button').length === 1 &&
-        slate.querySelector('.be-hold').getBoundingClientRect().height >= 44,
-      'Fresh lab battle: one labeled, moving entrance whose only control is a phone-sized Hold text',
+        slate.querySelectorAll('button').length === 0,
+      'Fresh lab battle: one labeled, moving entrance with no control',
     );
     verify(diag().music.recent.some(c => c.id === 'MUSIC_MEET_RIVAL'), 'Live rival meeting cue is attached to the new duel');
     tap('Escape');

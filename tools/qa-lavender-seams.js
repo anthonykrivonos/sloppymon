@@ -8,11 +8,11 @@ export function combinedChecks({ w, doc, d, g, packet, assert, hit, activate, un
   const num = (id, lane = 'event') => d().music.recent.filter(e => e.lane === lane && e.id === id).length;
   const read = (name, ok, details = {}) => { assert(ok, name + ': ' + JSON.stringify(details)); checks.push({name,...details}); };
   async function fresh(label, kind, cue, lane = 'event') {
-    const dlg = doc().querySelector('dialog.be-plane[open]'), hold = dlg?.querySelector('.be-hold');
+    const dlg = doc().querySelector('dialog.be-plane[open]');
     const details = {kind:dlg?.dataset.kind, actor:dlg?.querySelector('#be-name')?.textContent, place:dlg?.querySelector('#be-place')?.textContent,
-      hp:g().battle.enemy.hp,turn:g().battle.turn, panel:hold?.getBoundingClientRect().height, buttons:dlg?.querySelectorAll('button').length, cue:cue || null, count:cue ? num(cue,lane) : null};
-    // The entrance always moves and leaves by itself. Its one control holds the text.
-    read(label + ': actual fresh entrance', dlg?.dataset.kind===kind && dlg?.dataset.phase==='enter' && details.buttons===1 && details.panel>=44 && (!cue || details.count===1), details);
+      hp:g().battle.enemy.hp,turn:g().battle.turn, buttons:dlg?.querySelectorAll('button').length, cue:cue || null, count:cue ? num(cue,lane) : null};
+    // The entrance always moves and leaves by itself. It has no control.
+    read(label + ': actual fresh entrance', dlg?.dataset.kind===kind && dlg?.dataset.phase==='enter' && details.buttons===0 && (!cue || details.count===1), details);
     await until(() => !doc().querySelector('.be-plane'), label + ': entrance leaves by itself');
     assert(g().battle.turn===details.turn, 'The entrance advanced the turn');
   }
