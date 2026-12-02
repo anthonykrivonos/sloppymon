@@ -6,6 +6,7 @@ import {
   LEAGUE,
   LEGENDARIES,
   LEGEND_BY_SPECIES,
+  gymPlace,
   legendaryUnlocked,
   MOVES,
   SPECIES,
@@ -28,8 +29,26 @@ import {
 import { knownTemperament } from './temperament.js';
 import { ghostId, rocketId, sleeperAt } from './lavender-sites.js';
 import { finishPalletDuel, palletPending } from '../story/pallet.js';
+import {
+  badgeName,
+  displayName,
+  moveName,
+  personName,
+  placeName,
+  speciesName,
+} from '../locales/names/index.js';
+import { copy } from '../locales/battle/index.js';
 
 const LOG_LIMIT = 24;
+// The rules keep IDs (species, moves, trainers, badges); a line of the report shows their display
+// names. A trainer registered at run time may carry a name of its own, hence displayName.
+const nameOf = (mon) => speciesName(mon.species);
+const statNames = {
+  attack: () => copy('battle.statAttack'),
+  defense: () => copy('battle.statDefense'),
+  special: () => copy('battle.statSpecial'),
+  speed: () => copy('battle.statSpeed'),
+};
 // A turn is reported as lines of text. For a view that acts the turn out, each line may also say
 // what happened (a move, a faint, a Pokémon sent out, a thrown ball) and how both sides stood
 // just after it. The rules never read these notes; they only write them.
@@ -56,16 +75,21 @@ function note(lines, beat) {
 }
 export const freshStages = () => ({ attack: 0, defense: 0, special: 0, speed: 0 });
 export function startBattle(state, opponentId, team, biome = null) {
-  if (state.battle) return message('Finish the current battle first.');
+  if (state.battle) return message(copy('battle.finishFirst'));
   if (palletPending(state.flags) && !(opponentId === 'blue' && state.flags.pallet === 'duel'))
-    return message('Your first partner and first match are waiting in Pallet Town.');
+    return message(copy('battle.palletFirst'));
   const active = state.party.findIndex((p) => p.hp > 0);
   if (active < 0) return message(blackout(state), { outcome: 'blackout' });
   const trainer = trainerFor(opponentId, state.flags)?.name ?? null;
   const [enemy, ...remaining] = team;
   const text = trainer
-    ? `${trainer} sent out ${enemy.species} (Lv. ${enemy.level}). Go, ${state.party[active].species}!`
-    : `A wild ${enemy.species} appeared (Lv. ${enemy.level})!`;
+    ? copy('battle.trainerSentOutFirst', {
+        trainer: displayName(trainer),
+        species: nameOf(enemy),
+        level: enemy.level,
+        partner: nameOf(state.party[active]),
+      })
+    : copy('battle.wildAppeared', { species: nameOf(enemy), level: enemy.level });
   record(state.dex, enemy.species);
   state.battle = {
     kind: trainer ? 'trainer' : 'wild',
@@ -95,17 +119,17 @@ export function startTrainer(state, id) {
         id,
         t.team.map(([species, level]) => createMonster(species, level)),
       )
-    : message('No challenger is waiting here.');
+    : message(copy('battle.noChallenger'));
 }
 export function startLegendary(state, site) {
-  if (state.battle) return message('Finish the current battle first.');
+  if (state.battle) return message(copy('battle.legendFinishFirst'));
   if (state.flags[site.flag] || state.dex.caught.includes(site.species))
-    return message(`Your encounter with ${site.species} is already in the field journal.`);
+    return message(copy('battle.legendRecorded', { species: speciesName(site.species) }));
   if (!legendaryUnlocked(state, site))
     return message(
       site.requires === 'champion'
-        ? 'This place will reveal its visitor only to the Kanto Champion.'
-        : `Return here with the ${site.requires} from Koga in Fuchsia.`,
+        ? copy('battle.legendChampionOnly')
+        : copy('battle.legendNeedsBadge', { badge: badgeName(site.requires) }),
     );
   const r = startBattle(state, site.id, [createMonster(site.species, site.level)], site.biome);
   if (r.started) {
@@ -122,10 +146,10 @@ export function encounter(
   visibleSpecies = null,
   temperament = null,
 ) {
-  if (state.battle) return message('You are already in battle.');
-  if (palletPending(state.flags)) return message('Professor Oak is watching the grass.');
+  if (state.battle) return message(copy('battle.alreadyInBattle'));
+  if (palletPending(state.flags)) return message(copy('battle.oakWatching'));
   if (!Object.hasOwn(BIOMES, biome))
-    return message('The path is quiet. Try a patch of tall grass.');
+    return message(copy('battle.quietPath'));
   const field = BIOMES[biome];
   if (typeof visibleSpecies !== 'string' || !Object.hasOwn(SPECIES, visibleSpecies))
     visibleSpecies = null;
@@ -245,23 +269,23 @@ function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
     actor.sleepTurns = Math.max(0, actor.sleepTurns - 1);
     if (actor.sleepTurns === 0) {
       actor.status = null;
-      lines.push(`${actor.species} woke up.`);
+      lines.push(copy('battle.wokeUp', { species: nameOf(actor) }));
     } else {
       note(lines, { kind: 'stuck', side, cause: 'sleep' });
-      lines.push(`${actor.species} is asleep.`);
+      lines.push(copy('battle.asleep', { species: nameOf(actor) }));
       return;
     }
   }
   if (actor.status === 'paralysis' && unit(rng) < 0.18) {
     note(lines, { kind: 'stuck', side, cause: 'paralysis' });
-    lines.push(`${actor.species} was too paralyzed to move.`);
+    lines.push(copy('battle.tooParalyzed', { species: nameOf(actor) }));
     return;
   }
   if (slot) slot.pp--;
-  const label = `${actor.species} used ${move.name}.`;
+  const label = copy('battle.used', { species: nameOf(actor), move: moveName(move.name) });
   if (move.accuracy < 100 && unit(rng) * 100 >= move.accuracy) {
     did('miss');
-    lines.push(`${label} It missed.`);
+    lines.push(copy('battle.missed', { used: label }));
     return;
   }
   if (move.effect) {
@@ -269,12 +293,12 @@ function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
     if (effect === 'transform') {
       if (actor.form || target.form || target.species === 'Ditto') {
         did('fail');
-        lines.push(`${label} There was no new form to copy.`);
+        lines.push(copy('battle.transformFailed', { used: label }));
       } else {
         copyForm(actor, target);
         Object.assign(own, foe);
         did('copy', { copied: actor.form.species });
-        lines.push(`${label} Ditto copied ${target.species}’s form and moves!`);
+        lines.push(copy('battle.transformed', { used: label, target: nameOf(target) }));
       }
     } else if (effect.includes(':')) {
       const [whose, stat, num] = effect.split(':'),
@@ -283,32 +307,38 @@ function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
       const old = stages[stat];
       stages[stat] = clamp(old + Number(num), -6, 6);
       const change =
-        old === stages[stat] ? 'could not change further' : Number(num) > 0 ? 'rose' : 'fell';
+        old === stages[stat]
+          ? copy('battle.statStuck', { used: label, species: nameOf(mon), stat: statNames[stat]() })
+          : Number(num) > 0
+            ? copy('battle.statRose', { used: label, species: nameOf(mon), stat: statNames[stat]() })
+            : copy('battle.statFell', { used: label, species: nameOf(mon), stat: statNames[stat]() });
       did('stat', { on: whose === 'self' ? 'self' : 'target', stat, change: stages[stat] - old });
-      lines.push(`${label} ${mon.species}’s ${stat} ${change}.`);
+      lines.push(change);
     } else if (effect === 'heal') {
       const healed = Math.min(actor.maxHp - actor.hp, Math.ceil(actor.maxHp / 2));
       actor.hp += healed;
       did('heal', { on: 'self', amount: healed });
-      lines.push(`${label} ${actor.species} restored ${healed} HP.`);
+      lines.push(copy('battle.restored', { used: label, species: nameOf(actor), amount: healed }));
     } else if (target.status || statusImmune(effect, move, target)) {
       did('none');
-      lines.push(`${label} It had no effect.`);
+      lines.push(copy('battle.noEffect', { used: label }));
     } else {
       target.status = effect;
       target.sleepTurns = effect === 'sleep' ? 2 : 0;
-      const phrase = { sleep: 'fell asleep', poison: 'was poisoned', paralysis: 'was paralyzed' }[
-        effect
-      ];
+      const phrase = {
+        sleep: () => copy('battle.fellAsleep', { used: label, species: nameOf(target) }),
+        poison: () => copy('battle.wasPoisoned', { used: label, species: nameOf(target) }),
+        paralysis: () => copy('battle.wasParalyzed', { used: label, species: nameOf(target) }),
+      }[effect];
       did('status', { status: effect });
-      lines.push(`${label} ${target.species} ${phrase}.`);
+      lines.push(phrase());
     }
     return;
   }
   const mult = typeEffectiveness(move.type, target);
   if (!mult) {
     did('none');
-    lines.push(`${label} It had no effect on ${target.species}.`);
+    lines.push(copy('battle.noEffectOn', { used: label, species: nameOf(target) }));
     return;
   }
   const base = damageBase(actor, target, move, own, foe);
@@ -319,21 +349,25 @@ function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
   target.hp -= dealt;
   did('hit', { damage: dealt, effect: move.fixed ? 1 : mult });
   lines.push(
-    `${label} ${target.species} lost ${dealt} HP.${!move.fixed && mult > 1 ? ' Super effective!' : !move.fixed && mult < 1 ? ' Not very effective.' : ''}`,
+    !move.fixed && mult > 1
+      ? copy('battle.hitSuper', { used: label, species: nameOf(target), amount: dealt })
+      : !move.fixed && mult < 1
+        ? copy('battle.hitWeak', { used: label, species: nameOf(target), amount: dealt })
+        : copy('battle.hit', { used: label, species: nameOf(target), amount: dealt }),
   );
   if (move.drain) {
     const healed = Math.min(actor.maxHp - actor.hp, Math.max(1, Math.floor(dealt / 2)));
     if (healed) {
       actor.hp += healed;
       note(lines, { kind: 'heal', side, cause: 'drain', move: move.name, amount: healed });
-      lines.push(`${actor.species} drained ${healed} HP.`);
+      lines.push(copy('battle.drained', { species: nameOf(actor), amount: healed }));
     }
   }
   if (move.recoil) {
     const lost = Math.min(actor.hp, Math.max(1, Math.floor(dealt / 4)));
     actor.hp -= lost;
     note(lines, { kind: 'hurt', side, cause: 'recoil', move: move.name, amount: lost });
-    lines.push(`${actor.species} took ${lost} recoil damage.`);
+    lines.push(copy('battle.recoil', { species: nameOf(actor), amount: lost }));
   }
 }
 function awardXp(state, b, lines, expShare) {
@@ -347,7 +381,7 @@ function awardXp(state, b, lines, expShare) {
       1,
       Math.round(base * share * clamp((b.enemy.level + 4) / (mon.level + 4), 0.3, 1.8)),
     );
-    if (i === b.active) lines.push(`${mon.species} gained ${xp} XP.`);
+    if (i === b.active) lines.push(copy('battle.gainedXp', { species: nameOf(mon), amount: xp }));
     grantXp(state, mon, xp, lines, {
       onEvolution: (from, to, level) =>
         notes.get(lines).evolutions.push({ slot: i, from, to, level }),
@@ -360,14 +394,16 @@ function victory(state, b, lines) {
     const old=oldChannelerAwards[b.opponentId];
     const payout=old && old[0]===b.trainer ? old[1] : t.payout;
     state.money += payout;
-    lines.push(`You defeated ${b.trainer} and earned ₽${payout}!`);
+    lines.push(copy('battle.defeated', { trainer: displayName(b.trainer), payout }));
     const departure = finishPalletDuel(state, b, true);
     if (departure) lines.push(departure);
     if (t.badge && !state.badges.includes(t.badge)) {
       state.badges.push(t.badge);
-      lines.push(`${t.name} awarded you the ${t.badge}!`);
+      lines.push(copy('battle.badgeAwarded', { leader: personName(t.name), badge: badgeName(t.badge) }));
       const next = GYMS.find((g) => !state.badges.includes(g.badge));
-      lines.push(next ? `Next up: ${next.city} Gym.` : 'Eight badges! The Indigo League is open.');
+      lines.push(
+        next ? copy('battle.nextGym', { gym: placeName(gymPlace(next)) }) : copy('battle.leagueOpen'),
+      );
     }
     if (t.flag) state.flags[t.flag] = true;
     if (t.challenger && !state.beaten.includes(t.id)) {
@@ -377,42 +413,42 @@ function victory(state, b, lines) {
         const mon = createMonster(t.gift.species, t.gift.level),
           where = joinParty(state, mon);
         lines.push(
-          `${t.name} entrusted you with ${mon.species}! ${where === 'box' ? 'Your party is full; it went to storage.' : 'It joined your party.'}`,
+          where === 'box'
+            ? copy('battle.giftToStorage', { trainer: displayName(t.name), species: nameOf(mon) })
+            : copy('battle.giftJoined', { trainer: displayName(t.name), species: nameOf(mon) }),
         );
       }
     }
-    if (t.id === rocketId) lines.push('The Rockets leave the tower. Mr. Fuji is by the memorial.');
+    if (t.id === rocketId) lines.push(copy('battle.rocketsLeaveTower'));
     const step = LEAGUE.findIndex((entry) => entry.id === t.id);
     if (step >= 0) {
       state.flags.leagueStep = Math.max(state.flags.leagueStep, step + 1);
       rest(state);
       if (step === LEAGUE.length - 1) {
         state.flags.champion = true;
-        lines.push('Hall of Fame! You and your partners are the new Kanto Champions.');
+        lines.push(copy('battle.hallOfFame'));
       } else
-        lines.push(
-          `The League medic restored your team. Speak to the attendant for ${LEAGUE[step + 1].name}.`,
-        );
+        lines.push(copy('battle.leagueNext', { next: personName(LEAGUE[step + 1].name) }));
     }
   } else {
     if (state.flags.dex) {
       const stipend = 10 + 2 * b.enemy.level;
       state.money += stipend;
-      lines.push(`Field research: ₽${stipend}.`);
+      lines.push(copy('battle.fieldResearch', { stipend }));
     }
     if (b.opponentId === ghostId) {
       state.flags.towerSpirit = true;
-      lines.push('Marowak’s spirit is at peace. The stairs are clear.');
+      lines.push(copy('battle.spiritAtPeace'));
     }
     const sleeper = sleeperAt(b.opponentId);
     if (sleeper) {
       state.flags[sleeper.flag] = true;
-      lines.push('Snorlax ambled off the trail.');
+      lines.push(copy('battle.snorlaxLeft'));
     }
     const site = LEGENDARIES[b.opponentId];
     if (site) {
       state.flags[site.flag] = true;
-      lines.push(`${site.species} departed. This encounter is complete.`);
+      lines.push(copy('battle.legendDeparted', { species: speciesName(site.species) }));
     }
   }
   state.battle = null;
@@ -426,13 +462,13 @@ function settle(state, b, lines, expShare) {
   if (playerDown) {
     clearForm(hero);
     note(lines, { kind: 'faint', side: 'own' });
-    lines.push(`${hero.species} fainted.`);
+    lines.push(copy('battle.partnerFainted', { species: nameOf(hero) }));
   }
   if (enemyDown) {
     clearForm(hero);
     clearForm(b.enemy);
     note(lines, { kind: 'faint', side: 'foe' });
-    lines.push(`${b.enemy.species} fainted.`);
+    lines.push(copy('battle.foeFainted', { species: nameOf(b.enemy) }));
     awardXp(state, b, lines, expShare);
     b.defeated++;
   }
@@ -453,7 +489,7 @@ function settle(state, b, lines, expShare) {
     b.playerStages = freshStages();
     if (!b.participants.includes(next)) b.participants.push(next);
     note(lines, { kind: 'send', side: 'own' });
-    lines.push(`Go, ${state.party[next].species}!`);
+    lines.push(copy('battle.sendNext', { species: nameOf(state.party[next]) }));
   }
   if (enemyDown) {
     b.enemy = b.remaining.shift();
@@ -461,7 +497,13 @@ function settle(state, b, lines, expShare) {
     b.participants = [b.active];
     record(state.dex, b.enemy.species);
     note(lines, { kind: 'send', side: 'foe' });
-    lines.push(`${b.trainer} sent out ${b.enemy.species} (Lv. ${b.enemy.level}).`);
+    lines.push(
+      copy('battle.trainerSentOut', {
+        trainer: displayName(b.trainer),
+        species: nameOf(b.enemy),
+        level: b.enemy.level,
+      }),
+    );
   }
   return 'turn';
 }
@@ -471,7 +513,7 @@ function residual(state, b, lines, expShare) {
       const lost = Math.min(mon.hp, Math.max(1, Math.floor(mon.maxHp / 12)));
       mon.hp -= lost;
       note(lines, { kind: 'hurt', side: mon === b.enemy ? 'foe' : 'own', cause: 'poison' });
-      lines.push(`Poison cost ${mon.species} ${lost} HP.`);
+      lines.push(copy('battle.poisonHurt', { species: nameOf(mon), amount: lost }));
     }
   }
   return settle(state, b, lines, expShare);
@@ -509,8 +551,8 @@ function outcome(b, lines, result = null) {
 }
 export function battleAction(state, command, rng = Math.random, { expShare = true } = {}) {
   const b = state.battle;
-  if (!b) return message('There is no battle in progress.');
-  if (!command || typeof command !== 'object') return message('Choose a battle action.');
+  if (!b) return message(copy('battle.noBattle'));
+  if (!command || typeof command !== 'object') return message(copy('battle.chooseAction'));
   const lines = report(state, b),
     hero = state.party[b.active];
   const enemyTurn = () => {
@@ -528,22 +570,22 @@ export function battleAction(state, command, rng = Math.random, { expShare = tru
     return outcome(b, lines, settle(state, b, lines, expShare) || residual(state, b, lines, expShare));
   };
   if (command.type === 'run') {
-    if (b.trainer) return message('A Trainer challenge cannot be fled.');
+    if (b.trainer) return message(copy('battle.cannotFlee'));
     clearForm(hero);
     state.battle = null;
     const sleeper = sleeperAt(b.opponentId);
     if (sleeper) state.flags[sleeper.flag] = true;
-    return outcome(b, [sleeper ? 'You got away. Snorlax wandered off the road.' : 'You and your partner got away safely.'], 'fled');
+    return outcome(b, [sleeper ? copy('battle.fledSnorlax') : copy('battle.fled')], 'fled');
   }
   if (command.type === 'ball') {
-    if (b.trainer) return message('That Pokémon already has a Trainer. No ball was used.');
+    if (b.trainer) return message(copy('battle.ballOnTrainer'));
     if (!state.flags.dex)
-      return message('Deliver the Viridian Mart parcel to Oak for your Pokédex and Poké Balls.');
-    if (state.bag.balls < 1) return message('No Poké Balls left. Buy more at a Poké Mart.');
+      return message(copy('battle.ballNeedsDex'));
+    if (state.bag.balls < 1) return message(copy('battle.noBalls'));
     state.bag.balls--;
     b.turn++;
     if (b.opponentId === ghostId) {
-      lines.push('The ball passes through Marowak’s spirit.');
+      lines.push(copy('battle.ballThroughSpirit'));
       return enemyTurn();
     }
     // One roll decides the catch. How near a failed roll came says how often the ball rocks
@@ -561,7 +603,9 @@ export function battleAction(state, command, rng = Math.random, { expShare = tru
       if (site) state.flags[site.flag] = true;
       note(lines, { kind: 'ball', caught: true, shakes: 3 });
       lines.push(
-        `Caught ${b.enemy.species}! ${where === 'box' ? 'Your party is full; your new partner went to storage.' : 'Your new partner joined the party.'}`,
+        where === 'box'
+          ? copy('battle.caughtToStorage', { species: nameOf(b.enemy) })
+          : copy('battle.caughtJoined', { species: nameOf(b.enemy) }),
       );
       return outcome(b, lines, 'caught');
     }
@@ -571,9 +615,7 @@ export function battleAction(state, command, rng = Math.random, { expShare = tru
       caught: false,
       shakes: short < 0.2 ? 3 : short < 0.5 ? 2 : short < 0.8 ? 1 : 0,
     });
-    lines.push(
-      `${b.enemy.species} broke free! Lower its HP or inflict a status to improve your odds.`,
-    );
+    lines.push(copy('battle.brokeFree', { species: nameOf(b.enemy) }));
     return enemyTurn();
   }
   if (command.type === 'potion') {
@@ -587,25 +629,25 @@ export function battleAction(state, command, rng = Math.random, { expShare = tru
   if (command.type === 'switch') {
     const index = command.index,
       mon = Number.isInteger(index) && state.party[index];
-    if (!mon) return message('Choose a party member to switch to.');
-    if (!mon.hp) return message(`${mon.species} has fainted.`);
-    if (index === b.active) return message(`${mon.species} is already in battle.`);
+    if (!mon) return message(copy('battle.chooseSwitch'));
+    if (!mon.hp) return message(copy('battle.switchFainted', { species: nameOf(mon) }));
+    if (index === b.active) return message(copy('battle.switchActive', { species: nameOf(mon) }));
     clearForm(hero);
     b.turn++;
     b.active = index;
     b.playerStages = freshStages();
     if (!b.participants.includes(index)) b.participants.push(index);
     note(lines, { kind: 'switch', side: 'own' });
-    lines.push(`Come back, ${hero.species}! Go, ${mon.species}!`);
+    lines.push(copy('battle.switched', { recalled: nameOf(hero), sent: nameOf(mon) }));
     return enemyTurn();
   }
-  if (command.type !== 'move') return message('Choose Fight, Switch, Potion, Ball or Run.');
+  if (command.type !== 'move') return message(copy('battle.chooseCommand'));
   const index = command.index === undefined ? 0 : command.index;
   if (!Number.isInteger(index) || !hero.moves[index])
-    return message('Choose a move your partner knows.');
+    return message(copy('battle.chooseMove'));
   const slot = hero.moves[index].pp > 0 ? hero.moves[index] : null;
   if (!slot && hero.moves.some(available))
-    return message('That move has no PP left. Choose another move.');
+    return message(copy('battle.noPp'));
   b.turn++;
   const foeSlot = aiSlot(b, hero, rng);
   const priority = (m) => MOVES[m?.name ?? 'Struggle'].priority ?? 0;

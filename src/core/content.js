@@ -764,6 +764,8 @@ export const TRAINERS = Object.fromEntries(
   ].map((t) => [t.id, t]),
 );
 export const BADGES = GYMS.map((gym) => gym.badge);
+/** The place ID of a gym's building, as the atlas labels it and src/locales/names lists it. */
+export const gymPlace = (gym) => `${gym.city} Gym`;
 // Interaction IDs name the shrine; the lowercase species flag records its outcome for the expedition map.
 const sites = [
   ['Articuno', 30, 'island', 'Soul Badge', 'The ice shelf rings like glass.'],

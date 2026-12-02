@@ -8,64 +8,6 @@ src/center/visit.js	1	Placing Poké Balls
 src/center/visit.js	1	Receiving party
 src/center/visit.js	1	Returning Poké Balls
 src/center/visit.js	1	Returning party
-src/core/battle.js	1	${…} ${…} lost ${…} HP.${…}
-src/core/battle.js	1	${…} ${…} restored ${…} HP.
-src/core/battle.js	1	${…} Ditto copied ${…}’s form and moves!
-src/core/battle.js	1	${…} It had no effect on ${…}.
-src/core/battle.js	1	${…} It had no effect.
-src/core/battle.js	1	${…} It missed.
-src/core/battle.js	1	${…} There was no new form to copy.
-src/core/battle.js	1	${…} awarded you the ${…}!
-src/core/battle.js	1	${…} broke free! Lower its HP or inflict a status to improve your odds.
-src/core/battle.js	1	${…} departed. This encounter is complete.
-src/core/battle.js	1	${…} drained ${…} HP.
-src/core/battle.js	1	${…} entrusted you with ${…}! ${…}
-src/core/battle.js	1	${…} gained ${…} XP.
-src/core/battle.js	1	${…} sent out ${…} (Lv. ${…}).
-src/core/battle.js	1	${…} sent out ${…} (Lv. ${…}). Go, ${…}!
-src/core/battle.js	1	A Trainer challenge cannot be fled.
-src/core/battle.js	1	A wild ${…} appeared (Lv. ${…})!
-src/core/battle.js	1	Choose Fight, Switch, Potion, Ball or Run.
-src/core/battle.js	1	Choose a battle action.
-src/core/battle.js	1	Choose a move your partner knows.
-src/core/battle.js	1	Choose a party member to switch to.
-src/core/battle.js	1	Come back, ${…}! Go, ${…}!
-src/core/battle.js	1	Deliver the Viridian Mart parcel to Oak for your Pokédex and Poké Balls.
-src/core/battle.js	1	Eight badges! The Indigo League is open.
-src/core/battle.js	1	Field research: ₽${…}.
-src/core/battle.js	2	Finish the current battle first.
-src/core/battle.js	1	Hall of Fame! You and your partners are the new Kanto Champions.
-src/core/battle.js	1	It joined your party.
-src/core/battle.js	1	Marowak’s spirit is at peace. The stairs are clear.
-src/core/battle.js	1	Next up: ${…} Gym.
-src/core/battle.js	1	No Poké Balls left. Buy more at a Poké Mart.
-src/core/battle.js	1	No challenger is waiting here.
-src/core/battle.js	1	Not very effective.
-src/core/battle.js	1	Poison cost ${…} ${…} HP.
-src/core/battle.js	1	Professor Oak is watching the grass.
-src/core/battle.js	1	Return here with the ${…} from Koga in Fuchsia.
-src/core/battle.js	1	Snorlax ambled off the trail.
-src/core/battle.js	1	Super effective!
-src/core/battle.js	1	That Pokémon already has a Trainer. No ball was used.
-src/core/battle.js	1	That move has no PP left. Choose another move.
-src/core/battle.js	1	The League medic restored your team. Speak to the attendant for ${…}.
-src/core/battle.js	1	The Rockets leave the tower. Mr. Fuji is by the memorial.
-src/core/battle.js	1	The ball passes through Marowak’s spirit.
-src/core/battle.js	1	The path is quiet. Try a patch of tall grass.
-src/core/battle.js	1	There is no battle in progress.
-src/core/battle.js	1	This place will reveal its visitor only to the Kanto Champion.
-src/core/battle.js	1	You and your partner got away safely.
-src/core/battle.js	1	You are already in battle.
-src/core/battle.js	1	You defeated ${…} and earned ₽${…}!
-src/core/battle.js	1	You got away. Snorlax wandered off the road.
-src/core/battle.js	1	Your encounter with ${…} is already in the field journal.
-src/core/battle.js	1	Your first partner and first match are waiting in Pallet Town.
-src/core/battle.js	1	Your new partner joined the party.
-src/core/battle.js	1	Your party is full; it went to storage.
-src/core/battle.js	1	Your party is full; your new partner went to storage.
-src/core/battle.js	1	could not change further
-src/core/battle.js	1	was paralyzed
-src/core/battle.js	1	was poisoned
 src/core/content.js	1	Ash lifts from the ridge in the shape of a wing.
 src/core/content.js	1	Every lamp in the old turbine hall flashes at once.
 src/core/content.js	1	Follow the road south. A Ground partner can shrug off Raichu’s electricity.
