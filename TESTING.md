@@ -83,6 +83,7 @@ On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each 
 `tests/required-beats.test.js` and `tests/center-menu.test.js` run the game's own interface and scene modules in a small test document (`tests/fixtures/mini-dom.js`): real markup, selectors, focus, key and tap events, native dialogs, media queries and a clock that moves only when a test moves it. Nothing is laid out or painted.
 
 - Oak's scene, the battle entrance, each evolution, the Center treatment, the send-out of a new fight and a busy turn are each pressed with every key, held key, tap and pad button for their whole length; none ends early, and each ends once.
+- The battle entrance offers no button and no "Enhanced" label. Enter, Space, Escape, a pad's A and the pointer neither hold it nor end it, and it ends by itself at its normal length.
 - The Center offer, treatment, return, blackout recovery and failed save are drawn by the shared text and choice windows inside the Game Boy interface, with one heal, one cue and one blackout fee.
 - A hidden page, a changed preference and a reload neither drop a scene that can still be shown nor grant anything twice.
 - `tests/full-motion.test.js`: the game has one presentation, full motion. Every scene is also played on a device with an old "Battle animations: Off" in its storage and a system asking for reduced motion, and must be identical. No source file asks the system about motion, and no setting, class or branch for less motion is left.
@@ -111,7 +112,7 @@ Checkpoints 8–10 start from staged saves; nobody walks there from Pallet. Add 
 
 ## Integrated Celadon and Lavender route
 
-After a production build, choose a fresh unused loopback port (48000–65535): `LAVENDER_PORT=49521 bun tools/qa-lavender-server.js`. On its disposable origin choose **Run private Celadon and Lavender checks**. `/` runs the desktop 21-group route: try the Tower without a Scope, earn the Lift Key and Silph Scope through separate floor pickups, bring it back, then play the Fuji and sleeper path including legacy checks. `/?merged&touch` adds hit-tested touch-only controls (use a 390×844 game iframe), Enhanced entries, denied writes and retries at the two floor items and Fuji, logical cue checks, and legacy in-progress fights. No keyboard or position fallback is used on that route. The evidence file is `.playtest/lavender/browser-run.json`. These replace a QA save; do not run them on a live or continuous campaign origin.
+After a production build, choose a fresh unused loopback port (48000–65535): `LAVENDER_PORT=49521 bun tools/qa-lavender-server.js`. On its disposable origin choose **Run private Celadon and Lavender checks**. `/` runs the desktop 21-group route: try the Tower without a Scope, earn the Lift Key and Silph Scope through separate floor pickups, bring it back, then play the Fuji and sleeper path including legacy checks. `/?merged&touch` adds hit-tested touch-only controls (use a 390×844 game iframe), battle entrances, denied writes and retries at the two floor items and Fuji, logical cue checks, and legacy in-progress fights. No keyboard or position fallback is used on that route. The evidence file is `.playtest/lavender/browser-run.json`. These replace a QA save; do not run them on a live or continuous campaign origin.
 
 ## Integrated route services, touch and fieldwork
 

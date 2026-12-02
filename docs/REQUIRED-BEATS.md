@@ -1,6 +1,6 @@
 # Required beats: one edition, full motion only, and no animation or cutscene can be skipped
 
-**Rule 1: nothing is skipped.** Once an animation or cutscene has started, it plays to its end. No button, key, held key, tap, pad button, Options setting or hidden page ends it early or passes over a part of it. The player can still decline a service before it begins, hold a scene to read it, continue after a part has been played, and close the tab.
+**Rule 1: nothing is skipped.** Once an animation or cutscene has started, it plays to its end. No button, key, held key, tap, pad button, Options setting or hidden page ends it early or passes over a part of it. The player can still decline a service before it begins, continue after a part has been played, and close the tab.
 
 **Rule 2: there is no reduced motion.** SloppyMon has one presentation, full motion, on every device. There is no in-game setting for less. A "Battle animations: Off" stored by an older build is not read. The system's reduced-motion setting is not asked for. No device, system or browser setting is changed by the game.
 
@@ -23,7 +23,7 @@
 |---|---|---|---|
 | Oak at the northern grass (`src/opening.js`), new journey and title preview | Oak's warning; Oak's throw and catch | The one control waits. Enter, Space, Z, E, Escape, X, Backspace, Tab and arrows do nothing. | The control moves to the next cut, then to the lab or the title. |
 | Pokémon Center (`src/center/`) | Handoff, placing, healing, returning, handover | Nothing in the window can be pressed. No key or pad button moves it. | ▼ (named Done) returns the party. |
-| Battle entrance (`src/presentation/battle-entry.js`) | Bars in, reading time, bars out | Leaves by itself. The one control is Hold text / Resume intro. | Closes itself. |
+| Battle entrance (`src/presentation/battle-entry.js`) | Bars in, reading time, bars out | Leaves by itself. It has no control: no button, key, pad or pointer holds it, resumes it or ends it. | Closes itself. |
 | Send-out at the start of a fight (`arrive` in `src/encounter-scene.js`) | Ball release and light | A command chosen now is kept and played afterwards. | The kept command plays, once. |
 | A turn of a fight, including a thrown ball (`src/main.js` `fight`, `src/turn.js`) | Each move, faint, send-out, switch, item and ball | Keys are taken and do nothing. | The next command, or the report. |
 | Win or loss at the end of a fight | The cheer or the slump | As a turn. | The report. |
@@ -122,7 +122,7 @@ Changing either is small in the game (`advance` and `back` in `src/interface.js`
 3. **A hidden page does not pause the telling of a turn.** Its timers keep running. Pausing them needs the turn's schedule rebuilt around a clock that stops.
 4. **A pad cannot press Continue in Oak's scene.** This was already so: the scene never read the pad.
 5. **The browser test pages and tools in `tools/`** were edited to wait for each scene instead of skipping it, and to stop expecting a still battle caption: `qa-center.js`, `qa-pallet.js`, `qa-pallet-legacy.js`, `qa-lavender-seams.js`, `qa-lavender.js`, `qa-hideout.js`, `qa-music.html`, `tour.js`, `move-sampler.js`, `move-sampler.html`, `audit-moves.js`, `audit-sizes.js`, `check-cast.case.js` and `wild-trail.js`. They parse, and `check-cast.case.js` is run by the test suite. The rest have not been run. Several of them still store `reduced: true` before loading the game; that entry is now ignored, so those runs are slower than they were.
-6. **The words "Enhanced intro" and "Enhanced scene"** still label the battle entrance and the evolution window. They are old wording for what is now the only edition, and they are still written in the source, not in the catalogs.
+6. **The labels "Enhanced intro" and "Enhanced scene" are removed**, with their elements, from the battle entrance and the evolution window. The battle entrance also lost its Hold text / Resume intro button and the pause behind it: it plays through at its normal length and leaves by itself.
 7. **A device with less motion requested gets full motion.** That is the rule, and it is listed here because it removes an accessibility accommodation: flashes, screen shake and moving backgrounds can no longer be turned off in the game.
 
 ## Replay with real input
@@ -165,8 +165,8 @@ Expect every flag `true`, every height at least 44, and a font that starts with 
    - No button anywhere. Tap the window; press Enter, Space, E, Escape: the line does not jump ahead. Run "window clear": `heights` is empty.
    - The healing sound plays once. "Party restored" and one ▼ follow. Run "window clear". Tap ▼. The Pokémon is healed, and A at the nurse does nothing until you step away.
 5. Walk into the grass on Route 1 until a wild Pokémon appears.
-   - Black bars slide in with its name. One button, "Hold text". No "Skip intro" and no "Enter battle". Press Escape: nothing happens.
-   - Press Enter: the button reads "Resume intro" and the bars stay. Press Enter again: the bars slide out by themselves about a second and a half later.
+   - Black bars slide in with its name. No button at all: no "Hold text", no "Skip intro", no "Enter battle", and no "Enhanced" label. Press Escape, Enter and Space and tap the bars: nothing happens.
+   - The bars slide out by themselves about a second and a half after they arrive.
    - Tap FIGHT and a move as fast as you can. The entrance light finishes first; then the move plays, once, with its wind-up, its flight and a shake on the hit.
 6. Throw a Poké Ball at a wild Pokémon. Red winds up, the ball rocks, and no "Skip ball detail" button appears. Tap the text window during the shakes: nothing changes.
 7. Win fights until a Pokémon evolves (a caught Caterpie evolves at level 7).
