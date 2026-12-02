@@ -1,13 +1,13 @@
 id	kind	form	speaker	context	source	digest
-bag/amber	system	line	Old Amber	Key item description	src/ui/roster.js:196	c7899882fc079e7f9442a62d7558ea1e721e68e4fba5efa01bf925b48c3065bb
-bag/cut	system	line	HM01 · Cut	Key item description	src/ui/roster.js:185	aa7281fe17c86550a4df66e9823c5afa8a65a4bfb828a608ccd802a5d99c45e7
-bag/flute	system	line	Poké Flute	Key item description	src/ui/roster.js:181	87ba9fad28859872398e37a6966147a8dc12ef9fa2d328690c23df698ee939aa
-bag/fossil-dome	system	line	Dome Fossil	Key item description	src/ui/roster.js:193	c11863ec068182cecf0724c195e7958a287b1ad6fdb91650168930ecf60270b5
-bag/fossil-helix	system	line	Helix Fossil	Key item description	src/ui/roster.js:193	c11863ec068182cecf0724c195e7958a287b1ad6fdb91650168930ecf60270b5
-bag/map	system	line	Town Map	Key item description	src/ui/roster.js:170	667d1989e6ff39dbc8ff34517b070993c80d50ba6d2d3f26944adf65f51aaee2
-bag/parcel	system	line	Oak’s Parcel	Key item description	src/ui/roster.js:175	6a5192786c522a6d859a84115dba9e24a2272dd236e0a23b29ec91d5d2ab9024
-bag/scope	system	line	Silph Scope	Key item description	src/ui/roster.js:188	ff55049f955f0cd673d35b1b5c87efb4d7f8ca3e19de78d7b826d5ca59d104b7
-bag/ticket	system	line	S.S. Ticket	Key item description	src/ui/roster.js:184	d424fcdea85b57341832d6888b84840bf75e677fa4cb11f97481b8c29e3e6b4a
+bag/amber	system	line	Old Amber	Key item description	src/ui/roster.js:201	c7899882fc079e7f9442a62d7558ea1e721e68e4fba5efa01bf925b48c3065bb
+bag/cut	system	line	HM01 · Cut	Key item description	src/ui/roster.js:190	aa7281fe17c86550a4df66e9823c5afa8a65a4bfb828a608ccd802a5d99c45e7
+bag/flute	system	line	Poké Flute	Key item description	src/ui/roster.js:186	87ba9fad28859872398e37a6966147a8dc12ef9fa2d328690c23df698ee939aa
+bag/fossil-dome	system	line	Dome Fossil	Key item description	src/ui/roster.js:198	c11863ec068182cecf0724c195e7958a287b1ad6fdb91650168930ecf60270b5
+bag/fossil-helix	system	line	Helix Fossil	Key item description	src/ui/roster.js:198	c11863ec068182cecf0724c195e7958a287b1ad6fdb91650168930ecf60270b5
+bag/map	system	line	Town Map	Key item description	src/ui/roster.js:175	667d1989e6ff39dbc8ff34517b070993c80d50ba6d2d3f26944adf65f51aaee2
+bag/parcel	system	line	Oak’s Parcel	Key item description	src/ui/roster.js:180	6a5192786c522a6d859a84115dba9e24a2272dd236e0a23b29ec91d5d2ab9024
+bag/scope	system	line	Silph Scope	Key item description	src/ui/roster.js:193	ff55049f955f0cd673d35b1b5c87efb4d7f8ca3e19de78d7b826d5ca59d104b7
+bag/ticket	system	line	S.S. Ticket	Key item description	src/ui/roster.js:189	d424fcdea85b57341832d6888b84840bf75e677fa4cb11f97481b8c29e3e6b4a
 binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:16	e7487eac71881a6a73246365990b051483b869dcd7709ec69fec9e4245bbd3f6
 binding/core/battle/victory	system	binding	Router	victory · code governing delivery	src/core/battle.js:391	6a031767fddfa0d5e5679986fc8969fff37177d5b0cb1f23e48c66e1f71a1b03
 binding/core/game/gift	system	binding	Router	gift · code governing delivery	src/core/game.js:150	29f612b226a38ce3e0f24e82cb8de9ed1c0534d73ccf282b239fcf901d4147c2
@@ -33,8 +33,8 @@ binding/ui/hall-record/hallPage	system	binding	Router	hallPage · code governing
 binding/ui/handheld/splitSpeech	system	binding	Router	splitSpeech · code governing delivery	src/ui/handheld.js:168	8a987e6b92532d976bf94f3f7773d45c7dce0018bae6eca84f3178279e56a639
 binding/ui/pages/savePage	system	binding	Router	savePage · code governing delivery	src/ui/pages.js:49	3280ed613bf7c466ec5388831732c8b57a3b244418d160d320136e0af4c1818b
 binding/ui/pages/shop	system	binding	Router	shop · code governing delivery	src/ui/pages.js:126	303a7fdcfa7c3e144c42aab1115cf0579df875fcc8566539bcaa930c53ff5b0b
-binding/ui/roster/keyItems	system	binding	Router	keyItems · code governing delivery	src/ui/roster.js:168	d4530d41868ce78e2630d219b2175f0c5a48c07010c530441b2a7a0af1371c37
-binding/ui/roster/notesPage	system	binding	Router	notesPage · code governing delivery	src/ui/roster.js:235	0b172b80b914e1da442264f3d161d0cd556ca1602af179ae212d9abf90bcdfe5
+binding/ui/roster/keyItems	system	binding	Router	keyItems · code governing delivery	src/ui/roster.js:173	d4530d41868ce78e2630d219b2175f0c5a48c07010c530441b2a7a0af1371c37
+binding/ui/roster/notesPage	system	binding	Router	notesPage · code governing delivery	src/ui/roster.js:240	0b172b80b914e1da442264f3d161d0cd556ca1602af179ae212d9abf90bcdfe5
 binding/ui/trail-notebook/notebookPage	system	binding	Router	notebookPage · code governing delivery	src/ui/trail-notebook.js:17	125ed4fc49bb1fb25f96a97ea54d906e7d27c4c290a139cc5aa2ab70829f6b34
 buddy/badges	fan	sample	Pikachu	Inspect partner · badges · observational prose, not spoken words	src/fieldbook.js:101	6f91fd7e9355cf32b89edc4ff5227df0b6eee2f4e12fb85dee2a72c18ad0fa5b
 buddy/coast	fan	sample	Pikachu	Inspect partner · coast · observational prose, not spoken words	src/fieldbook.js:105	55597b5ad915854b464d330959ad8960e365ee24b3ee97e0212600a0701b6a12

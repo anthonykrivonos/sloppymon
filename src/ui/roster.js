@@ -23,6 +23,7 @@ import {
   placeLabel,
 } from './handheld.js';
 import {
+  STATUS_KEYS,
   badgeName,
   badgeShortName,
   itemName,
@@ -30,6 +31,7 @@ import {
   personName,
   placeName,
   speciesName as nameOfSpecies,
+  statusName,
   temperamentName,
   term,
 } from '../locales/names/index.js';
@@ -40,6 +42,9 @@ const types = (m) => (m?.types || SPECIES[m?.name]?.types || []).map(typeBadge).
 export const tabs = (op, list, selected) =>
   `<div class="pk-tabs" aria-label="${copy('roster.pagesLabel')}">${list.map(([key, label]) => btn(op, label, key, { cls: key === selected ? 'on' : '', pressed: key === selected })).join('')}</div>`;
 const prompt = (s) => `<p class="pk-footnote">${esc(s)}</p>`;
+// A status this edition does not know (an older save) is shown as it was written.
+const condition = (status) =>
+  !status ? copy('roster.healthy') : Object.hasOwn(STATUS_KEYS, status) ? statusName(status) : status;
 const dataInitial = { extra: 'data-initial' };
 export function partyPage(state, local) {
   const list = state.party || [],
@@ -74,7 +79,7 @@ export function partyPage(state, local) {
             .join('')}</dl>`
         : tab === 'moves'
           ? `<ul class="pk-moves-list">${(m.moves || []).map((v) => `<li>${typeBadge(v.type)}<strong>${esc(moveName(v.name))}</strong><span>${copy('roster.movePp', { pp: v.pp, max: v.maxPp })}</span></li>`).join('')}</ul>`
-          : `<div class="pk-summary-fields"><p><small>${copy('roster.speciesLabel')}</small><strong>${esc(copy('roster.category', { category: rec?.category || copy('roster.unknownCategory') }))}</strong></p>${knownTemperament(m.temperament) ? `<p><small>${copy('roster.temperamentLabel')}</small><strong>${esc(temperamentName(m.temperament))}</strong></p>` : ''}<p><small>${copy('roster.conditionLabel')}</small><strong>${esc(m.hp === 0 ? copy('roster.fainted') : m.status || copy('roster.healthy'))}</strong></p>${meter(m)}${expStrip(m)}<p><small>${copy('roster.toNextLevel')}</small><strong>${m.level >= 100 ? '—' : copy('roster.expToNext', { exp: Math.max(0, num(m.xpNext) - num(m.xp)) })}</strong></p></div>`
+          : `<div class="pk-summary-fields"><p><small>${copy('roster.speciesLabel')}</small><strong>${esc(copy('roster.category', { category: rec?.category || copy('roster.unknownCategory') }))}</strong></p>${knownTemperament(m.temperament) ? `<p><small>${copy('roster.temperamentLabel')}</small><strong>${esc(temperamentName(m.temperament))}</strong></p>` : ''}<p><small>${copy('roster.conditionLabel')}</small><strong>${esc(m.hp === 0 ? copy('roster.fainted') : condition(m.status))}</strong></p>${meter(m)}${expStrip(m)}<p><small>${copy('roster.toNextLevel')}</small><strong>${m.level >= 100 ? '—' : copy('roster.expToNext', { exp: Math.max(0, num(m.xpNext) - num(m.xp)) })}</strong></p></div>`
     }</div></div>`;
   }
   const plates = Array.from({ length: 6 }, (_, i) => {
