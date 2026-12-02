@@ -107,7 +107,7 @@ test('early home, locked stair and early old top-floor Fuji cannot complete any 
     d = driver(g, f, ['lavender-home', 1]);
   expect(lavenderPresent(g, 'lavender-home', { role: 'fuji' })).toBe(false);
   d.ui.act('service', {});
-  expect(d.words).toEqual(['Volunteer', expect.stringContaining('Pokémon Tower')]);
+  expect(d.words).toEqual(['Volunteer', expect.stringContaining('SloppyMon Tower')]);
   expect(homeGift(g).ok).toBeUndefined();
   expect(towerStair(g, f).started).toBeUndefined();
   d.setWhere(['tower', 7]);

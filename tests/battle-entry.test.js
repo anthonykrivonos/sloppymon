@@ -54,11 +54,11 @@ test('ordinary trainer, rival, Rocket, wild and stationary entrants use the actu
     Object.assign(s.player, {x:site.x + 1.9, z:site.z});
     expect(interact(s, site.id).started).toBeUndefined();
     expect(fieldFlute(s).started).toBe(true);
-    expect(battleSlate(s.battle, 'Field')).toMatchObject({kind:'event', name:'Snorlax', location:'Poké Flute encounter', detail:'Lv. 30'});
+    expect(battleSlate(s.battle, 'Field')).toMatchObject({kind:'event', name:'Snorlax', location:'Sloppy Flute encounter', detail:'Lv. 30'});
   }
   s.battle = null; s.flags.towerSpirit = false;
   expect(towerStair(s, {silphScope:true}).started).toBe(true);
-  expect(battleSlate(s.battle, 'Pokémon Tower')).toMatchObject({kind:'event', name:'Marowak', location:'Pokémon Tower'});
+  expect(battleSlate(s.battle, 'SloppyMon Tower')).toMatchObject({kind:'event', name:'Marowak', location:'SloppyMon Tower'});
   s.battle = null;
   encounter(s, 'route1', () => 0.27, 'Rattata');
   // The trainer may stand within a coarse town radius when interacting across Route 1's boundary.

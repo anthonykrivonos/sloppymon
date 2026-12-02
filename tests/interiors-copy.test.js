@@ -22,14 +22,14 @@ describe('town interiors read from the catalog', () => {
   test('the rooms say what they said before', () => {
     const center = interiorFor(find('center-pewter'), 1);
     expect(spot(center, 'Read the notice board').text).toBe(
-      '“Lost: one Slowpoke. Answers to anything, eventually.” — “Trainers: your team is healed free of charge, as often as you need.”',
+      '“Lost: one Slowpoke. Answers to anything, eventually.” “Trainers: your team is healed free of charge, as often as you need.”',
     );
-    expect(spot(center, 'Use the PC').name).toBe('Pokémon Storage System');
+    expect(spot(center, 'Use the PC').name).toBe('SloppyMon Storage System');
     expect(says(center, 'Hiker')).toBe(
       'Brock’s rocks shrug off a spark. Kicks and vines are what they fear. I learned that the slow way.',
     );
     expect(says(interiorFor(find('league-center'), 1), 'Black Belt')).toBe(
-      'Bruno is second in the League. He trains Onix alongside his Fighting Pokémon.',
+      'Bruno is second in the League. He trains Onix alongside his Fighting SloppyMon.',
     );
     const rival = interiorFor(find('rival-home'), 1);
     expect(spot(rival, 'Look at the trophies').name).toBe('Blue’s trophies');
@@ -39,11 +39,11 @@ describe('town interiors read from the catalog', () => {
     const prizes = interiorFor(find('prize-corner'), 1).spots.filter((s) => s.prompt === 'Look at the prize');
     expect(prizes.map((s) => s.name)).toEqual(['Abra', 'Clefairy', 'Porygon']); // species IDs
     expect(prizes[2].text).toBe(
-      'A Poké Ball under two locks. The card says PORYGON. The price has more figures than the card has room for.',
+      'A Sloppy Ball under two locks. The card says PORYGON. The price has more figures than the card has room for.',
     );
     const silph = find('silph');
     expect(spot(interiorFor(silph, 2), 'Look at the screen').text).toBe(
-      'A spreadsheet: POTION sales by town. Somebody has added a row at the bottom in red: MASTER BALL — units: 1.',
+      'A spreadsheet: POTION sales by town. Somebody has added a row at the bottom in red: MASTER BALL, units: 1.',
     );
     expect(spot(interiorFor(silph, 4), 'Try the door').text).toBe('The reader blinks red: CARD KEY REQUIRED.');
     expect(says(interiorFor(silph, 1), 'Receptionist')).toStartWith('Welcome to Silph Co. All appointments are cancelled today.');
@@ -67,13 +67,13 @@ describe('town interiors read from the catalog', () => {
   });
 
   test('capitals on signs, cards and plates are made from the names', () => {
-    expect(copy('center.signTitle')).toBe('POKEMON CENTER');
+    expect(copy('center.signTitle')).toBe('SLOPPYMON CENTER');
     expect(copy('center.signService', { region: term('kanto').toUpperCase() })).toBe('KANTO HEALTH SERVICE');
     expect(copy('museum.signTitle', { town: 'PEWTER' })).toBe('PEWTER MUSEUM');
     expect(copy('museum.aerodactylCaptionNumber', { item: itemName('amber').toUpperCase() })).toBe('OLD AMBER / 142');
     expect(copy('museum.kabutopsCaptionNumber', { item: itemName('dome').toUpperCase() })).toBe('DOME FOSSIL / 141');
     expect(copy('instruments.recoveryModel', { region: term('kanto').toUpperCase() })).toBe('KANTO  /  RU-6');
-    expect(copy('places.copycatDollsText')).toContain('labelled POKé DOLL, and is empty.');
+    expect(copy('places.copycatDollsText')).toContain('labelled SLOPPY DOLL, and is empty.');
     expect(term('dayCare').toUpperCase()).toBe('DAY CARE');
   });
 

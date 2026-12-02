@@ -2,6 +2,7 @@
 // and src/locales/story/copy.en.json (list B of docs/copy-split.md). These are the conversions
 // most likely to go wrong: values put into a message, sentences that were glued from clauses,
 // names nested inside a sentence, and labels that stay IDs beside labels that became copy.
+import { shown } from './shown.js';
 import { describe, expect, test } from 'bun:test';
 import { people, props, towns, townLore, placeAt } from '../src/atlas.js';
 import { createGame } from '../src/core/game.js';
@@ -35,7 +36,7 @@ describe('the outdoor world reads from the catalog', () => {
   test('towns, signs and wayfarers say what they said before', () => {
     const says = (id) => people.find((p) => p.id === id);
     expect(says('viridian-oldman').text).toBe(
-      'Ahh, I have had my coffee, so the road north is yours. Remember: wear a wild Pokémon down first, and throw the ball when it can hardly stand.',
+      'Ahh, I have had my coffee, so the road north is yours. Remember: wear a wild SloppyMon down first, and throw the ball when it can hardly stand.',
     );
     expect(says('cerulean-rocket').after).toBe(
       'Fine, I dug the way out. If I had used the front door, nobody would have looked twice at my boots.',
@@ -60,14 +61,14 @@ describe('the outdoor world reads from the catalog', () => {
     expect([...new Set(lettered)].sort()).toEqual([
       'Leader: ?', 'Leader: Blaine', 'Leader: Brock', 'Leader: Erika', 'Leader: Koga', 'Leader: Lt. Surge', 'Leader: Misty', 'Leader: Sabrina',
     ]);
-    for (const l of labels) expect(displayName(l)).toBe(l);
+    for (const l of labels) expect(displayName(l)).toBe(shown(l));
     expect(placeName('Underground Path · Route 5')).toBe(plans.cerulean.buildings.find((b) => b.id === 'underground-5').label);
   });
   test('every message of the outdoor and scene catalogs names its names by reference', () => {
     // A name of the names catalog typed out in a sentence would not follow a rename. These few
     // words are the ordinary word, not the name: Earth (a title), marsh grass, to surf, to sleep.
     const allowed = { 'towns.viridianSignLeader': 'Earth', 'atlas.fuchsiaLore': 'Marsh', 'expeditions.legendaryArticunoHint': 'Surf' };
-    const typed = /(?<![\p{L}\p{N}])(Pokémon|Poké Ball|Pikachu|Eevee|Oak|Blue|Brock|Misty|Surge|Erika|Koga|Sabrina|Blaine|Giovanni|Fuji|Bill|Kanto|Pallet|Viridian|Pewter|Cerulean|Vermilion|Celadon|Fuchsia|Saffron|Lavender|Cinnabar|Indigo|Silph|Rocket|Gym|Leader|Route \d+|Mt\. Moon|S\.S\. Anne|Earth|Marsh|Surf)(?![\p{L}\p{N}])/u;
+    const typed = /(?<![\p{L}\p{N}])(SloppyMon|Sloppy Ball|Pikachu|Eevee|Oak|Blue|Brock|Misty|Surge|Erika|Koga|Sabrina|Blaine|Giovanni|Fuji|Bill|Kanto|Pallet|Viridian|Pewter|Cerulean|Vermilion|Celadon|Fuchsia|Saffron|Lavender|Cinnabar|Indigo|Silph|Rocket|Gym|Leader|Route \d+|Mt\. Moon|S\.S\. Anne|Earth|Marsh|Surf)(?![\p{L}\p{N}])/u;
     for (const [file, groups] of [['world', outdoors], ['story', scenes]])
       for (const [group, entries] of Object.entries(groups))
         for (const [key, message] of Object.entries(entries)) {
@@ -86,7 +87,7 @@ describe('the outdoor world reads from the catalog', () => {
       [['Go downstairs to 6F · south', 6]],
     ]);
     // Floor names stay parts of the registered room-label IDs.
-    for (let n = 2; n <= 7; n++) expect(placeName(towerFloor(n).label)).toBe(`Pokémon Tower · ${n}F · ${towerNames[n]}`);
+    for (let n = 2; n <= 7; n++) expect(placeName(towerFloor(n).label)).toBe(`SloppyMon Tower · ${n}F · ${towerNames[n]}`);
     expect(towerTrainers.map((t) => t.name)).toEqual(Array(13).fill('Channeler'));
     expect(towerTrainers[0].text).toBe('Something brushed my sleeve.');
     expect(stairs(spinnerFloor(3))).toEqual([['Up to B1F main hall', 2], ['Down to B3F', 4], ['Enter the lift', 7], ['Up to B1F west landing', 2]]);
@@ -147,12 +148,12 @@ describe('the scripted scenes read from the catalog', () => {
   test('the Pallet duel ends in one whole sentence for each outcome', () => {
     const duel = (won) => finishPalletDuel({ flags: { pallet: 'duel' }, party: [], box: [] }, { opponentId: 'blue' }, won);
     expect(duel(true)).toBe(
-      'Blue pockets Eevee’s ball and leaves the lab. Pikachu pushes out of its Poké Ball. Oak watches it settle at your heels. It will walk with you.',
+      'Blue pockets Eevee’s ball and leaves the lab. Pikachu pushes out of its Sloppy Ball. Oak watches it settle at your heels. It will walk with you.',
     );
     expect(duel(false)).toBe(
-      'Blue wins the match and leaves the lab. Pikachu pushes out of its Poké Ball. Oak watches it settle at your heels. It will walk with you.',
+      'Blue wins the match and leaves the lab. Pikachu pushes out of its Sloppy Ball. Oak watches it settle at your heels. It will walk with you.',
     );
-    expect(palletGoal.table).toEqual(['pallet-table', 'In Oak’s laboratory, examine the Poké Ball on the table to his right.']);
+    expect(palletGoal.table).toEqual(['pallet-table', 'In Oak’s laboratory, examine the Sloppy Ball on the table to his right.']);
   });
   test('a rename reaches the lines that are read while the game runs, and every catalog message', () => {
     const undo = overrideCopy({
@@ -174,7 +175,7 @@ describe('the scripted scenes read from the catalog', () => {
       expect(towerStair(g, {}).text).toBe('A ghost bars the stairs. Without a Ghost Lens, you can’t identify it.');
       expect(homeGift(g).text).toBe('Mr. Fugue is still at Memorial Spire.');
       g.flags.fujiHome = true;
-      expect(homeGift(g)).toMatchObject({ text: 'Take this Reed Pipe. Play it beside a sleeping Pokémon to wake it.', item: 'Poké Flute' }); // the item ID stays
+      expect(homeGift(g)).toMatchObject({ text: 'Take this Reed Pipe. Play it beside a sleeping SloppyMon to wake it.', item: 'Poké Flute' }); // the item ID stays
       Object.assign(g.player, { x: 42, z: 1 });
       expect(fieldFlute(g).text).toBe('The Reed Pipe sounds. Dozer opens its eyes and rises!');
       const lab = registered();
@@ -187,7 +188,7 @@ describe('the scripted scenes read from the catalog', () => {
       expect(querySite(lab, { ssTicket: true }, 'ss-ticket').prompt).toBe('Read Will’s sea chart');
       // Data written when the game starts reads the catalog once; its messages follow the rename.
       expect(worldCopy('towns.pewterSignLeaderLabel')).toBe('Captain: Flint');
-      expect(worldCopy('towns.pewterSignLeader')).toBe('Pewter City Pokémon Gym. Captain: Flint, the trainer as steady as bedrock.');
+      expect(worldCopy('towns.pewterSignLeader')).toBe('Pewter City SloppyMon Gym. Captain: Flint, the trainer as steady as bedrock.');
       expect(worldCopy('atlas.lavenderLore')).toBe('Visitors leave flowers at Memorial Spire, high above the quiet town.');
       expect(storyCopy('expeditions.caveReserved')).toBe('The cave on the west bank at the north end of Nugget Bridge is reserved for Honour Roll teams.');
     } finally {
@@ -195,8 +196,8 @@ describe('the scripted scenes read from the catalog', () => {
     }
     expect(worldCopy('towns.pewterSignLeaderLabel')).toBe('Leader: Brock');
   });
-  test('Poké Ball, Poké Mart, Poké Flute, Pokédex and Poké Dollars are never typed out', () => {
-    // Only the word Pokémon itself may stand in a message, and here it never does: it is nested too.
+  test('Sloppy Ball, Sloppy Mart, Sloppy Flute, Sloppydex and Sloppy Dollars are never typed out', () => {
+    // Only the word SloppyMon itself may stand in a message, and here it never does: it is nested too.
     for (const [file, groups] of [['world', outdoors], ['story', scenes]])
       for (const [group, entries] of Object.entries(groups))
         for (const [key, message] of Object.entries(entries))

@@ -124,7 +124,7 @@ for (const [choice, species, other] of [
     expect(querySite(g, f, a).visible).toBe(false);
     expect(querySite(g, f, b).visible).toBe(false);
     expect(useSite(g, f, b).item).toBeUndefined();
-    expect(useSite(g, f, lab).text).toContain('Pokédex');
+    expect(useSite(g, f, lab).text).toContain('Sloppydex');
     expect(f.moonRevived).toBeUndefined();
     register(g);
     [g, f] = reload(packet(g, f));

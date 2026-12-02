@@ -359,7 +359,7 @@
     "lavenderStoneText": "A sprig of lavender rests on the stone.",
     "memorialPrompt": "Read the memorial",
     "memorialName": "Memorial",
-    "memorialText": "In memory of every $t(names:terms.pokemon) that walked beside us. — The people of $t(names:places.lavenderTown).",
+    "memorialText": "In memory of every $t(names:terms.pokemon) that walked beside us. The people of $t(names:places.lavenderTown).",
     "stairsUp": "Go upstairs to 2F · east"
   },
   "towerUpper": {

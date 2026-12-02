@@ -75,7 +75,7 @@ describe('field journal, shops and roster', () => {
     interact(s, 'mart');
     expect(s.flags.parcel).toBe(true);
     expect(s.bag.balls).toBe(0);
-    expect(interact(s, 'oak').text).toMatch(/8 Poké Balls/);
+    expect(interact(s, 'oak').text).toMatch(/8 Sloppy Balls/);
     interact(s, 'oak');
     expect(s.bag.balls).toBe(8);
     expect(s.flags.dex).toBe(true);
@@ -84,7 +84,7 @@ describe('field journal, shops and roster', () => {
     expect(interact(s, 'museum').text).toMatch(/Mankey/);
     expect(interact(s, 'not-on-map').text.length).toBeGreaterThan(0);
   });
-  test('the Poké Mart charges exactly once, rejects invalid or unaffordable purchases', () => {
+  test('the Sloppy Mart charges exactly once, rejects invalid or unaffordable purchases', () => {
     const s = registered(),
       before = s.money;
     expect(interact(s, 'mart').shop).toBe(true);
@@ -199,7 +199,7 @@ describe('field journal, shops and roster', () => {
     s.flags.champion = true;
     expect(objectiveTarget(s)).toBeNull();
   });
-  test('early counter, Pokédex uniqueness, six-member party, storage swaps and deposit guard', () => {
+  test('early counter, Sloppydex uniqueness, six-member party, storage swaps and deposit guard', () => {
     const s = registered();
     encounter(s, 'route2', () => 0.99);
     expect(s.battle.enemy.species).toBe('Mankey');

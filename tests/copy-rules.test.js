@@ -153,18 +153,18 @@ test('a line that was glued from a clause is one whole message for each outcome'
     'This Charmander keeps watching the road. It wants a traveling partner. Charmander (Lv. 12) was sent to your storage box!',
   );
   expect(interact(ready(), 'gift-bulbasaur').text).toBe(
-    'The windowsill garden is getting small for this curious Bulbasaur. Come back with Boulder Badge or a Lv. 7 Pikachu and a Pokédex.',
+    'The windowsill garden is getting small for this curious Bulbasaur. Come back with Boulder Badge or a Lv. 7 Pikachu and a Sloppydex.',
   );
   expect(interact(ready(), 'gift-squirtle').text).toBe(
-    'Our dock patrol has a new recruit who would rather explore with you. Come back with Thunder Badge and a Pokédex.',
+    'Our dock patrol has a new recruit who would rather explore with you. Come back with Thunder Badge and a Sloppydex.',
   );
 });
 
 test('the shop counts in the singular and the plural, and names its goods from the catalog', () => {
   const game = ready();
   game.money = 5000;
-  expect(buy(game, 'ball', 1).text).toBe('Bought 1 Poké Ball for ₽100.');
-  expect(buy(game, 'ball', 3).text).toBe('Bought 3 Poké Balls for ₽300.');
+  expect(buy(game, 'ball', 1).text).toBe('Bought 1 Sloppy Ball for ₽100.');
+  expect(buy(game, 'ball', 3).text).toBe('Bought 3 Sloppy Balls for ₽300.');
   expect(buy(game, 'potion', 1).text).toBe('Bought 1 Potion for ₽80.');
   expect(buy(game, 'potions', 12).text).toBe('Bought 12 Potions for ₽960.');
   expect(game.bag).toEqual({ balls: 4, potions: 16 });
@@ -172,7 +172,7 @@ test('the shop counts in the singular and the plural, and names its goods from t
     expect(buy(game, 'ball', 1).text).toBe('Bought 1 Catch Ball for ¤100.');
     expect(buy(game, 'potion', 2).text).toBe('Bought 2 Tonics for ¤160.');
     expect(buy(game, 'rope').text).toBe('The mart stocks Catch Balls and Tonics.');
-    expect(interact(game, 'mart').text).toBe('Poké Mart • Catch Ball ¤100 • Tonic ¤80 (restores 30 HP).');
+    expect(interact(game, 'mart').text).toBe('Sloppy Mart • Catch Ball ¤100 • Tonic ¤80 (restores 30 HP).');
   });
   expect(game.bag).toEqual({ balls: 5, potions: 18 }); // the bag keys are IDs
 });
@@ -210,7 +210,7 @@ test('objectives, services and the Day Care name leaders, gyms, badges and money
     'The League requires all eight badges. You still need the Boulder Badge from Brock in Pewter.',
   );
   expect(interact(game, 'pc').text).toBe(
-    'Storage link connected. 0 Pokémon in storage. Switch partners from the party menu.',
+    'Storage link connected. 0 SloppyMon in storage. Switch partners from the party menu.',
   );
   renamed(() => {
     expect(objective(game).startsWith('Challenge Flint at Slate Arena for the Pebble Badge. ')).toBe(true);
@@ -241,25 +241,25 @@ test('objectives, services and the Day Care name leaders, gyms, badges and money
 
 test('names inside the sentences of the gym rooms and the quests are references, not typed out', () => {
   expect(worldCopy('gymPewter.plate')).toBe(
-    'Pewter City Pokémon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.',
+    'Pewter City SloppyMon Gym. Leader: Brock, the trainer as steady as stone. Winners so far: Blue.',
   );
   expect(storyCopy('game.dexReceived')).toBe(
-    'Oak unpacked your parcel: fresh field journals! You received a Pokédex and 8 Poké Balls. Weaken wild Pokémon to catch them. Scout Route 2 for a Mankey before Pewter Gym.',
+    'Oak unpacked your parcel: fresh field journals! You received a Sloppydex and 8 Sloppy Balls. Weaken wild SloppyMon to catch them. Scout Route 2 for a Mankey before Pewter Gym.',
   );
   expect(fighters('gym-pewter').ren.text).toBe(
     'Rock and Ground together! Let us see what your Pikachu’s sparks do against that.',
   );
   renamed(() => {
     expect(worldCopy('gymPewter.plate')).toBe(
-      'Slate City Pokémon Arena. Leader: Flint, the trainer as steady as stone. Winners so far: Blue.',
+      'Slate City SloppyMon Arena. Leader: Flint, the trainer as steady as stone. Winners so far: Blue.',
     );
-    expect(worldCopy('gymPewter.guide')).toContain('Flint’s Pokémon are rock and ground: your Sparky’s sparks');
+    expect(worldCopy('gymPewter.guide')).toContain('Flint’s SloppyMon are rock and ground: your Sparky’s sparks');
     expect(worldCopy('trainers.pewterLiamBefore')).toBe(
       'Hold it! Nobody walks up to Flint without getting past me first.',
     );
     expect(storyCopy('game.dexReceived')).toContain('You received a Fieldbook and 8 Catch Balls.');
     expect(storyCopy('game.dexReceived')).toContain('before Slate Arena.');
-    expect(battleCopy('battle.noBalls')).toBe('No Catch Balls left. Buy more at a Poké Mart.');
+    expect(battleCopy('battle.noBalls')).toBe('No Catch Balls left. Buy more at a Sloppy Mart.');
     expect(battleCopy('centerVisit.loading')).toBe('Placing Catch Balls');
   });
   // A trainer keeps the ID a save remembers; only the words follow the catalog.
@@ -277,7 +277,7 @@ test('the lead of a move is the start of its line, before and after a rename', (
   };
   expect(check()).toBe('Squirtle used Surf.');
   expect(renamed(check)).toBe('Shelly used Wave.');
-  expect(lead({ kind: 'ball' })).toBe('You threw a Poké Ball!');
+  expect(lead({ kind: 'ball' })).toBe('You threw a Sloppy Ball!');
   expect(lead({ kind: 'heal', cause: 'drain', side: 'own', own: { species: 'Pikachu' } })).toBe(
     'Energy returned to Pikachu.',
   );
@@ -292,7 +292,7 @@ test('the battle-entry slate words its categories from the catalog', () => {
   });
   expect(slate({ kind: 'wild', opponentId: 'snorlax', enemy })).toMatchObject({
     category: 'Stationary encounter',
-    location: 'Poké Flute encounter',
+    location: 'Sloppy Flute encounter',
   });
   expect(slate({ kind: 'wild', opponentId: 'legendary-mew', enemy }).category).toBe('Special encounter');
   expect(slate({ kind: 'trainer', opponentId: 'gym-pewter', trainer: 'Brock', enemy })).toMatchObject({
@@ -317,7 +317,7 @@ test('the battle-entry slate words its categories from the catalog', () => {
   );
 });
 
-test('no Pokémon, person, badge, item or franchise term is typed out in the catalogs of list C', () => {
+test('no SloppyMon, person, badge, item or franchise term is typed out in the catalogs of list C', () => {
   const names = catalogs.names;
   const said = (group, key) => namesCopy(`${group}.${key}`);
   const people = ['red', 'blue', 'oak', 'mom', 'daisy', 'bill', 'fuji', 'brock', 'misty', 'surge', 'erika', 'koga', 'sabrina', 'blaine', 'giovanni', 'lorelei', 'bruno', 'agatha', 'lance', 'jessie', 'james'];

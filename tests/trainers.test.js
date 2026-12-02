@@ -51,14 +51,14 @@ test('a place can name an ordinary trainer, and only a sound one', () => {
 test('an ordinary trainer fights once, pays out and remembers', () => {
   registerTrainer({ id: 'test-camper', name: 'Camper Liam', team: [['Geodude', 9]], payout: 180 });
   const novice = createGame();
-  expect(interact(novice, 'test-camper').text).toMatch(/Pokédex/);
+  expect(interact(novice, 'test-camper').text).toMatch(/Sloppydex/);
   expect(novice.battle).toBeNull();
   const game = ready(),
     money = game.money;
   interact(game, 'test-camper');
   expect(game.battle.trainer).toBe('Camper Liam');
   expect(game.battle.enemy.species).toBe('Geodude');
-  // A trainer's Pokémon cannot be caught and the fight cannot be fled.
+  // A trainer's SloppyMon cannot be caught and the fight cannot be fled.
   expect(battleAction(game, { type: 'ball' }, () => 0).text).toMatch(/already has a Trainer/);
   expect(battleAction(game, { type: 'run' }, () => 0).text).toMatch(/cannot be fled/);
   expect(game.battle.enemy.species).toBe('Geodude');
@@ -125,7 +125,7 @@ test('everyone in the world who carries a team is a trainer the rules accept', (
       ).toBe(true);
   }
 });
-test('a trainer may hand over a Pokémon to whoever beats them, once', () => {
+test('a trainer may hand over a SloppyMon to whoever beats them, once', () => {
   const master = {
     id: 'test-master',
     name: 'Karate Master Koichi',

@@ -1,4 +1,4 @@
-// The Pokémon Center counter on the game's own Game Boy interface. These run the real
+// The SloppyMon Center counter on the game's own Game Boy interface. These run the real
 // interface (src/interface.js), the real visit (src/center/visit.js), the real treatment clock
 // and the real rules, in a small document (tests/fixtures/mini-dom.js). Only the 3D counter is
 // stood in for. Nothing here measures pixels: sizes are checked from the style sheets below,
@@ -139,7 +139,7 @@ test('the offer is the shared text window and the shared choice window, inside t
   expect(c.all('.pk-speechbox')).toHaveLength(1);
   expect(c.q('.pk-speechbox').classList.contains('pk-box')).toBe(true);
   expect(c.q('#pk-fullspeech').getAttribute('aria-live')).toBe('polite');
-  expect(c.view().speaker).toBe('Pokémon Center');
+  expect(c.view().speaker).toBe('SloppyMon Center');
   expect(c.view().status).toBe('Heal your party?');
   // The question is printed like speech. Its rows wait for it, and so does every key.
   expect(c.view().printed).toBe('H');
@@ -236,9 +236,9 @@ for (const legacy of [false, true])
       expect(frames).toBeLessThanOrEqual(Math.ceil(length / FRAME) + 1);
       expect(seen.map(([s]) => s)).toEqual([
         'Receiving party',
-        'Placing Poké Balls',
+        'Placing Sloppy Balls',
         'Healing party',
-        'Returning Poké Balls',
+        'Returning Sloppy Balls',
         'Returning party',
         'Party restored',
       ]);
@@ -355,7 +355,7 @@ test('a blackout arrives already healed and charged once: the same window, no of
     const c = counter({ game: reload ? deserialize(JSON.parse(JSON.stringify(saved))) : game });
     expect(c.care.begin(true)).toBe(true);
     expect(c.care.inspect()).toMatchObject({ phase: 'handoff', state: 'pending', blackout: true, paid: true });
-    expect(c.view()).toMatchObject({ speaker: 'Pokémon Center', status: 'Receiving party', rows: [], more: null });
+    expect(c.view()).toMatchObject({ speaker: 'SloppyMon Center', status: 'Receiving party', rows: [], more: null });
     expect(c.reachable()).toEqual([]);
     for (const k of [...KEYS, ...MOVES]) c.page.key(k);
     c.care.route('service', 'cancel');

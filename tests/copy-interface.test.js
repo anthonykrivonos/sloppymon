@@ -1,6 +1,6 @@
 // The interface and the system messages read their English from the ui and system catalogs
 // (list D of docs/copy-split.md). These tests cover the conversions most likely to go wrong:
-// the static page, the 151 Pokédex entries, plural forms, values put into a sentence, sentences
+// the static page, the 151 Sloppydex entries, plural forms, values put into a sentence, sentences
 // that were glued from fragments, text that lived in CSS, and names nested in a sentence.
 import { afterEach, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
@@ -79,7 +79,7 @@ test('the static page holds tokens, and the build fills them with the same five 
   expect(read('tools/standalone.js')).toContain('__COPY_');
 });
 
-test('each of the 151 Pokédex entries and categories is a message of its own, read when shown', () => {
+test('each of the 151 Sloppydex entries and categories is a message of its own, read when shown', () => {
   expect(register).toHaveLength(151);
   for (const [i, entry] of register.entries()) {
     const key = SPECIES_KEYS[entry.name].replace('species.', '');
@@ -252,7 +252,7 @@ test('the title screen, the Start menu and the text window, in the real interfac
   expect(read('src/specimen.css')).not.toMatch(/content:\s*'[A-Za-z]/);
   expect(read('src/specimen.css')).toContain('content: attr(data-heading);');
   expect(uiCopy('specimen.cardHeading')).toBe(`${MON}  /  Model view`);
-  // Speech: the button says what it will do; a speaker with no name is a Pokémon.
+  // Speech: the button says what it will do; a speaker with no name is a SloppyMon.
   ui.dialogue('', 'A short line.');
   expect(p.root.querySelector('#pk-speaker').textContent).toBe(MON);
   expect(p.root.querySelector('.pk-more').getAttribute('title')).toBe('Finish dialogue');
@@ -332,7 +332,7 @@ test('save, recovery and music-pack messages come from the system catalog', () =
 
 test('no franchise word is typed out in the interface: each comes from the names catalog', () => {
   // The catalogs of this list, the static page and the style sheets hold no literal "Poké…",
-  // "Pokédex" or "Pokémon" in any case: outside a $t(names:…) reference there is none.
+  // "Sloppydex" or "SloppyMon" in any case: outside a $t(names:…) reference there is none.
   // tools/scan-franchise-d.js reads every string literal of this list's source files, its style
   // sheets, index.html and its catalog values: nothing but internal IDs holds the word.
   const scan = scanFranchise();
@@ -345,8 +345,8 @@ test('no franchise word is typed out in the interface: each comes from the names
       for (const [key, message] of Object.entries(entries)) {
         const typed = message.replace(/\$t\([^)]*\)/g, '').replace(/{{[^}]*}}/g, '');
         expect(typed, `${file}:${group}.${key}`).not.toMatch(/Pok[ée]|POK[ée]|POKE|Sloppy|SLOPPY/);
-        // The one dash is the heading of the notices, as public/NOTICE.txt has it.
-        if (`${group}.${key}` !== 'notices.heading') expect(message, `${file}:${group}.${key}`).not.toContain('—');
+        // No em dash anywhere in copy.
+        expect(message, `${file}:${group}.${key}`).not.toContain('—');
       }
   }
   for (const file of ['index.html', 'src/ui/handheld-layout.css', 'src/specimen.css', 'src/ui/cartridge.css', 'src/ui/classic.css', 'src/interface.css'])
@@ -392,11 +392,11 @@ test('no franchise word is typed out in the interface: each comes from the names
   expect(pageBody('save', g, info, {})).toContain('<dt>SLOPPYDEX</dt>');
   expect(dexPage(g, {})).toContain('aria-label="Kanto Sloppydex"');
   expect(dayCarePage({ ...g, dayCare: null }, { section: 'care-confirm', careSlot: 0 })).toContain('LEAVE THIS SLOPPYMON');
-  // The notices page is read from the catalog too, the name of the rights holder included.
+  // The notices page is read from the catalog too.
   expect(pageBody('notices', g, info, {})).toContain(
-    '<p>Unofficial, non-commercial fan project. SloppyMon character designs, names, Kanto and SloppyMon trademarks belong to their respective owners.',
+    '<p>Unofficial, non-commercial parody. The characters, names and world it makes fun of belong to their respective owners.',
   );
-  expect(pageBody('notices', g, info, {})).toContain('or The SloppyMon Company is implied.');
+  expect(pageBody('notices', g, info, {})).toContain('No endorsement by Nintendo, Game Freak or Creatures is implied.');
   expect(pageBody('notices', g, info, {})).toContain('<p>The MIT License</p><p>Copyright © 2010-2025 three.js authors</p>');
   const screens = [
     bag,
