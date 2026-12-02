@@ -728,6 +728,7 @@
     "indigo": "Indigo",
     "silph": "Silph",
     "seafoam": "Seafoam",
+    "johto": "Johto",
     "palletTown": "$t(names:places.pallet) Town",
     "viridianCity": "$t(names:places.viridian) City",
     "pewterCity": "$t(names:places.pewter) City",
