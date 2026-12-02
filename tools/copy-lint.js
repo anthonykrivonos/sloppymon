@@ -25,7 +25,7 @@ export const baselinePath = (list) => `docs/copy-lint-baseline-${list}.tsv`;
 export const allowPath = (list) => `docs/copy-lint-allow-${list}.tsv`;
 
 const ids = new Set(Object.values(NAME_KEYS).flatMap((map) => Object.keys(map)));
-const sinkProps = new Set(['textContent', 'innerHTML', 'innerText', 'title', 'placeholder', 'alt', 'ariaLabel', 'label']);
+const sinkProps = new Set(['textContent', 'innerHTML', 'innerText', 'title', 'placeholder', 'alt', 'ariaLabel']);
 const sinkAttrs = new Set(['aria-label', 'title', 'alt', 'placeholder', 'aria-description']);
 const sinkCalls = new Set(['dialog', 'dialogue', 'say', 'toast', 'area', 'prompt']);
 const quietCalls = new Set([
@@ -134,7 +134,7 @@ export function lintSource(file, source, allow = { file: new Set(), decl: new Se
       else if (p.type === 'LogicalExpression' || (p.type === 'BinaryExpression' && p.operator === '+')) child = p;
       else if (p.type === 'TemplateLiteral' || p.type === 'ParenthesizedExpression') child = p;
       else if (p.type === 'AssignmentExpression' && p.right === child)
-        return p.left.type === 'MemberExpression' && !p.left.computed && sinkProps.has(p.left.property.name) && p.left.property.name !== 'label';
+        return p.left.type === 'MemberExpression' && !p.left.computed && sinkProps.has(p.left.property.name);
       else if (p.type === 'CallExpression' && p.arguments.includes(child)) {
         const name = calleeName(p.callee);
         if (sinkCalls.has(name)) return true;

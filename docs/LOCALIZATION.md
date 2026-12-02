@@ -116,7 +116,9 @@ Write a name inside another message as an i18next reference to the names catalog
   form that cannot be derived, the names catalog has an explicit entry beside the base one:
   `places.route1Sign` (`ROUTE 1`), `places.viridianForestSign`, `places.mtMoonSign`,
   `people.bugCatcherLower` (`Bug catcher`), `people.teamRocketGruntLower`,
-  `statuses.<id>Code`, `badges.<short>` (the word on the Trainer Card). A capitalised sentence
+  `statuses.<id>Code`, `badges.<short>` (the word on the Trainer Card), and the menu capitals
+  with their small é: `terms.pokemonCaps` (`POKéMON`), `terms.pokedexCaps` (`POKéDEX`),
+  `terms.pokeBallCaps` (`POKé BALL`), `terms.pokemonEtched` (`POKEMON`, as cut into signs). A capitalised sentence
   that contains an upper-case name (`“Prune with CUT.”`) keeps that word as plain text.
 - A value must never contain `$t(`: i18next then stops resolving references in that message.
 
@@ -132,7 +134,7 @@ landmarks, biome names, every building label and every room label. `terms` holds
 with no ID in the rules: `sloppymon`, `pokemon`, `pokeBall`, `pokedex`, `pokemonCenter`,
 `pokeMart`, `rocket`, `teamRocket`, `kanto`, `pc`, `hallOfFame`, `eliteFour`, `champion`,
 `leader`, `gymLeader`, `gym`, `trainer`, `trainerCard`, `dayCare`, `badge`, `professor`,
-`currency`, `hm`, `tm`, `storageSystem`, `gameBoy`, `league`.
+`currency`, `hm`, `tm`, `storageSystem`, `gameBoy`, `league`, and the capital forms listed above.
 
 ## How to rename
 

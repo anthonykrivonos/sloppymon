@@ -251,6 +251,11 @@ describe('the names catalog', () => {
     for (const p of people) expect(personName(p.name), p.id).toBe(p.name);
     for (const s of sites) expect(placeName(s.area), s.id).toBe(s.area);
     for (const [x, z] of [[0, 96], [0, 70], [132, -100], [-91, -61], [200, -80]]) expect(typeof placeName(placeAt(x, z).name)).toBe('string');
+    // Whoever keeps a room (main.js `noun`) and every speaker ID the scenes pass to a lookup.
+    const keepers = /const noun = \{([\s\S]*?)\};/.exec(readFileSync(join(root, 'src/main.js'), 'utf8'))[1];
+    const nouns = [...keepers.matchAll(/:\s*'([^']+)'/g)].map((m) => m[1]);
+    expect(nouns.length).toBeGreaterThanOrEqual(9);
+    for (const id of nouns) expect(personName(id)).toBe(id);
     const cave = expeditionRoom({ flags: { champion: true }, dex: { caught: [] } }, 'cerulean-cave');
     for (const b of [...buildings, cave]) {
       expect(placeName(b.label), b.id).toBe(b.label);
