@@ -229,7 +229,8 @@
   background: transparent;
 }
 .pk-start {
-  width: clamp(230px, 17vw, 340px);
+  /* Wide enough for the longest row at the row's own type size (see .pk-start-list .pk-row). */
+  width: calc(clamp(19px, 1.7vw, 31px) * 12.6);
   overflow: hidden;
   animation: pk-slide 0.14s ease-out;
 }
