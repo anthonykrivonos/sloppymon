@@ -13,6 +13,7 @@ import { wildBrush } from './render/wild-brush.js';
 import { createPacer } from './pacing.js';
 import { clearView, followClearance } from './camera.js';
 import { createFollowArm } from './follow-arm.js';
+import { createFollowYaw } from './follow-yaw.js';
 import { sightFocus } from './dissolve.js';
 import { roomFree } from './roomwalk.js';
 import { spinnerView } from './spinners/view.js';
@@ -225,6 +226,14 @@ export class World {
     const cameraWall = (x, y, z, pad = 0.18) => this.sets.blocked(x, z, pad, y);
     this.followArm = createFollowArm(cameraWall, actorContact);
     this.followClearance = followClearance(cameraWall, { height });
+    this.followYaw = createFollowYaw();
+    // A pointer resting on the view is a pan in progress, also while it is not moving.
+    const pans = new Set();
+    this.panning = () => pans.size > 0;
+    canvas.addEventListener('pointerdown', (e) => pans.add(e.pointerId));
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      canvas.addEventListener(type, (e) => pans.delete(e.pointerId));
+    addEventListener('blur', () => pans.clear());
     this.fieldAir = createFieldAir(this.scene, this.sets.airSources, this.low);
     this.birds = distantBirds(this.scene);
     this.red = performer(storyCard('red')); // identity only; unmodified player model
@@ -840,10 +849,20 @@ export class World {
         animateActor(c.obj, t + c.x, 0, !reduced && data.speaker === c.obj ? 'talk' : 'idle');
     } else {
       const dist = this.distance * (this.cam.aspect < 0.8 ? 1.16 : 1),
-        yaw = this.yaw,
-        pitch = this.pitch;
-      const desiredAim = vec(x, h + 1.22, z),
+        pitch = this.pitch,
         reset = !this.cameraInit || !this.wasField;
+      // Turn with Red as he moves across the view; a pan by the player, or photo mode, holds it.
+      this.yaw = this.followYaw.step(
+        this.yaw,
+        x,
+        z,
+        Math.cos(pitch) * dist,
+        dt,
+        photo || this.panning(),
+        reset,
+      );
+      const yaw = this.yaw,
+        desiredAim = vec(x, h + 1.22, z);
       if (reset) this.aim.copy(desiredAim);
       else this.aim.lerp(desiredAim, fit);
       target.copy(this.aim);
