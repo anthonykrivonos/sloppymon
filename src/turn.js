@@ -2,6 +2,8 @@
 // beat is acted out in order, with time enough to see it and to read its line.
 import { ROCK_FROM, ROCK_EACH } from './render/effect-kit.js';
 import { moveTiming } from './moves/scores.js';
+import { moveName, speciesName } from './locales/names/index.js';
+import { copy } from './locales/battle/index.js';
 
 /** Seconds from wind-up to release, in flight, and from contact to a settled ball. */
 export const BALL = { release: 0.3, fly: 0.5, shut: 1.7 };
@@ -65,12 +67,13 @@ export function impact(beat) {
 }
 /** What the text box says while a beat's own line would give its ending away. */
 export function lead(beat) {
-  if (beat.kind === 'ball') return 'You threw a Poké Ball!';
+  if (beat.kind === 'ball') return copy('turn.threwBall');
   if (beat.result === 'study') return `Animation study: ${beat.move}.`;
   const actor = (beat.side === 'foe' ? beat.foe : beat.own)?.species;
-  if (beat.kind === 'move' && actor && beat.move) return `${actor} used ${beat.move}.`;
+  if (beat.kind === 'move' && actor && beat.move)
+    return copy('turn.used', { species: speciesName(actor), move: moveName(beat.move) });
   if (beat.kind === 'heal' && beat.cause === 'drain' && actor)
-    return `Energy returned to ${actor}.`;
+    return copy('turn.drainReturned', { species: speciesName(actor) });
   return null;
 }
 /**

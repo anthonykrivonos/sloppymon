@@ -97,27 +97,6 @@ src/core/hideout.js	1	The guard has left the poster.
 src/core/hideout.js	1	The hideout entrance is still shut.
 src/core/hideout.js	1	Use the lift to reach the office wing on B4F.
 src/core/hideout.js	1	Visit the Rocket guarding the poster inside Celadon’s Game Corner.
-src/core/save.js	1	${…} sent out ${…}.
-src/core/save.js	1	A wild ${…} appeared.
-src/core/state.js	1	${…} already has full HP.
-src/core/state.js	1	${…} evolved into ${…}!
-src/core/state.js	1	${…} joined the party; ${…} went to storage.
-src/core/state.js	1	${…} needs a Pokémon Center first.
-src/core/state.js	1	${…} reached Lv. ${…}.
-src/core/state.js	1	${…} recovered ${…} HP with a Potion.
-src/core/state.js	1	; travel cost ₽${…}
-src/core/state.js	1	A fainted partner needs a Pokémon Center.
-src/core/state.js	1	Choose Potion in the battle menu.
-src/core/state.js	1	Choose a Pokémon in storage.
-src/core/state.js	2	Choose a partner in your party.
-src/core/state.js	1	Choose a partner to store.
-src/core/state.js	1	Choose a party slot to swap.
-src/core/state.js	2	Keep at least one battle-ready partner.
-src/core/state.js	1	No Potions left. The Poké Mart sells more.
-src/core/state.js	2	The storage link is offline during battle.
-src/core/state.js	1	Use Switch in battle.
-src/core/state.js	1	Your party is full. Select a partner to swap.
-src/core/state.js	1	Your team blacked out. You woke at your last healing spot with your whole party restored${…}.
 src/presentation/battle-entry.js	1	${…} · Enhanced intro
 src/presentation/battle-entry.js	2	Hold text
 src/presentation/battle-entry.js	1	Resume intro
@@ -139,6 +118,3 @@ src/presentation/evolution-view.js	1	Next evolution
 src/presentation/evolution-view.js	1	PARTY ${…} / LV. ${…}
 src/presentation/evolution-view.js	1	POKÉDEX
 src/presentation/evolution-view.js	1	Return to report
-src/turn.js	1	Animation study: ${…}.
-src/turn.js	1	Energy returned to ${…}.
-src/turn.js	1	You threw a Poké Ball!

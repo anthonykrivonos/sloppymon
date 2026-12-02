@@ -75,5 +75,44 @@
     "chooseCommand": "Choose Fight, Switch, $t(names:items.potion), Ball or Run.",
     "chooseMove": "Choose a move your partner knows.",
     "noPp": "That move has no PP left. Choose another move."
+  },
+  "state": {
+    "blackout": "Your team blacked out. You woke at your last healing spot with your whole party restored.",
+    "blackoutFee": "Your team blacked out. You woke at your last healing spot with your whole party restored; travel cost $t(names:terms.currency){{fee}}.",
+    "evolved": "{{from}} evolved into {{to}}!",
+    "learned": "{{species}} learned {{moves}}.",
+    "moveAnd": "{{first}} and {{next}}",
+    "reachedLevel": "{{species}} reached Lv. {{level}}.",
+    "leadInBattle": "Use Switch in battle.",
+    "leadChoose": "Choose a partner in your party.",
+    "leadNeedsCenter": "{{species}} needs a $t(names:terms.pokemonCenter) first.",
+    "leadAlready": "{{species}} is already leading.",
+    "leadNow": "{{species}} is now your lead partner.",
+    "noPotions": "No $t(names:items.potion)s left. The $t(names:terms.pokeMart) sells more.",
+    "potionChoose": "Choose a partner in your party.",
+    "potionFainted": "A fainted partner needs a $t(names:terms.pokemonCenter).",
+    "potionFull": "{{species}} already has full HP.",
+    "potionUsed": "{{species}} recovered {{amount}} HP with a $t(names:items.potion).",
+    "potionInBattle": "Choose $t(names:items.potion) in the battle menu.",
+    "storageOffline": "The storage link is offline during battle.",
+    "storageChoose": "Choose a $t(names:terms.pokemon) in storage.",
+    "storageChooseSlot": "Choose a party slot to swap.",
+    "storagePartyFull": "Your party is full. Select a partner to swap.",
+    "storageWithdrawn": "{{species}} moved from storage to your party.",
+    "storageKeepOne": "Keep at least one battle-ready partner.",
+    "storageSwapped": "{{incoming}} joined the party; {{outgoing}} went to storage.",
+    "depositOffline": "The storage link is offline during battle.",
+    "depositChoose": "Choose a partner to store.",
+    "depositKeepOne": "Keep at least one battle-ready partner.",
+    "deposited": "{{species}} moved to storage."
+  },
+  "save": {
+    "trainerSentOut": "{{trainer}} sent out {{species}}.",
+    "wildAppeared": "A wild {{species}} appeared."
+  },
+  "turn": {
+    "threwBall": "You threw a $t(names:terms.pokeBall)!",
+    "used": "{{species}} used {{move}}.",
+    "drainReturned": "Energy returned to {{species}}."
   }
 }

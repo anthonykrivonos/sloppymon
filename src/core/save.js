@@ -27,6 +27,8 @@ import { ghostId, rocketId, sleeperAt } from './lavender-sites.js';
 import { knownTemperament } from './temperament.js';
 import { validPalletParty } from '../story/pallet.js';
 import { CARE_METRES_PER_XP, careCeiling } from './daycare.js';
+import { displayName, speciesName } from '../locales/names/index.js';
+import { copy } from '../locales/battle/index.js';
 
 export const serialize = (state) => JSON.stringify(state);
 const object = (obj) => obj !== null && typeof obj === 'object' && !Array.isArray(obj);
@@ -174,7 +176,12 @@ function restoreBattle(raw, state, rawParty) {
     : [];
   if (!log.length)
     log.push(
-      trainer ? `${trainer} sent out ${enemy.species}.` : `A wild ${enemy.species} appeared.`,
+      trainer
+        ? copy('save.trainerSentOut', {
+            trainer: displayName(trainer),
+            species: speciesName(enemy.species),
+          })
+        : copy('save.wildAppeared', { species: speciesName(enemy.species) }),
     );
   // Only a verified, live battle may restore a borrowed form. Boxed or out-of-battle Ditto are always themselves.
   restoreForm(state.party[active], rawParty[active]);

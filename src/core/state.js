@@ -1,5 +1,7 @@
 import { LEGENDARIES, MOVES, SPECIES } from './content.js';
 import { hideoutFlags } from './hideout.js';
+import { moveName, speciesName } from '../locales/names/index.js';
+import { copy } from '../locales/battle/index.js';
 
 export const VERSION = 1;
 export const PARTY_LIMIT = 6;
@@ -167,7 +169,7 @@ export function blackout(state) {
   state.battle = null;
   Object.assign(state.player, state.lastCenter ?? SPAWN);
   rest(state);
-  return `Your team blacked out. You woke at your last healing spot with your whole party restored${fee ? `; travel cost ₽${fee}` : ''}.`;
+  return fee ? copy('state.blackoutFee', { fee }) : copy('state.blackout');
 }
 /** XP is progress toward the next level, not lifetime XP. The traveling team shares battle experience. */
 export function grantXp(
@@ -206,36 +208,49 @@ export function grantXp(
     });
     if (old !== next) {
       record(state.dex, next, true);
-      lines.push(`${old} evolved into ${next}!`);
+      lines.push(copy('state.evolved', { from: speciesName(old), to: speciesName(next) }));
       onEvolution?.(old, next, mon.level); // transient observation, never part of the save
     }
-    if (learned.length) lines.push(`${next} learned ${learned.join(' and ')}.`);
+    if (learned.length)
+      lines.push(
+        copy('state.learned', {
+          species: speciesName(next),
+          moves: learned
+            .map((name) => moveName(name))
+            .reduce((listed, name) => copy('state.moveAnd', { first: listed, next: name })),
+        }),
+      );
     leveled = true;
   }
-  if (leveled) lines.push(`${mon.species} reached Lv. ${mon.level}.`);
+  if (leveled)
+    lines.push(copy('state.reachedLevel', { species: speciesName(mon.species), level: mon.level }));
 }
 export function switchLead(state, index) {
-  if (state.battle) return message('Use Switch in battle.');
+  if (state.battle) return message(copy('state.leadInBattle'));
   const mon = Number.isInteger(index) && state.party[index];
-  if (!mon) return message('Choose a partner in your party.');
-  if (!mon.hp) return message(`${mon.species} needs a Pokémon Center first.`);
-  if (index === 0) return message(`${mon.species} is already leading.`);
+  if (!mon) return message(copy('state.leadChoose'));
+  if (!mon.hp)
+    return message(copy('state.leadNeedsCenter', { species: speciesName(mon.species) }));
+  if (index === 0) return message(copy('state.leadAlready', { species: speciesName(mon.species) }));
   [state.party[0], state.party[index]] = [mon, state.party[0]];
-  return message(`${mon.species} is now your lead partner.`, { ok: true });
+  return message(copy('state.leadNow', { species: speciesName(mon.species) }), { ok: true });
 }
 export function applyPotion(state, index) {
-  if (state.bag.potions <= 0) return message('No Potions left. The Poké Mart sells more.');
+  if (state.bag.potions <= 0) return message(copy('state.noPotions'));
   const mon = Number.isInteger(index) && state.party[index];
-  if (!mon) return message('Choose a partner in your party.');
-  if (!mon.hp) return message('A fainted partner needs a Pokémon Center.');
-  if (mon.hp >= mon.maxHp) return message(`${mon.species} already has full HP.`);
+  if (!mon) return message(copy('state.potionChoose'));
+  if (!mon.hp) return message(copy('state.potionFainted'));
+  if (mon.hp >= mon.maxHp)
+    return message(copy('state.potionFull', { species: speciesName(mon.species) }));
   const hp = Math.min(POTION_HEAL, mon.maxHp - mon.hp);
   state.bag.potions--;
   mon.hp += hp;
-  return message(`${mon.species} recovered ${hp} HP with a Potion.`, { ok: true });
+  return message(copy('state.potionUsed', { species: speciesName(mon.species), amount: hp }), {
+    ok: true,
+  });
 }
 export function usePotion(state, index = 0) {
-  if (state.battle) return message('Choose Potion in the battle menu.');
+  if (state.battle) return message(copy('state.potionInBattle'));
   return applyPotion(state, index);
 }
 /** Omit partyIndex to withdraw; a full party swaps its last partner. Explicit index swaps anywhere. */
@@ -244,33 +259,39 @@ export function swapBox(
   boxIndex,
   partyIndex = state.party.length < PARTY_LIMIT ? -1 : PARTY_LIMIT - 1,
 ) {
-  if (state.battle) return message('The storage link is offline during battle.');
+  if (state.battle) return message(copy('state.storageOffline'));
   if (!Number.isInteger(boxIndex) || !state.box[boxIndex])
-    return message('Choose a Pokémon in storage.');
+    return message(copy('state.storageChoose'));
   if (partyIndex !== -1 && (!Number.isInteger(partyIndex) || !state.party[partyIndex]))
-    return message('Choose a party slot to swap.');
+    return message(copy('state.storageChooseSlot'));
   const incoming = state.box[boxIndex];
   if (partyIndex === -1) {
     if (state.party.length >= PARTY_LIMIT)
-      return message('Your party is full. Select a partner to swap.');
+      return message(copy('state.storagePartyFull'));
     state.party.push(...state.box.splice(boxIndex, 1));
-    return message(`${incoming.species} moved from storage to your party.`, { ok: true });
+    return message(copy('state.storageWithdrawn', { species: speciesName(incoming.species) }), {
+      ok: true,
+    });
   }
   const outgoing = state.party[partyIndex];
   if (!incoming.hp && !state.party.some((p, i) => i !== partyIndex && p.hp > 0))
-    return message('Keep at least one battle-ready partner.');
+    return message(copy('state.storageKeepOne'));
   [state.party[partyIndex], state.box[boxIndex]] = [incoming, outgoing];
-  return message(`${incoming.species} joined the party; ${outgoing.species} went to storage.`, {
-    ok: true,
-  });
+  return message(
+    copy('state.storageSwapped', {
+      incoming: speciesName(incoming.species),
+      outgoing: speciesName(outgoing.species),
+    }),
+    { ok: true },
+  );
 }
 export function deposit(state, partyIndex) {
-  if (state.battle) return message('The storage link is offline during battle.');
+  if (state.battle) return message(copy('state.depositOffline'));
   if (!Number.isInteger(partyIndex) || !state.party[partyIndex])
-    return message('Choose a partner to store.');
+    return message(copy('state.depositChoose'));
   if (!state.party.some((p, i) => i !== partyIndex && p.hp > 0))
-    return message('Keep at least one battle-ready partner.');
+    return message(copy('state.depositKeepOne'));
   const [mon] = state.party.splice(partyIndex, 1);
   state.box.push(mon);
-  return message(`${mon.species} moved to storage.`, { ok: true });
+  return message(copy('state.deposited', { species: speciesName(mon.species) }), { ok: true });
 }
