@@ -156,8 +156,8 @@ function gift(state, id) {
   if (!state.flags.dex || (!friendly && state.badges.length < g.badges))
     return message(
       g.species === 'Bulbasaur'
-        ? copy('game.giftWaitFriend', { line: g.line, badge: badgeName(BADGES[g.badges - 1]) })
-        : copy('game.giftWait', { line: g.line, badge: badgeName(BADGES[g.badges - 1]) }),
+        ? copy('game.giftWaitFriend', { preface: g.line, badge: badgeName(BADGES[g.badges - 1]) })
+        : copy('game.giftWait', { preface: g.line, badge: badgeName(BADGES[g.badges - 1]) }),
     );
   const mon = createMonster(
     g.species,
@@ -167,8 +167,8 @@ function gift(state, id) {
   state.flags[g.flag] = true;
   return message(
     where === 'party'
-      ? copy('game.giftJoined', { line: g.line, species: speciesName(g.species), level: mon.level })
-      : copy('game.giftStored', { line: g.line, species: speciesName(g.species), level: mon.level }),
+      ? copy('game.giftJoined', { preface: g.line, species: speciesName(g.species), level: mon.level })
+      : copy('game.giftStored', { preface: g.line, species: speciesName(g.species), level: mon.level }),
     { ok: true, gift: g.species },
   );
 }
