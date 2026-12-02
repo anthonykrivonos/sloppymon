@@ -88,6 +88,11 @@
   border-width: 2px;
   min-height: 32px;
 }
+/* The cut on screen is still playing: the control keeps its place and the focus, and waits. */
+.pro-foot .pro-next[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
 @media (any-pointer: coarse), (max-width: 650px), (max-width: 950px) and (max-height: 550px) {
   .prologue button,
   .pro-foot .pro-next {
@@ -102,8 +107,7 @@
   .pro-line {
     font-size: 17px;
   }
-  .pro-foot .pro-next,
-  .pro-skip {
+  .pro-foot .pro-next {
     font-size: 12px;
   }
 }

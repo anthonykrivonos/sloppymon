@@ -9,7 +9,6 @@ export const escapeLid = (seconds) => 1.28 * ease(clamp(seconds / 0.16));
 // to the returning body. A disappearing ball never emits on a successful catch. No new mesh,
 // sound, global RNG draw, screen-space flash, jolt, ongoing emitter or change to beat timing.
 export function releaseFilaments(e, rest, onset) {
-  if (e.still) return;
   const count = e.low ? 3 : 7;
   for (let i = 0; i < count; i++) {
     const phase = (i + 0.5) * 2.399963,

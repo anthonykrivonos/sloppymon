@@ -7,7 +7,8 @@ import { height } from './atlas.js';
 import { shadow } from './encounter-scene.js';
 import { fitCreature } from './scale.js';
 import { ballHand } from './trainer-acting.js';
-import { BALL } from './turn.js';
+import { BALL, readSeconds } from './turn.js';
+import { offerContinue, requiredBeat } from './presentation/required-beat.js';
 import { starterBall } from './story/pallet-lab.js';
 
 // Original staging, not a recreation of cartridge frames. New Game reaches this scene on
@@ -24,6 +25,17 @@ const cuts = [
     'The grass shakes. A Pikachu darts toward you! Oak throws one Poké Ball and catches it. He takes you back to his laboratory.',
   ],
 ];
+/** Seconds of Oak's throw after its release: the ball's flight to the Pikachu. */
+const THROW = 0.95;
+/**
+ * Seconds each of the two cuts must play before its Continue answers: long enough to read its
+ * line, and for the second also Oak's whole throw.
+ */
+export function openingBeatSeconds(phase) {
+  const read = readSeconds(cuts[phase][2]);
+  return phase === 1 ? Math.max(read, BALL.release + THROW) : read;
+}
+export const openingCuts = cuts.length;
 export class Opening {
   constructor(world, root, sound, onPreviewEnd) {
     Object.assign(this, { world, root, sound, onPreviewEnd, active: false });
@@ -63,12 +75,11 @@ export class Opening {
       afterCatch ? 'SloppyMon · Oak at the northern grass' : 'SloppyMon · Northern grass preview',
     );
     d.innerHTML =
-      '<div class="pro-top"><span>SloppyMon &nbsp;/&nbsp; PALLET TOWN</span><button class="pro-skip"></button></div><article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button class="pro-next"></button></div></article>';
+      '<div class="pro-top"><span>SloppyMon &nbsp;/&nbsp; PALLET TOWN</span></div><article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button type="button" class="pro-next"></button></div></article>';
     document.getElementById('game').appendChild(d);
     this.el = d;
-    const skip = d.querySelector('.pro-skip');
-    skip.textContent = afterCatch ? 'Skip animation · follow Oak' : 'Return to title';
-    skip.onclick = () => this.close();
+    // One control. It is there from the first frame so that focus has a home, and it answers
+    // only when the cut on screen has been played: there is no way to leave a cut early.
     d.querySelector('.pro-next').onclick = () => this.next();
     this.press = (e) => {
       if (e.code !== 'KeyE') return;
@@ -89,10 +100,19 @@ export class Opening {
     this.show();
     d.querySelector('.pro-next').focus();
   }
+  /** 'pending' while the cut on screen is still playing, then 'finished'. */
+  get state() {
+    return this.active ? this.beat.state : null;
+  }
   next() {
-    if (this.phase === 1) return this.close();
-    this.phase++;
-    this.show();
+    if (!this.active || !this.beat.finished) return false;
+    if (this.phase === 1 && !this.caughtCue) return false; // the ball has not landed yet
+    if (this.phase === cuts.length - 1) this.close();
+    else {
+      this.phase++;
+      this.show();
+    }
+    return true;
   }
   show() {
     const [area, name, line] = cuts[this.phase],
@@ -109,9 +129,13 @@ export class Opening {
     this.musicScene = this.phase === 0 ? 'oak-warning' : 'oak-capture';
     this.elapsed = 0;
     this.release = null;
+    this.beat = requiredBeat(openingBeatSeconds(this.phase));
+    offerContinue(q('.pro-next'), false);
     if (!this.phase) this.sound.fx('talk');
   }
-  frame(dt, reduced) {
+  frame(dt) {
+    if (!this.beat.finished && this.beat.step(dt) && (this.phase !== 1 || this.caughtCue))
+      offerContinue(this.el.querySelector('.pro-next'), true);
     const w = this.world,
       t = (this.elapsed += dt),
       throwing = this.phase === 1,
@@ -129,8 +153,8 @@ export class Opening {
     this.cam.fov = portrait ? 48 : 39;
     this.cam.updateProjectionMatrix();
     const h = height(-1, 74),
-      start = reduced ? 0 : BALL.release,
-      duration = reduced ? 0.18 : 0.95;
+      start = BALL.release,
+      duration = THROW;
     put('red', -1.34, 74.66, 0.9);
     put(
       'oak',
@@ -138,7 +162,7 @@ export class Opening {
       throwing ? 74.1 : 75.75,
       throwing ? 2.22 : -2.23,
       0,
-      !reduced && throwing && t < 0.94 ? 'throw' : throwing ? 'idle' : 'talk',
+      throwing && t < 0.94 ? 'throw' : throwing ? 'idle' : 'talk',
     );
     const f = 1 - Math.exp(-2.1 * Math.min(t, start + duration));
     put(
@@ -159,29 +183,33 @@ export class Opening {
           this.sound.fx('ball');
         }
         const u = Math.min(1, (t - start) / duration);
-        if (u === 1 && !this.caughtCue) this.playCatchCue();
+        if (u === 1 && !this.caughtCue) {
+          this.playCatchCue();
+          if (this.beat.finished) offerContinue(this.el.querySelector('.pro-next'), true);
+        }
         this.ball.position.copy(this.release).lerp(this.actors.Pikachu.g.position, u);
-        this.ball.position.y += 0.09 * u + (reduced ? 0 : 3.2 * u * (1 - u));
+        this.ball.position.y += 0.09 * u + 3.2 * u * (1 - u);
       }
     }
     this.cam.position.set(
-      -2.6 + (reduced ? 0 : 0.1 * Math.sin(t * 0.45)),
+      -2.6 + 0.1 * Math.sin(t * 0.45),
       h + (portrait ? 2.15 : 1.72),
       portrait ? 80.5 : 79,
     );
     this.cam.lookAt(0.18, h + 0.82, 73.7);
     w.daylight.update(0, -1, h, 74);
-    w.sets.update(-1, 74, t, reduced);
-    w.land.update(-1, 74, t, this.cam, w.sun, 0.99, 0.06, w.fog.color, reduced);
+    w.sets.update(-1, 74, t);
+    w.land.update(-1, 74, t, this.cam, w.sun, 0.99, 0.06, w.fog.color);
     w.finish.render(w.scene, this.cam);
   }
   playCatchCue() {
     this.caughtCue = true;
     this.sound.music.events(['SFX_CAUGHT_MON']); // Oak's catch does not register in the player's Dex.
   }
+  // Reached only from next(), after the last cut has played, so the catch has been shown and
+  // its cue has sounded exactly once.
   close() {
     if (!this.active) return;
-    if (this.after && !this.caughtCue) this.playCatchCue();
     const done = this.after || this.onPreviewEnd;
     this.active = false;
     this.after = null;

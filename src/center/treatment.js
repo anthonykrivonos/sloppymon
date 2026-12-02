@@ -36,13 +36,13 @@ export function planTreatment(g) {
   return { party, buddy: buddy ?? -1 };
 }
 const clamp = (x) => Math.max(0, Math.min(1, x));
-export function treatmentFrame(n, t, still = false) {
-  const hand = still ? 0.16 : 0.82,
-    load = still ? 0.11 : 0.4,
-    light = still ? 0.12 : 0.27,
-    hold = still ? 0.26 : 0.68,
-    back = still ? 0.09 : 0.3,
-    end = still ? 0.16 : 0.69;
+// Seconds for each part of a treatment. There is one pace: the treatment always moves.
+const PACE = Object.freeze({ hand: 0.82, load: 0.4, light: 0.27, hold: 0.68, back: 0.3, end: 0.69 });
+export const treatmentPace = () => PACE;
+/** The longest interval one rendered frame may add, the same limit as the game loop. */
+export const MAX_FRAME = 0.075;
+export function treatmentFrame(n, t) {
+  const { hand, load, light, hold, back, end } = PACE;
   const seat = hand + n * load,
     take = seat + n * light + hold,
     returnEnd = take + n * back,
@@ -81,6 +81,13 @@ export function treatmentFrame(n, t, still = false) {
     done: t >= duration,
   };
 }
+// A treatment is a required beat (src/presentation/required-beat.js). Its states:
+//   offer    nothing has been agreed. `leave()` declines; nothing is healed, charged or played.
+//   pending  accepted (or a blackout recovery). Only `step(dt)` moves it. `leave()` is refused.
+//   finished every part has been played. `leave()` returns the party.
+//   closed   the visit is over; every call is inert.
+// There is no call that jumps to the end. The party is restored and the cue played exactly
+// once, when the last ball is seated, whatever is pressed and however often.
 export function treatmentSession(plan, options) {
   if (!plan.party.length) return null;
   let t = 0,
@@ -89,7 +96,7 @@ export function treatmentSession(plan, options) {
     cued = false,
     closed = false,
     visits = 0;
-  const read = () => treatmentFrame(plan.party.length, t, options.reduced);
+  const read = () => treatmentFrame(plan.party.length, t);
   function settle() {
     if (!paid) {
       paid = true;
@@ -100,13 +107,6 @@ export function treatmentSession(plan, options) {
       cued = true;
       options.cue?.();
     }
-  }
-  function advance(skip, dt = 0) {
-    if (!accepted || closed) return read();
-    t = skip ? read().duration : Math.min(read().duration, t + Math.max(0, dt));
-    const f = read();
-    if (f.ready) settle();
-    return f;
   }
   return {
     plan,
@@ -122,6 +122,9 @@ export function treatmentSession(plan, options) {
     get closed() {
       return closed;
     },
+    get state() {
+      return closed ? 'closed' : !accepted ? 'offer' : read().done ? 'finished' : 'pending';
+    },
     frame: read,
     accept() {
       if (accepted || closed) return false;
@@ -129,10 +132,14 @@ export function treatmentSession(plan, options) {
       return true;
     },
     step(dt) {
-      return advance(false, dt);
-    },
-    skip() {
-      return advance(true);
+      if (!accepted || closed) return read();
+      // One call is one rendered frame. A frame after a stall is clamped by the game loop, and
+      // here as well: no caller can hand in a long interval to run past what was not shown.
+      const frame = Math.min(MAX_FRAME, Number.isFinite(dt) ? Math.max(0, dt) : 0);
+      t = Math.min(read().duration, t + frame);
+      const f = read();
+      if (f.ready) settle();
+      return f;
     },
     leave() {
       if (closed || (accepted && !read().done)) return false;

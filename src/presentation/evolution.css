@@ -204,34 +204,13 @@
   outline: 2px solid #fff8db;
   outline-offset: 3px;
 }
-.ev-end {
-  background: transparent !important;
-  color: #f1ebda !important;
+/* The evolution on screen is still playing: Continue keeps its place and the focus, and waits. */
+.ev-film button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
 }
 .ev-film [hidden] {
   display: none !important;
-}
-.ev-skip-ball {
-  min-height: 44px;
-  margin-top: 3px;
-  border: 1px solid #b8ad85;
-  border-radius: 4px;
-  background: #faf4df;
-  color: #25362d;
-  font: 600 12px system-ui;
-  padding: 4px 12px;
-  touch-action: manipulation;
-}
-.ev-film[data-motion='still'] .ev-exposure {
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ev-exposure {
-    transition: none;
-  }
-  .ev-dust {
-    display: none;
-  }
 }
 @media (max-height: 490px) and (min-aspect-ratio: 3/2) {
   .ev-film {

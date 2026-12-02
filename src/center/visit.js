@@ -1,29 +1,34 @@
 import { planTreatment, treatmentSession } from './treatment.js';
 import { makeStage } from './stage.js';
-import './visit.css';
 
-// One modal, one timeline, one normal restore. No timer can outlive a visit.
+// One visit, one timeline, one normal restore. No timer can outlive a visit.
+// The counter has no window of its own: the offer, the treatment status and the return are
+// drawn by the shared Game Boy interface (src/interface.js `service`), in the ordinary text
+// window and the ordinary choice window. This file decides what they say, never how they look.
+const title = 'Pokémon Center';
+const choices = Object.freeze([
+  Object.freeze({ id: 'heal', label: 'HEAL' }),
+  Object.freeze({ id: 'cancel', label: 'CANCEL' }),
+]);
 export function centerVisit({
-  root,
+  ui,
   world,
   room,
   at,
   game,
-  reduced,
   lock,
   restore,
   cue,
   returned,
+  stage = makeStage(), // the 3D counter; a test may stand in for it
 }) {
-  const stage = makeStage();
-  let modal = null,
-    tx = null,
+  let tx = null,
     clock = 0,
     phase = '',
+    count = '',
     recent = null,
     blackout = false,
     failed = false;
-  const button = (id) => modal?.querySelector(`[data-care="${id}"]`);
   function sameCounter() {
     if (!recent) return false;
     const p = at();
@@ -32,7 +37,7 @@ export function centerVisit({
     return !!recent;
   }
   function refresh(f) {
-    if (!modal) return;
+    if (!tx) return;
     const key = tx.accepted ? f.phase : 'offer';
     const labels = {
       offer: 'Heal your party?',
@@ -43,74 +48,36 @@ export function centerVisit({
       handover: 'Returning party',
       done: failed ? 'Party restored · save unavailable' : 'Party restored',
     };
-    if (key !== phase) {
-      const old = phase;
-      phase = key;
-      modal.dataset.phase = key;
-      modal.querySelector('[role=status]').textContent = labels[key];
-      button('heal').hidden = button('cancel').hidden = key !== 'offer';
-      button('skip').hidden = key === 'offer' || key === 'done';
-      button('done').hidden = key !== 'done';
-      if (key === 'offer') button('heal').focus();
-      else if (key === 'done') button('done').focus();
-      else if (old === 'offer' || !old) button('skip').focus();
-    }
-    const label = modal.querySelector('small');
     const seats = f.slots.filter((s) => s.seated).length;
-    const text =
+    const note =
       key === 'offer' || key === 'done'
         ? `${tx.plan.party.length} in party`
         : `${seats} / ${tx.plan.party.length} on machine`;
-    if (label.textContent !== text) label.textContent = text;
+    if (key === phase && note === count) return;
+    phase = key;
+    count = note;
+    // Declining is offered only before the service begins. Once it is accepted there is
+    // nothing to choose until every part has been played; then one Continue returns the party.
+    ui().service({
+      key,
+      name: title,
+      text: labels[key],
+      note,
+      choices: key === 'offer' ? choices : [],
+      cancel: key === 'offer' ? 'cancel' : key === 'done' ? 'done' : null,
+      more: key === 'done' ? { id: 'done', label: 'Done' } : null,
+    });
   }
   function action(id) {
-    if (!tx) return;
+    if (!tx) return false;
     if (id === 'heal') {
-      tx.accept();
+      if (!tx.accept()) return false;
       refresh(tx.frame());
-    } else if (id === 'cancel' && !tx.accepted) tx.leave();
-    else if (id === 'skip' && tx.accepted) refresh(tx.skip());
-    else if (id === 'done' && tx.frame().done) tx.leave();
-  }
-  function key(e) {
-    if (!tx || e.ctrlKey || e.altKey || e.metaKey) return;
-    const allowed = [
-      'Tab',
-      'ArrowLeft',
-      'ArrowRight',
-      'ArrowUp',
-      'ArrowDown',
-      'KeyE',
-      'Enter',
-      'Space',
-      'KeyZ',
-      'Escape',
-      'KeyX',
-      'Backspace',
-    ];
-    if (!allowed.includes(e.code)) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if (e.repeat) return;
-    const buttons = [...modal.querySelectorAll('button:not([hidden])')];
-    if (['Tab', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code)) {
-      const i = buttons.indexOf(document.activeElement);
-      buttons[
-        (i +
-          (e.shiftKey || e.code === 'ArrowLeft' || e.code === 'ArrowUp' ? -1 : 1) +
-          buttons.length) %
-          buttons.length
-      ].focus();
-      return;
+      return true;
     }
-    if (['Escape', 'KeyX', 'Backspace'].includes(e.code))
-      action(!tx.accepted ? 'cancel' : tx.frame().done ? 'done' : 'skip');
-    else
-      action(
-        modal.contains(document.activeElement)
-          ? document.activeElement.dataset.care
-          : buttons[0]?.dataset.care,
-      );
+    if (id === 'cancel') return !tx.accepted && tx.leave();
+    if (id === 'done') return tx.frame().done && tx.leave();
+    return false;
   }
   function begin(recovery = false) {
     if (
@@ -125,13 +92,12 @@ export function centerVisit({
     const plan = planTreatment(game());
     blackout = recovery;
     clock = 0;
-    phase = '';
+    phase = count = '';
     failed = false;
     lock(true);
     const w = world();
     w.centerCare = this;
     tx = treatmentSession(plan, {
-      reduced: reduced(),
       recovery,
       restore() {
         failed = !restore();
@@ -141,33 +107,13 @@ export function centerVisit({
         const p = at();
         if (accepted) recent = { id: room().id, x: p.x, z: p.z };
         stage.stop(w, plan, accepted);
-        window.removeEventListener('keydown', key, true);
-        modal.remove();
-        modal = null;
-        root.inert = false;
-        root.style.visibility = '';
         tx = null;
+        ui().service(null);
         lock(false);
         returned(recovery, accepted);
-        document.querySelector('#world')?.focus({ preventScroll: true });
       },
     });
-    root.inert = true;
-    root.style.visibility = 'hidden';
-    modal = document.createElement('section');
-    modal.className = 'center-care';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-labelledby', 'center-care-title');
-    modal.innerHTML =
-      '<div class="center-care-card pk-box"><header id="center-care-title">Pokémon Center</header><p role="status" aria-live="polite"></p><small></small><div><button type="button" data-care="heal">Heal</button><button type="button" data-care="cancel">Cancel</button><button type="button" data-care="skip">Skip animation</button><button type="button" data-care="done">Done</button></div></div>';
-    modal.addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-care]');
-      if (b && !b.hidden) action(b.dataset.care);
-    });
-    window.addEventListener('keydown', key, true);
-    root.parentElement.append(modal);
-    stage.start(w, at(), reduced());
+    stage.start(w, at());
     refresh(tx.frame());
     return true;
   }
@@ -177,14 +123,24 @@ export function centerVisit({
       return !!tx;
     },
     blocked: sameCounter,
-    input() {
-      const b = modal?.querySelector('button:focus');
-      if (b && !b.hidden) action(b.dataset.care);
+    /** A choice or Continue from the shared interface: 'heal', 'cancel' or 'done'. */
+    action,
+    /**
+     * While a visit is on, the counter takes every game action and uses two: a choice from the
+     * shared interface, and a pad's A as Confirm. Returns false when no visit is on.
+     */
+    route(name, payload) {
+      if (!tx) return false;
+      if (name === 'service') action(payload);
+      else if (name === 'interact') ui().confirm();
+      return true;
     },
     frame(dt, day) {
       if (!tx) return;
       clock += dt;
       const f = tx.step(dt);
+      // Whatever else closed the text window, a visit in progress is never left without it.
+      if (!ui().serving()) phase = count = '';
       refresh(f);
       stage.paint(world(), tx, f, clock, day, blackout);
     },
@@ -194,6 +150,7 @@ export function centerVisit({
     inspect() {
       return {
         phase: tx ? phase : null,
+        state: tx?.state ?? null,
         party: tx?.plan.party.map((p) => p.species) ?? [],
         station: stage.state(),
         perched: stage.perched,

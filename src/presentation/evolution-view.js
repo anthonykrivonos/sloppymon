@@ -1,32 +1,57 @@
 import './evolution.css';
-import { enhancedEvents, evolutionQueue, stillEvents } from './event-edition.js';
+import { enhancedEvents, evolutionQueue } from './event-edition.js';
 import { preparePlates } from './evolution-plates.js';
+import { continueReady, offerContinue } from './required-beat.js';
 import { pokedexHeight } from '../scale.js';
 import { recordFor } from '../ui/register.js';
 
 const CHANGE_AT = 1100,
   SETTLED_AT = 2400;
+/** Milliseconds from the old form to the start of the change, and to the settled new form. */
+export const evolutionTiming = () => ({ change: CHANGE_AT, settled: SETTLED_AT });
 const number = (name) => 'No. ' + String(recordFor(name).id).padStart(3, '0');
 const size = (name) => `${pokedexHeight(name).toFixed(1)} m`;
 
+// Every reported evolution is a required beat (docs/REQUIRED-BEATS.md): the old form, the
+// change, the new form. It always moves: there is no still telling, whatever a system or
+// an old save asks for. The one control is Continue; it answers when the new form has
+// settled and not before, for each evolution in turn. No key, pad, control or preference
+// ends a scene early or passes over one that has not been shown.
 export function createEvolutionView(root) {
   const doc = root.ownerDocument,
     win = doc.defaultView,
     queue = evolutionQueue(),
     prepared = new WeakMap();
-  let active = null;
+  let active = null,
+    waiting = null; // a scene that came due while the page was hidden
   const reset = () => {
     queue.clear();
+    waiting = null;
     active?.finish();
   };
-  doc.addEventListener('visibilitychange', () => {
-    if (doc.hidden) reset();
-  });
-  win.addEventListener('pagehide', reset);
+  const away = () => active?.away(),
+    back = () => {
+      if (active) return active.back();
+      if (!waiting || doc.hidden) return;
+      const args = waiting;
+      waiting = null;
+      show(...args);
+    };
+  doc.addEventListener('visibilitychange', () => (doc.hidden ? away() : back()));
+  win.addEventListener('pagehide', away);
+  win.addEventListener('pageshow', back);
 
-  function show(bout, reduced, low) {
+  function show(bout, low) {
+    if (active || root.inert) return;
+    // Nobody can watch a hidden page. Keep the scene for the moment the player is back.
+    if (doc.hidden) {
+      waiting = [bout, low];
+      return;
+    }
+    // Whether these scenes are shown was settled when each change was recorded. Changing
+    // the preference later neither adds nor removes one that is already due.
     const changes = queue.take(bout);
-    if (!changes.length || active || root.inert || doc.hidden || !enhancedEvents()) return;
+    if (!changes.length) return;
     const modal = doc.createElement('dialog');
     if (!modal.showModal) return; // original report remains usable, including on an old WebView
     const focus = doc.activeElement,
@@ -35,9 +60,11 @@ export function createEvolutionView(root) {
     let timers = [],
       i = 0,
       settled = false,
-      finished = false;
+      finished = false,
+      hidden = false,
+      take = 0; // which playing of the current evolution a late image decode belongs to
     const cancelTimers = () => {
-      timers.forEach(clearTimeout);
+      timers.forEach((t) => win.clearTimeout(t));
       timers = [];
     };
     const finish = () => {
@@ -52,17 +79,15 @@ export function createEvolutionView(root) {
       modal.remove();
       if (focus?.isConnected) focus.focus({ preventScroll: true });
     };
-    active = { finish };
     try {
       modal.className = 'ev-film';
       modal.setAttribute('aria-labelledby', 'ev-kind');
       modal.innerHTML = `<article><header><b id="ev-kind">POKÉDEX <i>/</i> EVOLUTION</b><small>Enhanced scene</small></header>
         <div class="ev-plate" aria-hidden="true"><span class="ev-mark"></span><div class="ev-photos"></div><div class="ev-dust"></div><span class="ev-index"></span><span class="ev-rule" hidden></span></div>
         <footer><div class="ev-meta"></div><p class="ev-name" aria-live="polite" aria-atomic="true"></p><p class="ev-note"></p>
-        <div class="ev-actions"><button type="button" class="ev-next" autofocus>Skip scene</button><button type="button" class="ev-end" hidden>Skip remaining</button></div></footer></article>`;
+        <div class="ev-actions"><button type="button" class="ev-next" aria-disabled="true"></button></div></footer></article>`;
       const q = (s) => modal.querySelector(s),
-        next = q('.ev-next'),
-        end = q('.ev-end');
+        next = q('.ev-next');
       root.parentElement.append(modal);
       root.inert = true;
       root.classList.add('ev-presenting');
@@ -70,26 +95,30 @@ export function createEvolutionView(root) {
       const step = async () => {
         cancelTimers();
         settled = false;
-        const current = i,
+        const current = ++take,
           change = changes[i],
           { from, to, level, slot } = change,
-          calm = stillEvents(reduced),
           photos = q('.ev-photos'),
           dust = q('.ev-dust');
-        modal.dataset.motion = calm ? 'still' : low ? 'low' : 'full';
         modal.dataset.phase = 'before';
         q('.ev-meta').textContent = `PARTY ${String(slot + 1).padStart(2, '0')}   /   LV. ${level}`;
         q('.ev-index').textContent =
           `FIELD RECORD   ${String(i + 1).padStart(2, '0')} / ${String(changes.length).padStart(2, '0')}`;
         q('.ev-name').textContent = from;
         q('.ev-note').textContent = `${number(from)}   ·   Pokédex measure ${size(from)}`;
-        next.textContent = changes.length > 1 ? 'Skip scenes' : 'Skip scene';
-        end.hidden = true;
+        // The control names what comes next, and waits until this evolution has been shown.
+        next.textContent = i + 1 < changes.length ? 'Next evolution' : 'Return to report';
+        offerContinue(next, false);
         photos.replaceChildren();
         dust.replaceChildren();
         // Failure to make a portrait is not a failed evolution. Show the true receipt instead.
         const plates = await prepared.get(change);
-        if (finished || i !== current) return; // skipped/reset while images were decoding
+        if (finished || take !== current || hidden) return; // reset, replayed or hidden meanwhile
+        const timing = evolutionTiming();
+        // Detail only: a low device sends fewer flecks across. `art` says whether the two
+        // photographs could be made; without them the same timing shows the written receipt.
+        modal.dataset.detail = low ? 'low' : 'full';
+        modal.dataset.art = plates ? 'plates' : 'text';
         const bar = q('.ev-rule');
         bar.hidden = !plates;
         if (plates) {
@@ -109,18 +138,13 @@ export function createEvolutionView(root) {
           modal.dataset.phase = 'after';
           q('.ev-name').textContent = to;
           q('.ev-note').textContent = `${from} → ${to}   ·   Pokédex measure ${size(to)}`;
-          next.textContent = i + 1 < changes.length ? 'Next evolution' : 'Return to report';
-          end.hidden = i + 1 >= changes.length;
+          offerContinue(next, true);
         };
-        if (calm || !plates) {
-          modal.dataset.motion = 'still';
-          reveal();
-          return;
-        }
         timers.push(
           win.setTimeout(() => {
             if (finished) return;
             modal.dataset.phase = 'change';
+            if (!plates) return; // nothing to dissolve between: the receipt holds its place
             // A single release from the *old body's projected centre* to the new outline.
             const [a, b] = plates.centers,
               n = low ? 3 : 7;
@@ -137,34 +161,57 @@ export function createEvolutionView(root) {
               fleck.style.setProperty('--delay', (j % 3) * 45 + 'ms');
               dust.append(fleck);
             }
-          }, CHANGE_AT),
-          win.setTimeout(reveal, SETTLED_AT),
+          }, timing.change),
+          win.setTimeout(reveal, timing.settled),
         );
       };
-      const advance = () => {
-        if (!settled || ++i >= changes.length) return finish();
+      const play = () => {
         try {
           step().catch(finish);
         } catch {
           finish();
         }
       };
-      next.addEventListener('click', advance, options);
-      end.addEventListener('click', finish, options);
-      modal.addEventListener(
-        'cancel',
-        (e) => {
-          e.preventDefault();
-          finish();
+      const advance = () => {
+        if (finished || !settled || !continueReady(next)) return;
+        if (++i >= changes.length) return finish();
+        play();
+      };
+      active = {
+        finish,
+        confirm: advance,
+        // A scene the page hid part-way is played again from its old form on return.
+        away() {
+          hidden = true;
+          if (!settled) cancelTimers();
         },
-        options,
-      );
-      modal.addEventListener('close', finish, options);
-      const media = win.matchMedia('(prefers-reduced-motion: reduce)');
-      media.addEventListener(
-        'change',
-        (e) => {
-          if (e.matches) finish();
+        back() {
+          if (!hidden) return;
+          hidden = false;
+          if (!settled) play();
+        },
+        get state() {
+          return settled ? 'finished' : 'pending';
+        },
+        get index() {
+          return i;
+        },
+      };
+      next.addEventListener('click', advance, options);
+      // Escape on a native dialog would close it. An evolution is not something to cancel.
+      modal.addEventListener('cancel', (e) => e.preventDefault(), options);
+      // A browser may still close a dialog itself (a second Back on some phones): put the
+      // scene back. If it cannot be put back, return to the report rather than strand it.
+      modal.addEventListener(
+        'close',
+        () => {
+          if (finished) return;
+          try {
+            modal.showModal();
+            next.focus({ preventScroll: true });
+          } catch {
+            finish();
+          }
         },
         options,
       );
@@ -173,31 +220,41 @@ export function createEvolutionView(root) {
         (e) => {
           if (e.ctrlKey || e.altKey || e.metaKey) return;
           e.stopImmediatePropagation();
+          e.preventDefault();
           if (e.code === 'Tab') {
-            e.preventDefault();
-            (end.hidden || doc.activeElement === end ? next : end).focus();
+            next.focus({ preventScroll: true });
             return;
           }
-          e.preventDefault();
           if (e.repeat) return;
-          if (['Escape', 'Backspace', 'KeyX'].includes(e.code)) finish();
-          else if (['Enter', 'Space', 'KeyZ', 'KeyE'].includes(e.code))
-            (doc.activeElement === end ? end : next).click();
+          if (['Enter', 'Space', 'KeyZ', 'KeyE'].includes(e.code)) advance();
+          // Escape, Backspace and X are taken and do nothing here.
         },
         { ...options, capture: true },
       );
-      step().catch(finish);
+      play();
       next.focus({ preventScroll: true });
     } catch {
       finish();
     } // Optional presentation must never mask the already-installed report.
   }
   return {
-    get active() { return !!active; },
+    get active() {
+      return !!active;
+    },
+    /** 'pending' while an evolution is being shown, 'finished' when Continue will answer. */
+    get state() {
+      return active?.state ?? null;
+    },
+    /** A pad's A button. True when the scene took it, whether or not it had anything to do. */
+    confirm() {
+      if (!active) return false;
+      active.confirm();
+      return true;
+    },
     reset,
     show,
     record(bout, result) {
-      if (doc.hidden || !enhancedEvents() || !result?.evolutions?.length) return;
+      if (!enhancedEvents() || !result?.evolutions?.length) return;
       queue.record(bout, result);
       for (const change of result.evolutions)
         if (!prepared.has(change))

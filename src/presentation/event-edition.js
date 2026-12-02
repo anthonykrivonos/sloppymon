@@ -17,9 +17,6 @@ export function setEnhancedEvents(value) {
     globalThis.localStorage?.setItem(key, enabled ? 'on' : 'off');
   } catch {}
 }
-export function stillEvents(reduced) {
-  return !!reduced || !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
 // One in-memory mailbag per actual fight. A repeated result, stale finish callback, reload or
 // discarded battle cannot replay an observation. Multiple slots and chained stages keep order.

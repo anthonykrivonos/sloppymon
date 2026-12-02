@@ -67,10 +67,11 @@ export function entryGate() {
     return fresh === true;
   };
 }
-export function entryTiming(kind, low) {
+// One timing for every device. A low device draws less detail; it does not move for less time.
+export function entryTiming(kind) {
   return {
-    enter: low ? 170 : 245,
+    enter: 245,
     hold: kind === 'wild' ? 1200 : kind === 'league' || kind === 'champion' ? 2200 : 1750,
-    leave: low ? 160 : 230,
+    leave: 230,
   };
 }

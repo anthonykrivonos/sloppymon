@@ -61,13 +61,11 @@ export function makeStage() {
     pose = V(),
     look = V(),
     savedNurse = V();
-  let still = false,
-    enterFace = 0;
+  let enterFace = 0;
   return {
-    start(w, at, reduced) {
+    start(w, at) {
       kit ??= balls();
       scene = w.room;
-      still = reduced;
       home = { ...at };
       enterFace = w.red.rotation.y;
       savedNurse.copy(scene.patron.position);
@@ -93,7 +91,7 @@ export function makeStage() {
       actor.position.x -= turn * 0.96;
       actor.rotation.y = -turn * 0.78;
       scene.ps.position.x = actor.position.x;
-      animateActor(actor, t, 0, !still && turn > 0.3 ? 'command' : 'idle');
+      animateActor(actor, t, 0, turn > 0.3 ? 'command' : 'idle');
       for (const c of scene.cast) animateActor(c.obj, t + (c.x || 0), 0, 'idle');
       ballHand(actor, hand);
       ballHand(w.red, trainerHand);
@@ -106,17 +104,15 @@ export function makeStage() {
         if (g.visible) {
           // One mesh per actual member: nurse's palm → socket → palm → counter → trainer.
           if (s.away === 0) {
-            const u = still ? 1 : s.into;
-            g.position.copy(hand).lerp(dock(i), u);
-            if (!still) g.position.y += 0.14 * Math.sin(Math.PI * u);
-          } else if (still || s.away === 1) {
-            g.position.copy(tray[i]);
-            if (!still) g.position.lerp(trainerHand, f.handover);
+            g.position.copy(hand).lerp(dock(i), s.into);
+            g.position.y += 0.14 * Math.sin(Math.PI * s.into);
+          } else if (s.away === 1) {
+            g.position.copy(tray[i]).lerp(trainerHand, f.handover);
           } else if (s.away < 0.48) g.position.copy(dock(i)).lerp(hand, s.away / 0.48);
           else g.position.copy(hand).lerp(tray[i], (s.away - 0.48) / 0.52);
           g.name = `center:ball:${i}:${plan.party[i].species}`;
         }
-        if (lamp.visible) lamp.material.opacity = still ? 0.8 : Math.min(0.86, s.light * 0.86);
+        if (lamp.visible) lamp.material.opacity = Math.min(0.86, s.light * 0.86);
       }
       const bp = plan.party[plan.buddy];
       const jumping = accepted && f.phase === 'handoff' && !bp?.down && !recovery,
@@ -124,8 +120,8 @@ export function makeStage() {
       w.buddy.visible = w.psh.visible = !!bp && ((!accepted && !bp.down) || jumping || emerging);
       if (w.buddy.visible) {
         const p = jumping ? f.hand : emerging ? 1 : 0;
-        pose.copy(pikaFrom).lerp(perch, still ? (p > 0 ? 1 : 0) : p);
-        if (!still && jumping) pose.y += 0.4 * Math.sin(Math.PI * p);
+        pose.copy(pikaFrom).lerp(perch, p);
+        if (jumping) pose.y += 0.4 * Math.sin(Math.PI * p);
         w.buddy.position.copy(pose);
         w.buddy.rotation.y = emerging ? 0.2 : Math.PI;
         w.psh.position.set(pose.x, p > 0.85 ? 1.028 : 0.09, pose.z);
@@ -134,8 +130,7 @@ export function makeStage() {
       // Camera is for this modal only. It never edits zoom/yaw or the field camera controller.
       const portrait = w.cam.aspect < 0.82;
       // Stay wide for the hop. Only move in as the first ball travels to the bank.
-      const focus =
-        accepted && !still ? (f.slots[0]?.into ?? 0) * (1 - (f.slots.at(-1)?.away ?? 0)) : 0;
+      const focus = accepted ? (f.slots[0]?.into ?? 0) * (1 - (f.slots.at(-1)?.away ?? 0)) : 0;
       camera.aspect = w.cam.aspect;
       camera.fov = portrait ? 53 : 37;
       camera.updateProjectionMatrix();
