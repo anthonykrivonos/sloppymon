@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kanto • aura review</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #101816;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      pre {
+        position: fixed;
+        left: 6px;
+        bottom: 4px;
+        margin: 0;
+        color: #fff6dc;
+        font: 11px ui-monospace, monospace;
+        text-shadow: 0 1px 2px #000;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <pre id="log"></pre>
+    <script type="module" src="/aura-review.js"></script>
+  </body>
+</html>

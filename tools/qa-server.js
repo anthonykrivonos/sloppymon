@@ -37,6 +37,7 @@ const bundles = {
   '/tour.js': 'tour.js',
   '/qa.js': 'qa.js',
   '/wild-trail.js': 'wild-trail.js',
+  '/aura-review.js': 'aura-review.js',
 };
 await Promise.all(Object.values(bundles).map(bundle)); // fail at start, not on first use
 const pages = {
@@ -46,6 +47,7 @@ const pages = {
   '/models': 'models.html',
   '/music': 'qa-music.html',
   '/wild-trail': 'wild-trail.html',
+  '/aura': 'aura-review.html',
 };
 const shots = path.join(root, '.playtest/tour');
 

@@ -10,6 +10,10 @@ import { Finish } from './finish.js';
 import { createFieldAir } from './field-air.js';
 import { wildIndividual, wildRoll, advanceWildlife, settleWildHomes } from './wild-behavior.js';
 import { wildBrush } from './render/wild-brush.js';
+import { createAuras } from './render/aura.js';
+import { auraTier, partyTop } from './core/aura.js';
+import { fieldLevel } from './core/battle.js';
+import { sleeperLevel } from './core/lavender-sites.js';
 import { createPacer } from './pacing.js';
 import { clearView, followClearance } from './camera.js';
 import { createFollowArm } from './follow-arm.js';
@@ -274,6 +278,7 @@ export class World {
     this.wildFree = (e, x, z) => wildFooting(this.sets, this.npcs, e, x, z);
     this.wild = settleWildHomes(trailResidents(), this.wildFree);
     this.nearWild = [];
+    this.auras = createAuras(this.low);
     this.compass = 0;
     this.target = vec();
     this.timers = {};
@@ -595,6 +600,38 @@ export class World {
   levelDraw(e) {
     return () => wildRoll(e);
   }
+  /**
+   * Shows the aura of every SloppyMon in sight that is not the player's and stands far above
+   * the party (src/core/aura.js): the opponent of a fight, the wild ones on the trail at the
+   * level they will fight at, a sleeper. Asked again every frame, so it follows the party.
+   */
+  auraPass(state, scene, camera, dt) {
+    const auras = this.auras,
+      top = partyTop(state.party),
+      fight = this.battle;
+    auras.begin();
+    if (fight.active && fight.b)
+      auras.show(
+        fight.b,
+        fight.b,
+        fight.down.b ? 0 : auraTier(fight.foeLevel, top),
+        fight.b.userData.fieldName,
+      );
+    if (scene === this.scene) {
+      for (const e of this.nearWild)
+        auras.show(
+          e,
+          e.obj,
+          auraTier(fieldLevel(state, e.biome, e.species, wildRoll(e)), top),
+          e.species,
+          Math.min(1, (23 - e.sight) / 3),
+        );
+      for (const n of this.npcs)
+        if (n.sleepFlag && n.obj?.visible)
+          auras.show(n, n.obj, auraTier(sleeperLevel, top), n.species, Math.min(1, (32 - n.sight) / 3));
+    }
+    auras.end(scene, camera, dt);
+  }
   stepWildlife(player, dt) {
     // This is called only by the field simulation, never the renderer, bench or photo step.
     this.wildTime += dt;
@@ -641,6 +678,7 @@ export class World {
       const pace = fieldActive ? e.speed : 0;
       animateActor(e.obj, t + e.phase, gaitFor(e.obj, pace), pace > 0.04 ? 'walk' : 'idle');
       e.shadow.position.set(nx, h + 0.035, nz);
+      e.sight = d;
       this.nearWild.push(e);
     }
     for (const n of this.npcs) {
@@ -651,6 +689,7 @@ export class World {
       }
       this.fieldActor(n, n.species || n.role, !n.species, d, speaker);
       n.obj.visible = n.shadow.visible = true;
+      n.sight = d;
       const h = actorContact(n.x, n.z);
       n.obj.position.set(n.x, h, n.z);
       n.obj.rotation.y = d < 3 ? Math.atan2(x - n.x, z - n.z) : n.rot;
@@ -743,6 +782,7 @@ export class World {
     if (this.battle.active && !fight) {
       this.wasField = false;
       const c = this.battle.update(t, dt, this.cam.aspect);
+      this.auraPass(state, this.battle.scene, c, dt);
       this.finish.render(
         this.battle.scene,
         c,
@@ -935,6 +975,7 @@ export class World {
       });
       this.birds(x, z, t);
     }
+    this.auraPass(state, inRoom ? this.indoor : this.scene, this.cam, dt);
     const focus = fight
       ? { at: this.battle.a, through: this.battle.b, mode: 'battle' }
       : !title && photo

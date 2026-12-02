@@ -39,7 +39,10 @@ export function prepareDeparture(w, point) {
   // program. A turn in the forest used to block on its link even with every actor already loaded.
   const plain = sceneryMaterial();
   add(w.scene.children.find((o) => o.isMesh && !o.isInstancedMesh && o.material === plain));
-  if (!objects.size) return;
+  // The auras: their two programs once, and the shell of every wild SloppyMon that can come
+  // into view in the opening seconds (whether it wears one depends on the party, live).
+  const shells = w.auras && !w.auras.warmed ? w.wild.filter((e) => Math.hypot(e.x - point.x, e.z - point.z) < 23 + approach).map((e) => e.species) : null;
+  if (!objects.size && !shells) return;
   const r = w.renderer,
     previous = r.getRenderTarget(),
     face = r.getActiveCubeFace(),
@@ -52,6 +55,7 @@ export function prepareDeparture(w, point) {
       r.compile(o, w.cam, w.scene);
       seen.add(o);
     }
+    if (shells) w.auras.warm(r, w.cam, w.scene, shells);
   } finally {
     r.setRenderTarget(previous, face, mip);
   }

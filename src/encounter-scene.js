@@ -154,6 +154,9 @@ export class BattleView {
     this.down = { a: false, b: false };
     this.won = false;
     this.active = false;
+    // The level of the opposing SloppyMon that stands on the stage now, for its aura: the
+    // rules are a turn ahead of what is being acted out.
+    this.foeLevel = null;
     this.encounterAge = 0;
     this.shot = null; // resting two-shot, cached until a switch or aspect change
     this.red = performer(storyCard('red'));
@@ -281,6 +284,7 @@ export class BattleView {
       foe = state.battle.enemy;
     this.setActor('a', own.form?.species || own.species);
     this.setActor('b', foe.form?.species || foe.species);
+    this.foeLevel = foe.level;
     // Whoever is still standing after the last turn starts the next one on its feet.
     this.down = { a: own.hp <= 0, b: foe.hp <= 0 };
     this.a.visible = !this.down.a;
@@ -322,6 +326,7 @@ export class BattleView {
   }
   leave() {
     this.active = false;
+    this.foeLevel = null;
     this.beat = null;
     this.won = false;
     this.down = { a: false, b: false };
@@ -399,6 +404,7 @@ export class BattleView {
       } else if (beat.kind === 'send') {
         once('out', 0, () => {
           this.setActor(me, (me === 'a' ? beat.own : beat.foe).species);
+          if (me === 'b' && Number.isFinite(beat.foe.level)) this.foeLevel = beat.foe.level;
           this.down[me] = false;
           mood[me] = 'idle';
           this[me].position.copy(base[me]);
