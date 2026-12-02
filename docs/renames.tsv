@@ -1,0 +1,549 @@
+group	current	new
+species	Bulbasaur	Bulbasore
+species	Ivysaur	Itchysaur
+species	Venusaur	Venereasaur
+species	Charmander	Chadmander
+species	Charmeleon	Chadmeleon
+species	Charizard	Chadizard
+species	Squirtle	Squirts
+species	Wartortle	Fartortle
+species	Blastoise	Blasturd
+species	Caterpie	Caterpee
+species	Metapod	Metapud
+species	Butterfree	Butterface
+species	Weedle	Weedlet
+species	Kakuna	Kakuna Matata
+species	Beedrill	Beerdrill
+species	Pidgey	Pudgey
+species	Pidgeotto	Pudgeotto
+species	Pidgeot	Pudgeothicc
+species	Rattata	Ratatooey
+species	Raticate	Rabiescate
+species	Spearow	Sneerow
+species	Fearow	Jeerow
+species	Ekans	Nope Rope
+species	Arbok	Danger Noodle
+species	Pikachu	Ickachu
+species	Raichu	Raunchu
+species	Sandshrew	Sandscrew
+species	Sandslash	Sandrash
+species	Nidoran♀	Nidorable♀
+species	Nidorina	Nidorita
+species	Nidoqueen	Nidoqueef
+species	Nidoran♂	Nidobro♂
+species	Nidorino	Nidorhino
+species	Nidoking	Nidokink
+species	Clefairy	Clefarty
+species	Clefable	Clefabulous
+species	Vulpix	Vulgarpix
+species	Ninetales	Ninefails
+species	Jigglypuff	Jigglybutt
+species	Wigglytuff	Wigglytush
+species	Zubat	Zubutt
+species	Golbat	Golbutt
+species	Oddish	Radish
+species	Gloom	Glum
+species	Vileplume	Vilefume
+species	Paras	Parasite
+species	Parasect	Parasuck
+species	Venonat	Venognat
+species	Venomoth	Venomouth
+species	Diglett	Dinglett
+species	Dugtrio	Thugtrio
+species	Meowth	Mehowth
+species	Persian	Purrsian
+species	Psyduck	Psyduh
+species	Golduck	Golduh
+species	Mankey	Manky
+species	Primeape	Crimeape
+species	Growlithe	Growlite
+species	Arcanine	Narcanine
+species	Poliwag	Poliswag
+species	Poliwhirl	Polihurl
+species	Poliwrath	Poliroid
+species	Abra	Abruh
+species	Kadabra	Kadabruh
+species	Alakazam	Alakadamn
+species	Machop	Machbro
+species	Machoke	Machjoke
+species	Machamp	Machump
+species	Bellsprout	Smellsprout
+species	Weepinbell	Creepinbell
+species	Victreebel	Victimbell
+species	Tentacool	Tentafool
+species	Tentacruel	Tentatool
+species	Geodude	Geohomie
+species	Graveler	Geobro
+species	Golem	Geodaddy
+species	Ponyta	Phonyta
+species	Rapidash	Rapidrash
+species	Slowpoke	Slowjoke
+species	Slowbro	Slowbruh
+species	Magnemite	Magnemeh
+species	Magneton	Magnemoron
+species	Farfetch'd	Farfart'd
+species	Doduo	Dumduo
+species	Dodrio	Dumtrio
+species	Seel	Seal
+species	Dewgong	Dewbong
+species	Grimer	Grimy
+species	Muk	Yuk
+species	Shellder	Shelldon
+species	Cloyster	Moyster
+species	Gastly	Gassy
+species	Haunter	Taunter
+species	Gengar	Gengsta
+species	Onix	Schlonix
+species	Drowzee	Boozee
+species	Hypno	Creepno
+species	Krabby	Crabs
+species	Kingler	Dingler
+species	Voltorb	Doltorb
+species	Electrode	Electrude
+species	Exeggcute	Eggscuse
+species	Exeggutor	Eggsecutor
+species	Cubone	Cuboner
+species	Marowak	Marowhack
+species	Hitmonlee	Hitmonknee
+species	Hitmonchan	Hitmonchump
+species	Lickitung	Lickmytung
+species	Koffing	Hacking
+species	Weezing	Wheezin’
+species	Rhyhorn	Rhyhorny
+species	Rhydon	Rhydon’t
+species	Chansey	Fat Chancey
+species	Tangela	Spaghettela
+species	Kangaskhan	Kangaskan’t
+species	Horsea	Horsey
+species	Seadra	Seadrama
+species	Goldeen	Moldeen
+species	Seaking	Leaking
+species	Staryu	Stareatu
+species	Starmie	Stareatme
+species	Mr. Mime	Mr. Meme
+species	Scyther	Stabby
+species	Jynx	Jinxy
+species	Electabuzz	Electabuzzed
+species	Magmar	Magmad
+species	Pinsir	Pinchy
+species	Tauros	Taurass
+species	Magikarp	Tragikarp
+species	Gyarados	Gyaradouche
+species	Lapras	Lapdance
+species	Ditto	Samesies
+species	Eevee	Eewee
+species	Vaporeon	Vapeoreon
+species	Jolteon	Dolteon
+species	Flareon	Flakeon
+species	Porygon	Pornygon
+species	Omanyte	Ohmanyte
+species	Omastar	Ohmastar
+species	Kabuto	Kabooty
+species	Kabutops	Kabootops
+species	Aerodactyl	Aerodorktyl
+species	Snorlax	Sloblax
+species	Articuno	Articunope
+species	Zapdos	Crapdos
+species	Moltres	Moltrash
+species	Dratini	Dratweenie
+species	Dragonair	Dragonhair
+species	Dragonite	Dragginite
+species	Mewtwo	Meh Two
+species	Mew	Meh
+moves	Pound	Pound Town
+moves	Karate Chop	Pork Chop
+moves	Double Slap	Double Smack
+moves	Comet Punch	Sucker Punch
+moves	Mega Punch	Falcon Paunch
+moves	Pay Day	Payday Loan
+moves	Fire Punch	Hot Fist
+moves	Ice Punch	Cold Fist
+moves	Thunder Punch	Thunder Fist
+moves	Scratch	Scratch ’n’ Sniff
+moves	Vice Grip	Wedgie
+moves	Guillotine	Paper Cut
+moves	Razor Wind	Razor Burn
+moves	Swords Dance	Sword Fight
+moves	Cut	Shank
+moves	Gust	Guff
+moves	Wing Attack	Hot Wing Attack
+moves	Whirlwind	Swirly
+moves	Fly	Yeet
+moves	Bind	Bear Hug
+moves	Slam	Slam Dunk
+moves	Vine Whip	Towel Whip
+moves	Stomp	Curb Stomp
+moves	Double Kick	Nut Kick
+moves	Mega Kick	Mega Nut Kick
+moves	Jump Kick	Jump Scare
+moves	Rolling Kick	Rolling Blackout
+moves	Sand Attack	Pocket Sand
+moves	Headbutt	Buttheadbutt
+moves	Horn Attack	Horny Attack
+moves	Fury Attack	Hissy Fit
+moves	Horn Drill	Horny Drill
+moves	Tackle	Tickle
+moves	Body Slam	Dad Bod Slam
+moves	Wrap	Burrito Wrap
+moves	Take Down	Takedown Notice
+moves	Thrash	Trash
+moves	Double-Edge	Double-Wedgie
+moves	Tail Whip	Twerk
+moves	Poison Sting	Bee Sting
+moves	Twineedle	Twinkie
+moves	Pin Missile	Pinprick
+moves	Leer	Side-Eye
+moves	Bite	Nibble
+moves	Growl	Grumble
+moves	Roar	Yell
+moves	Sing	Karaoke
+moves	Supersonic	Dog Whistle
+moves	Sonic Boom	Sonic Boomer
+moves	Disable	Unplug
+moves	Acid	Acid Reflux
+moves	Ember	Lighter
+moves	Flamethrower	Hairspray Torch
+moves	Mist	Body Mist
+moves	Water Gun	Squirt Gun
+moves	Hydro Pump	Hydro Dump
+moves	Surf	Couch Surf
+moves	Ice Beam	Brain Freeze
+moves	Blizzard	Dandruff
+moves	Psybeam	Sigh Beam
+moves	Bubble Beam	Bubble Bath
+moves	Aurora Beam	Disco Beam
+moves	Hyper Beam	Hyperactive Beam
+moves	Peck	Pecker
+moves	Drill Peck	Drill Pecker
+moves	Submission	Tap Out
+moves	Low Kick	Low Blow
+moves	Counter	No U
+moves	Seismic Toss	Seismic Tosser
+moves	Strength	Roid Rage
+moves	Absorb	Mooch
+moves	Mega Drain	Mega Mooch
+moves	Leech Seed	Leech Weed
+moves	Growth	Growth Spurt
+moves	Razor Leaf	Lettuce Slap
+moves	Solar Beam	Sunburn
+moves	Poison Powder	Itching Powder
+moves	Stun Spore	Pepper Spray
+moves	Sleep Powder	Melatonin
+moves	Petal Dance	Flower Power
+moves	String Shot	Silly String
+moves	Dragon Rage	Road Rage
+moves	Fire Spin	Fidget Spin
+moves	Thunder Shock	Static Shock
+moves	Thunderbolt	Thunderbutt
+moves	Thunder Wave	Tingle
+moves	Thunder	Big Thunder
+moves	Rock Throw	Chuck a Rock
+moves	Earthquake	Earthquack
+moves	Fissure	Butt Crack
+moves	Dig	Dig a Hole
+moves	Toxic	Toxic Ex
+moves	Confusion	Brain Fart
+moves	Psychic	Psycho
+moves	Hypnosis	Hypno-nap
+moves	Meditate	Medicate
+moves	Agility	Zoomies
+moves	Quick Attack	Quickie
+moves	Rage	Rage Quit
+moves	Teleport	Irish Goodbye
+moves	Night Shade	Throw Shade
+moves	Mimic	Mock
+moves	Screech	Karen Screech
+moves	Double Team	Tag Team
+moves	Recover	Nap
+moves	Harden	Get Hard
+moves	Minimize	Shrinkage
+moves	Smokescreen	Hotbox
+moves	Confuse Ray	Gaslight
+moves	Withdraw	Pull Out
+moves	Defense Curl	Fetal Position
+moves	Barrier	Roadblock
+moves	Light Screen	Sunscreen
+moves	Haze	Vape Cloud
+moves	Reflect	Deflect
+moves	Focus Energy	Energy Drink
+moves	Bide	Sulk
+moves	Metronome	Button Mash
+moves	Mirror Move	Monkey See
+moves	Self-Destruct	Self-Sabotage
+moves	Egg Bomb	Egging
+moves	Lick	Wet Willy
+moves	Smog	Fart Cloud
+moves	Sludge	Sloppy Joe
+moves	Bone Club	Boner Club
+moves	Fire Blast	Hot Take
+moves	Waterfall	Waterfail
+moves	Clamp	Clam Slam
+moves	Swift	Glitter Bomb
+moves	Skull Bash	Numbskull Bash
+moves	Spike Cannon	T-Shirt Cannon
+moves	Constrict	Skinny Jeans
+moves	Amnesia	Blackout
+moves	Kinesis	Spoon Bend
+moves	Soft-Boiled	Hard-Boiled
+moves	High Jump Kick	Faceplant
+moves	Glare	Stink Eye
+moves	Dream Eater	Dream Crusher
+moves	Poison Gas	Dutch Oven
+moves	Barrage	Spam
+moves	Leech Life	Leech Wi-Fi
+moves	Lovely Kiss	Sloppy Kiss
+moves	Sky Attack	Bird Poop
+moves	Transform	Catfish
+moves	Bubble	Spit Bubble
+moves	Dizzy Punch	Drunk Punch
+moves	Spore	Athlete’s Foot
+moves	Flash	Flasher
+moves	Psywave	Bad Vibes
+moves	Splash	Splish Splash
+moves	Acid Armor	Acid Wash Jeans
+moves	Crabhammer	Crabhammered
+moves	Explosion	Blowout
+moves	Fury Swipes	Fury Wipes
+moves	Bonemerang	Bonerang
+moves	Rest	Sleep It Off
+moves	Rock Slide	Landslide
+moves	Hyper Fang	Overbite
+moves	Sharpen	Sharpie
+moves	Conversion	Conversion Van
+moves	Tri Attack	Try Attack
+moves	Super Fang	Snaggletooth
+moves	Slash	Backslash
+moves	Substitute	Substitute Teacher
+moves	Struggle	Struggle Bus
+places	Johto	Ohio
+places	Nugget Bridge	Tendies Bridge
+places	Silence Bridge	Awkward Silence Bridge
+places	Cycling Road	Mobility Scooter Road
+places	Rock Tunnel	Carpal Tunnel
+places	Power Plant	Pot Plant
+places	Underground Path	Sketchy Tunnel
+places	Game Corner	Scratch-Off Corner
+places	Museum of Science	Museum of Bro Science
+places	Fighting Dojo	Parking Lot Dojo
+places	Bike Shop	Stolen Bike Shop
+places	Prize Exchange	Pawn Shop
+places	MT. MOON	MT. MOIST
+places	VIRIDIAN FOREST	VIRGINDIAN FOREST
+places	Pewter	Pooter
+places	Pallet	Mullet
+places	Viridian	Virgindian
+places	Cerulean	Cereal
+places	Vermilion	Vermin
+places	Celadon	Smelladon
+places	Fuchsia	Fuchyeah
+places	Saffron	Sad Frog
+places	Lavender	Lavatory
+places	Cinnabar	Cinnabun
+places	Indigo	Indica
+places	Silph	Silk Road
+places	Mt. Moon	Mt. Moist
+places	S.S. Anne	S.S. Pissanne
+places	Seafoam	Styrofoam
+places	Victory Road	Dirt Road
+places	Safari Zone	Petting Zoo
+people	Lt. (rank before Surge)	Pvt.
+people	Warden	Supervisor
+people	Name Rater	Name Hater
+people	Mr. Psychic	Mr. Psycho
+people	Speary	Sneery
+people	Surge	Pervert
+people	Oak	Dope
+people	Red	Rick
+people	Blue	Billy
+people	Mom	Barb
+people	Daisy	Crazy Daisy
+people	Bill	Bubbles
+people	Fuji	Fugly
+people	Giovanni	Giovaginni
+people	Jessie	Messy
+people	James	Lames
+people	Brock	Brick
+people	Misty	Moisty
+people	Erika	Karen
+people	Koga	Yoga
+people	Sabrina	Sardina
+people	Blaine	Blazed
+people	Lorelei	Yannelei
+people	Bruno	Borat
+people	Agatha	Nagatha
+people	Lance	Pants
+people	Koichi	Coochie
+people	Copycat	Copypasta
+people	Officer Jenny	Officer Jan
+people	Nurse	Nurse Ratchet
+badges	Boulder	Pebble
+badges	Cascade	Leak
+badges	Thunder	Thunder Thighs
+badges	Rainbow	Skittle
+badges	Soul	Sole
+badges	Marsh	Swamp Ass
+badges	Volcano	Hot Pocket
+badges	Earth	Dirt
+trainerClasses	Bug Catcher	Bug Eater
+trainerClasses	Lass	Sass
+trainerClasses	Youngster	Li’l Punk
+trainerClasses	Camper	Glamper
+trainerClasses	Picnicker	Snacker
+trainerClasses	Hiker	Hitchhiker
+trainerClasses	Sailor	Drunken Sailor
+trainerClasses	Gentleman	Gentlemanchild
+trainerClasses	Gambler	Degenerate
+trainerClasses	Technician	IT Guy
+trainerClasses	Engineer	Enginerd
+trainerClasses	Biker	Scooter Punk
+trainerClasses	Cue Ball	Baldy
+trainerClasses	Bird Keeper	Bird Nerd
+trainerClasses	Fisherman	Master Baiter
+trainerClasses	Swimmer	Skinny Dipper
+trainerClasses	Cooltrainer	Tryhard
+trainerClasses	Blackbelt	White Belt
+trainerClasses	Black Belt	White Belt
+trainerClasses	Tamer	Lion Lamer
+trainerClasses	Rocker	Butt Rocker
+trainerClasses	Beauty	Hot Mess
+trainerClasses	Juggler	Juggalo
+trainerClasses	Psychic	Psycho
+trainerClasses	Channeler	Channel Surfer
+trainerClasses	Scientist	Bro Scientist
+trainerClasses	Karate Master	Karate Kid
+trainerClasses	Super Nerd	Mega Dork
+trainerClasses	Burglar	Hamburglar
+items	Potion	Pepto
+items	Town Map	Gas Station Map
+items	Sloppy Flute	Skin Flute
+items	S.S. Ticket	Booze Cruise Ticket
+items	HM01 · Cut	HM01 · Shank
+items	Helix Fossil	Heckin’ Fossil
+items	Dome Fossil	Dumb Fossil
+items	Old Amber	Old Earwax
+items	Nugget	Chicken Nugget
+items	Moon Stone	Mooning Stone
+items	Water Stone	Kidney Stone
+items	Master Ball	Baller Ball
+items	Safari Ball	Petting Ball
+items	Fresh Water	Tap Water
+items	Lemonade	Yellow Lemonade
+items	Soda Pop	Flat Soda
+items	Repel	Body Spray
+items	Antidote	Hangover Cure
+items	Card Key	Punch Card
+items	Good Rod	Decent Rod
+items	Super Rod	Big Rod
+items	Bicycle	Stolen Bike
+items	Tea	Sweet Tea
+terms	Hall of Fame	Hall of Shame
+terms	Elite Four	Mediocre Four
+terms	Kanto	Kantucky
+terms	Rocket	Ratchet
+trainers	Arlo	Skeeter
+trainers	Pip	Booger
+trainers	Nell	Brandine
+trainers	Kit	Krystal
+trainers	Otto	Cooter
+trainers	Beck	Gomer
+trainers	Rue	Destiny
+trainers	Fenn	Bubba
+trainers	Ida	Tammy
+trainers	Milo	Dweeb
+trainers	Elsie	Lurleen
+trainers	Slate	Jethro
+trainers	Sol	Chad
+trainers	Lark	Brad
+trainers	Nora	Jolene
+trainers	Ashby	Cletus
+trainers	Fern	Darla
+trainers	Kip	Timmy
+trainers	Iris	Trixie
+trainers	Bram	Thad
+trainers	Gus	Earl
+trainers	Tess	Peggy Sue
+trainers	Jo	Bobby Jo
+trainers	Vivian	Reginald
+trainers	Gail	Salty Gail
+trainers	Percy	Percival III
+trainers	Neve	Barnacle Bev
+trainers	Felix	Lucky Larry
+trainers	Mat	Otis
+trainers	Dex	Trent
+trainers	Vi	Tiffani
+trainers	Rusk	Rusty
+trainers	Wynn	Chet
+trainers	Foss	Darryl
+trainers	Cora	Doreen
+trainers	Tam	Bryce
+trainers	Coil	Kevin
+trainers	Wynnell	Dilbert
+trainers	Ames	Slick Rick
+trainers	Una	Wanda
+trainers	Orson	Fast Eddie
+trainers	Joss	Razor
+trainers	Rivet	Knuckles
+trainers	Eve	Crystal Meth
+trainers	Redge	Dirtbag Dave
+trainers	Lyn	Roxy
+trainers	Mack	Mr. Clean
+trainers	Ori	Beaker
+trainers	Bree	Tweety
+trainers	Len	Hooker
+trainers	Min	Chum
+trainers	Finch	Pecker
+trainers	Dove	Squab
+trainers	Reed	Bobber
+trainers	Tern	Booby
+trainers	Val	Skidmark
+trainers	Robin	Robin Banks
+trainers	May	Mayo
+trainers	Elm	Cockatoo Carl
+trainers	Ren	Tanner
+trainers	Nami	Speedo
+trainers	Kai	Floaties
+trainers	Pearl	Pearl Necklace
+trainers	Cove	Wedgie
+trainers	June	Chlorine
+trainers	Ned	Tackle Box
+trainers	Perri	Sheila
+trainers	Lou	Snot
+trainers	Jade	Jaxon
+trainers	Pax	Wax On
+trainers	Vesper	Karen Jr.
+trainers	Alden	Hunter
+trainers	Uma	Becky
+trainers	Silas	Gunner
+trainers	Yuji	Kyle
+trainers	Atsushi	Wax Off
+trainers	Jason	Whiplash
+trainers	Liam	Brayden
+trainers	Luis	Cannonball
+trainers	Diana	Charcuterie
+trainers	Dwayne	Dwayne the Boat
+trainers	Tucker	Tucker Tuckerson
+trainers	Vince	Mullet Vince
+trainers	Kay	Kaylee
+trainers	Bridget	Bridezilla
+trainers	Mary	Mary Jane
+trainers	Kayden	Faygo
+trainers	Phil	Dr. Phil
+trainers	Nate	Hatchet
+trainers	Johan	Miss Cleo
+trainers	Tasha	Remote
+trainers	Tyron	Tarot Tyrone
+trainers	Jerry	Jerry
+trainers	Hitoshi	Crane Kick
+trainers	Hideki	Sweep the Leg
+trainers	Erik	Neckbeard
+trainers	Quinn	Sticky Fingers
+trainers	Zac	Mouthbreather
+trainers	Simon	Five Finger Simon
+trainers	Ted	Dr. Ted Talk
+trainers	Braydon	Lab Coat Larry
+trainers	Flint	Flintstoned
+trainers	Bay	Bay Watch
+trainers	Hope	No Hope
+trainers	Carly	Rerun
+trainers	Laurel	Static
+trainers	Ruth	Ruthless

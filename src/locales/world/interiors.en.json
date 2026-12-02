@@ -379,7 +379,7 @@
     "officeDeadTileName": "Warp tile",
     "officeDeadTileText": "It hums, but nothing happens. Whoever came through last switched the far end off behind them.",
     "officeMasterBallPrompt": "Look at the $t(names:items.masterBall)",
-    "officeMasterBallText": "A purple ball marked with an M: $t(names:places.silph)’s prototype, said never to miss. It is chained to the desk.",
+    "officeMasterBallText": "A purple ball with a big letter on it: $t(names:places.silph)’s prototype, said never to miss. It is chained to the desk.",
     "officeSecurityDoorPrompt": "Try the door",
     "officeSecurityDoorName": "Security door",
     "officeSecurityDoorText": "The reader blinks red: {{item}} REQUIRED.",

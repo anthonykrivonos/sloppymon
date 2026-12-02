@@ -12,7 +12,7 @@
     "viridianSignRoute22": "West: $t(names:places.route22) and $t(names:places.victoryRoad), to the $t(names:places.indigoPlateau). Eight badges open the last gate.",
     "viridianOldman": "Ahh, I have had my coffee, so the road north is yours. Remember: wear a wild $t(names:terms.sloppymon) down first, and throw the ball when it can hardly stand.",
     "viridianGranddaughter": "Grandpa lies down across this road until he has had his coffee. Nobody reached $t(names:places.viridianForest) before nine this morning.",
-    "viridianYoungster": "Going through the forest? Pack an $t(names:items.antidote). The $t(names:species.weedle) up in the branches sting before you ever see them.",
+    "viridianYoungster": "Going through the forest? Pack your $t(names:items.antidote). The $t(names:species.weedle) up in the branches sting before you ever see them.",
     "viridianGymGuide": "This $t(names:terms.gym) is always locked. They say its leader has business all over $t(names:terms.kanto), and that nobody in town has ever seen his face.",
     "viridianFisher": "I nodded off in the shade and dreamed that a $t(names:species.drowzee) was eating my dream. So whose dream was I in?",
     "viridianTownsman": "The Mart keeps parcels for $t(names:people.professorOak) behind the counter. Somebody from $t(names:places.pallet) always turns up to fetch them.",

@@ -1172,7 +1172,7 @@ objective/gym-saffron	system	fragment	Sabrina (about, not speaker)	Objective jou
 objective/gym-vermilion	system	fragment	Lt. Surge (about, not speaker)	Objective journal · gym hint	src/core/content.js:581	b9021594a3be5c7eee4a4ef16bcf8d93d1dd2de81de3b9cdf1313ab151c2e086
 objective/gym-viridian	system	fragment	Giovanni (about, not speaker)	Objective journal · gym hint	src/core/content.js:662	6a53082e8d6d9d382baae6026359c63350ce30aa10bca3330c223d1d985214ce
 opening/01	narrative	line	‹people.professorOak›	Northern grass intervention or title preview · ‹places.palletTown› · Northern grass	src/opening.js:22	0154fd5f8a12528ca390fb431bcf0ba7d7792cbd8f295a21937496358b0e8a15
-opening/02	narrative	line	Wild ‹species.pikachu›	Northern grass intervention or title preview · ‹places.palletTown› · At the edge of ‹places.route1›	src/opening.js:27	a6d2bdb28fe21a4679f925bc08877bd36605d941ccee03cd7d5c3533a6dd8d9a
+opening/02	narrative	line	Wild ‹species.pikachu›	Northern grass intervention or title preview · ‹places.palletTown› · At the edge of ‹places.route1›	src/opening.js:27	b98ed28d0ff430ce885f87ca47c9d6c966fe13de2e8a6e559d9f5f609cee1ad2
 out/blue-route22/dispatch	system	binding	Blue	Route 22 (-41, 41.5) · service blue-route22	src/atlas.js#people	49ebd986ce197c52442d32fa7e048e548f008fc941175930936f1a55bfb9a39f
 out/blue/dispatch	system	binding	Blue	Pallet Town (6.6, 110.5) · service blue	src/atlas.js#people	16477688c0e00699c6cfa4497a3612d7e83c532062b64b250fed8908128ed548
 out/cape/talk	narrative	line	Bill	Route 25 · Cerulean Cape (175, -107) · talk	src/atlas.js:716	e1f1e3784bf154cea713925ebdbc198f00839a4c9fb4159123ae82482ff57cbf
@@ -1483,7 +1483,7 @@ out/viridian-granddaughter/talk	narrative	line	Granddaughter	Route 2 (-4.9, 7.95
 out/viridian-gym-guide/talk	narrative	line	Man at the Gym	Viridian City (8.9, 20.1) · talk	src/towns.js:408	5473d154329f40d2ad0ff9ccbb8eea0a29244b8f3e79a3a1a8470ab33fc15129
 out/viridian-oldman/talk	narrative	line	Old man	Viridian City (-3.65, 10.2) · talk	src/towns.js:381	63717c5b83c6e82fca0c44b267026cb50c71a77abe292668fea7e76329a6dfce
 out/viridian-townsman/talk	narrative	line	Townsman	Viridian City (12.6, 46.2) · talk	src/towns.js:426	858c0795baa4473685bd132b0754312eba2f7304cbbf5871ab99948cd61ba6bb
-out/viridian-youngster/talk	narrative	line	Youngster	Viridian City (-20.7, 40.2) · talk	src/towns.js:399	c35613b63266806fa77582a35fa05d69188693f6b2dd65a64967a0959c11f9c0
+out/viridian-youngster/talk	narrative	line	Youngster	Viridian City (-20.7, 40.2) · talk	src/towns.js:399	d275a20874e17968d9fdf2edf6b7a442438c1c340e77b2bf18a84ba5134966a0
 pallet/act/01	narrative	line	‹people.red›’s ‹terms.pc›	Live Pallet scene · act	src/story/pallet-play.js:80	f6f86103aa4d5b201dc8cc56f9e3acfb04d73a592180169f92b6bab55203e71a
 pallet/act/02	narrative	line	‹people.mom›	Live Pallet scene · act	src/story/pallet-play.js:84	bd880ca342dceb8b60e1eb4a75bd26be4dcde8d92d0aa8e30f14bd458eb117e5
 pallet/act/03	narrative	line	‹people.blue›	Live Pallet scene · act	src/story/pallet-play.js:109	ba754f9f0888f28679e9416b964e7292dffe0056f0ae9d073647b0b8164d7f26
@@ -2169,7 +2169,7 @@ room/silph/4/cast/silph-researcher/talk	narrative	line	Silph researcher	Silph Co
 room/silph/4/cast/silph-s-president/talk	narrative	line	Silph’s president	Silph Company · floor 4 (2.1, -3.3) · talk	src/interiors/silph.js:313	f68055d55dfcbd4d4550155c1a4c086c5a6ebc2e6b03512ec10741fac60ab52c
 room/silph/4/host/dispatch	system	binding	Team Rocket	Silph Company · floor 4 · service jessie	src/interiors.js#interiorFor	01d027f99c658a86308f5ce4a721933a123462294983951e262d74e5b2dab989
 room/silph/4/spot/front-desk/read	narrative	line	Front desk	Silph Company · floor 4 (-4.2, 2.9) · Read the visitors’ book	src/interiors/silph.js:351	df47c152f3c3293965ebda3b822180ebbd808baa5a814fe34576e491386d98cb
-room/silph/4/spot/master-ball/read	narrative	line	Master Ball	Silph Company · floor 4 (0.9, -4.05) · Look at the ‹items.masterBall›	src/interiors/silph.js:335	c450f5263f10f8a0115e19e4ca99a671fe847a797ac5f711bab783913cb9e3e6
+room/silph/4/spot/master-ball/read	narrative	line	Master Ball	Silph Company · floor 4 (0.9, -4.05) · Look at the ‹items.masterBall›	src/interiors/silph.js:335	057bab560cfe3c842d698f90581e27f22c20a2f38c39813f5c11aacf80b9d586
 room/silph/4/spot/security-door/read	narrative	line	Security door	Silph Company · floor 4 (5.6, -5.3) · Try the door	src/interiors.js#interiorFor	13df8e22e34631ec4d302927fc2272116158d41058ca3c2bdfa73f41b193f1af
 room/silph/4/spot/staff-computer/read	narrative	line	Staff computer	Silph Company · floor 4 (4.6, -1.6) · Look at the screen	src/interiors/silph.js:359	ba1fb40637f9e4c95a65a8bfa76d1fb48e3fb4a510e03dff8b415e0ef978ddb0
 room/silph/4/spot/stairs/action	system	binding	Stairs	Silph Company · floor 4 (-5.9, 0.7) · Step on the warp tile	src/interiors.js#interiorFor	20630df0a97d460a37162ebf27331a2025b79fa3636d236059ad27ad4e078e5c
