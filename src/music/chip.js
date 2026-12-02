@@ -9,7 +9,10 @@ import { WAVES, hertz } from './yellow/sequence.js';
 import { FRAME_RATE, Sequencer } from './yellow/timing.js';
 
 const AHEAD = 0.36; // seconds scheduled ahead of the audio clock
-const LEVEL = 0.14; // one channel at full volume, before the game's own master gain
+// One channel at full volume, before the game's own master gain and compressor. Chosen by
+// measurement, not by ear: a full song then sits near -24 dB RMS at the output, its loudest
+// notes about as strong as a creature's call, so that calls and menu sounds stay in front.
+const LEVEL = 0.085;
 const HARMONICS = 192;
 const DUTY = [1 / 8, 1 / 4, 1 / 2, 3 / 4];
 const ENVELOPE_TICK = 1 / 64; // the hardware steps the volume in 64ths of a second
