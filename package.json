@@ -1,5 +1,5 @@
 {
-  "name": "kanto-yellow-field-edition",
+  "name": "sloppymon",
   "version": "1.0.0",
   "private": true,
   "description": "SloppyMon, an unofficial 3D Kanto adventure inspired by Pokémon Yellow.",
@@ -11,7 +11,8 @@
     "test": "bun test tests src",
     "qa:browser": "bun tools/qa-server.js",
     "package:review": "bun tools/release-package.js",
-    "check": "bun run test && bun tools/build.js"
+    "check": "bun run test && bun tools/build.js",
+    "deploy": "bun run check && bunx vercel deploy --prod"
   },
   "dependencies": {
     "three": "0.181.2"
