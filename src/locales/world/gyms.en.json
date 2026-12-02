@@ -84,5 +84,15 @@
     "standingStonesPrompt": "Look at the standing stones",
     "standingStonesName": "Standing stones",
     "standingStonesText": "Eight stones, taller than a $t(names:species.onix) is thick. Each was carried down from $t(names:places.mtMoon) by a challenger who lost."
+  },
+  "gymCerulean": {
+    "plate": "$t(names:places.ceruleanCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.misty), the mermaid with a temper like the tide. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.misty)’s team lives in the water, and water carries a current beautifully. Let $t(names:species.pikachu) off the lead.",
+    "poolPrompt": "Look at the pool",
+    "poolName": "Pool",
+    "poolText": "The water is so clear that the lane lines look painted on the surface. A red ring drifts where a class has just finished.",
+    "lifeguardChairPrompt": "Look at the high chair",
+    "lifeguardChairName": "Lifeguard’s chair",
+    "lifeguardChairText": "Carved into the arm: “No running. No diving. No $t(names:species.magikarp) jokes.”"
   }
 }

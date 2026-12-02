@@ -5,6 +5,7 @@ import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, plant, WHITE } from './props.js';
 import { statues, badge, mark, guide } from './gymkit.js';
 import { fighters } from './trainers.js';
+import { copy } from '../locales/world/index.js';
 
 const WHO = fighters('gym-cerulean');
 
@@ -238,7 +239,7 @@ export function gymCerulean() {
     base: '#7fb6cf',
     gym: 'Cerulean Gym',
     plate:
-      'Cerulean City Pokémon Gym. Leader: Misty, the mermaid with a temper like the tide. Winners so far: Blue.',
+      copy('gymCerulean.plate'),
   });
 
   basin(r, -6.35, -pier, zN, zS);
@@ -354,24 +355,24 @@ export function gymCerulean() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Misty’s team lives in the water, and water carries a current beautifully. Let Pikachu off the lead.',
+    copy('gymCerulean.guide'),
   );
   r.fighter(WHO.luis, -0.5, -0.2, PI / 2);
   r.fighter(WHO.diana, 3.2, -3.5, -0.6);
   r.use(
-    'Look at the pool',
+    copy('gymCerulean.poolPrompt'),
     -3.8,
     2.0,
-    'Pool',
-    'The water is so clear that the lane lines look painted on the surface. A red ring drifts where a class has just finished.',
+    copy('gymCerulean.poolName'),
+    copy('gymCerulean.poolText'),
     { h: 0.9 },
   );
   r.use(
-    'Look at the high chair',
+    copy('gymCerulean.lifeguardChairPrompt'),
     4.4,
     -4.1,
-    'Lifeguard’s chair',
-    'Carved into the arm: “No running. No diving. No Magikarp jokes.”',
+    copy('gymCerulean.lifeguardChairName'),
+    copy('gymCerulean.lifeguardChairText'),
     { h: 2.6 },
   );
 
