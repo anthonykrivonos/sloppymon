@@ -203,25 +203,64 @@ export function redCap(g, detail) {
         b = (i + 0.66) / k;
       trace(g, (t) => visor(mix(a, b, t), v, 0.00242), 1, 0.00053, seam);
     }
-  // Embroidered angular mark lies ON the curved front, not on an extruded badge floating above it.
+  // The embroidered mark lies ON the curved front, not on an extruded badge floating above it.
+  // It is a schoolbook doodle: a round-topped upright standing on two circles.
   const device = (x, y, offset = 0.0011) => crown(x * 0.54, 0.28 + y * 0.33, offset);
-  const patch = (a, b, c, d) =>
+  const thread = dye('#457461', 'cloth', 0.00041, 0.5);
+  const patch = (a, b, c, d, nu, nv, lift) =>
     panelGeometry(
       g,
       panel(
-        N(8, 4),
-        N(8, 4),
+        nu,
+        nv,
         (u, v) =>
           device(
             mix(mix(a[0], b[0], u), mix(d[0], c[0], u), v),
             mix(mix(a[1], b[1], u), mix(d[1], c[1], u), v),
+            lift,
           ),
         (u, v) => tint('#386a57', 0.88 + 0.18 * cos(u * 60 + v * 4)),
       ),
-      dye('#457461', 'cloth', 0.00041, 0.5),
+      thread,
     );
-  patch([-0.51, -0.4], [-0.17, -0.39], [0.16, 0.54], [-0.2, 0.54]);
-  patch([-0.2, 0.54], [0.55, 0.54], [0.61, 0.87], [-0.08, 0.87]);
+  // Bands of one outline, bottom to top: [height, half-width] pairs about a centre line.
+  const bands = (x, rows, nu, lift) => {
+    for (let i = 1; i < rows.length; i++) {
+      const [y0, w0] = rows[i - 1],
+        [y1, w1] = rows[i];
+      patch([x - w0, y0], [x + w0, y0], [x + w1, y1], [x - w1, y1], nu, N(3, 2), lift);
+    }
+  };
+  const mid = 0.05,
+    R = 0.2,
+    k = R * 0.414,
+    W = 0.17,
+    base = -0.2;
+  for (const s of [-1, 1])
+    bands(
+      mid + s * R,
+      [
+        [base - R, k],
+        [base - k, R],
+        [base + k, R],
+        [base + R, k],
+      ],
+      N(4, 3),
+      0.0011,
+    );
+  // The upright is sewn over the circles, a thread's thickness higher, so the two never fight.
+  bands(
+    mid,
+    [
+      [base, W],
+      [0.26, W],
+      [0.72, W],
+      [0.72 + W * 0.71, W * 0.71],
+      [0.72 + W, W * 0.22],
+    ],
+    N(3, 2),
+    0.0014,
+  );
   for (const a of [-1.84, 1.84]) {
     const pt = crown(a, 0.51, 0.0008),
       f = frame(g, ...pt, -0.42, a);

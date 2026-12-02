@@ -710,6 +710,27 @@ function emblemR(g, x, y, z, k, col) {
     k < 0.5 ? '#494448' : k < 0.9 ? '#44424c' : '#e6dfd2',
   );
 }
+// The emblem on Rick's cap: a schoolbook doodle, one outline. A round-topped upright on two circles.
+function capDoodle() {
+  const R = 0.0122, // each circle
+    cx = 0.0112, // their centres, either side of the middle
+    cy = -0.019,
+    w = 0.0092, // half the upright
+    top = 0.034, // centre of its round end
+    out = [],
+    arc = (x, y, rad, from, to, n) => {
+      for (let i = 0; i <= n; i++) {
+        const t = from + ((to - from) * i) / n;
+        out.push([x + rad * Math.cos(t), y + rad * Math.sin(t)]);
+      }
+    },
+    side = Math.acos((w - cx) / R), // where the upright meets a circle
+    cleft = Math.acos(cx / R); // where the circles meet below
+  arc(0, top, w, 0, PI, 6);
+  arc(-cx, cy, R, PI - side, TAU - cleft, 9);
+  arc(cx, cy, R, PI + cleft, TAU + side, 9);
+  return out;
+}
 function cap(h, type) {
   h = withSurface(h, 'cloth', { size: 0.00083, finish: 0.34, flow: [0.19, -1, 0] });
   const red = type === 'cap',
@@ -791,21 +812,7 @@ function cap(h, type) {
       0.0015,
     );
     const e = surf(h, o, r, 0, 0.43, 0.0037);
-    cut(
-      e,
-      [
-        [-0.041, -0.026],
-        [-0.014, 0.038],
-        [0.047, 0.041],
-        [0.04, 0.019],
-        [0.004, 0.016],
-        [-0.018, -0.024],
-      ],
-      0,
-      0.004,
-      '#548876',
-      0.0015,
-    );
+    cut(e, capDoodle(), 0, 0.004, '#548876', 0.0015);
     // Adjuster spans the scooped nape; a real strip of hair is visible through the opening.
     const strap = [];
     for (let j = 0; j < 11; j++) {
