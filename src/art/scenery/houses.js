@@ -264,7 +264,8 @@ export function service(g, kind, o) {
     w = center ? 8.38 : 8.35,
     d = 6.38,
     h = center ? 3.58 : 3.88;
-  // The two signs every trainer knows: a red roof with a Sloppy Ball, and a blue roof with a blue one.
+  // The two signs every trainer knows: a red roof with a Sloppy Ball, and a blue roof with a
+  // blue-dotted one.
   const color = o.override ? o.roof : center ? CENTER_RED : MART_BLUE,
     dark = tint(color, ink, 0.45),
     wall = white,
@@ -329,11 +330,11 @@ export function service(g, kind, o) {
     door(f, 0, 1.48, 2.59, { frame: color, wood: '#eef3f5', sash: white, glazed: true });
     steps(f, 0, 1.89, stone, 2, 0.31);
     awning(f, 0, 3.36, w - 0.22, 0.74, color, white, 9);
-    // A white sign board with the blue ball of the Sloppy Mart.
+    // A white sign board with the blue-dotted ball of the Sloppy Mart.
     const sign = f.children.length;
     slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
     box(f, color, 0, h + 0.17, 0.46, 3.0, 0.72, 0.04);
-    fieldBall(f, -0.95, h + 0.17, 0.44, 0.26, white, MART_BLUE);
+    fieldBall(f, -0.95, h + 0.17, 0.44, 0.26, undefined, MART_BLUE);
     letters(f, titleOf(o) || placeName('Poké Mart'), 0.32, h + 0.17, 0.5, 1.97, 0.32);
     litFrom(f, sign, 0.7);
     // Two wrapped parcels by the door.

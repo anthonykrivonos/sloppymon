@@ -906,22 +906,15 @@ export function emblem(f, id, x, y, r, ground = ink, mark = cream) {
 }
 const BALL_RED = '#bb473d',
   BALL_INK = '#30393e';
-/** The Sloppy Ball as a sign: `top` is its upper half, `rim` the ring around it. */
+/**
+ * The Sloppy Ball as a sign: a plain off-white disc in a dark `rim`, and a ringed dot in the
+ * middle. `top` is the dot, the only colour on it.
+ */
 export function fieldBall(f, x, y, z, r, rim = BALL_INK, top = BALL_RED) {
   disc(f, rim, x, y, z, r, 0.16, 24);
   disc(f, white, x, y, z + 0.092, r * 0.9, 0.05, 24);
-  const arc = [
-    [-0.5, 0],
-    [0.5, 0],
-    ...Array.from({ length: 12 }, (_, i) => {
-      const t = ((i + 1) / 12) * PI;
-      return [0.5 * Math.cos(t), 0.5 * Math.sin(t)];
-    }),
-  ];
-  stamp(f, 'red-hemisphere', arc, top, x, y, z + 0.124, r * 1.8, r * 1.8);
-  box(f, BALL_INK, x, y, z + 0.143, r * 1.86, r * 0.13, 0.036);
-  disc(f, BALL_INK, x, y, z + 0.182, r * 0.295, 0.075);
-  disc(f, white, x, y, z + 0.229, r * 0.165, 0.045);
+  disc(f, BALL_INK, x, y, z + 0.155, r * 0.37, 0.09);
+  disc(f, top, x, y, z + 0.215, r * 0.24, 0.06);
 }
 // Fired clay, coloured glaze or slate; lime render; painted joinery. Town colours stay distinct.
 const tones = {
