@@ -17,6 +17,7 @@ import { fitCreature, creatureSize } from '../src/scale.js';
 import { wildIndividual, wildRoll } from '../src/wild-behavior.js';
 import { World } from '../src/world.js';
 import {
+  AURA_ANCHORS,
   AURA_BUDGET,
   AURA_DRAWS,
   AURA_LOOK,
@@ -59,6 +60,19 @@ describe('the shell', () => {
         expect(shell.triangles).toBeLessThan(9000); // the thin model, not the one seen close
         expect(g.index.count).toBe(shell.triangles * 3);
         expect(auraShell(name, detail)).toBe(shell); // built once
+        // how round the body is at each vertex: what keeps a pointed ear from becoming a spike
+        const round = g.attributes.aRound.array;
+        expect(round.length).toBe(joints.length);
+        expect(round.every((r) => r >= 0 && r <= 1e3)).toBe(true);
+        // where its fire rises from: a few places on its own joints, the highest first
+        expect(shell.anchors.length).toBeGreaterThan(0);
+        expect(shell.anchors.length).toBe(Math.min(AURA_ANCHORS, shell.joints));
+        expect(new Set(shell.anchors.map((a) => a.joint)).size).toBe(shell.anchors.length);
+        for (const a of shell.anchors) {
+          expect(a.joint).toBeLessThan(shell.joints);
+          expect(a.radius).toBeGreaterThan(0);
+          expect(a.rest.y).toBeLessThanOrEqual(shell.anchors[0].rest.y + 1e-9);
+        }
         if (detail !== 0.35) continue;
         // the joints of the models the field and a fight draw are the same, in the same order
         for (const live of name === 'Onix' || name === 'Pidgey' ? [1, 0.55, 0.35, 0.3] : [0.55]) {
@@ -151,6 +165,42 @@ describe('what an aura costs', () => {
   });
 });
 
+describe('where the fire stands', () => {
+  test('on the tops of the body as it is posed now, and it moves with a joint that moves', () => {
+    const auras = createAuras(false),
+      scene = new T.Scene(),
+      cam = camera(),
+      g = actor('Mewtwo');
+    g.position.set(3, 0, -2);
+    scene.add(g);
+    const show = () => auras.show(g, g, 3, 'Mewtwo');
+    tick(auras, scene, cam, 0.5, show);
+    const sprites = auras.group.children.find((o) => !o.isSkinnedMesh),
+      places = () => Array.from(sprites.material.uniforms.uAnchor.value.slice(0, AURA_ANCHORS * 4)),
+      size = creatureSize('Mewtwo'),
+      before = places();
+    for (let k = 0; k < AURA_ANCHORS; k++) {
+      const [x, y, z, r] = before.slice(k * 4, k * 4 + 4);
+      // within the body's own bounds, not in the air beside it
+      expect(Math.hypot(x - 3, z + 2)).toBeLessThan(Math.max(size.radius, size.front, size.back, size.side) + 0.05);
+      expect(y).toBeGreaterThan(0);
+      expect(y).toBeLessThan(size.height * 1.05);
+      expect(r).toBeGreaterThan(0);
+    }
+    expect(Math.max(...before.filter((_, i) => i % 4 === 1))).toBeGreaterThan(size.height * 0.8);
+    // the head turns and nods: the place on it goes with it, the others stay
+    const shell = auraShell('Mewtwo', auras.detail),
+      bones = bodyMeshes(g),
+      k = 0,
+      joint = bones[shell.anchors[k].joint].parent;
+    joint.rotation.z += 0.6;
+    tick(auras, scene, cam, 1 / 60, show);
+    const after = places();
+    expect(Math.hypot(after[0] - before[0], after[1] - before[1], after[2] - before[2])).toBeGreaterThan(0.02);
+    auras.dispose();
+  });
+});
+
 describe('coming, changing and going', () => {
   test('it flares up, follows its body through a change of model, takes a new tier, and gutters out', () => {
     const auras = createAuras(false),
@@ -212,10 +262,13 @@ describe('coming, changing and going', () => {
   });
   test('the three tiers are different in every measure, each a step up', () => {
     const [, blue, pink, red] = AURA_LOOK;
-    for (const key of ['width', 'lick', 'speed', 'power', 'cover']) {
+    for (const key of ['width', 'lick', 'flame', 'speed', 'power', 'cover']) {
       expect(pink[key]).toBeGreaterThan(blue[key]);
       expect(red[key]).toBeGreaterThan(pink[key]);
     }
+    // a flame is a part of the body's height, not a slab beside it; the rim dims little: it is light
+    expect(red.flame).toBeLessThanOrEqual(0.5);
+    expect(red.cover).toBeLessThanOrEqual(0.4);
     expect(blue.flicker).toBe(0); // calm
     expect(pink.flicker).toBeGreaterThan(red.flicker); // the unstable one
     // blue is blue, purple-pink has red and blue and little green, red is red
