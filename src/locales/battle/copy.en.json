@@ -128,16 +128,10 @@
     "categoryRocket": "$t(names:terms.teamRocket)",
     "categoryTrainer": "$t(names:terms.trainer) battle"
   },
-  "battleEntry": {
-    "edition": "$t(names:terms.sloppymon) · Enhanced intro",
-    "hold": "Hold text",
-    "resume": "Resume intro"
-  },
   "evolutionView": {
     "dexNumber": "No. {{number}}",
     "metres": "{{metres}} m",
     "evolution": "EVOLUTION",
-    "edition": "Enhanced scene",
     "partySlot": "PARTY {{slot}}   /   LV. {{level}}",
     "fieldRecord": "FIELD RECORD   {{index}} / {{total}}",
     "measure": "{{number}}   ·   $t(names:terms.pokedex) measure {{size}}",

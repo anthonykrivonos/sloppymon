@@ -259,14 +259,17 @@ test('the battle entrance moves in, holds its reading time and leaves by itself,
         expect(e.plane().dataset.detail).toBe(low ? 'low' : 'full');
         expect(e.plane().style['--be-in']).toBe('245ms');
         expect(e.plane().style['--be-out']).toBe('230ms');
-        expect(e.plane().querySelectorAll('button')).toEqual([e.q('.be-hold')]);
+        // No control of any kind and no edition label: the slate names the fight, nothing else.
+        expect(e.plane().querySelectorAll('button')).toEqual([]);
+        expect(e.q('.be-hold')).toBeNull();
         expect(e.q('.be-go')).toBeNull();
-        expect(nameOf(e.q('.be-hold'))).toBe('Hold text');
-        expect(e.p.doc.activeElement).toBe(e.q('.be-hold'));
+        expect(e.q('#be-edition')).toBeNull();
+        expect(e.plane().getAttribute('aria-describedby')).toBe('be-place be-partner');
+        expect(e.plane().textContent).not.toMatch(/Enhanced|Hold text|Resume/);
         const total = t.enter + t.hold + t.leave;
         for (let ms = 0; ms < total - 1; ms += 50) {
-          // Cancel keys, movement keys, the pad's A and Escape on the native dialog: nothing.
-          for (const k of [...CANCEL, ...OTHER]) e.p.key(k);
+          // Every key, held or not, the pad's A and Escape on the native dialog: nothing.
+          hammer(e.p, e.plane());
           expect(e.view.confirm()).toBe(true); // taken, so it reaches nothing beneath
           const cancel = { type: 'cancel', preventDefault() { this.stopped = true; } };
           e.plane().dispatchEvent(Object.assign(cancel, { bubbles: false }));
@@ -288,40 +291,39 @@ test('the battle entrance moves in, holds its reading time and leaves by itself,
         undo = null;
       }
 });
-test('Hold text pauses the entrance for reading; resuming spends the whole reading time again', () => {
-  const e = entrance(wild()),
-    t = entryTiming('wild');
-  e.p.win.advance(t.enter + 300);
-  e.p.key('Enter'); // the focused control: Hold text
-  expect(nameOf(e.q('.be-hold'))).toBe('Resume intro');
-  expect(e.q('.be-hold').getAttribute('aria-pressed')).toBe('true');
-  expect(e.plane().querySelectorAll('button')).toHaveLength(1); // holding offers no way in
-  e.p.win.advance(60_000);
-  for (const k of [...CANCEL, ...OTHER]) e.p.key(k);
-  e.view.confirm();
-  expect(e.view.active).toBe(true);
-  expect(e.plane().dataset.phase).toBe('read');
-  e.p.tap(e.q('.be-hold'));
-  expect(nameOf(e.q('.be-hold'))).toBe('Hold text');
-  e.p.win.advance(t.hold - 1);
-  expect(e.plane().dataset.phase).toBe('read');
-  e.p.win.advance(1 + t.leave - 1);
-  expect(e.view.active).toBe(true);
-  e.p.win.advance(1);
-  expect(e.view.active).toBe(false);
-});
-test('holding and resuming over and over only ever lengthens the entrance', () => {
-  const e = entrance(leader()),
-    t = entryTiming('gym');
-  for (let i = 0; i < 40; i++) {
-    e.p.key(CONFIRM[i % 4]);
-    e.p.win.advance(t.hold - 1);
+test('the battle entrance offers no button; Enter, Space, Escape, a pad and the pointer neither hold it nor end it, and it ends by itself on time', () => {
+  for (const [bout, kind] of [[wild(), 'wild'], [leader(), 'gym']]) {
+    const e = entrance(bout),
+      t = entryTiming(kind),
+      total = t.enter + t.hold + t.leave;
+    // Nothing to press, nothing to tab to, and no word that offers a pause.
+    for (const control of ['button', 'a', 'input', 'select', '[role]', '[tabindex]', '[aria-pressed]'])
+      expect(e.plane().querySelectorAll(control), control).toEqual([]);
+    expect(e.plane().textContent).not.toMatch(/Hold|Resume|Enhanced|Skip|Continue/);
+    for (let ms = 0; ms < total - 1; ms += 25) {
+      for (const k of ['Enter', 'Space', 'Escape', 'KeyZ', 'KeyE', 'KeyX', 'Backspace', 'Tab']) {
+        // Taken, so that it reaches nothing beneath the entrance; and it does nothing here.
+        expect(e.p.key(k).defaultPrevented, k).toBe(true);
+        expect(e.p.key(k, { repeat: true }).defaultPrevented, k).toBe(true);
+      }
+      // The pointer: on the entrance itself and on every part of it.
+      e.plane().click();
+      for (const part of ['.be-north', '.be-south', '.be-copy', '.be-bill', '#be-name', '#be-place']) e.p.tap(e.q(part));
+      expect(e.view.confirm()).toBe(true); // a pad's A: taken, and nothing happens
+      expect(e.view.active).toBe(true);
+      // Never held: the bars are coming in or reading until their time is up, then they leave.
+      expect(e.plane().dataset.phase).toBe(ms < t.enter + t.hold ? 'enter' : 'leave');
+      e.p.win.advance(Math.min(25, total - 1 - ms));
+    }
     expect(e.view.active).toBe(true);
-    expect(e.plane().dataset.phase).not.toBe('leave');
+    e.p.win.advance(1); // its normal length to the millisecond: not sooner, not later
+    expect(e.view.active).toBe(false);
+    expect(e.plane()).toBeNull();
+    expect(e.p.root.inert).toBe(false);
+    expect(e.p.win.pendingTimers).toBe(0);
+    undo();
+    undo = null;
   }
-  expect(nameOf(e.q('.be-hold'))).toBe('Hold text');
-  e.p.win.advance(1 + t.leave);
-  expect(e.view.active).toBe(false);
 });
 test('the entrance survives a hidden page, a system that starts asking for less motion and a browser that closes its dialog', () => {
   const t = entryTiming('wild');
@@ -342,7 +344,7 @@ test('the entrance survives a hidden page, a system that starts asking for less 
   e.p.win.advance(t.enter + 200);
   e.p.win.setMedia('(prefers-reduced-motion: reduce)', true);
   expect(e.plane().dataset.phase).toBe('enter');
-  expect(e.plane().querySelectorAll('button')).toEqual([e.q('.be-hold')]);
+  expect(e.plane().querySelectorAll('button')).toEqual([]);
   e.p.win.advance(t.hold - 200 - 1);
   expect(e.plane().dataset.phase).toBe('enter');
   e.p.win.advance(1);
@@ -417,6 +419,10 @@ test('each evolution plays old form, change and new form, on every device; Conti
       expect(e.film().querySelectorAll('button')).toEqual([e.q('.ev-next')]);
       expect(e.q('.ev-end')).toBeNull();
       expect(e.p.doc.activeElement).toBe(e.q('.ev-next'));
+      // The heading names the scene and carries no edition label.
+      expect(e.q('header').textContent).toMatch(/^\S+ \/ EVOLUTION$/);
+      expect(e.film().querySelectorAll('header small')).toEqual([]);
+      expect(e.film().textContent).not.toMatch(/Enhanced/);
       for (const [i, change] of chain().entries()) {
         const last = i === chain().length - 1;
         expect(e.view.state).toBe('pending');

@@ -349,3 +349,13 @@ test('no Pokémon, person, badge, item or franchise term is typed out in the cat
   expect(problems).toEqual([]);
   expect(checked).toBeGreaterThan(400);
 });
+
+test('no catalog offers an “Enhanced” label or a hold/resume control for the battle entrance', () => {
+  const found = [];
+  for (const [area, groups] of Object.entries(catalogs))
+    for (const [group, entries] of Object.entries(groups))
+      for (const [key, message] of Object.entries(entries))
+        if (/enhanced|hold text|resume intro/i.test(message)) found.push(`${area}:${group}.${key}`);
+  expect(found).toEqual([]);
+  expect(catalogs.battle.battleEntry).toBeUndefined();
+});

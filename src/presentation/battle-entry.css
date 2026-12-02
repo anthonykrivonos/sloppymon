@@ -52,8 +52,7 @@
   justify-content: space-between;
   gap: 12px;
 }
-.be-category,
-.be-bill small {
+.be-category {
   font:
     400 clamp(11px, 1.8vw, 15px)/1.2 PocketInk,
     ui-monospace,
@@ -115,10 +114,6 @@
   gap: 4px;
   min-width: 0;
 }
-.be-bill small {
-  font-size: clamp(9px, 1.75vw, 12px);
-  letter-spacing: 0.025em;
-}
 .be-bill strong {
   font:
     700 clamp(17px, 3.7vw, 32px)/1.13 system-ui,
@@ -129,42 +124,6 @@
 .be-bill span {
   font-size: clamp(12px, 2.5vw, 18px);
   color: #c7d9c0;
-}
-.be-controls {
-  position: absolute;
-  z-index: 2;
-  right: var(--be-right);
-  bottom: max(16px, env(safe-area-inset-bottom));
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.be-south {
-  padding-right: calc(var(--be-right) + clamp(150px, 25vw, 240px));
-}
-@media (max-width: 580px) and (orientation: portrait) {
-  .be-south {
-    padding-right: calc(var(--be-right) + 114px);
-    min-height: calc(var(--be-rise) + 114px);
-  }
-}
-.be-plane button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 5px 11px;
-  border: 1px solid #88c070;
-  border-radius: 0;
-  background: #142419;
-  color: #e0f8d0;
-  font:
-    700 clamp(12px, 2vw, 15px)/1.1 ui-monospace,
-    monospace;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.be-plane button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
 }
 .be-plane [hidden] {
   display: none !important;
@@ -218,10 +177,6 @@
   display: none;
 }
 @media (max-width: 580px) and (orientation: portrait) {
-  .be-controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
   .be-plane .be-south {
     align-items: center;
   }
@@ -254,8 +209,7 @@
     padding-top: calc(var(--be-rise) + 4px);
     padding-bottom: max(6px, env(safe-area-inset-bottom));
   }
-  .be-category,
-  .be-bill small {
+  .be-category {
     font-size: 10px;
   }
   .be-plane h2 {
@@ -277,10 +231,7 @@
     background: CanvasText;
     color: Canvas;
   }
-  .be-plane :is(.be-category, h2, .be-bill small, .be-bill strong, .be-bill span) {
+  .be-plane :is(.be-category, h2, .be-bill strong, .be-bill span) {
     color: Canvas;
-  }
-  .be-plane button {
-    border: 2px solid ButtonText;
   }
 }
