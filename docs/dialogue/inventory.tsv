@@ -11,8 +11,8 @@ bag/ticket	system	line	S.S. Ticket	Key item description	src/ui/roster.js:184	d42
 binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:15	df0882835eee1b896a9b8a3e6586ae9ce5a1daab435b045897966d5532719617
 binding/core/battle/victory	system	binding	Router	victory · code governing delivery	src/core/battle.js:391	6a031767fddfa0d5e5679986fc8969fff37177d5b0cb1f23e48c66e1f71a1b03
 binding/core/game/gift	system	binding	Router	gift · code governing delivery	src/core/game.js:150	5d864a25380cffaebc06f48c8142ed44308dbecda02864c36d616a819fbc13ab
-binding/core/game/interact	system	binding	Router	interact · code governing delivery	src/core/game.js:210	94d91dfe2dd8e4d49e1b3a7d1dc1e09220c819d3a6f7d0f729d8b249416cb21d
-binding/core/game/objective	system	binding	Router	objective · code governing delivery	src/core/game.js:124	4b89a6796d4b3ab6f645015d02933ba8a0f5bc4c29f780f8f0df87da658f1e9f
+binding/core/game/interact	system	binding	Router	interact · code governing delivery	src/core/game.js:210	d93f09c44834311cb178223e566dd3072a1ac46a393193f71c01d27bea6d7759
+binding/core/game/objective	system	binding	Router	objective · code governing delivery	src/core/game.js:124	dda3d44b7b9fe300abea0a05503ca0521f6f52dec7ceef54abdcc1feec668032
 binding/expeditions/querySite	system	binding	Router	querySite · code governing delivery	src/expeditions.js:232	b18add746c71bbafdefa24baf600ad86677e1862ada3c24ae96f0628113cc58b
 binding/expeditions/revive	system	binding	Router	revive · code governing delivery	src/expeditions.js:273	d71bcb9308772247a4b1b5da520b47e7cc7267c3e775753edd6df39683a192ba
 binding/expeditions/useSite	system	binding	Router	useSite · code governing delivery	src/expeditions.js:308	62fb6574dcb712c24e6160371950acd45c5a884a1b39288f0e6673a7ac5f753b
@@ -315,26 +315,26 @@ emit/core/battle/victory/report/09	system	source	Battle narrator	victory · not 
 emit/core/battle/victory/report/10	system	source	Battle narrator	victory · not b.trainer · b.opponentId === ghostId	src/core/battle.js:441	bad483789415550c79fc553bdc19b3430f529b75c82edf263af6a8dbba2c38ae
 emit/core/battle/victory/report/11	system	source	Battle narrator	victory · not b.trainer · sleeper	src/core/battle.js:446	c0ddaf954cd61a41b72e31938a84fe60af466ac5bd9aa50517a09c2a8bee2f5d
 emit/core/battle/victory/report/12	system	source	Battle narrator	victory · not b.trainer · site	src/core/battle.js:451	c7d9f9ca5174888f8ef10ba23aee5b55efc4bf23410647179be3a4f30369f5e0
-emit/core/daycare/boardIssue/return/01	system	source	Day Care keeper	boardIssue · state.battle	src/core/daycare.js:21	25c009e2d9e3cbd6fef9c31c07f31b2593c3512075231df9a4e9ad3368d3ccae
-emit/core/daycare/boardIssue/return/02	system	source	Day Care keeper	boardIssue · state.dayCare	src/core/daycare.js:22	c4f5fdbc0a613eec86816be2d7397812cd605349f378ff46c3ab1463646fbe24
-emit/core/daycare/boardIssue/return/03	system	source	Day Care keeper	boardIssue · !mon	src/core/daycare.js:24	627224523df11983856a5213463d86ce87dde97b42e4b86779ad24a8a39c5186
-emit/core/daycare/boardIssue/return/04	system	source	Day Care keeper	boardIssue · !state.party.some((p, i) => i !== index && p.hp > 0)	src/core/daycare.js:26	7a003665e7def7369158491ae676dbab0acee94aed27dabd725f7456eafcd7fc
-emit/core/daycare/boardIssue/return/05	system	source	Day Care keeper	boardIssue · mon.level === 100	src/core/daycare.js:27	ab0d58a590cc9a4b7dca66e33b1fac3d8a49114beaba105a31144243ff5b07cc
-emit/core/daycare/boardIssue/return/06	system	source	Day Care keeper	boardIssue · mon.level >= careCeiling(mon)	src/core/daycare.js:28	4e4bd7295bc3878af1a94f7feecbefb2ed7271b150dbbda26488886661fdc058
-emit/core/daycare/boardIssue/return/07	system	source	Day Care keeper	boardIssue	src/core/daycare.js:29	6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede
-emit/core/daycare/boardPartner/message/01	system	source	Day Care keeper	boardPartner · issue	src/core/daycare.js:33	4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f
-emit/core/daycare/boardPartner/message/02	system	source	Day Care keeper	boardPartner	src/core/daycare.js:36	70e8f575721971ffe0582c5e607d51aac578e4ab1f6c23480c440e8cd258309c
+emit/core/daycare/boardIssue/return/01	system	source	Day Care keeper	boardIssue · state.battle	src/core/daycare.js:23	02b82392ee16d1cda38e5170ab3d220797bdb02eaedc22219438656f2baa309e
+emit/core/daycare/boardIssue/return/02	system	source	Day Care keeper	boardIssue · state.dayCare	src/core/daycare.js:24	d211670757a1d24f85c48361df01d48c9aa12c52609b43135f65694d45c7a779
+emit/core/daycare/boardIssue/return/03	system	source	Day Care keeper	boardIssue · !mon	src/core/daycare.js:26	4bcc219a6cf3f698de4fa3c0fa810d51d4ed5469c74f0bd1e8e70b95341315f3
+emit/core/daycare/boardIssue/return/04	system	source	Day Care keeper	boardIssue · !state.party.some((p, i) => i !== index && p.hp > 0)	src/core/daycare.js:28	6657fbad0734539d36b59525480277c06078d820cbce44c0e18cbbcbd6bd7c5c
+emit/core/daycare/boardIssue/return/05	system	source	Day Care keeper	boardIssue · mon.level === 100	src/core/daycare.js:29	680b22e97ba787c4909ad80b829492c6b72578ec601b28fceb4c0a6f33055878
+emit/core/daycare/boardIssue/return/06	system	source	Day Care keeper	boardIssue · mon.level >= careCeiling(mon)	src/core/daycare.js:30	f19cb856f80e3666557b91e6181f3083afc14cdf3ead4dbfdd8b4059dc6379c2
+emit/core/daycare/boardIssue/return/07	system	source	Day Care keeper	boardIssue	src/core/daycare.js:31	6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede
+emit/core/daycare/boardPartner/message/01	system	source	Day Care keeper	boardPartner · issue	src/core/daycare.js:35	4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f
+emit/core/daycare/boardPartner/message/02	system	source	Day Care keeper	boardPartner	src/core/daycare.js:38	f026c4ff36b5f1adbfc1f5c6e0e17dfe26f7fdb8c3c93ea82a0fad8f16df12ec
 emit/core/daycare/collectPartner/message/01	system	source	Day Care keeper	collectPartner · issue	src/core/daycare.js:63	4a502846d070e2088b7025abe80629830bf03d7ab5624d5e91f332bc9d049d3f
-emit/core/daycare/collectPartner/message/02	system	source	Day Care keeper	collectPartner	src/core/daycare.js:70	061094b53c9159df9162e6faa337db2f3953774371ddeafead9e80ac29053361
-emit/core/daycare/pickupIssue/return/01	system	source	Day Care keeper	pickupIssue · state.battle	src/core/daycare.js:53	25c009e2d9e3cbd6fef9c31c07f31b2593c3512075231df9a4e9ad3368d3ccae
-emit/core/daycare/pickupIssue/return/02	system	source	Day Care keeper	pickupIssue · !state.dayCare	src/core/daycare.js:54	8fdc0433fd660763aa01f8166a3b352af509da9c2b99f91f0959010ef324c0e4
-emit/core/daycare/pickupIssue/return/03	system	source	Day Care keeper	pickupIssue · state.party.length >= PARTY_LIMIT	src/core/daycare.js:56	72098e48355989537adad6e14f8bce80dd33cf3e8fff759b89662490657522aa
-emit/core/daycare/pickupIssue/return/04	system	source	Day Care keeper	pickupIssue · short > 0	src/core/daycare.js:58	ef4268c6de4dfd02c973d0b170570d135bf1789387ba4d9657bafa03e24a2d08
+emit/core/daycare/collectPartner/message/02	system	source	Day Care keeper	collectPartner	src/core/daycare.js:70	eae8393dc1ef9cb4ee8c10c2d8b8cbcab15dddd49b24b763ebe0bd28a81f6c23
+emit/core/daycare/pickupIssue/return/01	system	source	Day Care keeper	pickupIssue · state.battle	src/core/daycare.js:53	2e7f25d81940749a0d5a338a400a57aa5e97452f5cd00218c7c31967a751c788
+emit/core/daycare/pickupIssue/return/02	system	source	Day Care keeper	pickupIssue · !state.dayCare	src/core/daycare.js:54	53098f2d6c281749adfd5b015eb05407e8ded6b7d28ac6164c3850be42cee634
+emit/core/daycare/pickupIssue/return/03	system	source	Day Care keeper	pickupIssue · state.party.length >= PARTY_LIMIT	src/core/daycare.js:56	2f406e09382b1b3fb48051c4ebf14f79abf5790178a684c2dedb29f7217d7ada
+emit/core/daycare/pickupIssue/return/04	system	source	Day Care keeper	pickupIssue · short > 0	src/core/daycare.js:58	a11d696b6d74b3eac124d287f08d1481eb9ecff22d7701eee36869cf750e876a
 emit/core/daycare/pickupIssue/return/05	system	source	Day Care keeper	pickupIssue	src/core/daycare.js:59	6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede
-emit/core/game/buy/message/01	system	source	Game system	buy · state.battle	src/core/game.js:176	ac413452cd0dea473c6649b07bdd9fcf00c7dc2d9b09d1871ef300e5c8457e7d
-emit/core/game/buy/message/02	system	source	Game system	buy · !state.flags.dex	src/core/game.js:178	ec0c07f994c752afb65505188f02d9f34e08308771c73596c6abe524130451b2
-emit/core/game/buy/message/03	system	source	Game system	buy · key !== 'balls' && key !== 'potions'	src/core/game.js:195	0450a425fa5f6ebd3d1b6aa7248444bb2ccfc02c0c7b8b0718e990d79a632672
-emit/core/game/buy/message/04	system	source	Game system	buy · !Number.isInteger(quantity) || quantity < 1 || quantity > 99	src/core/game.js:197	d667d5d20f9eb399c5057d7059a44004ad85f0847f7e05628f16cd480b9f7d3b
+emit/core/game/buy/message/01	system	source	Game system	buy · state.battle	src/core/game.js:176	f763a5322969c295cf53c77a882512073e1683ab0d9cb599d49b861330155812
+emit/core/game/buy/message/02	system	source	Game system	buy · !state.flags.dex	src/core/game.js:178	13ea1065735a8984a195d9f738abb77d71879831a8e5dc503d7f8159347ab734
+emit/core/game/buy/message/03	system	source	Game system	buy · key !== 'balls' && key !== 'potions'	src/core/game.js:195	017c9344b9bd5b8b354831c0d14dcb54d3454447e6394e0b6949fc58664f1467
+emit/core/game/buy/message/04	system	source	Game system	buy · !Number.isInteger(quantity) || quantity < 1 || quantity > 99	src/core/game.js:197	a531fd41fa6edb51ecac88128ae5130e0fc2e9fd5f0dab9c2b7610932da9ba63
 emit/core/game/buy/message/05	system	source	Game system	buy · state.money < cost	src/core/game.js:201	75d97ccd638f116282fc60ab135a89411ab5e32b9be84921a39f6ee06d81838a
 emit/core/game/buy/message/06	system	source	Game system	buy	src/core/game.js:204	fac0ae80d4eb2d25d52470bafb61560598de13c85b4adf26a3e44825bc64f924
 emit/core/game/gift/gift-preface/01	narrative	source	Gift donor	gift · !state.flags.dex || (!friendly && state.badges.length < g.badges) · g.species === 'Bulbasaur'	src/core/game.js:159	01b2570c8ee08a90b5bedcf093d81e37eb6679fab4f904ad9af7602d31f29bc5
@@ -346,50 +346,50 @@ emit/core/game/gift/message/02N	narrative	source	Service (see encounter links)	g
 emit/core/game/gift/message/02Y	narrative	source	Service (see encounter links)	gift · !state.flags.dex || (!friendly && state.badges.length < g.badges) · g.species === 'Bulbasaur'	src/core/game.js:159	32f9ae0fd2554ce63ab99aa5008b2a36c1e6a027517c32b7685969aa1b68e6f3
 emit/core/game/gift/message/03N	narrative	source	Service (see encounter links)	gift · not where === 'party'	src/core/game.js:171	330c9614cfec0d7a5b55206c3bb8f4c4f2cff3701ced2c37fdf6ed001aeb4acb
 emit/core/game/gift/message/03Y	narrative	source	Service (see encounter links)	gift · where === 'party'	src/core/game.js:170	a04345c2b00006d71b7709b41c5d251ed519f925a9064232712f9f5de344bb90
-emit/core/game/interact/message/01	narrative	source	Service (see encounter links)	interact · state.battle	src/core/game.js:211	382a04f9c29a60fb42b524d5d8ae32031c8afdbaff1131f1fdcc713f0dbb9940
-emit/core/game/interact/message/02	narrative	source	Service (see encounter links)	interact · typeof id !== 'string'	src/core/game.js:212	bb31ad8a42ee5bf294e66a5126569e66d494198d3eb569648413cbafd6d8195e
+emit/core/game/interact/message/01	narrative	source	Service (see encounter links)	interact · state.battle	src/core/game.js:211	3d5f685ca07ed0d52a4ab6e98207f1fa434a20199005709c511538c39b2572e9
+emit/core/game/interact/message/02	narrative	source	Service (see encounter links)	interact · typeof id !== 'string'	src/core/game.js:212	e61e9c9b30641560809421ca6c736fce6c42f7d6e57c9a8b0dba73e2cf337c68
 emit/core/game/interact/message/03	narrative	source	Service (see encounter links)	interact · palletPending(state.flags)	src/core/game.js:214	6d9d98b32afbd513f4c2a086c92e4f9da31bff1de07315b0e6ac3fabf70f6073
-emit/core/game/interact/message/04	narrative	source	Service (see encounter links)	interact · state.flags.pallet && id === 'blue'	src/core/game.js:215	ffd0bb3fa17e86a779c352011389f47fa6b762ba3ce771c7a2edad0cb24f63f4
-emit/core/game/interact/message/05	narrative	source	Service (see encounter links)	interact · state.flags.pallet && id === 'blue-route22' && (state.flags.route22Lost || state.badges.length)	src/core/game.js:217	8ccef10a66543bcf69c4a4ab6bc2dcc334b0235df3b4121c3f53318754122ea9
-emit/core/game/interact/message/06	narrative	source	Service (see encounter links)	interact · id === 'mom'	src/core/game.js:222	fbf79faa2e45202926f9c14c7972a3447981def1711cb30fb18fb0ad1e597c0d
-emit/core/game/interact/message/07	narrative	source	Service (see encounter links)	interact · id === 'center' || id.startsWith('center-')	src/core/game.js:230	3b9dcc55d126599bda7d5891d3cf3b1a940846ec2fbe8c04ce4b04b6516f09e4
-emit/core/game/interact/message/08	narrative	source	Service (see encounter links)	interact · id === 'mart' || id.startsWith('mart-') · !state.flags.dex && !state.flags.parcel	src/core/game.js:238	12e53e5b72eb7dd85dadbe6c8ac2962e3c7173fafda86fede54d468c84640979
-emit/core/game/interact/message/09	narrative	source	Service (see encounter links)	interact · id === 'mart' || id.startsWith('mart-') · !state.flags.dex	src/core/game.js:243	09b4cb2551c270127977ae0faf5dda55bc45c0a444670187406291401d4947ea
+emit/core/game/interact/message/04	narrative	source	Service (see encounter links)	interact · state.flags.pallet && id === 'blue'	src/core/game.js:215	8570d426f678f660d2bc8a99ff6adb6f0966b0a782ded45507359730f94302de
+emit/core/game/interact/message/05	narrative	source	Service (see encounter links)	interact · state.flags.pallet && id === 'blue-route22' && (state.flags.route22Lost || state.badges.length)	src/core/game.js:217	53931e9332b0d5d6f41b167e717bd2498ed28fab6db24baf25615d0e82708bda
+emit/core/game/interact/message/06	narrative	source	Service (see encounter links)	interact · id === 'mom'	src/core/game.js:222	e477bc85b5d3bf7cb6a59cf8be7b467ba39e1a014bb712504d1328d870f67965
+emit/core/game/interact/message/07	narrative	source	Service (see encounter links)	interact · id === 'center' || id.startsWith('center-')	src/core/game.js:230	5d9fc731947f2b173e5152213cfc54e5372e59a447be38fe4494977173829de9
+emit/core/game/interact/message/08	narrative	source	Service (see encounter links)	interact · id === 'mart' || id.startsWith('mart-') · !state.flags.dex && !state.flags.parcel	src/core/game.js:238	88f1300ba1ad20ddd5a7a7ac503e7bef4f755af53cae5317ab0038f55831cb6b
+emit/core/game/interact/message/09	narrative	source	Service (see encounter links)	interact · id === 'mart' || id.startsWith('mart-') · !state.flags.dex	src/core/game.js:243	466a893b5ab86705203c7be5fd3dfd6b679a8f0ffac56a61f0d890abb8353261
 emit/core/game/interact/message/10	narrative	source	Service (see encounter links)	interact · id === 'mart' || id.startsWith('mart-')	src/core/game.js:245	94c922df660e3874dbb77c474fe088a183c370e0c3c80c4a0838f151c96c9ee5
 emit/core/game/interact/message/11N	narrative	source	Service (see encounter links)	interact · id === 'oak' · state.flags.champion && !state.flags.museumFossil · missing.length === 1 · not destination === 'box'	src/core/game.js:268	161ec4fa2e420da05797a07c1a299409f4fcd388e559d843b7ee2ed0b69682b8
 emit/core/game/interact/message/11Y	narrative	source	Service (see encounter links)	interact · id === 'oak' · state.flags.champion && !state.flags.museumFossil · missing.length === 1 · destination === 'box'	src/core/game.js:267	4ee526c86380f643380f798000ddb422ee2523ca7fd212ed5c49399835c04d39
-emit/core/game/interact/message/12	narrative	source	Service (see encounter links)	interact · id === 'oak' · state.flags.parcel && !state.flags.dex	src/core/game.js:278	f596647e0112962412692cca6ab584af497345a417cfe9e31f00d204f149ed0f
-emit/core/game/interact/message/13NN	narrative	source	Service (see encounter links)	interact · id === 'oak' · not state.flags.dex · not state.flags.pallet	src/core/game.js:290	4921987a3ed49069f0d1ca22441f85a7b11edb425a5f59f17654c7b87d0258da
-emit/core/game/interact/message/13NY	narrative	source	Service (see encounter links)	interact · id === 'oak' · not state.flags.dex · state.flags.pallet	src/core/game.js:289	a66aed7b8d2fda64fa3a861bf51cf663d611df77d683a115ee73b06a9aab456b
+emit/core/game/interact/message/12	narrative	source	Service (see encounter links)	interact · id === 'oak' · state.flags.parcel && !state.flags.dex	src/core/game.js:278	b06a67d6b47f7c634425ecf04c461c04d26be12f57cfabb975e524286c7f6970
+emit/core/game/interact/message/13NN	narrative	source	Service (see encounter links)	interact · id === 'oak' · not state.flags.dex · not state.flags.pallet	src/core/game.js:290	1358b6322bf2c85be2c9c64254bd697f4f5eeea194d66fb94f3df14433c9b2cd
+emit/core/game/interact/message/13NY	narrative	source	Service (see encounter links)	interact · id === 'oak' · not state.flags.dex · state.flags.pallet	src/core/game.js:289	adf0a5fd18573ea3663eae202041dd2804aa5bbad254d38898bd894eb7078e28
 emit/core/game/interact/message/13Y	narrative	source	Service (see encounter links)	interact · id === 'oak' · state.flags.dex	src/core/game.js:284	7c3d175fbbe239892c77e8b5b8afe033dae4a1aa899a9f76006e279d6d749dfb
-emit/core/game/interact/message/14	narrative	source	Service (see encounter links)	interact · id === 'museum'	src/core/game.js:295	4c63a54ffebbdc0a3c2f9d2b29ab696c1e0bf244937fba2cda168793722c80ce
+emit/core/game/interact/message/14	narrative	source	Service (see encounter links)	interact · id === 'museum'	src/core/game.js:295	1ffaa070b0506e0e125168b491b69f27edf8dca008ed157315af647cf88ea478
 emit/core/game/interact/message/15	narrative	source	Service (see encounter links)	interact · id === 'guide'	src/core/game.js:297	6d9d98b32afbd513f4c2a086c92e4f9da31bff1de07315b0e6ac3fabf70f6073
-emit/core/game/interact/message/16	narrative	source	Service (see encounter links)	interact · id === 'day-care'	src/core/game.js:299	83e39be13002632e655f6bdaa7474b9305b5a808191f1695e88a4eb0a67f804f
+emit/core/game/interact/message/16	narrative	source	Service (see encounter links)	interact · id === 'day-care'	src/core/game.js:299	e9e7c7eadb27b0947ae713df0b98cd256047325e26130907d10d636be2900b44
 emit/core/game/interact/message/17	narrative	source	Service (see encounter links)	interact · id === 'pc'	src/core/game.js:301	0b33565ad7992d8a5f50f2b1a46bfa8e61a80c6221fd9f2557e3570401cadd1a
-emit/core/game/interact/message/18	narrative	source	Service (see encounter links)	interact · sleeper · state.flags[sleeper.flag]	src/core/game.js:306	d1d6e1b62fa69747468175c163c78e9e76f4d28ee314a2ae1a43861490596ffa
-emit/core/game/interact/message/19N	narrative	source	Service (see encounter links)	interact · sleeper · not state.flags.flute	src/core/game.js:309	b0702a10d570e701fdcb19add0a69bb3d0103f7efd643f5c1e4b2b6ac85f58bc
-emit/core/game/interact/message/19Y	narrative	source	Service (see encounter links)	interact · sleeper · state.flags.flute	src/core/game.js:308	78a370851f9c9f0677b22d21f4b9a059303a53e1377374ccc53bb0ddd0a5e559
-emit/core/game/interact/message/20	narrative	source	Service (see encounter links)	interact · id === rocketId && !state.flags.towerSpirit	src/core/game.js:312	a9b7cf446fc805e288d4de2abfe75ed5fe4c36499e54bd4b5776bbb9f36a19ac
+emit/core/game/interact/message/18	narrative	source	Service (see encounter links)	interact · sleeper · state.flags[sleeper.flag]	src/core/game.js:306	e045196ada27f2de005435e8ac78b75b43ea14ff1e1e480cfe9675c1b6fb6139
+emit/core/game/interact/message/19N	narrative	source	Service (see encounter links)	interact · sleeper · not state.flags.flute	src/core/game.js:309	6ff3de5e95f2d4bf3f326a8d6a2e6ea378f75a5dd835075a4695a67a78846dbd
+emit/core/game/interact/message/19Y	narrative	source	Service (see encounter links)	interact · sleeper · state.flags.flute	src/core/game.js:308	20f4086b3d2614a5ca9b1541021cf3f996e85615bc2c988fd554bfd7b66efed3
+emit/core/game/interact/message/20	narrative	source	Service (see encounter links)	interact · id === rocketId && !state.flags.towerSpirit	src/core/game.js:312	cc8e440a7aad350c4e4ae4e4d7bed48a058b57eb8505c1cb37275de1edd82c74
 emit/core/game/interact/message/21	narrative	source	Service (see encounter links)	interact · gym · !state.flags.dex	src/core/game.js:316	3ae15e9fe65ce763f9494bcf7e0da44a81dfbf0b0ca0f4d17e77c2461c477d0d
 emit/core/game/interact/message/22	narrative	source	Service (see encounter links)	interact · gym · state.badges.includes(gym.badge)	src/core/game.js:319	74acb97fb236f72f880e41cc166d120809d93b9f3c594f1c962c5e1068a7701d
 emit/core/game/interact/message/23	narrative	source	Service (see encounter links)	interact · gym · next.id !== gym.id	src/core/game.js:328	e764675e301b2b63d9482a0466b16f01a27890bd07e3f4b2543f389cea4b950b
 emit/core/game/interact/message/24	narrative	source	Service (see encounter links)	interact · id === 'league' · missing	src/core/game.js:340	4d5ee44529e276eca636bec765262e4ae3d383884a81c04fbdb1c58cbeb6c755
-emit/core/game/interact/message/25	narrative	source	Service (see encounter links)	interact · id === 'league' · state.flags.champion	src/core/game.js:348	81d4354a0bc1716ee5f2defae4d17b5ddfdf6835fbeb398214936cc84c30dabd
+emit/core/game/interact/message/25	narrative	source	Service (see encounter links)	interact · id === 'league' · state.flags.champion	src/core/game.js:348	d0d68e685d3c642e6b6a5cf009763a1b540d090dac7a5cc14a65cabe39f77335
 emit/core/game/interact/message/26N	narrative	source	Service (see encounter links)	interact · Object.hasOwn(TRAINERS, id) && TRAINERS[id].flag · state.flags[t.flag] · not id === 'jessie'	src/core/game.js:358	4f0c69c93fb36beb3047943598790bf7a20cdcea35fdc67a82c910e64aa88593
-emit/core/game/interact/message/26Y	narrative	source	Service (see encounter links)	interact · Object.hasOwn(TRAINERS, id) && TRAINERS[id].flag · state.flags[t.flag] · id === 'jessie'	src/core/game.js:357	df7d5b07e16ed4a739e186f470e004c74b35efdc6846befffb8b4ef68793f89c
+emit/core/game/interact/message/26Y	narrative	source	Service (see encounter links)	interact · Object.hasOwn(TRAINERS, id) && TRAINERS[id].flag · state.flags[t.flag] · id === 'jessie'	src/core/game.js:357	094b72d44eef10d00ec8d425ee0dd46fff47b0db01782738b545fd440a2d76fd
 emit/core/game/interact/message/27	narrative	source	Service (see encounter links)	interact · Object.hasOwn(TRAINERS, id) && TRAINERS[id].flag · id !== 'blue' && !state.flags.dex	src/core/game.js:361	a5ac5ef5938cf2f2f79a453848190ebe04db26a7a944756f938a9d61514dcbdd
 emit/core/game/interact/message/28	narrative	source	Service (see encounter links)	interact · isChallenger(id) · state.beaten.includes(id)	src/core/game.js:367	2693b6e1000e565e41720ca1b898a646d742f66bdd792b02ed1f74dff1fab440
 emit/core/game/interact/message/29	narrative	source	Service (see encounter links)	interact · isChallenger(id) · !state.flags.dex	src/core/game.js:369	028f9e8cf7a3ebf2975989b0c2d6fc91b235ba2aacf32d85c60bb0f0bceff084
-emit/core/game/interact/message/30	narrative	source	Service (see encounter links)	interact	src/core/game.js:372	8d118ab9d6c12912e1400905bd46053afdf2403ac1c137134c24c340ddba37dc
-emit/core/game/module/declared-line/01	narrative	source	Unbound source	module · declaration; not proof of delivery	src/core/game.js:79	a709f627d134328e445b8f30e0effdfb3fdd657c9cc5c7ddd18b50a0ff33a4ee
-emit/core/game/module/declared-line/02	narrative	source	Unbound source	module · declaration; not proof of delivery	src/core/game.js:86	44ebffa39b42022529d11687b61a00f1c75cbfe969f5dd285c1b95b888bf097c
-emit/core/game/module/declared-line/03	narrative	source	Unbound source	module · declaration; not proof of delivery	src/core/game.js:93	bed76c088693e77dd87dbf92dc251f0e9f6f8e1c336f490bf7f71d6ba120da09
-emit/core/game/module/gift-preface/01	narrative	source	Gift donor	module	src/core/game.js:79	a709f627d134328e445b8f30e0effdfb3fdd657c9cc5c7ddd18b50a0ff33a4ee
-emit/core/game/module/gift-preface/02	narrative	source	Gift donor	module	src/core/game.js:86	44ebffa39b42022529d11687b61a00f1c75cbfe969f5dd285c1b95b888bf097c
-emit/core/game/module/gift-preface/03	narrative	source	Gift donor	module	src/core/game.js:93	bed76c088693e77dd87dbf92dc251f0e9f6f8e1c336f490bf7f71d6ba120da09
+emit/core/game/interact/message/30	narrative	source	Service (see encounter links)	interact	src/core/game.js:372	89471a4a6ea11b29174f9721fbc1bd0c71762366aeffe8a0023ad6149ccd2e1f
+emit/core/game/module/declared-line/01	narrative	source	Unbound source	module · declaration; not proof of delivery	src/core/game.js:79	ff1fad14001417c442478aa4046ea63b4a5c4909f688756a74f3fcc670dfb9ef
+emit/core/game/module/declared-line/02	narrative	source	Unbound source	module · declaration; not proof of delivery	src/core/game.js:86	423e8d8f23c33bc2cc7b48820b5eaaf2e42fc8304e33b22751443e71fa466b61
+emit/core/game/module/declared-line/03	narrative	source	Unbound source	module · declaration; not proof of delivery	src/core/game.js:93	ea9505856ca37a1084b5933a495e5f9445ee7706a3363c78ce0c20a029a92729
+emit/core/game/module/gift-preface/01	narrative	source	Gift donor	module	src/core/game.js:79	ff1fad14001417c442478aa4046ea63b4a5c4909f688756a74f3fcc670dfb9ef
+emit/core/game/module/gift-preface/02	narrative	source	Gift donor	module	src/core/game.js:86	423e8d8f23c33bc2cc7b48820b5eaaf2e42fc8304e33b22751443e71fa466b61
+emit/core/game/module/gift-preface/03	narrative	source	Gift donor	module	src/core/game.js:93	ea9505856ca37a1084b5933a495e5f9445ee7706a3363c78ce0c20a029a92729
 emit/core/game/objective/return/01	system	source	Game system	objective · palletPending(state.flags)	src/core/game.js:125	053b64a0516fb64de048d806958393d7d1778cd1cb0f10d73127490ce58e6800
-emit/core/game/objective/return/02	system	source	Game system	objective · target === 'mart'	src/core/game.js:128	c0568ef7cad0219265b92c80692aa52bd9bc94a5610e2a42f71863bdc13fc827
-emit/core/game/objective/return/03	system	source	Game system	objective · target === 'oak'	src/core/game.js:130	01ca09de187cde7221d97b4c6aef98635288c821718254800a28e2214c65fd48
+emit/core/game/objective/return/02	system	source	Game system	objective · target === 'mart'	src/core/game.js:128	7d174022ac9033a832c6a98b4da6b0ddd5552e43f4fc5d159f410d3d7b90090e
+emit/core/game/objective/return/03	system	source	Game system	objective · target === 'oak'	src/core/game.js:130	f9f49b6c89e5254fd1d463b1fa8b348ca4e34fa32a7e2f6fb156651de6896cfc
 emit/core/game/objective/return/04	system	source	Game system	objective · gym	src/core/game.js:133	39276d9cabf7c01c159f4d0308edd9602977841ccc7ddc2cf7eb14dd64f0fb41
 emit/core/game/objective/return/05NN	system	source	Game system	objective · target === null · not state.dex.caught.length >= total · not state.flags.mew	src/core/game.js:145	962f927dbac4f036f2f0411c2b4b8232068039363055d6d0de91d789258d6ac3
 emit/core/game/objective/return/05NY	system	source	Game system	objective · target === null · not state.dex.caught.length >= total · state.flags.mew	src/core/game.js:144	71cd181ec84cd5e874e23c2e5389d1a681f5533311785ce07563ed0d882e59f3
@@ -1151,7 +1151,7 @@ journal/2/fresh	fan	sample	Field journal	The captain’s favour · fresh	src/fie
 journal/2/groveCleared	fan	sample	Field journal	The captain’s favour · groveCleared	src/fieldbook.js:51	29ab9415de7cf813d4bb3ba3261756c027cb8f6a2855030c354a212c328183ee
 journal/2/oldAmber	fan	sample	Field journal	The captain’s favour · oldAmber	src/fieldbook.js:49	15c89f479696d1df2124d9904075fdde67e99e3e1d3055882310aa2f3a8cb97f
 journal/2/ssTicket	fan	sample	Field journal	The captain’s favour · ssTicket	src/fieldbook.js:57	7671818ce3bbff39f5a0ef2c0785a0c90bdb7efad505b4e6b93b6b6348c47bcc
-journal/3/fresh	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · fresh	src/core/hideout.js:69	ef45786c15b5b4cccd1cdbe9cd728e01d44eb36ae21d3149d9fca88a84c23ee6
+journal/3/fresh	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · fresh	src/core/hideout.js:70	ef45786c15b5b4cccd1cdbe9cd728e01d44eb36ae21d3149d9fca88a84c23ee6
 journal/3/silphScope	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · silphScope	src/fieldbook.js:67	5d52ba431e72b6bc809f534fe25177f2f1bb8f7621978c581e934eab5528432e
 journal/3/towerQuiet	fan	sample	Field journal	Mr. Fuji and Pokémon Tower · towerQuiet	src/fieldbook.js:66	4dce477aad87f2520e0794aaebce59bf9b6623c75bb18ea4c1d5685b4eaa8094
 journal/4/completed	fan	sample	Field journal	Legendary perches · all four marked	src/fieldbook.js:74	c47d088a834f43f59cede64f28cb5bba0deac15bb70bd59fa29753a24d124fb8
@@ -1163,19 +1163,19 @@ lavender/purified-zone	system	line	Purified zone	Pokémon Tower 5F · on enterin
 lavender/summit-escort	narrative	line	Mr. Fuji	tower · summit-escort	src/lavender.js:164	dbb115f22ee0f23c48a61b87d9a9020082edb077d6734faf5e26099974739f35
 lavender/volunteer/absent	narrative	line	Volunteer	lavender-home · volunteer/absent	src/lavender.js:185	ce81cd74f7495b1c63bc0f944375aa30eff6219cf41cffcdd074aded47328bb5
 lavender/volunteer/returned	narrative	line	Volunteer	lavender-home · volunteer/returned	src/lavender.js:184	6cbb697a110810c98914f16bf215a7e59702c5a4b04cc62b95a3c5f06b01049e
-legend/legendary-articuno	fan	fragment	Battle narrator	Core encounter preface · Articuno	src/core/content.js:771	e3b969edb3f23c7fd91dce64d693b28d44cae8b767475c0a222cdf450b7f4148
-legend/legendary-mew	fan	fragment	Battle narrator	Core encounter preface · Mew	src/core/content.js:780	04e964d6579b0b69fd742e46676197f38eddf76f23ad3f1d36c77cd465e94c54
-legend/legendary-mewtwo	fan	fragment	Battle narrator	Core encounter preface · Mewtwo	src/core/content.js:774	bac2630b1a10e9a8170598f31480e833686d62e9d49620eae01e15f4d4da5668
-legend/legendary-moltres	fan	fragment	Battle narrator	Core encounter preface · Moltres	src/core/content.js:773	b5723b4eb86be4d85b2ec70fa4571f1890e5b01d2eb40f89ab2b3b195afcd106
-legend/legendary-zapdos	fan	fragment	Battle narrator	Core encounter preface · Zapdos	src/core/content.js:772	7e8ef9e39a778c37edbf623ef8f2bc7246ab8b049e98d983442f6fa5e1e6d0d6
-objective/gym-celadon	system	fragment	Erika (about, not speaker)	Objective journal · gym hint	src/core/content.js:595	d6d5955619f8fc3cbc1825d61a790d6dfae27331c7b2ba916bba6ea60c6929fc
-objective/gym-cerulean	system	fragment	Misty (about, not speaker)	Objective journal · gym hint	src/core/content.js:573	6ec17a1bcf224762ca25546acdabffc09e5e28ada6b6a217208618302978b027
-objective/gym-cinnabar	system	fragment	Blaine (about, not speaker)	Objective journal · gym hint	src/core/content.js:643	ce6903f657a32907fd0aa8ff0543b36a8dd759a9a9a56d07ca0643578cfecaaf
-objective/gym-fuchsia	system	fragment	Koga (about, not speaker)	Objective journal · gym hint	src/core/content.js:611	91184fc16cd6444585703ee4e257c571e838e3a869df477cb726a08a227b7e0a
-objective/gym-pewter	system	fragment	Brock (about, not speaker)	Objective journal · gym hint	src/core/content.js:558	39b241b08a8127bbe35af85f557ef37d7eb9367fd7c9859e6651ed985ffd2ba8
-objective/gym-saffron	system	fragment	Sabrina (about, not speaker)	Objective journal · gym hint	src/core/content.js:627	d552d777841d462d1caa8643e079412e3cfafba46000da9c4355a2697caa15a9
-objective/gym-vermilion	system	fragment	Lt. Surge (about, not speaker)	Objective journal · gym hint	src/core/content.js:580	668b656e3f3de1c655ba0da205bebc48d8d60b0917cfd6668c06f5e9ab88f3ce
-objective/gym-viridian	system	fragment	Giovanni (about, not speaker)	Objective journal · gym hint	src/core/content.js:661	53dc0018aeefc62d31ee982a02db7135decf23d9f1b840765452147e53cdbce3
+legend/legendary-articuno	fan	fragment	Battle narrator	Core encounter preface · Articuno	src/core/content.js:772	e3b969edb3f23c7fd91dce64d693b28d44cae8b767475c0a222cdf450b7f4148
+legend/legendary-mew	fan	fragment	Battle narrator	Core encounter preface · Mew	src/core/content.js:781	04e964d6579b0b69fd742e46676197f38eddf76f23ad3f1d36c77cd465e94c54
+legend/legendary-mewtwo	fan	fragment	Battle narrator	Core encounter preface · Mewtwo	src/core/content.js:775	bac2630b1a10e9a8170598f31480e833686d62e9d49620eae01e15f4d4da5668
+legend/legendary-moltres	fan	fragment	Battle narrator	Core encounter preface · Moltres	src/core/content.js:774	b5723b4eb86be4d85b2ec70fa4571f1890e5b01d2eb40f89ab2b3b195afcd106
+legend/legendary-zapdos	fan	fragment	Battle narrator	Core encounter preface · Zapdos	src/core/content.js:773	7e8ef9e39a778c37edbf623ef8f2bc7246ab8b049e98d983442f6fa5e1e6d0d6
+objective/gym-celadon	system	fragment	Erika (about, not speaker)	Objective journal · gym hint	src/core/content.js:596	d6d5955619f8fc3cbc1825d61a790d6dfae27331c7b2ba916bba6ea60c6929fc
+objective/gym-cerulean	system	fragment	Misty (about, not speaker)	Objective journal · gym hint	src/core/content.js:574	6ec17a1bcf224762ca25546acdabffc09e5e28ada6b6a217208618302978b027
+objective/gym-cinnabar	system	fragment	Blaine (about, not speaker)	Objective journal · gym hint	src/core/content.js:644	ce6903f657a32907fd0aa8ff0543b36a8dd759a9a9a56d07ca0643578cfecaaf
+objective/gym-fuchsia	system	fragment	Koga (about, not speaker)	Objective journal · gym hint	src/core/content.js:612	91184fc16cd6444585703ee4e257c571e838e3a869df477cb726a08a227b7e0a
+objective/gym-pewter	system	fragment	Brock (about, not speaker)	Objective journal · gym hint	src/core/content.js:559	39b241b08a8127bbe35af85f557ef37d7eb9367fd7c9859e6651ed985ffd2ba8
+objective/gym-saffron	system	fragment	Sabrina (about, not speaker)	Objective journal · gym hint	src/core/content.js:628	d552d777841d462d1caa8643e079412e3cfafba46000da9c4355a2697caa15a9
+objective/gym-vermilion	system	fragment	Lt. Surge (about, not speaker)	Objective journal · gym hint	src/core/content.js:581	668b656e3f3de1c655ba0da205bebc48d8d60b0917cfd6668c06f5e9ab88f3ce
+objective/gym-viridian	system	fragment	Giovanni (about, not speaker)	Objective journal · gym hint	src/core/content.js:662	53dc0018aeefc62d31ee982a02db7135decf23d9f1b840765452147e53cdbce3
 opening/01	narrative	line	Professor Oak	Northern grass intervention or title preview · Pallet Town · Northern grass	src/opening.js:22	348a8e79440e83a6c66e6016057d2f58a1d33ad775772adfdfaea22f6c02d5a6
 opening/02	narrative	line	Wild Pikachu	Northern grass intervention or title preview · Pallet Town · At the edge of Route 1	src/opening.js:27	80a2cfb11ea82cc45655697d9981bb9f4f6030f0e6ce9b425941aa7bbdf4c690
 out/blue-route22/dispatch	system	binding	Blue	Route 22 (-41, 41.5) · service blue-route22	src/atlas.js#people	49ebd986ce197c52442d32fa7e048e548f008fc941175930936f1a55bfb9a39f
