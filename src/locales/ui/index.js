@@ -5,5 +5,6 @@
 import '../names/index.js';
 import { createMessages } from '../messages.js';
 import messages from './copy.en.json';
+import pokedex from './pokedex.en.json';
 
-export const { copy, has, resource } = createMessages('ui', messages);
+export const { copy, has, resource } = createMessages('ui', messages, pokedex);

@@ -1,0 +1,606 @@
+{
+  "bulbasaur": {
+    "category": "Seed",
+    "entry": "Even in a deep sleep, its seed leans toward the nearest patch of sun."
+  },
+  "ivysaur": {
+    "category": "Seed",
+    "entry": "It plants its feet wide before it lifts the heavy bud on its back."
+  },
+  "venusaur": {
+    "category": "Seed",
+    "entry": "A warm breeze carries the scent of its great flower well beyond the trees."
+  },
+  "charmander": {
+    "category": "Lizard",
+    "entry": "A small dry circle follows its tail through grass damp with morning dew."
+  },
+  "charmeleon": {
+    "category": "Flame",
+    "entry": "When a rival approaches, it tilts its burning tail high above its shoulders."
+  },
+  "charizard": {
+    "category": "Flame",
+    "entry": "Its wings carry it over the ridgeline; its tail leaves an ember in the dusk."
+  },
+  "squirtle": {
+    "category": "Tiny Turtle",
+    "entry": "It tucks its feet inside its shell and skims through the current."
+  },
+  "wartortle": {
+    "category": "Turtle",
+    "entry": "Its feathery tail makes a surprisingly delicate rudder under water."
+  },
+  "blastoise": {
+    "category": "Shellfish",
+    "entry": "Before firing a jet, it spreads its feet and braces the weight of its shell."
+  },
+  "caterpie": {
+    "category": "Worm",
+    "entry": "A leaf curls under its grip as the green little crawler reaches for the next."
+  },
+  "metapod": {
+    "category": "Cocoon",
+    "entry": "It holds perfectly still. In quiet air, a soft shift comes from inside its case."
+  },
+  "butterfree": {
+    "category": "Butterfly",
+    "entry": "Its purple feet scarcely bend the flower while it tastes the nectar."
+  },
+  "weedle": {
+    "category": "Hairy Bug",
+    "entry": "Its horn shows above a chewed leaf long before the rest of it appears."
+  },
+  "kakuna": {
+    "category": "Cocoon",
+    "entry": "Look for the amber cases in the shadow of a branch, well above a passing boot."
+  },
+  "beedrill": {
+    "category": "Poison Bee",
+    "entry": "Its wings make a high whine as the three stingers swing into line."
+  },
+  "pidgey": {
+    "category": "Tiny Bird",
+    "entry": "It pecks at seeds beside the road, never far from a hedge to vanish into."
+  },
+  "pidgeotto": {
+    "category": "Bird",
+    "entry": "It circles the same stretch of woodland, tipping a wing to watch for movement."
+  },
+  "pidgeot": {
+    "category": "Bird",
+    "entry": "Its long crest streams behind it like a ribbon as it banks over the valley."
+  },
+  "rattata": {
+    "category": "Mouse",
+    "entry": "Only its whiskers show while it checks that a path is clear."
+  },
+  "raticate": {
+    "category": "Mouse",
+    "entry": "Its front teeth leave a matched pair of grooves in fallen wood."
+  },
+  "spearow": {
+    "category": "Tiny Bird",
+    "entry": "One sharp call from the hedge is enough to bring the rest of the flock."
+  },
+  "fearow": {
+    "category": "Beak",
+    "entry": "It can fish on the wing, dipping only the tip of its long beak into the water."
+  },
+  "ekans": {
+    "category": "Snake",
+    "entry": "It unrolls almost silently from a coil warmed by the morning sun."
+  },
+  "arbok": {
+    "category": "Cobra",
+    "entry": "When its hood spreads, the markings make it look as if a second face is watching."
+  },
+  "pikachu": {
+    "category": "Mouse",
+    "entry": "Its ears turn toward a sound before its body follows. A red cheek flickers when it is excited."
+  },
+  "raichu": {
+    "category": "Mouse",
+    "entry": "It lowers the tip of its long tail to the soil when its cheeks begin to spark."
+  },
+  "sandshrew": {
+    "category": "Mouse",
+    "entry": "As it curls up, the plates on its back fit neatly into a tight ball."
+  },
+  "sandslash": {
+    "category": "Mouse",
+    "entry": "It digs with its long foreclaws, leaving a fan of loose earth at the burrow mouth."
+  },
+  "nidoranF": {
+    "category": "Poison Pin",
+    "entry": "The small spines along its back rise the moment it feels cornered."
+  },
+  "nidorina": {
+    "category": "Poison Pin",
+    "entry": "It nudges its young with its blunt nose, keeping its spines well clear."
+  },
+  "nidoqueen": {
+    "category": "Drill",
+    "entry": "Plates along its back overlap as it crouches to shelter its young."
+  },
+  "nidoranM": {
+    "category": "Poison Pin",
+    "entry": "Its large ears angle independently, listening on either side of the trail."
+  },
+  "nidorino": {
+    "category": "Poison Pin",
+    "entry": "It paws the dirt, then lowers its purple horn before a charge."
+  },
+  "nidoking": {
+    "category": "Drill",
+    "entry": "A slow swing of its heavy tail clears the scrub behind it."
+  },
+  "clefairy": {
+    "category": "Fairy",
+    "entry": "Soft footprints end in little hops where the moonlight reaches the cave floor."
+  },
+  "clefable": {
+    "category": "Fairy",
+    "entry": "Even with its broad feet, it can cross a stone ledge without a sound."
+  },
+  "vulpix": {
+    "category": "Fox",
+    "entry": "Its six tails curl together like a flame when it settles down to sleep."
+  },
+  "ninetales": {
+    "category": "Fox",
+    "entry": "Nine pale plumes move independently, even when the rest of it is quite still."
+  },
+  "jigglypuff": {
+    "category": "Balloon",
+    "entry": "It takes an enormous breath before beginning its lilting song."
+  },
+  "wigglytuff": {
+    "category": "Balloon",
+    "entry": "Air expands its soft body until the tips of its feet barely touch the ground."
+  },
+  "zubat": {
+    "category": "Bat",
+    "entry": "A flurry of clicks guides it through a tunnel no light has ever reached."
+  },
+  "golbat": {
+    "category": "Bat",
+    "entry": "Its broad wings carry it past narrow rock ledges with its mouth open wide."
+  },
+  "oddish": {
+    "category": "Weed",
+    "entry": "What looks like a tuft of leaves in the soil may walk away after sunset."
+  },
+  "gloom": {
+    "category": "Weed",
+    "entry": "Its head droops under its spotted bloom, but its roots grip the ground firmly."
+  },
+  "vileplume": {
+    "category": "Flower",
+    "entry": "A slow turn of its enormous petals sends pollen drifting through the clearing."
+  },
+  "paras": {
+    "category": "Mushroom",
+    "entry": "Its claws turn over damp leaves while the two mushrooms ride on its back."
+  },
+  "parasect": {
+    "category": "Mushroom",
+    "entry": "The great mushroom growing from its shell almost hides the body beneath."
+  },
+  "venonat": {
+    "category": "Insect",
+    "entry": "A pair of enormous eyes picks up tiny movements between the reeds at dusk."
+  },
+  "venomoth": {
+    "category": "Poison Moth",
+    "entry": "Fine scales drift down like dust wherever its violet wings have passed."
+  },
+  "diglett": {
+    "category": "Mole",
+    "entry": "A little ridge of fresh earth is often the first sign that it is about to surface."
+  },
+  "dugtrio": {
+    "category": "Mole",
+    "entry": "The three heads disappear in such close succession that they seem to sink as one."
+  },
+  "meowth": {
+    "category": "Scratch Cat",
+    "entry": "A glint in the gutter is enough to stop it in the middle of a silent prowl."
+  },
+  "persian": {
+    "category": "Classy Cat",
+    "entry": "Its whiskers stay perfectly level as it crosses an uneven wall."
+  },
+  "psyduck": {
+    "category": "Duck",
+    "entry": "It stands at the water's edge with its head in its paws, as though trying to remember something."
+  },
+  "golduck": {
+    "category": "Duck",
+    "entry": "Its webbed hands push the water back in long strokes beneath the surface."
+  },
+  "mankey": {
+    "category": "Pig Monkey",
+    "entry": "Its tail curls tight around a branch before it drops toward a challenger."
+  },
+  "primeape": {
+    "category": "Pig Monkey",
+    "entry": "Its feet and fists keep moving long after its opponent has stepped back."
+  },
+  "growlithe": {
+    "category": "Puppy",
+    "entry": "It sniffs each footprint in turn before hurrying to catch up with its $t(names:terms.trainer)."
+  },
+  "arcanine": {
+    "category": "Legendary",
+    "entry": "At a full run the heavy tufts at its ankles stream straight behind it."
+  },
+  "poliwag": {
+    "category": "Tadpole",
+    "entry": "Its tail is still a better propeller than its little feet are paddles."
+  },
+  "poliwhirl": {
+    "category": "Tadpole",
+    "entry": "Beads of water slide off its slick skin the instant it leaves the pond."
+  },
+  "poliwrath": {
+    "category": "Tadpole",
+    "entry": "A single pull of its strong arms carries it well ahead of the current."
+  },
+  "abra": {
+    "category": "Psi",
+    "entry": "It dozes in the open, then vanishes the instant anyone gets too close."
+  },
+  "kadabra": {
+    "category": "Psi",
+    "entry": "The spoon in its hand tilts before its wrist has begun to move."
+  },
+  "alakazam": {
+    "category": "Psi",
+    "entry": "It holds its two spoons steady even while pebbles rise around its feet."
+  },
+  "machop": {
+    "category": "Superpower",
+    "entry": "It treats every loose boulder as another chance to train its grip."
+  },
+  "machoke": {
+    "category": "Superpower",
+    "entry": "It leans a load against its shoulder, careful not to crack the ground beneath it."
+  },
+  "machamp": {
+    "category": "Superpower",
+    "entry": "One pair of hands can steady a heavy object while the other pair lifts."
+  },
+  "bellsprout": {
+    "category": "Flower",
+    "entry": "One root holds fast while the thin stem bends toward a passing insect."
+  },
+  "weepinbell": {
+    "category": "Flycatcher",
+    "entry": "Its hooked stem suspends the whole bell beneath the shade of a branch."
+  },
+  "victreebel": {
+    "category": "Flycatcher",
+    "entry": "The long vine over its mouth sways just enough to attract a second look."
+  },
+  "tentacool": {
+    "category": "Jellyfish",
+    "entry": "The two red crystals remain visible even when the rest of it blends into the sea."
+  },
+  "tentacruel": {
+    "category": "Jellyfish",
+    "entry": "Its tentacles spread below the waves, reaching far beyond its floating crown."
+  },
+  "geodude": {
+    "category": "Rock",
+    "entry": "It pulls itself up a sheer wall one fist at a time."
+  },
+  "graveler": {
+    "category": "Rock",
+    "entry": "Loose pebbles roll ahead of it as it gathers speed on a mountain path."
+  },
+  "golem": {
+    "category": "Megaton",
+    "entry": "When it withdraws its head and limbs, its stony body rolls like a great boulder."
+  },
+  "ponyta": {
+    "category": "Fire Horse",
+    "entry": "Its mane dances in the breeze even when all four hooves are still."
+  },
+  "rapidash": {
+    "category": "Fire Horse",
+    "entry": "The point of its horn stays remarkably steady above a galloping stride."
+  },
+  "slowpoke": {
+    "category": "Dopey",
+    "entry": "It dips its tail in the water and waits without paying much attention to the float."
+  },
+  "slowbro": {
+    "category": "Hermit Crab",
+    "entry": "The shell clamped to its tail changes the balance of every step."
+  },
+  "magnemite": {
+    "category": "Magnet",
+    "entry": "Its magnets turn by tiny degrees as it hovers beside a power line."
+  },
+  "magneton": {
+    "category": "Magnet",
+    "entry": "Three metallic bodies hang in formation, humming on almost the same note."
+  },
+  "farfetchd": {
+    "category": "Wild Duck",
+    "entry": "It checks the edge of its leek with its bill before tucking it under a wing."
+  },
+  "doduo": {
+    "category": "Twin Bird",
+    "entry": "One head keeps watch while the other peers into the grass for food."
+  },
+  "dodrio": {
+    "category": "Triple Bird",
+    "entry": "Three beaks point in different directions above a single pair of racing legs."
+  },
+  "seel": {
+    "category": "Sea Lion",
+    "entry": "It noses at the ice above it until its little horn finds a thin patch."
+  },
+  "dewgong": {
+    "category": "Sea Lion",
+    "entry": "Its white body slips from ice into foam without breaking its smooth rhythm."
+  },
+  "grimer": {
+    "category": "Sludge",
+    "entry": "Its outline flows around stones, then gathers itself together on the far side."
+  },
+  "muk": {
+    "category": "Sludge",
+    "entry": "A rippling mound rises into an arm before settling back into the rest of its body."
+  },
+  "shellder": {
+    "category": "Bivalve",
+    "entry": "Only its eyes and long tongue show when its spiny shell is almost closed."
+  },
+  "cloyster": {
+    "category": "Bivalve",
+    "entry": "The small face deep inside is surrounded by two layers of hard shell."
+  },
+  "gastly": {
+    "category": "Gas",
+    "entry": "Its dark centre drifts through the mist while wisps trail behind."
+  },
+  "haunter": {
+    "category": "Gas",
+    "entry": "Its hands reach around a corner before the body comes into view."
+  },
+  "gengar": {
+    "category": "Shadow",
+    "entry": "An extra grin in a patch of darkness is a good reason to look twice."
+  },
+  "onix": {
+    "category": "Rock Snake",
+    "entry": "The boulders of its body turn against one another as it winds through a tunnel."
+  },
+  "drowzee": {
+    "category": "Hypnosis",
+    "entry": "Its short trunk twitches above the pillow of a particularly restless sleeper."
+  },
+  "hypno": {
+    "category": "Hypnosis",
+    "entry": "The pendulum keeps a measured beat while its free hand remains still."
+  },
+  "krabby": {
+    "category": "River Crab",
+    "entry": "It backs down the shore, raising both pincers above the retreating foam."
+  },
+  "kingler": {
+    "category": "Pincer",
+    "entry": "Its larger claw makes a deep print on soft mud when it comes to rest."
+  },
+  "voltorb": {
+    "category": "Ball",
+    "entry": "That red-and-white sphere on the floor may be watching you approach."
+  },
+  "electrode": {
+    "category": "Ball",
+    "entry": "It rolls down a slope with a grin that is occasionally upside down."
+  },
+  "exeggcute": {
+    "category": "Egg",
+    "entry": "The six gather together again no matter how the group is scattered."
+  },
+  "exeggutor": {
+    "category": "Coconut",
+    "entry": "Different expressions pass across the faces beneath its swaying leaves."
+  },
+  "cubone": {
+    "category": "Lonely",
+    "entry": "It adjusts the skull on its head with one hand while the other holds a bone."
+  },
+  "marowak": {
+    "category": "Bone Keeper",
+    "entry": "The worn grip of its bone club shows exactly where its strong hands close."
+  },
+  "hitmonlee": {
+    "category": "Kicking",
+    "entry": "The rings in its legs stretch apart just before a kick reaches full length."
+  },
+  "hitmonchan": {
+    "category": "Punching",
+    "entry": "Its feet shift almost imperceptibly before a flurry of punches begins."
+  },
+  "lickitung": {
+    "category": "Licking",
+    "entry": "It can test a berry with its long tongue without moving from its patch of shade."
+  },
+  "koffing": {
+    "category": "Poison Gas",
+    "entry": "Puffs of gas from its round body keep it bobbing in the air."
+  },
+  "weezing": {
+    "category": "Poison Gas",
+    "entry": "The smaller head tilts as gas passes between the two joined bodies."
+  },
+  "rhyhorn": {
+    "category": "Spikes",
+    "entry": "Its armoured feet crush little stones into the path without slowing down."
+  },
+  "rhydon": {
+    "category": "Drill",
+    "entry": "The spiral on its horn catches the light as it leans toward a rock face."
+  },
+  "chansey": {
+    "category": "Egg",
+    "entry": "It steadies the egg in its pouch when the ground underfoot turns rough."
+  },
+  "tangela": {
+    "category": "Vine",
+    "entry": "Two red feet hurry along beneath a shifting curtain of blue vines."
+  },
+  "kangaskhan": {
+    "category": "Parent",
+    "entry": "It turns its whole body to keep its young sheltered in the pouch."
+  },
+  "horsea": {
+    "category": "Dragon",
+    "entry": "It anchors its tail to sea grass while its narrow snout points into the tide."
+  },
+  "seadra": {
+    "category": "Dragon",
+    "entry": "The current slips between its spines as it holds position in deep water."
+  },
+  "goldeen": {
+    "category": "Goldfish",
+    "entry": "Its white fins open like fans when it turns in the shallows."
+  },
+  "seaking": {
+    "category": "Goldfish",
+    "entry": "It presses its horn against a river stone to carve out a nesting hollow."
+  },
+  "staryu": {
+    "category": "Star Shape",
+    "entry": "The red core stays bright while its five arms turn in the wash."
+  },
+  "starmie": {
+    "category": "Mysterious",
+    "entry": "Its two sets of arms rotate around a jewel that seems to hold several colours at once."
+  },
+  "mrMime": {
+    "category": "Barrier",
+    "entry": "You can see where its invisible wall stands by watching the movement of its palms."
+  },
+  "scyther": {
+    "category": "Mantis",
+    "entry": "A bent blade of grass springs back only after the fast green hunter has passed."
+  },
+  "jynx": {
+    "category": "Human Shape",
+    "entry": "Each turn of its body is matched by a careful movement of its hands."
+  },
+  "electabuzz": {
+    "category": "Electric",
+    "entry": "Stray sparks snap between its two antennae near a strong electrical supply."
+  },
+  "magmar": {
+    "category": "Spitfire",
+    "entry": "Air wavers over its shoulders as though it has just stepped from a furnace."
+  },
+  "pinsir": {
+    "category": "Stag Beetle",
+    "entry": "Its enormous horns close around a branch while its feet brace against the trunk."
+  },
+  "tauros": {
+    "category": "Wild Bull",
+    "entry": "Its three tails flick in turn as it lowers its horns and starts to run."
+  },
+  "magikarp": {
+    "category": "Fish",
+    "entry": "A quick silver splash at the surface usually marks the end of its latest leap."
+  },
+  "gyarados": {
+    "category": "Atrocious",
+    "entry": "Water piles into a bow wave ahead of its long blue body."
+  },
+  "lapras": {
+    "category": "Transport",
+    "entry": "Its broad flippers keep a gentle roll beneath the shell on its back."
+  },
+  "ditto": {
+    "category": "Transform",
+    "entry": "Its soft outline seems to melt away just before another shape takes its place."
+  },
+  "eevee": {
+    "category": "Evolution",
+    "entry": "Its pale ruff lifts and settles while curious ears follow an unfamiliar sound."
+  },
+  "vaporeon": {
+    "category": "Bubble Jet",
+    "entry": "The fin on its tail draws a smooth line through the surface of the water."
+  },
+  "jolteon": {
+    "category": "Lightning",
+    "entry": "The sharp hairs along its back rise in a ripple as the air begins to crackle."
+  },
+  "flareon": {
+    "category": "Flame",
+    "entry": "It shakes its thick collar loose to let the heat around its body escape."
+  },
+  "porygon": {
+    "category": "Virtual",
+    "entry": "Its angular outline stays exact even when its movements change direction in an instant."
+  },
+  "omanyte": {
+    "category": "Spiral",
+    "entry": "Small tentacles hold a rock steady beneath its coiled shell."
+  },
+  "omastar": {
+    "category": "Spiral",
+    "entry": "Its tentacles sweep the bottom while the heavy, spiked shell tilts with the tide."
+  },
+  "kabuto": {
+    "category": "Shellfish",
+    "entry": "A dome in the sand shifts just enough to reveal the bright eyes beneath."
+  },
+  "kabutops": {
+    "category": "Shellfish",
+    "entry": "Its blade-shaped forearms fold close to its shell as it cuts through the water."
+  },
+  "aerodactyl": {
+    "category": "Fossil",
+    "entry": "The huge wings fold against stone as this ancient flier grips a ledge."
+  },
+  "snorlax": {
+    "category": "Sleeping",
+    "entry": "A shallow hollow and flattened grass show where it spent its last long nap."
+  },
+  "articuno": {
+    "category": "Freeze",
+    "entry": "Ice crystals catch the light in the wake of its long blue tail."
+  },
+  "zapdos": {
+    "category": "Electric",
+    "entry": "Its jagged wings stand out for an instant against a flash over the power station."
+  },
+  "moltres": {
+    "category": "Flame",
+    "entry": "Its burning wing feathers cast a moving orange light across the mountainside."
+  },
+  "dratini": {
+    "category": "Dragon",
+    "entry": "A pale fin briefly breaks the water before its slender body follows."
+  },
+  "dragonair": {
+    "category": "Dragon",
+    "entry": "The blue orbs on its neck and tail glimmer as it rises from the lake."
+  },
+  "dragonite": {
+    "category": "Dragon",
+    "entry": "Its wide feet touch down first, while its small wings beat to ease the landing."
+  },
+  "mewtwo": {
+    "category": "Genetic",
+    "entry": "Its tail makes tiny corrections while its body hangs almost motionless in the cave."
+  },
+  "mew": {
+    "category": "New Species",
+    "entry": "A long, thin tail betrays its presence just before the little body slips from sight."
+  }
+}

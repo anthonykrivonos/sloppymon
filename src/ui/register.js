@@ -1,159 +1,172 @@
-// Kanto registration order, species category, mass (kg), and newly written observations.
+// Kanto registration order: species ID, mass (kg), and the readers of its category and of the
+// newly written observation. Both texts live in src/locales/ui/pokedex.en.json, one group per
+// species key; they are read when shown, so a rename in the catalog reaches the entry.
 // Height comes from the same scale table that sizes the actors in the world.
 import { pokedexHeight } from '../scale.js';
-const rows = `Bulbasaur|Seed|6.9|Even in a deep sleep, its seed leans toward the nearest patch of sun.
-Ivysaur|Seed|13|It plants its feet wide before it lifts the heavy bud on its back.
-Venusaur|Seed|100|A warm breeze carries the scent of its great flower well beyond the trees.
-Charmander|Lizard|8.5|A small dry circle follows its tail through grass damp with morning dew.
-Charmeleon|Flame|19|When a rival approaches, it tilts its burning tail high above its shoulders.
-Charizard|Flame|90.5|Its wings carry it over the ridgeline; its tail leaves an ember in the dusk.
-Squirtle|Tiny Turtle|9|It tucks its feet inside its shell and skims through the current.
-Wartortle|Turtle|22.5|Its feathery tail makes a surprisingly delicate rudder under water.
-Blastoise|Shellfish|85.5|Before firing a jet, it spreads its feet and braces the weight of its shell.
-Caterpie|Worm|2.9|A leaf curls under its grip as the green little crawler reaches for the next.
-Metapod|Cocoon|9.9|It holds perfectly still. In quiet air, a soft shift comes from inside its case.
-Butterfree|Butterfly|32|Its purple feet scarcely bend the flower while it tastes the nectar.
-Weedle|Hairy Bug|3.2|Its horn shows above a chewed leaf long before the rest of it appears.
-Kakuna|Cocoon|10|Look for the amber cases in the shadow of a branch, well above a passing boot.
-Beedrill|Poison Bee|29.5|Its wings make a high whine as the three stingers swing into line.
-Pidgey|Tiny Bird|1.8|It pecks at seeds beside the road, never far from a hedge to vanish into.
-Pidgeotto|Bird|30|It circles the same stretch of woodland, tipping a wing to watch for movement.
-Pidgeot|Bird|39.5|Its long crest streams behind it like a ribbon as it banks over the valley.
-Rattata|Mouse|3.5|Only its whiskers show while it checks that a path is clear.
-Raticate|Mouse|18.5|Its front teeth leave a matched pair of grooves in fallen wood.
-Spearow|Tiny Bird|2|One sharp call from the hedge is enough to bring the rest of the flock.
-Fearow|Beak|38|It can fish on the wing, dipping only the tip of its long beak into the water.
-Ekans|Snake|6.9|It unrolls almost silently from a coil warmed by the morning sun.
-Arbok|Cobra|65|When its hood spreads, the markings make it look as if a second face is watching.
-Pikachu|Mouse|6|Its ears turn toward a sound before its body follows. A red cheek flickers when it is excited.
-Raichu|Mouse|30|It lowers the tip of its long tail to the soil when its cheeks begin to spark.
-Sandshrew|Mouse|12|As it curls up, the plates on its back fit neatly into a tight ball.
-Sandslash|Mouse|29.5|It digs with its long foreclaws, leaving a fan of loose earth at the burrow mouth.
-Nidoran♀|Poison Pin|7|The small spines along its back rise the moment it feels cornered.
-Nidorina|Poison Pin|20|It nudges its young with its blunt nose, keeping its spines well clear.
-Nidoqueen|Drill|60|Plates along its back overlap as it crouches to shelter its young.
-Nidoran♂|Poison Pin|9|Its large ears angle independently, listening on either side of the trail.
-Nidorino|Poison Pin|19.5|It paws the dirt, then lowers its purple horn before a charge.
-Nidoking|Drill|62|A slow swing of its heavy tail clears the scrub behind it.
-Clefairy|Fairy|7.5|Soft footprints end in little hops where the moonlight reaches the cave floor.
-Clefable|Fairy|40|Even with its broad feet, it can cross a stone ledge without a sound.
-Vulpix|Fox|9.9|Its six tails curl together like a flame when it settles down to sleep.
-Ninetales|Fox|19.9|Nine pale plumes move independently, even when the rest of it is quite still.
-Jigglypuff|Balloon|5.5|It takes an enormous breath before beginning its lilting song.
-Wigglytuff|Balloon|12|Air expands its soft body until the tips of its feet barely touch the ground.
-Zubat|Bat|7.5|A flurry of clicks guides it through a tunnel no light has ever reached.
-Golbat|Bat|55|Its broad wings carry it past narrow rock ledges with its mouth open wide.
-Oddish|Weed|5.4|What looks like a tuft of leaves in the soil may walk away after sunset.
-Gloom|Weed|8.6|Its head droops under its spotted bloom, but its roots grip the ground firmly.
-Vileplume|Flower|18.6|A slow turn of its enormous petals sends pollen drifting through the clearing.
-Paras|Mushroom|5.4|Its claws turn over damp leaves while the two mushrooms ride on its back.
-Parasect|Mushroom|29.5|The great mushroom growing from its shell almost hides the body beneath.
-Venonat|Insect|30|A pair of enormous eyes picks up tiny movements between the reeds at dusk.
-Venomoth|Poison Moth|12.5|Fine scales drift down like dust wherever its violet wings have passed.
-Diglett|Mole|0.8|A little ridge of fresh earth is often the first sign that it is about to surface.
-Dugtrio|Mole|33.3|The three heads disappear in such close succession that they seem to sink as one.
-Meowth|Scratch Cat|4.2|A glint in the gutter is enough to stop it in the middle of a silent prowl.
-Persian|Classy Cat|32|Its whiskers stay perfectly level as it crosses an uneven wall.
-Psyduck|Duck|19.6|It stands at the water's edge with its head in its paws, as though trying to remember something.
-Golduck|Duck|76.6|Its webbed hands push the water back in long strokes beneath the surface.
-Mankey|Pig Monkey|28|Its tail curls tight around a branch before it drops toward a challenger.
-Primeape|Pig Monkey|32|Its feet and fists keep moving long after its opponent has stepped back.
-Growlithe|Puppy|19|It sniffs each footprint in turn before hurrying to catch up with its Trainer.
-Arcanine|Legendary|155|At a full run the heavy tufts at its ankles stream straight behind it.
-Poliwag|Tadpole|12.4|Its tail is still a better propeller than its little feet are paddles.
-Poliwhirl|Tadpole|20|Beads of water slide off its slick skin the instant it leaves the pond.
-Poliwrath|Tadpole|54|A single pull of its strong arms carries it well ahead of the current.
-Abra|Psi|19.5|It dozes in the open, then vanishes the instant anyone gets too close.
-Kadabra|Psi|56.5|The spoon in its hand tilts before its wrist has begun to move.
-Alakazam|Psi|48|It holds its two spoons steady even while pebbles rise around its feet.
-Machop|Superpower|19.5|It treats every loose boulder as another chance to train its grip.
-Machoke|Superpower|70.5|It leans a load against its shoulder, careful not to crack the ground beneath it.
-Machamp|Superpower|130|One pair of hands can steady a heavy object while the other pair lifts.
-Bellsprout|Flower|4|One root holds fast while the thin stem bends toward a passing insect.
-Weepinbell|Flycatcher|6.4|Its hooked stem suspends the whole bell beneath the shade of a branch.
-Victreebel|Flycatcher|15.5|The long vine over its mouth sways just enough to attract a second look.
-Tentacool|Jellyfish|45.5|The two red crystals remain visible even when the rest of it blends into the sea.
-Tentacruel|Jellyfish|55|Its tentacles spread below the waves, reaching far beyond its floating crown.
-Geodude|Rock|20|It pulls itself up a sheer wall one fist at a time.
-Graveler|Rock|105|Loose pebbles roll ahead of it as it gathers speed on a mountain path.
-Golem|Megaton|300|When it withdraws its head and limbs, its stony body rolls like a great boulder.
-Ponyta|Fire Horse|30|Its mane dances in the breeze even when all four hooves are still.
-Rapidash|Fire Horse|95|The point of its horn stays remarkably steady above a galloping stride.
-Slowpoke|Dopey|36|It dips its tail in the water and waits without paying much attention to the float.
-Slowbro|Hermit Crab|78.5|The shell clamped to its tail changes the balance of every step.
-Magnemite|Magnet|6|Its magnets turn by tiny degrees as it hovers beside a power line.
-Magneton|Magnet|60|Three metallic bodies hang in formation, humming on almost the same note.
-Farfetch'd|Wild Duck|15|It checks the edge of its leek with its bill before tucking it under a wing.
-Doduo|Twin Bird|39.2|One head keeps watch while the other peers into the grass for food.
-Dodrio|Triple Bird|85.2|Three beaks point in different directions above a single pair of racing legs.
-Seel|Sea Lion|90|It noses at the ice above it until its little horn finds a thin patch.
-Dewgong|Sea Lion|120|Its white body slips from ice into foam without breaking its smooth rhythm.
-Grimer|Sludge|30|Its outline flows around stones, then gathers itself together on the far side.
-Muk|Sludge|30|A rippling mound rises into an arm before settling back into the rest of its body.
-Shellder|Bivalve|4|Only its eyes and long tongue show when its spiny shell is almost closed.
-Cloyster|Bivalve|132.5|The small face deep inside is surrounded by two layers of hard shell.
-Gastly|Gas|0.1|Its dark centre drifts through the mist while wisps trail behind.
-Haunter|Gas|0.1|Its hands reach around a corner before the body comes into view.
-Gengar|Shadow|40.5|An extra grin in a patch of darkness is a good reason to look twice.
-Onix|Rock Snake|210|The boulders of its body turn against one another as it winds through a tunnel.
-Drowzee|Hypnosis|32.4|Its short trunk twitches above the pillow of a particularly restless sleeper.
-Hypno|Hypnosis|75.6|The pendulum keeps a measured beat while its free hand remains still.
-Krabby|River Crab|6.5|It backs down the shore, raising both pincers above the retreating foam.
-Kingler|Pincer|60|Its larger claw makes a deep print on soft mud when it comes to rest.
-Voltorb|Ball|10.4|That red-and-white sphere on the floor may be watching you approach.
-Electrode|Ball|66.6|It rolls down a slope with a grin that is occasionally upside down.
-Exeggcute|Egg|2.5|The six gather together again no matter how the group is scattered.
-Exeggutor|Coconut|120|Different expressions pass across the faces beneath its swaying leaves.
-Cubone|Lonely|6.5|It adjusts the skull on its head with one hand while the other holds a bone.
-Marowak|Bone Keeper|45|The worn grip of its bone club shows exactly where its strong hands close.
-Hitmonlee|Kicking|49.8|The rings in its legs stretch apart just before a kick reaches full length.
-Hitmonchan|Punching|50.2|Its feet shift almost imperceptibly before a flurry of punches begins.
-Lickitung|Licking|65.5|It can test a berry with its long tongue without moving from its patch of shade.
-Koffing|Poison Gas|1|Puffs of gas from its round body keep it bobbing in the air.
-Weezing|Poison Gas|9.5|The smaller head tilts as gas passes between the two joined bodies.
-Rhyhorn|Spikes|115|Its armoured feet crush little stones into the path without slowing down.
-Rhydon|Drill|120|The spiral on its horn catches the light as it leans toward a rock face.
-Chansey|Egg|34.6|It steadies the egg in its pouch when the ground underfoot turns rough.
-Tangela|Vine|35|Two red feet hurry along beneath a shifting curtain of blue vines.
-Kangaskhan|Parent|80|It turns its whole body to keep its young sheltered in the pouch.
-Horsea|Dragon|8|It anchors its tail to sea grass while its narrow snout points into the tide.
-Seadra|Dragon|25|The current slips between its spines as it holds position in deep water.
-Goldeen|Goldfish|15|Its white fins open like fans when it turns in the shallows.
-Seaking|Goldfish|39|It presses its horn against a river stone to carve out a nesting hollow.
-Staryu|Star Shape|34.5|The red core stays bright while its five arms turn in the wash.
-Starmie|Mysterious|80|Its two sets of arms rotate around a jewel that seems to hold several colours at once.
-Mr. Mime|Barrier|54.5|You can see where its invisible wall stands by watching the movement of its palms.
-Scyther|Mantis|56|A bent blade of grass springs back only after the fast green hunter has passed.
-Jynx|Human Shape|40.6|Each turn of its body is matched by a careful movement of its hands.
-Electabuzz|Electric|30|Stray sparks snap between its two antennae near a strong electrical supply.
-Magmar|Spitfire|44.5|Air wavers over its shoulders as though it has just stepped from a furnace.
-Pinsir|Stag Beetle|55|Its enormous horns close around a branch while its feet brace against the trunk.
-Tauros|Wild Bull|88.4|Its three tails flick in turn as it lowers its horns and starts to run.
-Magikarp|Fish|10|A quick silver splash at the surface usually marks the end of its latest leap.
-Gyarados|Atrocious|235|Water piles into a bow wave ahead of its long blue body.
-Lapras|Transport|220|Its broad flippers keep a gentle roll beneath the shell on its back.
-Ditto|Transform|4|Its soft outline seems to melt away just before another shape takes its place.
-Eevee|Evolution|6.5|Its pale ruff lifts and settles while curious ears follow an unfamiliar sound.
-Vaporeon|Bubble Jet|29|The fin on its tail draws a smooth line through the surface of the water.
-Jolteon|Lightning|24.5|The sharp hairs along its back rise in a ripple as the air begins to crackle.
-Flareon|Flame|25|It shakes its thick collar loose to let the heat around its body escape.
-Porygon|Virtual|36.5|Its angular outline stays exact even when its movements change direction in an instant.
-Omanyte|Spiral|7.5|Small tentacles hold a rock steady beneath its coiled shell.
-Omastar|Spiral|35|Its tentacles sweep the bottom while the heavy, spiked shell tilts with the tide.
-Kabuto|Shellfish|11.5|A dome in the sand shifts just enough to reveal the bright eyes beneath.
-Kabutops|Shellfish|40.5|Its blade-shaped forearms fold close to its shell as it cuts through the water.
-Aerodactyl|Fossil|59|The huge wings fold against stone as this ancient flier grips a ledge.
-Snorlax|Sleeping|460|A shallow hollow and flattened grass show where it spent its last long nap.
-Articuno|Freeze|55.4|Ice crystals catch the light in the wake of its long blue tail.
-Zapdos|Electric|52.6|Its jagged wings stand out for an instant against a flash over the power station.
-Moltres|Flame|60|Its burning wing feathers cast a moving orange light across the mountainside.
-Dratini|Dragon|3.3|A pale fin briefly breaks the water before its slender body follows.
-Dragonair|Dragon|16.5|The blue orbs on its neck and tail glimmer as it rises from the lake.
-Dragonite|Dragon|210|Its wide feet touch down first, while its small wings beat to ease the landing.
-Mewtwo|Genetic|122|Its tail makes tiny corrections while its body hangs almost motionless in the cave.
-Mew|New Species|4|A long, thin tail betrays its presence just before the little body slips from sight.`;
-export const register = rows.split('\n').map((line, i) => {
-  const [name, category, kg, description] = line.split('|');
-  return { id: i + 1, name, category, kg: Number(kg), height: pokedexHeight(name), description };
-});
+import { copy } from '../locales/ui/index.js';
+const rows = [
+  ['Bulbasaur', 6.9, () => copy('bulbasaur.category'), () => copy('bulbasaur.entry')],
+  ['Ivysaur', 13, () => copy('ivysaur.category'), () => copy('ivysaur.entry')],
+  ['Venusaur', 100, () => copy('venusaur.category'), () => copy('venusaur.entry')],
+  ['Charmander', 8.5, () => copy('charmander.category'), () => copy('charmander.entry')],
+  ['Charmeleon', 19, () => copy('charmeleon.category'), () => copy('charmeleon.entry')],
+  ['Charizard', 90.5, () => copy('charizard.category'), () => copy('charizard.entry')],
+  ['Squirtle', 9, () => copy('squirtle.category'), () => copy('squirtle.entry')],
+  ['Wartortle', 22.5, () => copy('wartortle.category'), () => copy('wartortle.entry')],
+  ['Blastoise', 85.5, () => copy('blastoise.category'), () => copy('blastoise.entry')],
+  ['Caterpie', 2.9, () => copy('caterpie.category'), () => copy('caterpie.entry')],
+  ['Metapod', 9.9, () => copy('metapod.category'), () => copy('metapod.entry')],
+  ['Butterfree', 32, () => copy('butterfree.category'), () => copy('butterfree.entry')],
+  ['Weedle', 3.2, () => copy('weedle.category'), () => copy('weedle.entry')],
+  ['Kakuna', 10, () => copy('kakuna.category'), () => copy('kakuna.entry')],
+  ['Beedrill', 29.5, () => copy('beedrill.category'), () => copy('beedrill.entry')],
+  ['Pidgey', 1.8, () => copy('pidgey.category'), () => copy('pidgey.entry')],
+  ['Pidgeotto', 30, () => copy('pidgeotto.category'), () => copy('pidgeotto.entry')],
+  ['Pidgeot', 39.5, () => copy('pidgeot.category'), () => copy('pidgeot.entry')],
+  ['Rattata', 3.5, () => copy('rattata.category'), () => copy('rattata.entry')],
+  ['Raticate', 18.5, () => copy('raticate.category'), () => copy('raticate.entry')],
+  ['Spearow', 2, () => copy('spearow.category'), () => copy('spearow.entry')],
+  ['Fearow', 38, () => copy('fearow.category'), () => copy('fearow.entry')],
+  ['Ekans', 6.9, () => copy('ekans.category'), () => copy('ekans.entry')],
+  ['Arbok', 65, () => copy('arbok.category'), () => copy('arbok.entry')],
+  ['Pikachu', 6, () => copy('pikachu.category'), () => copy('pikachu.entry')],
+  ['Raichu', 30, () => copy('raichu.category'), () => copy('raichu.entry')],
+  ['Sandshrew', 12, () => copy('sandshrew.category'), () => copy('sandshrew.entry')],
+  ['Sandslash', 29.5, () => copy('sandslash.category'), () => copy('sandslash.entry')],
+  ['Nidoran♀', 7, () => copy('nidoranF.category'), () => copy('nidoranF.entry')],
+  ['Nidorina', 20, () => copy('nidorina.category'), () => copy('nidorina.entry')],
+  ['Nidoqueen', 60, () => copy('nidoqueen.category'), () => copy('nidoqueen.entry')],
+  ['Nidoran♂', 9, () => copy('nidoranM.category'), () => copy('nidoranM.entry')],
+  ['Nidorino', 19.5, () => copy('nidorino.category'), () => copy('nidorino.entry')],
+  ['Nidoking', 62, () => copy('nidoking.category'), () => copy('nidoking.entry')],
+  ['Clefairy', 7.5, () => copy('clefairy.category'), () => copy('clefairy.entry')],
+  ['Clefable', 40, () => copy('clefable.category'), () => copy('clefable.entry')],
+  ['Vulpix', 9.9, () => copy('vulpix.category'), () => copy('vulpix.entry')],
+  ['Ninetales', 19.9, () => copy('ninetales.category'), () => copy('ninetales.entry')],
+  ['Jigglypuff', 5.5, () => copy('jigglypuff.category'), () => copy('jigglypuff.entry')],
+  ['Wigglytuff', 12, () => copy('wigglytuff.category'), () => copy('wigglytuff.entry')],
+  ['Zubat', 7.5, () => copy('zubat.category'), () => copy('zubat.entry')],
+  ['Golbat', 55, () => copy('golbat.category'), () => copy('golbat.entry')],
+  ['Oddish', 5.4, () => copy('oddish.category'), () => copy('oddish.entry')],
+  ['Gloom', 8.6, () => copy('gloom.category'), () => copy('gloom.entry')],
+  ['Vileplume', 18.6, () => copy('vileplume.category'), () => copy('vileplume.entry')],
+  ['Paras', 5.4, () => copy('paras.category'), () => copy('paras.entry')],
+  ['Parasect', 29.5, () => copy('parasect.category'), () => copy('parasect.entry')],
+  ['Venonat', 30, () => copy('venonat.category'), () => copy('venonat.entry')],
+  ['Venomoth', 12.5, () => copy('venomoth.category'), () => copy('venomoth.entry')],
+  ['Diglett', 0.8, () => copy('diglett.category'), () => copy('diglett.entry')],
+  ['Dugtrio', 33.3, () => copy('dugtrio.category'), () => copy('dugtrio.entry')],
+  ['Meowth', 4.2, () => copy('meowth.category'), () => copy('meowth.entry')],
+  ['Persian', 32, () => copy('persian.category'), () => copy('persian.entry')],
+  ['Psyduck', 19.6, () => copy('psyduck.category'), () => copy('psyduck.entry')],
+  ['Golduck', 76.6, () => copy('golduck.category'), () => copy('golduck.entry')],
+  ['Mankey', 28, () => copy('mankey.category'), () => copy('mankey.entry')],
+  ['Primeape', 32, () => copy('primeape.category'), () => copy('primeape.entry')],
+  ['Growlithe', 19, () => copy('growlithe.category'), () => copy('growlithe.entry')],
+  ['Arcanine', 155, () => copy('arcanine.category'), () => copy('arcanine.entry')],
+  ['Poliwag', 12.4, () => copy('poliwag.category'), () => copy('poliwag.entry')],
+  ['Poliwhirl', 20, () => copy('poliwhirl.category'), () => copy('poliwhirl.entry')],
+  ['Poliwrath', 54, () => copy('poliwrath.category'), () => copy('poliwrath.entry')],
+  ['Abra', 19.5, () => copy('abra.category'), () => copy('abra.entry')],
+  ['Kadabra', 56.5, () => copy('kadabra.category'), () => copy('kadabra.entry')],
+  ['Alakazam', 48, () => copy('alakazam.category'), () => copy('alakazam.entry')],
+  ['Machop', 19.5, () => copy('machop.category'), () => copy('machop.entry')],
+  ['Machoke', 70.5, () => copy('machoke.category'), () => copy('machoke.entry')],
+  ['Machamp', 130, () => copy('machamp.category'), () => copy('machamp.entry')],
+  ['Bellsprout', 4, () => copy('bellsprout.category'), () => copy('bellsprout.entry')],
+  ['Weepinbell', 6.4, () => copy('weepinbell.category'), () => copy('weepinbell.entry')],
+  ['Victreebel', 15.5, () => copy('victreebel.category'), () => copy('victreebel.entry')],
+  ['Tentacool', 45.5, () => copy('tentacool.category'), () => copy('tentacool.entry')],
+  ['Tentacruel', 55, () => copy('tentacruel.category'), () => copy('tentacruel.entry')],
+  ['Geodude', 20, () => copy('geodude.category'), () => copy('geodude.entry')],
+  ['Graveler', 105, () => copy('graveler.category'), () => copy('graveler.entry')],
+  ['Golem', 300, () => copy('golem.category'), () => copy('golem.entry')],
+  ['Ponyta', 30, () => copy('ponyta.category'), () => copy('ponyta.entry')],
+  ['Rapidash', 95, () => copy('rapidash.category'), () => copy('rapidash.entry')],
+  ['Slowpoke', 36, () => copy('slowpoke.category'), () => copy('slowpoke.entry')],
+  ['Slowbro', 78.5, () => copy('slowbro.category'), () => copy('slowbro.entry')],
+  ['Magnemite', 6, () => copy('magnemite.category'), () => copy('magnemite.entry')],
+  ['Magneton', 60, () => copy('magneton.category'), () => copy('magneton.entry')],
+  ["Farfetch'd", 15, () => copy('farfetchd.category'), () => copy('farfetchd.entry')],
+  ['Doduo', 39.2, () => copy('doduo.category'), () => copy('doduo.entry')],
+  ['Dodrio', 85.2, () => copy('dodrio.category'), () => copy('dodrio.entry')],
+  ['Seel', 90, () => copy('seel.category'), () => copy('seel.entry')],
+  ['Dewgong', 120, () => copy('dewgong.category'), () => copy('dewgong.entry')],
+  ['Grimer', 30, () => copy('grimer.category'), () => copy('grimer.entry')],
+  ['Muk', 30, () => copy('muk.category'), () => copy('muk.entry')],
+  ['Shellder', 4, () => copy('shellder.category'), () => copy('shellder.entry')],
+  ['Cloyster', 132.5, () => copy('cloyster.category'), () => copy('cloyster.entry')],
+  ['Gastly', 0.1, () => copy('gastly.category'), () => copy('gastly.entry')],
+  ['Haunter', 0.1, () => copy('haunter.category'), () => copy('haunter.entry')],
+  ['Gengar', 40.5, () => copy('gengar.category'), () => copy('gengar.entry')],
+  ['Onix', 210, () => copy('onix.category'), () => copy('onix.entry')],
+  ['Drowzee', 32.4, () => copy('drowzee.category'), () => copy('drowzee.entry')],
+  ['Hypno', 75.6, () => copy('hypno.category'), () => copy('hypno.entry')],
+  ['Krabby', 6.5, () => copy('krabby.category'), () => copy('krabby.entry')],
+  ['Kingler', 60, () => copy('kingler.category'), () => copy('kingler.entry')],
+  ['Voltorb', 10.4, () => copy('voltorb.category'), () => copy('voltorb.entry')],
+  ['Electrode', 66.6, () => copy('electrode.category'), () => copy('electrode.entry')],
+  ['Exeggcute', 2.5, () => copy('exeggcute.category'), () => copy('exeggcute.entry')],
+  ['Exeggutor', 120, () => copy('exeggutor.category'), () => copy('exeggutor.entry')],
+  ['Cubone', 6.5, () => copy('cubone.category'), () => copy('cubone.entry')],
+  ['Marowak', 45, () => copy('marowak.category'), () => copy('marowak.entry')],
+  ['Hitmonlee', 49.8, () => copy('hitmonlee.category'), () => copy('hitmonlee.entry')],
+  ['Hitmonchan', 50.2, () => copy('hitmonchan.category'), () => copy('hitmonchan.entry')],
+  ['Lickitung', 65.5, () => copy('lickitung.category'), () => copy('lickitung.entry')],
+  ['Koffing', 1, () => copy('koffing.category'), () => copy('koffing.entry')],
+  ['Weezing', 9.5, () => copy('weezing.category'), () => copy('weezing.entry')],
+  ['Rhyhorn', 115, () => copy('rhyhorn.category'), () => copy('rhyhorn.entry')],
+  ['Rhydon', 120, () => copy('rhydon.category'), () => copy('rhydon.entry')],
+  ['Chansey', 34.6, () => copy('chansey.category'), () => copy('chansey.entry')],
+  ['Tangela', 35, () => copy('tangela.category'), () => copy('tangela.entry')],
+  ['Kangaskhan', 80, () => copy('kangaskhan.category'), () => copy('kangaskhan.entry')],
+  ['Horsea', 8, () => copy('horsea.category'), () => copy('horsea.entry')],
+  ['Seadra', 25, () => copy('seadra.category'), () => copy('seadra.entry')],
+  ['Goldeen', 15, () => copy('goldeen.category'), () => copy('goldeen.entry')],
+  ['Seaking', 39, () => copy('seaking.category'), () => copy('seaking.entry')],
+  ['Staryu', 34.5, () => copy('staryu.category'), () => copy('staryu.entry')],
+  ['Starmie', 80, () => copy('starmie.category'), () => copy('starmie.entry')],
+  ['Mr. Mime', 54.5, () => copy('mrMime.category'), () => copy('mrMime.entry')],
+  ['Scyther', 56, () => copy('scyther.category'), () => copy('scyther.entry')],
+  ['Jynx', 40.6, () => copy('jynx.category'), () => copy('jynx.entry')],
+  ['Electabuzz', 30, () => copy('electabuzz.category'), () => copy('electabuzz.entry')],
+  ['Magmar', 44.5, () => copy('magmar.category'), () => copy('magmar.entry')],
+  ['Pinsir', 55, () => copy('pinsir.category'), () => copy('pinsir.entry')],
+  ['Tauros', 88.4, () => copy('tauros.category'), () => copy('tauros.entry')],
+  ['Magikarp', 10, () => copy('magikarp.category'), () => copy('magikarp.entry')],
+  ['Gyarados', 235, () => copy('gyarados.category'), () => copy('gyarados.entry')],
+  ['Lapras', 220, () => copy('lapras.category'), () => copy('lapras.entry')],
+  ['Ditto', 4, () => copy('ditto.category'), () => copy('ditto.entry')],
+  ['Eevee', 6.5, () => copy('eevee.category'), () => copy('eevee.entry')],
+  ['Vaporeon', 29, () => copy('vaporeon.category'), () => copy('vaporeon.entry')],
+  ['Jolteon', 24.5, () => copy('jolteon.category'), () => copy('jolteon.entry')],
+  ['Flareon', 25, () => copy('flareon.category'), () => copy('flareon.entry')],
+  ['Porygon', 36.5, () => copy('porygon.category'), () => copy('porygon.entry')],
+  ['Omanyte', 7.5, () => copy('omanyte.category'), () => copy('omanyte.entry')],
+  ['Omastar', 35, () => copy('omastar.category'), () => copy('omastar.entry')],
+  ['Kabuto', 11.5, () => copy('kabuto.category'), () => copy('kabuto.entry')],
+  ['Kabutops', 40.5, () => copy('kabutops.category'), () => copy('kabutops.entry')],
+  ['Aerodactyl', 59, () => copy('aerodactyl.category'), () => copy('aerodactyl.entry')],
+  ['Snorlax', 460, () => copy('snorlax.category'), () => copy('snorlax.entry')],
+  ['Articuno', 55.4, () => copy('articuno.category'), () => copy('articuno.entry')],
+  ['Zapdos', 52.6, () => copy('zapdos.category'), () => copy('zapdos.entry')],
+  ['Moltres', 60, () => copy('moltres.category'), () => copy('moltres.entry')],
+  ['Dratini', 3.3, () => copy('dratini.category'), () => copy('dratini.entry')],
+  ['Dragonair', 16.5, () => copy('dragonair.category'), () => copy('dragonair.entry')],
+  ['Dragonite', 210, () => copy('dragonite.category'), () => copy('dragonite.entry')],
+  ['Mewtwo', 122, () => copy('mewtwo.category'), () => copy('mewtwo.entry')],
+  ['Mew', 4, () => copy('mew.category'), () => copy('mew.entry')],
+];
+export const register = rows.map(([name, kg, category, description], i) => ({
+  id: i + 1,
+  name,
+  get category() {
+    return category();
+  },
+  kg,
+  height: pokedexHeight(name),
+  get description() {
+    return description();
+  },
+}));
 export const recordFor = (name) => register.find((e) => e.name === name);
