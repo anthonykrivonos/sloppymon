@@ -382,30 +382,35 @@ function ballMesh(uniforms) {
       }
       for (const i of g.index.array) index.push(base + i);
     },
-    gap = 0.085,
+    // The shell is one off-white all over. The lid meets the base in a hairline groove of the
+    // same enamel, so the ball can open without a belt drawn round it.
+    shell = '#f6f3ea',
+    inside = '#22262d',
+    gap = 0.02,
     turnToFront = new T.Matrix4().makeRotationX(Math.PI / 2);
-  add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, 0, Math.PI / 2 - gap), '#e2332f', true);
-  add(
-    new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, Math.PI / 2 + gap, Math.PI / 2 - gap),
-    '#f6f3ea',
-  );
-  // the band, and the dark inside that shows when the ball is open
-  add(new T.CylinderGeometry(0.985, 0.985, Math.sin(gap) * 2, 28, 1, true), '#22262d', false);
+  add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, 0, Math.PI / 2 - gap), shell, true);
+  add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, Math.PI / 2 + gap, Math.PI / 2 - gap), shell);
+  // the groove, and the dark inside that shows only when the ball is open
+  add(new T.CylinderGeometry(0.985, 0.985, Math.sin(gap) * 2, 28, 1, true), shell, false);
   const rim = Math.sin(gap);
-  add(new T.CircleGeometry(0.985, 28).rotateX(-Math.PI / 2).translate(0, rim, 0), '#22262d', false);
-  add(new T.CircleGeometry(0.985, 28).rotateX(Math.PI / 2).translate(0, rim, 0), '#3a2326', true);
-  // the button, on the front (+z)
+  add(new T.CircleGeometry(0.985, 28).rotateX(-Math.PI / 2).translate(0, rim, 0), inside, false);
+  add(new T.CircleGeometry(0.985, 28).rotateX(Math.PI / 2).translate(0, rim, 0), inside, true);
+  // The button, on the front (+z): a dark bezel and a low red dome, the only colour on the ball.
   add(
-    new T.CylinderGeometry(0.3, 0.3, 0.1, 20),
-    '#22262d',
+    new T.CylinderGeometry(0.375, 0.375, 0.12, 20, 1, true),
+    inside,
     false,
-    turnToFront.clone().setPosition(0, 0, 0.955),
+    turnToFront.clone().setPosition(0, 0, 0.945),
   );
+  add(new T.CircleGeometry(0.375, 20).translate(0, 0, 1.005), inside, false);
   add(
-    new T.CylinderGeometry(0.17, 0.17, 0.1, 20),
-    '#fbfaf4',
+    new T.SphereGeometry(1, 20, 2, 0, Math.PI * 2, 0, Math.PI / 2),
+    '#e2332f',
     false,
-    turnToFront.clone().setPosition(0, 0, 1.0),
+    turnToFront
+      .clone()
+      .scale(new T.Vector3(0.25, 0.075, 0.25))
+      .setPosition(0, 0, 1.003),
   );
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(position, 3));
