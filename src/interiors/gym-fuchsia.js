@@ -6,6 +6,7 @@ import { doormat, plant, pool } from './props.js';
 import { statues, badge, mark, guide } from './gymkit.js';
 import { fighters } from './trainers.js';
 import { fireVolume } from './plume.js';
+import { copy } from '../locales/world/index.js';
 
 const WHO = fighters('gym-fuchsia');
 
@@ -129,7 +130,7 @@ export function gymFuchsia() {
     base: '#8e7fa8',
     gym: 'Fuchsia Gym',
     plate:
-      'Fuchsia City Pokémon Gym. Leader: Koga, the master of poison and of patience. Winners so far: Blue.',
+      copy('gymFuchsia.plate'),
   });
 
   // the walls of glass: east past the first, back west along the passage, then north
@@ -205,33 +206,33 @@ export function gymFuchsia() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! Koga fights with poison and patience: his Venonat put you to sleep first and hurt you after. A strong mind, or a pair of wings, cuts through.',
+    copy('gymFuchsia.guide'),
   );
   r.fighter(WHO.kayden, -4.5, 3.0, 0.7);
   r.fighter(WHO.phil, 4.7, -2.3, -0.6);
   r.fighter(WHO.nate, -4.5, -3.7, 0.8);
   r.use(
-    'Touch the glass',
+    copy('gymFuchsia.glassWallPrompt'),
     0,
     1.4,
-    'Wall of glass',
-    'Cold, and perfectly clean. Your breath clouds it, and for a moment you can see the whole wall.',
+    copy('gymFuchsia.glassWallName'),
+    copy('gymFuchsia.glassWallText'),
     { reach: 1.0, h: 1.8 },
   );
   r.use(
-    'Look at the throwing stars',
+    copy('gymFuchsia.starRackPrompt'),
     -hw,
     -2.7,
-    'Rack',
-    'Throwing stars, polished and counted. One peg is empty.',
+    copy('gymFuchsia.starRackName'),
+    copy('gymFuchsia.starRackText'),
     { reach: 1.9, h: 3.1 },
   );
   r.use(
-    'Look at the training post',
+    copy('gymFuchsia.trainingPostPrompt'),
     4.4,
     -3.9,
-    'Training post',
-    'Straw wound tight round a post. The target has been hit so often that the paint is gone from its middle.',
+    copy('gymFuchsia.trainingPostName'),
+    copy('gymFuchsia.trainingPostText'),
     { reach: 1.3, h: 1.8 },
   );
 

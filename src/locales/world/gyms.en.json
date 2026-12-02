@@ -120,5 +120,18 @@
     "flowerBedPrompt": "Look at the flower bed",
     "flowerBedName": "Flower bed",
     "flowerBedText": "Each row is one colour, and each colour has a brass label: “For calm.” “For courage.” “For $t(names:species.gloom), who likes the smell.”"
+  },
+  "gymFuchsia": {
+    "plate": "$t(names:places.fuchsiaCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.koga), the master of poison and of patience. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! $t(names:people.koga) fights with poison and patience: his $t(names:species.venonat) put you to sleep first and hurt you after. A strong mind, or a pair of wings, cuts through.",
+    "glassWallPrompt": "Touch the glass",
+    "glassWallName": "Wall of glass",
+    "glassWallText": "Cold, and perfectly clean. Your breath clouds it, and for a moment you can see the whole wall.",
+    "starRackPrompt": "Look at the throwing stars",
+    "starRackName": "Rack",
+    "starRackText": "Throwing stars, polished and counted. One peg is empty.",
+    "trainingPostPrompt": "Look at the training post",
+    "trainingPostName": "Training post",
+    "trainingPostText": "Straw wound tight round a post. The target has been hit so often that the paint is gone from its middle."
   }
 }
