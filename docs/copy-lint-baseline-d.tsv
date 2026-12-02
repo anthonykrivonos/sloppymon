@@ -39,53 +39,6 @@ src/fieldbook.js	1	The captain is waiting at the brass wheel on the gangway.
 src/fieldbook.js	1	The captain’s favour
 src/fieldbook.js	1	The museum’s amber tray is uncovered.
 src/fieldbook.js	1	Use Cut at the east wall of Pewter Museum.
-src/interface.js	1	${…} START
-src/interface.js	1	${…} Special Pikachu Edition
-src/interface.js	1	${…} title screen
-src/interface.js	1	.pk-photo button
-src/interface.js	1	A CHOICE
-src/interface.js	1	Adventure notes
-src/interface.js	1	BAG
-src/interface.js	1	Back
-src/interface.js	1	Bag
-src/interface.js	1	CONTINUE
-src/interface.js	1	Change the way you play.
-src/interface.js	1	Check the Pokémon you have seen and caught.
-src/interface.js	1	Check your Pokémon and change your party.
-src/interface.js	5	Continue dialogue
-src/interface.js	1	ENTER
-src/interface.js	1	EXIT
-src/interface.js	1	Exit photo mode
-src/interface.js	1	Finish dialogue
-src/interface.js	1	Go back
-src/interface.js	1	Hold to run
-src/interface.js	1	Interact
-src/interface.js	1	Look at your Trainer Card and Gym Badges.
-src/interface.js	1	MENU
-src/interface.js	1	NEW GAME
-src/interface.js	1	NO
-src/interface.js	1	New game
-src/interface.js	1	Next page
-src/interface.js	1	No data for this Pokémon yet.
-src/interface.js	1	OPENING MOVIE
-src/interface.js	2	OPTIONS
-src/interface.js	1	Open Start menu
-src/interface.js	1	Options
-src/interface.js	1	POKéDEX
-src/interface.js	1	POKéMON
-src/interface.js	1	Pokédex
-src/interface.js	1	Pokémon battle
-src/interface.js	1	Return to your adventure.
-src/interface.js	1	SAVE
-src/interface.js	1	START
-src/interface.js	1	Save
-src/interface.js	1	Save your adventure on this device.
-src/interface.js	1	Start a new game? This will replace the saved adventure.
-src/interface.js	1	Start menu
-src/interface.js	1	TO CHOOSE
-src/interface.js	1	Trainer Card
-src/interface.js	1	Use an item or open the Town Map.
-src/interface.js	1	YES
 src/landscape.js	1	Kanto · high range
 src/main.js	1	${…} added to your travel map.
 src/main.js	1	${…} is giving chase! Hold B to run, or stop and tap A to meet it.

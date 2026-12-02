@@ -36,7 +36,10 @@
     "done": "Done"
   },
   "dialogue": {
-    "choices": "Choices"
+    "choices": "Choices",
+    "continue": "Continue dialogue",
+    "nextPage": "Next page",
+    "finish": "Finish dialogue"
   },
   "roster": {
     "view3d": "3D VIEW",
@@ -331,5 +334,53 @@
     "hp": "HP",
     "health": "Health",
     "defaultObjective": "Explore $t(names:terms.kanto) with your partner."
+  },
+  "startMenu": {
+    "bag": "BAG",
+    "save": "SAVE",
+    "options": "OPTIONS",
+    "exit": "EXIT",
+    "helpGuide": "Check the $t(names:terms.pokemon) you have seen and caught.",
+    "helpParty": "Check your $t(names:terms.pokemon) and change your party.",
+    "helpBag": "Use an item or open the $t(names:items.townMap).",
+    "helpCard": "Look at your $t(names:terms.trainerCard) and $t(names:terms.gym) $t(names:terms.badge)s.",
+    "helpSave": "Save your adventure on this device.",
+    "helpSettings": "Change the way you play.",
+    "helpExit": "Return to your adventure.",
+    "label": "Start menu",
+    "heading": "START"
+  },
+  "title": {
+    "screenLabel": "$t(names:terms.sloppymon) title screen",
+    "edition": "Special $t(names:species.pikachu) Edition",
+    "startKey": "ENTER",
+    "start": "START",
+    "tapChoice": "A CHOICE",
+    "keyChoice": "TO CHOOSE",
+    "continue": "CONTINUE",
+    "newGame": "NEW GAME",
+    "options": "OPTIONS",
+    "openingMovie": "OPENING MOVIE",
+    "replaceQuestion": "Start a new game? This will replace the saved adventure.",
+    "replaceNo": "NO",
+    "replaceYes": "YES"
+  },
+  "sheet": {
+    "fresh": "New game",
+    "bag": "Bag",
+    "save": "Save",
+    "notes": "Adventure notes",
+    "settings": "Options"
+  },
+  "shell": {
+    "menu": "MENU",
+    "openStartMenu": "Open Start menu",
+    "interact": "Interact",
+    "holdToRun": "Hold to run",
+    "exitPhoto": "Exit photo mode",
+    "battleLabel": "$t(names:terms.pokemon) battle",
+    "back": "Back",
+    "goBack": "Go back",
+    "noDexData": "No data for this $t(names:terms.pokemon) yet."
   }
 }

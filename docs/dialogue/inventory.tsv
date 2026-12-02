@@ -510,7 +510,7 @@ emit/hideout/engage/say/01	narrative	source	Unbound speaker	engage · not r.star
 emit/hideout/say/dialog/01	narrative	source	name	say	src/hideout.js:40	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
 emit/hideout/take/say/01	narrative	source	Unbound speaker	take · !save()	src/hideout.js:55	a5e5a85b0b5e82c7b3c3f938673a9aa7d37b9c2c7b1254a920012dfcd77a1f1d
 emit/hideout/take/say/02	narrative	source	Unbound speaker	take	src/hideout.js:61	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
-emit/interface/act/toast/01	system	source	Status notice	act · case entry · ![ ...(state.dex?.seen || []), ...(state.dex?.caught || []), ...(state.party || []).map((m) => m.species), ].includes(value)	src/interface.js:840	26f4cca72db4361c974693f09eb63aaa3afce470d274b59608d76772121d9415
+emit/interface/act/toast/01	system	source	Status notice	act · case entry · ![ ...(state.dex?.seen || []), ...(state.dex?.caught || []), ...(state.party || []).map((m) => m.species), ].includes(value)	src/interface.js:840	a8c25782f5023d564d5765a9cc70d376e7368b1d548f8b9c1db71ea942ce71a2
 emit/interiors/center/center/declared-line/01	narrative	source	Unbound source	center · declaration; not proof of delivery	src/interiors/center.js:186	5cd36dc3e48945bbd04bc6c2a62b2a5a9de0512675a7b09c04e64e1ce96c3333
 emit/interiors/center/center/declared-line/02	narrative	source	Unbound source	center · declaration; not proof of delivery	src/interiors/center.js:230	e999d15c8f44e6469247402b69410122c27fa5ff13813fb65feeab88d3d50261
 emit/interiors/center/center/lettering/01	system	source	World lettering	center · drawn label; not a dialogue box	src/interiors/center.js:232	c5304e6be58205b214e8759bbdd9077cc5629876cdca5d70bb91a848be072df9

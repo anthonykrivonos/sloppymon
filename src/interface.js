@@ -23,7 +23,7 @@ import {
   labelOf,
   trainerName,
 } from './ui/handheld.js';
-import { term } from './locales/names/index.js';
+import { itemName, term } from './locales/names/index.js';
 import { copy } from './locales/ui/index.js';
 import './ui/classic.css';
 import './ui/handheld-layout.css';
@@ -37,22 +37,22 @@ const fresh = () => ({
   flags: {},
 });
 const startEntries = [
-  ['guide', 'POKéDEX', 'guide'],
-  ['party', 'POKéMON', 'ball'],
-  ['bag', 'BAG', 'bag'],
+  ['guide', term('pokedexCaps'), 'guide'],
+  ['party', term('pokemonCaps'), 'ball'],
+  ['bag', copy('startMenu.bag'), 'bag'],
   ['card', '', 'badge'],
-  ['save', 'SAVE', 'journal'],
-  ['settings', 'OPTIONS', 'settings'],
-  ['exit', 'EXIT', 'back'],
+  ['save', copy('startMenu.save'), 'journal'],
+  ['settings', copy('startMenu.options'), 'settings'],
+  ['exit', copy('startMenu.exit'), 'back'],
 ];
 const help = {
-  guide: 'Check the Pokémon you have seen and caught.',
-  party: 'Check your Pokémon and change your party.',
-  bag: 'Use an item or open the Town Map.',
-  card: 'Look at your Trainer Card and Gym Badges.',
-  save: 'Save your adventure on this device.',
-  settings: 'Change the way you play.',
-  exit: 'Return to your adventure.',
+  guide: copy('startMenu.helpGuide'),
+  party: copy('startMenu.helpParty'),
+  bag: copy('startMenu.helpBag'),
+  card: copy('startMenu.helpCard'),
+  save: copy('startMenu.helpSave'),
+  settings: copy('startMenu.helpSettings'),
+  exit: copy('startMenu.helpExit'),
 };
 const dirKeys = {
   ArrowUp: 'up',
@@ -127,7 +127,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (['slow', 'normal', 'fast', 'instant'].includes(t)) info.textSpeed = t;
   } catch {}
   root.classList.add('fu-root', 'pk-ui', 'gb-ui');
-  root.innerHTML = `${lcdDefs}<section class="pk-title" aria-label="${esc(term('sloppymon'))} title screen"><div class="pk-title-copy"><h1 class="pk-brand" aria-label="${esc(term('sloppymon'))}"><img src="${brandLogo}" alt="${esc(term('sloppymon'))}" width="${logoWidth}" height="${logoHeight}" draggable="false" decoding="async" /></h1><p class="pk-edition">${icon('electric')} Special Pikachu Edition</p><div class="pk-title-choices pk-box"></div><small class="pk-start-hint"><kbd>ENTER</kbd> START</small></div></section><section class="pk-field" hidden><div class="pk-field-open">${btn('start', ball() + ' <b>MENU</b>', undefined, { title: 'Open Start menu' })}</div><button type="button" class="fu-prompt pk-box" data-fu="interact" hidden><kbd>E</kbd><span></span></button><div class="pk-touch"><div class="fu-stick" aria-hidden="true"><i></i></div><div class="pk-thumb-buttons">${btn('interact', 'A', undefined, { title: 'Interact' })}<button type="button" class="fu-touch-run" aria-label="Hold to run">B</button></div></div></section><div class="pk-placeboard" hidden>${icon('pin')}<strong></strong></div><section class="pk-photo" hidden>${btn('photo', 'Exit photo mode', undefined, { cls: 'pk-box' })}</section><section class="pk-fight" tabindex="-1" aria-label="Pokémon battle" hidden></section><div class="pk-menu" hidden><section class="pk-start pk-box" role="dialog" aria-modal="true" aria-label="Start menu" hidden><header>${ball()} START</header><div class="pk-start-list"></div><p class="pk-start-tip"></p></section><section class="pk-sheet pk-box" role="dialog" aria-modal="true" aria-labelledby="fu-sheet-name" hidden><header class="pk-sheet-head"><span class="pk-screen-icon"></span><h2 id="fu-sheet-name"></h2>${btn('back', 'Back', undefined, { cls: 'pk-back', title: 'Go back' })}</header><div class="pk-body"></div></section></div><section class="pk-talk" role="dialog" aria-modal="true" aria-labelledby="pk-speaker" aria-describedby="pk-fullspeech" hidden><div class="pk-talk-choices" hidden><div class="pk-box pk-choices" role="group" aria-label="${esc(copy('dialogue.choices'))}"></div></div><div class="pk-box pk-speechbox"><b class="pk-speaker" id="pk-speaker"></b><p id="fu-speech" aria-hidden="true"></p><small class="pk-talk-note" hidden></small><span id="pk-fullspeech" class="pk-sr" aria-live="polite" aria-atomic="true"></span><button type="button" data-fu="advance" class="pk-more" title="Continue dialogue" aria-label="Continue dialogue"><span aria-hidden="true">▼</span></button></div></section><aside class="pk-toast pk-box" role="status" aria-atomic="true" hidden><span aria-hidden="true"></span><span class="pk-sr"></span></aside>`;
+  root.innerHTML = `${lcdDefs}<section class="pk-title" aria-label="${esc(copy('title.screenLabel'))}"><div class="pk-title-copy"><h1 class="pk-brand" aria-label="${esc(term('sloppymon'))}"><img src="${brandLogo}" alt="${esc(term('sloppymon'))}" width="${logoWidth}" height="${logoHeight}" draggable="false" decoding="async" /></h1><p class="pk-edition">${icon('electric')} ${esc(copy('title.edition'))}</p><div class="pk-title-choices pk-box"></div><small class="pk-start-hint"><kbd>${copy('title.startKey')}</kbd> ${copy('title.start')}</small></div></section><section class="pk-field" hidden><div class="pk-field-open">${btn('start', `${ball()} <b>${copy('shell.menu')}</b>`, undefined, { title: copy('shell.openStartMenu') })}</div><button type="button" class="fu-prompt pk-box" data-fu="interact" hidden><kbd>${copy('controlHints.keysInteract')}</kbd><span></span></button><div class="pk-touch"><div class="fu-stick" aria-hidden="true"><i></i></div><div class="pk-thumb-buttons">${btn('interact', copy('controlHints.touchInteract'), undefined, { title: copy('shell.interact') })}<button type="button" class="fu-touch-run" aria-label="${copy('shell.holdToRun')}">${copy('controlHints.touchRun')}</button></div></div></section><div class="pk-placeboard" hidden>${icon('pin')}<strong></strong></div><section class="pk-photo" hidden>${btn('photo', copy('shell.exitPhoto'), undefined, { cls: 'pk-box' })}</section><section class="pk-fight" tabindex="-1" aria-label="${esc(copy('shell.battleLabel'))}" hidden></section><div class="pk-menu" hidden><section class="pk-start pk-box" role="dialog" aria-modal="true" aria-label="${copy('startMenu.label')}" hidden><header>${ball()} ${copy('startMenu.heading')}</header><div class="pk-start-list"></div><p class="pk-start-tip"></p></section><section class="pk-sheet pk-box" role="dialog" aria-modal="true" aria-labelledby="fu-sheet-name" hidden><header class="pk-sheet-head"><span class="pk-screen-icon"></span><h2 id="fu-sheet-name"></h2>${btn('back', copy('shell.back'), undefined, { cls: 'pk-back', title: copy('shell.goBack') })}</header><div class="pk-body"></div></section></div><section class="pk-talk" role="dialog" aria-modal="true" aria-labelledby="pk-speaker" aria-describedby="pk-fullspeech" hidden><div class="pk-talk-choices" hidden><div class="pk-box pk-choices" role="group" aria-label="${esc(copy('dialogue.choices'))}"></div></div><div class="pk-box pk-speechbox"><b class="pk-speaker" id="pk-speaker"></b><p id="fu-speech" aria-hidden="true"></p><small class="pk-talk-note" hidden></small><span id="pk-fullspeech" class="pk-sr" aria-live="polite" aria-atomic="true"></span><button type="button" data-fu="advance" class="pk-more" title="${copy('dialogue.continue')}" aria-label="${copy('dialogue.continue')}"><span aria-hidden="true">▼</span></button></div></section><aside class="pk-toast pk-box" role="status" aria-atomic="true" hidden><span aria-hidden="true"></span><span class="pk-sr"></span></aside>`;
   const q = (s) => root.querySelector(s),
     field = q('.pk-field'),
     world = root.parentElement?.querySelector('#world'),
@@ -158,7 +158,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     prompt.querySelector('kbd').textContent = hints.interact;
     const hint = q('.pk-start-hint');
     hint.firstElementChild.textContent = hints.start;
-    hint.lastChild.textContent = touch ? ' A CHOICE' : ' TO CHOOSE';
+    hint.lastChild.textContent = ' ' + (touch ? copy('title.tapChoice') : copy('title.keyChoice'));
     world?.setAttribute('aria-label', hints.landscape);
     root.dataset.inputHints = touch ? 'touch' : 'keys';
     // A modality change can be the pointerdown of a tap. Do not detach its button before click.
@@ -306,7 +306,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (next && Array.isArray(next.party)) state = next;
   }
   function drawTitle() {
-    const html = `${hasSave ? menuRow('continue', 'CONTINUE') : ''}${menuRow(occupied ? 'fresh' : 'new', 'NEW GAME')}${menuRow('open', 'OPTIONS', 'settings')}${menuRow('prologue', 'OPENING MOVIE')}`;
+    const html = `${hasSave ? menuRow('continue', copy('title.continue')) : ''}${menuRow(occupied ? 'fresh' : 'new', copy('title.newGame'))}${menuRow('open', copy('title.options'), 'settings')}${menuRow('prologue', copy('title.openingMovie'))}`;
     if (html !== lastTitle) {
       titleButtons.innerHTML = lastTitle = html;
     }
@@ -330,7 +330,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   }
   function bodyHTML() {
     if (menu === 'fresh')
-      return `<p class="pk-question">Start a new game? This will replace the saved adventure.</p>${menuRow('back', 'NO')}${menuRow('new', 'YES')}`;
+      return `<p class="pk-question">${copy('title.replaceQuestion')}</p>${menuRow('back', copy('title.replaceNo'))}${menuRow('new', copy('title.replaceYes'))}`;
     return pageBody(menu, state, info, local, atlas, mapArt);
   }
   function renderPage(force = false, preferred) {
@@ -342,14 +342,14 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     local.titleMode = mode === 'title';
     const name =
       {
-        fresh: 'New game',
-        bag: 'Bag',
-        save: 'Save',
-        card: 'Trainer Card',
-        guide: 'Pokédex',
-        notes: 'Adventure notes',
-        map: 'Town Map',
-        settings: 'Options',
+        fresh: copy('sheet.fresh'),
+        bag: copy('sheet.bag'),
+        save: copy('sheet.save'),
+        card: term('trainerCard'),
+        guide: term('pokedex'),
+        notes: copy('sheet.notes'),
+        map: itemName('map'),
+        settings: copy('sheet.settings'),
       }[menu] ||
       pages[menu]?.[2] ||
       menu;
@@ -420,8 +420,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     talkChoices.hidden = true;
     talkNote.hidden = true;
     more.hidden = false;
-    more.title = 'Continue dialogue';
-    more.setAttribute('aria-label', 'Continue dialogue');
+    more.title = copy('dialogue.continue');
+    more.setAttribute('aria-label', copy('dialogue.continue'));
   }
   function vanish() {
     menu = '';
@@ -497,7 +497,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     const s = talk.parts[talk.i];
     q('#pk-fullspeech').textContent = s;
     talkPrinter.set(s, info.textSpeed);
-    more.title = talk.i + 1 < talk.parts.length ? 'Next page' : 'Finish dialogue';
+    more.title = talk.i + 1 < talk.parts.length ? copy('dialogue.nextPage') : copy('dialogue.finish');
   }
   // Confirm in the text window: the chosen row of a service, otherwise the next page.
   function confirmTalk() {
@@ -614,7 +614,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
           box.dataset.html = rows.join('');
           box.innerHTML = rows.join('');
         }
-        const label = view.more ? words(view.more.label) : 'Continue dialogue';
+        const label = view.more ? words(view.more.label) : copy('dialogue.continue');
         more.title = label;
         more.setAttribute('aria-label', label);
         q('#pk-speaker').textContent = words(view.name) || term('pokemon');
@@ -837,7 +837,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
             ...(state.party || []).map((m) => m.species),
           ].includes(value)
         ) {
-          api.toast('No data for this Pokémon yet.');
+          api.toast(copy('shell.noDexData'));
           break;
         }
         local.dex = value;
