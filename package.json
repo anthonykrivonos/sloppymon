@@ -15,6 +15,7 @@
     "deploy": "bun run check && bunx vercel deploy --prod"
   },
   "dependencies": {
+    "i18next": "27.2.10",
     "three": "0.181.2"
   },
   "devDependencies": {
