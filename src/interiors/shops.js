@@ -25,6 +25,7 @@ import { landing } from '../spinners/board.js';
 import { fighters } from './trainers.js';
 import { entranceSteps, hideoutWing } from './hideout-wings.js';
 import { copy } from '../locales/world/index.js';
+import { speciesName } from '../locales/names/index.js';
 
 const RED = '#e8483f',
   GOLD = '#f2c14e',
@@ -439,9 +440,14 @@ export function gameCorner(b, floor = 1) {
     copy('shops.gameCornerGamblerPoliwag'),
   );
   // Behind the poster, a switch; behind the switch, the stairs down.
-  r.use(copy('shops.gameCornerPosterPrompt'), 5.48, north, copy('shops.gameCornerPosterName'), copy('shops.gameCornerPosterText'), {
-    action: 'hideout-switch', reach: 1.9, h: 2.8,
-  });
+  r.use(
+    copy('shops.gameCornerPosterPrompt'),
+    5.48,
+    north,
+    copy('shops.gameCornerPosterName'),
+    copy('shops.gameCornerPosterText'),
+    { action: 'hideout-switch', reach: 1.9, h: 2.8 },
+  );
   r.stairs(copy('shops.gameCornerHiddenStairsPrompt'), 6.19, -3.15, 2, [6.1, -2.0], {
     hideoutWhen: 'stairs', announce: true, reach: 1.35, h: 1.3,
   });
@@ -499,17 +505,17 @@ export function prizeCorner() {
     [
       '#b98cd9',
       'Abra',
-      copy('shops.prizeCornerAbra'),
+      copy('shops.prizeCornerAbra', { species: speciesName('Abra').toUpperCase() }),
     ],
     [
       '#ffb3c8',
       'Clefairy',
-      copy('shops.prizeCornerClefairy'),
+      copy('shops.prizeCornerClefairy', { species: speciesName('Clefairy').toUpperCase() }),
     ],
     [
       '#59b8f5',
       'Porygon',
-      copy('shops.prizeCornerPorygon'),
+      copy('shops.prizeCornerPorygon', { species: speciesName('Porygon').toUpperCase() }),
     ],
   ];
   prizes.forEach(([c, name, text], i) => {

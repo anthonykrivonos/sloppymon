@@ -230,7 +230,15 @@ export function center(b) {
     line: '#494f4c',
   });
   etch(r, copy('center.signTitle'), 0, 1.72, north + 0.022, 0.172, dye('enamel', '#626f69'));
-  etch(r, copy('center.signService', { region: term('kanto').toUpperCase() }), 0, 1.51, north + 0.022, 0.058, dye('brushed', '#797e73'));
+  etch(
+    r,
+    copy('center.signService', { region: term('kanto').toUpperCase() }),
+    0,
+    1.51,
+    north + 0.022,
+    0.058,
+    dye('brushed', '#797e73'),
+  );
   r.glow(ink('#fff0cf', 'raw'), 0, 3.0, north + 0.02, 2.3, { k: 0.2 });
   for (const s of [-1, 1]) windowN(r, s * 2.75, 2.85, 1.25, 1.55, { z: north, bars: 2 });
   picture(r, -4.55, 2.55, 0.95, 1.25, { z: north, frame: WHITE, paper: '#ffe9e4' }, (put) => {

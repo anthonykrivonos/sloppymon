@@ -105,10 +105,14 @@ export function undergroundRoom(b, floor, pair) {
   }
   doormat(r, paint[here]);
   mouth(3.85, there, true);
-  r.stairs(copy('routeServices.descendPrompt', { route: routeName(there) }), 3.85, -0.7, 2, [edge(here), 0.15], {
-    announce: true,
-    facing: here === pair[0] ? Math.PI / 2 : -Math.PI / 2,
-  });
+  r.stairs(
+    copy('routeServices.descendPrompt', { route: routeName(there) }),
+    3.85,
+    -0.7,
+    2,
+    [edge(here), 0.15],
+    { announce: true, facing: here === pair[0] ? Math.PI / 2 : -Math.PI / 2 },
+  );
   plate(r, routeName(here).toUpperCase(), -2.25, 1.9, north + 0.06, 2.65, paint[here]);
   sconce(r, -0.3, 2.45, north + 0.05);
   sofa(r, -2.4, north + 0.64, 2.55, {

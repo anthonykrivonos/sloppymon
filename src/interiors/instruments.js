@@ -307,7 +307,15 @@ export function recoveryUnit(r, x, y, z) {
   }
   for (let i = 0; i < 9; i++)
     r.panel(black, x + 0.38 + i * 0.032, y + 0.106, 0.013, 0.048, z + 0.362);
-  etch(r, copy('instruments.recoveryModel', { region: term('kanto').toUpperCase() }), x - 0.36, y + 0.085, z + 0.363, 0.028, black);
+  etch(
+    r,
+    copy('instruments.recoveryModel', { region: term('kanto').toUpperCase() }),
+    x - 0.36,
+    y + 0.085,
+    z + 0.363,
+    0.028,
+    black,
+  );
   for (const dx of [-0.74, 0.74])
     r.cyl(metal, x + dx, y + 0.109, z + 0.358, 0.012, 0.008, { ...front, seg: 8 });
   r.pipe(

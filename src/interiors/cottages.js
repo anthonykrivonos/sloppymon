@@ -29,6 +29,7 @@ import {
 } from './props.js';
 import { stairwell, clock, teaSet, cushion, FLOOR_BOARDS } from './homes.js';
 import { copy } from '../locales/world/index.js';
+import { personName } from '../locales/names/index.js';
 
 const WOOD = '#c98d55',
   WOOD_DARK = '#a9713f';
@@ -275,7 +276,7 @@ export function rival() {
     -4.2,
     -1.3,
     copy('cottages.rivalStairsName'),
-    copy('cottages.rivalStairsText'),
+    copy('cottages.rivalStairsText', { player: personName('Red').toUpperCase() }),
     { reach: 1.3, h: 2.5 },
   );
   return done(r, { x: -1.35, z: 0.35 }, m);
@@ -1143,10 +1144,14 @@ function memories() {
     copy('cottages.memoriesEmptyCushionText'),
     { reach: 1.4, h: 1.2 },
   );
-  r.use(copy('cottages.memoriesBasketPrompt'), -2.9, -0.4, copy('cottages.memoriesBasketName'), copy('cottages.memoriesBasketText'), {
-    reach: 1.4,
-    h: 0.9,
-  });
+  r.use(
+    copy('cottages.memoriesBasketPrompt'),
+    -2.9,
+    -0.4,
+    copy('cottages.memoriesBasketName'),
+    copy('cottages.memoriesBasketText'),
+    { reach: 1.4, h: 0.9 },
+  );
   r.use(
     copy('cottages.memoriesBookcasePrompt'),
     3.2,

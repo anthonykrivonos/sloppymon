@@ -7,6 +7,7 @@ import { statue, rock } from './gymkit.js';
 import { stairwell } from './homes.js';
 import { fighters } from './trainers.js';
 import { copy } from '../locales/world/index.js';
+import { term } from '../locales/names/index.js';
 
 const PLASTER = '#e9dfd0',
   BRICK = '#c07a5e',
@@ -699,7 +700,7 @@ export function mansionFloor(n) {
       -4.2,
       1.45,
       copy('mansion.labKeyName'),
-      copy('mansion.labKeyText'),
+      copy('mansion.labKeyText', { gym: term('gym').toUpperCase() }),
       { reach: 1.5, h: 1.5 },
     );
   }

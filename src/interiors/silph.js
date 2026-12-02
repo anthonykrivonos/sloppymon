@@ -46,6 +46,7 @@ export function logo(put, x, y, R, col = TEAL, bg = WHITE) {
 }
 import { standard } from './standards.js';
 import { copy } from '../locales/world/index.js';
+import { itemName } from '../locales/names/index.js';
 // Team Rocket's R, on a black banner.
 export function rocketBanner(r, x, y0, y1, z, w) {
   standard(r, x, y0, y1, z, w, '#343a39', 'rocket');
@@ -334,9 +335,14 @@ function office() {
     copy('silph.officeMasterBallText'),
     { h: 1.7 },
   );
-  r.use(copy('silph.officeSecurityDoorPrompt'), 5.6, north, copy('silph.officeSecurityDoorName'), copy('silph.officeSecurityDoorText'), {
-    h: 2.9,
-  });
+  r.use(
+    copy('silph.officeSecurityDoorPrompt'),
+    5.6,
+    north,
+    copy('silph.officeSecurityDoorName'),
+    copy('silph.officeSecurityDoorText', { item: itemName('Card Key').toUpperCase() }),
+    { h: 2.9 },
+  );
   r.use(
     copy('silph.officeVisitorsBookPrompt'),
     -4.2,
@@ -540,7 +546,10 @@ function silphFloor(n) {
       -2.9,
       north + 0.75,
       copy('silph.officesScreenName'),
-      copy('silph.officesScreenText'),
+      copy('silph.officesScreenText', {
+        potion: itemName('potions').toUpperCase(),
+        masterBall: itemName('Master Ball').toUpperCase(),
+      }),
       { reach: 1.5, h: 1.9 },
     );
   } else {
@@ -592,7 +601,7 @@ function silphFloor(n) {
       2.9,
       north,
       copy('silph.labDoorName'),
-      copy('silph.labDoorText'),
+      copy('silph.labDoorText', { item: itemName('Card Key').toUpperCase() }),
       {
         h: 2.9,
       },

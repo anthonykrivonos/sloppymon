@@ -73,7 +73,10 @@ export function redsRoom() {
   r.blot(2.2, 1.9, 0.3, { a: 0.24 });
   plant(r, 4.35, 2.9, { kind: 'broad', s: 0.9, pot: WHITE, band: '#59a9ee' });
 
-  r.use(copy('upstairs.pcPrompt'), -2.3, north + 0.5, copy('upstairs.pcName'), null, { action: 'storage', h: 1.9 });
+  r.use(copy('upstairs.pcPrompt'), -2.3, north + 0.5, copy('upstairs.pcName'), null, {
+    action: 'storage',
+    h: 1.9,
+  });
   r.use(
     copy('upstairs.bedPrompt'),
     -4.2,
