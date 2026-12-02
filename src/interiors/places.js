@@ -31,6 +31,7 @@ import { desk } from './lab.js';
 import { rock } from './gymkit.js';
 import { fighters } from './trainers.js';
 import { shoji } from './fittings.js';
+import { copy } from '../locales/world/index.js';
 
 const WOOD = '#c98d55',
   WOOD_DARK = '#a9713f',
@@ -219,11 +220,11 @@ export function dojo() {
     r.glow(ink('#ffb86b', 'raw'), x, 3.9, north + 0.05, 0.9, { k: 0.2 });
   }
   r.use(
-    'Strike the drum',
+    copy('places.dojoDrumPrompt'),
     -3.4,
     north + 0.65,
-    'Drum',
-    'Doom. The whole floor hums. Both Black Belts bow to you without turning round.',
+    copy('places.dojoDrumName'),
+    copy('places.dojoDrumText'),
     { reach: 1.5, h: 1.9 },
   );
   // The two Black Belts keep the mat; the Karate Master waits at its head, under the scroll.
@@ -233,35 +234,35 @@ export function dojo() {
   r.fighter(who.hideki, 2.3, -0.5, -PI / 2);
   r.fighter(who.koichi, 0, -3.3, 0);
   r.use(
-    'Look at the scroll',
+    copy('places.dojoScrollPrompt'),
     0,
     north,
-    'Scroll',
-    'Five brush strokes, each one a single breath. Under them, smaller: “Strike first. Bow second.”',
+    copy('places.dojoScrollName'),
+    copy('places.dojoScrollText'),
     { reach: 1.7, h: 3.4 },
   );
   r.use(
-    'Look at the prize',
+    copy('places.dojoHitmonleePrizePrompt'),
     -1.9,
     north + 0.5,
-    'Prize',
-    'Hitmonlee’s ball rests on red silk. The card reads: “For a trainer who earns its trust. Master Koichi decides.”',
+    copy('places.dojoHitmonleePrizeName'),
+    copy('places.dojoHitmonleePrizeText'),
     { reach: 1.5, h: 1.7 },
   );
   r.use(
-    'Look at the prize',
+    copy('places.dojoHitmonchanPrizePrompt'),
     1.9,
     north + 0.5,
-    'Prize',
-    'Hitmonchan’s ball rests on blue silk. On this stand too, the card says the choice of a partner is the Master’s.',
+    copy('places.dojoHitmonchanPrizeName'),
+    copy('places.dojoHitmonchanPrizeText'),
     { reach: 1.5, h: 1.7 },
   );
   r.use(
-    'Punch the bag',
+    copy('places.dojoHeavyBagPrompt'),
     -4.9,
     -3.6,
-    'Heavy bag',
-    'You hit it. It does not move. Your knuckles write to you about it for some time.',
+    copy('places.dojoHeavyBagName'),
+    copy('places.dojoHeavyBagText'),
     { reach: 1.6, h: 2.2 },
   );
   pool(r, 0, -1.2, 3.2, '#fff0c9', 0.08, 2.4);
@@ -343,7 +344,7 @@ export function teaMansion(b, floor = 1) {
   r.solid(0.2, north + 0.2, 0.56, 0.4);
   bookcase(r, 2.1, north + 0.23, 1.6, 2.0, { wood: WOOD_DARK, seed: 9 });
   stairwell(r, 4.3, hw, north, -2.0, 4.2, wall, 1, { to: 2 });
-  r.stairs('Go upstairs', 5.15, -1.8, 2, [-5.15, -1.2], { h: 2.6 });
+  r.stairs(copy('places.teaMansionStairsUpPrompt'), 5.15, -1.8, 2, [-5.15, -1.2], { h: 2.6 });
   // the tea table on the big rug, three chairs, the lady's guests
   rug(r, -1.4, 0.9, 5.4, 3.6, ['#7a2c2a', '#b9433f', GOLD], { cr: 0.5 });
   r.floor(ink('#f6e2b5', 'up'), arc(-1.4, 0.9, 1.3, 0, TAU, 28, 0.9), FLOOR + 0.023);
@@ -369,7 +370,7 @@ export function teaMansion(b, floor = 1) {
     -2.3,
     2.1,
     0.6,
-    'Meowth sits very straight with a napkin tucked under its chin, and watches the cream jug.',
+    copy('places.teaMansionMeowth'),
   );
   r.company(
     'Clefairy',
@@ -377,7 +378,7 @@ export function teaMansion(b, floor = 1) {
     -0.5,
     2.2,
     -0.5,
-    'Clefairy holds its cup in both hands and hums between sips.',
+    copy('places.teaMansionClefairy'),
   );
   r.company(
     'Nidoran',
@@ -385,7 +386,7 @@ export function teaMansion(b, floor = 1) {
     -3.2,
     0.1,
     0.9,
-    'Nidoran has finished its cake and is looking at yours. You have no cake. It looks anyway.',
+    copy('places.teaMansionNidoran'),
   );
   sofa(r, 5.42, 1.6, 2.2, {
     ry: -PI / 2,
@@ -398,27 +399,27 @@ export function teaMansion(b, floor = 1) {
   plant(r, -5.4, 3.9, { kind: 'palm', s: 1.0, pot: GOLD });
   plant(r, -5.4, -3.6, { kind: 'broad', s: 0.95, pot: GOLD });
   r.use(
-    'Read the list of residents',
+    copy('places.teaMansionResidentsPrompt'),
     3.9,
     -2.0,
-    'Residents',
-    'Ground floor: “Tea at four.” Upstairs: “Game designers. Do not knock while they are thinking.” Roof: a drawing of something with long ears.',
+    copy('places.teaMansionResidentsName'),
+    copy('places.teaMansionResidentsText'),
     { reach: 1.5, h: 2.4 },
   );
   r.use(
-    'Warm your hands',
+    copy('places.teaMansionFireplacePrompt'),
     -2.6,
     north + 0.3,
-    'Fireplace',
-    'A small bright fire. On the mantel, three little bowls, each with a name on it.',
+    copy('places.teaMansionFireplaceName'),
+    copy('places.teaMansionFireplaceText'),
     { reach: 1.6, h: 1.9 },
   );
   r.use(
-    'Look at the tea table',
+    copy('places.teaMansionTeaTablePrompt'),
     -1.4,
     0.9,
-    'Tea table',
-    'Four cups. Three of them are very small.',
+    copy('places.teaMansionTeaTableName'),
+    copy('places.teaMansionTeaTableText'),
     { reach: 1.6, h: 1.4 },
   );
   pool(r, -1.4, 0.9, 3.0, '#fff0c9', 0.08);
@@ -614,7 +615,7 @@ export function pokeLab() {
     -2.9,
     -3.1,
     0.5,
-    'We read a fossil here, grain by grain. The machine out on the square does the waking: we only tell it what to dream of.', 'fossil-reader',
+    copy('places.pokeLabScientistMachine'), 'fossil-reader',
   );
   r.company(
     'Scientist',
@@ -622,46 +623,46 @@ export function pokeLab() {
     2.9,
     0.8,
     -0.8,
-    'Amber is the hardest. Whatever is inside has been angry for a very long time.', 'amber-researcher',
+    copy('places.pokeLabScientistAmber'), 'amber-researcher',
   );
   r.use(
-    'Look at the machine',
+    copy('places.pokeLabFossilReaderPrompt'),
     0,
     mz,
-    'Fossil reader',
-    'Two glass chambers and a great many dials. A fossil rests in the left one, lit amber; in the right one its living shape is being drawn in light, a line at a time.',
+    copy('places.pokeLabFossilReaderName'),
+    copy('places.pokeLabFossilReaderText'),
     { reach: 1.7, h: 2.6 },
   );
   r.use(
-    'Read the blackboard',
+    copy('places.pokeLabBlackboardPrompt'),
     -4.6,
     north,
-    'Blackboard',
-    'Line after line of sums. The last one ends: “= one very surprised Omanyte.”',
+    copy('places.pokeLabBlackboardName'),
+    copy('places.pokeLabBlackboardText'),
     { reach: 1.7, h: 3.2 },
   );
   r.use(
-    'Look at the bench',
+    copy('places.pokeLabBenchPrompt'),
     4.6,
     -1.2,
-    'Bench',
-    'Flasks of pink, green and gold. A label on each: “Do not drink. This means you, Slowpoke.”',
+    copy('places.pokeLabBenchName'),
+    copy('places.pokeLabBenchText'),
     { reach: 1.5, h: 1.5 },
   );
   r.use(
-    'Look in the cases',
+    copy('places.pokeLabSpecimensPrompt'),
     4.25,
     north + 0.5,
-    'Specimens',
-    'A dome of stone like a small shield, and a lump of amber with a shadow in it.',
+    copy('places.pokeLabSpecimensName'),
+    copy('places.pokeLabSpecimensText'),
     { reach: 1.6, h: 2.0 },
   );
   r.use(
-    'Look at the papers',
+    copy('places.pokeLabMeetingTablePrompt'),
     -3.9,
     2.6,
-    'Meeting table',
-    'Minutes of the last meeting: “Agreed: no more reviving things in the canteen.”',
+    copy('places.pokeLabMeetingTableName'),
+    copy('places.pokeLabMeetingTableText'),
     { reach: 1.6, h: 1.3 },
   );
   pool(r, 0, -2.4, 3.4, '#eaf6ff', 0.09, 2.0);
@@ -735,27 +736,27 @@ export function nameRater() {
   r.solid(-4.2, 1.6, 0.5, 0.5);
   plant(r, 4.4, 3.8, { kind: 'broad', s: 0.9, pot: '#6f7fa8' });
   r.use(
-    'Read the certificates',
+    copy('places.nameRaterCertificatesPrompt'),
     0,
     north,
-    'Certificates',
-    'Twelve framed judgements. “Sparky: adequate.” “Fluffy: for a Gyarados, brave.” “Pikachu: could not be bettered.”',
+    copy('places.nameRaterCertificatesName'),
+    copy('places.nameRaterCertificatesText'),
     { reach: 2.3, h: 3.2 },
   );
   r.use(
-    'Read the ledger',
+    copy('places.nameRaterGreatLedgerPrompt'),
     3.4,
     -1.9,
-    'The great ledger',
-    'Every name he has ever been asked about, in a small exact hand. The newest line is still wet.',
+    copy('places.nameRaterGreatLedgerName'),
+    copy('places.nameRaterGreatLedgerText'),
     { reach: 1.4, h: 1.6 },
   );
   r.use(
-    'Look at the name plates',
+    copy('places.nameRaterNamePlatesPrompt'),
     -1.1,
     -2.1,
-    'Name plates',
-    'Blank brass plates, stacked and waiting for names worth engraving.',
+    copy('places.nameRaterNamePlatesName'),
+    copy('places.nameRaterNamePlatesText'),
     { reach: 1.7, h: 1.3 },
   );
   pool(r, 0, -0.6, 2.4, '#fff0c9', 0.09);
@@ -815,40 +816,40 @@ export function copycat() {
     2.3,
     1.4,
     -0.6,
-    'Doduo’s two heads look at you, then at each other, then at you again, exactly in step.',
+    copy('places.copycatDoduo'),
   );
   r.use(
-    'Look in the mirror',
+    copy('places.copycatMirrorPrompt'),
     -1.2,
     north,
-    'Mirror',
-    'You, and beside you a girl standing exactly as you stand. When you lift a hand, so does she, a little too soon.',
+    copy('places.copycatMirrorName'),
+    copy('places.copycatMirrorText'),
     { reach: 1.7, h: 3.0 },
   );
   r.use(
-    'Look at the dolls',
+    copy('places.copycatDollsPrompt'),
     -3.9,
     north + 0.24,
-    'Dolls',
-    'A doll for every Pokémon she has ever copied. One place on the shelf is labelled POKé DOLL, and is empty.',
+    copy('places.copycatDollsName'),
+    copy('places.copycatDollsText'),
     { h: 1.9 },
   );
   r.use(
-    'Look at the bed',
+    copy('places.copycatBedPrompt'),
     4.0,
     north + 1.2,
-    'Bed',
-    'Two pillows, side by side, the same in every crease.',
+    copy('places.copycatBedName'),
+    copy('places.copycatBedText'),
     { reach: 1.5, h: 1.0 },
   );
   plant(r, 4.4, 3.8, { kind: 'flower', s: 0.9, pot: '#f7b9d2' });
   pool(r, -0.6, 0.6, 2.4, '#fff0f6', 0.09);
   r.use(
-    'Watch television',
+    copy('places.copycatTelevisionPrompt'),
     0.4,
     north + 0.3,
-    'Television',
-    'A girl on the screen is doing an impression of the newsreader. It is very good. The newsreader has noticed.',
+    copy('places.copycatTelevisionName'),
+    copy('places.copycatTelevisionText'),
     { h: 1.9 },
   );
   return done(r, { x: -1.7, z: -0.9 }, m);
@@ -931,22 +932,22 @@ export function mrPsychic() {
     2.5,
     1.6,
     -0.7,
-    'Kadabra’s spoon turns slowly in the air between you. Its eyes are closed. It is still watching.',
+    copy('places.mrPsychicKadabra'),
   );
   r.use(
-    'Look into the ball',
+    copy('places.mrPsychicBallOfGlassPrompt'),
     0,
     0.6,
-    'Ball of glass',
-    'In the ball: a small figure in a red cap, looking into a ball.',
+    copy('places.mrPsychicBallOfGlassName'),
+    copy('places.mrPsychicBallOfGlassText'),
     { reach: 1.5, h: 1.3 },
   );
   r.use(
-    'Look at the books',
+    copy('places.mrPsychicBookcasePrompt'),
     -3.9,
     north + 0.23,
-    'Bookcase',
-    '“Bending Spoons for Beginners.” “What Your Abra is Dreaming.” “You Were Going to Pick This One Up.”',
+    copy('places.mrPsychicBookcaseName'),
+    copy('places.mrPsychicBookcaseText'),
     { h: 2.2 },
   );
   plant(r, -4.4, 3.8, { kind: 'broad', s: 0.9, pot: '#8a68d6' });
@@ -1027,27 +1028,27 @@ export function warden() {
   });
   plant(r, -4.4, 3.8, { kind: 'palm', s: 1.0, pot: '#8fae84' });
   r.use(
-    'Look at the stand',
+    copy('places.wardenVelvetStandPrompt'),
     0.2,
     -1.3,
-    'Velvet stand',
-    'A velvet stand under glass, shaped for a set of teeth. Empty. A card: “Lost in the zone. A reward for their return.”',
+    copy('places.wardenVelvetStandName'),
+    copy('places.wardenVelvetStandText'),
     { reach: 1.4, h: 1.7 },
   );
   r.use(
-    'Look past the boulders',
+    copy('places.wardenBouldersPrompt'),
     3.3,
     -1.4,
-    'Boulders',
-    'Three boulders, each as big as an armchair. Behind them a Poké Ball glints. It would take real strength to shift them.',
+    copy('places.wardenBouldersName'),
+    copy('places.wardenBouldersText'),
     { reach: 2.0, h: 1.6 },
   );
   r.use(
-    'Look at the map',
+    copy('places.wardenSafariMapPrompt'),
     -1.6,
     north,
-    'Map of the Safari Zone',
-    'His own map, with pins where the herds were last seen and one red pin marked: “Teeth?”',
+    copy('places.wardenSafariMapName'),
+    copy('places.wardenSafariMapText'),
     { reach: 2.0, h: 3.1 },
   );
   pool(r, -0.6, 0.4, 2.6, '#fff3d6', 0.08);
@@ -1185,7 +1186,7 @@ export function guru(b) {
     2.6,
     1.5,
     0.8,
-    'Magikarp goes round the tub, and round, and now and then tries the side to see whether it has changed.',
+    copy('places.guruMagikarp'),
   );
   r.cast.at(-1).supportY = 0.105; // size staging: lower fins inside the tub, above its inner base
   table(r, -2.4, 0.9, 1.6, 0.9, 0.72, { top: WOOD, leg: WOOD_DARK, cr: 0.1 });
@@ -1210,35 +1211,35 @@ export function guru(b) {
   r.blot(-4.4, 2.95, 0.3, { a: 0.24 });
   plant(r, 4.4, 3.8, { kind: 'broad', s: 0.9, pot: wall.dado });
   r.use(
-    'Look at the rods',
+    copy('places.guruRodsPrompt'),
     -3.3,
     north + 0.14,
-    'Rods',
-    'Five rods, oldest on the left. The oldest is mended with tape in four places and is plainly the favourite.',
+    copy('places.guruRodsName'),
+    copy('places.guruRodsText'),
     { reach: 1.5, h: 2.9 },
   );
   r.use(
-    'Look at the trophy',
+    copy('places.guruTrophyPrompt'),
     0.2,
     north,
-    'The one that did not get away',
-    'A Magikarp on a board, painted a prouder orange than any Magikarp has ever been. The plate reads: “Seven pounds. Honestly.”',
+    copy('places.guruTrophyName'),
+    copy('places.guruTrophyText'),
     { reach: 1.9, h: 3.0 },
   );
   r.use(
-    'Look in the tank',
+    copy('places.guruTankPrompt'),
     3.2,
     north + 0.4,
-    'Tank',
-    'Two Goldeen and something white go round a plastic castle. The white one keeps the others in order.',
+    copy('places.guruTankName'),
+    copy('places.guruTankText'),
     { reach: 1.5, h: 1.8 },
   );
   r.use(
-    'Look at the tackle',
+    copy('places.guruTackleBoxPrompt'),
     -2.4,
     0.9,
-    'Tackle box',
-    'Floats like little Poké Balls, hooks without barbs, and a note: “Be patient. They are.”',
+    copy('places.guruTackleBoxName'),
+    copy('places.guruTackleBoxText'),
     { reach: 1.5, h: 1.3 },
   );
   pool(r, 0.4, 0.2, 2.6, '#eaf6ff', 0.08);
@@ -1269,10 +1270,10 @@ function mansionUpstairs(n) {
     gap: '#9a6c3e',
   });
   stairwell(r, -hw, -4.3, north, -2.0, 4.2, wall, -1, { down: true, to: n - 1 });
-  r.stairs('Go downstairs', -5.15, -1.8, n - 1, [5.15, -1.2], { h: 2.6 });
+  r.stairs(copy('places.mansionUpstairsStairsDownPrompt'), -5.15, -1.8, n - 1, [5.15, -1.2], { h: 2.6 });
   if (n === 2) {
     stairwell(r, 4.3, hw, north, -2.0, 4.2, wall, 1, { to: 3 });
-    r.stairs('Go up to the roof', 5.15, -1.8, 3, [-5.15, -1.2], { h: 2.6 });
+    r.stairs(copy('places.mansionUpstairsStairsRoofPrompt'), 5.15, -1.8, 3, [-5.15, -1.2], { h: 2.6 });
     // four desks, a wall of sketches, a shelf of cartridges
     for (const x of [-2.2, 0.6]) {
       desk(r, x, north + 0.75, { dex: false });
@@ -1309,7 +1310,7 @@ function mansionUpstairs(n) {
       -2.2,
       north + 1.55,
       PI,
-      'I am the one who taught every Pokémon in Kanto to stand still while you look at it. It took longer than the battles.',
+      copy('places.mansionUpstairsProgrammer'),
     );
     r.company(
       'Artist',
@@ -1317,7 +1318,7 @@ function mansionUpstairs(n) {
       0.6,
       north + 1.55,
       PI,
-      'I drew you, you know. The cap took four tries. Pikachu took one: Pikachu knows what it looks like.',
+      copy('places.mansionUpstairsArtist'),
     );
     r.company(
       'Writer',
@@ -1325,7 +1326,7 @@ function mansionUpstairs(n) {
       -1.8,
       2.1,
       0,
-      'I write what people say. I am doing it now. …This is a strange job.',
+      copy('places.mansionUpstairsWriter'),
     );
     r.company(
       'Game designer',
@@ -1333,14 +1334,14 @@ function mansionUpstairs(n) {
       1.8,
       2.1,
       0,
-      'Fill your Pokédex, every page of it, and come back: I have a certificate here with a space for your name. Do not give up at a hundred and fifty.',
+      copy('places.mansionUpstairsGameDesigner'),
     );
     r.use(
-      'Look at the sketches',
+      copy('places.mansionUpstairsSketchesPrompt'),
       2.9,
       north,
-      'Sketches',
-      'Round ones, pointed ones, one that is mostly tail. Under the yellow one somebody has written: “this one stays out of the ball”.',
+      copy('places.mansionUpstairsSketchesName'),
+      copy('places.mansionUpstairsSketchesText'),
       { reach: 1.8, h: 3.4 },
     );
   } else {
@@ -1363,19 +1364,19 @@ function mansionUpstairs(n) {
     plant(r, -5.3, 3.8, { kind: 'broad', s: 1.0, pot: WHITE, band: GOLD });
     plant(r, 5.3, 3.8, { kind: 'flower', s: 1.0, pot: WHITE });
     r.use(
-      'Look at the Poké Ball',
+      copy('places.mansionUpstairsEeveeBallPrompt'),
       0,
       0.2,
-      'A Poké Ball',
-      'It rocks once when you come near. The note beside it: “Eevee. It could become almost anything. Whoever takes it should not be in a hurry to decide.”',
+      copy('places.mansionUpstairsEeveeBallName'),
+      copy('places.mansionUpstairsEeveeBallText'),
       { reach: 1.5, h: 1.6 },
     );
     r.use(
-      'Look out of the window',
+      copy('places.mansionUpstairsRooftopsPrompt'),
       1.8,
       north,
-      'Rooftops',
-      'Celadon from the highest room in town. On the roof of the Department Store a girl is drinking lemonade.',
+      copy('places.mansionUpstairsRooftopsName'),
+      copy('places.mansionUpstairsRooftopsText'),
       { reach: 1.7, h: 3.5 },
     );
   }
