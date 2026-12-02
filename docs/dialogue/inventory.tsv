@@ -8,7 +8,7 @@ bag/map	system	line	Town Map	Key item description	src/ui/roster.js:170	667d1989e
 bag/parcel	system	line	Oak’s Parcel	Key item description	src/ui/roster.js:175	6a5192786c522a6d859a84115dba9e24a2272dd236e0a23b29ec91d5d2ab9024
 bag/scope	system	line	Silph Scope	Key item description	src/ui/roster.js:188	ff55049f955f0cd673d35b1b5c87efb4d7f8ca3e19de78d7b826d5ca59d104b7
 bag/ticket	system	line	S.S. Ticket	Key item description	src/ui/roster.js:184	d424fcdea85b57341832d6888b84840bf75e677fa4cb11f97481b8c29e3e6b4a
-binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:15	df0882835eee1b896a9b8a3e6586ae9ce5a1daab435b045897966d5532719617
+binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:16	e7487eac71881a6a73246365990b051483b869dcd7709ec69fec9e4245bbd3f6
 binding/core/battle/victory	system	binding	Router	victory · code governing delivery	src/core/battle.js:391	6a031767fddfa0d5e5679986fc8969fff37177d5b0cb1f23e48c66e1f71a1b03
 binding/core/game/gift	system	binding	Router	gift · code governing delivery	src/core/game.js:150	5d864a25380cffaebc06f48c8142ed44308dbecda02864c36d616a819fbc13ab
 binding/core/game/interact	system	binding	Router	interact · code governing delivery	src/core/game.js:210	d93f09c44834311cb178223e566dd3072a1ac46a393193f71c01d27bea6d7759
@@ -48,14 +48,14 @@ celadon/lift/locked	system	line	Lift panel	Game Corner / Hideout · lift/locked	
 celadon/poster/guarded	system	line	Game Corner poster	Game Corner / Hideout · poster/guarded	src/hideout.js:94	87bdf5a4e195d0e4d36765c87e2722606851ce726cbf927d8e8352623bf2da80
 celadon/poster/switch	system	line	Game Corner poster	Game Corner / Hideout · poster/switch	src/hideout.js:102	d29685101a9a5e7873caedab93c0e45b7a09aa5a4130e90b4d59ca6294f93cfe
 celadon/scope/pickup	system	line	Silph Scope	Game Corner / Hideout · scope/pickup	src/hideout.js:110	50df24545e7b69d735150765cb475740762b6e894d78af1c8ea39354d97d75ff
-center/status/done-0	system	line	Center treatment	Treatment status · done	src/center/visit.js:51	8b1c0926f99d305f3f07a3b22e5b989ff162eb7711e4afc0653d593547e3f927
-center/status/done-1	system	line	Center treatment	Treatment status · done	src/center/visit.js:51	992ba0edd067fd4a55488b334d37730080ee532dab099ab319ab5e7715456bce
-center/status/handoff	system	line	Center treatment	Treatment status · handoff	src/center/visit.js:46	dc47ae7b1ee274a0a2017ea84641aa427b753e209eeeb069cce0ecfa6d24fbbd
-center/status/handover	system	line	Center treatment	Treatment status · handover	src/center/visit.js:50	5b9e61ffe66d1ed6f5e2963a8a68f63d9353b0b6f811fd30d0cf5ab80185b650
-center/status/loading	system	line	Center treatment	Treatment status · loading	src/center/visit.js:47	6c43320bd136d05423558dc32f6a3aafde30eb4862bad82b464ee8303529414a
-center/status/offer	system	line	Center treatment	Treatment status · offer	src/center/visit.js:45	4ff3ca9cfe3e58b4e4faa88a30f4b092d987bbcf31113604f09feff387133ee8
-center/status/returning	system	line	Center treatment	Treatment status · returning	src/center/visit.js:49	12fa0b426bb07ee1a29479283d479fa642d57a387de33daf69c3bc4a00a1d83c
-center/status/treating	system	line	Center treatment	Treatment status · treating	src/center/visit.js:48	5e24a675ddf9c1f7ff351164f0ea116b617b52bf46c189e1e5c5e47de930a9d1
+center/status/done-0	system	line	Center treatment	Treatment status · done	src/center/visit.js:61	8b1c0926f99d305f3f07a3b22e5b989ff162eb7711e4afc0653d593547e3f927
+center/status/done-1	system	line	Center treatment	Treatment status · done	src/center/visit.js:61	992ba0edd067fd4a55488b334d37730080ee532dab099ab319ab5e7715456bce
+center/status/handoff	system	line	Center treatment	Treatment status · handoff	src/center/visit.js:56	dc47ae7b1ee274a0a2017ea84641aa427b753e209eeeb069cce0ecfa6d24fbbd
+center/status/handover	system	line	Center treatment	Treatment status · handover	src/center/visit.js:60	5b9e61ffe66d1ed6f5e2963a8a68f63d9353b0b6f811fd30d0cf5ab80185b650
+center/status/loading	system	line	Center treatment	Treatment status · loading	src/center/visit.js:57	6c43320bd136d05423558dc32f6a3aafde30eb4862bad82b464ee8303529414a
+center/status/offer	system	line	Center treatment	Treatment status · offer	src/center/visit.js:55	4ff3ca9cfe3e58b4e4faa88a30f4b092d987bbcf31113604f09feff387133ee8
+center/status/returning	system	line	Center treatment	Treatment status · returning	src/center/visit.js:59	12fa0b426bb07ee1a29479283d479fa642d57a387de33daf69c3bc4a00a1d83c
+center/status/treating	system	line	Center treatment	Treatment status · treating	src/center/visit.js:58	5e24a675ddf9c1f7ff351164f0ea116b617b52bf46c189e1e5c5e47de930a9d1
 counter/daycare-greeting	narrative	sample	Day Care keeper	daycare panel · first page	src/ui/daycare.js:72	a9f199afb4ad114d2e1c6c04ee227fe5674c7cbbae2e14f8b752c473d0d76d75
 counter/shop-greeting	narrative	sample	Mart clerk	shop panel · first page	src/ui/pages.js:131	f9304273a6ae14f5680ff5a6360a57012e7d7a394b2a05238eeb8236d9fbb349
 counter/shop-stock	narrative	sample	Mart clerk	shop panel · stock	src/ui/pages.js:133	e373eaee6e37d5ff3f040b32da892b1cfd1b74f269d93889cee5d2e4e8104648
