@@ -10,6 +10,7 @@
     "pokemonEtched": "POKEMON",
     "pokemonCenter": "$t(names:terms.pokemon) Center",
     "pokeMart": "Poké Mart",
+    "pokeDollars": "Poké Dollars",
     "rocket": "Rocket",
     "teamRocket": "Team $t(names:terms.rocket)",
     "kanto": "Kanto",
