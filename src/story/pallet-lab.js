@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { copy } from '../locales/story/index.js';
 
 export function starterBall() {
   const g = new T.Group();
@@ -35,7 +36,7 @@ export function dressLab(cached, flags) {
         : {
             ...s,
             prompt:
-              p === 'table' ? 'Take the Poké Ball on the table' : 'Look at the research table',
+              p === 'table' ? copy('palletLab.tablePromptTake') : copy('palletLab.tablePromptLook'),
           },
     ),
   };

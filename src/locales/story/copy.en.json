@@ -1,6 +1,24 @@
 {
   "lavender": {
-    "fujiEscort": "$t(names:species.cubone)’s mother can rest now. Come down to my house with me."
+    "fujiEscort": "$t(names:species.cubone)’s mother can rest now. Come down to my house with me.",
+    "ghostBarsStairs": "A ghost bars the stairs. Without a $t(names:items.silphScope), you can’t identify it.",
+    "ghostRevealed": "The $t(names:items.silphScope) reveals the ghost of $t(names:species.cubone)’s mother: $t(names:species.marowak)!",
+    "fujiStillAtTower": "$t(names:people.mrFuji) is still at $t(names:places.pokemonTower).",
+    "keepFluteClose": "Keep your $t(names:items.pokeFlute) close. Its call can wake a sleeping $t(names:species.snorlax).",
+    "takeFlute": "Take this $t(names:items.pokeFlute). Play it beside a sleeping $t(names:terms.pokemon) to wake it.",
+    "finishBattleFirst": "Finish this battle first.",
+    "noFlute": "There’s no $t(names:items.pokeFlute) in your Bag.",
+    "fluteNothingStirs": "You play a few notes. Nothing stirs.",
+    "fluteWakesSnorlax": "The $t(names:items.pokeFlute) sounds. $t(names:species.snorlax) opens its eyes and rises!",
+    "purifiedZoneSpeaker": "Purified zone",
+    "wardRestored": "The ward restored your party’s health, move PP and status.",
+    "wardRestoredUnsaved": "Your party recovered, but this visit could not be saved.",
+    "mournersRemember": "The mourners come here to remember. The east stairs lead to the next floor.",
+    "wardQuiet": "It is quiet inside the ward.",
+    "ghostGuardsStair": "The ghost still guards the last stair. Return to the floor below.",
+    "giftNotSaved": "The gift could not be saved. Speak to me again when saving is available.",
+    "fujiInBack": "$t(names:people.mrFuji) is in the back with the $t(names:terms.pokemon).",
+    "fujiAtTower": "$t(names:people.mrFuji) went to $t(names:places.pokemonTower). We’re looking after his $t(names:terms.pokemon)."
   },
   "expeditions": {
     "fossilHelixHint": "Between the two stone arches, look on the north lip of the path, east of $t(names:people.jessie) and $t(names:people.james).",
@@ -131,5 +149,60 @@
     "lastNorthAfter": "Let her rest.",
     "lastEast": "A shape passed between us.",
     "lastEastAfter": "I won’t follow it."
+  },
+  "palletPlay": {
+    "oakEscort": "My grandson got here before us. See that ball on the table beside me? Go over and pick it up.",
+    "blueBlocksDoor": "$t(names:people.blue) steps between you and the door. {{start}}",
+    "bedroomToast": "$t(names:places.palletTown). The stairs are in the far right corner of your bedroom.",
+    "noPokemonForWoods": "The road starts north of the houses. You have no $t(names:terms.pokemon) to take into the woods.",
+    "redsPcSpeaker": "$t(names:people.red)’s $t(names:terms.pc)",
+    "potionFromStorage": "One $t(names:items.potion) was in item storage. You put it in your bag.",
+    "momOakCameBy": "$t(names:people.professorOak) came by looking for you. He might still be in town.",
+    "consoleSpeaker": "Console",
+    "basketSpeaker": "Basket",
+    "consolePaused": "The game is paused. You leave the controller by the TV.",
+    "basketBlanket": "There is a folded blanket inside.",
+    "blueTakesBall": "I got to it first! The ball clicks shut in $t(names:people.blue)’s hand. $t(names:species.eevee) is his partner now.",
+    "researchTableSpeaker": "Research table",
+    "tableNotYours": "A single $t(names:terms.pokeBall) sits in its cradle. It isn’t yours to take.",
+    "tableBallTaken": "$t(names:people.blue) has already taken the ball.",
+    "oakGivesPikachu": "Here. This is the $t(names:species.pikachu) I caught in the grass. I’d like you to be its trainer. You received $t(names:species.pikachu), Lv. 5.",
+    "oakTableBeside": "The table is beside me.",
+    "blueNoGrandpa": "Still no sign of Grandpa.",
+    "blueWonders": "I wonder which $t(names:terms.pokemon) is in there.",
+    "blueTakingEevee": "I’m taking $t(names:species.eevee) with me."
+  },
+  "hideout": {
+    "saveFailed": "The change could not be saved. Try again.",
+    "rocketKeyTaken": "You took the key.",
+    "rocketKeyDropped": "My key! It’s on the floor.",
+    "posterSpeaker": "$t(names:places.gameCorner) poster",
+    "posterGuarded": "The $t(names:terms.rocket) is guarding this poster.",
+    "switchOn": "The switch is on. The stairway to the right is open.",
+    "switchPressed": "You press the switch. A stairway opens to the right.",
+    "pickedUpLiftKey": "You picked up the $t(names:items.liftKey).",
+    "storeroomSpeaker": "Storeroom",
+    "storeroomEmpty": "There is nothing to pick up here.",
+    "pickedUpSilphScope": "You picked up the $t(names:items.silphScope).",
+    "officeSpeaker": "Office",
+    "officeEmpty": "There is nothing to pick up here.",
+    "liftPanelSpeaker": "Lift panel",
+    "liftNeedsKey": "The controls need a $t(names:items.liftKey). The door still opens.",
+    "officeWingClosed": "The office wing is closed.",
+    "hiddenStairwaySpeaker": "Hidden stairway",
+    "returnToPoster": "Return to the $t(names:places.gameCorner) and check its guarded poster."
+  },
+  "pallet": {
+    "grassGoal": "Walk to the tall grass at the north edge of $t(names:places.palletTown).",
+    "catchGoal": "Watch $t(names:people.professorOak) at the grass, then go with him to his laboratory.",
+    "tableGoal": "In $t(names:people.oak)’s laboratory, examine the $t(names:terms.pokeBall) on the table to his right.",
+    "giftGoal": "$t(names:people.blue) took $t(names:species.eevee). Speak to $t(names:people.professorOak) for your first partner.",
+    "duelGoal": "Head for the laboratory door with $t(names:species.pikachu). $t(names:people.blue) is waiting to challenge you.",
+    "duelWon": "$t(names:people.blue) pockets $t(names:species.eevee)’s ball and leaves the lab. $t(names:species.pikachu) pushes out of its $t(names:terms.pokeBall). $t(names:people.oak) watches it settle at your heels. It will walk with you.",
+    "duelLost": "$t(names:people.blue) wins the match and leaves the lab. $t(names:species.pikachu) pushes out of its $t(names:terms.pokeBall). $t(names:people.oak) watches it settle at your heels. It will walk with you."
+  },
+  "palletLab": {
+    "tablePromptTake": "Take the $t(names:terms.pokeBall) on the table",
+    "tablePromptLook": "Look at the research table"
   }
 }

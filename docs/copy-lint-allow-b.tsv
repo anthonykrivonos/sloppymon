@@ -14,3 +14,8 @@ src/story/tower-plan.js	decl	towerNames	floor names that src/interiors/tower-upp
 src/interiors/tower-upper.js	text	Pokémon Tower · ${…}F · ${…}	builds the registered room-label IDs Pokémon Tower · 2F…7F · … (names:places.pokemonTower2fRivalsGallery…7fSummitMemorial); shown through placeName
 src/interiors/hideout-wings.js	decl	label	floor parts of the registered room-label IDs Rocket Hideout · B4F · West storeroom / East office / Lift (names:places.rocketHideoutB4fWestStoreroom, …EastOffice, …Lift); shown through placeName
 src/interiors/hideout-wings.js	text	Rocket Hideout ·	prefix of the same registered room-label IDs (names:places.rocketHideout…); shown through placeName
+src/story/pallet-play.js	text	Console	compared with v.name: the spot name is an identifier that src/interiors/upstairs.js keeps as a literal (the speaker shown is story:palletPlay.consoleSpeaker)
+src/story/pallet-play.js	text	Pikachu’s basket	compared with v.name: the spot name is an identifier that src/interiors/upstairs.js keeps as a literal (the speaker shown is story:palletPlay.basketSpeaker)
+src/cast/wardrobe.js	decl	uniformLabel	wardrobe cut descriptions for QA: read only by cutLabel, which nothing in the game calls, so a player never sees them
+src/cast/wardrobe.js	decl	cutLabel	wardrobe cut descriptions for QA: cutLabel is exported but called nowhere in src, so a player never sees them
+src/setpieces.js	text	Gym	builds the registered place IDs <Town> Gym (names:places.pewterGym…) from the town ID; lettered through displayName

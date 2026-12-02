@@ -2,6 +2,7 @@ import { buildings } from '../atlas.js';
 import { interact } from '../core/game.js';
 import { palletGoal, palletPending, receivePartner, takeTableBall } from './pallet.js';
 import { personName, placeName } from '../locales/names/index.js';
+import { copy } from '../locales/story/index.js';
 
 // The ordinary walk, visible field action, trainer battle and save envelope do the work.
 // The bridge owns no second copy of scene state; resume uses the same transitions as play.
@@ -20,19 +21,19 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
     persist();
     say(
       personName('Professor Oak'),
-      'My grandson got here before us. See that ball on the table beside me? Go over and pick it up.',
+      copy('palletPlay.oakEscort'),
     );
   }
   function challenge() {
     const r = interact(game(), 'pallet-duel');
-    if (r.started) battle(`Blue steps between you and the door. ${r.text}`);
+    if (r.started) battle(copy('palletPlay.blueBlocksDoor', { start: r.text }));
     return !!r.started;
   }
   return {
     resume(fresh) {
       if (fresh) {
         setRoom(house, 2, { x: 0.6, z: -0.68 });
-        toast('Pallet Town. The stairs are in the far right corner of your bedroom.');
+        toast(copy('palletPlay.bedroomToast'));
       } else if (stage() === 'catch') capture(escort);
       // Missing room in an otherwise intact pre-battle save must never strand the player.
       else if (['table', 'gift', 'duel'].includes(stage()) && room()?.id !== lab.id) {
@@ -56,7 +57,7 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
         at.z = z;
         say(
           placeName('Pallet Town'),
-          'The road starts north of the houses. You have no Pokémon to take into the woods.',
+          copy('palletPlay.noPokemonForWoods'),
         );
         return true;
       }
@@ -76,11 +77,11 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
         g.flags.palletPotion = true;
         g.bag.potions++;
         persist();
-        say('Red’s PC', 'One Potion was in item storage. You put it in your bag.');
+        say(copy('palletPlay.redsPcSpeaker'), copy('palletPlay.potionFromStorage'));
         return true;
       }
       if (b?.id === house.id && p === 'grass' && kind === 'service') {
-        say(personName('Mom'), 'Professor Oak came by looking for you. He might still be in town.');
+        say(personName('Mom'), copy('palletPlay.momOakCameBy'));
         return true;
       }
       if (
@@ -90,10 +91,10 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
         ['Console', 'Pikachu’s basket'].includes(v.name)
       ) {
         say(
-          v.name === 'Console' ? 'Console' : 'Basket',
+          v.name === 'Console' ? copy('palletPlay.consoleSpeaker') : copy('palletPlay.basketSpeaker'),
           v.name === 'Console'
-            ? 'The game is paused. You leave the controller by the TV.'
-            : 'There is a folded blanket inside.',
+            ? copy('palletPlay.consolePaused')
+            : copy('palletPlay.basketBlanket'),
         );
         return true;
       }
@@ -105,14 +106,14 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
           persist();
           say(
             personName('Blue'),
-            'I got to it first! The ball clicks shut in Blue’s hand. Eevee is his partner now.',
+            copy('palletPlay.blueTakesBall'),
           );
         } else
           say(
-            'Research table',
+            copy('palletPlay.researchTableSpeaker'),
             p === 'grass'
-              ? 'A single Poké Ball sits in its cradle. It isn’t yours to take.'
-              : 'Blue has already taken the ball.',
+              ? copy('palletPlay.tableNotYours')
+              : copy('palletPlay.tableBallTaken'),
           );
         return true;
       }
@@ -123,19 +124,19 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
           persist();
           say(
             personName('Professor Oak'),
-            'Here. This is the Pikachu I caught in the grass. I’d like you to be its trainer. You received Pikachu, Lv. 5.',
+            copy('palletPlay.oakGivesPikachu'),
           );
-        } else say(personName('Professor Oak'), palletGoal[p]?.[1] || 'The table is beside me.');
+        } else say(personName('Professor Oak'), palletGoal[p]?.[1] || copy('palletPlay.oakTableBeside'));
         return true;
       }
       if (kind === 'company' && v.role === 'blue') {
         say(
           personName('Blue'),
           p === 'grass'
-            ? 'Still no sign of Grandpa.'
+            ? copy('palletPlay.blueNoGrandpa')
             : p === 'table'
-              ? 'I wonder which Pokémon is in there.'
-              : 'I’m taking Eevee with me.',
+              ? copy('palletPlay.blueWonders')
+              : copy('palletPlay.blueTakingEevee'),
         );
         return true;
       }

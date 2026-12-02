@@ -2,6 +2,7 @@ import { interact } from './core/game.js';
 import { landing } from './spinners/board.js';
 import { hideoutVisible, hideoutOpen, posterClear } from './core/hideout.js';
 import { itemName, personName } from './locales/names/index.js';
+import { copy } from './locales/story/index.js';
 
 // Internal floor numbers preserve the old saved arcade (1) and cellar (2). The two B4F
 // wings are disconnected, as in Yellow: stairs to the key, lift to Giovanni.
@@ -51,7 +52,7 @@ export function bindHideout({
     if (!save()) {
       if (had) record[key] = before;
       else delete record[key];
-      say(label, 'The change could not be saved. Try again.');
+      say(label, copy('hideout.saveFailed'));
       return;
     }
     refresh();
@@ -81,7 +82,7 @@ export function bindHideout({
         if (n === 1 && v.id === 'hideout:guard') engage('corner-poster-rocket', v);
         else if (n === 5 && v.hideoutFight === 'hideout-key-rocket') {
           if (g.flags.keyGuard)
-            say(personName('Rocket'), g.flags.liftKey ? 'You took the key.' : 'My key! It’s on the floor.');
+            say(personName('Rocket'), g.flags.liftKey ? copy('hideout.rocketKeyTaken') : copy('hideout.rocketKeyDropped'));
           else engage(v.hideoutFight, v);
         } else if (n === 6 && ['hideout-pair', 'hideout-giovanni'].includes(v.hideoutFight))
           engage(v.hideoutFight, v);
@@ -90,24 +91,24 @@ export function bindHideout({
       }
       if (kind !== 'spot') return false;
       if (n === 1 && v.action === 'hideout-switch') {
-        if (!posterClear(g)) say('Game Corner poster', 'The Rocket is guarding this poster.');
+        if (!posterClear(g)) say(copy('hideout.posterSpeaker'), copy('hideout.posterGuarded'));
         else if (hideoutOpen(g))
-          say('Game Corner poster', 'The switch is on. The stairway to the right is open.');
+          say(copy('hideout.posterSpeaker'), copy('hideout.switchOn'));
         else
           take(
             g.flags,
             'hideoutOpen',
-            'Game Corner poster',
-            'You press the switch. A stairway opens to the right.',
+            copy('hideout.posterSpeaker'),
+            copy('hideout.switchPressed'),
           );
       } else if (n === 5 && v.action === 'hideout-key') {
         if (hideoutVisible(g, f, 'key-drop'))
-          take(g.flags, 'liftKey', itemName('lift-key'), 'You picked up the Lift Key.', true);
-        else say('Storeroom', 'There is nothing to pick up here.');
+          take(g.flags, 'liftKey', itemName('lift-key'), copy('hideout.pickedUpLiftKey'), true);
+        else say(copy('hideout.storeroomSpeaker'), copy('hideout.storeroomEmpty'));
       } else if (n === 6 && v.action === 'hideout-scope') {
         if (hideoutVisible(g, f, 'scope-drop'))
-          take(f, 'silphScope', itemName('scope'), 'You picked up the Silph Scope.', true);
-        else say('Office', 'There is nothing to pick up here.');
+          take(f, 'silphScope', itemName('scope'), copy('hideout.pickedUpSilphScope'), true);
+        else say(copy('hideout.officeSpeaker'), copy('hideout.officeEmpty'));
       } else if (n === 7 && v.action === 'lift-back') {
         const from = f.hideoutLiftFrom,
           stop = Object.hasOwn(liftStops, from) && (from !== 6 || g.flags.liftKey) ? from : 2;
@@ -115,13 +116,13 @@ export function bindHideout({
         floorTo({ floor: stop, arrive: { x, z }, announce: true });
       } else if (v.action === 'floor') {
         if (n === 7 && !g.flags.liftKey)
-          say('Lift panel', 'The controls need a Lift Key. The door still opens.');
+          say(copy('hideout.liftPanelSpeaker'), copy('hideout.liftNeedsKey'));
         else if (n === 7 && v.floor === 6 && !hideoutOpen(g))
-          say('Lift panel', 'The office wing is closed.');
+          say(copy('hideout.liftPanelSpeaker'), copy('hideout.officeWingClosed'));
         // A migrated/partial indoor packet must be able to retreat. This allows only
         // stairs leading back, never the B4F objective, an item, or a spinner completion.
         else if (!hideoutOpen(g) && n !== 7 && v.floor !== n-1 && !(n===6 && v.floor===7))
-          say('Hidden stairway', 'Return to the Game Corner and check its guarded poster.');
+          say(copy('hideout.hiddenStairwaySpeaker'), copy('hideout.returnToPoster'));
         else {
           if (v.floor === 7 && Object.hasOwn(liftStops, n)) f.hideoutLiftFrom = n;
           return false;

@@ -17,37 +17,37 @@ export function readLavenderLegacy(game, oldField) {
 export function towerStair(game, field) {
   if (game.flags.towerSpirit) return null;
   if (!field.silphScope)
-    return message('A ghost bars the stairs. Without a Silph Scope, you can’t identify it.');
+    return message(copy('lavender.ghostBarsStairs'));
   const r = startBattle(game, ghostId, [createMonster('Marowak', 30)]);
   if (r.started) {
-    r.text = 'The Silph Scope reveals the ghost of Cubone’s mother: Marowak!';
+    r.text = copy('lavender.ghostRevealed');
     game.battle.log = [r.text];
   }
   return r;
 }
 export function homeGift(game) {
-  if (game.battle || !game.flags.fujiHome) return message('Mr. Fuji is still at Pokémon Tower.');
+  if (game.battle || !game.flags.fujiHome) return message(copy('lavender.fujiStillAtTower'));
   if (game.flags.flute)
-    return message('Keep your Poké Flute close. Its call can wake a sleeping Snorlax.');
+    return message(copy('lavender.keepFluteClose'));
   game.flags.flute = true;
-  return message('Take this Poké Flute. Play it beside a sleeping Pokémon to wake it.', {
+  return message(copy('lavender.takeFlute'), {
     ok: true,
     item: 'Poké Flute',
   });
 }
 export function fieldFlute(game, indoors = false) {
-  if (game.battle) return message('Finish this battle first.');
-  if (!game.flags.flute) return message('There’s no Poké Flute in your Bag.');
+  if (game.battle) return message(copy('lavender.finishBattleFirst'));
+  if (!game.flags.flute) return message(copy('lavender.noFlute'));
   const site =
     !indoors &&
     sleepers.find(
       (s) =>
         !game.flags[s.flag] && Math.hypot(game.player.x - s.x, game.player.z - s.z) < sleeperReach,
     );
-  if (!site) return message('You play a few notes. Nothing stirs.');
+  if (!site) return message(copy('lavender.fluteNothingStirs'));
   const r = startBattle(game, site.id, [createMonster('Snorlax', 30)]);
   if (r.started) {
-    r.text = 'The Poké Flute sounds. Snorlax opens its eyes and rises!';
+    r.text = copy('lavender.fluteWakesSnorlax');
     game.battle.log = [r.text];
   }
   return r;
@@ -97,10 +97,10 @@ export function bindLavender({
         const stored = save();
         sync();
         dialog(
-          'Purified zone',
+          copy('lavender.purifiedZoneSpeaker'),
           stored
-            ? 'The ward restored your party’s health, move PP and status.'
-            : 'Your party recovered, but this visit could not be saved.',
+            ? copy('lavender.wardRestored')
+            : copy('lavender.wardRestoredUnsaved'),
         );
       } else if (e.kind === 'spirit') show(towerStair(g, field()), placeName('Pokémon Tower'));
       else if (e.kind === 'pair') rockets();
@@ -113,7 +113,7 @@ export function bindLavender({
       if (id === 'tower' && floor === 1 && kind === 'service') {
         dialog(
           personName('Channeler'),
-          'The mourners come here to remember. The east stairs lead to the next floor.',
+          copy('lavender.mournersRemember'),
         );
       } else if (id === 'tower' && floor === 2 && kind === 'company' && v.castPerson === 'blue') {
         show(interact(g, towerRival), personName('Blue'), v);
@@ -135,7 +135,7 @@ export function bindLavender({
         pos &&
         purified(pos)
       ) {
-        dialog('Purified zone', 'It is quiet inside the ward.');
+        dialog(copy('lavender.purifiedZoneSpeaker'), copy('lavender.wardQuiet'));
       } else if (
         id === 'tower' &&
         floor === 6 &&
@@ -156,7 +156,7 @@ export function bindLavender({
         if (!g.flags.towerSpirit)
           dialog(
             placeName('Pokémon Tower'),
-            'The ghost still guards the last stair. Return to the floor below.',
+            copy('lavender.ghostGuardsStair'),
           );
         else if (!g.flags.towerRockets) rockets();
         else if (v.role === 'fuji' && !g.flags.fujiHome) {
@@ -169,7 +169,7 @@ export function bindLavender({
           g.flags.flute = false;
           dialog(
             personName('Mr. Fuji'),
-            'The gift could not be saved. Speak to me again when saving is available.',
+            copy('lavender.giftNotSaved'),
             v.obj,
           );
         } else {
@@ -181,8 +181,8 @@ export function bindLavender({
         dialog(
           personName('Volunteer'),
           g.flags.fujiHome
-            ? 'Mr. Fuji is in the back with the Pokémon.'
-            : 'Mr. Fuji went to Pokémon Tower. We’re looking after his Pokémon.',
+            ? copy('lavender.fujiInBack')
+            : copy('lavender.fujiAtTower'),
         );
       } else return false;
       return true;

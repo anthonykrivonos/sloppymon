@@ -1,6 +1,7 @@
 // New Game only. A v1 save without flags.pallet belongs to the previous opening.
 // Never infer a missing scene from badge count, a missing party member or a lost battle.
 import { createGame, createMonster, joinParty, rest } from '../core/state.js';
+import { copy } from '../locales/story/index.js';
 
 const beforeGift = ['grass', 'catch', 'table', 'gift'];
 export function newPalletJourney() {
@@ -36,11 +37,11 @@ export function validPalletParty(save) {
   );
 }
 export const palletGoal = {
-  grass: ['pallet-grass', 'Walk to the tall grass at the north edge of Pallet Town.'],
-  catch: ['pallet-grass', 'Watch Professor Oak at the grass, then go with him to his laboratory.'],
-  table: ['pallet-table', 'In Oak’s laboratory, examine the Poké Ball on the table to his right.'],
-  gift: ['oak', 'Blue took Eevee. Speak to Professor Oak for your first partner.'],
-  duel: ['blue', 'Head for the laboratory door with Pikachu. Blue is waiting to challenge you.'],
+  grass: ['pallet-grass', copy('pallet.grassGoal')],
+  catch: ['pallet-grass', copy('pallet.catchGoal')],
+  table: ['pallet-table', copy('pallet.tableGoal')],
+  gift: ['oak', copy('pallet.giftGoal')],
+  duel: ['blue', copy('pallet.duelGoal')],
 };
 export function takeTableBall(g) {
   if (g.flags.pallet !== 'table') return false;
@@ -60,5 +61,5 @@ export function finishPalletDuel(g, battle, won) {
   g.flags.blue = won;
   g.battle = null;
   rest(g);
-  return `${won ? 'Blue pockets Eevee’s ball' : 'Blue wins the match'} and leaves the lab. Pikachu pushes out of its Poké Ball. Oak watches it settle at your heels. It will walk with you.`;
+  return won ? copy('pallet.duelWon') : copy('pallet.duelLost');
 }
