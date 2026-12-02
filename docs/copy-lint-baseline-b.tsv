@@ -1,34 +1,4 @@
 file	count	text
-src/atlas.js	1	A city in bloom
-src/atlas.js	1	A sea breeze and a beginning.
-src/atlas.js	1	A volcanic ridge shelters the old mansion and Blaine’s island gym.
-src/atlas.js	1	An island of fire and fossils
-src/atlas.js	1	At the summit, every road in Kanto seems to have led here.
-src/atlas.js	1	Bells on the eastern wind
-src/atlas.js	1	Brock studies Rock types. The Mankey west of Viridian make excellent sparring partners.
-src/atlas.js	1	Evergreen crossroads
-src/atlas.js	1	Flower beds, a department store, and Erika’s garden sit west of Saffron.
-src/atlas.js	1	Fossils from Mt. Moon fill the museum. Brock trains just across the square.
-src/atlas.js	1	Green tiles and old cedars mark the gateway to the western forest.
-src/atlas.js	1	Kanto trail network
-src/atlas.js	1	Marsh grass gives way to the Safari Zone at the city’s north gate.
-src/atlas.js	1	Metapod barely moves, but look above you. Every Butterfree here once hung from one of these branches.
-src/atlas.js	1	North of the blue city, Nugget Bridge leads out to Bill’s cape.
-src/atlas.js	1	Only a handful of roofs stand between the laboratory and the sea.
-src/atlas.js	1	The boss wanted fossils. I had rather hoped for a picnic.
-src/atlas.js	1	The golden heart of Kanto
-src/atlas.js	1	The harbour lights shine on the southern sea. Lt. Surge keeps his gym nearby.
-src/atlas.js	1	The last ascent
-src/atlas.js	1	The safari marshes
-src/atlas.js	1	The southern sea
-src/atlas.js	1	The stone-grey city
-src/atlas.js	1	The sunset harbour
-src/atlas.js	1	The towers of Silph Co. rise above the crossroads of Kanto.
-src/atlas.js	1	Through the mountain
-src/atlas.js	1	Under an ancient canopy
-src/atlas.js	1	Visitors leave flowers at Pokémon Tower, high above the quiet town.
-src/atlas.js	1	Waterways under an open sky
-src/atlas.js	1	You can see the whole cape from here. Somewhere past that blue horizon, there are still Pokémon nobody has named.
 src/cast/wardrobe.js	1	fob and narrow placket
 src/cast/wardrobe.js	1	goggle cord and trunks trim
 src/cast/wardrobe.js	1	pleat and pen pocket
@@ -184,39 +154,6 @@ src/story/pallet.js	1	Head for the laboratory door with Pikachu. Blue is waiting
 src/story/pallet.js	1	In Oak’s laboratory, examine the Poké Ball on the table to his right.
 src/story/pallet.js	1	Walk to the tall grass at the north edge of Pallet Town.
 src/story/pallet.js	1	Watch Professor Oak at the grass, then go with him to his laboratory.
-src/story/tower-plan.js	1	A few steps into the light will help.
-src/story/tower-plan.js	1	A shape passed between us.
-src/story/tower-plan.js	1	Did I raise my voice? I’m sorry.
-src/story/tower-plan.js	1	Don’t take another step!
-src/story/tower-plan.js	1	For a moment I saw two of everything.
-src/story/tower-plan.js	1	I can hear the stairwell again.
-src/story/tower-plan.js	1	I can see them clearly now.
-src/story/tower-plan.js	1	I can’t look away.
-src/story/tower-plan.js	1	I remember coming up here now.
-src/story/tower-plan.js	1	I won’t follow it.
-src/story/tower-plan.js	1	It was coming from the south stair.
-src/story/tower-plan.js	1	Leave this place to us.
-src/story/tower-plan.js	1	Let her rest.
-src/story/tower-plan.js	1	Memorial hall
-src/story/tower-plan.js	1	My feet feel like my own again.
-src/story/tower-plan.js	1	Offering gallery
-src/story/tower-plan.js	1	Purified zone
-src/story/tower-plan.js	1	Rival’s gallery
-src/story/tower-plan.js	1	Rows of stone
-src/story/tower-plan.js	1	Someone called from the dark.
-src/story/tower-plan.js	1	Something brushed my sleeve.
-src/story/tower-plan.js	1	Stay away from the candles!
-src/story/tower-plan.js	1	Summit memorial
-src/story/tower-plan.js	1	Thank you. The shadow has gone.
-src/story/tower-plan.js	1	That bell wasn’t touched.
-src/story/tower-plan.js	1	The flowers are moving.
-src/story/tower-plan.js	1	The hall is quiet again.
-src/story/tower-plan.js	1	The last stair
-src/story/tower-plan.js	1	The mist is all around me.
-src/story/tower-plan.js	1	The stones won’t stop whispering.
-src/story/tower-plan.js	1	The ward in the middle is safe.
-src/story/tower-plan.js	1	There was a second shadow here.
-src/story/tower-plan.js	1	Who is there behind you?
 src/trail-survey.js	1	A few steps behind
 src/trail-survey.js	1	Into cover
 src/trail-survey.js	1	Near the Pallet end of Route 1, slow down at the verge. Give a curious resident space to follow.

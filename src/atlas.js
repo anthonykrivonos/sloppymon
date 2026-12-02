@@ -1,21 +1,22 @@
 // Kanto is one continuous metric space: north is -Z, east is +X.
 import * as townPlans from './towns.js';
 import { sleepers } from './core/lavender-sites.js';
+import { copy } from './locales/world/index.js';
 const { plans } = townPlans,
   wayfarers = townPlans.wayfarers || [];
 export const bounds = { minX: -128, maxX: 251, minZ: -134, maxZ: 248 };
 export const towns = [
-  ['pallet', 'Pallet Town', 0, 96, '#e9b87a', 'A sea breeze and a beginning.', 2.8],
-  ['viridian', 'Viridian City', -4, 33, '#82ab70', 'Evergreen crossroads', 3.8],
-  ['pewter', 'Pewter City', -6, -64, '#a4a9a0', 'The stone-grey city', 8.6],
-  ['cerulean', 'Cerulean City', 132, -73, '#74bfce', 'Waterways under an open sky', 5.1],
-  ['vermilion', 'Vermilion City', 142, 62, '#f0a071', 'The sunset harbour', 3.2],
-  ['celadon', 'Celadon City', 66, -6, '#95bf8e', 'A city in bloom', 5.3],
-  ['fuchsia', 'Fuchsia City', 69, 124, '#d798a8', 'The safari marshes', 3.4],
-  ['saffron', 'Saffron City', 140, -6, '#e9ba58', 'The golden heart of Kanto', 5.7],
-  ['lavender', 'Lavender Town', 216, -15, '#b49ac7', 'Bells on the eastern wind', 6.9],
-  ['cinnabar', 'Cinnabar Island', -5, 206, '#dc896d', 'An island of fire and fossils', 3.4],
-  ['indigo', 'Indigo Plateau', -91, -61, '#9894c4', 'The last ascent', 14.5],
+  ['pallet', 'Pallet Town', 0, 96, '#e9b87a', copy('atlas.palletSubtitle'), 2.8],
+  ['viridian', 'Viridian City', -4, 33, '#82ab70', copy('atlas.viridianSubtitle'), 3.8],
+  ['pewter', 'Pewter City', -6, -64, '#a4a9a0', copy('atlas.pewterSubtitle'), 8.6],
+  ['cerulean', 'Cerulean City', 132, -73, '#74bfce', copy('atlas.ceruleanSubtitle'), 5.1],
+  ['vermilion', 'Vermilion City', 142, 62, '#f0a071', copy('atlas.vermilionSubtitle'), 3.2],
+  ['celadon', 'Celadon City', 66, -6, '#95bf8e', copy('atlas.celadonSubtitle'), 5.3],
+  ['fuchsia', 'Fuchsia City', 69, 124, '#d798a8', copy('atlas.fuchsiaSubtitle'), 3.4],
+  ['saffron', 'Saffron City', 140, -6, '#e9ba58', copy('atlas.saffronSubtitle'), 5.7],
+  ['lavender', 'Lavender Town', 216, -15, '#b49ac7', copy('atlas.lavenderSubtitle'), 6.9],
+  ['cinnabar', 'Cinnabar Island', -5, 206, '#dc896d', copy('atlas.cinnabarSubtitle'), 3.4],
+  ['indigo', 'Indigo Plateau', -91, -61, '#9894c4', copy('atlas.indigoSubtitle'), 14.5],
 ].map(([id, name, x, z, color, subtitle, elevation]) => ({
   id,
   name,
@@ -563,12 +564,12 @@ export function placeAt(x, z) {
     id: r.name,
     name: r.name,
     subtitle: r.water
-      ? 'The southern sea'
+      ? copy('atlas.seaSubtitle')
       : r.biome === 'cave'
-        ? 'Through the mountain'
+        ? copy('atlas.caveSubtitle')
         : r.biome === 'forest'
-          ? 'Under an ancient canopy'
-          : 'Kanto trail network',
+          ? copy('atlas.forestSubtitle')
+          : copy('atlas.trailSubtitle'),
     biome: r.biome,
     town: null,
   };
@@ -683,7 +684,7 @@ npc(
   59,
   -88,
   -1.8,
-  'The boss wanted fossils. I had rather hoped for a picnic.',
+  copy('atlas.james'),
 );
 for (const { id, flag: sleepFlag, x, z } of sleepers)
   people.push({ id, sleepFlag, x, z, rot: 0.6, name: 'Sleeping Snorlax', role: 'snorlax', species: 'Snorlax', text: null });
@@ -694,7 +695,7 @@ npc(
   -0.9,
   -8.3,
   2.2,
-  'Metapod barely moves, but look above you. Every Butterfree here once hung from one of these branches.',
+  copy('atlas.forestTip'),
 );
 npc(
   'mount-tip',
@@ -703,7 +704,7 @@ npc(
   24,
   -60,
   -1.2,
-  'Brock studies Rock types. The Mankey west of Viridian make excellent sparring partners.',
+  copy('atlas.mountTip'),
 );
 npc(
   'cape',
@@ -712,7 +713,7 @@ npc(
   175,
   -107,
   -1,
-  'You can see the whole cape from here. Somewhere past that blue horizon, there are still Pokémon nobody has named.',
+  copy('atlas.cape'),
 );
 npc('blue-route22', 'Blue', 'blue', -41, 41.5, 0.8);
 npc('trainer-bugcatcher', 'Bug Catcher', 'bugcatcher', -7.3, -30.8, 1.1);
@@ -773,15 +774,15 @@ export function grassHabitat(x, z) {
   return noise(x * 0.13 + 5, z * 0.13 + 16) > 0.34;
 }
 export const townLore = {
-  pallet: 'Only a handful of roofs stand between the laboratory and the sea.',
-  viridian: 'Green tiles and old cedars mark the gateway to the western forest.',
-  pewter: 'Fossils from Mt. Moon fill the museum. Brock trains just across the square.',
-  cerulean: 'North of the blue city, Nugget Bridge leads out to Bill’s cape.',
-  vermilion: 'The harbour lights shine on the southern sea. Lt. Surge keeps his gym nearby.',
-  celadon: 'Flower beds, a department store, and Erika’s garden sit west of Saffron.',
-  fuchsia: 'Marsh grass gives way to the Safari Zone at the city’s north gate.',
-  saffron: 'The towers of Silph Co. rise above the crossroads of Kanto.',
-  lavender: 'Visitors leave flowers at Pokémon Tower, high above the quiet town.',
-  cinnabar: 'A volcanic ridge shelters the old mansion and Blaine’s island gym.',
-  indigo: 'At the summit, every road in Kanto seems to have led here.',
+  pallet: copy('atlas.palletLore'),
+  viridian: copy('atlas.viridianLore'),
+  pewter: copy('atlas.pewterLore'),
+  cerulean: copy('atlas.ceruleanLore'),
+  vermilion: copy('atlas.vermilionLore'),
+  celadon: copy('atlas.celadonLore'),
+  fuchsia: copy('atlas.fuchsiaLore'),
+  saffron: copy('atlas.saffronLore'),
+  lavender: copy('atlas.lavenderLore'),
+  cinnabar: copy('atlas.cinnabarLore'),
+  indigo: copy('atlas.indigoLore'),
 };
