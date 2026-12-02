@@ -5,6 +5,7 @@ import { shell, tiles, ink, dye, FLOOR } from './shell.js';
 import { doormat, pool } from './props.js';
 import { statues, badge, mark, guide } from './gymkit.js';
 import { fighters } from './trainers.js';
+import { copy } from '../locales/world/index.js';
 
 const WHO = fighters('gym-saffron');
 
@@ -117,7 +118,7 @@ export function gymSaffron() {
     base: '#9a86c9',
     gym: 'Saffron Gym',
     plate:
-      'Saffron City Pokémon Gym. Leader: Sabrina, the mistress of the mind. Winners so far: Blue.',
+      copy('gymSaffron.plate'),
     x: 1.62,
     z: 4.25,
   });
@@ -174,11 +175,11 @@ export function gymSaffron() {
   // a brass plate on the wall of the first chamber
   r.box(ink(GOLD), -X + 0.13, 0.5, 3.2, 0.03, 0.3, 0.7, { r: 0.01, m: 'gloss' });
   r.use(
-    'Read the plate',
+    copy('gymSaffron.wallPlatePrompt'),
     -X + 0.13,
     3.2,
     'Saffron Gym',
-    '“No door here opens to a hand. Step on a pad, and the room chooses you.”',
+    copy('gymSaffron.wallPlateText'),
     { reach: 1.3, h: 1.3 },
   );
 
@@ -229,7 +230,7 @@ export function gymSaffron() {
   // company: one trainer in three of the chambers; two of them give the way away
   guide(
     r,
-    'Hiya, champ in the making! Sabrina knows your next move before you make it. Her Pokémon have thin skins, though: hit hard and hit first. They do not care for bugs, either.',
+    copy('gymSaffron.guide'),
     -1.35,
     3.0,
   );

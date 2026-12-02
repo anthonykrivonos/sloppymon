@@ -133,5 +133,11 @@
     "trainingPostPrompt": "Look at the training post",
     "trainingPostName": "Training post",
     "trainingPostText": "Straw wound tight round a post. The target has been hit so often that the paint is gone from its middle."
+  },
+  "gymSaffron": {
+    "plate": "$t(names:places.saffronCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): $t(names:people.sabrina), the mistress of the mind. Winners so far: $t(names:people.blue).",
+    "wallPlatePrompt": "Read the plate",
+    "wallPlateText": "“No door here opens to a hand. Step on a pad, and the room chooses you.”",
+    "guide": "Hiya, champ in the making! $t(names:people.sabrina) knows your next move before you make it. Her $t(names:terms.pokemon) have thin skins, though: hit hard and hit first. They do not care for bugs, either."
   }
 }
