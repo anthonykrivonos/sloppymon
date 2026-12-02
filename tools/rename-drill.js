@@ -230,11 +230,16 @@ export function drill(flat = false) {
 }
 
 // ---- the suite on a renamed working tree -------------------------------------------------------
-const mustInclude = ['Pikachu', 'Geodude', 'Pewter', 'Pallet', 'Oak', 'Red', 'Blue', 'Brock', 'Misty', 'Kanto', 'Rocket', 'Potion', 'Tackle', 'Boulder'];
+// By entry, not by what it says today: Pikachu, Geodude, Pewter, Pallet, Oak, Red, Blue, Brock,
+// Misty, Kanto, Rocket, Potion, Tackle and Boulder as they were first called.
+const mustInclude = [
+  'species.pikachu', 'species.geodude', 'places.pewter', 'places.pallet', 'people.oak', 'people.red', 'people.blue',
+  'people.brock', 'people.misty', 'terms.kanto', 'terms.rocket', 'items.potion', 'moves.tackle', 'badges.boulder',
+];
 /** The 14 names a rename is sure to touch, and others spread evenly over the whole catalog. */
 export function pick(catalog, count = 40) {
   const all = plainNames(catalog),
-    chosen = new Set(mustInclude.map((value) => all.find(([, v]) => v === value)?.[0] ?? `(no plain value ${value})`));
+    chosen = new Set(mustInclude);
   for (let i = 0; chosen.size < count && i < all.length * 2; i++) chosen.add(all[Math.floor(((i * 37 + 11) % all.length))][0]);
   return chosen;
 }
