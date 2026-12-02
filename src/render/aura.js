@@ -9,11 +9,11 @@
 // call for a creature, whatever its number of joints), pushed out along its normals by a noise
 // that climbs through it and drawn from both sides: a thin light along the body's edge that is
 // gone a little way in, and outside its outline a bright line and a glow that wavers and is
-// eaten away where it ends. The body under it stays plain to see. And sprites, for all the auras in view together in one draw call: tongues
-// of fire that stand on the tops of its joints (its head, shoulders, back, a raised tail) and
-// move with them, motes, rings and a glow on the ground, arcs, embers. The graphics
-// card moves all of it from the clock; a frame costs a few numbers for each aura in JavaScript
-// and allocates nothing.
+// eaten away where it ends. The body under it stays plain to see. And sprites, for all the
+// auras in view together in one draw call: tongues of fire that stand on the tops of its joints
+// (its head, shoulders, back, a raised tail) and move with them, motes, rings and a glow on the
+// ground, arcs, embers. The graphics card moves all of it from the clock; a frame costs a few
+// numbers for each aura in JavaScript and allocates nothing.
 //
 // The tiers differ in more than colour. Blue breathes: slow, low, a few motes. Purple-pink is
 // unstable: it stutters, its tongues twist and arcs crack over the body. Red burns: tall
