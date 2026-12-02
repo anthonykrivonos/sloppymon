@@ -1,5 +1,7 @@
 // Addresses and positions in THIS 3D edition, not cartridge map tiles. IDs stay stable
 // across re-entry, victory, cast lookup and schema migration. North is negative Z.
+import { copy } from '../locales/story/index.js';
+
 export const TOWER_LAYOUT = 7;
 export const towerRival = 'blue-tower';
 export const towerNames = [
@@ -45,8 +47,8 @@ export const towerTrainers = [
     -3.15,
     -Math.PI / 2,
     gh(23),
-    'Something brushed my sleeve.',
-    'I can hear the stairwell again.',
+    copy('towerPlan.hope'),
+    copy('towerPlan.hopeAfter'),
   ),
   def(
     'lower-center',
@@ -55,8 +57,8 @@ export const towerTrainers = [
     -0.15,
     0,
     gh(24),
-    'There was a second shadow here.',
-    'Thank you. The shadow has gone.',
+    copy('towerPlan.lowerCenter'),
+    copy('towerPlan.lowerCenterAfter'),
   ),
   def(
     'lower-south',
@@ -65,8 +67,8 @@ export const towerTrainers = [
     2.95,
     0,
     gh(22),
-    'Stay away from the candles!',
-    'Did I raise my voice? I’m sorry.',
+    copy('towerPlan.lowerSouth'),
+    copy('towerPlan.lowerSouthAfter'),
   ),
   def(
     'laurel',
@@ -75,8 +77,8 @@ export const towerTrainers = [
     0.65,
     Math.PI / 2,
     gh(24),
-    'The flowers are moving.',
-    'I can see them clearly now.',
+    copy('towerPlan.laurel'),
+    copy('towerPlan.laurelAfter'),
   ),
   def(
     'carly',
@@ -85,8 +87,8 @@ export const towerTrainers = [
     -2.45,
     0,
     gh(23, 2),
-    'Who is there behind you?',
-    'For a moment I saw two of everything.',
+    copy('towerPlan.carly'),
+    copy('towerPlan.carlyAfter'),
   ),
   def(
     'offering-east',
@@ -95,8 +97,8 @@ export const towerTrainers = [
     2.05,
     -Math.PI / 2,
     gh(22),
-    'That bell wasn’t touched.',
-    'The hall is quiet again.',
+    copy('towerPlan.offeringEast'),
+    copy('towerPlan.offeringEastAfter'),
   ),
   def(
     'ruth',
@@ -105,8 +107,8 @@ export const towerTrainers = [
     -1.7,
     -Math.PI / 2,
     ha(23),
-    'Leave this place to us.',
-    'The ward in the middle is safe.',
+    copy('towerPlan.ruth'),
+    copy('towerPlan.ruthAfter'),
   ),
   def(
     'ward-north',
@@ -115,8 +117,8 @@ export const towerTrainers = [
     -3.65,
     -Math.PI / 2,
     gh(22),
-    'Someone called from the dark.',
-    'I remember coming up here now.',
+    copy('towerPlan.wardNorth'),
+    copy('towerPlan.wardNorthAfter'),
   ),
   def(
     'ward-west',
@@ -125,8 +127,8 @@ export const towerTrainers = [
     0.85,
     Math.PI / 2,
     gh(24),
-    'The mist is all around me.',
-    'A few steps into the light will help.',
+    copy('towerPlan.wardWest'),
+    copy('towerPlan.wardWestAfter'),
   ),
   def(
     'ward-south',
@@ -135,8 +137,8 @@ export const towerTrainers = [
     3.2,
     Math.PI / 2,
     ha(22),
-    'Don’t take another step!',
-    'My feet feel like my own again.',
+    copy('towerPlan.wardSouth'),
+    copy('towerPlan.wardSouthAfter'),
   ),
   def(
     'last-center',
@@ -145,10 +147,10 @@ export const towerTrainers = [
     1.45,
     Math.PI / 2,
     gh(22, 3),
-    'The stones won’t stop whispering.',
-    'It was coming from the south stair.',
+    copy('towerPlan.lastCenter'),
+    copy('towerPlan.lastCenterAfter'),
   ),
-  def('last-north', 6, -1.7, -3.15, 0, gh(24), 'I can’t look away.', 'Let her rest.'),
+  def('last-north', 6, -1.7, -3.15, 0, gh(24), copy('towerPlan.lastNorth'), copy('towerPlan.lastNorthAfter')),
   def(
     'last-east',
     6,
@@ -156,8 +158,8 @@ export const towerTrainers = [
     -2.85,
     -Math.PI / 2,
     gh(24),
-    'A shape passed between us.',
-    'I won’t follow it.',
+    copy('towerPlan.lastEast'),
+    copy('towerPlan.lastEastAfter'),
   ),
 ];
 export const towerTrainer = (id) => towerTrainers.find((c) => c.id === id);

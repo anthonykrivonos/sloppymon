@@ -10,3 +10,4 @@ src/expeditions.js	text	Museum curator	speaker ID (names:people.museumCurator) k
 src/expeditions.js	text	Bill	speaker ID (names:people.bill) kept in the record that useSite returns; src/main.js shows r.speaker through displayName
 src/expeditions.js	text	Purser	speaker ID (names:people.purser) kept in the record that useSite returns; src/main.js shows r.speaker through displayName
 src/expeditions.js	text	S.S. Anne captain	speaker ID (names:people.ssAnneCaptain) kept in the record that useSite returns; src/main.js shows r.speaker through displayName
+src/story/tower-plan.js	decl	towerNames	floor names that src/interiors/tower-upper.js builds into the registered room-label IDs Pokémon Tower · nF · … (names:places.pokemonTower1fMemorialHall…7fSummitMemorial); shown through placeName

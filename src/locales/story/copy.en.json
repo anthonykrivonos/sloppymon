@@ -103,5 +103,33 @@
     "caveReserved": "The cave on the west bank at the north end of $t(names:places.nuggetBridge) is reserved for $t(names:terms.hallOfFame) teams.",
     "promptCall": "Call {{species}}",
     "promptRevive": "Revive {{fossil}}"
+  },
+  "towerPlan": {
+    "hope": "Something brushed my sleeve.",
+    "hopeAfter": "I can hear the stairwell again.",
+    "lowerCenter": "There was a second shadow here.",
+    "lowerCenterAfter": "Thank you. The shadow has gone.",
+    "lowerSouth": "Stay away from the candles!",
+    "lowerSouthAfter": "Did I raise my voice? I’m sorry.",
+    "laurel": "The flowers are moving.",
+    "laurelAfter": "I can see them clearly now.",
+    "carly": "Who is there behind you?",
+    "carlyAfter": "For a moment I saw two of everything.",
+    "offeringEast": "That bell wasn’t touched.",
+    "offeringEastAfter": "The hall is quiet again.",
+    "ruth": "Leave this place to us.",
+    "ruthAfter": "The ward in the middle is safe.",
+    "wardNorth": "Someone called from the dark.",
+    "wardNorthAfter": "I remember coming up here now.",
+    "wardWest": "The mist is all around me.",
+    "wardWestAfter": "A few steps into the light will help.",
+    "wardSouth": "Don’t take another step!",
+    "wardSouthAfter": "My feet feel like my own again.",
+    "lastCenter": "The stones won’t stop whispering.",
+    "lastCenterAfter": "It was coming from the south stair.",
+    "lastNorth": "I can’t look away.",
+    "lastNorthAfter": "Let her rest.",
+    "lastEast": "A shape passed between us.",
+    "lastEastAfter": "I won’t follow it."
   }
 }
