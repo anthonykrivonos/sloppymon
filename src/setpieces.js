@@ -21,6 +21,7 @@ import {
 import { sites } from './expeditions.js';
 import { displayName } from './locales/names/index.js';
 import { makeBuilding, makeProp } from './art/scenery.js';
+import { SIGN } from './art/scenery/structures.js';
 import { makeGroundPool } from './render/lamp-pool.js';
 import { fieldDepth, foliageView } from './render/field-batches.js';
 import { carryCrownChart, crownMaterial } from './render/canopy-material.js';
@@ -165,10 +166,11 @@ export function made(group, material) {
 }
 // Every lettered board in the world is drawn into one sheet and all of them are one mesh; their
 // frames stand with the other props of their map cell. A sign then costs nothing more to draw.
-const BOARD = { w: 2.5, h: 0.51, y: 1.6, px: 512, py: 104, across: 4 };
+// Each sign is lettered on both faces, so it reads the right way round from either side.
+const BOARD = { ...SIGN, px: 410, py: 104, across: 4 };
 function letterBoards(signs) {
   const labels = [...new Set(signs.map((s) => s.label))],
-    { w, h, y, px, py, across } = BOARD,
+    { w, h, y, face, px, py, across } = BOARD,
     rows = Math.max(1, Math.ceil(labels.length / across)),
     canvas = document.createElement('canvas');
   canvas.width = px * across;
@@ -178,7 +180,6 @@ function letterBoards(signs) {
   p.fillStyle = '#344e43';
   p.fillRect(0, 0, canvas.width, canvas.height);
   p.lineWidth = 4;
-  p.font = 'bold 41px system-ui';
   p.textAlign = 'center';
   p.textBaseline = 'middle';
   labels.forEach((label, i) => {
@@ -187,7 +188,12 @@ function letterBoards(signs) {
     p.strokeStyle = '#ccb57e';
     p.strokeRect(x + 5, top + 5, px - 10, py - 10);
     p.fillStyle = '#f7e7ae';
-    p.fillText(displayName(label).toUpperCase(), x + px / 2, top + py / 2 + 2, px - 42); // names: mixed
+    // A long name is set smaller, not squeezed.
+    const text = displayName(label).toUpperCase(); // names: mixed
+    p.font = 'bold 46px system-ui';
+    const size = Math.min(46, (46 * (px - 40)) / Math.max(1, p.measureText?.(text).width ?? 0));
+    p.font = `bold ${size.toFixed(1)}px system-ui`;
+    p.fillText(text, x + px / 2, top + py / 2 + 2);
   });
   const sheet = new T.CanvasTexture(canvas);
   sheet.colorSpace = T.SRGBColorSpace;
@@ -204,18 +210,24 @@ function letterBoards(signs) {
       v0 = v1 - 1 / rows,
       cos = Math.cos(s.rot),
       sin = Math.sin(s.rot);
-    // The lettering lies a hair in front of the frame's own board.
-    for (const [lx, ly, u, v] of [
-      [-w / 2, -h / 2, u0, v0],
-      [w / 2, -h / 2, u1, v0],
-      [w / 2, h / 2, u1, v1],
-      [-w / 2, h / 2, u0, v1],
-    ]) {
-      pos.push(s.x + lx * cos + 0.008 * sin, s.y + y + ly, s.z - lx * sin + 0.008 * cos);
-      nor.push(sin, 0, cos);
-      uv.push(u, v);
+    // The lettering lies a hair off each face of the frame's own panel. The back board is the
+    // front one turned half round, so its words also run left to right.
+    for (const side of [1, -1]) {
+      for (const [lx, ly, u, v] of [
+        [-w / 2, -h / 2, u0, v0],
+        [w / 2, -h / 2, u1, v0],
+        [w / 2, h / 2, u1, v1],
+        [-w / 2, h / 2, u0, v1],
+      ]) {
+        const ax = lx * side,
+          az = face * side;
+        pos.push(s.x + ax * cos + az * sin, s.y + y + ly, s.z - ax * sin + az * cos);
+        nor.push(sin * side, 0, cos * side);
+        uv.push(u, v);
+      }
+      const k = (n * 2 + (side < 0 ? 1 : 0)) * 4;
+      index.push(k, k + 1, k + 2, k, k + 2, k + 3);
     }
-    index.push(n * 4, n * 4 + 1, n * 4 + 2, n * 4, n * 4 + 2, n * 4 + 3);
   });
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));

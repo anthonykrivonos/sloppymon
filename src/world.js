@@ -415,7 +415,7 @@ export class World {
         .filter((o) => (!toward?.id || o.id !== toward.id) && Math.hypot(x - o.x, z - o.z) < 28)
         .map((o) => ({
           ...o,
-          pad: o.kind === 'sign' ? 1.25 : o.reach || (o.species ? fieldRadius(o.species) : 0.45),
+          pad: o.kind === 'sign' ? 0.95 : o.reach || (o.species ? fieldRadius(o.species) : 0.45),
           floor: ground(o.x, o.z),
         })),
       layout = encounterLayout(state),

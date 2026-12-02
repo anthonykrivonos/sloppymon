@@ -606,19 +606,23 @@ export function pier(g, v, o) {
       }
   }
 }
-/** The frame of a lettered sign. The board it carries is 2.5 by 0.51 m, centred at y = 1.6 on
- * z = 0 and facing +Z; the frame stays behind that plane except for the rails above and below. */
+/** The frame of a lettered sign, the same from both sides. The panel it holds is lettered on
+ * both faces: each board is SIGN.w by SIGN.h metres, centred at y = SIGN.y, SIGN.face metres
+ * either side of z = 0. A compact waist-high board between two posts. */
+export const SIGN = { w: 1.5, h: 0.38, y: 1.06, face: 0.03 };
 export function signframe(g) {
-  box(g, '#2f4a3f', 0, 1.6, -0.035, 2.62, 0.63, 0.06);
-  const rail = (y, w, r) => {
-    const m = cyl(g, WOOD, 0, y, -0.03, r, w, 6, 1, 1, r * 1.5);
+  const { w, h, y } = SIGN,
+    post = w / 2 + 0.075;
+  box(g, '#2f4a3f', 0, y, 0, w + 0.08, h + 0.08, 0.044);
+  const rail = (at, r) => {
+    const m = cyl(g, WOOD, 0, at, 0, r, post * 2, 6, 1, 1, r * 1.3);
     m.rotation.z = PI / 2;
   };
-  rail(1.965, 2.84, 0.06);
-  rail(1.235, 2.7, 0.045);
-  for (const x of [-0.83, 0.83]) {
-    cyl(g, WOOD_DARK, x, 0.985, -0.1, 0.075, 1.97, 6);
-    cyl(g, cream, x, 2.0, -0.1, 0.1, 0.07, 6, 0.4, 1);
-    cyl(g, WOOD_DARK, x, 0.05, -0.1, 0.11, 0.1, 6);
+  rail(y + h / 2 + 0.065, 0.04);
+  rail(y - h / 2 - 0.06, 0.032);
+  for (const x of [-post, post]) {
+    cyl(g, WOOD_DARK, x, (y + h / 2 + 0.15) / 2, 0, 0.05, y + h / 2 + 0.15, 6);
+    cyl(g, cream, x, y + h / 2 + 0.17, 0, 0.066, 0.05, 6, 0.4, 1);
+    cyl(g, WOOD_DARK, x, 0.04, 0, 0.078, 0.08, 6);
   }
 }
