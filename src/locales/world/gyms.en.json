@@ -164,5 +164,21 @@
     "gratePrompt": "Look into the grate",
     "grateName": "Grate",
     "grateText": "Lava crawls past under the bars, bright as a forge. The heat tightens your face."
+  },
+  "gymViridian": {
+    "plate": "$t(names:places.viridianCity) $t(names:terms.pokemon) $t(names:terms.gym). $t(names:terms.leader): the name has been filed off the brass. Winners so far: $t(names:people.blue).",
+    "guide": "Hiya, champ in the making! The last badge. The leader here has been away for years, and nobody will say his name. $t(names:types.ground) $t(names:terms.pokemon), mostly: water and grass go through them like rain through dry earth.",
+    "arrowPlatePrompt": "Look at the arrow plate",
+    "arrowPlateName": "Arrow plate",
+    "arrowPlateText": "Two bright chevrons on a dark plate. In the old days one step sent you spinning down the hall like a top.",
+    "persianRubyPrompt": "Look at the statue",
+    "persianRubyName": "Golden $t(names:species.persian)",
+    "persianRubyText": "$t(names:species.persian) in gold, a ruby at its brow. The plinth reads: “To the Boss, from his loyal staff.”",
+    "persianTwinPrompt": "Look at the statue",
+    "persianTwinName": "Golden $t(names:species.persian)",
+    "persianTwinText": "The twin of the other, down to the whiskers. Its ruby follows you across the room.",
+    "deskPrompt": "Look at the desk",
+    "deskName": "The leader’s desk",
+    "deskText": "A globe, a cactus, and a ledger locked with a little brass R."
   }
 }

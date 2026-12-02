@@ -100,6 +100,7 @@ export function persian(r, x, z, ry) {
   });
 }
 import { standard } from './standards.js';
+import { copy } from '../locales/world/index.js';
 // A banner on the far wall.
 export function banner(r, x, y0, y1, z, w, col) {
   standard(r, x, y0, y1, z, w, col, 'plain');
@@ -161,7 +162,7 @@ export function gymViridian() {
     base: '#8f9a7a',
     gym: 'Viridian Gym',
     plate:
-      'Viridian City Pokémon Gym. Leader: the name has been filed off the brass. Winners so far: Blue.',
+      copy('gymViridian.plate'),
   });
   r.box(ink(GOLD, 'south'), 0, 4.2, north + 0.012, hw * 2, 0.1, 0.024, { r: 0, m: 'gloss' });
 
@@ -263,41 +264,41 @@ export function gymViridian() {
   // company and things to use
   guide(
     r,
-    'Hiya, champ in the making! The last badge. The leader here has been away for years, and nobody will say his name. Ground Pokémon, mostly: water and grass go through them like rain through dry earth.',
+    copy('gymViridian.guide'),
   );
   r.fighter(WHO.yuji, -4.2, 3.2, 0.8);
   r.fighter(WHO.atsushi, 3.5, -2.7, -0.7);
   r.fighter(WHO.jason, -3.5, -2.9, 0.7);
   r.use(
-    'Look at the arrow plate',
+    copy('gymViridian.arrowPlatePrompt'),
     -2.5,
     1.5,
-    'Arrow plate',
-    'Two bright chevrons on a dark plate. In the old days one step sent you spinning down the hall like a top.',
+    copy('gymViridian.arrowPlateName'),
+    copy('gymViridian.arrowPlateText'),
     { reach: 1.2, h: 0.8 },
   );
   r.use(
-    'Look at the statue',
+    copy('gymViridian.persianRubyPrompt'),
     -2.3,
     -4.35,
-    'Golden Persian',
-    'Persian in gold, a ruby at its brow. The plinth reads: “To the Boss, from his loyal staff.”',
+    copy('gymViridian.persianRubyName'),
+    copy('gymViridian.persianRubyText'),
     { reach: 1.5, h: 2.1 },
   );
   r.use(
-    'Look at the statue',
+    copy('gymViridian.persianTwinPrompt'),
     2.3,
     -4.35,
-    'Golden Persian',
-    'The twin of the other, down to the whiskers. Its ruby follows you across the room.',
+    copy('gymViridian.persianTwinName'),
+    copy('gymViridian.persianTwinText'),
     { reach: 1.5, h: 2.1 },
   );
   r.use(
-    'Look at the desk',
+    copy('gymViridian.deskPrompt'),
     0.95,
     north + 0.4,
-    'The leader’s desk',
-    'A globe, a cactus, and a ledger locked with a little brass R.',
+    copy('gymViridian.deskName'),
+    copy('gymViridian.deskText'),
     { h: 1.5 },
   );
 
