@@ -1,4 +1,4 @@
-import { ball, duration, esc, partnerArt, trainerName } from './handheld.js';
+import { ball, duration, esc, partnerArt, speciesName, trainerName } from './handheld.js';
 import { recordFor } from './register.js';
 import { SPECIES } from '../core/content.js';
 import './hall-record.css';
@@ -13,7 +13,7 @@ export function hallPage(game, info) {
   const team = record.team
     .map(
       (m, i) =>
-        `<li><div class="pk-hall-mon" aria-hidden="true">${partnerArt({ species: m.species, types: SPECIES[m.species].types })}</div><div><small>PARTNER ${i + 1} · No. ${String(recordFor(m.species)?.id ?? '–').padStart(3, '0')}</small><b>${esc(m.species)}</b><span>Level ${m.level}</span></div></li>`,
+        `<li><div class="pk-hall-mon" aria-hidden="true">${partnerArt({ species: m.species, types: SPECIES[m.species].types })}</div><div><small>PARTNER ${i + 1} · No. ${String(recordFor(m.species)?.id ?? '–').padStart(3, '0')}</small><b>${esc(speciesName(m))}</b><span>Level ${m.level}</span></div></li>`,
     )
     .join('');
   return `${header}<p class="pk-hall-line">First induction <span>Play time <b>${duration(record.seconds)}</b></span></p><ol class="pk-hall-team" aria-label="Inducted partners">${team}</ol><p class="pk-footnote">These are the partners who defeated Champion Blue.</p>`;

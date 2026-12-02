@@ -2,16 +2,16 @@
 import { parse } from 'acorn';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { copyBindings, staticCopy } from '../copy-catalog.js';
 
 const one = (s) => s.replace(/\s+/gu, ' ').trim();
 const name = (n) => n?.name ?? n?.value;
 const rootFile = (f) => f.replace(/^src\//, '').replace(/\.(?:m?js|json)$/, '');
-const fixed = (n) =>
-  n?.type === 'Literal' && typeof n.value === 'string'
-    ? n.value
-    : n?.type === 'TemplateLiteral' && !n.expressions.length
-      ? n.quasis[0].value.cooked
-      : undefined;
+// What the file being scanned binds to the locale catalogs (set per file by scanSources). A line
+// read from a catalog, copy('group.key'), or a name lookup, personName('Mr. Fuji'), is as fixed
+// as the literal it replaced: it is inventoried by the English it produces.
+let bound = new Map();
+const fixed = (n) => (n ? staticCopy(n, bound) : undefined);
 const children = (n) =>
   Object.values(n).flatMap((v) =>
     Array.isArray(v) ? v.filter((k) => k?.type) : v?.type ? [v] : [],
@@ -49,6 +49,8 @@ export function scanSources(root, add) {
     signBodies = new Map();
   for (const absolute of files(join(root, 'src'))
     .filter((f) => /\.(?:m?js|json)$/.test(f) && !/\.test\.m?js$/.test(f))
+    // The catalogs are not dialogue declarations: their lines are indexed where the game reads them.
+    .filter((f) => !f.slice(root.length + 1).startsWith('src/locales/'))
     .sort()) {
     const file = absolute.slice(root.length + 1);
     let js = readFileSync(absolute, 'utf8');
@@ -58,6 +60,7 @@ export function scanSources(root, add) {
       js = '(' + js + ')'; // a JSON object is a JS expression; skip unrelated baked mesh arrays
     }
     const ast = parse(js, { ecmaVersion: 'latest', sourceType: 'module', locations: true });
+    bound = file.endsWith('.json') ? new Map() : copyBindings(ast);
     const counts = new Map(),
       location = (n) => `${file}:${n.loc.start.line}`,
       raw = (n) => js.slice(n.start, n.end);

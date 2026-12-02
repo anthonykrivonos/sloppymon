@@ -63,8 +63,12 @@ export const statusCode = (id) => {
   if (!Object.hasOwn(STATUS_KEYS, id)) throw new Error(`Unknown status "${id}"`);
   return read(`${STATUS_KEYS[id]}Code`);
 };
-/** badgeName('Boulder Badge') */
+/** badgeName('Boulder Badge'); badgeShortName('Boulder Badge') is the word on the Trainer Card. */
 export const badgeName = lookup('badge', BADGE_KEYS);
+export const badgeShortName = (id) => {
+  if (!Object.hasOwn(BADGE_KEYS, id)) throw new Error(`Unknown badge "${id}"`);
+  return read(BADGE_KEYS[id].replace(/Badge$/, ''));
+};
 /**
  * personName('Professor Oak'), personName('Bug Catcher Ashby'), personName('Old man'): anyone who
  * can stand in the world or be named above a line. A Pokémon that stands in a room is labelled

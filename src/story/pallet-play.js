@@ -1,6 +1,7 @@
 import { buildings } from '../atlas.js';
 import { interact } from '../core/game.js';
 import { palletGoal, palletPending, receivePartner, takeTableBall } from './pallet.js';
+import { personName, placeName } from '../locales/names/index.js';
 
 // The ordinary walk, visible field action, trainer battle and save envelope do the work.
 // The bridge owns no second copy of scene state; resume uses the same transitions as play.
@@ -18,7 +19,7 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
     setRoom(lab, 1, { x: 0.65, z: -0.85 });
     persist();
     say(
-      'Professor Oak',
+      personName('Professor Oak'),
       'My grandson got here before us. See that ball on the table beside me? Go over and pick it up.',
     );
   }
@@ -54,7 +55,7 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
         at.x = x;
         at.z = z;
         say(
-          'Pallet Town',
+          placeName('Pallet Town'),
           'The road starts north of the houses. You have no Pokémon to take into the woods.',
         );
         return true;
@@ -79,7 +80,7 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
         return true;
       }
       if (b?.id === house.id && p === 'grass' && kind === 'service') {
-        say('Mom', 'Professor Oak came by looking for you. He might still be in town.');
+        say(personName('Mom'), 'Professor Oak came by looking for you. He might still be in town.');
         return true;
       }
       if (
@@ -103,7 +104,7 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
           redraw();
           persist();
           say(
-            'Blue',
+            personName('Blue'),
             'I got to it first! The ball clicks shut in Blue’s hand. Eevee is his partner now.',
           );
         } else
@@ -121,15 +122,15 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
           redraw();
           persist();
           say(
-            'Professor Oak',
+            personName('Professor Oak'),
             'Here. This is the Pikachu I caught in the grass. I’d like you to be its trainer. You received Pikachu, Lv. 5.',
           );
-        } else say('Professor Oak', palletGoal[p]?.[1] || 'The table is beside me.');
+        } else say(personName('Professor Oak'), palletGoal[p]?.[1] || 'The table is beside me.');
         return true;
       }
       if (kind === 'company' && v.role === 'blue') {
         say(
-          'Blue',
+          personName('Blue'),
           p === 'grass'
             ? 'Still no sign of Grandpa.'
             : p === 'table'
@@ -140,7 +141,7 @@ export function palletPlay({ game, room, openRoom, redraw, capture, battle, say,
       }
       if (kind === 'exit' && p !== 'grass') {
         if (p === 'duel') challenge();
-        else say('Professor Oak', palletGoal[p][1]);
+        else say(personName('Professor Oak'), palletGoal[p][1]);
         return true;
       }
       return false;

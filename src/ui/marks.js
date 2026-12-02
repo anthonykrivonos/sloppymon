@@ -1,4 +1,10 @@
 // Original signs for the Kanto field atlas. All shapes are local, inline artwork.
+import {
+  SPECIES_KEYS,
+  TYPE_KEYS,
+  speciesName as speciesLabel,
+  typeName,
+} from '../locales/names/index.js';
 export const esc = (value) =>
   String(value ?? '').replace(
     /[&<>"']/g,
@@ -140,22 +146,28 @@ const families = {
 const fieldTypes = Object.fromEntries(
   Object.entries(families).flatMap(([t, names]) => names.split(' ').map((n) => [n, t])),
 );
-export function speciesName(m) {
+/** The species ID of a monster (or of a name): what saves, models and rules know it by. */
+export function speciesOf(m) {
   return asName(typeof m === 'string' ? m : (m?.species ?? m?.name ?? 'Partner'));
+}
+/** What the player reads for that monster: its name from the names catalog. */
+export function speciesName(m) {
+  const id = speciesOf(m);
+  return Object.hasOwn(SPECIES_KEYS, id) ? speciesLabel(id) : id;
 }
 export function typeOf(m) {
   const raw = m?.types?.[0] ?? (Array.isArray(m?.type) ? m.type[0] : m?.type);
-  return slug(raw || fieldTypes[slug(speciesName(m))] || 'normal');
+  return slug(raw || fieldTypes[slug(speciesOf(m))] || 'normal');
 }
 export const typeIcon = (t) =>
   marks[t] ? t : t === 'fairy' ? 'star' : t === 'steel' ? 'rock' : 'normal';
 // A geometric fallback is immediately available. The optional local specimen
 // renderer upgrades it to a portrait generated from the original 3D actor.
 export function partnerArt(m) {
-  return `<span class="model-portrait" data-model="${esc(speciesName(m))}" aria-hidden="true">${fallbackArt(m)}</span>`;
+  return `<span class="model-portrait" data-model="${esc(speciesOf(m))}" aria-hidden="true">${fallbackArt(m)}</span>`;
 }
 function fallbackArt(m) {
-  const n = slug(speciesName(m)),
+  const n = slug(speciesOf(m)),
     t = typeOf(m);
   if (n === 'pikachu')
     return `<svg class="fu-partner-art" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 8c7 1 16 9 18 17a25 25 0 0 1 14-1c1-8 8-18 15-22 3 11 .2 22-7 29 4 4 6 9 5 13 4 3 1 7-4 9-4 5-11 7-18 6-8 0-15-3-18-9-5-2-6-5-3-8-.4-4 2-10 5-13C9 23 6 15 7 8Z" fill="#f9cf57" stroke="#423c30" stroke-width="2" stroke-linejoin="round"/><path d="M7.6 8.6c4.5 1.5 8.1 4 11.7 8.1l-7.1 5.1C9.9 18 8.1 12.8 7.6 8.6ZM53.6 3q2.1 7.4-.5 15.2l-8-.9C47.9 10.8 51 6.1 53.6 3Z" fill="#403c35"/><ellipse cx="22" cy="37.8" rx="2.7" ry="3.5" fill="#39372d"/><ellipse cx="41.2" cy="36.8" rx="2.8" ry="3.6" fill="#39372d"/><g fill="#fff5d8"><circle cx="22.7" cy="36.7" r=".9"/><circle cx="42" cy="35.7" r="1"/></g><ellipse cx="15.5" cy="44.7" rx="4.1" ry="3" fill="#d67b52"/><ellipse cx="47.3" cy="43.4" rx="4.1" ry="3.1" fill="#d67b52"/><path d="m29.5 41.4 4.2-.3-1.9 2Z" fill="#423c30"/><path d="M26.4 45.5q3.3 2.9 5.3-.4 2.4 2.7 5.1-.6" fill="none" stroke="#423c30" stroke-width="1.4" stroke-linecap="round"/></svg>`;
@@ -169,7 +181,7 @@ export function hpBar(m, showText = true) {
 }
 export function typeBadge(type) {
   const t = slug(type || 'normal');
-  return `<span class="fu-type" style="--element:${COLORS[t] || COLORS.normal}">${icon(typeIcon(t))}${esc(asName(t))}</span>`;
+  return `<span class="fu-type" style="--element:${COLORS[t] || COLORS.normal}">${icon(typeIcon(t))}${esc(Object.hasOwn(TYPE_KEYS, t) ? typeName(t) : asName(t))}</span>`;
 }
 export function dexEntries(state = {}) {
   const entries = new Map();
@@ -198,7 +210,7 @@ export function dexEntries(state = {}) {
   else if (d instanceof Set) d.forEach((v) => register(v, true));
   else Object.entries(d).forEach(([k, v]) => register(k, v));
   for (const m of [...(state.party || []), ...(state.box || [])]) {
-    const n = speciesName(m),
+    const n = speciesOf(m),
       k = slug(n),
       o = entries.get(k);
     entries.set(k, { ...o, name: n, owned: true, type: typeOf(m) });

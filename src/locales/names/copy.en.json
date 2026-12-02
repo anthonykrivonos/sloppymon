@@ -415,14 +415,22 @@
     "tea": "Tea"
   },
   "badges": {
-    "boulderBadge": "Boulder $t(names:terms.badge)",
-    "cascadeBadge": "Cascade $t(names:terms.badge)",
-    "thunderBadge": "Thunder $t(names:terms.badge)",
-    "rainbowBadge": "Rainbow $t(names:terms.badge)",
-    "soulBadge": "Soul $t(names:terms.badge)",
-    "marshBadge": "Marsh $t(names:terms.badge)",
-    "volcanoBadge": "Volcano $t(names:terms.badge)",
-    "earthBadge": "Earth $t(names:terms.badge)"
+    "boulder": "Boulder",
+    "boulderBadge": "$t(names:badges.boulder) $t(names:terms.badge)",
+    "cascade": "Cascade",
+    "cascadeBadge": "$t(names:badges.cascade) $t(names:terms.badge)",
+    "thunder": "Thunder",
+    "thunderBadge": "$t(names:badges.thunder) $t(names:terms.badge)",
+    "rainbow": "Rainbow",
+    "rainbowBadge": "$t(names:badges.rainbow) $t(names:terms.badge)",
+    "soul": "Soul",
+    "soulBadge": "$t(names:badges.soul) $t(names:terms.badge)",
+    "marsh": "Marsh",
+    "marshBadge": "$t(names:badges.marsh) $t(names:terms.badge)",
+    "volcano": "Volcano",
+    "volcanoBadge": "$t(names:badges.volcano) $t(names:terms.badge)",
+    "earth": "Earth",
+    "earthBadge": "$t(names:badges.earth) $t(names:terms.badge)"
   },
   "people": {
     "red": "Red",

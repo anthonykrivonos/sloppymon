@@ -1,6 +1,7 @@
 import { interact } from './core/game.js';
 import { landing } from './spinners/board.js';
 import { hideoutVisible, hideoutOpen, posterClear } from './core/hideout.js';
+import { itemName, personName } from './locales/names/index.js';
 
 // Internal floor numbers preserve the old saved arcade (1) and cellar (2). The two B4F
 // wings are disconnected, as in Yellow: stairs to the key, lift to Giovanni.
@@ -39,7 +40,7 @@ export function bindHideout({
   function engage(id, actor) {
     const r = interact(game(), id);
     if (r.started) battle(r.text, actor);
-    else say(actor?.name || 'Rocket', r.text);
+    else say(personName(actor?.name || 'Rocket'), r.text);
   }
   // A failed storage write leaves a collectible on the ground. The only write that makes
   // the Scope belong to the player is this explicit indoor item action, never a battle win.
@@ -80,7 +81,7 @@ export function bindHideout({
         if (n === 1 && v.id === 'hideout:guard') engage('corner-poster-rocket', v);
         else if (n === 5 && v.hideoutFight === 'hideout-key-rocket') {
           if (g.flags.keyGuard)
-            say('Rocket', g.flags.liftKey ? 'You took the key.' : 'My key! It’s on the floor.');
+            say(personName('Rocket'), g.flags.liftKey ? 'You took the key.' : 'My key! It’s on the floor.');
           else engage(v.hideoutFight, v);
         } else if (n === 6 && ['hideout-pair', 'hideout-giovanni'].includes(v.hideoutFight))
           engage(v.hideoutFight, v);
@@ -101,11 +102,11 @@ export function bindHideout({
           );
       } else if (n === 5 && v.action === 'hideout-key') {
         if (hideoutVisible(g, f, 'key-drop'))
-          take(g.flags, 'liftKey', 'Lift Key', 'You picked up the Lift Key.', true);
+          take(g.flags, 'liftKey', itemName('lift-key'), 'You picked up the Lift Key.', true);
         else say('Storeroom', 'There is nothing to pick up here.');
       } else if (n === 6 && v.action === 'hideout-scope') {
         if (hideoutVisible(g, f, 'scope-drop'))
-          take(f, 'silphScope', 'Silph Scope', 'You picked up the Silph Scope.', true);
+          take(f, 'silphScope', itemName('scope'), 'You picked up the Silph Scope.', true);
         else say('Office', 'There is nothing to pick up here.');
       } else if (n === 7 && v.action === 'lift-back') {
         const from = f.hideoutLiftFrom,

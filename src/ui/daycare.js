@@ -10,7 +10,7 @@ import {
 } from '../core/daycare.js';
 import { knownTemperament } from '../core/temperament.js';
 import { credits } from './marks.js';
-import { esc, expStrip, menuRow, statusTag } from './handheld.js';
+import { esc, expStrip, menuRow, speciesName, statusTag } from './handheld.js';
 
 const trait = (mon) =>
   knownTemperament(mon.temperament) ? `Field temperament: ${esc(mon.temperament)}` : '';
@@ -29,7 +29,7 @@ export function dayCarePage(state, local) {
       gained = mon.level - startLevel;
     return (
       money +
-      question(`<b>${esc(mon.species)}</b> · Lv. ${mon.level} ${statusTag(mon)}`) +
+      question(`<b>${esc(speciesName(mon))}</b> · Lv. ${mon.level} ${statusTag(mon)}`) +
       (trait(mon) ? note(trait(mon)) : '') +
       note(
         `Arrived at Lv. ${startLevel}. ${gained ? `Gained ${gained} level${gained === 1 ? '' : 's'}.` : 'No levels gained yet.'}`,
@@ -54,7 +54,7 @@ export function dayCarePage(state, local) {
     const mon = state.party[local.careSlot];
     return (
       money +
-      question(`Leave <b>${esc(mon.species)}</b> (Lv. ${mon.level}) with the keeper?`) +
+      question(`Leave <b>${esc(speciesName(mon))}</b> (Lv. ${mon.level}) with the keeper?`) +
       note(identify(mon, local.careSlot)) +
       note(costs) +
       menuRow('care-board', 'LEAVE THIS POKÉMON', local.careSlot) +
@@ -73,7 +73,7 @@ export function dayCarePage(state, local) {
         const issue = boardIssue(state, i);
         return menuRow(
           'care-pick',
-          `<b>${esc(mon.species)}</b> · Lv. ${mon.level} ${statusTag(mon)}<small>${identify(mon, i)}${issue ? ` · ${esc(issue)}` : ''}</small>`,
+          `<b>${esc(speciesName(mon))}</b> · Lv. ${mon.level} ${statusTag(mon)}<small>${identify(mon, i)}${issue ? ` · ${esc(issue)}` : ''}</small>`,
           i,
           { disabled: !!issue, extra: issue ? '' : 'data-initial' },
         );

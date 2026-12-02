@@ -6,6 +6,7 @@ import { towerWalkEvent } from './story/tower-step.js';
 import { startBattle } from './core/battle.js';
 import { interact } from './core/game.js';
 import { ghostId, rocketId, sleeperReach, sleepers } from './core/lavender-sites.js';
+import { personName, placeName } from './locales/names/index.js';
 
 // A pre-patch bell interaction really did settle the spirit. The old two-Potion thank-you
 // and shared Rocket win were NOT the rescue or a home gift. Never synthesize a Flute on load.
@@ -81,7 +82,7 @@ export function bindLavender({
     else dialog(who, r.text, toward?.obj);
   }
   function rockets() {
-    if (!game().flags.towerRockets) show(interact(game(), rocketId), 'Rocket');
+    if (!game().flags.towerRockets) show(interact(game(), rocketId), personName('Rocket'));
   }
   return {
     step(prev, pos, liveRoom) {
@@ -100,9 +101,9 @@ export function bindLavender({
             ? 'The ward restored your party’s health, move PP and status.'
             : 'Your party recovered, but this visit could not be saved.',
         );
-      } else if (e.kind === 'spirit') show(towerStair(g, field()), 'Pokémon Tower');
+      } else if (e.kind === 'spirit') show(towerStair(g, field()), placeName('Pokémon Tower'));
       else if (e.kind === 'pair') rockets();
-      else show(interact(g, e.id), e.id === towerRival ? 'Blue' : 'Channeler', e.actor);
+      else show(interact(g, e.id), personName(e.id === towerRival ? 'Blue' : 'Channeler'), e.actor);
       return true;
     },
     act(kind, v) {
@@ -110,11 +111,11 @@ export function bindLavender({
         g = game();
       if (id === 'tower' && floor === 1 && kind === 'service') {
         dialog(
-          'Channeler',
+          personName('Channeler'),
           'The mourners come here to remember. The east stairs lead to the next floor.',
         );
       } else if (id === 'tower' && floor === 2 && kind === 'company' && v.castPerson === 'blue') {
-        show(interact(g, towerRival), 'Blue', v);
+        show(interact(g, towerRival), personName('Blue'), v);
       } else if (
         id === 'tower' &&
         floor === 2 &&
@@ -124,7 +125,7 @@ export function bindLavender({
         !g.flags.towerRival
       ) {
         // The wider 3D gallery must not turn walking around the approach into a story skip.
-        show(interact(g, towerRival), 'Blue');
+        show(interact(g, towerRival), personName('Blue'));
       } else if (
         id === 'tower' &&
         floor === 5 &&
@@ -143,7 +144,7 @@ export function bindLavender({
       ) {
         const r = towerStair(g, field());
         if (!r) return false;
-        show(r, 'Pokémon Tower');
+        show(r, placeName('Pokémon Tower'));
       } else if (
         id === 'tower' &&
         floor === 7 &&
@@ -153,31 +154,31 @@ export function bindLavender({
         // An older save can already be on the top floor without the spirit having been calmed.
         if (!g.flags.towerSpirit)
           dialog(
-            'Pokémon Tower',
+            placeName('Pokémon Tower'),
             'The ghost still guards the last stair. Return to the floor below.',
           );
         else if (!g.flags.towerRockets) rockets();
         else if (v.role === 'fuji' && !g.flags.fujiHome) {
           escort = true;
-          dialog('Mr. Fuji', 'Cubone’s mother can rest now. Come down to my house with me.', v.obj);
+          dialog(personName('Mr. Fuji'), 'Cubone’s mother can rest now. Come down to my house with me.', v.obj);
         }
       } else if (id === 'lavender-home' && kind === 'company' && v.role === 'fuji') {
         const r = homeGift(g);
         if (r.ok && !save()) {
           g.flags.flute = false;
           dialog(
-            'Mr. Fuji',
+            personName('Mr. Fuji'),
             'The gift could not be saved. Speak to me again when saving is available.',
             v.obj,
           );
         } else {
           if (r.item) keyItem?.(r);
-          dialog('Mr. Fuji', r.text, v.obj);
+          dialog(personName('Mr. Fuji'), r.text, v.obj);
         }
         sync();
       } else if (id === 'lavender-home' && kind === 'service') {
         dialog(
-          'Volunteer',
+          personName('Volunteer'),
           g.flags.fujiHome
             ? 'Mr. Fuji is in the back with the Pokémon.'
             : 'Mr. Fuji went to Pokémon Tower. We’re looking after his Pokémon.',
