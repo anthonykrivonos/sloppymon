@@ -1,0 +1,293 @@
+# Localization and copy
+
+Every piece of English a player can read (and every accessible label) lives in JSON catalogs
+under `src/locales`. The game keeps its internal ID strings; what is shown is looked up. Renaming
+a Pokémon, a character, an item, a move, a place or the brand is a one-line edit in
+`src/locales/names/copy.en.json`, and it shows up everywhere, including inside dialogue.
+
+English is the only language shipped. There is no language picker and nothing is fetched: the
+catalogs are bundled into `app.js` (and into the single-file HTML).
+
+## Layout
+
+```
+src/locales/messages.js            one i18next instance; createMessages, overrideCopy
+src/locales/catalogs.js            { names, ui, battle, story, world, system } for tools and tests
+src/locales/<area>/copy.en.json    { "group": { "key": "English {{value}}" } }
+src/locales/<area>/*.en.json       further files of the same area (merged by its index.js)
+src/locales/<area>/index.js        export const { copy, has, resource } = createMessages(area, …files)
+src/locales/names/ids.json         ID → catalog path, for every name
+src/locales/names/index.js         the display lookups (speciesName, personName, …)
+```
+
+| Area | Holds | Files |
+| --- | --- | --- |
+| `names` | the rename surface: species, moves, types, statuses, temperaments, items, badges, people, trainerClasses, trainers, places, terms | `copy.en.json`, `ids.json` |
+| `ui` | menus, options, HUD, control hints, prompts, title/boot/opening screens, notebook, specimen viewer, map, credits, aria-labels | `copy.en.json` |
+| `battle` | battle messages, move and effect text, capture, evolution, experience, the battle-entry slate, the Center treatment | `copy.en.json` |
+| `story` | scripted scenes and quests | `copy.en.json` (scenes), `quests.en.json` (the rules' quest and service text) |
+| `world` | town and interior dialogue, trainer lines, signs, inscriptions, room and object labels, shop talk | `copy.en.json` (outdoors), `interiors.en.json`, `gyms.en.json` |
+| `system` | save/load/errors, the music and cue-pack interface, notices shown in the game | `copy.en.json` |
+
+A message (`group.key`) may be written in only one file of its area; `createMessages` throws
+otherwise. To add a file to an area, import it in that area's `index.js` and pass it to
+`createMessages`.
+
+## Reading text
+
+```js
+import { copy } from './locales/ui/index.js';
+copy('fight.whatWill', { species: speciesName(mon.species).toUpperCase() });
+```
+
+- A **missing key throws** (`Missing en copy for ui:fight.nothing`); the key is never shown.
+- A **missing value throws** (`Missing value {{species}} …`); braces are never shown.
+- Plurals: write `caught_one` and `caught_other`, read `copy('dex.caught', { count })`.
+- A file that needs two areas renames on import:
+  `import { copy as worldCopy } from './locales/world/index.js'`. The tools follow the import, so
+  any local name works.
+- Write the key as a literal. `copy(someVariable)` fails `tests/copy.test.js`, because nothing
+  could check that the key exists.
+- `copy()` costs a few microseconds. Do not call it in a per-frame loop for text that has not
+  changed; the name lookups below are cached and may be called anywhere.
+
+## Names: IDs versus what is shown
+
+The English names in the source (`'Pikachu'`, `'Thunder Shock'`, `'Pallet Town'`, `'Bug Catcher
+Ashby'`, bag keys such as `balls`) are **IDs**. Saves, rules, models, music cues and tests use
+them, and they never change. To show one, call its lookup from `src/locales/names/index.js`:
+
+| Lookup | Takes | Example |
+| --- | --- | --- |
+| `speciesName(id)` | species ID | `speciesName('Mr. Mime')` |
+| `moveName(id)` | move ID (all 165) | `moveName('Thunder Shock')` |
+| `itemName(id)` | bag key, key-item id or English ID | `itemName('balls')`, `itemName('lift-key')`, `itemName('Poké Ball')` |
+| `typeName(id)` | type id | `typeName('electric')` → `Electric` |
+| `statusName(id)`, `statusCode(id)` | status id | `sleep`, `SLP` |
+| `temperamentName(id)` | field temperament | `temperamentName('Curious')` |
+| `badgeName(id)`, `badgeShortName(id)` | badge ID | `Boulder Badge`, `Boulder` |
+| `personName(id)` | anyone who stands in the world or heads a text box: `name` of a person, cast member or trainer. A Pokémon standing in a room is labelled with its species ID and resolves to the species name. | `personName('Professor Oak')`, `personName('Bug Catcher Ashby')` |
+| `trainerClassName(id)` | trainer class | `trainerClassName('Bug Catcher')` |
+| `placeName(id)` | town, route, biome, building label, room label, site area | `placeName('Route 24 · Nugget Bridge')` |
+| `term(key)` | catalog key in `terms` | `term('sloppymon')`, `term('pokemon')`, `term('pokedex')` |
+| `displayName(id)` | a label that may be a name ID **or** text that is already copy | see below |
+
+All lookups except `displayName` throw on an unknown ID. The ID → path maps are exported
+(`SPECIES_KEYS`, `MOVE_KEYS`, `ITEM_KEYS`, `TYPE_KEYS`, `STATUS_KEYS`, `TEMPERAMENT_KEYS`,
+`BADGE_KEYS`, `PERSON_KEYS`, `TRAINER_CLASS_KEYS`, `PLACE_KEYS`, and `NAME_KEYS` for all of
+them); they come from `ids.json`. Nothing derives a key from an ID at run time.
+
+Rules:
+
+- **Convert an ID exactly once, where it is shown.** Functions that draw text (`ui.dialogue`,
+  `ui.area`, `ui.toast`, a prompt) take display text; the caller converts. Never pass an already
+  converted name through a lookup again: after a rename the result could be another ID.
+- Data keeps IDs: `{ name: 'Old man', text: … }`. The speaker is shown with
+  `personName(v.name)`.
+- `displayName(id)` returns the catalog name when the string is a registered ID and the string
+  itself otherwise. Use it only for values whose kind is not known: something read back from a
+  save, a trainer registered at run time, the label lettered on a building, or one of the
+  places marked `// names: mixed` in `src/main.js` and `src/setpieces.js` and the site titles
+  of the Town Map in `src/ui/atlas.js` (sign labels, spot names and site names, which are IDs
+  for some entries and plain text for others until their area task converts them). When a task turns such a label into copy, it
+  replaces the `displayName` call with the exact lookup or with the copy itself.
+- Keys are stable camelCase ASCII slugs made once from the English: `pikachu`, `mrMime`,
+  `nidoranF`, `nidoranM`, `farfetchd`, `thunderShock`, `softBoiled`, `route24NuggetBridge`. A
+  key never changes when the value does.
+
+### Names inside names and sentences
+
+Write a name inside another message as an i18next reference to the names catalog:
+
+```json
+"professorOak": "$t(names:terms.professor) $t(names:people.oak)",
+"bugCatcherAshby": "$t(names:trainerClasses.bugCatcher) Ashby",
+"palletTown": "$t(names:places.pallet) Town",
+"fujiEscort": "$t(names:species.cubone)’s mother can rest now. Come down to my house with me."
+```
+
+- The form is exactly `$t(area:group.key)`. A reference to a missing key throws.
+- Possessives and plurals are written around the reference: `$t(names:people.oak)’s`,
+  `$t(names:terms.pokeBall)s`.
+- A name that is only known at run time is a value: `"sentOut": "{{trainer}} sent out
+  {{species}}."`, filled with `personName(…)` and `speciesName(…)`.
+- ALL CAPS and lower-case forms are made in code from the display name
+  (`speciesName(id).toUpperCase()`, `typeName(t).toLowerCase()`). Where the game shows a fixed
+  form that cannot be derived, the names catalog has an explicit entry beside the base one:
+  `places.route1Sign` (`ROUTE 1`), `places.viridianForestSign`, `places.mtMoonSign`,
+  `people.bugCatcherLower` (`Bug catcher`), `people.teamRocketGruntLower`,
+  `statuses.<id>Code`, `badges.<short>` (the word on the Trainer Card). A capitalised sentence
+  that contains an upper-case name (`“Prune with CUT.”`) keeps that word as plain text.
+- A value must never contain `$t(`: i18next then stops resolving references in that message.
+
+### The groups of `names`
+
+`people` holds individuals (`oak`, `blue`, `brock`…), compound names built from them
+(`professorOak`, `mrFuji`, `championBlue`, `jessieAndJames`) and the role labels of townspeople
+(`oldMan`, `gymGuide`, `martClerk`; a role that is also a trainer class nests it:
+`"lass": "$t(names:trainerClasses.lass)"`). `trainers` holds the banner of every named trainer,
+class nested and first name literal, so one trainer is renamed in one place and a class in one
+place. `places` holds town stems (`pallet`, `viridian`…, `silph`, `seafoam`), towns, routes,
+landmarks, biome names, every building label and every room label. `terms` holds the vocabulary
+with no ID in the rules: `sloppymon`, `pokemon`, `pokeBall`, `pokedex`, `pokemonCenter`,
+`pokeMart`, `rocket`, `teamRocket`, `kanto`, `pc`, `hallOfFame`, `eliteFour`, `champion`,
+`leader`, `gymLeader`, `gym`, `trainer`, `trainerCard`, `dayCare`, `badge`, `professor`,
+`currency`, `hm`, `tm`, `storageSystem`, `gameBoy`, `league`.
+
+## How to rename
+
+Edit the value, never the key, in `src/locales/names/copy.en.json`, then run `bun run check`.
+
+- **A Pokémon:** `species.pikachu`. Its ID stays `Pikachu` in saves and in the model lookup.
+- **A character:** `people.oak` renames Oak wherever he is mentioned, including `Professor Oak`
+  and `Oak’s Laboratory`. A named trainer: `trainers.bugCatcherAshby`. A class:
+  `trainerClasses.bugCatcher` (all Bug Catchers at once).
+- **An item:** `items.potion`. `Poké Ball` is `terms.pokeBall` (the bag item nests it).
+- **A move, a type, a badge:** `moves.thunderShock`, `types.electric`, `badges.boulder` (the
+  badge's own word; `badges.boulderBadge` is the full name built from it).
+- **A place:** the stem `places.pallet` renames `Pallet Town` and every sentence that nests it;
+  `places.pokemonTower` renames the tower and its seven floor labels.
+- **The brand:** `terms.sloppymon` (title, tab title, credits, aria-labels). The title logo is an
+  image (`src/ui/brand-logo.js`) and `index.html` still carries the word in its static shell
+  (`<title>`, the description, the boot line): change those by hand until list D converts them.
+  `terms.pokemon` renames the word “Pokémon” wherever a message nests it.
+
+Tests that are about behaviour do not break on a rename. Tests that assert the English of a
+sentence do, on purpose: a rename is a deliberate rewording.
+
+## What is not copy
+
+IDs, save keys and flags, localStorage keys, CSS classes and selectors, cue IDs, file names,
+model, mesh and material names, shader source, console/debug/test-only messages, thrown error
+text that is not shown to the player, the QA tools under `tools/`, and the docs.
+
+## Guards
+
+`tests/copy.test.js` (part of `bun test tests src`):
+
+1. Missing key, missing nested name and missing value throw.
+2. Every `copy('…')` key in `src` exists and is given exactly the values its message declares;
+   every ID written in a lookup is registered; no message is unused.
+3. Every name the rules and the world can produce (species, moves, badges, trainers, every
+   person outdoors, every cast member and label of every floor of every building) resolves.
+4. Rename canary: with one species, person, move, item, place, badge and the brand overridden in
+   memory, the roster, the move list, the bag, the Trainer Card, the Pokédex list, a battle line
+   and a scripted line show the new names; IDs and `data-model` do not move; a save made before
+   loads to the same state and is written back byte for byte.
+5. Inline-text lint (below): no new findings.
+
+### Inline-text lint
+
+`bun tools/copy-lint.js` lists every string in `src/**/*.js` that looks like player-facing text
+(rules `prose`, `markup`, `word`, `sink`; see the header of the tool). The findings that existed
+when the catalogs were introduced are recorded per list in `docs/copy-lint-baseline-<a|b|c|d>.tsv`
+(file, count, text; no line numbers, so moving code does not matter). The test fails on any
+finding that is not in its list's baseline. As a list is converted its baseline shrinks:
+
+```
+bun tools/copy-lint.js --quiet            # counts per list; NEW … lines for anything not in a baseline
+bun tools/copy-lint.js --baseline b       # rewrite the baseline of list b from the tree
+bun tools/copy-lint.js --strict           # also fail on baseline entries that are no longer found
+bun tools/copy-mentions.js                # per file: findings, how many mention a name or take a value
+```
+
+A string that is genuinely not copy goes in `docs/copy-lint-allow-<list>.tsv` with a reason
+(`text`: one exact string; `decl`: everything inside a named declaration; `file`: a whole file).
+Known limits: one lower-case word (`'owned'`) and lower-case fragments without a function word
+(`'curved body length'`) are not reported unless written straight to the screen; look at the
+expressions around a finding when converting it.
+
+### Proof that wording did not change
+
+- `bun tools/copy-digest.js` rebuilds the dialogue inventory and compares it with the one
+  committed at the tag `pre-locales`. Every delivered row (id, speaker, digest of the English)
+  must be identical; rows that hash source code are listed as changed where the code was edited.
+  The inventory reads `copy('…')` and the name lookups as the English they produce
+  (`tools/copy-catalog.js`), so a converted line keeps its row as long as the `copy()` call
+  stands where the literal stood.
+- After it says OK, refresh the lock that `tests/dialogue-audit.test.js` checks:
+  `bun tools/dialogue-audit.js snapshot`, and commit `docs/dialogue/inventory.tsv`.
+- `bun tools/copy-snapshot.js > before.txt` … `> after.txt` and `diff`: every message rendered
+  as a player reads it. Moving or re-nesting a message must not change its line.
+- `bun run copy:review > copy.csv`: all messages with placeholders and where each is used.
+
+## Converting text (worked examples)
+
+### A dialogue line
+
+Before, in `src/lavender.js`:
+
+```js
+dialog('Mr. Fuji', 'Cubone’s mother can rest now. Come down to my house with me.', v.obj);
+```
+
+1. The speaker is a person ID shown above the box: `personName('Mr. Fuji')`.
+2. Pick the catalog of the file's list (docs/copy-split.md): story. Group = the scene
+   (`lavender`), key = what the line is (`fujiEscort`).
+3. Write the sentence in `src/locales/story/copy.en.json`, replacing each name that is in the
+   names catalog by its reference (find the path in `src/locales/names/ids.json`):
+
+   ```json
+   { "lavender": { "fujiEscort": "$t(names:species.cubone)’s mother can rest now. Come down to my house with me." } }
+   ```
+4. Put the call where the literal stood:
+
+   ```js
+   import { personName } from './locales/names/index.js';
+   import { copy } from './locales/story/index.js';
+   dialog(personName('Mr. Fuji'), copy('lavender.fujiEscort'), v.obj);
+   ```
+
+Text that sits in data is converted in place the same way, and stays a string for its readers:
+
+```js
+{ id: 'viridian-oldman', name: 'Old man', text: copy('viridian.oldMan') }   // name stays an ID
+```
+
+### A template string
+
+Before, in `src/ui/fight.js`:
+
+```js
+say(`What will ${speciesName(m).toUpperCase()} do?`);
+```
+
+Each `${…}` becomes a named value; the code keeps computing it:
+
+```json
+{ "fight": { "whatWill": "What will {{species}} do?" } }
+```
+
+```js
+say(copy('fight.whatWill', { species: speciesName(m).toUpperCase() }));
+```
+
+A clause chosen by a condition (`${ok ? 'joined your party' : 'was sent to your storage box'}`)
+becomes two whole messages, one per outcome, not a sentence glued from fragments. HTML stays in
+the code; only the text between the tags and the `aria-label`/`title` values move.
+
+### Checklist for a converted file
+
+1. `bun tools/copy-lint.js --quiet` shows fewer findings for the list and no `NEW` line.
+2. `bun tools/copy-digest.js` says `OK: every delivered row is identical.`
+3. `bun tools/dialogue-audit.js snapshot`, `bun tools/copy-lint.js --baseline <list>`.
+4. `bun test tests src` and `bun tools/build.js`.
+5. Commit the source file, the list's catalog file(s), the list's baseline and
+   `docs/dialogue/inventory.tsv` with explicit paths.
+
+Tests that assert English keep asserting the same English. Do not change an expected string to
+make a test pass.
+
+## Adding a name
+
+Add the English to the right group of `src/locales/names/copy.en.json` (nest the names it is made
+of) and its ID to the same group of `src/locales/names/ids.json` as `"The ID": "group.key"`.
+Both files are shared by all tasks: add single lines, re-read the file just before editing and
+commit at once. `tests/copy.test.js` checks that IDs and entries match and, for everything except
+items, types and statuses, that the English equals the ID.
+
+## Other languages later
+
+Add `copy.<locale>.json` beside each English file with the same groups, keys, placeholders and
+references. Loading a second language, choosing it, plural rules, fonts and the save of the
+choice are not built.
