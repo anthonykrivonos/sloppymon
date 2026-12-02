@@ -1,1 +1,20 @@
-{}
+{
+  "save": {
+    "question": "Would you like to save your game?",
+    "player": "PLAYER",
+    "location": "LOCATION",
+    "badges": "BADGES",
+    "owned": "{{owned}} owned",
+    "time": "TIME",
+    "yes": "YES",
+    "no": "NO"
+  },
+  "music": {
+    "source": "Music source",
+    "localCues": "{{cues}} local cues; all others use the stand-in.",
+    "builtIn": "Built-in synthesized stand-in; not cartridge audio.",
+    "choosePack": "Choose local cue pack",
+    "useBuiltIn": "Use built-in",
+    "packHint": "Select your rights-cleared WAVs and JSON together. No upload; this tab only."
+  }
+}

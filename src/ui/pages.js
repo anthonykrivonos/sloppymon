@@ -21,23 +21,25 @@ import {
   duration,
 } from './handheld.js';
 import { itemName, term } from '../locales/names/index.js';
+import { copy } from '../locales/ui/index.js';
+import { copy as systemCopy } from '../locales/system/index.js';
 import { partyPage, trainerPage, bagPage, dexPage, notesPage, inspect } from './roster.js';
 export const pages = {
-  party: [0, '', 'Traveling party'],
-  guide: [0, '', 'Pokédex'],
-  bag: [0, '', 'Bag'],
-  card: [0, '', 'Trainer Card'],
-  hall: [0, '', 'Hall of Fame'],
-  map: [0, '', 'Town Map'],
-  box: [0, '', 'Pokémon Storage System'],
-  shop: [0, '', 'Poké Mart'],
-  daycare: [0, '', 'Route 5 Day Care'],
-  settings: [0, '', 'Options'],
-  credits: [0, '', 'Credits'],
-  notices: [0, '', 'Full notices'],
-  save: [0, '', 'Save'],
-  notes: [0, '', 'Adventure notes'],
-  notebook: [0, '', 'Wildlife notebook'],
+  party: [0, '', copy('pages.party')],
+  guide: [0, '', term('pokedex')],
+  bag: [0, '', copy('pages.bag')],
+  card: [0, '', term('trainerCard')],
+  hall: [0, '', term('hallOfFame')],
+  map: [0, '', itemName('map')],
+  box: [0, '', term('storageSystem')],
+  shop: [0, '', term('pokeMart')],
+  daycare: [0, '', copy('pages.daycare')],
+  settings: [0, '', copy('pages.settings')],
+  credits: [0, '', copy('pages.credits')],
+  notices: [0, '', copy('pages.notices')],
+  save: [0, '', copy('pages.save')],
+  notes: [0, '', copy('pages.notes')],
+  notebook: [0, '', copy('pages.notebook')],
 };
 const keyline = (k, v) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
 export const legendRows = (touch) =>
@@ -45,35 +47,35 @@ export const legendRows = (touch) =>
     .legend.map(([a, b]) => keyline(a, b))
     .join('');
 function savePage(state, info) {
-  return `<p class="pk-question">Would you like to save your game?</p><dl class="pk-save-summary">${keyline('PLAYER', trainerName(state, info))}${keyline('LOCATION', placeLabel(info.place))}${keyline('BADGES', state.badges?.length || 0)}${keyline('POKéDEX', `${state.dex?.caught?.length || 0} owned`)}${keyline('TIME', duration(info.playTime ?? info.day))}</dl><div class="pk-save-choices">${menuRow('save-now', 'YES', undefined, { extra: 'data-initial' })}${menuRow('back', 'NO')}</div>`;
+  return `<p class="pk-question">${systemCopy('save.question')}</p><dl class="pk-save-summary">${keyline(systemCopy('save.player'), trainerName(state, info))}${keyline(systemCopy('save.location'), placeLabel(info.place))}${keyline(systemCopy('save.badges'), state.badges?.length || 0)}${keyline(term('pokedexCaps'), systemCopy('save.owned', { owned: state.dex?.caught?.length || 0 }))}${keyline(systemCopy('save.time'), duration(info.playTime ?? info.day))}</dl><div class="pk-save-choices">${menuRow('save-now', systemCopy('save.yes'), undefined, { extra: 'data-initial' })}${menuRow('back', systemCopy('save.no'))}</div>`;
 }
 function options(info, local) {
   const opt = (label, op, values, current) =>
     `<fieldset class="pk-option"><legend>${esc(label)}</legend><div>${values.map(([value, n]) => btn(op, n, value, { cls: 'pk-chip ' + (value === current ? 'on' : ''), pressed: value === current })).join('')}</div></fieldset>`;
   return `${opt(
-    'Text speed',
+    copy('options.textSpeed'),
     'speed',
     [
-      ['slow', 'Slow'],
-      ['normal', 'Normal'],
-      ['fast', 'Fast'],
-      ['instant', 'Instant'],
+      ['slow', copy('options.speedSlow')],
+      ['normal', copy('options.speedNormal')],
+      ['fast', copy('options.speedFast')],
+      ['instant', copy('options.speedInstant')],
     ],
     info.textSpeed || 'normal',
   )}${opt(
-    'Exp. Share',
+    itemName('Exp. Share'),
     'exp-share',
-    [['on', 'On'], ['off', 'Off']],
+    [['on', copy('options.expShareOn')], ['off', copy('options.expShareOff')]],
     info.expShare === false ? 'off' : 'on',
-  )}<p class="pk-footnote">On: healthy party members also earn XP when they sit out. Off: only Pokémon that fought that opponent earn XP.</p>${opt(
-    'Sound',
+  )}<p class="pk-footnote">${esc(copy('options.expShareNote'))}</p>${opt(
+    copy('options.sound'),
     'audio',
     [
-      ['on', 'On'],
-      ['off', 'Off'],
+      ['on', copy('options.soundOn')],
+      ['off', copy('options.soundOff')],
     ],
     info.muted ? 'off' : 'on',
-  )}<fieldset class="pk-option"><legend>Music source</legend><p>${info.packCount ? `${num(info.packCount)} local cues; all others use the stand-in.` : 'Built-in synthesized stand-in; not cartridge audio.'}</p><div>${btn('music-files', 'Choose local cue pack', undefined, { cls: 'pk-chip' })}${info.packCount ? btn('music-reset', 'Use built-in', undefined, { cls: 'pk-chip' }) : ''}</div><small role="status">${esc(info.packMessage || 'Select your rights-cleared WAVs and JSON together. No upload; this tab only.')}</small></fieldset><div class="pk-tools">${btn('legend', `${icon('key')} ${local.section === 'keys' ? 'Hide controls' : 'Controls'}`, undefined, { cls: 'pk-chip' })}${!local.titleMode ? btn('photo', `${icon('camera')} Photo mode`, undefined, { cls: 'pk-chip' }) : ''}${btn('open', 'Credits', 'credits', { cls: 'pk-chip' })}</div>${
+  )}<fieldset class="pk-option"><legend>${systemCopy('music.source')}</legend><p>${info.packCount ? systemCopy('music.localCues', { cues: num(info.packCount) }) : systemCopy('music.builtIn')}</p><div>${btn('music-files', systemCopy('music.choosePack'), undefined, { cls: 'pk-chip' })}${info.packCount ? btn('music-reset', systemCopy('music.useBuiltIn'), undefined, { cls: 'pk-chip' }) : ''}</div><small role="status">${esc(info.packMessage || systemCopy('music.packHint'))}</small></fieldset><div class="pk-tools">${btn('legend', `${icon('key')} ${local.section === 'keys' ? copy('options.hideControls') : copy('options.controls')}`, undefined, { cls: 'pk-chip' })}${!local.titleMode ? btn('photo', `${icon('camera')} ${copy('options.photoMode')}`, undefined, { cls: 'pk-chip' }) : ''}${btn('open', copy('options.credits'), 'credits', { cls: 'pk-chip' })}</div>${
     local.section === 'keys' ? `<dl class="pk-key-legend">${legendRows(info.touchHints)}</dl>` : ''
   }`;
 }
@@ -92,12 +94,12 @@ function storage(state, local) {
     return mon
       ? btn('boxpick', partnerArt(mon), k, {
           cls: 'pk-cell ' + (k === ix ? 'chosen' : ''),
-          title: `Slot ${j + 1}: ${speciesName(mon)}, level ${mon.level}`,
+          title: copy('storage.slotTitle', { slot: j + 1, species: speciesName(mon), level: mon.level }),
           extra: k === ix ? 'data-initial' : '',
         })
-      : `<span class="pk-cell empty" aria-label="Empty slot ${j + 1}"><i></i></span>`;
+      : `<span class="pk-cell empty" aria-label="${copy('storage.emptySlot', { slot: j + 1 })}"><i></i></span>`;
   }).join('');
-  return `<div class="pk-pc-layout"><div class="pk-pc-box"><header>${btn('pc-page', '◀', -1, { disabled: pg === 0, title: 'Previous box' })}<strong>BOX ${String(pg + 1).padStart(2, '0')}</strong>${btn('pc-page', '▶', 1, { disabled: pg + 1 >= pages, title: 'Next box' })}</header><div class="pk-box-grid" data-cols="6" aria-label="Storage slots">${cells}</div><p>${m ? `<b>${esc(speciesName(m))}</b> · Lv. ${num(m.level)} · ${num(m.hp)} / ${num(m.maxHp)} HP` : 'No Pokémon in this box.'}</p></div><div class="pk-pc-party"><h3>PARTY <small>${party.length}/6</small></h3>${party.map((mon, i) => menuRow('pc-party', `<span class="pk-pc-mini">${partnerArt(mon)}</span><b>${esc(speciesName(mon))}</b>`, i, { cls: i === target ? 'chosen' : '' })).join('')}</div></div><div class="pk-pc-transfer"><div><label for="fu-deposit">Deposit from your party</label><select id="fu-deposit" data-fu-select="deposit">${party.map((mon, i) => `<option value="${i}"${i === target ? ' selected' : ''}>${esc(speciesName(mon))} · Lv. ${num(mon.level)}</option>`).join('')}</select>${btn('deposit', 'DEPOSIT', target, { cls: 'pk-chip', disabled: !party.some((mon, i) => i !== target && mon.hp > 0) })}</div>${m ? `<div><label for="fu-pc-target">Withdraw ${esc(speciesName(m))}</label><select id="fu-pc-target" data-fu-select="swap">${party.length < 6 ? `<option value="-1"${local.swap == null || local.swap === -1 ? ' selected' : ''}>Empty party slot</option>` : ''}${party.map((mon, i) => `<option value="${i}"${(local.swap ?? (party.length < 6 ? -1 : 5)) === i ? ' selected' : ''}>Swap with ${esc(speciesName(mon))}</option>`).join('')}</select>${btn('withdraw', party.length < 6 && (local.swap == null || local.swap < 0) ? 'WITHDRAW' : 'SWAP', ix, { cls: 'pk-chip' })}</div>` : ''}</div>`;
+  return `<div class="pk-pc-layout"><div class="pk-pc-box"><header>${btn('pc-page', '◀', -1, { disabled: pg === 0, title: copy('storage.previousBox') })}<strong>${copy('storage.boxNumber', { number: String(pg + 1).padStart(2, '0') })}</strong>${btn('pc-page', '▶', 1, { disabled: pg + 1 >= pages, title: copy('storage.nextBox') })}</header><div class="pk-box-grid" data-cols="6" aria-label="${copy('storage.slotsLabel')}">${cells}</div><p>${m ? copy('storage.chosen', { species: `<b>${esc(speciesName(m))}</b>`, level: num(m.level), hp: num(m.hp), max: num(m.maxHp) }) : esc(copy('storage.emptyBox'))}</p></div><div class="pk-pc-party"><h3>${copy('storage.party')} <small>${party.length}/6</small></h3>${party.map((mon, i) => menuRow('pc-party', `<span class="pk-pc-mini">${partnerArt(mon)}</span><b>${esc(speciesName(mon))}</b>`, i, { cls: i === target ? 'chosen' : '' })).join('')}</div></div><div class="pk-pc-transfer"><div><label for="fu-deposit">${copy('storage.depositLabel')}</label><select id="fu-deposit" data-fu-select="deposit">${party.map((mon, i) => `<option value="${i}"${i === target ? ' selected' : ''}>${esc(copy('storage.depositOption', { species: speciesName(mon), level: num(mon.level) }))}</option>`).join('')}</select>${btn('deposit', copy('storage.deposit'), target, { cls: 'pk-chip', disabled: !party.some((mon, i) => i !== target && mon.hp > 0) })}</div>${m ? `<div><label for="fu-pc-target">${esc(copy('storage.withdrawLabel', { species: speciesName(m) }))}</label><select id="fu-pc-target" data-fu-select="swap">${party.length < 6 ? `<option value="-1"${local.swap == null || local.swap === -1 ? ' selected' : ''}>${copy('storage.emptyPartySlot')}</option>` : ''}${party.map((mon, i) => `<option value="${i}"${(local.swap ?? (party.length < 6 ? -1 : 5)) === i ? ' selected' : ''}>${esc(copy('storage.swapWith', { species: speciesName(mon) }))}</option>`).join('')}</select>${btn('withdraw', party.length < 6 && (local.swap == null || local.swap < 0) ? copy('storage.withdraw') : copy('storage.swap'), ix, { cls: 'pk-chip' })}</div>` : ''}</div>`;
 }
 function shopQuote(state, local) {
   const cash = num(state.money),
@@ -118,7 +120,7 @@ export function changeQuantity(body, state, local, delta) {
   body.querySelector('[data-fu=qty][data-val="-1"]').setAttribute('aria-disabled', next <= 1);
   body.querySelector('[data-fu=qty][data-val="1"]').setAttribute('aria-disabled', next >= max);
   body.querySelector('.pk-total b').textContent = credits(item.price * next);
-  body.querySelector('[data-fu=buy]').textContent = 'BUY ×' + next;
+  body.querySelector('[data-fu=buy]').textContent = copy('shop.buyQuantity', { quantity: next });
   return true;
 }
 function shop(state, local) {
@@ -126,9 +128,9 @@ function shop(state, local) {
     where = local.section || '';
   let content = '';
   if (!where) {
-    content = `<p class="pk-question">Welcome! How can I help you?</p><div class="pk-shop-list">${menuRow('shop-stock', 'BUY', undefined, { extra: 'data-initial' })}${menuRow('close', 'QUIT')}</div>`;
+    content = `<p class="pk-question">${copy('shop.welcome')}</p><div class="pk-shop-list">${menuRow('shop-stock', copy('shop.buy'), undefined, { extra: 'data-initial' })}${menuRow('close', copy('shop.quit'))}</div>`;
   } else if (where === 'stock') {
-    content = `<p class="pk-question">Which item would you like?</p><div class="pk-shop-list">${Object.entries(
+    content = `<p class="pk-question">${copy('shop.whichItem')}</p><div class="pk-shop-list">${Object.entries(
       SHOP,
     )
       .map(([k, v]) =>
@@ -139,11 +141,11 @@ function shop(state, local) {
           { disabled: cash < v.price, extra: k === key ? 'data-initial' : '' },
         ),
       )
-      .join('')}${menuRow('back', 'CANCEL')}</div>`;
+      .join('')}${menuRow('back', copy('shop.stockCancel'))}</div>`;
   } else {
-    content = `<div class="pk-product"><div>${icon(key === 'balls' ? 'ball' : 'potion')}</div><span><strong>${esc(itemName(key))}</strong><small>${key === 'balls' ? 'For catching wild Pokémon.' : `Restores up to ${POTION_HEAL} HP.`}</small></span></div><div class="pk-quantity"><span>How many?</span>${btn('qty', '−', -1, { cls: 'pk-chip', extra: `aria-disabled="${qty <= 1}" aria-describedby="pk-qty"`, title: 'Decrease quantity' })}<output id="pk-qty" aria-label="Quantity" aria-live="polite" aria-atomic="true">×${qty}</output>${btn('qty', '+', 1, { cls: 'pk-chip', extra: `aria-disabled="${qty >= max}" aria-describedby="pk-qty"`, title: 'Increase quantity' })}</div><p class="pk-total">Total <b>${credits(item.price * qty)}</b></p><div class="pk-tools">${btn('buy', `BUY ×${qty}`, key, { cls: 'pk-chip', disabled: max < 1, extra: 'data-initial' })}${btn('back', 'CANCEL', undefined, { cls: 'pk-chip' })}</div>`;
+    content = `<div class="pk-product"><div>${icon(key === 'balls' ? 'ball' : 'potion')}</div><span><strong>${esc(itemName(key))}</strong><small>${key === 'balls' ? esc(copy('shop.ballBlurb')) : copy('shop.potionBlurb', { hp: POTION_HEAL })}</small></span></div><div class="pk-quantity"><span>${copy('shop.howMany')}</span>${btn('qty', '−', -1, { cls: 'pk-chip', extra: `aria-disabled="${qty <= 1}" aria-describedby="pk-qty"`, title: copy('shop.decrease') })}<output id="pk-qty" aria-label="${copy('shop.quantityLabel')}" aria-live="polite" aria-atomic="true">×${qty}</output>${btn('qty', '+', 1, { cls: 'pk-chip', extra: `aria-disabled="${qty >= max}" aria-describedby="pk-qty"`, title: copy('shop.increase') })}</div><p class="pk-total">${copy('shop.total')} <b>${credits(item.price * qty)}</b></p><div class="pk-tools">${btn('buy', copy('shop.buyQuantity', { quantity: qty }), key, { cls: 'pk-chip', disabled: max < 1, extra: 'data-initial' })}${btn('back', copy('shop.quantityCancel'), undefined, { cls: 'pk-chip' })}</div>`;
   }
-  return `<div class="pk-shop-money">MONEY <strong>${credits(cash)}</strong></div>${content}`;
+  return `<div class="pk-shop-money">${copy('shop.money')} <strong>${credits(cash)}</strong></div>${content}`;
 }
 export function pageBody(page, state, info, local, atlas, mapArt) {
   switch (page) {
@@ -151,7 +153,7 @@ export function pageBody(page, state, info, local, atlas, mapArt) {
       return (
         partyPage(state, local) +
         (state.dayCare && !local.section
-          ? `<p class="pk-footnote">${esc(speciesName(state.dayCare.mon))} is staying at the Route 5 Day Care.</p>`
+          ? `<p class="pk-footnote">${esc(copy('pages.dayCareGuest', { species: speciesName(state.dayCare.mon) }))}</p>`
           : '')
       );
     case 'guide':
@@ -175,7 +177,7 @@ export function pageBody(page, state, info, local, atlas, mapArt) {
     case 'shop':
       return shop(state, local);
     case 'credits':
-      return `<article class="pk-credits"><h3>${esc(term('sloppymon'))}</h3><p>An unofficial, non-commercial Kanto fan adventure. The interface, text, synthesized score and sound effects are original implementations.</p><dl>${keyline('3D engine', 'Three.js authors · MIT')}${keyline('Character geometry', 'MakeHuman community · CC0')}${keyline('Mountain elevations', 'USGS · 3DEP')}${keyline('Cliff relief', 'Amal Kumar · Poly Haven · CC0')}</dl><p>Pokémon names, designs and trademarks belong to their respective owners. This project is not endorsed by the rights holders.</p>${menuRow('open', 'FULL NOTICES', 'notices')}</article>`;
+      return `<article class="pk-credits"><h3>${esc(term('sloppymon'))}</h3><p>${esc(copy('credits.about'))}</p><dl>${keyline(copy('credits.engine'), copy('credits.engineCredit'))}${keyline(copy('credits.characterGeometry'), copy('credits.characterCredit'))}${keyline(copy('credits.elevations'), copy('credits.elevationsCredit'))}${keyline(copy('credits.cliffRelief'), copy('credits.cliffCredit'))}</dl><p>${esc(copy('credits.trademarks'))}</p>${menuRow('open', copy('credits.fullNotices'), 'notices')}</article>`;
     case 'notices':
       return `<article class="pk-notices">${notices
         .trim()
