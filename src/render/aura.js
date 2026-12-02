@@ -36,6 +36,9 @@ export const AURA_LOOK = Object.freeze(
       power: 1.5,
       cover: 0.3,
       wobble: 0.25,
+      ripple: 0, // how much its outline wavers as hot air does
+      breath: 0.16, // how far its width swells and sinks, and how fast (radians a second)
+      pulse: 1.7,
     },
     {
       core: [1.0, 0.62, 0.96],
@@ -48,18 +51,24 @@ export const AURA_LOOK = Object.freeze(
       power: 1.8,
       cover: 0.36,
       wobble: 0.8,
+      ripple: 0.12,
+      breath: 0.06,
+      pulse: 4.3,
     },
     {
-      core: [1.0, 0.5, 0.16],
-      mid: [1.0, 0.05, 0.015],
+      core: [1.0, 0.26, 0.06],
+      mid: [1.0, 0.025, 0.01],
       edge: [0.5, 0.0, 0.03],
       width: 1.5,
       lick: 0.78,
       speed: 2.3,
       flicker: 0.2,
       power: 2.3,
-      cover: 0.45,
+      cover: 0.55,
       wobble: 0.5,
+      ripple: 0.5,
+      breath: 0.1,
+      pulse: 8.5,
     },
   ].map((look) => (look ? Object.freeze(look) : look)),
 );
@@ -97,6 +106,7 @@ uniform float uTime;
 uniform vec4 uShape; // width (m), height of the tongues (m), grain (1/m), speed
 uniform vec4 uGain; // strength 0-1, flare, flicker, cover
 uniform vec4 uMore; // seed, power, least width as a share of the distance, wobble
+uniform float uRipple;
 varying vec3 vNormal;
 varying vec3 vView;
 varying vec3 vGrain;
@@ -120,6 +130,8 @@ void main() {
 	// the unstable tier stutters: its width jumps
 	float jump = aHash( vec3( floor( uTime * 19.0 ), uMore.x, 3.0 ) );
 	width *= ( 0.5 + 0.85 * a ) * mix( 1.0, 0.55 + 0.9 * jump, uGain.z ) * grow;
+	// heat: fine waves that climb the outline, faster than the eye follows
+	width *= 1.0 + uRipple * sin( p.y * uShape.z * 16.0 - uTime * 17.0 + a * 6.0 );
 	p += n * width;
 	// What faces up is drawn out into tongues, which lean and sway as they rise.
 	float up = smoothstep( - 0.3, 0.8, n.y );
@@ -180,7 +192,8 @@ void main() {
 	if ( a < 0.004 ) discard;
 	vec3 rgb = mix( uEdge, uMid, smoothstep( 0.0, 0.45, heat ) );
 	rgb = mix( rgb, uCore, smoothstep( 0.6, 1.0, heat ) * 0.75 );
-	rgb *= uMore.y * ( 1.0 + 0.6 * uGain.y ) * mix( 1.0, 0.42, uDirect );
+	// (drawn straight to the screen, light is added after the film curve: less of it)
+	rgb *= uMore.y * ( 1.0 + 0.6 * uGain.y ) * mix( 1.0, 0.6, uDirect );
 	gl_FragColor = vec4( rgb, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
@@ -435,7 +448,8 @@ void main() {
 		vec3 over = normalize( cross( toEye, right ) );
 		vec2 d = vec2( c.x * cr - c.y * 0.42 * sr, c.x * sr + c.y * 0.42 * cr ) * len;
 		p += right * d.x + over * d.y;
-		alpha = step( 0.3, hash1( floor( uTime * 34.0 ) + seed * 5.0 ) ) * ( 1.0 - ph / 0.42 );
+		// (they are the unstable tier's own: as the aura turns red they stop)
+		alpha = step( 0.3, hash1( floor( uTime * 34.0 ) + seed * 5.0 ) ) * ( 1.0 - ph / 0.42 ) * clamp( 3.0 - tier, 0.0, 1.0 );
 		extra = n + seed * 17.0;
 	} else {
 		// embers thrown up by the red one
@@ -501,12 +515,12 @@ void main() {
 		// a tongue: wide at the foot, drawn to a point, eaten by a noise that rises through it
 		float yy = uv.y * 0.5 + 0.5;
 		float n = vnoise( vec2( uv.x * 2.4 + seed * 13.0, yy * 3.0 - uTime * ( 1.1 + tier * 0.6 ) - seed * 7.0 ) );
-		float m = vnoise( vec2( uv.x * 5.5 - seed * 5.0, yy * 6.5 - uTime * ( 2.0 + tier ) ) );
+		float m = vnoise( vec2( uv.x * 3.6 - seed * 5.0, yy * 4.4 - uTime * ( 2.0 + tier ) ) );
 		// a flame: round at the foot, widest a third of the way up, bent as it rises
 		float wide = sqrt( smoothstep( 0.0, 0.3, yy ) ) * pow( 1.0 - yy, 1.15 ) * 1.5 * ( 0.7 + 0.3 * n );
 		float bend = ( n - 0.5 ) * 0.7 * yy;
 		float d = abs( uv.x - bend ) / max( wide, 0.001 );
-		a = ( 1.0 - smoothstep( 0.25, 1.0, d ) ) * smoothstep( 0.18, 0.62, 0.55 * n + 0.45 * m + ( 1.0 - yy ) * 0.55 );
+		a = ( 1.0 - smoothstep( 0.25, 1.0, d ) ) * smoothstep( 0.18, 0.66, 0.65 * n + 0.35 * m + ( 1.0 - yy ) * 0.55 );
 		core = ( 1.0 - smoothstep( 0.0, 0.55, d ) ) * ( 1.0 - yy ) * ( 1.0 - yy );
 		a *= 0.6;
 	} else if ( kind < 3.5 ) {
@@ -528,7 +542,7 @@ void main() {
 	}
 	float alpha = clamp( vInfo.z * a, 0.0, 1.0 );
 	if ( alpha < 0.004 ) discard;
-	vec3 rgb = mix( vMid, vCore, clamp( core, 0.0, 1.0 ) ) * mix( 1.0, 0.42, uDirect );
+	vec3 rgb = mix( vMid, vCore, clamp( core, 0.0, 1.0 ) ) * mix( 1.0, 0.6, uDirect );
 	gl_FragColor = vec4( rgb, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
@@ -592,6 +606,7 @@ export function createAuras(low = false) {
     uCore: { value: new T.Vector3() },
     uMid: { value: new T.Vector3() },
     uEdge: { value: new T.Vector3() },
+    uRipple: { value: 0 },
   };
   const shellMaterial = new T.ShaderMaterial({
     name: 'aura-shell',
@@ -716,6 +731,7 @@ export function createAuras(low = false) {
       core: new T.Vector3(),
       mid: new T.Vector3(),
       edge: new T.Vector3(),
+      ripple: 0,
       draw: null,
     };
     // Called by the renderer just before this aura's shell is drawn.
@@ -727,6 +743,7 @@ export function createAuras(low = false) {
       shellUniforms.uCore.value.copy(aura.core);
       shellUniforms.uMid.value.copy(aura.mid);
       shellUniforms.uEdge.value.copy(aura.edge);
+      shellUniforms.uRipple.value = aura.ripple;
       shellMaterial.uniformsNeedUpdate = true;
     };
     return aura;
@@ -769,14 +786,19 @@ export function createAuras(low = false) {
       tier = aura.tier,
       flare = Math.max(0, 1 - aura.age / UP_TIME) * (aura.want ? 1 : 0),
       strength = aura.strength * aura.gain,
-      width = Math.min(0.26, 0.03 + 0.042 * tall) * mix1('width', tier),
+      width =
+        Math.min(0.26, 0.03 + 0.042 * tall) *
+        mix1('width', tier) *
+        (low ? 1.3 : 1) * // no bloom spreads it on the thin path: the rim itself is wider
+        (1 + mix1('breath', tier) * Math.sin(clock.value * mix1('pulse', tier) + aura.seed)),
       lick = mix1('lick', tier) * tall + 0.05 * mix1('width', tier);
     aura.sphere.center.set(aura.x, aura.y + tall * 0.5, aura.z);
     aura.sphere.radius = Math.hypot(around, tall * 0.5) + lick + width + 0.3;
     aura.far = Math.hypot(aura.x - eye.x, aura.y - eye.y, aura.z - eye.z);
     aura.shape.set(width, lick, 2.4 / Math.sqrt(Math.min(4, tall)), mix1('speed', tier));
     aura.gains.set(strength, flare * 0.8, mix1('flicker', tier), mix1('cover', tier));
-    aura.more.set(aura.seed, mix1('power', tier), low ? 0.0052 : 0.0042, mix1('wobble', tier));
+    aura.more.set(aura.seed, mix1('power', tier), low ? 0.0085 : 0.0042, mix1('wobble', tier));
+    aura.ripple = mix1('ripple', tier);
     mix3(aura.core, 'core', tier);
     mix3(aura.mid, 'mid', tier);
     mix3(aura.edge, 'edge', tier);
