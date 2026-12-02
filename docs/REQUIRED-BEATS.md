@@ -1,8 +1,10 @@
-# Required beats: full motion only, and no animation or cutscene can be skipped
+# Required beats: one edition, full motion only, and no animation or cutscene can be skipped
 
 **Rule 1: nothing is skipped.** Once an animation or cutscene has started, it plays to its end. No button, key, held key, tap, pad button, Options setting or hidden page ends it early or passes over a part of it. The player can still decline a service before it begins, hold a scene to read it, continue after a part has been played, and close the tab.
 
 **Rule 2: there is no reduced motion.** SloppyMon has one presentation, full motion, on every device. There is no in-game setting for less. A "Battle animations: Off" stored by an older build is not read. The system's reduced-motion setting is not asked for. No device, system or browser setting is changed by the game.
+
+**Rule 3: there is one edition.** The battle entrance, the evolution scene and the ball's release detail are part of the game for every player. The old choice "Event scenes: Standard / Enhanced" is gone, and what a device stored for it is not read.
 
 **Not verified on a screen.** This document and its tests were written without opening the game in a browser. The automated tests run the game's own modules in a test document. The replay at the end is the one check that still has to be done by hand.
 
@@ -21,11 +23,11 @@
 |---|---|---|---|
 | Oak at the northern grass (`src/opening.js`), new journey and title preview | Oak's warning; Oak's throw and catch | The one control waits. Enter, Space, Z, E, Escape, X, Backspace, Tab and arrows do nothing. | The control moves to the next cut, then to the lab or the title. |
 | Pokémon Center (`src/center/`) | Handoff, placing, healing, returning, handover | Nothing in the window can be pressed. No key or pad button moves it. | ▼ (named Done) returns the party. |
-| Battle entrance, Enhanced (`src/presentation/battle-entry.js`) | Bars in, reading time, bars out | Leaves by itself. The one control is Hold text / Resume intro. | Closes itself. |
+| Battle entrance (`src/presentation/battle-entry.js`) | Bars in, reading time, bars out | Leaves by itself. The one control is Hold text / Resume intro. | Closes itself. |
 | Send-out at the start of a fight (`arrive` in `src/encounter-scene.js`) | Ball release and light | A command chosen now is kept and played afterwards. | The kept command plays, once. |
 | A turn of a fight, including a thrown ball (`src/main.js` `fight`, `src/turn.js`) | Each move, faint, send-out, switch, item and ball | Keys are taken and do nothing. | The next command, or the report. |
 | Win or loss at the end of a fight | The cheer or the slump | As a turn. | The report. |
-| Evolution, Enhanced (`src/presentation/evolution-view.js`) | For each evolution: old form, change, new form | The one control waits. Escape, X and Backspace do nothing. | Next evolution, or Return to report. |
+| Evolution (`src/presentation/evolution-view.js`) | For each evolution: old form, change, new form | The one control waits. Escape, X and Backspace do nothing. | Next evolution, or Return to report. |
 
 Times come from the game's existing figures. `readSeconds` in `src/turn.js` is the reading rule every timed scene now shares. `arrivalSeconds` and `closingSeconds` sit beside it. Each has one value: none takes a motion argument.
 
@@ -76,7 +78,7 @@ What each used to suppress or replace, and what plays now:
 
 ## Preferences
 
-- **Event scenes: Standard / Enhanced** chooses which scenes exist. Standard, the default, has no battle entrance and no evolution scene, so there is nothing in it to end early. It is the one setting left that leaves scenes out; see "Remaining gaps". Changing the setting does not remove a scene that is on screen or already due: the entrance checks the setting when the fight starts, and an evolution scene is fixed when the evolution is recorded.
+- **Event scenes: Standard / Enhanced** is removed. Standard had no battle entrance, no evolution scene and the old white flash instead of the release detail, so choosing it left scenes out. Those scenes now always play. `kanto.yellow.enhanced-events` is left in storage and never read.
 - **Text speed** is unchanged. See "Not changed" below.
 - There is no motion preference.
 
@@ -120,7 +122,7 @@ Changing either is small in the game (`advance` and `back` in `src/interface.js`
 3. **A hidden page does not pause the telling of a turn.** Its timers keep running. Pausing them needs the turn's schedule rebuilt around a clock that stops.
 4. **A pad cannot press Continue in Oak's scene.** This was already so: the scene never read the pad.
 5. **The browser test pages and tools in `tools/`** were edited to wait for each scene instead of skipping it, and to stop expecting a still battle caption: `qa-center.js`, `qa-pallet.js`, `qa-pallet-legacy.js`, `qa-lavender-seams.js`, `qa-lavender.js`, `qa-hideout.js`, `qa-music.html`, `tour.js`, `move-sampler.js`, `move-sampler.html`, `audit-moves.js`, `audit-sizes.js`, `check-cast.case.js` and `wild-trail.js`. They parse, and `check-cast.case.js` is run by the test suite. The rest have not been run. Several of them still store `reduced: true` before loading the game; that entry is now ignored, so those runs are slower than they were.
-6. **Standard is still the default edition.** A player who never opens Options sees no battle entrance and no evolution scene. If those scenes must always play, Enhanced has to become the only edition; that is a one-line default plus the removal of the Options row, and it changes what every existing player sees.
+6. **The words "Enhanced intro" and "Enhanced scene"** still label the battle entrance and the evolution window. They are old wording for what is now the only edition, and they are still written in the source, not in the catalogs.
 7. **A device with less motion requested gets full motion.** That is the rule, and it is listed here because it removes an accessibility accommodation: flashes, screen shake and moving backgrounds can no longer be turned off in the game.
 
 ## Replay with real input
@@ -151,7 +153,7 @@ One pass, by hand or by a browser agent using real taps and key presses. It need
 
 Expect every flag `true`, every height at least 44, and a font that starts with `PocketInk`.
 
-1. Title → OPTIONS. The choices are Text speed, Exp. Share, Event scenes, Sound and Music source. There is no "Battle animations" and no "Motion". Set Event scenes to Enhanced. Leave Exp. Share on. Back.
+1. Title → OPTIONS. The choices are Text speed, Exp. Share, Sound and Music source. There is no "Battle animations", no "Motion" and no "Event scenes". Leave Exp. Share on. Back.
 2. NEW GAME. Go downstairs, out, and north until Oak stops you.
    - One button, dimmed. Tap it at once and press Escape: the scene stays on Oak's warning.
    - After about two seconds it lights. Tap it. On the throw, Oak winds up and the ball flies in an arc for about a second. The catch sound plays once, and the lab follows.
@@ -171,7 +173,8 @@ Expect every flag `true`, every height at least 44, and a font that starts with 
    - The evolution window has one dimmed button, "Return to report". The old form dissolves into the new one with a few flecks crossing. The button lights when the new form has settled. Escape does nothing before or after.
 8. **An old device.** In the console run `localStorage.setItem('kanto.field.preferences.v1', JSON.stringify({ mute: false, reduced: true }))`. In this window's developer tools only, emulate `prefers-reduced-motion: reduce` (Rendering panel). Do not change the system setting. Reload and CONTINUE.
    - Repeat steps 4, 5, 6 and 7. Everything moves exactly as before: the Center takes the same time, the bars slide, moves wind up and shake, the evolution dissolves, grass and water move in the field, the ▼ bobs and text prints letter by letter.
-   - OPTIONS still has no motion choice. `localStorage.getItem('kanto.field.preferences.v1')` still holds `reduced: true`: the game left it alone.
+   - Also run `localStorage.setItem('kanto.yellow.enhanced-events', 'off')` and reload: the battle entrance and the evolution scene still play.
+   - OPTIONS still has no motion or scenes choice. Both stored entries are still there: the game left them alone.
 9. Heal at the Center, then lose a wild fight on purpose.
    - The Center scene starts by itself with no HEAL / CANCEL, the money drops once, and the healing sound plays once.
    - Lose again, and reload the page while the last faint is still being told, before the Center appears. After CONTINUE the Center scene plays.

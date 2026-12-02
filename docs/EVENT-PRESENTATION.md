@@ -1,6 +1,6 @@
 # Yellow: optional evolution and ball-release presentation
 
-The default **Options → Event scenes → Standard** preserves this project's existing telling. **Enhanced** is a device preference (`kanto.yellow.enhanced-events`), not a field in the journey. These are original Field Edition illustrations of existing actions, not reconstructed Game Boy cinematics.
+These scenes are part of the game for every player. The old choice **Options → Event scenes → Standard / Enhanced** is removed, and what a device stored for it (`kanto.yellow.enhanced-events`) is not read (`REQUIRED-BEATS.md`). These are original Field Edition illustrations of existing actions, not reconstructed Game Boy cinematics.
 
 ## What happens
 
