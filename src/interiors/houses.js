@@ -28,6 +28,7 @@ import { kitchen, clock, teaSet } from './homes.js';
 import { house, done } from './cottages.js';
 import { desk } from './lab.js';
 import { badge } from './gymkit.js';
+import { copy } from '../locales/world/index.js';
 
 const WOOD = '#c98d55',
   WOOD_DARK = '#a9713f';
@@ -54,7 +55,7 @@ const STORIES = {
       f[0],
       f[1],
       -0.6,
-      'Nidoran looks at you, looks at its bowl, and goes on not sitting.',
+      copy('houses.nidoran'),
     );
     r.cyl(ink('#7fc8f0'), f[0] + 0.9, 0, f[1] + 0.3, 0.16, 0.08, {
       rt: 0.19,
@@ -63,11 +64,11 @@ const STORIES = {
       m: 'gloss',
     });
     r.use(
-      'Look at the bowl',
+      copy('houses.nidoranBowlPrompt'),
       f[0] + 0.9,
       f[1] + 0.3,
-      'Bowl',
-      'A blue bowl with NIDO painted on it in a child’s hand. It is licked clean.',
+      copy('houses.nidoranBowlName'),
+      copy('houses.nidoranBowlText'),
       { reach: 1.2, h: 0.7 },
     );
     picture(r, w[0], 2.2, 1.0, 0.8, { z: w[1], frame: WOOD_DARK, paper: '#e9f6ff' }, (put) => {
@@ -87,7 +88,7 @@ const STORIES = {
       f[0],
       f[1],
       -0.5,
-      'Spearow answers to “Speary” with a sharp look, and to nothing else with no look at all.',
+      copy('houses.spearow'),
     );
     picture(r, w[0], 2.2, 1.1, 0.8, { z: w[1], frame: WOOD_DARK, paper: '#fff6dc' }, (put) => {
       for (let i = 0; i < 4; i++)
@@ -99,11 +100,11 @@ const STORIES = {
         ]);
     });
     r.use(
-      'Read the list',
+      copy('houses.spearowListPrompt'),
       w[0],
       w[1],
-      'A list of names',
-      'Names tried and crossed out: “Beaky”, “Sir Peck”, “Sparrowhawk”. At the bottom, underlined: “Speary”.',
+      copy('houses.spearowListName'),
+      copy('houses.spearowListText'),
       { reach: 1.9, h: 2.8 },
     );
   },
@@ -114,7 +115,7 @@ const STORIES = {
       f[0],
       f[1],
       -0.5,
-      'Pidgey stands on one foot with a letter tied to the other, waiting to be told where.',
+      copy('houses.pidgey'),
     );
     for (let i = 0; i < 5; i++)
       r.box(
@@ -141,11 +142,11 @@ const STORIES = {
       ]);
     });
     r.use(
-      'Look at the letters',
+      copy('houses.pidgeyLettersPrompt'),
       f[0] + 0.85,
       f[1] + 0.35,
-      'Letters',
-      'A heap of letters, each stamped with a small claw print for a postmark.',
+      copy('houses.pidgeyLettersName'),
+      copy('houses.pidgeyLettersText'),
       { reach: 1.2, h: 0.6 },
     );
   },
@@ -156,7 +157,7 @@ const STORIES = {
       f[0],
       f[1],
       -0.6,
-      'Farfetch’d holds its leek like a sword and looks past you, at the door.',
+      copy('houses.tradeFarfetchd'),
     );
     // the trade machine: two cradles joined by a cable
     r.slab(ink('#e4e9ef'), w[0], 0, w[1] + 0.35, 1.5, 0.8, 0.6, { cr: 0.06, r: 0.03, m: 'gloss' });
@@ -181,11 +182,11 @@ const STORIES = {
     r.shadow(w[0], w[1] + 0.38, 1.5, 0.6, { a: 0.28 });
     r.solid(w[0], w[1] + 0.35, 1.5, 0.6);
     r.use(
-      'Look at the machine',
+      copy('houses.tradeMachinePrompt'),
       w[0],
       w[1] + 0.35,
-      'Trade machine',
-      'Two cradles joined by a cable. One ball goes in each, and each comes out belonging to somebody else.',
+      copy('houses.tradeMachineName'),
+      copy('houses.tradeMachineText'),
       { h: 1.5 },
     );
   },
@@ -205,11 +206,11 @@ const STORIES = {
         ),
     );
     r.use(
-      'Look at the badges',
+      copy('houses.badgesPrompt'),
       w[0],
       w[1],
-      'The eight badges',
-      'Boulder, Cascade, Thunder, Rainbow, Soul, Marsh, Volcano, Earth: all eight, cast in tin and pinned to blue felt. A card says: “Copies. The real ones must be won.”',
+      copy('houses.badgesName'),
+      copy('houses.badgesText'),
       { reach: 1.9, h: 3.1 },
     );
   },
@@ -251,11 +252,11 @@ const STORIES = {
         rz: 0.2,
       });
     r.use(
-      'Look at the hole',
+      copy('houses.burgledHolePrompt'),
       w[0],
       w[1],
-      'Hole in the wall',
-      'Dug clean through from outside. The edges are scored by claws: a Pokémon did this, and somebody told it to.',
+      copy('houses.burgledHoleName'),
+      copy('houses.burgledHoleText'),
       { reach: 2.0, h: 1.9 },
     );
   },
@@ -266,15 +267,15 @@ const STORIES = {
       f[0],
       f[1],
       -0.4,
-      'Cubone hugs its club and stares towards the tower on the hill. It has stopped crying for the moment.',
+      copy('houses.cubone'),
     );
     r.puck(ink('#f7b9c4'), f[0] + 0.85, 0.02, f[1] - 0.3, 0.4, 0.12, { r: 0.05, seg: 16 });
     r.use(
-      'Look at the cushion',
+      copy('houses.cuboneCushionPrompt'),
       f[0] + 0.85,
       f[1] - 0.3,
-      'Cushion',
-      'A cushion on the floor, dented in the middle by something small that sleeps curled up.',
+      copy('houses.cuboneCushionName'),
+      copy('houses.cuboneCushionText'),
       { reach: 1.2, h: 0.6 },
     );
   },
@@ -321,19 +322,19 @@ const STORIES = {
     r.shadow(f[0], f[1], 0.75, 0.75, { a: 0.28 });
     r.solid(f[0], f[1], 0.75, 0.75);
     r.use(
-      'Look at the safe',
+      copy('houses.chiefSafePrompt'),
       w[0],
       w[1] + 0.36,
-      'Safe',
-      'A heavy safe. The dial is worn smooth; the handle has been polished by one hand only.',
+      copy('houses.chiefSafeName'),
+      copy('houses.chiefSafeText'),
       { h: 1.7 },
     );
     r.use(
-      'Look at the crates',
+      copy('houses.chiefCratesPrompt'),
       f[0],
       f[1],
-      'Crates',
-      'Crates of slot-machine parts. Each is stencilled with a red R that somebody has tried to paint over.',
+      copy('houses.chiefCratesName'),
+      copy('houses.chiefCratesText'),
       { reach: 1.4, h: 1.5 },
     );
   },
@@ -406,19 +407,19 @@ export function plainHouse(b, at = -1) {
       },
     );
     r.use(
-      'Look at the bookshelf',
+      copy('houses.plainCookbooksPrompt'),
       -0.75,
       north + 0.23,
-      'Bookshelf',
-      'Cookbooks, a road atlas of Kanto, and a row of trainer magazines with every cover star circled.',
+      copy('houses.plainCookbooksName'),
+      copy('houses.plainCookbooksText'),
       { h: 2.2 },
     );
     r.use(
-      'Look at the kitchen',
+      copy('houses.plainKitchenPrompt'),
       -2.9,
       north + 0.35,
-      'Kitchen',
-      'Everything in its place, and a kettle just off the boil.',
+      copy('houses.plainKitchenName'),
+      copy('houses.plainKitchenText'),
       { h: 1.6 },
     );
     npc = { x: 0.1, z: -1.1 };
@@ -458,19 +459,19 @@ export function plainHouse(b, at = -1) {
       put('#fff6e6', arc(0, -0.04, 0.12, 0, TAU, 12));
     });
     r.use(
-      'Look at the bookshelf',
+      copy('houses.plainNovelsPrompt'),
       -3.5,
       north + 0.23,
-      'Bookshelf',
-      'Novels with cracked spines, and one very new book: “Your First Pokémon”.',
+      copy('houses.plainNovelsName'),
+      copy('houses.plainNovelsText'),
       { h: 2.2 },
     );
     r.use(
-      'Check the clock',
+      copy('houses.plainClockPrompt'),
       2.95,
       north + 0.2,
-      'Tall clock',
-      'It keeps good time, and strikes the hour a little flat.',
+      copy('houses.plainClockName'),
+      copy('houses.plainClockText'),
       { h: 2.4 },
     );
     npc = { x: 0.1, z: -1.5 };
@@ -516,27 +517,27 @@ export function plainHouse(b, at = -1) {
       },
     );
     r.use(
-      'Look at the computer',
+      copy('houses.plainComputerPrompt'),
       -3.35,
       north + 0.6,
-      'Computer',
-      'A letter to a friend in Johto, half written, and a game paused behind it.',
+      copy('houses.plainComputerName'),
+      copy('houses.plainComputerText'),
       { h: 2.0 },
     );
     r.use(
-      'Look at the bed',
+      copy('houses.plainBedPrompt'),
       4.0,
       north + 1.2,
-      'Bed',
-      'Made with hospital corners. A Poké Doll is tucked in on the pillow side.',
+      copy('houses.plainBedName'),
+      copy('houses.plainBedText'),
       { reach: 1.5, h: 1.0 },
     );
     r.use(
-      'Look at the wardrobe',
+      copy('houses.plainWardrobePrompt'),
       1.75,
       north + 0.3,
-      'Wardrobe',
-      'Travelling clothes at the front, good clothes at the back, and a single very old trainer’s cap on the shelf.',
+      copy('houses.plainWardrobeName'),
+      copy('houses.plainWardrobeText'),
       { h: 2.3 },
     );
     npc = { x: 1.3, z: -0.9 };

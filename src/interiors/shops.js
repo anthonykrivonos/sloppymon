@@ -24,6 +24,7 @@ import { b1ReturnLanding } from './spinner-floor.js';
 import { landing } from '../spinners/board.js';
 import { fighters } from './trainers.js';
 import { entranceSteps, hideoutWing } from './hideout-wings.js';
+import { copy } from '../locales/world/index.js';
 
 const RED = '#e8483f',
   GOLD = '#f2c14e',
@@ -241,38 +242,38 @@ export function bikeShop() {
     0.4,
     1.9,
     PI / 2,
-    'A million! I counted the noughts twice. I have forty.',
+    copy('shops.bikeShopBoy'),
   );
   r.use(
-    'Read the price',
+    copy('shops.bikeShopPricePrompt'),
     2.3,
     north,
-    'Price',
-    'A one, and six noughts after it. Underneath, smaller: “No refunds for rain.”',
+    copy('shops.bikeShopPriceName'),
+    copy('shops.bikeShopPriceText'),
     { reach: 2.1, h: 3.3 },
   );
   r.use(
-    'Look at the bicycle',
+    copy('shops.bikeShopBestBicyclePrompt'),
     -2.6,
     1.5,
-    'The best bicycle',
-    'Gold paint, a bell like a temple’s, and tyres that have never touched a road. It turns slowly on its stand.',
+    copy('shops.bikeShopBestBicycleName'),
+    copy('shops.bikeShopBestBicycleText'),
     { reach: 1.9, h: 1.5 },
   );
   r.use(
-    'Look at the bicycles',
+    copy('shops.bikeShopBicyclesPrompt'),
     2.6,
     0.3,
-    'Bicycles',
-    'A red one for racing and a violet one for hills. The tags say the same thing: one million.',
+    copy('shops.bikeShopBicyclesName'),
+    copy('shops.bikeShopBicyclesText'),
     { reach: 1.6, h: 1.4 },
   );
   r.use(
-    'Look at the tyres',
+    copy('shops.bikeShopTyresPrompt'),
     4.8,
     3.3,
-    'Tyres',
-    'A stack of tyres, knobbly for the Cycling Road. They smell of new rubber.',
+    copy('shops.bikeShopTyresName'),
+    copy('shops.bikeShopTyresText'),
     { reach: 1.4, h: 1.0 },
   );
   pool(r, 0, 0.8, 3.0, '#fffbe6', 0.08);
@@ -427,7 +428,7 @@ export function gameCorner(b, floor = 1) {
     -4.2,
     1.15,
     PI,
-    'Three sevens! …No. Two sevens and a Magikarp. Again.',
+    copy('shops.gameCornerGamblerSevens'),
   );
   r.company(
     'Gambler',
@@ -435,29 +436,29 @@ export function gameCorner(b, floor = 1) {
     3.05,
     -1.35,
     PI,
-    'I came in for an hour. My Poliwag has learned to pull the lever for me. That was a mistake.',
+    copy('shops.gameCornerGamblerPoliwag'),
   );
   // Behind the poster, a switch; behind the switch, the stairs down.
-  r.use('Check the poster', 5.48, north, 'Game Corner poster', 'A corner of the poster is loose.', {
+  r.use(copy('shops.gameCornerPosterPrompt'), 5.48, north, copy('shops.gameCornerPosterName'), copy('shops.gameCornerPosterText'), {
     action: 'hideout-switch', reach: 1.9, h: 2.8,
   });
-  r.stairs('Descend the hidden stairs', 6.19, -3.15, 2, [6.1, -2.0], {
+  r.stairs(copy('shops.gameCornerHiddenStairsPrompt'), 6.19, -3.15, 2, [6.1, -2.0], {
     hideoutWhen: 'stairs', announce: true, reach: 1.35, h: 1.3,
   });
   r.use(
-    'Play the machine',
+    copy('shops.gameCornerSlotNoCoinsPrompt'),
     -1.9,
     0.3,
-    'Slot machine',
-    'You have no coins. The machine shows you three cherries anyway, to let you know what you are missing.',
+    copy('shops.gameCornerSlotNoCoinsName'),
+    copy('shops.gameCornerSlotNoCoinsText'),
     { reach: 1.3, h: 1.9 },
   );
   r.use(
-    'Play the machine',
+    copy('shops.gameCornerSlotNotePrompt'),
     3.05,
     0.3,
-    'Slot machine',
-    'A handwritten note is taped to the glass: “This one pays out. — A friend.” The handwriting is the clerk’s.',
+    copy('shops.gameCornerSlotNoteName'),
+    copy('shops.gameCornerSlotNoteText'),
     { reach: 1.3, h: 1.9 },
   );
   for (const s of [-1, 1]) plant(r, s * 6.3, 4.2, { kind: 'palm', s: 1.0, pot: GOLD });
@@ -498,17 +499,17 @@ export function prizeCorner() {
     [
       '#b98cd9',
       'Abra',
-      'A Poké Ball on velvet. The card says ABRA. It has teleported out of its case twice this week.',
+      copy('shops.prizeCornerAbra'),
     ],
     [
       '#ffb3c8',
       'Clefairy',
-      'A Poké Ball with a pink ribbon. The card says CLEFAIRY, and somebody has drawn a moon on it.',
+      copy('shops.prizeCornerClefairy'),
     ],
     [
       '#59b8f5',
       'Porygon',
-      'A Poké Ball under two locks. The card says PORYGON. The price has more figures than the card has room for.',
+      copy('shops.prizeCornerPorygon'),
     ],
   ];
   prizes.forEach(([c, name, text], i) => {
@@ -524,7 +525,7 @@ export function prizeCorner() {
       for (let k = 0; k < 3; k++)
         put(GOLD, arc(0.1 + k * 0.14, -0.02 + (k % 2) * 0.06, 0.06, 0, TAU, 8));
     });
-    r.use('Look at the prize', x, -2.25, name, text, { reach: 1.5, h: 1.8 });
+    r.use(copy('shops.prizeCornerPrizePrompt'), x, -2.25, name, text, { reach: 1.5, h: 1.8 });
   });
   // shelves of smaller prizes behind the staff
   for (let j = 0; j < 2; j++) {
@@ -552,7 +553,7 @@ export function prizeCorner() {
     2.6,
     0.5,
     -0.6,
-    'Twelve coins. I have twelve coins. If I win at this rate I shall have a Porygon when the sea dries up.',
+    copy('shops.prizeCornerCoinCounter'),
   );
   for (const s of [-1, 1]) plant(r, s * 4.35, 3.8, { kind: 'broad', s: 0.9, pot: GOLD });
   sofa(r, -4.42, 0.9, 2.2, {
@@ -685,30 +686,30 @@ export function diner() {
     3.6,
     -3.3,
     -0.2,
-    'My coin case! Three hundred coins in it, and my best recipe written on the back. I am not lighting that stove until it is found.',
+    copy('shops.dinerCook'),
   );
   r.use(
-    'Read the menu',
+    copy('shops.dinerMenuPrompt'),
     -3.6,
     north,
-    'Menu',
-    'Soup of the day, noodles, a plate named “Snorlax’s Second Helping”. Across it all, in fresh chalk: CLOSED TODAY. SORRY.',
+    copy('shops.dinerMenuName'),
+    copy('shops.dinerMenuText'),
     { reach: 1.9, h: 3.0 },
   );
   r.use(
-    'Look at the tables',
+    copy('shops.dinerTablePrompt'),
     -1.6,
     1.4,
-    'Table',
-    'The chairs are up on the tables, legs in the air. The floor under them has been mopped twice out of boredom.',
+    copy('shops.dinerTableName'),
+    copy('shops.dinerTableText'),
     { reach: 1.5, h: 1.5 },
   );
   r.use(
-    'Look at the cake stand',
+    copy('shops.dinerCakeStandPrompt'),
     4.6,
     -2.45,
-    'Cake stand',
-    'One doughnut under a glass dome, with a flag in it: “The last one. Do not even ask.”',
+    copy('shops.dinerCakeStandName'),
+    copy('shops.dinerCakeStandText'),
     { reach: 1.5, h: 1.6 },
   );
   plant(r, 5.4, 3.9, { kind: 'broad', s: 0.9, pot: '#7fcdb8' });
@@ -836,7 +837,7 @@ export function hotel() {
     -2.1,
     2.9,
     0.9,
-    'I came for one night at the Game Corner. That was in spring.',
+    copy('shops.hotelGuest'),
   );
   r.company(
     'Bellhop',
@@ -844,46 +845,46 @@ export function hotel() {
     2.6,
     2.3,
     -0.6,
-    'These cases have been waiting for a room since Tuesday. So has their owner.',
+    copy('shops.hotelBellhop'),
   );
   r.use(
-    'Ring the bell',
+    copy('shops.hotelBellPrompt'),
     0.9,
     -3.0,
-    'Bell',
-    'Ting! The receptionist looks at you, and at the bell, and at you.',
+    copy('shops.hotelBellName'),
+    copy('shops.hotelBellText'),
     { reach: 1.5, h: 1.5 },
   );
   r.use(
-    'Look at the keys',
+    copy('shops.hotelKeyBoardPrompt'),
     -0.9,
     north,
-    'Key board',
-    'Twenty-one hooks. Four keys. A red lamp above them says FULL.',
+    copy('shops.hotelKeyBoardName'),
+    copy('shops.hotelKeyBoardText'),
     { reach: 2.2, h: 3.6 },
   );
   r.use(
-    'Call the lift',
+    copy('shops.hotelLiftPrompt'),
     -4.6,
     north,
-    'Lift',
-    'The lift is at the top floor and in no hurry. A brass plate: “Guests only.”',
+    copy('shops.hotelLiftName'),
+    copy('shops.hotelLiftText'),
     { h: 2.9 },
   );
   r.use(
-    'Look at the luggage',
+    copy('shops.hotelLuggagePrompt'),
     3.9,
     1.2,
-    'Luggage',
-    'Three cases, with labels from Johto and a ribbon from the S.S. Anne.',
+    copy('shops.hotelLuggageName'),
+    copy('shops.hotelLuggageText'),
     { reach: 1.6, h: 1.5 },
   );
   r.use(
-    'Look up the stairs',
+    copy('shops.hotelStairsPrompt'),
     5.6,
     -2.2,
-    'Stairs',
-    'Red carpet, brass rods, and a sign: “Rooms 1–21. Quiet after nine, please: Pokémon are sleeping.”',
+    copy('shops.hotelStairsName'),
+    copy('shops.hotelStairsText'),
     { reach: 1.4, h: 2.5 },
   );
   pool(r, 0, -1.2, 2.8, '#fff0c4', 0.1);
@@ -911,7 +912,7 @@ function hideout() {
     grout: '#8e99a6',
   });
   stairwell(r, 5.2, hw, north, -2.9, 5.0, wall, 1, { to: 1 });
-  r.stairs('Go back up', 6.1, -2.7, 1, [5.9, -3.4], { h: 2.6 });
+  r.stairs(copy('shops.hideoutStairsUpPrompt'), 6.1, -2.7, 1, [5.9, -3.4], { h: 2.6 });
   // the far wall: the lift, the boss's door, the mark of the team between them
   lift(r, -3.9, north);
   vaultDoor(r, 3.0, north);
@@ -968,16 +969,16 @@ function hideout() {
   r.fighter(who['rocket-2'], 0.6, -2.9, 0);
   r.fighter(who['rocket-3'], 4.7, 1.0, -0.9);
   const to=landing(3,'entry');
-  r.stairs('Down to B2F',3.8,-3.65,3,[to.x,to.z],{ announce:true,reach:1.5,h:2.1 });
+  r.stairs(copy('shops.hideoutStairsB2fPrompt'),3.8,-3.65,3,[to.x,to.z],{ announce:true,reach:1.5,h:2.1 });
   r.use(
-    'Look at the coins',
+    copy('shops.hideoutCountingTablePrompt'),
     -1.6,
     -1.2,
-    'Counting table',
-    'Stacks of Game Corner coins, sorted by how badly they are bent. The machines upstairs do not pay out by accident.',
+    copy('shops.hideoutCountingTableName'),
+    copy('shops.hideoutCountingTableText'),
     { reach: 1.6, h: 1.4 },
   );
-  r.stairs('Enter the lift', -3.9, -4.45, 7, [0,1.2], { announce: true, reach: 1.55, h: 2.1 });
+  r.stairs(copy('shops.hideoutLiftPrompt'), -3.9, -4.45, 7, [0,1.2], { announce: true, reach: 1.55, h: 2.1 });
   pool(r, 0, 0.5, 3.4, '#e6eefc', 0.07, 2.4);
   return {
     label: 'Rocket Hideout · B1F', obj: r.build(),

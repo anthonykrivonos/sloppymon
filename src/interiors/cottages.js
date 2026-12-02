@@ -28,6 +28,7 @@ import {
   DARK,
 } from './props.js';
 import { stairwell, clock, teaSet, cushion, FLOOR_BOARDS } from './homes.js';
+import { copy } from '../locales/world/index.js';
 
 const WOOD = '#c98d55',
   WOOD_DARK = '#a9713f';
@@ -238,43 +239,43 @@ export function rival() {
   pool(r, -0.45, -2.2, 1.5, '#eaf4ff', 0.12, 1.0);
   // things to use
   r.use(
-    'Look at the Town Map',
+    copy('cottages.rivalTownMapPrompt'),
     0.2,
     0.35,
     'Town Map',
-    'Kanto, spread flat under a teacup: Pallet at the bottom, the plateau at the top left, and every road between them inked in Daisy’s neat hand.',
+    copy('cottages.rivalTownMapText'),
     { h: 1.4 },
   );
   r.use(
-    'Look at the trophies',
+    copy('cottages.rivalTrophiesPrompt'),
     1.55,
     north + 0.24,
-    'Blue’s trophies',
-    '“Pallet Junior Cup — Winner.” Three years running. A fourth space has been dusted in readiness.',
+    copy('cottages.rivalTrophiesName'),
+    copy('cottages.rivalTrophiesText'),
     { h: 2.2 },
   );
   r.use(
-    'Look at the bookshelf',
+    copy('cottages.rivalBookshelfPrompt'),
     -2.45,
     north + 0.23,
-    'Bookshelf',
-    'Grooming guides, mostly, with pressed flowers for bookmarks.',
+    copy('cottages.rivalBookshelfName'),
+    copy('cottages.rivalBookshelfText'),
     { h: 2.2 },
   );
   r.use(
-    'Check the clock',
+    copy('cottages.rivalTallClockPrompt'),
     3.05,
     north + 0.2,
-    'Tall clock',
-    'It ticks slowly and runs four minutes fast. Blue set it so that he is never second.',
+    copy('cottages.rivalTallClockName'),
+    copy('cottages.rivalTallClockText'),
     { h: 2.4 },
   );
   r.use(
-    'Look up the stairs',
+    copy('cottages.rivalStairsPrompt'),
     -4.2,
     -1.3,
-    'Stairs',
-    'Blue’s room is upstairs. A sign hangs on the banister: KEEP OUT. ESPECIALLY RED.',
+    copy('cottages.rivalStairsName'),
+    copy('cottages.rivalStairsText'),
     { reach: 1.3, h: 2.5 },
   );
   return done(r, { x: -1.35, z: 0.35 }, m);
@@ -449,7 +450,7 @@ function school() {
     -2.6,
     -1.75,
     PI,
-    'I am learning the five conditions by heart. Sleep, poison… the one where you cannot move… lunch.',
+    copy('cottages.schoolPupilConditions'),
   );
   r.company(
     'Pupil',
@@ -457,70 +458,70 @@ function school() {
     2.3,
     -1.7,
     PI,
-    'Teacher says a Pokémon you caught yourself listens better than one you were given. My Rattata does not listen at all.',
+    copy('cottages.schoolPupilRattata'),
   );
   r.use(
-    'Read the blackboard',
+    copy('cottages.schoolConditionsPrompt'),
     -1.6,
     north,
-    'Blackboard',
-    'The five conditions: sleep, poison, paralysis, burn, freeze. Under them, underlined twice: A Pokémon Center cures them all.',
+    copy('cottages.schoolConditionsName'),
+    copy('cottages.schoolConditionsText'),
     { h: 3.0 },
   );
   r.use(
-    'Look at the drawing',
+    copy('cottages.schoolDrawingPrompt'),
     1.5,
     north,
-    'Blackboard',
-    'A chalk Pikachu, rather good, and a Poké Ball with a note beside it: Weaken it first!',
+    copy('cottages.schoolDrawingName'),
+    copy('cottages.schoolDrawingText'),
     { h: 3.0 },
   );
   r.use(
-    'Read the notebook',
+    copy('cottages.schoolNotebookPage1Prompt'),
     -1.9,
     -0.6,
-    'A pupil’s notebook',
-    '“Page 1. A trainer may carry six Pokémon. The rest wait in storage, at the PC of any Center.”',
+    copy('cottages.schoolNotebookPage1Name'),
+    copy('cottages.schoolNotebookPage1Text'),
     { reach: 1.3, h: 1.1 },
   );
   r.use(
-    'Read the notebook',
+    copy('cottages.schoolNotebookPage2Prompt'),
     1.9,
     1.3,
-    'A pupil’s notebook',
-    '“Page 2. Every gym gives a badge. Eight badges open the road to Indigo Plateau.” A Meowth fills the margin.',
+    copy('cottages.schoolNotebookPage2Name'),
+    copy('cottages.schoolNotebookPage2Text'),
     { reach: 1.3, h: 1.1 },
   );
   r.use(
-    'Look at the desk',
+    copy('cottages.schoolTeachersDeskPrompt'),
     3.3,
     north + 1.25,
-    'The teacher’s desk',
-    'An apple, a register, and a red pen worn to a stub.',
+    copy('cottages.schoolTeachersDeskName'),
+    copy('cottages.schoolTeachersDeskText'),
     { h: 1.3 },
   );
   r.use(
-    'Look at the books',
+    copy('cottages.schoolBookcasePrompt'),
     -4.35,
     north + 0.23,
-    'Bookcase',
-    'Textbooks: “Types and their Quarrels”, “The Tall Grass and You”.',
+    copy('cottages.schoolBookcaseName'),
+    copy('cottages.schoolBookcaseText'),
     { h: 2.2 },
   );
   r.use(
-    'Look at the chart',
+    copy('cottages.schoolTypeChartPrompt'),
     -m.hw,
     0.6,
-    'Type chart',
-    'The fifteen types in coloured squares. Somebody has drawn lightning bolts all round the yellow one.',
+    copy('cottages.schoolTypeChartName'),
+    copy('cottages.schoolTypeChartText'),
     { reach: 1.9, h: 3.0 },
   );
   r.use(
-    'Look at the map',
+    copy('cottages.schoolMapPrompt'),
     m.hw,
     0.6,
-    'Map of Kanto',
-    'A red square for every town. A little paper flag is pinned to Viridian: WE ARE HERE.',
+    copy('cottages.schoolMapName'),
+    copy('cottages.schoolMapText'),
     { reach: 1.9, h: 3.0 },
   );
   return done(r, { x: 0, z: north + 1.3 }, m);
@@ -726,38 +727,38 @@ function garden() {
     -1.5,
     2.5,
     0.5,
-    'Oddish stands in the sunniest spot with its feet in a saucer of water, perfectly content.',
+    copy('cottages.gardenOddish'),
   );
   r.use(
-    'Look at the plants',
+    copy('cottages.gardenPlantStandPrompt'),
     -3.3,
     north + 0.47,
-    'Plant stand',
-    'Pots on every step: cactus, fern, something with spots. Each has its name on a stick. The cactus is “Colonel”.',
+    copy('cottages.gardenPlantStandName'),
+    copy('cottages.gardenPlantStandText'),
     { h: 1.9 },
   );
   r.use(
-    'Look at the bench',
+    copy('cottages.gardenPottingBenchPrompt'),
     3.2,
     north + 0.5,
-    'Potting bench',
-    'Swept clean, with the seed packets sorted by the month they like best.',
+    copy('cottages.gardenPottingBenchName'),
+    copy('cottages.gardenPottingBenchText'),
     { h: 1.6 },
   );
   r.use(
-    'Look at the bulb',
+    copy('cottages.gardenFlowerBedPrompt'),
     -2.9,
     1.1,
-    'Flower bed',
-    'A fat green bulb is coming up through the soil. It turns, very slightly, to follow you.',
+    copy('cottages.gardenFlowerBedName'),
+    copy('cottages.gardenFlowerBedText'),
     { h: 1.3 },
   );
   r.use(
-    'Look at the window box',
+    copy('cottages.gardenWindowBoxPrompt'),
     0.9,
     north,
-    'Window',
-    'Tulips on the sill, turned to the light. The glass is spotless.',
+    copy('cottages.gardenWindowBoxName'),
+    copy('cottages.gardenWindowBoxText'),
     { h: 2.8 },
   );
   return done(r, { x: 0, z: -1.3 }, m);
@@ -896,7 +897,7 @@ function fanClub() {
     -1.7,
     1.4,
     0.5,
-    'Clefairy wears a ribbon and the patience of a Pokémon that has been hugged all morning.',
+    copy('cottages.fanClubClefairy'),
   );
   r.company(
     'Seel',
@@ -904,7 +905,7 @@ function fanClub() {
     1.9,
     1.3,
     -0.5,
-    'Seel claps its flippers whenever anyone says “cute”. People here say it often.',
+    copy('cottages.fanClubSeel'),
   );
   r.company(
     'Fan',
@@ -912,7 +913,7 @@ function fanClub() {
     -2.6,
     2.3,
     0.9,
-    'Isn’t my Clefairy the dearest thing? The chairman says so. The chairman says so about all of them.',
+    copy('cottages.fanClubFanClefairy'),
   );
   r.company(
     'Fan',
@@ -920,30 +921,30 @@ function fanClub() {
     3.0,
     2.2,
     -0.9,
-    'My Seel has its own cushion, its own bowl and its own chair at meetings. I stand.',
+    copy('cottages.fanClubFanSeel'),
   );
   r.use(
-    'Look at the portraits',
+    copy('cottages.fanClubPortraitsPrompt'),
     -3.2,
     north,
-    'Portraits',
-    'Four portraits in white frames: this month’s favourites, chosen by a show of hands.',
+    copy('cottages.fanClubPortraitsName'),
+    copy('cottages.fanClubPortraitsText'),
     { reach: 1.9, h: 2.9 },
   );
   r.use(
-    'Look at the dolls',
+    copy('cottages.fanClubToyCabinetPrompt'),
     -4.0,
     north + 0.24,
-    'Toy cabinet',
-    'A doll of every member’s partner, sewn by hand. The Pikachu is the most worn.',
+    copy('cottages.fanClubToyCabinetName'),
+    copy('cottages.fanClubToyCabinetText'),
     { h: 1.7 },
   );
   r.use(
-    'Look at the cups',
+    copy('cottages.fanClubCupsPrompt'),
     4.0,
     north + 0.24,
-    'Cabinet',
-    'Cups for “Glossiest Coat” and “Best Behaved at a Meeting”. The second has never been awarded.',
+    copy('cottages.fanClubCupsName'),
+    copy('cottages.fanClubCupsText'),
     { h: 1.7 },
   );
   return done(r, { x: 0, z: -1.75 }, m);
@@ -1100,7 +1101,7 @@ function memories() {
     1.75,
     -2.45,
     -0.4,
-    'Every Pokémon is somebody’s whole world. When that somebody is gone, they may come here.',
+    copy('cottages.memoriesMrFuji'),
   );
   r.company(
     'Cubone',
@@ -1108,7 +1109,7 @@ function memories() {
     -1.3,
     0.3,
     0.6,
-    'Cubone sits on the rug with its back against the basket. It lets you look, but not for long.',
+    copy('cottages.memoriesCubone'),
   );
   r.company(
     'Psyduck',
@@ -1116,7 +1117,7 @@ function memories() {
     -3.75,
     1.1,
     0.9,
-    'Psyduck holds its head and stares at the wall. Mr. Fuji says the headaches are fewer here.',
+    copy('cottages.memoriesPsyduck'),
   );
   r.company(
     'Nidorino',
@@ -1124,34 +1125,34 @@ function memories() {
     3.2,
     -0.55,
     -0.7,
-    'Nidorino keeps a careful distance from the sofa, as if it had been told about the cushions once.',
+    copy('cottages.memoriesNidorino'),
   );
   r.use(
-    'Look at the portraits',
+    copy('cottages.memoriesRemembrancePrompt'),
     0.95,
     north + 0.28,
-    'Shelf of remembrance',
-    'Three small portraits, each with flowers and a candle. No names. Mr. Fuji says the Pokémon know who they are.',
+    copy('cottages.memoriesRemembranceName'),
+    copy('cottages.memoriesRemembranceText'),
     { h: 2.0 },
   );
   r.use(
-    'Look at the cushion',
+    copy('cottages.memoriesEmptyCushionPrompt'),
     2.6,
     0.9,
-    'Empty cushion',
-    'A cushion with a hollow the length of a flute. Mr. Fuji says its tune could wake anything that sleeps.',
+    copy('cottages.memoriesEmptyCushionName'),
+    copy('cottages.memoriesEmptyCushionText'),
     { reach: 1.4, h: 1.2 },
   );
-  r.use('Look at the basket', -2.9, -0.4, 'Basket', 'A basket bed, still warm.', {
+  r.use(copy('cottages.memoriesBasketPrompt'), -2.9, -0.4, copy('cottages.memoriesBasketName'), copy('cottages.memoriesBasketText'), {
     reach: 1.4,
     h: 0.9,
   });
   r.use(
-    'Look at the books',
+    copy('cottages.memoriesBookcasePrompt'),
     3.2,
     north + 0.23,
-    'Bookcase',
-    'Books on the care of Pokémon who have known hard days.',
+    copy('cottages.memoriesBookcaseName'),
+    copy('cottages.memoriesBookcaseText'),
     { h: 2.2 },
   );
   return done(r, { x: 0, z: -1.9 }, m);
