@@ -180,5 +180,23 @@
     "deskPrompt": "Look at the desk",
     "deskName": "The leader’s desk",
     "deskText": "A globe, a cactus, and a ledger locked with a little brass R."
+  },
+  "league": {
+    "lorelei": "Ice is patient. It waits in every drop of water for its moment. So do I.",
+    "bruno": "Hrmph. Words are for afterwards. Train until your shadow is tired.",
+    "agatha": "$t(names:people.oak)’s youngster, are you? He was a fine trainer once. Now he keeps a book. Show me you are more than a page in it.",
+    "dragonairWestPrompt": "Look at the statue",
+    "dragonairWestText": "$t(names:species.dragonair) in blue stone, rising out of its own coil. Its orbs are said to change the weather on the plateau.",
+    "dragonairEastPrompt": "Look at the statue",
+    "dragonairEastText": "The second $t(names:species.dragonair) looks the other way, towards the sea. $t(names:people.lance) set them so himself.",
+    "hallDoorPrompt": "Look at the door",
+    "hallDoorName": "$t(names:terms.hallOfFame)",
+    "hallDoorText": "The great door of the $t(names:terms.hallOfFame). It opens for one trainer at a time, and only after five victories.",
+    "portraitOldPrompt": "Look at the portrait",
+    "portraitOldName": "Portrait",
+    "portraitOldText": "A champion of long ago, cape thrown back. The plate reads only: “He asked for a harder league.”",
+    "portraitNewPrompt": "Look at the portrait",
+    "portraitNewName": "Portrait",
+    "portraitNewText": "The newest frame holds a face you do not know yet. The brass plate under it is blank, and freshly polished."
   }
 }

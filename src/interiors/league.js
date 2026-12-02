@@ -9,6 +9,7 @@ import { mark } from './gymkit.js';
 import { fireVolume } from './plume.js';
 import { standard } from './standards.js';
 import { serpent as dragonair } from './guardians.js';
+import { copy } from '../locales/world/index.js';
 export { dragonair };
 const DEEP = '#3d435a',
   GOLD = '#e8c05a',
@@ -218,7 +219,7 @@ export function league() {
     -5.3,
     -2.5,
     0.7,
-    'Ice is patient. It waits in every drop of water for its moment. So do I.',
+    copy('league.lorelei'),
   );
   r.company(
     'Bruno',
@@ -226,7 +227,7 @@ export function league() {
     -4.3,
     -3.8,
     0.5,
-    'Hrmph. Words are for afterwards. Train until your shadow is tired.',
+    copy('league.bruno'),
   );
   r.company(
     'Agatha',
@@ -234,46 +235,46 @@ export function league() {
     4.4,
     -3.7,
     -0.5,
-    'Oak’s youngster, are you? He was a fine trainer once. Now he keeps a book. Show me you are more than a page in it.',
+    copy('league.agatha'),
   );
   r.use(
-    'Look at the statue',
+    copy('league.dragonairWestPrompt'),
     -2.6,
     -4.3,
     'Dragonair',
-    'Dragonair in blue stone, rising out of its own coil. Its orbs are said to change the weather on the plateau.',
+    copy('league.dragonairWestText'),
     { h: 3.4 },
   );
   r.use(
-    'Look at the statue',
+    copy('league.dragonairEastPrompt'),
     2.6,
     -4.3,
     'Dragonair',
-    'The second Dragonair looks the other way, towards the sea. Lance set them so himself.',
+    copy('league.dragonairEastText'),
     { h: 3.4 },
   );
   r.use(
-    'Look at the door',
+    copy('league.hallDoorPrompt'),
     0.9,
     north,
-    'Hall of Fame',
-    'The great door of the Hall of Fame. It opens for one trainer at a time, and only after five victories.',
+    copy('league.hallDoorName'),
+    copy('league.hallDoorText'),
     { h: 4.0 },
   );
   r.use(
-    'Look at the portrait',
+    copy('league.portraitOldPrompt'),
     -hw,
     -1.6,
-    'Portrait',
-    'A champion of long ago, cape thrown back. The plate reads only: “He asked for a harder league.”',
+    copy('league.portraitOldName'),
+    copy('league.portraitOldText'),
     { reach: 1.5, h: 3.7 },
   );
   r.use(
-    'Look at the portrait',
+    copy('league.portraitNewPrompt'),
     hw,
     0.9,
-    'Portrait',
-    'The newest frame holds a face you do not know yet. The brass plate under it is blank, and freshly polished.',
+    copy('league.portraitNewName'),
+    copy('league.portraitNewText'),
     { reach: 1.5, h: 3.7 },
   );
 

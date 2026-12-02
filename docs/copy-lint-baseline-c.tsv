@@ -188,19 +188,6 @@ src/interiors/guardians.js	1	SERPENTINE
 src/interiors/guardians.js	1	TUFF
 src/interiors/guardians.js	1	VERDIGRIS
 src/interiors/gymkit.js	1	Read the statue
-src/interiors/league.js	1	A champion of long ago, cape thrown back. The plate reads only: “He asked for a harder league.”
-src/interiors/league.js	1	Dragonair in blue stone, rising out of its own coil. Its orbs are said to change the weather on the plateau.
-src/interiors/league.js	1	Hall of Fame
-src/interiors/league.js	1	Hrmph. Words are for afterwards. Train until your shadow is tired.
-src/interiors/league.js	1	Ice is patient. It waits in every drop of water for its moment. So do I.
-src/interiors/league.js	1	Look at the door
-src/interiors/league.js	2	Look at the portrait
-src/interiors/league.js	2	Look at the statue
-src/interiors/league.js	1	Oak’s youngster, are you? He was a fine trainer once. Now he keeps a book. Show me you are more than a page in it.
-src/interiors/league.js	2	Portrait
-src/interiors/league.js	1	The great door of the Hall of Fame. It opens for one trainer at a time, and only after five victories.
-src/interiors/league.js	1	The newest frame holds a face you do not know yet. The brass plate under it is blank, and freshly polished.
-src/interiors/league.js	1	The second Dragonair looks the other way, towards the sea. Lance set them so himself.
 src/presentation/battle-entry.js	1	${…} · Enhanced intro
 src/presentation/battle-entry.js	2	Hold text
 src/presentation/battle-entry.js	1	Resume intro
