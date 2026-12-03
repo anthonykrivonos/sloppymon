@@ -43,6 +43,10 @@ export const rails = {
 // Append only: all previously assigned slots, including the four returning Channelers, keep their looks.
 rails.channeler += ' tower:lower-center tower:lower-south tower:offering-east tower:ward-north tower:ward-west tower:ward-south tower:last-center tower:last-north tower:last-east tower:ward-keeper';
 rails.clerk += ' tower:reception'; rails.beauty += ' tower:lobby-woman'; rails.lass += ' tower:lobby-girl';
+// The locals at the ways into later places (src/story/early.js).
+rails.sailor += ' vermilion-north-sailor'; rails.youngster += ' route22-youngster'; rails.hiker += ' moon-mouth-hiker';
+rails.gentleman += ' route5-traveller'; rails.gardener += ' route9-gardener'; rails.lass += ' route16-sightseer';
+rails.fisher += ' route12-fisherman'; rails.scientist += ' plant-researcher'; rails.guard += ' route23-guard';
 const tickets = new Map(
   Object.entries(rails).flatMap(([role, str]) =>
     str.split(/\s+/).map((id, i) => [id, { role, slot: i }]),

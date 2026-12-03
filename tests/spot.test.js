@@ -480,7 +480,7 @@ test('at a glance: one still looking stands ready and faces the lane; one who is
   s.frame();
   expect(trainer.mood).toBe(undefined);
   expect(trainer.face).toBeCloseTo(trainer.rot + SPOT.aside, 9);
-  // Spoken to, they look round at the player like anybody else.
+  // Come up to, they look round at the player like anybody else.
   s.player.x = 0;
   s.player.z = -2;
   s.frame();
@@ -513,4 +513,57 @@ test('a scene of the caller: a warning walks up the same way and lets the player
   }
   expect(passing).toBeGreaterThan(10);
   expect([local.x, local.z, local.passing, local.face]).toEqual([1, 0, false, undefined]);
+});
+
+test('the tower keeps its own rule for who has seen the player; the walk over is the same scene', async () => {
+  const { bindLavender } = await import('../src/lavender.js'),
+    { buildings } = await import('../src/atlas.js'),
+    { interiorFor } = await import('../src/interiors.js'),
+    { OWN_SIGHT } = await import('../src/trainer-sight.js');
+  expect(OWN_SIGHT).toEqual({ tower: true });
+  const tower = { ...buildings.find((b) => b.id === 'tower') },
+    house = { ...buildings.find((b) => b.id === 'lavender-home') },
+    room = interiorFor(tower, 3),
+    channeler = room.cast.find((c) => c.team),
+    g = ready();
+  g.flags.towerRival = true;
+  expect(channeler).toBeDefined();
+  // A step into her lane from beside it, a metre in front of her.
+  const s = Math.sin(channeler.rot || 0),
+    k = Math.cos(channeler.rot || 0),
+    inLane = { x: channeler.x + s * 1.2, z: channeler.z + k * 1.2 },
+    beside = { x: inLane.x + k * 1.1, z: inLane.z - s * 1.1 };
+  const bind = (walkUp) => {
+    const seen = { walked: [], fights: [], said: [] };
+    seen.ui = bindLavender({
+      buildings: [house, tower],
+      game: () => g,
+      field: () => ({}),
+      where: () => ['tower', 3, inLane],
+      battle: (text, toward) => seen.fights.push(toward?.id),
+      dialog: (who, text) => seen.said.push(who),
+      home() {},
+      save: () => true,
+      sync() {},
+      walkUp: walkUp && ((actor) => (seen.walked.push(actor.id), walkUp(actor))),
+    });
+    return seen;
+  };
+  // The scene takes it: she comes over, and no fight has begun yet.
+  const taken = bind(() => true);
+  expect(taken.ui.step(beside, inLane, room)).toBe(true);
+  expect(taken.walked).toEqual([channeler.id]);
+  expect(taken.fights).toEqual([]);
+  expect(g.battle).toBeFalsy();
+  // The scene may not be played (the player has just arrived): the fight begins as it did.
+  const refused = bind(() => false);
+  expect(refused.ui.step(beside, inLane, room)).toBe(true);
+  expect(refused.walked).toEqual([channeler.id]);
+  expect(refused.fights).toEqual([channeler.id]);
+  expect(g.battle?.opponentId).toBe(channeler.id);
+  // And with nobody to walk her over, the same.
+  g.battle = null;
+  const plain = bind(null);
+  expect(plain.ui.step(beside, inLane, room)).toBe(true);
+  expect(plain.fights).toEqual([channeler.id]);
 });

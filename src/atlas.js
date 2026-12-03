@@ -715,6 +715,17 @@ npc(
   -1,
   copy('atlas.cape'),
 );
+// Locals at the ways into places a journey reaches later (src/story/early.js): each has a
+// word of warning for somebody who arrives early, and an ordinary line for everybody else.
+npc('vermilion-north-sailor', 'Sailor', 'sailor', 140.9, 41.1, -1.3, copy('locals.vermilionSailor'));
+npc('route22-youngster', 'Youngster', 'youngster', -32.5, 38.5, -2.84, copy('locals.route22Youngster'));
+npc('moon-mouth-hiker', 'Hiker', 'hiker', 45.2, -71, -2, copy('locals.moonHiker'));
+npc('route5-traveller', 'Traveller', 'gentleman', 134.4, -41.3, 1.84, copy('locals.route5Traveller'));
+npc('route9-gardener', 'Gardener', 'scientist', 165, -64, -2.68, copy('locals.route9Gardener'));
+npc('route16-sightseer', 'Sightseer', 'lass', 39, 4, 2.36, copy('locals.route16Sightseer'));
+npc('route12-fisherman', 'Fisherman', 'fisher', 203.5, 49.5, -1.6, copy('locals.route12Fisherman'));
+npc('plant-researcher', 'Researcher', 'scientist', 194, -69, -1.89, copy('locals.plantResearcher'));
+npc('route23-guard', 'Gate guard', 'guard', -75, 18.8, 1.7, copy('locals.route23Guard'));
 npc('blue-route22', 'Blue', 'blue', -41, 41.5, 0.8);
 npc('trainer-bugcatcher', 'Bug Catcher', 'bugcatcher', -7.3, -30.8, 1.1);
 npc('trainer-hiker', 'Mountain trainer', 'hiker', 86, -79.4, -1.8);

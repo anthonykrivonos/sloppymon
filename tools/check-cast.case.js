@@ -65,8 +65,9 @@ test('each shipped placement resolves independent of travel order, floor filteri
     ids = new Map();
   // Seven-floor Tower adds 13 new people; Blue, four named-in-source Channelers, the mourner,
   // the duo, Fuji and the relocated guide all keep their existing cards.
-  expect(cards.length).toBe(357);
-  expect(rows.length).toBe(527);
+  // The nine locals at the ways into later places (src/story/early.js) are nine more.
+  expect(cards.length).toBe(366);
+  expect(rows.length).toBe(536);
   expect(opposingCast('blue-tower','Blue')[0].id).toBe('person:blue');
   expect(rows.filter(r=>r.path==='room-guest'&&r.place==='tower/2').map(r=>r.id)).toEqual(['person:blue','room:tower:1:channeler-channeler']);
   expect(rows.filter(r => r.place === 'hideout-pair' && r.path === 'battle').map(r => r.id)).toEqual(['person:jessie','person:james']);

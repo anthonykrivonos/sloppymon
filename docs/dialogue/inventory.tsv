@@ -991,6 +991,7 @@ emit/main/movement/toast/02	system	source	Status notice	movement · not dist > 1
 emit/main/save/toast/01	system	source	Status notice	save · notify	src/main.js:284	f19ee938f4037fcbba2665738f76d671d86087f647ddafcf123db27067a504fe
 emit/main/saveWarning/return/01N	system	source	Game system	saveWarning · not failedSave === 'conflict'	src/main.js:250	1f091bf21ad12d51608352100d3a3e65d8fa1fdb34b7f30a1b589899a841bedd
 emit/main/saveWarning/return/01Y	system	source	Game system	saveWarning · failedSave === 'conflict'	src/main.js:249	7fb1b1fa26ab3f13842fe0d3c7b364b75b15063699d4a1f057fda1769d1f3ea2
+emit/main/say/dialog/01	narrative	source	personName(scene.who.name)	say	src/main.js:787	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
 emit/main/service/dialog/01	narrative	source	name	service · fallback	src/main.js:672	5c7ee2074b65853f71fc5a01ce194ff26deedf6daacdb715c6beefdfd3f31b35
 emit/main/service/dialog/02N	fan	source	name	service · id === 'oak' && !r.quest && !r.gift · filed !== null · not filed	src/main.js:688	e48a5365d3c365fba5494310c110bab0376a3108d6848839d4188db1f19e593e
 emit/main/service/dialog/02Y	fan	source	name	service · id === 'oak' && !r.quest && !r.gift · filed !== null · filed	src/main.js:687	528b8a191eec2b387f6579dd29b2f9c914007457dbdaf997f94fecd1da2b76f3
@@ -998,6 +999,7 @@ emit/main/service/dialog/03	narrative	source	name	service · not r.shop || r.day
 emit/main/showTitle/toast/01	system	source	Status notice	showTitle · slot.status === 'damaged'	src/main.js:241	2d7e3f8631ffc164762b929ad23c0aa464be70201e8d55951b2e828f3923325d
 emit/main/showTitle/toast/02	system	source	Status notice	showTitle · slot.status === 'newer'	src/main.js:243	df2226b1766f1122030cfdc5402ad42555aa05845c0b7b9ee1f1af9856e818b5
 emit/main/showTitle/toast/03	system	source	Status notice	showTitle · slot.status === 'unavailable'	src/main.js:245	dca7412ef784ed6be89d59517aa50ec437778628fd50404503e3c20e0251a02d
+emit/main/spotDuel/dialog/01	narrative	source	personName(who.name)	spotDuel · not game.battle · r.text	src/main.js:799	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
 emit/main/start/toast/01	system	source	Status notice	start · mode === 'continue' && !s	src/main.js:358	525240037b5bbc151ec416d42592cd9ba6869e29f6fc83b6818be62f7e219e62
 emit/main/start/toast/02	system	source	Status notice	start · s?.spinnerRetry && !game.battle	src/main.js:416	d7dae1b110c563345d9aee1b2d4473974b50a4b8af323fd6be77892a54982cb6
 emit/main/start/toast/03	system	source	Status notice	start · slot?.status === 'recovered' && stored	src/main.js:418	4205bf125b900751df92cb4c16741ba6d1dc69580778531ea76f63945f3447b1
@@ -1018,6 +1020,7 @@ emit/main/travel/toast/01	system	source	Status notice	travel · spinner.active	s
 emit/main/travel/toast/02	system	source	Status notice	travel · palletPending(game.flags)	src/main.js:817	1a53e6acfca57d7aea44cf9284b074030dafe2881ed56049e9dea09314a89443
 emit/main/travel/toast/03	system	source	Status notice	travel · !Object.hasOwn(townById, id) || (!byFerry && !visited.has(id))	src/main.js:819	b11a8c8b02fa1bc1f094f3a156c57df987b04b0fe36d862fb887f930c8ed7308
 emit/main/updatePlace/toast/01	system	source	Status notice	updatePlace · lastPlace !== p.id || force · p.town && !visited.has(p.id)	src/main.js:434	f806e1754f09591736c8d0ccdadc959b2de7c1a7fe0a407afa3e5c4339fb8be7
+emit/spot/advance/say/01	narrative	source	Unbound speaker	advance · scene.phase === 'turn'	src/spot.js:176	4f48f7207cebf92638debb5694e4a8677350cf88a9e98e73c6c466b6b1d43890
 emit/story/pallet-play/act/say/01	narrative	source	‹people.red›’s ‹terms.pc›	act · b?.id === house.id && kind === 'spot' && v.action === 'storage' && !g.flags.palletPotion · live Pallet story interaction	src/story/pallet-play.js:80	58072addd94447b52a87faf65546152160781118f0ead89832671675ddb46e0b
 emit/story/pallet-play/act/say/02	narrative	source	‹people.mom›	act · b?.id === house.id && p === 'grass' && kind === 'service' · live Pallet story interaction	src/story/pallet-play.js:84	a150b2fd4fc35c7e93c9315acf0c158735b99a119242cdbbf8a9fad7c750af8a
 emit/story/pallet-play/act/say/03N	narrative	source	v.thing === 'console' ? copy('palletPlay.consoleSpeaker') : copy('palletPlay.basketSpeaker')	act · b?.id === house.id && p === 'grass' && kind === 'spot' && ['console', 'basket'].includes(v.thing) · not v.thing === 'console' · live Pallet story interaction	src/story/pallet-play.js:97	41e51802b7abb70fcae6d6c78658ad994e9f3672bd576f458cc2df2e7a232ab9
@@ -1264,6 +1267,7 @@ out/lavender-channeler/talk	narrative	line	Channeler	Lavender Town (227.9, -17.6
 out/lavender-ghost-girl/talk	narrative	line	Little girl	Lavender Town (230, -3.6) · talk	src/towns.js:1956	37defb282ca0c88362d9fc28ab15153866623da38baa3a5fbc77e97ef6ed106a
 out/lavender-mourner/talk	narrative	line	Visitor	Lavender Town (212.8, -8.6) · talk	src/towns.js:1965	835fdae930eec9c849c00467184b5c9c405408646548675805e007b16421b490
 out/lavender-scope/talk	narrative	line	Man	Lavender Town (213.2, -23) · talk	src/towns.js:1974	66cfa0bfaec94d0634d757d3d1facd1f169c348d9af9535993c0c276b0ba1669
+out/moon-mouth-hiker/talk	narrative	line	Hiker	Mt. Moon (45.2, -71) · talk	src/atlas.js:722	2a97630039afb31873a7d26ebb9aaaee3974b3cc821e9eb03b4c863edca0ab4f
 out/mount-tip/talk	narrative	line	Trail warden	Route 3 (24, -60) · talk	src/atlas.js:707	551c445f30a4a3d3cfc02d450dd59f57d7104be9365a55c9d46d1f1b306ffab0
 out/oak/dispatch	system	binding	Professor Oak	Pallet Town (2.25, 98.7) · service oak	src/atlas.js#people	df877645404747cb797334b8055b51fc081856d44f5f59a4107f3cdd495c7a0e
 out/pallet-girl/talk	narrative	line	Girl	Pallet Town (-13.4, 97.6) · talk	src/towns.js:236	9c2d1bdd2f19f8fac3f7c4bbda3f1def9cd4cacd265b0a10c88f01ea8325cb02
@@ -1275,6 +1279,13 @@ out/pewter-moon-girl/talk	narrative	line	Girl	Pewter City (-21.2, -68.6) · talk
 out/pewter-museum-fan/talk	narrative	line	Museum visitor	Pewter City (8.2, -64.6) · talk	src/towns.js:564	070deac6d618b2d526c0628657cf99084b89823ec4bc98cc0045cce40fec11be
 out/pewter-museum-kid/talk	narrative	line	Boy	Pewter City (-19.2, -80.8) · talk	src/towns.js:591	bd05a359160d100c2858a4820b835f785ae3d018e98c016798b96a2b06bfd68d
 out/pewter-trainer/talk	narrative	line	Trainer	Pewter City (-7.6, -50.6) · talk	src/towns.js:555	442a3beb8203b00aca6c57cea7b08e849baedaa774b79808fa879f45a2f9121e
+out/plant-researcher/talk	narrative	line	Researcher	Power Plant (194, -69) · talk	src/atlas.js:727	2389004ec0a085a3151a06e628062a6e0c2d773b81d26684b6ef2e5cbfe60c6e
+out/route12-fisherman/talk	narrative	line	Fisherman	Route 12 · Silence Bridge (203.5, 49.5) · talk	src/atlas.js:726	027116bcc765eb1d7f9acf2b534da6ecbd60aff2a42edae704d0a657e8d40eff
+out/route16-sightseer/talk	narrative	line	Sightseer	Celadon City (39, 4) · talk	src/atlas.js:725	20b57a32d325c7e2b0d25f48829376ae8d2a3fba3619867fbc66d0622ed46102
+out/route22-youngster/talk	narrative	line	Youngster	Route 22 (-32.5, 38.5) · talk	src/atlas.js:721	d1b3e6bf4c4b25520b93942e368ad8830af2b82e7185fa1a0b9c98b2833ae7d5
+out/route23-guard/talk	narrative	line	Gate guard	Route 23 (-75, 18.8) · talk	src/atlas.js:728	2707c93ec082ee20422efc82471685a203f258f6c62ccea06153a08b3ae50f22
+out/route5-traveller/talk	narrative	line	Traveller	Route 5 (134.4, -41.3) · talk	src/atlas.js:723	fb990fa9b4609164cf30292fe1893d8a4d50f61514a66222aeb3819a5af55876
+out/route9-gardener/talk	narrative	line	Gardener	Route 9 (165, -64) · talk	src/atlas.js:724	fb1bd172bb640b66709212ffc46468fe48bf99b3287ff98f32aec2e3125e8d3c
 out/saffron-guard-east/talk	narrative	line	Gate guard	Saffron City (164.8, -3.6) · talk	src/towns.js:1741	f3881d18b9d10e5943d441c8643c9e88829b73684a3506192b6b7bbcab9bfbe4
 out/saffron-guard-north/talk	narrative	line	Gate guard	Saffron City (136.5, -26.8) · talk	src/towns.js:1714	016d8afb06cdfe929e461c92a499d6926afa331478a77ee76c70a693368fcc57
 out/saffron-guard-south/talk	narrative	line	Gate guard	Saffron City (136.4, 11.4) · talk	src/towns.js:1723	7e507c25787676bf3aee0cb7c6c53b2c52739e8fc3e09a1bab066de5674f5bc4
@@ -1519,6 +1530,7 @@ out/vermilion-clean-girl/talk	narrative	line	Girl	Vermilion City (129.2, 73.2) �
 out/vermilion-dock-sailor/talk	narrative	line	Sailor	Vermilion City (145.5, 72.8) · talk	src/towns.js:1006	db1a834db51203f2f8907836371d065f011d6654f81f41e665f1fbf321630b6a
 out/vermilion-harbour-fan/talk	narrative	line	Man	Vermilion City (123.7, 46.6) · talk	src/towns.js:970	9cd2980bd1ce1175a50310a832190e0226512aa5832f3bca1ff9673aae5adf74
 out/vermilion-machop/talk	narrative	line	Machop	Vermilion City (159.6, 48.6) · inspect SloppyMon	src/towns.js:997	7fc007b19e33d26daf21c00fcea44b4b8e6528fdde1cb93ada110447a27fb0aa
+out/vermilion-north-sailor/talk	narrative	line	Sailor	Vermilion City (140.9, 41.1) · talk	src/atlas.js:720	bc140d4944fd6219604e110184c13a53aa8c02d29166318bdb36618ddf4b53b3
 out/vermilion-quay-sailor/after	narrative	line	Sailor Arlo	Vermilion City (151.4, 73.6) · talk after winning	src/towns.js:1022	f027f3809cee911166d6963fea5894774f0c26f892f95e71995faafac5b1d4b0
 out/vermilion-quay-sailor/before	narrative	fragment	Sailor Arlo	Vermilion City (151.4, 73.6) · opening words inside the battle intro	src/towns.js:1015	6d2eb8d9303a44a69d51ce505e5f9ce0244e24d8155a46109dec2416a62f2142
 out/vermilion-quay-sailor/intro	narrative	sample	Battle narrator	Vermilion City (151.4, 73.6) · Sailor Arlo speaks before the system announces the first send-out	src/main.js#challenge	3987b34a08aaf2970848dc6e068c2db3444f65606ebac33af85a6777983fd232

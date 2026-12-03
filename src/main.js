@@ -68,6 +68,8 @@ import { approachBlocked, approachOffer, approachWatch } from './approach.js';
 import { createSpot, unseen } from './spot.js';
 import { OWN_SIGHT, fieldEnv, roomEnv } from './trainer-sight.js';
 import { actorContact } from './field-contact.js';
+import { ahead, recommended } from './story/stages.js';
+import { earlyRecord, noteWarning, wardenFor, warningDue } from './story/early.js';
 import { shownSize } from './scale.js';
 import { padAt, roomSpeechClear } from './roomwalk.js';
 import { BALL, beatSeconds, closingSeconds, impact, lead, moveStarts, script, showBeat } from './turn.js';
@@ -155,6 +157,7 @@ const berth = sites.find((s) => s.id === 'ss-anne-berth'),
 const inNotebookView = (e) => studySight(world, game.player, e);
 const noteLocation = (e) => placeAt(e.x, e.z).name;
 let game = createGame(),
+  early = earlyRecord(), // what the journey remembers of being early (src/story/early.js)
   field = fieldBook(),
   playing = false,
   photo = false,
@@ -235,6 +238,9 @@ function decodeSave(raw) {
       visited: Array.isArray(packet.visited)
         ? packet.visited.filter((v) => Object.hasOwn(townById, v))
         : ['pallet'],
+      // A save from before warnings were kept has none: the towns on its map say how far it
+      // had already been, and nothing up to there is warned about.
+      early: earlyRecord(packet.early, Array.isArray(packet.visited) ? packet.visited : []),
       day: Number.isFinite(packet.day) ? packet.day : 0,
       playTime: Number.isFinite(packet.playTime) && packet.playTime >= 0 ? packet.playTime : null,
       room: typeof packet.room === 'string' ? packet.room : null,
@@ -279,6 +285,7 @@ function save(manual = false) {
       game: serialize(game),
       field,
       visited: [...visited],
+      early,
       day: daySeconds,
       playTime,
       room: location?.id ?? null,
@@ -380,6 +387,7 @@ function start(mode) {
   game = s?.g || newPalletJourney(); // PALLET: old saves do not replay the opening.
   world.palletFlags = game.flags;
   field = s?.field || fieldBook();
+  early = s?.early || earlyRecord();
   observer.reset();
   visited = new Set(['pallet', ...(s?.visited || [])]);
   daySeconds = s?.day || 0;
@@ -453,7 +461,7 @@ function updatePlace(force = false) {
       ui.toast(copy('field.addedToMap', { place: placeName(p.name) }));
       save();
     }
-    if (!photo) ui.area(placeName(p.name), p.subtitle);
+    if (!photo) ui.area(placeName(p.name), p.subtitle, aheadNote(p.id));
     sync();
   }
 }
@@ -468,7 +476,7 @@ function enterRoom(b, quiet = false, floor = 1, at = { x: 0, z: 3 }) {
   if (!quiet) {
     facing = Math.PI; // A freshly entered door faces inward; Continue keeps the saved heading.
     sound.fx('enter');
-    ui.area(placeName(b.label), placeName(townById[b.town].name));
+    ui.area(placeName(b.label), placeName(townById[b.town].name), aheadNote(b.id));
     save();
     sync();
   }
@@ -697,6 +705,10 @@ const lavender = bindLavender({
   buildings, game: () => game, field: () => field, where: () => [room?.id, roomFloor, roomPos],
   battle: enterBattle, dialog, home: enterRoom, save, sync,
   keyItem: (receipt) => sound.music.events(rewardCues('fuji-home', receipt), true),
+  // The tower's own rule says who has seen the player (src/story/tower-step.js); the walk
+  // over, the line and the start of the fight are the spot's, as for every other trainer.
+  walkUp: (actor) =>
+    !game.battle && spot.perform({ kind: 'challenge', who: actor, actor, then: (scene) => spotDuel(scene) }, spotBlocked()),
 });
 const hideout = bindHideout({
   building: buildings.find(b => b.id === 'game-corner'), where: () => [room?.id, roomFloor],
@@ -755,7 +767,14 @@ const spot = createSpot({
     scene.name ??= personName(scene.who.name);
     // Hung just over the top of their head (or of their hat or net), whatever their build.
     const tall = (a.obj?.userData.height || 1.7) * (a.obj?.scale.y || 1) + 0.08;
-    ui.spot(scene, world.screenAt(a.x, (room ? 0 : actorContact(a.x, a.z)) + tall, a.z));
+    // Somebody out of the picture (a narrow phone shows little to either side) has the mark at
+    // the edge they will come in by; somebody behind the camera, at the foot of the picture.
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight,
+      at = world.screenAt(a.x, (room ? 0 : actorContact(a.x, a.z)) + tall, a.z) || [w / 2, h];
+    at[0] = clamp(at[0], 26, w - 26);
+    at[1] = clamp(at[1], 112, h - 150);
+    ui.spot(scene, at);
   },
   cue(scene) {
     if (scene.kind !== 'challenge') return sound.fx('talk');
@@ -769,16 +788,52 @@ const spot = createSpot({
     return true;
   },
   speaking: () => ui.isModal(),
-  // Their line has been said: the fight begins as it does when they are spoken to.
-  duel(scene) {
-    if (game.battle) return;
-    const who = scene.who,
-      r = interact(game, who.id);
-    if (game.battle) enterBattle(r.text, { ...who, x: scene.actor.x, z: scene.actor.z });
-    else if (r.text) dialog(personName(who.name), r.text, scene.actor.obj);
-  },
+  duel: (scene) => spotDuel(scene),
 });
+// Their line has been said: the fight begins as it does when they are spoken to.
+function spotDuel(scene) {
+  if (game.battle) return;
+  const who = scene.who,
+    r = interact(game, who.id);
+  if (game.battle) enterBattle(r.text, { ...who, x: scene.actor.x, z: scene.actor.z });
+  else if (r.text) dialog(personName(who.name), r.text, scene.actor.obj);
+}
+/** The place board's line for a place ahead of the story, or nothing (src/story/stages.js). */
+function aheadNote(placeId) {
+  if (!ahead(game, placeId)) return '';
+  const r = recommended(placeId);
+  return r.dex
+    ? copy('board.aheadDex')
+    : r.champion
+      ? copy('board.aheadChampion')
+      : copy('board.aheadBadges', { count: r.badges });
+}
+/** Somebody of the open world by their id, when they are about to be seen. */
+function about(id) {
+  const n = (byId ??= new Map(world.npcs.map((n) => [n.id, n]))).get(id);
+  return n?.obj?.visible && !hidePalletPerson(game.flags, id) ? n : null;
+}
+// Early in a place (src/story/early.js): the local who stands at the way in notices a player
+// who is ahead of the story, walks up as a trainer would, says so and lets them go.
+function watchEarly() {
+  const place = lastPlace;
+  if (room || spot.busy || !place || !warningDue(early, game, place)) return;
+  const found = wardenFor(place, game.player, about, sightEnv().clear);
+  if (!found || !spot.open(spotBlocked())) return;
+  spot.perform({
+    kind: 'warning',
+    who: found.actor,
+    actor: found.actor,
+    line: () => found.warden.line(objective(game)),
+    // Said: it is remembered, and not said again at this stage of the journey.
+    then() {
+      noteWarning(early, game, place);
+      save();
+    },
+  });
+}
 const spotFacts = {};
+let spotCost = 0; // milliseconds a frame the director takes, smoothed over about fifty frames
 /** Why nobody may stop the player on this frame, or null (see unseen in src/spot.js). */
 function spotBlocked() {
   const f = spotFacts;
@@ -1625,7 +1680,10 @@ function loop(ms) {
       daySeconds += dt;
       playTime += raw;
       // Before the player moves: whoever sees them now holds them where they stand.
+      // (Timed, for kantoDiagnostics().sight.ms: what looking costs a frame.)
+      const looked = performance.now();
       spot.step(dt, spotBlocked());
+      spotCost += (performance.now() - looked - spotCost) * 0.02;
       movement(dt);
       wildActive =
         !palletPending(game.flags) && !room && !game.battle && !world.battle.active && !locked && !photo && !ui.isModal();
@@ -1641,6 +1699,7 @@ function loop(ms) {
       if (clock > lastSeconds + 0.1) {
         lastSeconds = clock;
         updatePlace();
+        watchEarly();
         nearest();
         bearing(!room && !world.battle.active && !photo && !ui.isModal(), game, world.yaw);
       }
@@ -1784,8 +1843,11 @@ function diagnostics() {
       x: +spot.scene.actor.x.toFixed(2),
       z: +spot.scene.actor.z.toFixed(2),
     },
+    // Early in a place (src/story/stages.js): how far ahead of the story this place is, and
+    // what the journey remembers of the warnings given.
+    early: { place: lastPlace, ahead: lastPlace ? ahead(game, lastPlace) : 0, known: early.known, warned: { ...early.places } },
     held: spot.holding,
-    sight: playing && world ? spot.inspect(spotBlocked()) : null,
+    sight: playing && world ? { ...spot.inspect(spotBlocked()), ms: +spotCost.toFixed(4) } : null,
     following: !!(playing && world?.buddy.visible && !world.battle.active && !opening?.active),
     party: game.party.map((m) => m.species),
     badges: [...game.badges],

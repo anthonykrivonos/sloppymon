@@ -77,6 +77,7 @@ export function bindLavender({
   save,
   sync,
   keyItem,
+  walkUp,
 }) {
   const house = buildings.find((b) => b.id === 'lavender-home');
   for (const b of [house, buildings.find((b) => b.id === 'tower')]) {
@@ -111,6 +112,9 @@ export function bindLavender({
         );
       } else if (e.kind === 'spirit') show(towerStair(g, field()), placeName('SloppyMon Tower'));
       else if (e.kind === 'pair') rockets();
+      // A Channeler who has seen the player comes over first, like any trainer (src/spot.js).
+      // Where that scene may not be played, the fight begins as it always did.
+      else if (e.id !== towerRival && e.actor && walkUp?.(e.actor)) return true;
       else show(interact(g, e.id), personName(e.id === towerRival ? 'Blue' : 'Channeler'), e.actor);
       return true;
     },

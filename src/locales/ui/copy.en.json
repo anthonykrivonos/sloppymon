@@ -346,7 +346,19 @@
     "notYetVisited": "NOT YET VISITED",
     "travelTo": "Travel to {{town}}",
     "visitFirst": "Visit this town on foot first",
-    "returnHint": "Visit a town once to return here using the map."
+    "returnHint": "Visit a town once to return here using the map.",
+    "legendAhead": "Ahead of you",
+    "aheadTitle": "{{title}}. Ahead of your story",
+    "aheadDex": "Ahead of your story: get the $t(names:terms.dex) first.",
+    "aheadBadges_one": "Ahead of your story: {{count}} $t(names:terms.badge) recommended.",
+    "aheadBadges_other": "Ahead of your story: {{count}} $t(names:terms.badge)s recommended.",
+    "aheadChampion": "Ahead of your story: for the $t(names:terms.champion)."
+  },
+  "board": {
+    "aheadDex": "Recommended: the $t(names:terms.dex)",
+    "aheadBadges_one": "Recommended: {{count}} $t(names:terms.badge)",
+    "aheadBadges_other": "Recommended: {{count}} $t(names:terms.badge)s",
+    "aheadChampion": "Recommended: the $t(names:terms.champion)’s title"
   },
   "handheld": {
     "hp": "HP",

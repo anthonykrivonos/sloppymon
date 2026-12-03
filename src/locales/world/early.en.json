@@ -1,0 +1,40 @@
+{
+  "early": {
+    "viridianOldman": "Whoa there, sonny! I have had my coffee, so I will not lie down across the road. I will only stand here and judge. You have no $t(names:terms.dex), have you? The forest eats children like that. Take it from an old man. {{objective}}",
+    "forestTip": "Psst! You walked in here without a $t(names:terms.dex)? The $t(names:species.weedle) up there can smell a tourist. I would turn round while your shoes are still yours. {{objective}}",
+    "pewterTrainer": "You came through the forest with no $t(names:terms.dex)? That is not brave. That is paperwork you forgot. $t(names:people.brock) will not even look up from his rocks. {{objective}}",
+    "route22Youngster": "Hey! This is the road to the $t(names:terms.league), and the things in this grass have teeth. You do not even have a $t(names:terms.dex)! Go on if you want, but my mum would say this. {{objective}}",
+    "pewterGuide": "Wait up! I am supposed to grab your arm and walk you back to the $t(names:terms.gym), but you look heavy, so I will just say it. No $t(names:badges.boulderBadge), and you are off to $t(names:places.mtMoon)? Your funeral. Or else: {{objective}}",
+    "moonHiker": "Hold on, flatlander. I went into that cave with a full pack and came out with one boot. It is too much for you yet, and it will not be gentle about telling you. {{objective}}",
+    "ceruleanWitness": "A new face! And a green one. This town has burglars, a bridge full of show-offs and a $t(names:terms.gymLeader) with a temper. You are early for all three. {{objective}}",
+    "route5Traveller": "Going south already? I walked this road once before I was ready and the long grass took my lunch money. Nobody is stopping you. I am only telling you. {{objective}}",
+    "vermilionSailor": "Ahoy, small fry! This harbour is for sailors, and for trainers $t(names:people.misty) has already soaked. You are neither. Walk about if you like, but mind the dogs. {{objective}}",
+    "route9Gardener": "Mind the stump! There was a tree across this road. They told me a trainer would come and cut it. Nobody came, so I chewed through it myself. You are that trainer, and you are early. {{objective}}",
+    "lavenderScope": "You should not be here yet. I do not mean that the ghosts mind. I mean that they have started to take an interest. {{objective}}",
+    "celadonPoliwrathMan": "$t(names:species.poliwrath) can tell a trainer who took a short cut. He says it is the shoes. This city is still a size too big for you. {{objective}}",
+    "saffronGuardNorth": "Halt! Well, not halt. I am too thirsty to halt anybody. But $t(names:places.saffron) is not for you yet, and the $t(names:places.undergroundPath) goes round it. {{objective}}",
+    "saffronGuardSouth": "Stop right... oh, never mind, my mouth is too dry to shout. You are early for $t(names:places.saffron). Come back with a drink and a few more $t(names:terms.badge)s. {{objective}}",
+    "saffronGuardWest": "You there! I would wave you back, but both hands are busy holding my throat. This city is ahead of you. The $t(names:places.undergroundPath) is the door behind you. {{objective}}",
+    "saffronGuardEast": "No entry! Is what I would say with a drink in me. As it is: walk in if you must, but you are early, and the city will let you know. {{objective}}",
+    "route16Sightseer": "Shh, you will wake it! That is the whole idea of it, you know. It sleeps across the road so that people like you go home. Take the hint, or step round it and regret it. {{objective}}",
+    "route12Fisherman": "Careful. The big one asleep on the pier is the gentlest thing on this road, and it would still sit on you. You are early. {{objective}}",
+    "fuchsiaSwimmer": "You walked the whole of $t(names:places.route17CyclingRoad)? On foot? This early? I admire it and I advise against it. {{objective}}",
+    "fuchsiaVoltorbBoy": "Whoa, you are not supposed to be here yet! Even I know that, and I thought that $t(names:species.voltorb) was an item. {{objective}}",
+    "safariWatcher": "Quiet. Every animal in here outranks you. I should come back when you outrank a few of them. {{objective}}",
+    "plantResearcher": "Do not touch anything that hums. Everything hums. You are several $t(names:terms.badge)s short of being allowed a shock in here. {{objective}}",
+    "cinnabarIslander": "A visitor, and such a young one! This island burns people who come early. I mean the sun. Mostly the sun. {{objective}}",
+    "route23Guard": "Badge check! One, two... well, that did not take long. I am not allowed to stop anybody these days. I am only allowed to sigh. Sigh. {{objective}}",
+    "indigoVeteran": "You climbed all this way without the eight $t(names:terms.badge)s? The door will not open, and the attendant has heard every excuse there is. {{objective}}"
+  },
+  "locals": {
+    "vermilionSailor": "I count the trainers who come down $t(names:places.route6). Most of them I count twice: once walking in, and once being carried to the $t(names:terms.monCenter).",
+    "route22Youngster": "I am not allowed past this fence post. Past it is the road to the $t(names:terms.league), and my mum has seen what comes out of that grass.",
+    "moonHiker": "The cave is that way. So is my other boot, somewhere.",
+    "route5Traveller": "The $t(names:places.undergroundPath) is the door just up the road. It smells of feet, but nothing in there wants to fight you.",
+    "route9Gardener": "I look after the trees on this road. That one was in the way. It is a stump now. We do not talk about it.",
+    "route16Sightseer": "People come for miles to watch it sleep. I have been here since Tuesday. It turned over once.",
+    "route12Fisherman": "I fish off this pier because nothing bites on the side it sleeps on. Nothing dares.",
+    "plantResearcher": "I measure how much everything in the $t(names:places.powerPlant) hums. Today: a lot.",
+    "route23Guard": "In the old days I checked every $t(names:terms.badge) by hand. Now I may only look disappointed. I have become very good at it."
+  }
+}

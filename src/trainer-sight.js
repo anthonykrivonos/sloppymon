@@ -18,6 +18,8 @@ export const NEAR = 0.3;
 export const SAFE = 0.9;
 /** How high a watcher's and the player's eyes are above their feet. */
 const EYE = 1.35;
+/** A rise of the ground steeper than this (1.2 m in a metre, 50 degrees) is a ledge. */
+const LEDGE = 1.2;
 
 // Sight in tiles, by class (the role a trainer is cast in). The original gave each trainer 1
 // to 5 of them; these follow its habits: keen youngsters and veterans, short-sighted gentlemen
@@ -155,7 +157,7 @@ export function sees(actor, heading, p, cfg, env, safe) {
  * The open world as a watcher and a walker meet it. `sets` is the scenery (src/setpieces.js),
  * `npcs` the people standing in it.
  *   clear(a, b)       nothing between two people at eye height: no building, tree, rock or
- *                     wall, no rise in the ground, and no ledge or terrace between their feet;
+ *                     wall, no rise in the ground, and no ledge or terrace edge on the way;
  *   free(x, z, self)  a person may stand there: dry walkable ground clear of scenery and of
  *                     everyone but themselves;
  *   step(ax, az, bx, bz)  the ground between two near points can be walked, not climbed.
@@ -194,15 +196,21 @@ export function fieldEnv(sets, npcs = []) {
         n = Math.max(1, Math.ceil(d / 0.3)),
         ya = walkHeight(a.x, a.z),
         yb = walkHeight(b.x, b.z);
-      if (Math.abs(ya - yb) > 1.3) return false;
       sets.around((a.x + b.x) / 2, (a.z + b.z) / 2, d / 2 + 0.5, shapes);
-      for (let i = 1; i < n; i++) {
+      let below = ya;
+      for (let i = 1; i <= n; i++) {
         const t = i / n,
           x = a.x + (b.x - a.x) * t,
           z = a.z + (b.z - a.z) * t,
-          y = ya + (yb - ya) * t + EYE;
+          y = ya + (yb - ya) * t + EYE,
+          ground = i === n ? yb : walkHeight(x, z);
+        // A step in the ground no trail makes is a ledge or the edge of a terrace: nobody
+        // looks over it. A slope is looked up and down like level ground.
+        if (Math.abs(ground - below) > LEDGE * (d / n) + 0.05) return false;
+        below = ground;
+        if (i === n) break;
         if (insideBuilding(x, z, 0) || hidden(x, z, y)) return false;
-        if (walkHeight(x, z) > y - 0.3) return false;
+        if (ground > y - 0.3) return false;
       }
       return true;
     },

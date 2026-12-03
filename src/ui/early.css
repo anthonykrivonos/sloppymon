@@ -1,0 +1,33 @@
+/* Places ahead of the story (src/story/stages.js): the second line of the place board and the
+   Town Map's mark for a town a journey has not reached yet. In the four shades. */
+.gb-ui .pk-placeboard.ahead {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  max-width: min(78vw, 420px);
+}
+.gb-ui .pk-placeboard .pk-board-note {
+  flex: 0 0 100%;
+  padding-top: 3px;
+  border-top: 2px solid var(--ink2);
+  color: var(--ink);
+  font-size: 0.68em;
+  font-weight: 600;
+}
+.gb-ui .pk-placeboard .pk-board-note[hidden] {
+  display: none;
+}
+/* The Town Map's legend: the square of a town, struck through. */
+.gb-ui .pk-map-display footer i.ahead {
+  background:
+    linear-gradient(45deg, transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--ink) 42%, var(--ink) 58%, transparent 58%),
+    var(--paper);
+}
+/* Why the selected town is ahead: a line of its own under what the town is. */
+.gb-ui .pk-map-choice .pk-map-ahead {
+  display: block;
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 2px solid var(--ink2);
+  font-weight: 600;
+}

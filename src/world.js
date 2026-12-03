@@ -915,7 +915,7 @@ export class World {
       );
       for (const c of this.room.cast || []) {
         // (src/spot.js turns, moves and poses a trainer of the room, as outdoors)
-        if (c.face !== undefined) c.obj.rotation.y = c.face;
+        if (c.face !== undefined || c.moved) c.obj.rotation.y = c.face ?? (c.rot || 0);
         if (c.moved) {
           c.obj.position.x = c.shadow.position.x = c.x;
           c.obj.position.z = c.shadow.position.z = c.z;
