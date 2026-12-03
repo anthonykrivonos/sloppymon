@@ -28,20 +28,25 @@ export const AURA_LOOK = Object.freeze(
   [
     null,
     {
-      core: [0.7, 0.92, 1.0],
-      mid: [0.1, 0.46, 1.0],
-      edge: [0.02, 0.08, 0.55],
+      // (a deep blue: a pale one is lost against a bright day)
+      core: [0.46, 0.82, 1.0],
+      mid: [0.05, 0.36, 1.0],
+      edge: [0.02, 0.08, 0.6],
       width: 1, // of the rim, against the width a body of its size has
       lick: 0.03, // how far the top of the rim is drawn up, as a share of the body's height
-      flame: 0.18, // how tall its tongues are, as a share of the body's height
+      flame: 0.2, // how tall its tongues are, as a share of the body's height
       speed: 0.42,
       flicker: 0.0,
       power: 1.7,
-      cover: 0.28, // how much it dims what is behind it; the rest of it is light that is added
+      cover: 0.3, // how much it dims what is behind it; the rest of it is light that is added
       wobble: 0.25,
       ripple: 0, // how much its outline wavers as hot air does
       breath: 0.16, // how far its width swells and sinks, and how fast (radians a second)
       pulse: 1.7,
+      // The calm tier has the least fire, so at a distance its rim and tongues keep a larger
+      // least size than the others': it is still seen at a glance across a field.
+      least: 1.5,
+      spread: 0, // how much of its fire is on the lower body and the limbs
     },
     {
       core: [1.0, 0.76, 1.0],
@@ -53,19 +58,22 @@ export const AURA_LOOK = Object.freeze(
       speed: 1.25,
       flicker: 0.55,
       power: 1.9,
-      cover: 0.32,
+      cover: 0.35,
       wobble: 0.8,
       ripple: 0.12,
       breath: 0.06,
       pulse: 4.3,
+      least: 1,
+      spread: 0.3,
     },
     {
-      core: [1.0, 0.64, 0.16],
-      mid: [1.0, 0.06, 0.012],
-      edge: [0.42, 0.0, 0.02],
+      // (red to its core: a yellow heart and a little green in its body read as orange by day)
+      core: [1.0, 0.34, 0.12],
+      mid: [1.0, 0.035, 0.012],
+      edge: [0.5, 0.0, 0.02],
       width: 1.25,
       lick: 0.07,
-      flame: 0.48,
+      flame: 0.44,
       speed: 2.3,
       flicker: 0.2,
       power: 2.2,
@@ -74,6 +82,8 @@ export const AURA_LOOK = Object.freeze(
       ripple: 0.4,
       breath: 0.1,
       pulse: 8.5,
+      least: 1,
+      spread: 1, // it burns from the feet up
     },
   ].map((look) => (look ? Object.freeze(look) : look)),
 );
@@ -112,7 +122,7 @@ uniform float uTime;
 uniform vec4 uShape; // width (m), height of the tongues (m), grain (1/m), speed
 uniform vec4 uGain; // strength 0-1, flare, flicker, cover
 uniform vec4 uMore; // seed, power, least width as a share of the distance, wobble
-uniform float uRipple;
+uniform vec2 uRipple; // heat waves on its outline; how much of the fire is on the lower body
 uniform vec2 uBody; // the height of the ground under it; one over its own height
 varying vec3 vNormal;
 varying vec3 vView;
@@ -139,9 +149,9 @@ void main() {
 	// The outline is alive, not a larger copy of the body: its width is the noise that climbs
 	// through it, and it wavers more the higher on the body it is.
 	float high = clamp( ( p.y - uBody.x ) * uBody.y, 0.0, 1.0 );
-	width *= ( 0.3 + 1.15 * a ) * mix( 0.7, 1.5, high * high ) * mix( 1.0, 0.55 + 0.9 * jump, uGain.z ) * grow;
+	width *= ( 0.3 + 1.15 * a ) * mix( mix( 0.7, 1.05, uRipple.y ), mix( 1.5, 1.3, uRipple.y ), high * high ) * mix( 1.0, 0.55 + 0.9 * jump, uGain.z ) * grow;
 	// heat: fine waves that climb the outline, faster than the eye follows
-	width *= 1.0 + uRipple * sin( p.y * uShape.z * 16.0 - uTime * 17.0 + a * 6.0 );
+	width *= 1.0 + uRipple.x * sin( p.y * uShape.z * 16.0 - uTime * 17.0 + a * 6.0 );
 	// a point of the body (an ear, a horn, a claw) keeps its shape: the shell stands off it
 	// by no more than it is round
 	float tight = min( 1.0, ( aRound * length( joint[ 0 ].xyz ) * 2.5 + 0.012 ) / max( width, 1e-4 ) );
@@ -149,7 +159,7 @@ void main() {
 	p += n * width;
 	// What faces up is drawn out into tongues, which lean and sway as they rise.
 	float up = smoothstep( - 0.3, 0.8, n.y );
-	float lick = up * a * ( 0.3 + 0.7 * b ) * ( 0.4 + 0.6 * high ) * grow * tight;
+	float lick = up * a * ( 0.3 + 0.7 * b ) * mix( 0.4 + 0.6 * high, 0.8 + 0.2 * high, uRipple.y ) * grow * tight;
 	p.y += uShape.y * lick;
 	p.xz += ( vec2( aNoise( q * 1.4 + 11.0 ), aNoise( q * 1.4 + 23.0 ) ) - 0.5 ) * uShape.y * lick * uMore.w;
 	vLick = vec2( clamp( lick, 0.0, 1.0 ), a );
@@ -258,7 +268,8 @@ export function bodyMeshes(root, out = []) {
   });
   return out;
 }
-/** How many places on a body its fire rises from: the tops of its highest joints. */
+/** How many places on a body its fire rises from: the tops of its highest joints, and the
+ * joints furthest from those (a hand, a foot, the end of a tail). */
 export const AURA_ANCHORS = 6;
 const shells = new Map();
 const corner = new T.Vector3(),
@@ -435,19 +446,37 @@ export function auraShell(species, detail) {
     at.applyMatrix4(restInverse.copy(m.matrixWorld).invert());
     return { joint: j, at, radius, rest };
   });
-  // From the top down, but not two at one place (a head and its ears are one place): the
-  // fire stands on the head, the shoulders or wings, the back, a tail, not all on one spot.
+  // Half of them from the top down, but not two at one place (a head and its ears are one
+  // place): the fire stands on the head, the shoulders or wings, the back. The other half are
+  // the joints furthest from those already chosen, one after the other: a hand, a foot, the
+  // end of a tail. So a body burns all over, not only in a plume above its head.
   const ranked = tops.filter(Boolean).sort((a, b) => b.rest.y - a.rest.y),
     reach = ranked.length ? ranked[0].rest.y - Math.min(...ranked.map((a) => a.rest.y)) : 0,
+    want = Math.min(AURA_ANCHORS, ranked.length),
+    high = Math.min(want, Math.ceil(AURA_ANCHORS / 2)),
     anchors = [];
-  for (let apart = Math.max(0.02, reach * 0.3); anchors.length < Math.min(AURA_ANCHORS, ranked.length); apart *= 0.5)
+  for (let apart = Math.max(0.02, reach * 0.3); anchors.length < high; apart *= 0.5)
     for (const a of ranked)
       if (
-        anchors.length < AURA_ANCHORS &&
+        anchors.length < high &&
         !anchors.includes(a) &&
         anchors.every((b) => a.rest.distanceTo(b.rest) > apart)
       )
         anchors.push(a);
+  while (anchors.length < want) {
+    let best = null,
+      most = -1;
+    for (const a of ranked) {
+      if (anchors.includes(a)) continue;
+      let near = Infinity;
+      for (const b of anchors) near = Math.min(near, a.rest.distanceTo(b.rest));
+      if (near > most) {
+        most = near;
+        best = a;
+      }
+    }
+    anchors.push(best);
+  }
   shell = { geometry, joints: parts.length, triangles: t / 3, anchors };
   shells.set(id, shell);
   return shell;
@@ -483,6 +512,7 @@ const vec3 MID[ 3 ] = vec3[ 3 ]( ${colour('mid')} );
 const vec3 EDGE[ 3 ] = vec3[ 3 ]( ${colour('edge')} );
 const vec3 POWER = ${three('power')};
 const vec3 FLAME = ${three('flame')};
+const vec3 SPREAD = ${three('spread')};
 float pick( vec3 v, float tier ) { return tier < 2.0 ? mix( v.x, v.y, clamp( tier - 1.0, 0.0, 1.0 ) ) : mix( v.y, v.z, clamp( tier - 2.0, 0.0, 1.0 ) ); }
 vec3 pick3( vec3 a, vec3 b, vec3 c, float tier ) { return tier < 2.0 ? mix( a, b, clamp( tier - 1.0, 0.0, 1.0 ) ) : mix( b, c, clamp( tier - 2.0, 0.0, 1.0 ) ); }
 float hash1( float n ) { return fract( sin( n * 127.1 ) * 43758.5453 ); }
@@ -541,8 +571,10 @@ void main() {
 		float ang = ( pickAt - k ) * 6.2832 + 0.5 * sin( uTime * 0.37 + seed * 20.0 );
 		vec3 start = anchor.xyz + vec3( cos( ang ), 0.0, sin( ang ) ) * min( anchor.w, 0.1 * ext.y ) * 0.6 * iB.z;
 		float tall = ( pick( FLAME, tier ) * ext.y + 0.05 * build ) * scale * ( 0.8 + 0.4 * iB.w );
-		// (lower on the body the fire is lower: it is the head and the back that blaze)
-		tall *= 0.5 + 0.5 * clamp( ( anchor.y - base.y ) / ext.y, 0.0, 1.0 );
+		// (lower on the body the fire is lower: it is the head and the back that blaze; the
+		// red one burns from the feet up, so its low fire is nearly as tall)
+		float low_ = pick( SPREAD, tier );
+		tall *= mix( 0.5, 0.82, low_ ) + mix( 0.5, 0.18, low_ ) * clamp( ( anchor.y - base.y ) / ext.y, 0.0, 1.0 );
 		// it swells and sinks on the beat, each a little after the other
 		tall *= 0.84 + 0.16 * beat + 0.12 * sin( uTime * pick( vec3( 0.9, 3.1, 4.6 ), tier ) + seed * 50.0 );
 		// (far off, or on a very small body, it keeps a size that can be seen)
@@ -555,7 +587,7 @@ void main() {
 		// a body that runs leaves its fire behind it: the tips trail
 		p.xz -= vel.xy * yy * yy * 0.22;
 		p += right * c.x * w + vec3( 0.0, yy * tall, 0.0 );
-		alpha = pick( vec3( 0.42, 0.8, 1.0 ), tier ) * mix( 0.7, 1.0, layer );
+		alpha = pick( vec3( 0.62, 0.8, 1.0 ), tier ) * mix( 0.7, 1.0, layer );
 		// One between the eye and the body would hide the body: those rise behind it and
 		// to its sides, and show above its outline.
 		vec2 out2 = start.xz - base.xz;
@@ -572,7 +604,7 @@ void main() {
 		vec3 loc = vec3( cos( ang ) * ( ext.x + ext.w ) * out_, ext.y * ( 0.08 + 0.85 * iB.w ) + ph * ( ext.y * pick( vec3( 0.3, 0.45, 0.8 ), tier ) + 0.12 ), sin( ang ) * ( ext.z + ext.w ) * out_ );
 		p = base + vec3( loc.x * cy + loc.z * sy, loc.y, - loc.x * sy + loc.z * cy );
 		p.xz -= vel.xy * ( ph / rate ) * 0.8;
-		float size = max( ( 0.014 + 0.02 * iB.x ) * build * pick( vec3( 1.0, 1.1, 1.2 ), tier ), far * vel.w * 0.6 );
+		float size = max( ( 0.014 + 0.02 * iB.x ) * build * pick( vec3( 1.3, 1.1, 1.2 ), tier ), far * vel.w * 0.6 );
 		// (a quick sparkle as it goes)
 		size *= 0.75 + 0.5 * sin( uTime * 9.0 + seed * 40.0 );
 		p += ( right * c.x + normalize( cross( toEye, right ) ) * c.y ) * size;
@@ -720,6 +752,10 @@ void main() {
 	}
 	float alpha = clamp( vInfo.z * a, 0.0, 1.0 );
 	if ( alpha < 0.004 ) discard;
+	// Light added to a sunlit field takes the colour of the field: red goes orange on earth
+	// and blue goes white on grass. Those two hide more of what is behind them and so keep
+	// their own colour by day.
+	cover += 0.3 * smoothstep( 2.0, 3.0, tier ) + 0.1 * ( 1.0 - smoothstep( 1.0, 2.0, tier ) );
 	vec3 rgb = mix( mix( vEdge, vMid, clamp( body, 0.0, 1.0 ) ), vCore, clamp( core, 0.0, 1.0 ) );
 	gl_FragColor = vec4( rgb, 1.0 );
 	#include <tonemapping_fragment>
@@ -784,7 +820,7 @@ export function createAuras(low = false) {
     uCore: { value: new T.Vector3() },
     uMid: { value: new T.Vector3() },
     uEdge: { value: new T.Vector3() },
-    uRipple: { value: 0 },
+    uRipple: { value: new T.Vector2() },
     uBody: { value: new T.Vector2() },
   };
   const shellMaterial = new T.ShaderMaterial({
@@ -917,6 +953,7 @@ export function createAuras(low = false) {
       mid: new T.Vector3(),
       edge: new T.Vector3(),
       ripple: 0,
+      spread: 0,
       body: new T.Vector2(),
       draw: null,
     };
@@ -929,7 +966,7 @@ export function createAuras(low = false) {
       shellUniforms.uCore.value.copy(aura.core);
       shellUniforms.uMid.value.copy(aura.mid);
       shellUniforms.uEdge.value.copy(aura.edge);
-      shellUniforms.uRipple.value = aura.ripple;
+      shellUniforms.uRipple.value.set(aura.ripple, aura.spread);
       shellUniforms.uBody.value.copy(aura.body);
       shellMaterial.uniformsNeedUpdate = true;
     };
@@ -986,8 +1023,14 @@ export function createAuras(low = false) {
     aura.far = Math.hypot(aura.x - eye.x, aura.y - eye.y, aura.z - eye.z);
     aura.shape.set(width, lick, 2.4 / Math.sqrt(Math.min(4, tall)), mix1('speed', tier));
     aura.gains.set(strength, flare * 0.8, mix1('flicker', tier), mix1('cover', tier));
-    aura.more.set(aura.seed, mix1('power', tier), low ? 0.0085 : 0.0055, mix1('wobble', tier));
+    aura.more.set(
+      aura.seed,
+      mix1('power', tier),
+      (low ? 0.0085 : 0.0055) * mix1('least', tier),
+      mix1('wobble', tier),
+    );
     aura.ripple = mix1('ripple', tier);
+    aura.spread = mix1('spread', tier);
     mix3(aura.core, 'core', tier);
     mix3(aura.mid, 'mid', tier);
     mix3(aura.edge, 'edge', tier);
