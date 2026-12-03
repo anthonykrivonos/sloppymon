@@ -40,7 +40,8 @@ export const fig = (value) => `${OPEN}${value}${CLOSE}`;
 export const kw = (id) => `[[${id}]]`;
 const REFERENCE = /\[\[([a-z]+\.[A-Za-z0-9-]+)\]\]/g;
 const money = (n) => fig(credits(n));
-const listOf = (items) =>
+/** Names as a list in a sentence: "A, B and C". */
+export const listOf = (items) =>
   items.length
     ? items.reduce((first, next, i) =>
         i === items.length - 1 ? copy('tips.listLast', { first, next }) : copy('tips.listMore', { first, next }),
@@ -83,17 +84,22 @@ function typeEntry(type) {
         row = chart[type],
         name = typeName(type),
         some = (types, words) => (types.length ? [words(typeNames(types))] : []);
+      // Three paragraphs: what it is, what its moves do, what moves do to it.
+      const para = (...sentences) => sentences.flat().join(' ');
       return [
-        copy('glossary.typeIntro', { type: name, count: fig(list.length) }),
-        ...some(row.strong, (names) => copy('glossary.typeStrong', { type: name, list: names })),
-        ...some(row.weak, (names) => copy('glossary.typeWeak', { list: names })),
-        ...some(row.none, (names) => copy('glossary.typeNone', { list: names })),
-        ...some(row.hurtBy, (names) => copy('glossary.typeHurtBy', { type: name, list: names })),
-        ...some(row.resists, (names) => copy('glossary.typeResists', { list: names })),
-        ...some(row.ignores, (names) => copy('glossary.typeIgnores', { list: names })),
-        copy('glossary.typeMatchup'),
-        flavor(),
-      ];
+        para(copy('glossary.typeIntro', { count: fig(list.length) }), flavor()),
+        para(
+          some(row.strong, (names) => copy('glossary.typeStrong', { type: name, list: names })),
+          some(row.weak, (names) => copy('glossary.typeWeak', { type: name, list: names })),
+          some(row.none, (names) => copy('glossary.typeNone', { type: name, list: names })),
+          copy('glossary.typeMatchup'),
+        ),
+        para(
+          some(row.hurtBy, (names) => copy('glossary.typeHurtBy', { type: name, list: names })),
+          some(row.resists, (names) => copy('glossary.typeResists', { type: name, list: names })),
+          some(row.ignores, (names) => copy('glossary.typeIgnores', { type: name, list: names })),
+        ),
+      ].filter(Boolean);
     },
   };
 }
@@ -349,6 +355,29 @@ const GLOSSARY = {
     () => itemName('Exp. Share'),
     'swap',
     () => [copy('glossary.expShare', { share: fig(ruleFacts().xp.benchShare) })],
+  ),
+  'term.iv': plain(
+    () => term('iv'),
+    'star',
+    () => {
+      const { values } = ruleFacts();
+      return [
+        copy('glossary.iv', { count: fig(values.ivCount), most: fig(values.ivMost), span: fig(values.ivSpan) }),
+        copy('glossary.ivNeutral'),
+      ];
+    },
+  ),
+  'term.ev': plain(
+    () => term('ev'),
+    'plus',
+    () => {
+      const { values } = ruleFacts();
+      return [
+        copy('glossary.ev', { most: fig(values.evSpan) }),
+        // Said only where the rules do it: a fight that gives none is not described as giving some.
+        ...(values.evBenchShare ? [copy('glossary.evEarn', { share: fig(values.evBenchShare) })] : []),
+      ];
+    },
   ),
   'term.dex': plain(
     () => term('dex'),
@@ -777,6 +806,8 @@ export function optionCard(op, value, ctx = {}) {
         info: () => card('tab:info', copy('roster.tabInfo'), icon('journal'), [copy('tips.tabInfo')]),
         stats: () => card('tab:stats', copy('roster.tabStats'), icon('star'), [copy('tips.tabStats')]),
         moves: () => card('tab:moves', copy('roster.tabMoves'), icon('electric'), [copy('tips.tabMoves')]),
+        values: () =>
+          card('tab:values', copy('tips.tabValuesTitle', { iv: term('iv'), ev: term('ev') }), icon('star'), [copy('tips.tabValues')]),
       }[value]?.();
     case 'stat': {
       // A figure on the summary: "attack:57".
@@ -887,6 +918,13 @@ export function optionCard(op, value, ctx = {}) {
         on ? copy('tips.soundOn') : copy('tips.soundOff'),
         !ctx.info?.muted === on ? copy('tips.settingCurrent') : '',
       ], [[copy('options.sound'), on ? copy('options.soundOn') : copy('options.soundOff')]]);
+    }
+    case 'stream-button': {
+      const on = value === 'on';
+      return card('stream:' + value, copy('tips.streamTitle'), icon('water'), [
+        on ? copy('tips.streamOn') : copy('tips.streamOff'),
+        !!ctx.info?.streamButton === on ? copy('tips.settingCurrent') : '',
+      ]);
     }
     case 'legend':
       return card('options:controls', copy('options.controls'), icon('key'), [copy('tips.optControls')]);
@@ -1046,10 +1084,10 @@ export function keywordsOf(c) {
   return found;
 }
 /** How far keywords are followed below an option's own card. */
-export const STACK_DEPTH = 3;
+export const STACK_DEPTH = 2;
 /**
  * The stack of an option: its own card, then the card of every keyword on it in the order they
- * appear, then the cards of the keywords on those, and so on for STACK_DEPTH levels. A keyword
+ * appear, then the cards of the keywords on those, and so on for STACK_DEPTH levels below the option. A keyword
  * has one card in a stack however often it is named, so nothing repeats and nothing loops.
  */
 export function stackOf(first, ctx = {}, depth = STACK_DEPTH) {

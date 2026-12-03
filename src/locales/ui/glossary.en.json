@@ -1,13 +1,13 @@
 {
   "glossary": {
-    "typeIntro": "{{type}} is one of the {{count}} types. Every $t(names:terms.sloppymon) has one or two of them, and every move has one.",
+    "typeIntro": "One of the {{count}} types. Every $t(names:terms.sloppymon) has one or two of them, and every move has one.",
     "typeStrong": "{{type}} moves deal double damage to {{list}}.",
-    "typeWeak": "They deal half damage to {{list}}.",
-    "typeNone": "They do nothing at all to {{list}}.",
-    "typeHurtBy": "A {{type}}-type $t(names:terms.sloppymon) takes double damage from {{list}} moves.",
-    "typeResists": "It takes half damage from {{list}} moves.",
-    "typeIgnores": "{{list}} moves cannot touch it.",
-    "typeMatchup": "How two types meet is the [[term.matchup]].",
+    "typeWeak": "{{type}} moves deal half damage to {{list}}.",
+    "typeNone": "{{type}} moves do nothing at all to {{list}}.",
+    "typeHurtBy": "A $t(names:terms.sloppymon) of the {{type}} type takes double damage from {{list}} moves.",
+    "typeResists": "A $t(names:terms.sloppymon) of the {{type}} type takes half damage from {{list}} moves.",
+    "typeIgnores": "{{list}} moves cannot touch a $t(names:terms.sloppymon) of the {{type}} type.",
+    "typeMatchup": "See [[term.matchup]].",
     "typeNormal": "Plain, like toast. Dependable, like toast.",
     "typeFire": "Hot-headed and proud of it. Keep it off the carpet.",
     "typeWater": "Mostly water, like you. Unlike you, it does something with it.",
@@ -115,7 +115,11 @@
     "badgeLegends": "It opens the way to {{list}}.",
     "badgeLast": "It is the last one: the [[term.league]] opens.",
     "badgeHave": "You have it.",
-    "badgeMissing": "You do not have it yet."
+    "badgeMissing": "You do not have it yet.",
+    "iv": "Individual values: {{count}} numbers from 0 to {{most}}, one each for Attack, Defense, Speed and Special, that a wild $t(names:terms.sloppymon) has from the moment you meet it and keeps for life. A higher one means a higher stat: at level 100 the best is worth {{span}} points more than the worst. HP gets a value made from the other four.",
+    "ivNeutral": "One that was given to you, or that you had before the rule came in, has none on record and simply gets the usual stats of its species.",
+    "ev": "Effort values: five counters, one for each stat, that start at 0 and grow as it wins. They count at the next level, and are worth up to {{most}} points of a stat at level 100.",
+    "evEarn": "Each opponent that goes down adds the base stats of its species to the counters of everyone who earns [[stat.xp]] for it, and {{share}}% of them to one that only shares."
   },
   "tips": {
     "listMore": "{{first}}, {{next}}",
@@ -202,7 +206,7 @@
     "healFainted": "{{species}} has [[status.fainted]]. A [[item.potion]] cannot revive it: that takes a [[term.center]].",
     "healNone": "You have no [[item.potion]] left. The [[term.mart]] sells them for {{price}} each.",
     "tabInfo": "The first page: species, [[term.temperament]], condition, [[stat.hp]] and the [[stat.xp]] still needed for the next [[stat.level]].",
-    "tabStats": "The five stats: [[stat.hp]], [[stat.attack]], [[stat.defense]], [[stat.special]] and [[stat.speed]].",
+    "tabStats": "The five stats: [[stat.hp]], [[stat.attack]], [[stat.defense]], [[stat.special]] and [[stat.speed]]. Each comes from the species, the level, the [[term.iv]] and the [[term.ev]].",
     "tabMoves": "The moves it knows, each with its type and its [[term.pp]].",
     "inspect": "Opens the 3D model of {{species}}. Turn it around. It does not mind.",
     "openStorage": "Opens [[term.storage]]: deposit a member of the [[term.party]], or take one back.",
@@ -284,6 +288,11 @@
     "foeAura": "That is {{gap}} levels above your best, hence the {{aura}}.",
     "allyPlate": "Yours: {{species}}, [[stat.level]] {{level}}, with {{hp}} of {{max}} [[stat.hp]] and {{xp}} of {{next}} [[stat.xp]] toward the next level.",
     "plateStatus": "It is suffering from {{status}}.",
-    "factHave": "With you"
+    "factHave": "With you",
+    "tabValuesTitle": "{{iv}} and {{ev}}",
+    "tabValues": "The [[term.iv]] and the [[term.ev]] of each stat. A dash means none on record.",
+    "streamTitle": "P button",
+    "streamOn": "A P button sits above B on the touch pad. Hold it and $t(names:people.red) takes a leak on whatever is in front of him. It does nothing useful.",
+    "streamOff": "No P button on the touch pad. On a keyboard, holding P still works. Still nothing useful."
   }
 }

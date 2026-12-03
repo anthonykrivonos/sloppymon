@@ -5,7 +5,8 @@
 // above it, else below it (a finger looks above first). Where the menu leaves no room on any
 // side, it is laid beside the option itself, over the menu but never over the option. It reads
 // downwards in a column; what does not fit continues in a second column; what does not fit in
-// two is shown as further pages, each with the option's own card kept at the top.
+// two is shown as further pages (with the option's own card kept at the top of each where the
+// screen is large enough to spare the room).
 
 /** The width of a card for a screen of this size. */
 export function cardWidth(view) {
@@ -27,19 +28,25 @@ function sides(view, avoid, gap, margin) {
     below: { ...box, top: Math.max(box.top, avoid.bottom + gap) },
   };
 }
+/** The option's own card stays at the top of every page when it takes no more of the space than this. */
+export const PIN_SHARE = 0.25;
 /**
- * Cards into pages of columns for a space `height` tall that holds `columns` columns. A page
- * starts with card 0, the option's own, and goes on with the next cards. Where not even one
- * more card fits beside card 0, the cards that are left get a page each, by themselves.
- * Returns [[[index, …], …], …]: pages of columns of card indexes.
+ * Cards into pages of columns for a space `height` tall that holds `columns` columns. The first
+ * page starts with card 0, the option's own. On a large screen every further page starts with
+ * it too; where it would take more than PIN_SHARE of the space (a phone), the further pages
+ * hold only the cards that are still to come. A card that fits beside nothing gets a page to
+ * itself. Returns [[[index, …], …], …]: pages of columns of card indexes.
  */
 export function paginate(heights, height, columns, gap) {
-  const pages = [];
+  const pages = [],
+    pin = heights[0] <= height * PIN_SHARE;
   let next = 1;
   do {
-    const page = [[0]];
-    let used = heights[0];
-    while (next < heights.length) {
+    const lead = pin || !pages.length,
+      page = lead ? [[0]] : [[next++]];
+    let used = heights[page[0][0]];
+    // A card taller than the space stands by itself.
+    while (next < heights.length && used <= height) {
       const h = heights[next];
       if (used + gap + h <= height) {
         page.at(-1).push(next++);
@@ -49,10 +56,8 @@ export function paginate(heights, height, columns, gap) {
         used = h;
       } else break;
     }
-    if (next < heights.length && page.length === 1 && page[0].length === 1) {
-      if (!pages.length) pages.push(page);
-      pages.push([[next++]]);
-    } else pages.push(page);
+    if (lead && pages.length && next < heights.length && page.length === 1 && page[0].length === 1) pages.push([[next++]]);
+    else pages.push(page);
   } while (next < heights.length);
   return pages;
 }
@@ -66,45 +71,38 @@ const columnHeight = (column, heights, gap) =>
  * heights  the height of each card at `width`
  * touch    a finger holds the option: look above it first
  * Returns { side, over, pages: [[{ index, left, top, width, height }]], width }.
- * `over` is 'menu' when the stack had to be laid over the menu, 'option' when it could not even
- * avoid the option (a screen with no room at all), else ''.
+ * `over` is 'menu' when the stack had to be laid over the menu, 'option' when a card could not
+ * even avoid the option (it is taller than the room above and below it and wider than the room
+ * beside it), else ''.
  */
 export function placeStack({ view, anchor, menu = null, heights, width, gap = 6, margin = 8, columns = 2, touch = false }) {
-  const order = touch ? ['above', 'right', 'left', 'below'] : ['right', 'left', 'above', 'below'];
-  const attempt = (avoid) => {
+  const order = touch ? ['above', 'right', 'left', 'below'] : ['right', 'left', 'above', 'below'],
+    step = width + gap;
+  // The side of `avoid` that holds the whole stack, else the one that shows the most at once.
+  const plan = (avoid) => {
     let best = null;
     for (const side of order) {
       const space = sides(view, avoid, gap, margin)[side],
         w = space.right - space.left,
         h = space.bottom - space.top,
-        fit = Math.min(columns, Math.floor((w + gap) / (width + gap)));
+        fit = Math.min(columns, Math.floor((w + gap) / step));
       if (fit < 1 || h < heights[0]) continue;
       const pages = paginate(heights, h, fit, gap),
-        shown = pages[0].reduce((n, column) => n + column.length, 0),
-        tall = Math.max(...pages.flat().map((column) => columnHeight(column, heights, gap)));
-      if (tall > h) continue; // the forced card of a page does not fit here
-      const option = { side, space, pages, shown };
+        option = { side, space, pages, shown: pages[0].reduce((n, column) => n + column.length, 0) };
       if (pages.length === 1) return option;
-      if (!best || shown > best.shown) best = option;
+      if (!best || option.shown > best.shown) best = option;
     }
     return best;
   };
   let over = '',
-    found = menu && attempt(rect(menu));
+    found = menu && plan(rect(menu));
   if (!found) {
-    found = attempt(rect(anchor));
+    found = plan(rect(anchor));
     over = menu && found ? 'menu' : '';
   }
-  if (!found) {
-    // No room that avoids the option: the larger of the spaces above and below it, clamped.
-    const up = anchor.top > view.h - anchor.bottom,
-      space = { left: margin, right: view.w - margin, top: margin, bottom: view.h - margin };
-    found = { side: up ? 'above' : 'below', space, pages: paginate(heights, space.bottom - space.top, 1, gap), shown: 1 };
-    over = 'option';
-  }
-  const { side, space, pages } = found,
-    step = width + gap;
-  const laid = pages.map((page) => {
+  // Not even the option's own card fits on a side of the option: pages of one card each.
+  if (!found) found = { side: 'below', space: null, pages: heights.map((_, i) => [[i]]) };
+  const lay = (page, side, space) => {
     const tall = page.map((column) => columnHeight(column, heights, gap)),
       most = Math.max(...tall),
       across = page.length * step - gap;
@@ -128,8 +126,27 @@ export function placeStack({ view, anchor, menu = null, heights, width, gap = 6,
         return card;
       });
     });
+  };
+  const laid = found.pages.map((page) => {
+    const most = Math.max(...page.map((column) => columnHeight(column, heights, gap)));
+    if (found.space && most <= found.space.bottom - found.space.top) return lay(page, found.side, found.space);
+    // A card that stands by itself and is too tall for the side the stack is on: any side of
+    // the option that holds it.
+    for (const side of order) {
+      const space = sides(view, rect(anchor), gap, margin)[side];
+      if (space.right - space.left >= width && space.bottom - space.top >= most) {
+        if (menu && !over) over = 'menu';
+        return lay(page, side, space);
+      }
+    }
+    // No room that keeps clear of the option. Over the end of it that holds no words: a row
+    // is read from its left, so a card on the left half of the screen goes to the right.
+    over = 'option';
+    const left = anchor.left + anchor.right < view.w + 1 ? view.w - margin - width : margin,
+      top = clamp(anchor.top, margin, Math.max(margin, view.h - margin - most));
+    return page.flat().map((index) => ({ index, left, top, width, height: heights[index] }));
   });
-  return { side, over, pages: laid, width };
+  return { side: found.side, over, pages: laid, width };
 }
 /** True when a laid card covers `r`. */
 export const covers = (card, r) =>

@@ -19,6 +19,7 @@ import { buy, interact } from '../core/game.js';
 import { auraTier } from '../core/aura.js';
 import { temperaments } from '../core/temperament.js';
 import { CARE_BASE, CARE_MAX, CARE_METRES_PER_XP, CARE_PER_LEVEL } from '../core/daycare.js';
+import { EV_MAX, IV_MAX, IV_STATS, statValue } from '../core/values.js';
 import { TYPE_KEYS } from '../locales/names/index.js';
 
 const round = (n, places = 2) => Math.round(n * 10 ** places) / 10 ** places;
@@ -223,7 +224,13 @@ function measureXp() {
       was = [look(d.hero), look(sitter)],
       money = d.state.money;
     d.act();
-    return { fought: earned(was[0], d.hero), sat: earned(was[1], sitter), money: d.state.money - money };
+    const effort = (m) => Object.values(m.evs || {}).reduce((sum, n) => sum + n, 0);
+    return {
+      fought: earned(was[0], d.hero),
+      sat: earned(was[1], sitter),
+      money: d.state.money - money,
+      effort: [effort(d.hero), effort(sitter)],
+    };
   };
   const even = fight(10, 10),
     trainer = fight(10, 10, 'trainer-bugcatcher'),
@@ -243,6 +250,18 @@ function measureXp() {
     most: round(over.fought / par.fought, 1),
     least: round(under.fought / parLow.fought, 1),
     topLevel: top,
+    evBenchShare: parLow.effort[0] ? percent(parLow.effort[1] / parLow.effort[0]) : 0,
+  };
+}
+function measureValues(xp) {
+  const at = (iv, ev) => statValue(100, iv, ev, 100);
+  return {
+    ivCount: IV_STATS.length,
+    ivMost: IV_MAX,
+    ivSpan: at(IV_MAX, 0) - at(0, 0),
+    evMost: EV_MAX,
+    evSpan: at(0, EV_MAX) - at(0, 0),
+    evBenchShare: xp.evBenchShare,
   };
 }
 function measureWorld() {
@@ -308,6 +327,7 @@ export function ruleFacts() {
     capture: measureCatch(),
     xp: measureXp(),
     world: measureWorld(),
+    values: null,
     plain: {
       partyLimit: PARTY_LIMIT,
       potionHeal: POTION_HEAL,
@@ -321,6 +341,7 @@ export function ruleFacts() {
     },
   };
   cached.plain.buyMost = cached.world.buyMost;
+  cached.values = measureValues(cached.xp);
   return cached;
 }
 /** How a move of `type` does against a defender: the multiplier the rules will use. */

@@ -21,9 +21,15 @@ export const REST = 450;
 export const HOLD = 350;
 /** Pixels a finger may wander during a hold. */
 export const SLOP = 10;
-/** Milliseconds a page of a stack that needs several stays up: this long for each card, at least PAGE_LEAST. */
-export const PAGE_EACH = 1500;
+/**
+ * A stack that needs several pages turns them by itself. A page stays up for as long as its
+ * new cards take to read: PAGE_PACE milliseconds for each pixel of their height (the drawn
+ * text is what is measured, never the words), no less than PAGE_LEAST and no more than PAGE_MOST.
+ */
+export const PAGE_PACE = 40;
 export const PAGE_LEAST = 4000;
+export const PAGE_MOST = 12000;
+export const pageDwell = (pixels) => Math.max(PAGE_LEAST, Math.min(PAGE_MOST, PAGE_PACE * pixels));
 export const DESCRIPTION_ID = 'pk-tip-says';
 const ROWS = 'button[data-fu],[data-fu-select]';
 // Where an option's menu is: the window the stack keeps clear of when there is room.
@@ -106,7 +112,8 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
   }
   const optionAt = (node, x, y) => targetOf(node) || disabledAt(x, y);
   function stackFor(el) {
-    if (memo?.el === el) return memo.cards;
+    const key = specOf(el).join('\n');
+    if (memo?.el === el && memo.key === key) return memo.cards;
     let cards = [];
     try {
       const ctx = context(),
@@ -116,7 +123,7 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
       // A tooltip never takes the game down with it.
       win.console?.warn?.(error);
     }
-    memo = { el, cards };
+    memo = { el, key, cards };
     return cards;
   }
   /** The stack as the description of its option, once for each option. */
@@ -128,8 +135,12 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     says.textContent = cards.map(cardSentences).join(' ');
     const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
     if (!ids.includes(DESCRIPTION_ID)) el.setAttribute('aria-describedby', [...ids, DESCRIPTION_ID].join(' '));
-    // The words of a native title are already the option's label: one tooltip, not two.
-    if (el.hasAttribute('title') && el.hasAttribute('aria-label')) el.removeAttribute('title');
+    // The words of a native title are the option's label: they stay as its label, and the
+    // browser's own tooltip does not come up over this one.
+    if (el.hasAttribute('title')) {
+      if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.getAttribute('title'));
+      el.removeAttribute('title');
+    }
     described = el;
   }
   function undescribe() {
@@ -159,7 +170,8 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
         view: v,
         anchor: local(measure(anchor), v),
         menu: box ? local(measure(box), v) : null,
-        heights: nodes.map((n) => measure(n).height),
+        // The size it is laid out at, whatever the stamp is doing to it at this moment.
+        heights: nodes.map((n) => n.offsetHeight ?? measure(n).height),
         width,
         touch: how === 'touch',
       });
@@ -198,11 +210,15 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     pageTimer = 0;
     const pager = nodes[0]?.querySelector('.pk-tip-pager');
     if (pages.length > 1) {
-      const dwell = Math.max(PAGE_LEAST, PAGE_EACH * on.size);
+      // The option's own card, kept on top of a later page, has been read already.
+      const fresh = pages[page].filter((card) => card.index || !page),
+        dwell = pageDwell(fresh.reduce((sum, card) => sum + card.height, 0));
       if (pager) {
         pager.firstElementChild.textContent = copy('tips.pager', { page: page + 1, pages: pages.length });
         pager.style.setProperty('--dwell', dwell + 'ms');
-        pager.dataset.page = String(page);
+        // A new bar for every page, so that it starts to run again.
+        pager.lastElementChild.remove();
+        pager.append(doc.createElement('i'));
       }
       pageTimer = win.setTimeout(() => anchor && turn((page + 1) % pages.length), dwell);
     }
@@ -225,7 +241,10 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     describe(el);
     const next = cards.map(cardMarkup).join(''),
       same = anchor === el && next === markup;
+    if (anchor !== el) anchor?.classList.remove('pk-tipped');
     anchor = el;
+    // The option the stack is about is marked, so that a finger or a pointer can tell which.
+    el.classList.add('pk-tipped');
     how = by;
     if (!same) {
       markup = next;
@@ -244,6 +263,7 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     restTimer = pageTimer = 0;
     if (frame) win.cancelAnimationFrame?.(frame);
     frame = 0;
+    anchor?.classList.remove('pk-tipped');
     anchor = null;
     how = '';
     markup = '';
@@ -402,12 +422,19 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     /** The interface drew something: forget what was worked out, follow or drop the option. */
     sync() {
       memo = null;
-      if (described && !alive(described)) described = null;
+      if (described && !alive(described)) undescribe();
       if (!anchor) return;
       if (!alive(anchor)) check();
       else show(anchor, how);
     },
     hide,
+    /** The cards of an option, without showing them: what its stack would be now. */
+    read(el) {
+      memo = null;
+      return stackFor(el);
+    },
+    /** The option an element belongs to, as the pointer would find it. */
+    optionOf: targetOf,
     /** For tests and diagnostics: the option, how it was pointed at, the cards up and all pages. */
     get shown() {
       return anchor

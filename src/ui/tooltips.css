@@ -169,24 +169,27 @@
     transform: scaleX(0);
   }
 }
-/* The stamp: each card is pressed on, one after the other down the stack. */
+/* The stamp: each card is pressed on, one after the other down the stack. Every frame of it
+   is a whole, readable card, so a browser that is rationing frames still shows the text. */
 .pk-tip-in {
   animation: pk-tip-stamp 0.17s steps(4, end) both;
   animation-delay: calc(var(--i, 0) * 26ms);
 }
 @keyframes pk-tip-stamp {
   0% {
-    transform: translate(-4px, -4px) scale(1.07);
-    clip-path: inset(46% 0 46% 0);
+    transform: translate(-3px, -4px) scale(1.045);
   }
   55% {
     transform: translate(1px, 1px) scale(0.985);
-    clip-path: inset(0);
   }
   100% {
     transform: none;
-    clip-path: inset(0);
   }
+}
+/* The option a stack is about, marked as the cursor marks a row. */
+.gb-ui .pk-tipped {
+  outline: 2px dashed var(--ink);
+  outline-offset: -3px;
 }
 /* What can be pointed at. A mark that is not a button says so with the pointer; a disabled
    button lets the pointer through, so that the interface can still tell where it is. */
