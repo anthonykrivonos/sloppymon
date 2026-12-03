@@ -274,6 +274,18 @@ function pika(g, n) {
       deep = 0.5 * ease((y - 0.2) / 0.7) + 0.5 * ease((-0.1 - z) / 0.8),
       k = 1 - 0.09 * deep;
     return [k * (1 + 0.04 * pale), k * (1 + 0.075 * pale), k * (1 + 0.55 * pale)];
+  },
+  // Nor one length: cropped on the muzzle and round the eyes, a ruff on each cheek and jowl,
+  // a little longer over the crown. The outline of the head is fur, not a ball.
+  (x, y, z) => {
+    const ax = Math.abs(x),
+      front = ease((z - 0.25) / 0.5),
+      muzzle = front * Math.exp(-(x * x) / 0.16 - (y + 0.22) ** 2 / 0.09),
+      eye = front * Math.exp(-((ax - 0.5) ** 2) / 0.05 - (y - 0.15) ** 2 / 0.05),
+      jowl = Math.exp(-((ax - 0.85) ** 2) / 0.12 - (y + 0.42) ** 2 / 0.16),
+      crown = ease((y - 0.45) / 0.5);
+    // (never as short as the pouch's own nap, which is what the charge of a cheek looks for)
+    return Math.max(0.72, 1 - 0.5 * muzzle - 0.45 * eye + 1.05 * jowl + 0.3 * crown);
   });
   sculpt(h, rai ? 'raichu head' : 'pikachu head', r.shape, 0, 0, 0, ...r, complexion, 0, 0, 0, 88);
   for (const s of sides) {
@@ -468,8 +480,8 @@ function pika(g, n) {
       brown,
       10,
     );
-    const f = frame(t, 0.41, 0.65, -0.227, 0, 0.2, -0.38);
-    cut(
+    const f = frame(t, 0.41, 0.65, -0.227, 0, 0.2, -0.38, 1.04, 1.04, 1.04);
+    slab(
       f,
       [
         [-0.035, -0.24],
@@ -481,9 +493,10 @@ function pika(g, n) {
         [-0.19, 0.009],
       ],
       0,
-      0.034,
+      0.052,
       fur('#ffd649', 0.006, [0.65, 1, 0]),
-      0.012,
+      0.045,
+      0.03,
     );
   } else {
     // the lightning tail: a flat bolt that stands up behind the body, brown where it leaves the back
@@ -524,11 +537,11 @@ function pika(g, n) {
       f,
       bolt,
       0,
-      0.06,
+      0.07,
       marking(tailFur('#f8c93e'), tailFur(stripe), (x, y) =>
         ease(0.5 - (0.62 * x + 0.79 * y - 0.318 - 0.014 * Math.sin(70 * (0.79 * x - 0.62 * y))) / 0.03),
       ),
-      0.03,
+      0.13,
       0.026,
     );
   }
@@ -1013,19 +1026,18 @@ function rat(g, n) {
   const mo = surf(h, O, r, 0, -0.42, 0);
   for (const s of sides) {
     const f = frame(mo, s * 0.016 * q, -0.012, 0.004, 0, 0, s * 0.05);
-    cut(
+    // Two incisors: curved chisels of enamel, not sugar cubes.
+    tube(
       f,
       [
-        [-0.014 * q, 0.02],
-        [0.014 * q, 0.02],
-        [0.014 * q, big ? -0.07 : -0.045],
-        [0.004, big ? -0.08 : -0.052],
-        [-0.012 * q, big ? -0.072 : -0.046],
+        [0, 0.02, -0.006, 0.0125 * q, 0.006],
+        [0, -0.004, 0.001, 0.0128 * q, 0.0062],
+        [0.001, big ? -0.04 : -0.026, 0.004, 0.0122 * q, 0.0055],
+        [0.002, big ? -0.07 : -0.043, 0.002, 0.0108 * q, 0.0036],
+        [0.003, big ? -0.078 : -0.049, 0.0, 0.006 * q, 0.0012],
       ],
-      0,
-      0.016,
       big ? '#f6dc8a' : ivory,
-      0.004,
+      8,
     );
     const e = joint(h, 'ear' + S(s), s * r[0] * 0.72, r[1] * 0.7, -0.04, 0, s * 0.2, -s * 0.3);
     // A round, thin ear is a shallow dish with a rolled rim, pale and bare inside.

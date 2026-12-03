@@ -45,6 +45,7 @@ const person = (name, shown, close = {}, full = {}, more = {}) => ({
 
 export const setups = {
   pikachu: creature('Pikachu', { at: [0, 0.6, 0.05], span: 0.95 }),
+  raichu: creature('Raichu', { at: [0, 0.62, 0.05], span: 0.9 }),
   red: person('red', 'Red'),
   oak: person('oak', 'Professor Oak', { at: [0, 0.915, 0.02], span: 0.21 }),
   blue: person('blue', 'Blue'),

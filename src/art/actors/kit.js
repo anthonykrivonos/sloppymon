@@ -87,9 +87,11 @@ export function marking(base, pigment, mask) {
   return { ...base, dye: pigment, mask };
 }
 /** The same pigment, deeper or paler over the body: `shade(x, y, z)` on the primitive's own
- * coordinates gives a factor, or three for a tint. Countershading, a dusty foot, a pale muzzle. */
-export function toned(base, shade) {
-  return { ...base, shade };
+ * coordinates gives a factor, or three for a tint. Countershading, a dusty foot, a pale muzzle.
+ * `pile(x, y, z)`, if given, is a factor on the length of the coat there: short on a muzzle
+ * and round an eye, long on a cheek. */
+export function toned(base, shade, pile = null) {
+  return { ...base, shade, pile };
 }
 /** Give untagged colours in a drawing frame a surface without changing their pigments. */
 export function withSurface(g, kind, options) {
@@ -2251,9 +2253,12 @@ function bake(g, q, name, gait) {
       const j = (base + i) * 3,
         blend = alt ? clamp(brush.mask(src.getX(i), src.getY(i), src.getZ(i)), 0, 1) : 0;
       surfaces.set(brush.surf, (base + i) * 4);
+      // the length of the ground coat varies; a marking keeps the length that is its own
+      if (brush.pile)
+        surfaces[4 * (base + i) + 1] *= brush.pile(src.getX(i), src.getY(i), src.getZ(i));
       if (blend)
         for (let k = 1; k < 4; k++)
-          surfaces[4 * (base + i) + k] += (brush.dye.surf[k] - brush.surf[k]) * blend;
+          surfaces[4 * (base + i) + k] += (brush.dye.surf[k] - surfaces[4 * (base + i) + k]) * blend;
       glow[base + i] = brush.glow;
       if (groomed) {
         // Brush the lay along the skin; at a pole pick a tangent rather than leaking a NaN.
@@ -2283,7 +2288,7 @@ function bake(g, q, name, gait) {
         (pigment ? pigment.getZ(i) : blend ? clr.b + (alt.b - clr.b) * blend : clr.b) *
           (0.83 + 0.17 * glaze) +
         0.003 * (1 - glaze);
-      if (brush.shade) {
+      if (brush.shade && brush.surf) {
         const tone = brush.shade(src.getX(i), src.getY(i), src.getZ(i)),
           each = Array.isArray(tone);
         for (let k = 0; k < 3; k++) c[j + k] *= each ? tone[k] : tone;

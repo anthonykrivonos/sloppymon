@@ -11,12 +11,15 @@ The partner that follows the player and opens every fight. Built in code
   pads either side of a cleft lip, a receding chin, a pouch in each cheek. The face is combed away
   from the nose (`shape.lay`), not along one line, so there is no whorl between the eyes. One
   pigment in several tones: paler round the muzzle and under the chin, deeper over the crown.
+  Nor one length (`toned(..., pile)`): cropped on the muzzle and round the eyes, a ruff on each
+  cheek and jowl, so the outline of the head is fur and not a ball.
 - **Nose.** A wet leather pad that stands proud of the coat, with a nostril to each side and the
   cleft running down to the lip.
 - **Ears.** Cups (`scoop`): bare, thin skin in a hollow between rolled, furred rims. The black
   of the tip is pigment in the same coat, with a ragged edge.
-- **Tail.** One closed pelt (`slab`): thick in the middle, rounded over at every edge. The
-  brown root is pigment in the same skin; it was a second board laid over the first.
+- **Tail.** One closed pelt (`slab`): thickest along its middle, rounded over to every edge. The
+  brown root is pigment in the same skin; it was a second board laid over the first. Raunchu's
+  bolt is the same kind of limb (its ears are still cut from a board).
 - **Body and limbs.** Countershaded: chest and belly paler than the back. Short sleeves of fur
   on the arms, five fingers with small claws.
 - **Coat.** Fur gathers into locks with partings between them (`src/render/surfaces/shader.js`),

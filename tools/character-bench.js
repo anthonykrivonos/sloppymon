@@ -92,7 +92,7 @@ try {
     port: 0,
     async fetch(request) {
       const url = new URL(request.url);
-      if (url.pathname === '/stage') return new Response(`<!doctype html><meta charset="utf-8"><script>localStorage.setItem('kanto.field.journey.v1', ${JSON.stringify(JSON.stringify(current))});localStorage.setItem('kanto.field.preferences.v1', JSON.stringify({ mute: true, reduced: false }));document.title='staged';</script>`, { headers: { 'Content-Type': 'text/html' } });
+      if (url.pathname === '/stage') return new Response(`<!doctype html><meta charset="utf-8"><script>${current ? `localStorage.setItem('kanto.field.journey.v1', ${JSON.stringify(JSON.stringify(current))});` : `localStorage.removeItem('kanto.field.journey.v1');`}localStorage.setItem('kanto.field.preferences.v1', JSON.stringify({ mute: true, reduced: false }));document.title='staged';</script>`, { headers: { 'Content-Type': 'text/html' } });
       if (url.pathname.startsWith('/shot/') && request.method === 'PUT') {
         writeFileSync(path.join(shots, path.basename(url.pathname)), new Uint8Array(await request.arrayBuffer()));
         return new Response('ok');
@@ -108,7 +108,7 @@ try {
   for (const [size, width, height] of sizes) {
     for (const [name, q] of scenes) {
       if (only && !only.includes(name)) continue;
-      current = stagedSave(new URLSearchParams(q));
+      current = q.startsWith('opening') ? null : stagedSave(new URLSearchParams(q));
       const view = new Bun.WebView({ width, height });
       const wait = async (expression, what, ms = 90000) => {
         const from = performance.now();
@@ -122,13 +122,24 @@ try {
         await wait('document.title === "staged"', 'staging the save');
         await view.navigate(server.url.href + 'index.html');
         await wait('!!(window.kantoDiagnostics && kantoDiagnostics().ready && kantoDiagnostics().mode === "title")', 'the title screen');
-        await view.evaluate('document.querySelector(\'[data-fu="continue"]\').click()');
-        await wait('kantoDiagnostics().playing', 'continue');
+        const opening = q.startsWith('opening');
+        if (opening) {
+          // the scene at the northern grass: the Professor, the rival and the player's first partner
+          await view.evaluate('document.querySelector(\'[data-fu="prologue"]\').click()');
+          await wait('!!document.querySelector(".pk-talk.pk-scene:not([hidden])")', 'the opening');
+          for (let cut = Number(q.split('=')[1]) || 0; cut > 0; cut--) {
+            await wait('document.querySelector(".pk-talk.pk-scene .pk-more")?.hidden === false', 'a cut of the opening');
+            await view.evaluate('document.querySelector(".pk-talk.pk-scene .pk-more").click()');
+          }
+        } else {
+          await view.evaluate('document.querySelector(\'[data-fu="continue"]\').click()');
+          await wait('kantoDiagnostics().playing', 'continue');
+        }
         const wantFight = q.includes('battle=');
         if (wantFight) await wait('kantoDiagnostics().mode === "battle"', 'the fight');
         // let the game draw the scene, then move the picture past the entrance of a fight
         await Bun.sleep(wantFight ? 5000 : 1500);
-        await view.evaluate('kantoStep(0.5)');
+        if (!opening) await view.evaluate('kantoStep(0.5)');
         const runs = [];
         for (let i = 0; i < 9; i++) runs.push(await view.evaluate('kantoBench(40)'));
         runs.sort((a, b) => a - b);
