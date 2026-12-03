@@ -30,7 +30,9 @@
     "tm": "TM",
     "storageSystem": "$t(names:terms.sloppymon) Storage System",
     "gameBoy": "Game Boy",
-    "league": "League"
+    "league": "League",
+    "iv": "IV",
+    "ev": "EV"
   },
   "species": {
     "bulbasaur": "Bulbasore",

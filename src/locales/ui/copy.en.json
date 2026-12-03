@@ -50,6 +50,14 @@
     "nextPage": "Next page",
     "finish": "Finish dialogue"
   },
+  "values": {
+    "caption": "$t(names:terms.iv) and $t(names:terms.ev) of {{species}}",
+    "stat": "Stat",
+    "unknown": "–",
+    "unknownLabel": "Unknown",
+    "note": "$t(names:terms.iv) is from 0 to 15 and never changes. $t(names:terms.ev) grows with every opponent beaten and counts at the next level.",
+    "noteNeutral": "No $t(names:terms.iv) on record: it has the usual stats of its species. $t(names:terms.ev) grows with every opponent beaten and counts at the next level."
+  },
   "roster": {
     "view3d": "3D VIEW",
     "inspectTitle": "Inspect 3D model",
@@ -58,6 +66,7 @@
     "tabInfo": "INFO",
     "tabStats": "STATS",
     "tabMoves": "MOVES",
+    "tabValues": "$t(names:terms.iv)/$t(names:terms.ev)",
     "summaryNumber": "No. {{number}}",
     "summaryLevel": "Lv. {{level}}",
     "statHp": "HP",

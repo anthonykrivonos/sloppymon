@@ -4,6 +4,7 @@ import { knownTemperament } from '../core/temperament.js';
 import { register, recordFor } from './register.js';
 import { yellowHeight } from '../scale.js';
 import { credits } from './marks.js';
+import { valuesPanel } from './values.js';
 import {
   ball,
   btn,
@@ -61,6 +62,7 @@ export function partyPage(state, local) {
         ['info', copy('roster.tabInfo')],
         ['stats', copy('roster.tabStats')],
         ['moves', copy('roster.tabMoves')],
+        ['values', copy('roster.tabValues')],
       ],
       tab,
     )}<div class="pk-summary-layout"><div class="pk-summary-art"><span>${copy('roster.summaryNumber', { number: dexNo(rec?.id || 0) })}</span>${partnerArt(m)}${inspect(m.species)}</div><div class="pk-summary-data"><div class="pk-monhead"><strong>${esc(speciesName(m))}</strong><b>${copy('roster.summaryLevel', { level: m.level })}</b>${statusTag(m)}</div>${types(m)}${
@@ -77,6 +79,8 @@ export function partyPage(state, local) {
                 `<div><dt>${k}</dt><dd>${num(v)}</dd><i style="width:${Math.min(100, (num(v) / Math.max(40, num(m.level) * 3.2)) * 100)}%"></i></div>`,
             )
             .join('')}</dl>`
+        : tab === 'values'
+          ? valuesPanel(m)
         : tab === 'moves'
           ? `<ul class="pk-moves-list">${(m.moves || []).map((v) => `<li>${typeBadge(v.type)}<strong>${esc(moveName(v.name))}</strong><span>${copy('roster.movePp', { pp: v.pp, max: v.maxPp })}</span></li>`).join('')}</ul>`
           : `<div class="pk-summary-fields"><p><small>${copy('roster.speciesLabel')}</small><strong>${esc(copy('roster.category', { category: rec?.category || copy('roster.unknownCategory') }))}</strong></p>${knownTemperament(m.temperament) ? `<p><small>${copy('roster.temperamentLabel')}</small><strong>${esc(temperamentName(m.temperament))}</strong></p>` : ''}<p><small>${copy('roster.conditionLabel')}</small><strong>${esc(m.hp === 0 ? copy('roster.fainted') : condition(m.status))}</strong></p>${meter(m)}${expStrip(m)}<p><small>${copy('roster.toNextLevel')}</small><strong>${m.level >= 100 ? '—' : copy('roster.expToNext', { exp: Math.max(0, num(m.xpNext) - num(m.xp)) })}</strong></p></div>`

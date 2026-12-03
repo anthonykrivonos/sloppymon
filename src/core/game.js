@@ -67,6 +67,18 @@ export {
   xpForNext,
 } from './state.js';
 export { battleAction, catchChance, encounter, estimateDamage, fieldLevel } from './battle.js';
+export { wildPreview } from './battle.js';
+export {
+  EV_MAX,
+  IV_MAX,
+  IV_STATS,
+  VALUE_STATS,
+  baseStats,
+  individualValues,
+  statValue,
+  statsFor,
+  wildIvs,
+} from './values.js';
 export { AURA_TIERS, auraAgainst, auraTier, foeAura, partyTop } from './aura.js';
 export { deserialize, serialize } from './save.js';
 export { boardPartner, collectPartner, walkDayCare } from './daycare.js';

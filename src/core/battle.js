@@ -26,7 +26,7 @@ import {
   typeEffectiveness,
   unit,
 } from './state.js';
-import { knownTemperament } from './temperament.js';
+import { gainEvs, readEvs, readIvs, wildIvs } from './values.js';
 import { ghostId, rocketId, sleeperAt } from './lavender-sites.js';
 import { finishPalletDuel, palletPending } from '../story/pallet.js';
 import {
@@ -146,6 +146,16 @@ const scoutPending = (state, biome, species) =>
   !state.flags.route2Scouted &&
   (!species || species === 'Mankey');
 const habitatLevel = (field, roll) => field.min + Math.floor(roll * (field.max - field.min + 1));
+// An ordinary wild SloppyMon of a habitat, for the one number it drew: that number gives its
+// level and, through a hash of its own, its IVs (src/core/values.js). The same number is the
+// same individual, before the fight, in it and after it is caught.
+const habitatMonster = (field, species, roll, temperament) =>
+  createMonster(species, habitatLevel(field, roll), false, {
+    ivs: wildIvs(species, roll),
+    temperament,
+  });
+const validField = (biome, species) =>
+  Object.hasOwn(BIOMES, biome) && typeof species === 'string' && Object.hasOwn(SPECIES, species);
 /**
  * The level a wild SloppyMon that can be seen in the field has in a fight started now, for the
  * number between 0 and 1 that this individual drew when it appeared. `encounter` gives exactly
@@ -153,11 +163,26 @@ const habitatLevel = (field, roll) => field.min + Math.floor(roll * (field.max -
  * Null where no fight would start with this species here.
  */
 export function fieldLevel(state, biome, species, roll) {
-  if (!Object.hasOwn(BIOMES, biome) || typeof species !== 'string' || !Object.hasOwn(SPECIES, species))
-    return null;
+  if (!validField(biome, species)) return null;
   if (Object.hasOwn(LEGEND_BY_SPECIES, species)) return LEGEND_BY_SPECIES[species].level;
   if (scoutPending(state, biome, species)) return SCOUT_LEVEL;
   return habitatLevel(BIOMES[biome], unit(() => roll));
+}
+/**
+ * The wild SloppyMon a field individual will be in a fight started now, for the number it drew
+ * when it appeared: a new monster with the species, level, stats and IVs that `encounter` gives
+ * the opponent when its rng returns that number, and that a catch puts in the party. A set
+ * encounter (a legendary site, the first Route 2 fight) is neutral, as in the fight. Nothing is
+ * changed and no fight is started. Null where no fight would start with this species here.
+ */
+export function wildPreview(state, biome, species, roll) {
+  if (!validField(biome, species)) return null;
+  if (Object.hasOwn(LEGEND_BY_SPECIES, species)) {
+    const site = LEGEND_BY_SPECIES[species];
+    return createMonster(site.species, site.level);
+  }
+  if (scoutPending(state, biome, species)) return createMonster('Mankey', SCOUT_LEVEL);
+  return habitatMonster(BIOMES[biome], species, unit(() => roll));
 }
 /** Ordinary visible actors use the habitat level; legendary actors use their unique event. Unknown names draw from grass. */
 export function encounter(
@@ -176,22 +201,23 @@ export function encounter(
     visibleSpecies = null;
   if (visibleSpecies && Object.hasOwn(LEGEND_BY_SPECIES, visibleSpecies))
     return startLegendary(state, LEGEND_BY_SPECIES[visibleSpecies]);
-  let species, level;
+  // Only an individual seen in the field has a temperament to bring along.
+  if (!visibleSpecies) temperament = null;
+  let mon;
   if (scoutPending(state, biome, visibleSpecies)) {
     // A visible non-Mankey keeps its species and leaves the guaranteed grass encounter available.
-    species = 'Mankey';
-    level = SCOUT_LEVEL;
+    // A set fight: its Mankey is neutral, like every authored opponent.
+    mon = createMonster('Mankey', SCOUT_LEVEL, false, { temperament });
     state.flags.route2Scouted = true;
   } else {
-    if (visibleSpecies) species = visibleSpecies;
-    else {
+    let species = visibleSpecies;
+    if (!species) {
       let draw = unit(rng) * field.pool.reduce((total, [, weight]) => total + weight, 0);
       species = field.pool.find(([, weight]) => (draw -= weight) < 0)?.[0] ?? field.pool.at(-1)[0];
     }
-    level = habitatLevel(field, unit(rng));
+    // One number, as ever: the level comes from it, and the IVs from a hash of it.
+    mon = habitatMonster(field, species, unit(rng), temperament);
   }
-  const mon = createMonster(species, level);
-  if (visibleSpecies && knownTemperament(temperament)) mon.temperament = temperament;
   return startBattle(state, 'wild', [mon], biome);
 }
 function boost(stage = 0) {
@@ -262,7 +288,16 @@ function aiSlot(b, target, rng) {
 }
 // Transform borrows non-HP stats, typing and four five-PP moves, but never changes the original species or Dex entry.
 export function copyForm(mon, target, originalPp = mon.moves[0].pp) {
-  mon.form = { species: target.species, level: target.level, pp: originalPp };
+  // The borrowed stats are the target's own: a save keeps the values they were made with.
+  const ivs = readIvs(target.ivs),
+    evs = readEvs(target.evsApplied);
+  mon.form = {
+    species: target.species,
+    level: target.level,
+    pp: originalPp,
+    ...(ivs && { ivs }),
+    ...(evs && { evs }),
+  };
   for (const stat of ['attack', 'defense', 'special', 'speed']) mon[stat] = target[stat];
   mon.types = [...target.types];
   mon.moves = target.moves.map((m) => ({ ...moveSlot(m.name), pp: 5, maxPp: 5 }));
@@ -270,7 +305,7 @@ export function copyForm(mon, target, originalPp = mon.moves[0].pp) {
 function clearForm(mon) {
   if (!mon?.form) return;
   const { pp } = mon.form,
-    base = createMonster(mon.species, mon.level);
+    base = createMonster(mon.species, mon.level, false, mon);
   for (const stat of ['attack', 'defense', 'special', 'speed']) mon[stat] = base[stat];
   mon.types = base.types;
   mon.moves = base.moves;
@@ -398,6 +433,9 @@ function awardXp(state, b, lines, expShare) {
       Math.round(base * share * clamp((b.enemy.level + 4) / (mon.level + 4), 0.3, 1.8)),
     );
     if (i === b.active) lines.push(copy('battle.gainedXp', { species: nameOf(mon), amount: xp }));
+    // Whoever earns experience for it earns its EVs, in the same share, before the level is
+    // counted: a level gained from this opponent already has them.
+    gainEvs(mon, b.enemy.species, participated ? 1 : 0.7);
     grantXp(state, mon, xp, lines, {
       onEvolution: (from, to, level) =>
         notes.get(lines).evolutions.push({ slot: i, from, to, level }),

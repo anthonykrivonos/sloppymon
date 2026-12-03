@@ -1,0 +1,48 @@
+/* The IV and EV page of a summary: a ruled table like the stat list beside it. */
+.pk-values {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+.pk-values caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.pk-values th,
+.pk-values td {
+  padding: 4px 0;
+  border-bottom: 1px solid #bac6ce;
+  text-align: right;
+}
+.pk-values th:first-child {
+  text-align: left;
+  font-weight: inherit;
+}
+.pk-values thead th {
+  font-size: 0.8em;
+  font-weight: 850;
+  color: #61707d;
+  border-bottom-width: 2px;
+}
+.pk-values td {
+  width: 28%;
+  font-weight: 820;
+}
+.pk-values-note {
+  margin: 8px 0 0;
+  font-size: 0.78em;
+  color: #61707d;
+}
+.gb-ui .pk-values thead th,
+.gb-ui .pk-values-note {
+  color: var(--ink);
+}
+.gb-ui .pk-values th,
+.gb-ui .pk-values td {
+  border-bottom-color: var(--ink);
+}
