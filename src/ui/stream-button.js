@@ -1,18 +1,18 @@
 // The P button of the touch pad: hold it and the stream runs (src/stream), as holding P does
-// on a keyboard. It is off until the player asks for it in Options, and what they chose is
+// on a keyboard. It is on unless the player turns it off in Options, and what they chose is
 // remembered by this device, like the text speed: it is no part of a journey or a save.
 import { copy } from '../locales/ui/index.js';
 import './stream-button.css';
 
 const KEY = 'kanto.yellow.stream-button';
 
-/** Whether this device shows the button. Off by default, and when storage cannot be read. */
+/** Whether this device shows the button. On by default, and when storage cannot be read. */
 export function streamButtonPreference(storage = () => globalThis.localStorage) {
-  let enabled = false;
+  let enabled = true;
   try {
-    enabled = storage()?.getItem(KEY) === 'on';
+    enabled = storage()?.getItem(KEY) !== 'off';
   } catch {
-    /* unavailable storage: Off */
+    /* unavailable storage: On */
   }
   return {
     get enabled() {
@@ -32,7 +32,7 @@ export function streamButtonPreference(storage = () => globalThis.localStorage) 
 
 /**
  * The button itself. It is in the page only while the setting is on, directly above B in
- * `.pk-thumb-buttons`; with the setting off the pad is exactly as it was. `dispatch('stream',
+ * `.pk-thumb-buttons`; with the setting off the pad is as it was without it. `dispatch('stream',
  * true | false)` says when it is held. It is held by one finger (or Space / Enter on it), and
  * lets go when that finger lifts, wherever it lifts, or when the page loses the player.
  */

@@ -77,26 +77,28 @@ test('it may run only while the player has control', () => {
   expect(main).toMatch(/lock\(on\) \{[^\n]*heldSprint = heldStream = false/);
 });
 
-test('the touch button is there only with the setting on: a device preference, off by default', () => {
+test('the touch button is there only with the setting on: a device preference, on by default', () => {
   const store = {},
     storage = () => ({ getItem: (k) => store[k] ?? null, setItem: (k, v) => void (store[k] = v) });
   let pref = streamButtonPreference(storage);
+  expect(pref.enabled).toBe(true); // a new device shows it
+  expect(store).toEqual({}); // and nothing is written until the player chooses
+  pref.set(false);
+  expect(pref.enabled).toBe(false);
+  expect(store).toEqual({ 'kanto.yellow.stream-button': 'off' });
+  expect(streamButtonPreference(storage).enabled).toBe(false); // remembered by the device
+  pref.set('yes'); // not a choice
   expect(pref.enabled).toBe(false);
   pref.set(true);
-  expect(pref.enabled).toBe(true);
+  expect(streamButtonPreference(storage).enabled).toBe(true);
   expect(store).toEqual({ 'kanto.yellow.stream-button': 'on' });
-  expect(streamButtonPreference(storage).enabled).toBe(true); // remembered by the device
-  pref.set('yes'); // not a choice
-  expect(pref.enabled).toBe(true);
-  pref.set(false);
-  expect(streamButtonPreference(storage).enabled).toBe(false);
-  // Storage that cannot be read: off, and the choice still holds for the session.
+  // Storage that cannot be read: on, and the choice still holds for the session.
   const broken = streamButtonPreference(() => {
     throw new Error('unavailable');
   });
-  expect(broken.enabled).toBe(false);
-  broken.set(true);
   expect(broken.enabled).toBe(true);
+  broken.set(false);
+  expect(broken.enabled).toBe(false);
   // It is no part of a journey: the key is its own, like the text speed's.
   expect(read('src/ui/stream-button.js')).not.toMatch(/journey-store|serialize\(|core\//);
 
@@ -198,7 +200,7 @@ test('the touch button is there only with the setting on: a device preference, o
   expect(ui.tips.read(button)[0].title).toBe('P button');
 });
 
-test('Options has the setting, off by default, with its explanation and a card for each choice', () => {
+test('Options has the setting, with its explanation and a card for each choice', () => {
   const game = createGame(),
     row = (info) => pageBody('settings', game, info, {});
   const off = row({});
