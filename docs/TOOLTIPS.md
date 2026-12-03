@@ -4,7 +4,23 @@ Point at an option in a menu and a stack of small windows says what it is, with 
 numbers. Every keyword in that text has a window of its own under it, and the keywords in those
 have theirs.
 
+**Hints are off unless the player turns them on**: Options, the last setting, `Hints` `On` /
+`Off`, with the line "On: hover over an option, rest the cursor on it, or press and hold it, and
+the game explains every word in it. Off: you are on your own." under it (the row cannot explain
+itself while it is off). The choice belongs to the device (`src/ui/hints.js`, its own key
+`kanto.yellow.hints`, like the text speed): it is no part of a save, and a new device or one
+whose storage cannot be read has them off. It takes effect at once, both ways, and a stack that
+is up closes when they go off.
+
+While Hints are off nothing of the tooltips is in the page: no layer, no description node, no
+listener on the interface or the window, no timer, no `aria-describedby`, no outline, and the
+style rules that let a mark or a disabled button be pointed at do not apply (they are scoped to
+`.pk-hints`, the class the interface carries while Hints are on). A press and hold on a row is
+what it was before there were tooltips. The marks in the markup (`data-tip`) are plain
+attributes and do nothing by themselves; a keyword is only ever marked on a card.
+
 ```
+src/ui/hints.js                    the setting: on or off, kept by the device
 src/ui/tooltips.js                 the layer: which option is pointed at, when a stack shows, pages
 src/ui/tooltip-layout.js           where the cards go (geometry only)
 src/ui/tooltip-book.js             what they say: the glossary and a card for every option
@@ -15,10 +31,12 @@ src/locales/ui/glossary.en.json    the words: groups `glossary` (keywords) and `
 
 ## How a stack is shown
 
+All of this is with Hints on.
+
 | Input | What shows it |
 | --- | --- |
 | Mouse | Hover. At once, and gone when the pointer leaves. |
-| Keys, pad | The cursor row (`.pk-current`), after it has rested there for `REST` (0.45 s), so that moving through a list does not flash a stack for every row. The interface calls `tips.point(row)` from `mark()`. |
+| Keys, pad | The cursor row (`.pk-current`), after it has rested there for `REST` (0.45 s), so that moving through a list does not flash a stack for every row. The interface calls `tips.point(row)` from `mark()` and `tips.key()` from its key listener (which takes the keys before any other listener could see them). |
 | Touch, pen | Press and hold for `HOLD` (0.35 s). The stack is up while the finger is down, and the option is **not** activated: the click that ends a hold is swallowed. A finger that slides more than `SLOP` (10 px) is scrolling, not holding. A tap activates as before. |
 
 A tooltip is a description, never a control. The layer is `inert` and `aria-hidden`, takes no
@@ -165,7 +183,11 @@ these files: the dialogue inventory (tools/dialogue-audit) reads those as speech
 
 ## Tests
 
-- `tests/tooltips.test.js`: the real menus are walked row by row in the test document and any
+- `tests/tooltips.test.js`: the setting (off on a new device and with unreadable storage, its
+  own key, no part of a save); with it off, no stack by hover, cursor rest or press and hold, no
+  layer, no description, no listener, no timer, and a held press that still activates; the
+  Options row and that it takes effect at once both ways. Every other test turns Hints on
+  explicitly. With them on: the real menus are walked row by row in the test document and any
   option without a card fails (Back, Cancel, Quit and the page turn of a text window are the
   allowlist, with reasons); every reference resolves; a stack has each keyword once, in order,
   within the depth; rest, hover, press and hold (no activation, then a tap that activates),
@@ -180,7 +202,8 @@ these files: the dialogue inventory (tools/dialogue-audit) reads those as speech
 Screenshots: `docs/screens/tips-move.jpg`, `tips-start.jpg`, `tips-bag.jpg`,
 `tips-options.jpg` (1440 x 900) and `tips-phone.jpg` (390 x 844, press and hold).
 
-Sizes and the look are judged on a screen. On the QA origin (TESTING.md):
+Sizes and the look are judged on a screen. On the QA origin (TESTING.md), with
+`localStorage['kanto.yellow.hints'] = 'on'` (or Hints turned on in Options):
 `/fixtures/at?level=14&party=Pikachu,Pidgey,Oddish&battle=wild:forest:Pidgey&badges=2` into
 `kanto.field.journey.v1`, CONTINUE, FIGHT, and point at a move. In a window the browser is
 rationing (covered, or driven by a tool) the stamp may not advance; every frame of it is a whole

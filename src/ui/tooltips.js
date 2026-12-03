@@ -6,6 +6,9 @@
 //   touch      press and hold an option: the stack shows while the finger is down, and the
 //              option is not activated; a tap activates as it always did
 //
+// Only while Hints are on in Options (src/ui/hints.js; off by default). While they are off
+// nothing of this is in the page: no layer, no listener, no timer, no description, no mark.
+//
 // A tooltip is a description, never a control: the layer is inert, takes no input and blocks
 // none, and nothing waits for it. What is said comes from src/ui/tooltip-book.js, where a card
 // goes from src/ui/tooltip-layout.js. See docs/TOOLTIPS.md.
@@ -58,9 +61,11 @@ function cardMarkup(c, i) {
  * root     the interface
  * context  () => what the option cards read: { state, info, menu, local, fightMode, towns, visited }
  * measure  (element) => its rectangle; a test gives sizes, a browser measures
- * Returns { point(row), sync(), hide(), shown }.
+ * enabled  whether the player turned Hints on (src/ui/hints.js). Off is the default, and while
+ *          it is off nothing of this is in the page: no layer, no listener, no timer, no mark.
+ * Returns { set(on), enabled, point(row), sync(), hide(), shown }.
  */
-export function createTooltips(root, { context = () => ({}), measure = (el) => el.getBoundingClientRect() } = {}) {
+export function createTooltips(root, { context = () => ({}), measure = (el) => el.getBoundingClientRect(), enabled = false } = {}) {
   const doc = root.ownerDocument,
     win = doc.defaultView,
     layer = doc.createElement('div'),
@@ -71,7 +76,7 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
   layer.hidden = true;
   says.id = DESCRIPTION_ID;
   says.className = 'pk-sr';
-  root.append(layer, says);
+  let on = false; // Hints are on: the layer is in the page and the listeners are attached
 
   let anchor = null, // the option whose stack is up
     how = '', // 'mouse' | 'keys' | 'touch'
@@ -318,8 +323,11 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     else if (how === 'mouse') hide();
   }
 
+  // Every listener of the tooltips, attached only while Hints are on: [target, type, handler, capture].
+  const listeners = [];
+  const listen = (target, type, handler, capture = false) => listeners.push([target, type, handler, capture]);
   // Mouse: hover.
-  root.addEventListener('pointerover', (e) => {
+  listen(root, 'pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
     input = 'mouse';
     pointer = { x: e.clientX, y: e.clientY };
@@ -327,7 +335,7 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     if (el) show(el, 'mouse');
     else if (how === 'mouse') hide();
   });
-  root.addEventListener('pointermove', (e) => {
+  listen(root, 'pointermove', (e) => {
     if (e.pointerType === 'mouse') {
       pointer = { x: e.clientX, y: e.clientY };
       if (e.movementX || e.movementY) input = 'mouse';
@@ -341,10 +349,10 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     }
     if (hold && e.pointerId === hold.id && !hold.shown && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > SLOP) endHold();
   });
-  root.addEventListener('pointerleave', (e) => {
+  listen(root, 'pointerleave', (e) => {
     if (e.pointerType === 'mouse' && how === 'mouse') hide();
   });
-  root.addEventListener('pointerout', (e) => {
+  listen(root, 'pointerout', (e) => {
     if (e.pointerType !== 'mouse' || how !== 'mouse') return;
     if (!e.relatedTarget || !root.contains(e.relatedTarget)) hide();
   });
@@ -355,7 +363,7 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     if (hold.shown) hide();
     hold = null;
   }
-  root.addEventListener('pointerdown', (e) => {
+  listen(root, 'pointerdown', (e) => {
     if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
     endHold();
     swallow = false;
@@ -372,8 +380,9 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
   const lifted = (e) => {
     if (hold && (e.pointerId === undefined || e.pointerId === hold.id)) endHold();
   };
-  for (const type of ['pointerup', 'pointercancel']) win.addEventListener(type, lifted, true);
-  win.addEventListener(
+  for (const type of ['pointerup', 'pointercancel']) listen(win, type, lifted, true);
+  listen(
+    win,
     'pointerdown',
     (e) => {
       input = e.pointerType === 'mouse' ? 'mouse' : 'touch';
@@ -384,7 +393,8 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     },
     true,
   );
-  win.addEventListener(
+  listen(
+    win,
     'click',
     (e) => {
       if (!swallow) return;
@@ -394,19 +404,37 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     },
     true,
   );
-  // Keys: the cursor row, through point() below. A key puts away a stack the pointer brought.
-  win.addEventListener(
-    'keydown',
-    () => {
-      input = 'keys';
-      if (how === 'mouse') hide();
-    },
-    true,
-  );
-  win.addEventListener('blur', () => {
+  // Keys: the interface says when a key was pressed (key() below) and which row its cursor is
+  // on (point() below). Its own key listener takes the keys before any other could see them.
+  listen(win, 'blur', () => {
     endHold();
     hide();
   });
+  /** Hints on: the layer goes into the page and the listeners are attached. Off: all of it goes. */
+  function set(next) {
+    next = !!next;
+    if (next === on) return;
+    on = next;
+    if (on) {
+      root.append(layer, says);
+      root.classList.add('pk-hints');
+      for (const [target, type, handler, capture] of listeners) target.addEventListener(type, handler, capture);
+      return;
+    }
+    endHold();
+    hide();
+    undescribe();
+    says.textContent = '';
+    win.clearTimeout(restTimer);
+    restTimer = 0;
+    swallow = false;
+    memo = null;
+    for (const [target, type, handler, capture] of listeners) target.removeEventListener(type, handler, capture);
+    root.classList.remove('pk-hints');
+    layer.remove();
+    says.remove();
+  }
+  set(enabled);
 
   return {
     /**
@@ -414,7 +442,7 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
      * after a rest, so that moving quickly through a list does not flash one for every row.
      */
     point(row) {
-      if (!row || !root.contains(row)) return;
+      if (!on || !row || !root.contains(row)) return;
       if (input === 'touch') return;
       if (input === 'mouse') {
         // A click drew a new menu: the pointer has not moved, the option under it has changed.
@@ -437,8 +465,15 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
         if (input === 'keys' && alive(el)) show(el, 'keys');
       }, REST);
     },
+    /** The interface took a key. A key puts away a stack the pointer brought. */
+    key() {
+      if (!on) return;
+      input = 'keys';
+      if (how === 'mouse') hide();
+    },
     /** The interface drew something: forget what was worked out, follow or drop the option. */
     sync() {
+      if (!on) return;
       memo = null;
       if (described && !alive(described)) undescribe();
       if (!anchor) return;
@@ -450,6 +485,11 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     read(el) {
       memo = null;
       return stackFor(el);
+    },
+    /** Turns Hints on or off, at once: an open stack closes when they go off. */
+    set,
+    get enabled() {
+      return on;
     },
     /** The option an element belongs to, as the pointer would find it. */
     optionOf: targetOf,

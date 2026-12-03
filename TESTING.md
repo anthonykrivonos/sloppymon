@@ -110,6 +110,27 @@ way), `room=mart-viridian&rx=-0.3&rz=2.9&facing=1.5708` (a hard floor). On `/rep
 by less than its own noise (about 0.2 ms) outdoors and in a room, on both device paths; the
 stream's own work is about 0.03 ms a frame. The sound was written, not heard: no test listens.
 
+## Hints (the tooltips)
+
+Off unless the player turns them on in Options (`Hints`, the last setting), per device
+(`kanto.yellow.hints`). On: point at an option (hover, rest the cursor, or press and hold) and a
+stack of cards says what it is and what each keyword in it means (docs/TOOLTIPS.md).
+
+- `tests/tooltips.test.js`: off on a new device and with unreadable storage; while off, nothing
+  shows by hover, cursor rest or press and hold, nothing of the tooltips is in the page (no layer,
+  no listener, no timer, no description), and a held press still activates; the Options row takes
+  effect at once both ways; the setting is its own key and no part of a save. With Hints on: every
+  option of every menu has a card (the real menus are walked row by row), every keyword
+  reference resolves, stacks have no cycles, hold does not activate and a tap does, hold to run,
+  the stick and the P button are untouched, nothing in a tooltip can be focused.
+- `tests/tooltip-rules.test.js`: every figure a card quotes against the rules.
+- `tests/tooltip-layout.test.js`: placement at 390 x 844, 844 x 390, 568 x 320 and 1440 x 900.
+
+On a screen: stage a fight with
+`/fixtures/at?level=14&party=Pikachu,Pidgey,Oddish&battle=wild:forest:Pidgey&badges=2`, set
+`localStorage['kanto.yellow.hints'] = 'on'`, CONTINUE, FIGHT, and point at a move. With the key
+absent or `off`, the same pointing shows nothing.
+
 ## Pallet opening (new journeys only)
 
 On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each start empty, walk to Oak, play the lab battle using legal moves (fixed battle rolls in the two outcome-specific checks; the general playtest accepts either natural outcome), continue through several save points, and deliver the parcel. `/?stepped&pallet=legacy` loads a synthetic completed save from the pre-patch package and checks the team, induction and room after Continue. Select **Run playtest** on each. Use a disposable origin: the QA harness replaces that origin’s test save. These are targeted browser replays, **not** a full campaign. The `createGame()` rules fixtures below start after the original project’s starter handoff; the playable New Game uses `newPalletJourney()`.

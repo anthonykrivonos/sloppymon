@@ -275,7 +275,7 @@ test('the title screen, the Start menu and the text window, in the real interfac
   ui.close();
   // No control anywhere offers to skip, and the removed options have not come back.
   ui.panel('settings', game);
-  expect(rows('.pk-option legend')).toEqual(['Text speed', N.itemName('Exp. Share'), 'Sound', 'P button']);
+  expect(rows('.pk-option legend')).toEqual(['Text speed', N.itemName('Exp. Share'), 'Sound', 'P button', 'Hints']);
   expect(p.root.innerHTML).not.toMatch(/skip|reduced motion|Battle animations|Event scenes/i);
   ui.panel(null, game);
   // The brand and a species renamed in the catalog reach a newly made interface.

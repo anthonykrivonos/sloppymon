@@ -12,7 +12,7 @@
   --tip-size: clamp(12px, 0.92vw, 15px);
 }
 .pk-ui .pk-tips *,
-.pk-ui .pk-tips [data-tip] {
+.pk-ui.pk-hints .pk-tips [data-tip] {
   pointer-events: none;
   cursor: default;
 }
@@ -191,15 +191,16 @@
   outline: 2px dashed var(--ink);
   outline-offset: -3px;
 }
-/* What can be pointed at. A mark that is not a button says so with the pointer; a disabled
-   button lets the pointer through, so that the interface can still tell where it is. */
-.pk-ui [data-tip] {
+/* What can be pointed at, only while Hints are on (.pk-hints on the interface). A mark that is
+   not a button says so with the pointer; a disabled button lets the pointer through, so that
+   the interface can still tell where it is. With Hints off none of this applies. */
+.pk-ui.pk-hints [data-tip] {
   pointer-events: auto;
 }
-.pk-ui :not(button)[data-tip] {
+.pk-ui.pk-hints :not(button)[data-tip] {
   cursor: help;
 }
-.pk-ui button[data-fu]:disabled {
+.pk-ui.pk-hints button[data-fu]:disabled {
   pointer-events: none;
 }
 @media (max-width: 650px), (max-height: 480px) {

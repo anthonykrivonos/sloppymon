@@ -947,6 +947,13 @@ export function optionCard(op, value, ctx = {}) {
         !ctx.info?.muted === on ? copy('tips.settingCurrent') : '',
       ], [[copy('options.sound'), on ? copy('options.soundOn') : copy('options.soundOff')]]);
     }
+    case 'hints':
+      // The setting of the tooltips themselves. Its line under the row says the same, for when
+      // they are off and cannot.
+      return card('hints:' + value, copy('tips.hintsLabel'), icon('speech'), [
+        copy('tips.hintsNote'),
+        !!ctx.info?.hints === (value === 'on') ? copy('tips.settingCurrent') : '',
+      ]);
     case 'stream-button': {
       const on = value === 'on';
       return card('stream:' + value, copy('tips.streamTitle'), icon('water'), [

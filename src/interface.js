@@ -1,5 +1,6 @@
 import './interface.css';
 import { createTooltips } from './ui/tooltips.js';
+import { hintsPreference } from './ui/hints.js';
 import { SHOP } from './core/content.js';
 import { streamButton } from './ui/stream-button.js';
 import './ui/team.css';
@@ -218,8 +219,12 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   const streamPad = streamButton(root, dispatch);
   const fight = fightView(con, dispatch, cursor, () => info);
   // Tooltips (src/ui/tooltips.js) read what the menus are showing; they change nothing.
+  // Only while the player has Hints on in Options (src/ui/hints.js): off unless turned on.
+  const hints = hintsPreference(() => win.localStorage);
+  info.hints = hints.enabled;
   const tips = createTooltips(root, {
     context: () => ({ state, info, menu, local, fightMode: fight.mode, towns: atlas.towns }),
+    enabled: hints.enabled,
   });
   const sound = (kind) => {
     if (!info.muted) dispatch('menu-sound', kind);
@@ -915,6 +920,13 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       case 'audio':
         if (info.muted !== (value === 'off')) dispatch('sound');
         break;
+      case 'hints':
+        // A choice of this device, like the text speed. It takes effect at once.
+        hints.set(value === 'on');
+        info.hints = hints.enabled;
+        tips.set(hints.enabled);
+        renderPage(true, 'hints:' + value);
+        break;
       case 'stream-button':
         if (!!info.streamButton !== (value === 'on')) dispatch('stream-button', value === 'on');
         break;
@@ -1060,6 +1072,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     'keydown',
     (e) => {
       if (e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+      tips.key();
       const code = keyCode(e),
         confirm = ['Enter', 'Space', 'KeyZ'].includes(code),
         cancel = ['Escape', 'KeyX', 'Backspace'].includes(code),

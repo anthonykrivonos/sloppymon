@@ -23,6 +23,8 @@ import {
   stackOf,
 } from '../src/ui/tooltip-book.js';
 import { lockGameSurface } from '../src/ui/game-surface.js';
+import { hintsPreference } from '../src/ui/hints.js';
+import { serialize } from '../src/core/game.js';
 import { approachFacts } from '../src/approach.js';
 import { MOVES } from '../src/core/content.js';
 import { createGame, createMonster } from '../src/core/game.js';
@@ -67,8 +69,14 @@ const details = () => ({
   studies: [['A study', 'A hint', false]],
   field: { ssTicket: true, cut: true, silphScope: true, moonFossil: 'helix', oldAmber: true },
 });
-function interfaceOn(state = journey(), info = details()) {
-  const page = makePage(),
+const HINTS_KEY = 'kanto.yellow.hints';
+/**
+ * The real interface on a device. Hints are a setting of the device and are off unless turned
+ * on: every test of the tooltips themselves turns them ON here, explicitly; `hints: null` is a
+ * new device.
+ */
+function interfaceOn(state = journey(), info = details(), { hints = 'on' } = {}) {
+  const page = makePage({ storage: hints === null ? {} : { [HINTS_KEY]: hints } }),
     sent = [];
   undo.push(page.install());
   lockGameSurface(page.game);
@@ -532,6 +540,7 @@ test('hold to run, the stick and the rest of the touch surface are as they were'
 test('a tooltip is a description: nothing in it can be focused, pressed or pointed at, and it holds nothing up', () => {
   const { page, ui, state } = interfaceOn();
   const { layer } = ui.tips;
+  expect(ui.tips.enabled).toBe(true);
   expect(layer.hasAttribute('inert')).toBe(true);
   expect(layer.getAttribute('aria-hidden')).toBe('true');
   expect(layer.closest('#interface')).toBe(page.root);
@@ -593,7 +602,7 @@ test('a stack too long for the screen is paged by itself, the option kept on top
           ? { left: 10, top: 30, right: 240, bottom: 300, width: 230, height: 270 }
           : { left: 0, top: 0, right: 230, bottom: 120, width: 230, height: 120 };
   const state = journey(),
-    tips = createTooltips(rootEl, { context: () => ({ state, local: {} }), measure: sizes });
+    tips = createTooltips(rootEl, { context: () => ({ state, local: {} }), measure: sizes, enabled: true });
   pointer('pointerover', row);
   const all = tips.read(row).map((c) => c.title);
   expect(all.length).toBeGreaterThan(6);
@@ -758,4 +767,160 @@ test('the IV and EV page of the summary: each stat, each IV and each EV has a ca
   const iv = keywordCard('term.iv').text.map(plainText).join(' ');
   expect(iv).toContain(copy('glossary.ivNeutral'));
   expect(optionCard('summary-tab', 'values', { state }).text.map(plainText).join(' ')).toContain(keywordTitle('term.iv'));
+});
+
+test('Hints are a setting of the device, off unless turned on: a new device, unreadable storage, its own key, no part of a save', () => {
+  const store = (initial) => {
+    const data = { ...initial };
+    return Object.assign(() => ({ getItem: (k) => data[k] ?? null, setItem: (k, v) => (data[k] = v) }), { data });
+  };
+  expect(hintsPreference(store({})).enabled).toBe(false);
+  expect(hintsPreference(store({ [HINTS_KEY]: 'off' })).enabled).toBe(false);
+  expect(hintsPreference(store({ [HINTS_KEY]: 'on' })).enabled).toBe(true);
+  for (const junk of ['', 'true', '1', 'ON', 'yes']) expect(hintsPreference(store({ [HINTS_KEY]: junk })).enabled).toBe(false);
+  // Storage that cannot be read or written: off, and a choice still holds for the session.
+  const broken = hintsPreference(() => {
+    throw new Error('blocked');
+  });
+  expect(broken.enabled).toBe(false);
+  broken.set(true);
+  expect(broken.enabled).toBe(true);
+  expect(hintsPreference(() => null).enabled).toBe(false);
+  // Its own key and nothing else; a value that is not a choice changes nothing.
+  const kept = store({ 'kanto.yellow.text-speed': 'fast', 'kanto.yellow.exp-share': 'off' }),
+    pref = hintsPreference(kept);
+  pref.set(true);
+  pref.set('on');
+  expect(kept.data).toEqual({ 'kanto.yellow.text-speed': 'fast', 'kanto.yellow.exp-share': 'off', [HINTS_KEY]: 'on' });
+  pref.set(false);
+  expect(kept.data[HINTS_KEY]).toBe('off');
+  // No part of a journey: the save is the same bytes whatever the setting, and the interface
+  // tells the game nothing when it changes.
+  const { page, ui, sent, state } = interfaceOn(journey(), details(), { hints: null });
+  const before = serialize(state);
+  ui.panel('settings', state);
+  sent.length = 0;
+  tap(page, '[data-fu=hints][data-val=on]');
+  expect(page.storage[HINTS_KEY]).toBe('on');
+  expect(serialize(state)).toBe(before);
+  expect(sent.filter(([action]) => action !== 'menu-sound')).toEqual([]);
+  expect(JSON.stringify(state)).not.toContain('hints');
+});
+
+test('with Hints off nothing is there: no stack by hover, cursor rest or press and hold, no layer, no description, no listener, no timer', () => {
+  for (const hints of [null, 'off']) {
+    const counts = (p) => ['pointerover', 'pointermove', 'pointerout', 'pointerleave', 'pointerdown', 'pointerup', 'pointercancel', 'click', 'keydown', 'blur'].map((type) => p.win.listenerCount(type));
+    const { page, ui, state, sent } = interfaceOn(journey(), details(), { hints });
+    expect(ui.tips.enabled).toBe(false);
+    // Nothing of the tooltips is in the page, and the interface is not marked.
+    expect(page.root.querySelector('.pk-tips')).toBe(null);
+    expect(page.doc.getElementById(DESCRIPTION_ID)).toBe(null);
+    expect(page.root.classList.contains('pk-hints')).toBe(false);
+    const timers = page.win.pendingTimers;
+    // Keys: the cursor moves and rests; no stack, no description, no timer started.
+    page.key('Enter');
+    for (let i = 0; i < 3; i++) page.key('ArrowDown');
+    expect(page.win.pendingTimers).toBe(timers);
+    page.win.advance(REST * 4);
+    expect(ui.tips.shown).toBe(null);
+    expect(page.root.querySelectorAll('[aria-describedby]').some((n) => n.getAttribute('aria-describedby').includes(DESCRIPTION_ID))).toBe(false);
+    // Mouse: hover over a row and over a mark.
+    const row = shown(page).find((n) => n.matches('[data-fu=open][data-val=bag]'));
+    pointer('pointerover', row);
+    pointer('pointermove', row);
+    expect(ui.tips.shown).toBe(null);
+    expect(row.classList.contains('pk-tipped')).toBe(false);
+    // Touch: a press and hold is what it always was. Nothing shows, and the click that follows
+    // the finger is not swallowed: it opens the bag.
+    pointer('pointerdown', row, { pointerType: 'touch', pointerId: 3 });
+    page.win.dispatchEvent(makeEvent('pointerdown', { pointerType: 'touch', pointerId: 3 }));
+    expect(page.win.pendingTimers).toBe(timers);
+    page.win.advance(HOLD * 4);
+    expect(ui.tips.shown).toBe(null);
+    page.win.dispatchEvent(makeEvent('pointerup', { pointerType: 'touch', pointerId: 3 }));
+    row.click();
+    expect(page.root.querySelector('.pk-sheet').dataset.page).toBe('bag');
+    // A native title stays where it was: nothing took it for a description.
+    ui.panel('party', state);
+    const plate = shown(page).find((n) => n.matches('[data-fu=member][data-val="1"]'));
+    pointer('pointerover', plate);
+    expect(plate.hasAttribute('title')).toBe(true);
+    expect(plate.hasAttribute('aria-describedby')).toBe(false);
+    // Hold to run and the P button are untouched.
+    ui.close();
+    ui.sync(state, { ...details(), streamButton: true });
+    const run = page.root.querySelector('.fu-touch-run');
+    run.dispatchEvent(makeEvent('pointerdown', { pointerType: 'touch', pointerId: 4, button: 0 }));
+    expect(sent.at(-1)).toEqual(['sprint', true]);
+    page.win.advance(HOLD * 4);
+    page.win.dispatchEvent(makeEvent('pointerup', { pointerType: 'touch', pointerId: 4 }));
+    expect(sent.at(-1)).toEqual(['sprint', false]);
+    expect(ui.tips.shown).toBe(null);
+    // The tooltips hold no listener at all: the same counts as when they are turned on and off again.
+    const off = counts(page);
+    ui.tips.set(true);
+    const on = counts(page);
+    expect(on.every((n, i) => n >= off[i])).toBe(true);
+    expect(on.reduce((a, b) => a + b, 0)).toBeGreaterThan(off.reduce((a, b) => a + b, 0));
+    ui.tips.set(false);
+    expect(counts(page)).toEqual(off);
+    // And exactly as many as an interface built with no tooltip code running at all would
+    // have on the window: the ones the interface itself and the touch surface registered.
+    const never = interfaceOn(journey(), details(), { hints: 'off' });
+    expect(counts(never.page)).toEqual(off);
+  }
+  // The marks of a keyword and of a figure exist only on a card, and the rules that let a mark
+  // or a disabled button be pointed at apply only while Hints are on.
+  const css = readFileSync(join(root, 'src/ui/tooltips.css'), 'utf8');
+  for (const rule of css.match(/[^{}]*\[data-tip\][^{]*\{|[^{}]*:disabled[^{]*\{/g))
+    expect(rule.includes('.pk-hints') || rule.includes('.pk-tips'), rule.trim()).toBe(true);
+  for (const file of ['src/interface.css', 'src/ui/classic.css', 'src/ui/cartridge.css', 'src/ui/team.css'])
+    expect(readFileSync(join(root, file), 'utf8')).not.toMatch(/pk-kw\b|pk-fig\b|pk-tipped/);
+});
+
+test('the Hints row in Options: its words, where it is, and that it takes effect at once both ways', () => {
+  const { page, ui, state } = interfaceOn(journey(), details(), { hints: null });
+  ui.panel('settings', state);
+  // The last setting, with its line under it: the row cannot explain itself while it is off.
+  const legends = page.root.querySelectorAll('.pk-option legend').map((l) => l.textContent);
+  expect(legends.at(-1)).toBe(copy('tips.hintsLabel'));
+  const choice = (value) => shown(page).find((n) => n.matches(`[data-fu=hints][data-val=${value}]`));
+  expect([choice('on').textContent, choice('off').textContent]).toEqual([copy('tips.hintsOn'), copy('tips.hintsOff')]);
+  expect(choice('off').getAttribute('aria-pressed')).toBe('true');
+  expect(page.root.querySelector('.pk-body').textContent).toContain(copy('tips.hintsNote'));
+  expect(copy('tips.hintsNote')).not.toMatch(/—/);
+  // On: at once. The row under the pointer has its stack, the cursor row after a rest.
+  pointer('pointerover', choice('on'));
+  expect(ui.tips.shown).toBe(null);
+  tap(page, '[data-fu=hints][data-val=on]');
+  expect(ui.tips.enabled).toBe(true);
+  expect(choice('on').getAttribute('aria-pressed')).toBe('true');
+  expect(page.root.contains(ui.tips.layer)).toBe(true);
+  pointer('pointerover', choice('off'));
+  expect(ui.tips.shown.by).toBe('mouse');
+  expect(ui.tips.shown.titles[0]).toBe(copy('tips.hintsLabel'));
+  page.key('ArrowLeft');
+  page.win.advance(REST + 1);
+  expect(ui.tips.shown.by).toBe('keys');
+  // Off: at once, and the stack that is up closes with it.
+  const anchor = ui.tips.shown.anchor;
+  tap(page, '[data-fu=hints][data-val=off]');
+  expect(ui.tips.enabled).toBe(false);
+  expect(ui.tips.shown).toBe(null);
+  expect(page.root.querySelector('.pk-tips')).toBe(null);
+  expect(page.doc.getElementById(DESCRIPTION_ID)).toBe(null);
+  expect(anchor.hasAttribute('aria-describedby')).toBe(false);
+  expect(page.root.querySelectorAll('.pk-tipped').length).toBe(0);
+  expect(page.root.querySelectorAll('[aria-describedby]').some((n) => n.getAttribute('aria-describedby').includes(DESCRIPTION_ID))).toBe(false);
+  pointer('pointerover', choice('on'));
+  page.key('ArrowRight');
+  page.win.advance(REST * 3);
+  expect(ui.tips.shown).toBe(null);
+  expect(page.win.pendingTimers).toBe(0);
+  // The choice is kept by the device: the next visit starts as it was left.
+  expect(page.storage[HINTS_KEY]).toBe('off');
+  tap(page, '[data-fu=hints][data-val=on]');
+  expect(page.storage[HINTS_KEY]).toBe('on');
+  const again = createUI(makePage({ storage: { ...page.storage } }).root, () => {});
+  expect(again.tips.enabled).toBe(true);
 });
