@@ -1,4 +1,7 @@
 {
+  "verification": {
+    "google": "oFUu9OKF9dRIJ1OgbWMJAHf9VGHkQfw8LcEMLqWRY9U"
+  },
   "robots": {
     "index": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
     "noindex": "noindex, follow"

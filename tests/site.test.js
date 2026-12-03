@@ -341,6 +341,10 @@ describe('the home page', () => {
     expect(h.title).toBe(copy('home.title'));
     expect(h.description).toBe(copy('home.description'));
     expect(h.canonical).toBe(`${ORIGIN}/`);
+    // Search Console's proof of ownership is in the head of the home page, once, and nowhere else.
+    expect(page.match(/<meta name="google-site-verification" content="[\w-]{40,}">/g)).toHaveLength(1);
+    expect(page.indexOf('google-site-verification')).toBeLessThan(page.indexOf('</head>'));
+    expect(read('SloppyMon.html').slice(0, 20000)).not.toContain('google-site-verification');
     // The stage, the loading screen and the game's script are where they were.
     expect(page).toContain('<main id="game">');
     expect(page).toContain('<section id="boot" role="status">');

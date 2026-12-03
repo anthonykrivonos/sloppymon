@@ -169,8 +169,10 @@ bun run og:check                                         # what is stale, withou
 bun tools/build.js && bun tools/serve.js --port 4391     # the site on localhost, clean addresses
 ```
 
-Not done from the repository: adding the site to Google Search Console and submitting
-`https://sloppymon.com/sitemap.xml`; testing a card in each chat app after the deploy.
+Google Search Console: the property `https://sloppymon.com/` (account abkrivonos@gmail.com) is
+verified by the `google-site-verification` tag in the head of the home page (the token is in
+`src/site/schema.json`; removing it loses the verification). The sitemap is submitted there.
+Not done from the repository: testing a card in each chat app after a deploy.
 
 ## Sources
 

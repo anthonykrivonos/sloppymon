@@ -66,7 +66,9 @@ export function homePage(facts = {}) {
 /** Goes in the head of index.html: title, description and everything about being found. */
 export function homeHead(facts = {}) {
   const page = homePage(facts);
+  // Google Search Console knows the site is its owner's by this tag (docs/SEO.md); it stays.
   return `${WEB_OPEN}<meta name="description" content="${esc(page.description)}">
+<meta name="google-site-verification" content="${esc(schema.verification.google)}">
 ${seoHead(page, { home: true })}
 ${iconLinks('./').replace(/^<link rel="icon" href="\.\/fieldmark\.svg"[^\n]*\n/, '')}
 <style>${style}</style><noscript><style>${bare}</style></noscript>${WEB_CLOSE}`;
