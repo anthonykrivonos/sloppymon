@@ -136,6 +136,25 @@ On a screen: stage a fight with
 `localStorage['kanto.yellow.hints'] = 'on'`, CONTINUE, FIGHT, and point at a move. With the key
 absent or `off`, the same pointing shows nothing.
 
+## Moves
+
+All 165 moves of the original are moves of the rules (docs/MOVES.md).
+
+- `tests/moves-table.test.js`: the table against the original, by ID, for all 165; the type chart;
+  the species' types and base stats; a score, a name, a card and a rule for every move.
+  `YELLOW_MOVES_SOURCE=<a copy of the pinned commit> bun test tests/moves-table.test.js` also reads
+  the sources again and compares them with the committed data (skipped without them).
+- `tests/moves-rules.test.js`: every effect family at cases worked out by hand, what a trainer
+  chooses, and 400 random fights that must each end.
+- `tests/learnsets.test.js`: starting and level-up moves of all 151, learn levels, the four-move
+  rule, evolving, and that every move can be owned by the Champion's level.
+- `tests/moves-saves.test.js`: a save keeps its moves; a fight saved in any of 21 turn states
+  reads back byte for byte and goes on the same.
+
+On a screen: `/fixtures/at?level=20&party=Beedrill,Pidgeotto,Butterfree,Bulbasaur&battle=wild:marsh:Chansey&badges=3`
+stages a fight with a move that strikes several times (Beedrill's third), a two-turn move
+(Pidgeotto's fourth) and a status move (Butterfree's first) against an opponent that lasts.
+
 ## Pallet opening (new journeys only)
 
 On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each start empty, walk to Oak, play the lab battle using legal moves (fixed battle rolls in the two outcome-specific checks; the general playtest accepts either natural outcome), continue through several save points, and deliver the parcel. `/?stepped&pallet=legacy` loads a synthetic completed save from the pre-patch package and checks the team, induction and room after Continue. Select **Run playtest** on each. Use a disposable origin: the QA harness replaces that origin’s test save. These are targeted browser replays, **not** a full campaign. The `createGame()` rules fixtures below start after the original project’s starter handoff; the playable New Game uses `newPalletJourney()`.
