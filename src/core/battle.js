@@ -421,17 +421,23 @@ function performMove(actor, target, slot, own, foe, rng, lines, side = 'own') {
     lines.push(copy('battle.recoil', { species: nameOf(actor), amount: lost }));
   }
 }
+/**
+ * The experience one party member of level `level` gets for an opponent of level `foeLevel`
+ * that goes down: a wild one or a trainer's, to one that fought (`share` 1) or one that shares.
+ */
+export function xpFor(foeLevel, level, { trainer = false, share = 1 } = {}) {
+  const base = trainer ? 10 + 5 * foeLevel : 6 + 4 * foeLevel;
+  return Math.max(1, Math.round(base * share * clamp((foeLevel + 4) / (level + 4), 0.3, 1.8)));
+}
 function awardXp(state, b, lines, expShare) {
-  const base = b.trainer ? 10 + 5 * b.enemy.level : 6 + 4 * b.enemy.level;
   state.party.forEach((mon, i) => {
     if (!mon.hp || mon.level >= 100) return;
     const participated = b.participants.includes(i);
     if (!participated && !expShare) return;
-    const share = participated ? 1 : 0.7;
-    const xp = Math.max(
-      1,
-      Math.round(base * share * clamp((b.enemy.level + 4) / (mon.level + 4), 0.3, 1.8)),
-    );
+    const xp = xpFor(b.enemy.level, mon.level, {
+      trainer: !!b.trainer,
+      share: participated ? 1 : 0.7,
+    });
     if (i === b.active) lines.push(copy('battle.gainedXp', { species: nameOf(mon), amount: xp }));
     // Whoever earns experience for it earns its EVs, in the same share, before the level is
     // counted: a level gained from this opponent already has them.

@@ -66,7 +66,7 @@ export {
   usePotion,
   xpForNext,
 } from './state.js';
-export { battleAction, catchChance, encounter, estimateDamage, fieldLevel } from './battle.js';
+export { battleAction, catchChance, encounter, estimateDamage, fieldLevel, xpFor } from './battle.js';
 export { wildPreview } from './battle.js';
 export {
   EV_MAX,

@@ -124,6 +124,17 @@ function canSee(e, player, dist, free) {
 export function wildRange(e) {
   return profiles[e.temperament].leash;
 }
+/**
+ * How this individual closes on the player: metres a second, and how near it comes before it
+ * stands. The same figures `advanceWildlife` moves it by; nothing here moves anything.
+ */
+export function wildApproach(e) {
+  const p = profiles[e.temperament];
+  return {
+    speed: p.speed * (slow.has(e.species) ? 0.56 : 1),
+    stop: Math.max(p.stop, (e.pad || 0) + 0.25),
+  };
+}
 export function advanceWildlife(herd, player, dt, t, free, safe = false) {
   if (!(dt > 0) || !Number.isFinite(dt)) return null;
   dt = Math.min(dt, 0.075); // no catch-up jump after tab suspension

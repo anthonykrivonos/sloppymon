@@ -228,6 +228,16 @@ function shrineSettled(game, s) {
   return !!game.flags[s.flag] || game.dex.caught.includes(s.species);
 }
 
+/**
+ * The SloppyMon a shrine would call now, as { species, level }: the one `useSite` asks a fight
+ * for. Null for any other site, for a shrine that is still closed and for one that is settled.
+ */
+export function siteEncounter(game, site) {
+  const s = resolve(site);
+  if (!s?.species || s === seal || shrineSettled(game, s) || shrineClosed(game, s)) return null;
+  return { species: s.species, level: s.level };
+}
+
 /** Accepts either a record from sites or its id. Inspecting even a hidden site never advances it. */
 export function querySite(game, field, site) {
   const s = resolve(site),
