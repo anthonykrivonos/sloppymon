@@ -83,9 +83,17 @@ const signature = (n) => (n ? `${n.dataset.fu || n.dataset.fuSelect}:${n.dataset
  * panel, battle(state,text,{busy}), beat({text,own:{hp,maxHp},foe:{hp,maxHp}}), photo, close, isModal,
  * approach(facts | null, {side, time}),
  * service({key,name,text,note,choices:[{id,label}],cancel,more:{id,label}} | null), serving, confirm,
- * talking.
+ * talking, scene(view | null), curtain(node | null).
  * A service is a counter prompt (the SloppyMon Center): the ordinary text window with the ordinary
  * choice window above it. It emits service(id) and never closes itself: the owner decides.
+ * A scene (an evolution, Oak at the grass) is a service with a picture: the same text window,
+ * its line printed letter by letter ({typed}), an optional framed picture above it ({figure}, a
+ * node), a control held back until the owner says the scene has been played ({ready:false}),
+ * and its answer given to the owner's own function ({act(id)}). {hurry} lets Confirm complete
+ * the line being printed, as in ordinary speech. It opens over speech and hands
+ * the window back to it. Nothing else takes the window from a scene: a service waits, speech
+ * is read after it, close() does nothing. curtain(node) puts a slate with no control over the
+ * whole interface (the battle entrance): while it is up every key is taken and does nothing.
  * Existing commands: new, continue, prologue, interact, close, sound, photo, inspect(species),
  * battle({type,index?}), travel(id), buy({item,quantity}), lead(index), potion(index), storage({party,box}),
  * joystick({x,z}), sprint(bool). Menu hierarchy and keyboard ownership live here.
@@ -114,7 +122,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     fieldOpener = null,
     arriveTimer = 0,
     noteTimer = 0,
-    noticeByInput = null;
+    noticeByInput = null,
+    talkFigure = null, // the framed picture of a scene, above the text window
+    curtainEl = null; // a slate over the whole interface: the battle entrance
   const local = {
     member: 0,
     box: 0,
@@ -286,7 +296,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   }
   function layout() {
     if (root.dataset.mode !== mode) root.dataset.mode = mode;
-    title.hidden = mode !== 'title' || !!menu;
+    title.hidden = mode !== 'title' || !!menu || !!talk?.scene;
     const leaving = mode !== 'play' || !!menu || !!talk || battling || photo,
       returning = field.hidden && !leaving;
     if (!field.hidden && leaving)
@@ -429,7 +439,12 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   }
   // The text window as ordinary speech uses it. A service borrows it and hands it back.
   function plainTalk() {
-    talkEl.classList.remove('pk-service');
+    // A scene whose window something else took away is told, once, so it is never left on.
+    const lost = talk?.scene ? talk.lost : null;
+    if (talk) talk.lost = null;
+    talkFigure?.remove();
+    talkFigure = null;
+    talkEl.classList.remove('pk-service', 'pk-scene');
     talkEl.removeAttribute('tabindex');
     delete talkEl.dataset.service;
     talkChoices.hidden = true;
@@ -437,7 +452,10 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     more.hidden = false;
     more.title = copy('dialogue.continue');
     more.setAttribute('aria-label', copy('dialogue.continue'));
+    lost?.();
   }
+  // What a service or a scene is told: a scene's own function, otherwise the game's dispatch.
+  const answer = (id) => (talk.act ? talk.act(id) : dispatch('service', id));
   function vanish() {
     menu = '';
     stack = [];
@@ -455,7 +473,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   }
   function back() {
     if (talk?.service) {
-      if (talk.cancel && talk.ready) dispatch('service', talk.cancel);
+      if (talk.cancel && talk.ready) answer(talk.cancel);
       return;
     }
     if (talk) {
@@ -494,8 +512,14 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   function advance() {
     if (!talk) return;
     if (talk.service) {
+      // Speech in a scene may be hurried like any line: Confirm completes the line that is
+      // being printed. It moves nothing on.
+      if (talk.hurry && talkPrinter.writing()) {
+        talkPrinter.finish();
+        return;
+      }
       // Continue exists only once the owner offers it, after everything has been played.
-      if (talk.more && talk.ready) dispatch('service', talk.more.id);
+      if (talk.more && talk.ready) answer(talk.more.id);
       return;
     }
     if (talkPrinter.writing()) {
@@ -526,7 +550,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   }
   // Rows appear when their question has been printed, and take the cursor then.
   function serviceReady() {
-    if (!talk?.service || talk.ready) return;
+    // A scene's control also waits for the scene: its owner says when it has been played.
+    if (!talk?.service || talk.ready || talk.hold || talkPrinter.writing()) return;
     talk.ready = true;
     talkChoices.hidden = !talk.choices.length;
     more.hidden = !talk.more;
@@ -539,6 +564,91 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       open('start', false);
       sound('confirm');
     }
+  }
+  function serve(view, scene) {
+    if (!view) {
+      if (!talk?.service || !!talk.scene !== scene) return;
+      const under = talk.under;
+      talk.lost = null; // ended by its owner
+      vanish();
+      if (under) {
+        // The speech the scene opened over (a battle report) is read now, from its first page.
+        talk = under;
+        q('#pk-speaker').textContent = under.name;
+        layout();
+        showLine();
+        cursor('speech', talkEl);
+      }
+      return;
+    }
+    const text = words(view.text),
+      choices = (view.choices || []).map((c) => ({ id: String(c.id), label: words(c.label), tip: c.tip })),
+      rows = choices.map((c, i) =>
+        menuRow('service', esc(c.label), c.id, {
+          extra: `${i ? '' : 'data-initial'}${c.tip ? ` data-tip="${esc(c.tip)}"` : ''}`,
+        }),
+      ),
+      box = talkChoices.firstElementChild,
+      same = talk?.service && talk.key === view.key,
+      note = words(view.note || '');
+    menu = '';
+    stack = [];
+    toast.hidden = true;
+    if (!same) {
+      // A new step: the window keeps its place, the old rows go before the new line is read.
+      const under = scene ? (talk?.service ? talk.under : talk) : null;
+      talk = {
+        service: true,
+        scene,
+        key: view.key,
+        choices,
+        cancel: view.cancel || null,
+        more: view.more || null,
+        ready: false,
+        hold: view.ready === false,
+        hurry: !!view.hurry,
+        act: typeof view.act === 'function' ? view.act : null,
+        lost: typeof view.lost === 'function' ? view.lost : null,
+        under: under || null,
+      };
+      talkEl.classList.add('pk-service');
+      talkEl.classList.toggle('pk-scene', scene);
+      const figure = view.figure || null;
+      if (talkFigure !== figure) {
+        talkFigure?.remove();
+        talkFigure = figure;
+        if (figure) talkEl.insertBefore(figure, talkEl.firstChild);
+      }
+      talkEl.tabIndex = -1;
+      talkEl.dataset.service = String(view.key ?? '');
+      talkChoices.hidden = true;
+      more.hidden = true;
+      if (box.dataset.html !== rows.join('')) {
+        box.dataset.html = rows.join('');
+        box.innerHTML = rows.join('');
+      }
+      const label = view.more ? words(view.more.label) : copy('dialogue.continue');
+      more.title = label;
+      more.setAttribute('aria-label', label);
+      q('#pk-speaker').textContent = words(view.name) || term('sloppymon');
+      q('#pk-fullspeech').textContent = text;
+    }
+    if (talkNote.textContent !== note) talkNote.textContent = note;
+    talkNote.hidden = !note;
+    layout();
+    if (same) {
+      // The scene has been played: its control may answer now, if its line is printed.
+      if (talk.hold && view.ready !== false) {
+        talk.hold = false;
+        serviceReady();
+      }
+      return;
+    }
+    // A question is printed like speech and its rows wait for it. A status line that takes
+    // no answer is shown whole, so a short step can never cut its own text off.
+    const asks = choices.length > 0 || !!view.typed;
+    talkPrinter.set(text, info.textSpeed, !asks, serviceReady);
+    if (!talk.ready && !items(talkEl).length) focus(talkEl, false);
   }
   const api = {
     title(exists = false, hasStoredJourney = exists) {
@@ -586,69 +696,43 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       prompt.hidden = !text;
     },
     dialogue(name, s) {
+      const speech = {
+        i: 0,
+        parts: splitSpeech(words(s), win.innerWidth < 560 ? 145 : 250),
+        name: words(name) || term('sloppymon'),
+      };
+      // A scene keeps the text window: what is said meanwhile is read when it has ended.
+      if (talk?.scene) {
+        talk.under = speech;
+        return;
+      }
       menu = '';
       stack = [];
       if (talk?.service) plainTalk();
-      const full = words(s);
-      talk = { i: 0, parts: splitSpeech(full, win.innerWidth < 560 ? 145 : 250) };
-      q('#pk-speaker').textContent = words(name) || term('sloppymon');
+      talk = speech;
+      q('#pk-speaker').textContent = speech.name;
       toast.hidden = true;
       layout();
       showLine();
       cursor('speech', talkEl);
     },
     service(view) {
-      if (!view) {
-        if (talk?.service) vanish();
-        return;
-      }
-      const text = words(view.text),
-        choices = (view.choices || []).map((c) => ({ id: String(c.id), label: words(c.label), tip: c.tip })),
-        rows = choices.map((c, i) =>
-          menuRow('service', esc(c.label), c.id, {
-            extra: `${i ? '' : 'data-initial'}${c.tip ? ` data-tip="${esc(c.tip)}"` : ''}`,
-          }),
-        ),
-        box = talkChoices.firstElementChild,
-        same = talk?.service && talk.key === view.key,
-        note = words(view.note || '');
-      menu = '';
-      stack = [];
-      toast.hidden = true;
-      if (!same) {
-        // A new step: the window keeps its place, the old rows go before the new line is read.
-        talk = {
-          service: true,
-          key: view.key,
-          choices,
-          cancel: view.cancel || null,
-          more: view.more || null,
-          ready: false,
-        };
-        talkEl.classList.add('pk-service');
-        talkEl.tabIndex = -1;
-        talkEl.dataset.service = String(view.key ?? '');
-        talkChoices.hidden = true;
-        more.hidden = true;
-        if (box.dataset.html !== rows.join('')) {
-          box.dataset.html = rows.join('');
-          box.innerHTML = rows.join('');
-        }
-        const label = view.more ? words(view.more.label) : copy('dialogue.continue');
-        more.title = label;
-        more.setAttribute('aria-label', label);
-        q('#pk-speaker').textContent = words(view.name) || term('sloppymon');
-        q('#pk-fullspeech').textContent = text;
-      }
-      if (talkNote.textContent !== note) talkNote.textContent = note;
-      talkNote.hidden = !note;
-      layout();
-      if (same) return;
-      // A question is printed like speech and its rows wait for it. A status line that takes
-      // no answer is shown whole, so a short step can never cut its own text off.
-      const asks = choices.length > 0;
-      talkPrinter.set(text, info.textSpeed, !asks, serviceReady);
-      if (!talk.ready && !items(talkEl).length) focus(talkEl, false);
+      if (talk?.scene) return; // a scene holds the window: the counter waits behind it
+      serve(view, false);
+    },
+    /** A scene in the text window (see above). null ends it and hands the window back. */
+    scene(view) {
+      serve(view, true);
+    },
+    /** True while a scene has the text window. */
+    scening() {
+      return !!talk?.scene;
+    },
+    /** A slate with no control over the whole interface, or null to take it away. */
+    curtain(node) {
+      if (curtainEl && curtainEl !== node) curtainEl.remove();
+      curtainEl = node || null;
+      if (node && node.parentNode !== root) root.append(node);
     },
     /** A pad's A button: the same as Confirm on the text window. False when nothing took it. */
     confirm() {
@@ -698,6 +782,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       battling = true;
       photo = false;
       menu = '';
+      if (talk?.service) plainTalk();
       talk = null;
       toast.hidden = true;
       layout();
@@ -721,10 +806,11 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       if (photo) cursor('photo', q('.pk-photo'));
     },
     close() {
+      if (talk?.scene) return; // only its owner ends a scene
       vanish();
     },
     isModal() {
-      return !!(menu || talk || (battling && fight.mode !== 'command'));
+      return !!(menu || talk || curtainEl || (battling && fight.mode !== 'command'));
     },
     /** The tooltips of this interface (src/ui/tooltips.js), for diagnostics and tests. */
     tips,
@@ -750,8 +836,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         advance();
         break;
       case 'service':
-        if (talk?.service && talk.ready && talk.choices.some((c) => c.id === value))
-          dispatch('service', value);
+        if (talk?.service && talk.ready && talk.choices.some((c) => c.id === value)) answer(value);
         break;
       case 'fresh':
         open('fresh');
@@ -983,42 +1068,32 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
           e.preventDefault();
           e.stopImmediatePropagation();
         };
-      // The two 3D scenes are mounted by main outside this root. Extend their
-      // existing buttons rather than duplicating the viewer or letting a key reach the field.
-      if (root.inert) {
-        const viewer = doc.querySelector('.sp-card'),
-          movie = doc.querySelector('.prologue');
-        if (!viewer && !movie) return;
-        // The opening scene has one control, and it answers only when its beat has been
-        // played (src/opening.js). Cancel closes the model viewer; it never ends a scene.
-        if (code === 'Tab' && movie) {
-          consume();
-          focus(movie.querySelector('.pro-next'));
-          return;
-        }
+      // The battle entrance is up: every key is taken, so that none reaches the fight beneath,
+      // and none does anything. It leaves by itself (src/presentation/battle-entry.js).
+      if (curtainEl) {
+        consume();
+        return;
+      }
+      // The model viewer (src/specimen.js) is a window of this interface with a 3D picture and
+      // its own Back button. Cancel and Confirm are that button; A and D turn the model.
+      const viewer = root.querySelector('.sp-card');
+      if (root.inert || viewer) {
+        if (!viewer) return;
         if (cancel) {
           consume();
-          if (!e.repeat) viewer?.querySelector('button')?.click();
+          if (!e.repeat) viewer.querySelector('button')?.click();
           return;
         }
-        if (viewer && code === 'Space' && doc.activeElement?.matches('.sp-layout')) return;
+        if (code === 'Space' && doc.activeElement?.matches('.sp-layout')) return;
         if (confirm) {
           consume();
           if (!e.repeat) {
             const button = doc.activeElement?.closest?.('button');
-            (button && (viewer || movie).contains(button)
-              ? button
-              : viewer?.querySelector('button') || movie?.querySelector('.pro-next')
-            )?.click();
+            (button && viewer.contains(button) ? button : viewer.querySelector('button'))?.click();
           }
           return;
         }
-        if (dir && movie) {
-          consume();
-          focus(movie.querySelector('.pro-next'));
-          return;
-        }
-        if (viewer && (code === 'KeyA' || code === 'KeyD')) {
+        if (code === 'KeyA' || code === 'KeyD') {
           consume();
           win.dispatchEvent(
             new win.KeyboardEvent('keydown', {

@@ -1,69 +1,76 @@
-/* Field-notebook plate. All motion is one-shot and belongs to a reported change, never to
-   the camera. Both exposures were taken at the same scale, view angle and point on the floor. */
-.ev-film {
-  width: min(92vw, 650px);
-  max-width: calc(100vw - 16px);
-  max-height: 94dvh;
+/* The evolution scene on the menu system (docs/MENU-SYSTEM-AUDIT.md). The words are in the
+   shared text window; this is only the picture above it: a box of the system with the scene's
+   heading, and the plate inside. Everything but the plate is drawn in the four shades.
+
+   The plate stays in colour and is not put through the LCD filter. It is a pair of photographs
+   of the two bodies as they stand in the 3D world, at one scale, and a dissolve between them:
+   a window onto that world, like the fight behind the battle menu. In four shades the old and
+   the new form of most families fall into the same two greens, and the dissolve would be three
+   hard steps. All motion is one-shot and belongs to a reported change, never to the camera. */
+.gb-ui .pk-talk:has(.ev-stage) {
+  background: #081820cc; /* the darkest shade, thinned: the field waits behind the scene */
+}
+.gb-ui .ev-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  width: min(1180px, 100%);
+  display: grid;
+  place-items: center;
+  container-type: size;
+  pointer-events: none;
+}
+.gb-ui .ev-film {
+  --ev-head: 30px;
+  display: flex;
+  flex-direction: column;
+  width: min(650px, 100%, 62vh);
   padding: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  color: #f2ecdc;
-  background: #182d29;
-  border: 1px solid #aaad92;
-  border-radius: 8px;
-  box-shadow: 0 12px 56px #07140fb3;
-  font:
-    500 15px/1.35 system-ui,
-    sans-serif;
+  overflow: hidden;
 }
-.ev-presenting .pk-talk {
-  visibility: hidden;
-} /* keep the already-saved report behind the reveal, without spoilers */
-.ev-rule {
-  position: absolute;
-  right: 20px;
-  bottom: 19px;
-  border: solid #52634f;
-  border-width: 0 1px 1px;
-  text-align: center;
-  color: #344635;
-  font:
-    700 9px ui-monospace,
-    monospace;
+/* As wide as the space allows, and never taller than the room above the text window. (In a
+   rule of its own: the build keeps only one width of a rule, and not always the last.) */
+@supports (width: 1cqh) {
+  .gb-ui .ev-film {
+    width: min(650px, 100cqw, (100cqh - var(--ev-head) - 14px) * 1.55);
+  }
 }
-.ev-film::backdrop {
-  background: rgba(10, 22, 22, 0.77);
-}
-.ev-film header,
-.ev-film footer {
-  background: #192d29;
-  padding: clamp(12px, 3vw, 21px) clamp(16px, 4vw, 27px);
-}
-.ev-film header {
+.gb-ui .ev-head {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px solid #899279;
-}
-.ev-film header b,
-.ev-meta,
-.ev-index {
+  min-height: var(--ev-head);
+  padding: 2px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 3px double var(--paper);
   font:
-    700 clamp(9px, 2vw, 12px)/1.2 ui-monospace,
+    400 clamp(11px, 2.2vw, 15px)/1.2 PocketInk,
+    ui-monospace,
     monospace;
-  letter-spacing: 0.1em;
+  letter-spacing: 0;
 }
-.ev-film header i {
-  color: #ddbd76;
-  padding: 0 5px;
+.gb-ui .ev-head b {
+  font-weight: 400;
 }
-.ev-plate {
+.gb-ui .ev-head i {
+  font-style: normal;
+  color: var(--mist);
+  padding: 0 3px;
+}
+.gb-ui .ev-index {
+  color: var(--mist);
+  text-align: right;
+  white-space: nowrap;
+}
+.gb-ui .ev-plate {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   width: 100%;
   aspect-ratio: 1.55;
+  /* The photographer's backdrop of the plates: part of the picture, not of the menu. */
   background: radial-gradient(
     ellipse at 48% 58%,
     #e1ddbe 0,
@@ -72,69 +79,76 @@
     #80978a 100%
   );
 }
-.ev-plate:before {
+.gb-ui .ev-plate:before {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(transparent 74%, #80927c5c 100%);
 }
-.ev-plate:after {
-  content: '';
-  position: absolute;
-  inset: 9px;
-  border: 1px solid #334d3b36;
-  pointer-events: none;
+/* No photographs could be made: the written receipt stands on the menu's own paper. */
+.gb-ui .ev-film[data-art='text'] .ev-plate,
+.gb-ui .ev-film:not([data-art]) .ev-plate {
+  background: var(--paper);
 }
-.ev-mark {
-  position: absolute;
-  inset: 16px;
-  background:
-    linear-gradient(#465d49 0 0) top left/14px 1px,
-    linear-gradient(#465d49 0 0) top left/1px 14px,
-    linear-gradient(#465d49 0 0) bottom right/14px 1px,
-    linear-gradient(#465d49 0 0) bottom right/1px 14px;
-  background-repeat: no-repeat;
-  opacity: 0.5;
+.gb-ui .ev-film:is([data-art='text'], :not([data-art])) .ev-plate:before {
+  content: none;
 }
-.ev-index {
-  position: absolute;
-  color: #354a3a;
-  bottom: 17px;
-  left: 19px;
-  font-size: 9px;
-  letter-spacing: 0.09em;
-}
-.ev-photos,
-.ev-dust,
-.ev-exposure {
+.gb-ui .ev-photos,
+.gb-ui .ev-dust,
+.gb-ui .ev-exposure {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.ev-photos {
+.gb-ui .ev-photos {
   display: grid;
   place-items: center;
-  color: #354a3a;
+  color: var(--ink);
 }
-.ev-exposure {
+.gb-ui .ev-photos strong {
+  padding: 0 12px;
+  text-align: center;
+  font:
+    400 clamp(15px, 4.4vw, 26px)/1.25 PocketInk,
+    ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.gb-ui .ev-exposure {
   display: block;
   transition: opacity 870ms cubic-bezier(0.35, 0, 0.2, 1);
 }
-.ev-exposure img {
+.gb-ui .ev-exposure img {
   position: absolute;
   display: block;
 }
-.ev-exposure + .ev-exposure {
+.gb-ui .ev-exposure + .ev-exposure {
   opacity: 0;
 }
-.ev-film:is([data-phase='change'], [data-phase='after']) .ev-exposure:first-child {
+.gb-ui .ev-film:is([data-phase='change'], [data-phase='after']) .ev-exposure:first-child {
   opacity: 0;
 }
-.ev-film:is([data-phase='change'], [data-phase='after']) .ev-exposure + .ev-exposure {
+.gb-ui .ev-film:is([data-phase='change'], [data-phase='after']) .ev-exposure + .ev-exposure {
   opacity: 1;
 }
-.ev-dust i {
+/* The scale rule is a label of the menu laid over the photograph: ink on a paper slip. */
+.gb-ui .ev-rule {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  min-width: 2.5em;
+  padding: 0 2px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+  font: 700 10px/1.4 var(--font);
+}
+/* Flecks of the dissolve: part of the picture. */
+.gb-ui .ev-dust i {
   position: absolute;
   border-radius: 100% 18%;
   width: 5px;
@@ -162,65 +176,25 @@
     transform: rotate(30deg);
   }
 }
-.ev-meta {
-  color: #e5c78c;
-}
-.ev-name {
-  margin: 5px 0 1px;
-  font:
-    650 clamp(26px, 5vw, 40px)/1.12 Georgia,
-    serif;
-  letter-spacing: -0.025em;
-}
-.ev-note {
-  margin: 4px 0 0;
-  font-size: clamp(12px, 2.7vw, 15px);
-  color: #d1dacb;
-}
-.ev-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.ev-film button {
-  min-height: 44px;
-  border: 1px solid #d3c596;
-  background: #e7d8a8;
-  color: #21332c;
-  padding: 7px 16px;
-  border-radius: 4px;
-  font:
-    700 14px system-ui,
-    sans-serif;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.ev-film button:focus-visible {
-  outline: 2px solid #fff8db;
-  outline-offset: 3px;
-}
-/* The evolution on screen is still playing: Continue keeps its place and the focus, and waits. */
-.ev-film button[aria-disabled='true'] {
-  opacity: 0.5;
-  cursor: default;
-}
-.ev-film [hidden] {
+.gb-ui .ev-film [hidden] {
   display: none !important;
 }
+/* A phone on its side: the picture stands beside the text window, not above it. */
 @media (max-height: 490px) and (min-aspect-ratio: 3/2) {
-  .ev-film {
-    width: min(89vw, 770px);
+  .gb-ui .pk-talk.pk-scene:has(.ev-stage) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
   }
-  .ev-film article {
-    display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  .gb-ui .pk-talk.pk-scene:has(.ev-stage) .ev-stage {
+    flex: 1.2 1 0;
+    align-self: stretch;
+    width: auto;
   }
-  .ev-film header {
-    grid-column: 1/-1;
-    padding-block: 8px;
-  }
-  .ev-film footer {
+  .gb-ui .pk-talk.pk-scene:has(.ev-stage) .pk-speechbox {
+    flex: 1 1 0;
+    width: auto;
     align-self: center;
   }
 }

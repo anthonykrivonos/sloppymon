@@ -71,8 +71,8 @@
   margin: 0;
 }
 .gb-ui .pk-body[data-reader]:focus-visible,
-#game .sp-layout:focus-visible {
-  outline: 2px dashed #346856;
+.gb-ui .sp-layout:focus-visible {
+  outline: 2px dashed var(--ink2);
   outline-offset: -4px;
 }
 .gb-ui .pk-sheet[data-page='credits'],
@@ -177,105 +177,6 @@
   top: calc(max(12px, env(safe-area-inset-top)) + 53px);
   bottom: auto;
 }
-/* Model-view and opening overlays live beside the interface. Apply the shell to their
-   controls and paper, never to either full-colour canvas or the separately owned logo. */
-#game .sp-backdrop,
-#game .prologue {
-  font-family: ui-monospace, Menlo, monospace;
-  color: #081820;
-}
-#game .sp-backdrop {
-  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-}
-#game .sp-card,
-#game .prologue article {
-  background: #e0f8d0;
-  color: #081820;
-  border: 6px double #081820;
-  border-radius: 0;
-  box-shadow: 2px 2px 0 #081820;
-}
-#game .sp-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-height: 0;
-  max-height: 100%;
-}
-#game .sp-card header {
-  flex: none;
-  background: #081820;
-  color: #e0f8d0;
-  padding: 3px 7px 3px 12px;
-}
-#game .sp-card header:before {
-  content: none;
-}
-#game .sp-card header > span {
-  display: inline;
-  font:
-    16px/1.25 PocketInk,
-    monospace;
-}
-#game .sp-card button,
-#game .prologue button {
-  background: #e0f8d0;
-  color: #081820;
-  border: 3px solid #081820;
-  border-radius: 0;
-  font:
-    15px/1.25 PocketInk,
-    monospace;
-  min-width: 44px;
-  min-height: 44px;
-}
-#game .sp-card button {
-  font-size: 22px;
-}
-#game .prologue button:focus-visible,
-#game .sp-card button:focus-visible {
-  outline: 2px dashed #081820;
-  outline-offset: -5px;
-}
-#game .sp-layout {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-#game .sp-view {
-  background: #e0f8d0;
-  border: 3px double #346856;
-  border-radius: 0;
-}
-#game .sp-view:before {
-  border-color: #88c070;
-  background: linear-gradient(0deg, transparent 47%, #88c070 47% 51%, transparent 51%);
-}
-#game .sp-copy small,
-#game .sp-view small,
-#game .sp-types,
-#game .sp-meta b,
-#game .pro-foot span {
-  color: #346856;
-}
-#game .sp-copy h2,
-#game .prologue article h2 {
-  font-family: PocketInk, monospace;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-#game .sp-copy h2 {
-  font-size: clamp(23px, 2.5vw, 35px);
-}
-#game .prologue article h2 {
-  border-radius: 0;
-  background: #081820;
-  color: #e0f8d0;
-}
-#game .pro-foot .pro-next {
-  background: #88c070;
-}
 @media (any-pointer: coarse), (max-width: 650px), (max-width: 950px) and (max-height: 550px) {
   .gb-ui .pk-sheet :is(button, select),
   .gb-ui .pk-fight button,
@@ -375,9 +276,6 @@
   .gb-ui .pk-photo button {
     min-width: 44px;
     min-height: 44px;
-  }
-  #game .sp-copy {
-    justify-content: flex-start;
   }
 }
 /* The portrait party is one cartridge roster, not six tiny cards. Keep the D-pad in step. */
@@ -504,23 +402,5 @@
   }
   .gb-ui .pk-map-choice small {
     font-size: 11px;
-  }
-  #game .sp-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
-    gap: 6px;
-  }
-  #game .sp-view {
-    margin: 7px;
-    min-height: 166px;
-    height: auto;
-    align-self: stretch;
-  }
-  #game .sp-copy {
-    padding: 10px 10px 10px 0;
-  }
-  #game .sp-note {
-    font-size: 13px;
-    line-height: 1.35;
   }
 }

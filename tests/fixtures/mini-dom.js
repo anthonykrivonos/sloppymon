@@ -217,6 +217,13 @@ class Element extends Node {
     this.append(n);
     return n;
   }
+  insertBefore(n, before) {
+    if (!before || before.parentNode !== this) return this.appendChild(n);
+    n.remove();
+    n.parentNode = this;
+    this.childNodes.splice(this.childNodes.indexOf(before), 0, n);
+    return n;
+  }
   replaceChildren(...nodes) {
     for (const n of [...this.childNodes]) n.remove();
     this.append(...nodes);

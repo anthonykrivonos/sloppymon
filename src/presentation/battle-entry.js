@@ -4,13 +4,19 @@ import { battleSlate, entryGate, entryTiming } from './battle-slate.js';
 // A HUD-only wipe on the already-created, saved battle. No scene/camera reference, second
 // renderer, animation-frame loop, game callback, save marker or input that resolves a turn.
 //
+// It is a slate of the game's own interface (docs/MENU-SYSTEM-AUDIT.md): two bands in the
+// darkest shade with the fight's name in the menu's lettering, put over the whole interface
+// with `curtain` (src/interface.js). While it is up the interface takes every key and does
+// nothing with it; the slate covers every control, so no tap reaches one.
+//
 // The intro is a required beat (docs/REQUIRED-BEATS.md): the bars come in, the name is held
 // for its reading time, the bars leave. It always moves, on every device and whatever a
 // system or an old save asks for, and it leaves by itself. It has no control at all: no
 // button, key, pad, pointer or preference ends it sooner, holds it or brings it back. Only a
 // hidden page makes it wait, because nobody can read it then; it gets its whole reading time
 // when the page returns.
-export function createBattleEntry(root) {
+// `ui` returns the interface: curtain(node | null).
+export function createBattleEntry(root, ui = () => null) {
   const doc = root.ownerDocument,
     win = doc.defaultView,
     first = entryGate();
@@ -24,8 +30,9 @@ export function createBattleEntry(root) {
       return false;
     const slate = battleSlate(bout, location);
     if (!slate) return false;
-    const plane = doc.createElement('dialog');
-    if (!plane.showModal) return false;
+    const screen = ui();
+    if (!screen) return false;
+    const plane = doc.createElement('section');
     const previous = doc.activeElement,
       abort = new AbortController(),
       listen = { signal: abort.signal },
@@ -44,9 +51,8 @@ export function createBattleEntry(root) {
       abort.abort();
       current = null;
       root.classList.remove('be-covered');
-      root.inert = false;
-      if (plane.open) plane.close();
-      plane.remove();
+      screen.curtain(null);
+      plane.remove?.();
       const back =
         root.contains(previous) && !previous.closest('[hidden]')
           ? previous
@@ -58,7 +64,8 @@ export function createBattleEntry(root) {
       plane.dataset.kind = slate.kind;
       // Detail only: a low device leaves out the decorative stripes. The bars move the same.
       plane.dataset.detail = low ? 'low' : 'full';
-      plane.setAttribute('aria-modal', 'true');
+      // Announced once, like a notice: it names the fight and asks for nothing.
+      plane.setAttribute('role', 'status');
       plane.setAttribute('aria-labelledby', 'be-kind be-name');
       plane.setAttribute('aria-describedby', 'be-place be-partner');
       plane.innerHTML = `<header class="be-band be-north"><div class="be-copy"><div class="be-category" id="be-kind"></div><h2 id="be-name"></h2></div><i class="be-rails" aria-hidden="true"></i></header><footer class="be-band be-south"><div class="be-bill"><strong id="be-place"></strong><span id="be-partner"></span></div></footer>`;
@@ -97,42 +104,18 @@ export function createBattleEntry(root) {
           play(false);
         },
       };
-      // Escape on a native dialog would close it. The intro is not something to cancel.
-      plane.addEventListener('cancel', (e) => e.preventDefault(), listen);
-      // A browser may still close a dialog itself (a second Back on some phones). That is not
-      // the end of the intro: put it back. If it cannot be put back, never strand the fight.
-      plane.addEventListener(
-        'close',
-        () => {
-          if (closed) return;
-          try {
-            plane.showModal();
-          } catch {
-            finish();
-          }
-        },
-        listen,
-      );
-      win.addEventListener(
-        'keydown',
-        (e) => {
-          if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-          // Every key is taken, so that none reaches the game beneath, and none does anything.
-          e.stopImmediatePropagation();
-          e.preventDefault();
-        },
-        { ...listen, capture: true },
-      );
-      root.parentElement.append(plane);
+      // A tap lands on the slate and goes no further.
+      for (const type of ['click', 'pointerdown', 'pointerup'])
+        plane.addEventListener(type, (e) => e.stopPropagation(), listen);
+      // The interface puts the slate over everything it draws and takes every key meanwhile.
+      screen.curtain(plane);
       root.classList.add('be-covered');
-      root.inert = true;
       play(true);
-      plane.showModal();
       return true;
     } catch {
       finish();
       return false;
-    } // Unsupported UI cannot strand a real fight behind a modal.
+    } // A slate that cannot be drawn never strands a real fight behind it.
   }
   return {
     show,

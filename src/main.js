@@ -14,7 +14,6 @@ import { Opening } from './opening.js';
 // PALLET HOOKS: story owns the opening; movement, rendering, saves and battle stay shared.
 import { hidePalletPerson, newPalletJourney, palletPending } from './story/pallet.js';
 import { palletPlay } from './story/pallet-play.js';
-import './opening.css';
 import { navigatorHUD } from './navigation.js';
 import { sites, querySite, useSite, expeditionRoom } from './expeditions.js';
 import { fieldBook, studyList, noteDiscovery, pikaNote } from './fieldbook.js';
@@ -888,8 +887,10 @@ function travel(id, byFerry = false) {
 // A turn is acted out beat by beat (src/turn.js): each move, fall, switch and thrown ball has
 // its own moment on the stage and its own line in the text box, and the status plates follow.
 // The rules have already finished the turn and the game is saved; this is only the telling.
-const evolutionView = createEvolutionView(root),
-  battleEntry = createBattleEntry(root);
+// Both are drawn by the interface itself: the evolution in its text window, the entrance as a
+// slate over it (docs/MENU-SYSTEM-AUDIT.md). `ui` exists by the time either is shown.
+const evolutionView = createEvolutionView(root, () => ui),
+  battleEntry = createBattleEntry(root, () => ui);
 let turnTimers = [];
 const later = (seconds, fn) => turnTimers.push(setTimeout(fn, seconds * 1000));
 // A command chosen while a new fight's send-out is still playing. It is kept, not dropped and
@@ -1714,7 +1715,7 @@ function diagnostics() {
       sound.music.clearEvents();
       showTitle();
       sync();
-    });
+    }, ui);
     showTitle();
     sync();
     controls();

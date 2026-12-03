@@ -1,29 +1,24 @@
-/* These two black panels move; the game surface does not. The diagonal negative space
-   between their inner edges is always clear, including on narrow and short screens. */
-.be-plane {
-  position: fixed;
+/* The battle entrance: a slate of the menu system over the whole interface. Two bands in the
+   darkest shade move; the game surface does not. The diagonal negative space between their
+   inner edges is always clear, including on narrow and short screens. Each band carries the
+   double line of the menu's headers along its inner edge, and its words are in the menu's
+   lettering and shades. */
+.gb-ui .be-plane {
+  position: absolute;
   inset: 0;
+  z-index: 20;
   margin: 0;
   padding: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  border: 0;
   background: transparent;
-  color: #e0f8d0;
+  color: var(--paper);
   overflow: hidden;
   isolation: isolate;
+  pointer-events: auto;
   touch-action: manipulation;
   --be-rise: clamp(32px, 9dvh, 84px);
   --be-x: max(18px, env(safe-area-inset-left));
   --be-right: max(18px, env(safe-area-inset-right));
-  font:
-    600 16px/1.2 ui-monospace,
-    monospace;
-}
-.be-plane::backdrop {
-  background: transparent;
+  font: 600 16px/1.2 var(--font);
 }
 .be-covered .pk-fight,
 .be-covered .pk-placeboard {
@@ -33,8 +28,32 @@
   position: absolute;
   left: 0;
   right: 0;
-  background: #000;
+  background: var(--ink);
   box-sizing: border-box;
+}
+/* The inner line of the double border, parallel to the band's diagonal edge. */
+.be-band::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  pointer-events: none;
+}
+.be-north::after {
+  clip-path: polygon(
+    0 calc(100% - 9px),
+    100% calc(100% - var(--be-rise) - 9px),
+    100% calc(100% - var(--be-rise) - 6px),
+    0 calc(100% - 6px)
+  );
+}
+.be-south::after {
+  clip-path: polygon(
+    0 calc(var(--be-rise) + 6px),
+    100% 6px,
+    100% 9px,
+    0 calc(var(--be-rise) + 9px)
+  );
 }
 .be-north {
   top: 0;
@@ -57,11 +76,9 @@
     400 clamp(11px, 1.8vw, 15px)/1.2 PocketInk,
     ui-monospace,
     monospace;
-  color: #a7d992;
-}
-.be-category {
+  color: var(--mist);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
 }
 .be-category::before {
   content: '';
@@ -69,16 +86,17 @@
   width: 16px;
   height: 7px;
   transform: skewX(-27deg);
-  background: #88c070;
+  background: var(--mist);
   margin-right: 8px;
 }
-.be-plane h2 {
+.gb-ui .be-plane h2 {
   margin: 6px 0 0;
   font:
-    900 italic clamp(34px, 9.8vw, 83px)/1.04 system-ui,
-    sans-serif;
-  letter-spacing: -0.04em;
-  color: #fff;
+    400 clamp(26px, 7.2vw, 60px)/1.12 PocketInk,
+    ui-monospace,
+    monospace;
+  letter-spacing: 0;
+  color: var(--paper);
   overflow-wrap: anywhere;
 }
 .be-copy {
@@ -92,12 +110,12 @@
   top: max(15px, env(safe-area-inset-top));
   width: 37px;
   height: 18px;
-  background: repeating-linear-gradient(120deg, transparent 0 6px, #49715b 6px 10px);
+  background: repeating-linear-gradient(120deg, transparent 0 6px, var(--ink2) 6px 10px);
 }
 .be-plane[data-kind='champion'] .be-rails,
 .be-plane[data-kind='league'] .be-rails {
   width: 64px;
-  background: repeating-linear-gradient(120deg, transparent 0 8px, #a7d992 8px 13px);
+  background: repeating-linear-gradient(120deg, transparent 0 8px, var(--mist) 8px 13px);
 }
 .be-plane[data-kind='wild'] {
   --be-rise: clamp(31px, 7.5dvh, 72px);
@@ -105,8 +123,8 @@
 .be-plane[data-kind='gym'] .be-category::before,
 .be-plane[data-kind='champion'] .be-category::before {
   box-shadow:
-    5px 0 #000,
-    9px 0 #88c070;
+    5px 0 var(--ink),
+    9px 0 var(--mist);
   margin-right: 17px;
 }
 .be-bill {
@@ -116,14 +134,15 @@
 }
 .be-bill strong {
   font:
-    700 clamp(17px, 3.7vw, 32px)/1.13 system-ui,
-    sans-serif;
-  color: #fff;
+    400 clamp(15px, 3.2vw, 26px)/1.2 PocketInk,
+    ui-monospace,
+    monospace;
+  color: var(--paper);
   overflow-wrap: anywhere;
 }
 .be-bill span {
   font-size: clamp(12px, 2.5vw, 18px);
-  color: #c7d9c0;
+  color: var(--mist);
 }
 .be-plane [hidden] {
   display: none !important;
@@ -180,8 +199,8 @@
   .be-plane .be-south {
     align-items: center;
   }
-  .be-plane h2 {
-    font-size: clamp(32px, 9vw, 49px);
+  .gb-ui .be-plane h2 {
+    font-size: clamp(24px, 7.6vw, 40px);
   }
 }
 /* Trainers stand near the outer edges on the wide duel shot. A shallower header keeps
@@ -192,8 +211,8 @@
     padding-top: max(12px, env(safe-area-inset-top));
     padding-bottom: 36px;
   }
-  .be-plane h2 {
-    font-size: clamp(38px, 5vw, 62px);
+  .gb-ui .be-plane h2 {
+    font-size: clamp(32px, 4.2vw, 52px);
     margin-top: 4px;
   }
 }
@@ -212,12 +231,12 @@
   .be-category {
     font-size: 10px;
   }
-  .be-plane h2 {
-    font-size: clamp(24px, 8dvh, 35px);
+  .gb-ui .be-plane h2 {
+    font-size: clamp(20px, 7dvh, 30px);
     margin-top: 0;
   }
   .be-bill strong {
-    font-size: 16px;
+    font-size: 14px;
   }
   .be-bill span {
     font-size: 11px;

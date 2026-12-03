@@ -170,19 +170,22 @@ export class Specimens {
     this.yaw = 0.4;
     this.pitch = 0.14;
     this.focus = document.activeElement;
-    this.root.inert = true;
+    // The viewer is a window of the game's own interface (docs/MENU-SYSTEM-AUDIT.md): a box of
+    // the menu system with the menu's heading bar and Back button, and the 3D model in colour
+    // inside its frame. Whatever else the interface shows waits behind it.
+    this.waiting = [...this.root.children].filter((n) => n.localName !== 'svg' && !n.inert);
+    for (const n of this.waiting) n.inert = true;
     const d = document.createElement('section');
     this.dialog = d;
     d.className = 'sp-backdrop';
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-modal', 'true');
     d.setAttribute('aria-label', copy('specimen.dialogLabel', { species: speciesName(name) }));
-    d.innerHTML = `<article class="sp-card"><header><span></span><button type="button">×</button></header><div class="sp-layout" data-scroll tabindex="0" role="region"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>${copy('specimen.dragToRotate')}</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>${copy('specimen.habitatHeading')}</b><span></span></div></div></div></article>`;
-    d.querySelector('header').dataset.heading = copy('specimen.cardHeading'); // shown by specimen.css
-    d.querySelector('header span').textContent = copy('specimen.heading');
+    d.innerHTML = `<article class="sp-card pk-box"><header class="sp-head"><h3></h3><button type="button" class="pk-back">${copy('shell.back')}</button></header><div class="sp-layout" data-scroll tabindex="0" role="region"><div class="sp-view"><i class="sp-floor"></i><div class="sp-frame"></div><small>${copy('specimen.dragToRotate')}</small></div><div class="sp-copy"><small class="sp-number"></small><h2></h2><p class="sp-types"></p><p class="sp-note"></p><div class="sp-meta"><b>${copy('specimen.habitatHeading')}</b><span></span></div></div></div></article>`;
+    d.querySelector('header h3').textContent = copy('specimen.heading');
     d.querySelector('header button').setAttribute('aria-label', copy('specimen.close'));
     d.querySelector('.sp-layout').setAttribute('aria-label', copy('specimen.regionLabel'));
-    document.getElementById('game').append(d);
+    this.root.append(d);
     const sel = (s) => d.querySelector(s);
     sel('h2').textContent = speciesName(name);
     sel('.sp-number').textContent = copy('specimen.registerNumber', {
@@ -294,7 +297,8 @@ export class Specimens {
     this.dialog.remove();
     this.dialog = null;
     this.bar = null;
-    this.root.inert = false;
+    for (const n of this.waiting || []) n.inert = false;
+    this.waiting = null;
     const opener = this.focus?.isConnected
       ? this.focus
       : [...this.root.querySelectorAll('[data-fu=inspect]')].find(

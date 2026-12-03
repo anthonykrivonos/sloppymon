@@ -98,9 +98,13 @@ test('timings are bounded, and the same on every device: low detail is not less 
     expect(a.enter + a.hold + a.leave).toBeLessThan(3000);
   }
 });
-test('missing native dialog and hidden-page paths cannot take over the game', () => {
-  let made = 0;
+test('a missing interface and hidden-page paths cannot take over the game', () => {
+  let made = 0,
+    curtains = 0;
   const root = {
+    classList: { add() {}, remove() {} },
+    contains: () => false,
+    querySelector: () => null,
     ownerDocument: {
       defaultView: { addEventListener() {} },
       addEventListener() {},
@@ -110,11 +114,17 @@ test('missing native dialog and hidden-page paths cannot take over the game', ()
       },
     },
   };
-  const view = createBattleEntry(root),
-    b = () => ({ kind: 'wild', enemy: { species: 'Mankey', level: 7 } });
+  const b = () => ({ kind: 'wild', enemy: { species: 'Mankey', level: 7 } });
+  // No interface to draw the slate on: nothing is made and the fight is not held.
+  const bare = createBattleEntry(root);
+  expect(bare.show(b(), { fresh: true })).toBe(false);
+  expect([made, bare.active]).toEqual([0, false]);
+  // A hidden page: nothing is made either.
+  const view = createBattleEntry(root, () => ({ curtain: () => curtains++ }));
   root.ownerDocument.hidden = true;
   expect(view.show(b(), { fresh: true })).toBe(false);
   expect(made).toBe(0);
+  // A slate that cannot be drawn (this element is not one) is given up, and taken down again.
   root.ownerDocument.hidden = false;
   expect(view.show(b(), { fresh: true })).toBe(false);
   expect(made).toBe(1);

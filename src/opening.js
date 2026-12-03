@@ -8,9 +8,9 @@ import { shadow } from './encounter-scene.js';
 import { fitCreature } from './scale.js';
 import { ballHand } from './trainer-acting.js';
 import { BALL, readSeconds } from './turn.js';
-import { offerContinue, requiredBeat } from './presentation/required-beat.js';
+import { requiredBeat } from './presentation/required-beat.js';
 import { starterBall } from './story/pallet-lab.js';
-import { personName, placeName, term } from './locales/names/index.js';
+import { personName } from './locales/names/index.js';
 import { copy } from './locales/ui/index.js';
 
 // Original staging, not a recreation of cartridge frames. New Game reaches this scene on
@@ -27,6 +27,11 @@ const cuts = [
     copy('opening.oakCatch'),
   ],
 ];
+// Each cut is where it takes place (for the dialogue inventory; never shown), who speaks and
+// the line. The picture is the 3D world through this scene's own camera. The words are in the
+// game's shared text window (src/interface.js, `scene`): who speaks on the speaker tab, the
+// line printed letter by letter, and the window's own ▼ as the one control. The interface
+// offers the ▼ only when the cut on screen has been played and its line is printed.
 /** Seconds of Oak's throw after its release: the ball's flight to the Pikachu. */
 const THROW = 0.95;
 /**
@@ -39,8 +44,9 @@ export function openingBeatSeconds(phase) {
 }
 export const openingCuts = cuts.length;
 export class Opening {
-  constructor(world, root, sound, onPreviewEnd) {
-    Object.assign(this, { world, root, sound, onPreviewEnd, active: false });
+  /** `ui` is the interface (src/interface.js): scene(view | null) and scening(). */
+  constructor(world, root, sound, onPreviewEnd, ui) {
+    Object.assign(this, { world, root, sound, onPreviewEnd, ui, active: false });
     this.cam = new T.PerspectiveCamera(40, 1, 0.09, 1000);
   }
   init() {
@@ -66,32 +72,6 @@ export class Opening {
     this.sound.music.clearEvents();
     this.active = true;
     this.phase = 0;
-    this.root.inert = true;
-    this.root.style.visibility = 'hidden';
-    const d = document.createElement('section');
-    d.className = 'prologue';
-    d.setAttribute('role', 'dialog');
-    d.setAttribute('aria-modal', 'true');
-    d.setAttribute(
-      'aria-label',
-      afterCatch ? copy('opening.labelStory') : copy('opening.labelPreview'),
-    );
-    d.innerHTML =
-      `<div class="pro-top"><span>${term('sloppymon')} &nbsp;/&nbsp; ${placeName('Pallet Town').toUpperCase()}</span></div>` +
-      '<article><p class="pro-kicker"></p><h2></h2><p class="pro-line"></p><div class="pro-foot"><span></span><button type="button" class="pro-next"></button></div></article>';
-    document.getElementById('game').appendChild(d);
-    this.el = d;
-    // One control. It is there from the first frame so that focus has a home, and it answers
-    // only when the cut on screen has been played: there is no way to leave a cut early.
-    d.querySelector('.pro-next').onclick = () => this.next();
-    this.press = (e) => {
-      if (e.code !== 'KeyE') return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (!e.repeat) this.next();
-    };
-    // interface.js already handles Return, Space, Z, Escape, Tab and the chosen button.
-    window.addEventListener('keydown', this.press, true);
     this.world.scene.add(this.outdoor);
     this.world.red.visible =
       this.world.buddy.visible =
@@ -101,7 +81,6 @@ export class Opening {
     for (const n of [...this.world.npcs, ...this.world.wild])
       if (n.obj) n.obj.visible = n.shadow.visible = false;
     this.show();
-    d.querySelector('.pro-next').focus();
   }
   /** 'pending' while the cut on screen is still playing, then 'finished'. */
   get state() {
@@ -117,28 +96,45 @@ export class Opening {
     }
     return true;
   }
+  /** What the text window is asked to show: this cut's line, and whether its ▼ may answer. */
+  present() {
+    const [, name, line] = cuts[this.phase],
+      played = this.beat.finished && (this.phase !== 1 || this.caughtCue);
+    this.ui.scene({
+      key: 'opening:' + this.phase,
+      name,
+      text: line,
+      typed: true,
+      hurry: true,
+      // One control: the window's own ▼, named for what it does. It is held back until the cut
+      // on screen has been played: there is no way to leave a cut early.
+      ready: played,
+      more: {
+        id: 'next',
+        label: this.phase
+          ? this.after
+            ? copy('opening.followOak')
+            : copy('opening.returnToTitle')
+          : copy('opening.lookAtGrass'),
+      },
+      act: () => this.next(),
+    });
+    this.offered = played;
+  }
   show() {
-    const [area, name, line] = cuts[this.phase],
-      q = (s) => this.el.querySelector(s);
-    q('.pro-kicker').textContent = area;
-    q('h2').textContent = name;
-    q('.pro-line').textContent = line;
-    q('.pro-foot span').textContent = `${this.phase + 1} / ${cuts.length}`;
-    q('.pro-next').textContent = this.phase
-      ? this.after
-        ? copy('opening.followOak')
-        : copy('opening.returnToTitle')
-      : copy('opening.lookAtGrass');
     this.musicScene = this.phase === 0 ? 'oak-warning' : 'oak-capture';
     this.elapsed = 0;
     this.release = null;
     this.beat = requiredBeat(openingBeatSeconds(this.phase));
-    offerContinue(q('.pro-next'), false);
+    this.present();
     if (!this.phase) this.sound.fx('talk');
   }
   frame(dt) {
-    if (!this.beat.finished && this.beat.step(dt) && (this.phase !== 1 || this.caughtCue))
-      offerContinue(this.el.querySelector('.pro-next'), true);
+    this.beat.step(dt);
+    // Whatever else closed the text window, a scene in progress is never left without it; and
+    // its ▼ is offered from the frame the cut has been played.
+    if (!this.ui.scening() || (!this.offered && this.beat.finished && (this.phase !== 1 || this.caughtCue)))
+      this.present();
     const w = this.world,
       t = (this.elapsed += dt),
       throwing = this.phase === 1,
@@ -188,7 +184,7 @@ export class Opening {
         const u = Math.min(1, (t - start) / duration);
         if (u === 1 && !this.caughtCue) {
           this.playCatchCue();
-          if (this.beat.finished) offerContinue(this.el.querySelector('.pro-next'), true);
+          if (this.beat.finished) this.present();
         }
         this.ball.position.copy(this.release).lerp(this.actors.Pikachu.g.position, u);
         this.ball.position.y += 0.09 * u + 3.2 * u * (1 - u);
@@ -216,10 +212,7 @@ export class Opening {
     const done = this.after || this.onPreviewEnd;
     this.active = false;
     this.after = null;
-    window.removeEventListener('keydown', this.press, true);
-    this.el.remove();
-    this.root.inert = false;
-    this.root.style.visibility = '';
+    this.ui.scene(null); // hands the text window back
     this.world.scene.remove(this.outdoor);
     this.world.red.visible = this.world.sh.visible = true;
     this.world.resetCamera();

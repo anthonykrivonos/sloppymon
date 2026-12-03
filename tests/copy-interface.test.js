@@ -264,8 +264,10 @@ test('the title screen, the Start menu and the text window, in the real interfac
   expect(p.root.querySelector('.fu-touch-run').getAttribute('data-caption')).toBe('RUN');
   expect(read('src/ui/handheld-layout.css')).not.toMatch(/content:\s*'[A-Za-z]/);
   expect(read('src/specimen.css')).not.toMatch(/content:\s*'[A-Za-z]/);
-  expect(read('src/specimen.css')).toContain('content: attr(data-heading);');
-  expect(uiCopy('specimen.cardHeading')).toBe(`${MON}  /  Model view`);
+  // The model viewer's heading was a second sentence written by the style sheet over a hidden
+  // one. It is one element now, with the catalog's words (ui:specimen.heading).
+  expect(read('src/specimen.css')).not.toMatch(/content:\s*attr\(/);
+  expect(read('src/specimen.js')).toContain("d.querySelector('header h3').textContent = copy('specimen.heading');");
   // Speech: the button says what it will do; a speaker with no name is a SloppyMon.
   ui.dialogue('', 'A short line.');
   expect(p.root.querySelector('#pk-speaker').textContent).toBe(MON);
