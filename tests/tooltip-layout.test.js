@@ -3,7 +3,7 @@
 // stacks from one card to more than two columns hold. Nothing here is drawn; the browser replay
 // in docs/TOOLTIPS.md is where the look is judged.
 import { expect, test } from 'bun:test';
-import { PIN_SHARE, cardWidth, covers, inside, paginate, placeStack, stripWidth } from '../src/ui/tooltip-layout.js';
+import { PAGE_CARDS, PAGE_SHARE, PIN_SHARE, cardWidth, covers, inside, paginate, placeStack, stripWidth } from '../src/ui/tooltip-layout.js';
 
 const SIZES = [
   { w: 390, h: 844 },
@@ -159,4 +159,69 @@ test('what does not fit in one column goes on in a second, and what does not fit
       expect(tall).toBeLessThanOrEqual(260);
     }
   }
+});
+
+test('never more than three cards at once, in one column beside a menu: what a menu is about stays in sight', () => {
+  // Found by playing it through: pointing at one move brought ten cards in two columns that
+  // covered the whole fight on a large screen. Now the option's own card and two more; the
+  // rest follow as pages while the option is still pointed at.
+  expect(PAGE_CARDS).toBe(3);
+  const area = (list) => list.reduce((sum, card) => sum + card.width * card.height, 0);
+  for (const view of SIZES)
+    for (const [name, menu, rows] of menus(view))
+      for (const anchor of rows)
+        for (const n of [3, 10, 12, 14])
+          for (const touch of [false, true]) {
+            const heights = stack(n, view),
+              laid = placeStack({ view, anchor, menu, heights, width: cardWidth(view), touch }),
+              at = `${view.w}x${view.h} ${name} ${n} cards${touch ? ' (touch)' : ''}`;
+            for (const page of laid.pages) {
+              expect(page.length, at).toBeLessThanOrEqual(PAGE_CARDS);
+              // Beside a menu: one column. In the strip above or below it: two at most.
+              const columns = new Set(page.map((card) => card.left)).size;
+              expect(columns, at).toBeLessThanOrEqual(laid.side === 'above' || laid.side === 'below' ? 2 : 1);
+            }
+            // Nothing is lost: every card is on some page, and the first is the option's own.
+            expect(new Set(cards(laid).map((card) => card.index)).size, at).toBe(n);
+            expect(laid.pages[0][0].index, at).toBe(0);
+          }
+  // A move in a fight on a large screen, by hand: twelve cards of about 150 px, the move menu
+  // at the bottom right. One column of three to the left of the menu; the fight (the middle
+  // of the screen above the menu) is not under it.
+  const view = { w: 1440, h: 900 },
+    menu = box(648, 698, 776, 190),
+    move = box(656, 734, 380, 40),
+    laid = placeStack({ view, anchor: move, menu, heights: Array(12).fill(150), width: cardWidth(view) });
+  expect(laid.side).toBe('left');
+  // Three at a time: 150 + 6 + 150 + 6 + 150 = 462 px, under three fifths of the 900.
+  expect(laid.pages.map((page) => page.map((card) => card.index))).toEqual([[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]]);
+  // A real move's cards are longer (about 290, 300 and 185 px at this size): then the move's
+  // own card stands alone on the first page, and the rest follow one or two at a time.
+  const real = placeStack({ view, anchor: move, menu, heights: [286, 301, 184, 150, 240, 150, 150, 200, 150, 150, 150, 150], width: cardWidth(view) });
+  expect(real.pages[0].map((card) => card.index)).toEqual([0]);
+  for (const page of real.pages) {
+    const tall = page.reduce((sum, card) => sum + card.height, 0) + 6 * (page.length - 1);
+    expect(tall, 'three fifths of the height').toBeLessThanOrEqual(view.h * PAGE_SHARE);
+  }
+  expect(new Set(real.pages.flat().map((card) => card.index)).size).toBe(12);
+  expect(PAGE_SHARE).toBe(0.6);
+  // A card longer than three fifths of the screen is still shown, by itself.
+  const long = placeStack({ view, anchor: move, menu, heights: [620, 100, 100], width: cardWidth(view) });
+  expect(long.pages[0].map((card) => card.index)).toEqual([0]);
+  expect(long.pages.flat().map((card) => card.index)).toEqual([0, 1, 2]);
+  for (const page of laid.pages) {
+    expect(new Set(page.map((card) => card.left)).size).toBe(1);
+    // The column is 320 px wide: under a tenth of the screen is covered (it was two columns of five).
+    expect(area(page) / (view.w * view.h)).toBeLessThan(0.12);
+    // The upper half of the picture and everything right of the menu's left edge are clear:
+    // both fighters and both of their plates can be seen while a move is read about.
+    expect(page.some((card) => covers(card, box(0, 0, view.w, 420))), 'over the upper half').toBe(false);
+    expect(page.some((card) => covers(card, box(menu.left, 0, view.w - menu.left, view.h))), 'right of the menu').toBe(false);
+  }
+  // paginate itself: `most` is a limit on a page, and without it nothing changed.
+  expect(paginate(Array(8).fill(50), 1000, 2, 6).map((p) => p.flat().length)).toEqual([8]);
+  expect(paginate(Array(8).fill(50), 1000, 2, 6, 3).map((p) => p.flat())).toEqual([[0, 1, 2], [0, 3, 4], [0, 5, 6], [0, 7]]);
+  // Where the option's own card is not kept on later pages (it is tall for the space), the
+  // later pages hold three new ones.
+  expect(paginate([120, 40, 40, 40, 40, 40, 40], 300, 1, 6, 3).map((p) => p.flat())).toEqual([[0, 1, 2], [3, 4, 5], [6]]);
 });

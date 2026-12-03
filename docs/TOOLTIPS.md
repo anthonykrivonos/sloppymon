@@ -68,9 +68,16 @@ trainer fight can still say why it is disabled.
   phone) the stack goes beside the option, over the menu. Only where a card is taller than the
   room above and below the option *and* wider than the room beside it does it lie over the
   option, and then over the end of the row that holds no words.
-- **Columns.** What does not fit in one column continues in a second, further from the menu.
-  In the wide, low strip above or below a menu it may go on to a third and a fourth.
-- **Pages.** What does not fit in those columns is shown as further pages that turn by
+- **Little at once.** A playthrough found that pointing at one move brought ten cards in two
+  columns that covered the whole fight on a large screen. Now a page is never more than three
+  cards (`PAGE_CARDS`: the option's own and two of its keywords), never stands over more than
+  three fifths of the screen's height (`PAGE_SHARE`; a card longer than that by itself is shown
+  by itself), and is **one column** beside the menu, or two side by side in the wide, low strip
+  above or below one. Beside the menu comes before above it, so a menu at the foot of a fight
+  keeps its stack out of the fight. In a fight at 1440 x 900 that is the move's own card alone,
+  left of the move menu (`docs/screens/tips-move.jpg`); both fighters and both plates stay in
+  sight.
+- **Pages.** The rest follow as further pages while the option is still pointed at, and turn by
   themselves, round and round: `MORE 2/3` in the first title bar, with a bar that runs until the
   next turn. A page stays for as long as its new cards take to read (40 ms for each pixel of
   their height, between 4 and 12 s). On a large screen the option's own card is kept at the top
@@ -88,10 +95,13 @@ What a screen holds (a move in a wild fight, measured in a browser):
 
 | Screen | Where | At once |
 | --- | --- | --- |
-| 1440 x 900 | left of the move menu, two columns | all 10 to 12 cards |
-| 390 x 844 | above the move menu, one column | 4 cards, 3 pages |
-| 844 x 390 | above the move menu, two wide columns | 2 to 4 cards, 3 to 5 pages |
+| 1440 x 900 | left of the move menu, one column | the move's own card, then 1 or 2 at a time: 5 pages (measured in a browser on 4 December) |
+| 390 x 844 | above the move menu, one column | 1 to 3 cards a page |
+| 844 x 390 | above the move menu, two wide columns | 1 to 3 cards a page |
 | 568 x 320 | beside the move, over the other half of the menu | 1 card, 6 to 8 pages |
+
+(The three phone sizes are held by `tests/tooltip-layout.test.js`; they were not looked at
+again in a browser after the limit.)
 
 At 568 x 320 the strip above the move menu is 136 px high and no card of a move fits it, so the
 stack lies over the menu (never over the move pointed at). That size is cramped, not broken.
