@@ -15,8 +15,10 @@
     "copy:lint": "bun tools/copy-lint.js --quiet",
     "copy:snapshot": "bun tools/copy-snapshot.js",
     "copy:digest": "bun tools/copy-digest.js",
+    "og": "bun tools/og.js",
+    "og:check": "bun tools/og.js --check",
     "check": "bun run test && bun tools/build.js",
-    "deploy": "bun run check && bunx vercel deploy --prod"
+    "deploy": "bun tools/og.js && bun run check && bunx vercel deploy --prod"
   },
   "dependencies": {
     "i18next": "27.2.10",

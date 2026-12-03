@@ -64,7 +64,9 @@ test('the static page holds tokens, and the build fills them with the same five 
   expect(source).not.toMatch(/adventure|Loading/);
   const page = renderShell(source, facts);
   expect(page).not.toMatch(/__COPY_/);
-  expect(page).toContain(`<title>${N.term('sloppymon')}</title>`);
+  // The title says what the game is, for a search result (docs/SEO.md); the brand alone names the site.
+  expect(page).toContain(`<title>${N.term('sloppymon')}: Free 3D Monster-Catching Parody Game in Your Browser</title>`);
+  expect(page).toContain(`<meta property="og:site_name" content="${N.term('sloppymon')}" />`);
   expect(page).toContain(
     `content="Walk from ${N.placeName('Pallet Town')} to the ${N.placeName('Indigo Plateau')} with ${N.speciesName('Pikachu')} in this unofficial, handcrafted 3D ${N.term('kanto')} adventure."`,
   );
@@ -79,7 +81,8 @@ test('the static page holds tokens, and the build fills them with the same five 
   // The page follows a rename, and text is escaped for HTML.
   rename({ 'names:terms.sloppymon': 'Mud & Mon', 'names:species.pikachu': 'Sparky', 'names:terms.kanto': 'Johto' });
   const renamed = renderShell(source, facts);
-  expect(renamed).toContain('<title>Mud &amp; Mon</title>');
+  expect(renamed).toContain('<title>Mud &amp; Mon: Free 3D Monster-Catching Parody Game in Your Browser</title>');
+  expect(renamed).toContain('<meta property="og:site_name" content="Mud &amp; Mon" />');
   expect(renamed).toContain('<h1>Loading Mud &amp; Mon<span>…</span></h1>');
   expect(renamed).toContain('with Sparky in this unofficial, handcrafted 3D Johto adventure.');
   expect(shellCopy().__COPY_LANDSCAPE__).toBe('3D Johto landscape');

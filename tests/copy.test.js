@@ -113,8 +113,9 @@ describe('the message reader', () => {
 });
 
 describe('the catalogs', () => {
-  test('six areas; groups and keys are camelCase; every message is a string that renders', () => {
-    expect(Object.keys(catalogs)).toEqual(['names', 'ui', 'battle', 'story', 'world', 'system']);
+  test('seven areas; groups and keys are camelCase; every message is a string that renders', () => {
+    // The seventh, site, is the public pages around the game (docs/SEO.md); the game does not import it.
+    expect(Object.keys(catalogs)).toEqual(['names', 'ui', 'battle', 'story', 'world', 'system', 'site']);
     for (const m of messages) {
       expect(m.group, `${m.area}:${m.key}`).toMatch(/^[a-z][A-Za-z0-9]*$/);
       expect(m.name.replace(plural, ''), `${m.area}:${m.key}`).toMatch(/^[a-z][A-Za-z0-9]*$/);

@@ -18,12 +18,15 @@ const server = Bun.serve({
       return new Response('Bad path', { status: 400 });
     }
     if (name === '/') name = '/index.html';
-    if (!/^\/[\w.-]+$/.test(name)) return new Response('Not found', { status: 404 });
-    const file = Bun.file(path.join(root, name));
-    if (!(await file.exists())) return new Response('Not found', { status: 404 });
-    return new Response(file, {
-      headers: { 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' },
-    });
+    const headers = { 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' };
+    // The pages of the public site (tools/site.js) are in folders and are addressed without
+    // ".html", as Vercel serves them (cleanUrls); a path that is not there gets the 404 page.
+    const missing = () => new Response(Bun.file(path.join(root, '404.html')), { status: 404, headers });
+    if (!/^(\/[\w-][\w.-]*)+$/.test(name)) return missing();
+    let file = Bun.file(path.join(root, name));
+    if (!(await file.exists())) file = Bun.file(path.join(root, `${name}.html`));
+    if (!(await file.exists())) return missing();
+    return new Response(file, { headers });
   },
 });
 console.log(`Kanto is open at ${server.url}`);

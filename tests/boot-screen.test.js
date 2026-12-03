@@ -80,7 +80,11 @@ test('both built pages carry the whole scene and every line before the game scri
       // PocketInk, the face of the menus, is in that style as data: nothing else is fetched.
       expect(holds(style, /@font-face\{font-family:PocketInk;src:url\(data:font\/woff;base64,/), file).toBe(true);
       expect(shell.match(/<(?:img|link|script|iframe|object|embed|source|video|audio)\b[^>]*\b(?:src|href)="(?!data:)[^"]*"/g) ?? [], file).toEqual(
-        file === 'index.html' ? ['<link rel="icon" href="./fieldmark.svg"', '<link rel="stylesheet" href="./app.css"'] : [],
+        // The page on the web also names where it lives, its icons and its manifest (docs/SEO.md):
+        // none of them holds up the screen. The single file names nothing at all.
+        file === 'index.html'
+          ? ['<link rel="icon" href="./fieldmark.svg"', '<link rel="stylesheet" href="./app.css"', '<link rel="canonical" href="https://sloppymon.com/"', '<link rel="icon" href="./icons/favicon-48.png"', '<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"', '<link rel="manifest" href="./site.webmanifest"']
+          : [],
       );
     }
   } finally {

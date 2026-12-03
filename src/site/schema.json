@@ -1,0 +1,15 @@
+{
+  "robots": {
+    "index": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+    "noindex": "noindex, follow"
+  },
+  "game": {
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "playMode": "https://schema.org/SinglePlayer",
+    "numberOfPlayers": { "@type": "QuantitativeValue", "value": 1 },
+    "inLanguage": "en",
+    "isAccessibleForFree": true
+  },
+  "offer": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+}

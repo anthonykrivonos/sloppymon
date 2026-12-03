@@ -9,7 +9,12 @@ export async function standalone(dir) {
   );
   // dist/index.html was written by build.js with its words filled in from the catalogs.
   if (/__COPY_[A-Z_]+__/.test(html)) throw new Error('index.html still holds copy tokens');
+  // The single file names nothing on the network: what the page carries for the web (the
+  // head for search engines and chat apps, analytics, the About section; src/site/home.js)
+  // is cut out between its marks.
+  if (html.split('<!--web-->').length !== html.split('<!--/web-->').length) throw new Error('index.html: a web block is not closed');
   const page = html
+    .replace(/<!--web-->[\s\S]*?<!--\/web-->\n?/g, '')
     .replace(
       '</body>',
       () =>
