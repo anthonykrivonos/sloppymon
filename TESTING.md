@@ -115,6 +115,36 @@ stream's own work is about 0.03 ms a frame. The sound was written, not heard: no
 floor and -33 on water (peaks -25, -24, -20), with no clipping and no DC offset; the music sits
 near -24.
 
+## Trainers' sight and places ahead of the story
+
+Trainers who have not been beaten see the player in a lane in front of them and come over
+(docs/TRAINER-SIGHT.md); a place ahead of the story has a local who walks up with a warning, a
+line on its place board and a mark on the Town Map (docs/STORY-STAGES.md).
+
+- `tests/trainer-sight.test.js`: the lane (in it, beside it, behind, too far, through a wall, a
+  building or a tree, another floor); the 118 who come over and those who never do; beaten
+  trainers; the eight who turn; that no trainer, in any way they face, sees a door mat, the
+  inside of a door, a landing, the place a pad lets go, the middle of a town or the first step
+  from a Center's door; that everybody can be walked past.
+- `tests/spot.test.js`: every trainer's whole scene on the real ground and in the real rooms
+  (held once, a walk with no jump and no step on blocked ground, a pace in front of the player
+  or a call from where the ground stops them, one line, one fight, at most 6.2 s, the walk
+  home); each thing that keeps the player from being stopped; two at once; a lost fight; how a
+  waiting trainer stands against a beaten one; the tower's hook.
+- `tests/story-stages.test.js`: a stage for every town, route and building; the intended
+  journey in order is never ahead; the gyms and the League keep the rules' gates; the 25
+  wardens and their lines; each warden's whole scene on the real ground, once a place at each
+  stage; the record in the save, its neutral default and what a save from before it knows.
+
+On a screen (`/replay.html`, stepped): `/fixtures/at?x=4.5&z=69.5&level=5&party=Pikachu`, wait
+three seconds (nobody looks for 2.5 s after a load), walk north: Lass Nell sees you at
+z = 66.4. `...&room=gym-pewter&rx=0&rz=3`: walk up the middle of Pewter Gym. From
+`x=4.5&z=77.5` the walk north passes the first trainer of Route 1 outside his lane.
+`kantoDiagnostics()` has `spot`, `held`, `sight` (who is near, whether they see you, what keeps
+them from looking, and `ms`: what looking costs a frame) and `early`. For a warning the save
+needs no Sloppydex and an `early` record of its own: docs/STORY-STAGES.md has the lines to
+paste. The sound of being seen was written, not heard: no test listens.
+
 ## Hints (the tooltips)
 
 Off unless the player turns them on in Options (`Hints`, the last setting), per device
