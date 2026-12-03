@@ -60,6 +60,7 @@ import { copy as systemCopy } from './locales/system/index.js';
 import { registerInduction } from './hall-record.js';
 import { lockGameSurface } from './ui/game-surface.js';
 import { centerVisit } from './center/visit.js';
+import { learnPrompt } from './ui/learn-prompt.js';
 import { registeredCenter, counterPos } from './center/treatment.js';
 import { createObserver, fileSurvey, trailQuestions } from './trail-survey.js';
 import { studySight } from './survey-sight.js';
@@ -105,8 +106,10 @@ import {
   collectPartner,
   walkDayCare,
   usePotion,
+  pendingMove,
   objective,
   GYMS,
+  habitatLook,
   registerTrainer,
   trainerFor,
 } from './core/game.js';
@@ -212,6 +215,20 @@ const centerCare = centerVisit({ ui: () => ui, world: () => world, room: () => r
   },
   returned(recovery, accepted) { if (recovery) centerReturn = null; if (accepted) save(); sync(); },
 });
+// "Forget which move?" (src/ui/learn-prompt.js): asked in the shared text window as soon as
+// nothing else has the screen, after a fight's report and after an evolution, one move at a
+// time. What waits is in the save, so it is asked again after a reload.
+const learn = learnPrompt({
+  ui: () => ui,
+  game: () => game,
+  saved() { sync(); save(); },
+  sound(kind) { if (kind === 'learned') sound.music.events(['SFX_GET_ITEM_1'], true); },
+});
+/** True when nothing else has the screen and the player could be asked a question. */
+const idle = () =>
+  playing && !game.battle && !world.battle.active && !locked && !photo && !ui.isModal() &&
+  !battleEntry.active && !evolutionView.active && !centerCare.active && !spinner.active &&
+  !opening?.active && !spot.holding && !palletPending(game.flags);
 function admitCenterReturn() {
   const b = centerReturn && registeredCenter(game, buildings);
   if (!b || b.id !== centerReturn) { centerReturn = null; return false; }
@@ -378,6 +395,7 @@ function sourceLabel(b) {
 }
 function start(mode) {
   stopTurn();
+  learn.reset();
   if (playing) return;
   const slot = mode === 'continue' ? saves.inspect() : null;
   const s = slot?.value;
@@ -689,7 +707,7 @@ function enterBattle(text, toward, fresh = true) {
   battleField = room ? null : world.battleSpot(game.player.x, game.player.z, facing, toward, game); // size-aware battle blocking
   world.battle.enter(
     game,
-    game.battle.biome || placeAt(game.player.x, game.player.z).biome || 'route1',
+    habitatLook(game.battle.biome) || placeAt(game.player.x, game.player.z).biome || 'route1',
     room,
     battleField,
   );
@@ -785,7 +803,7 @@ const spot = createSpot({
     if (meet) sound.music.previewUntilInput(meet, 120);
   },
   say(scene) {
-    const text = scene.line ? scene.line(scene) : scene.who.text;
+    const text = scene.line ? scene.line(scene) : scene.who.text || scene.who.challenge;
     if (!text) return false;
     dialog(personName(scene.who.name), text, scene.actor.obj);
     return true;
@@ -872,7 +890,8 @@ function service(id, name, fallback, toward, actor) {
   }
   const r = interact(game, id);
   if (game.battle) {
-    enterBattle(r.text, toward);
+    // Somebody the rules keep by a flag says their own line first, as a trainer with a team does.
+    enterBattle([toward?.challenge, r.text].filter(Boolean).join(' '), toward);
     return;
   }
   if (id === 'oak' && !r.quest && !r.gift) {
@@ -1142,7 +1161,7 @@ function fight(cmd) {
     if (game.battle) {
       world.battle.enter(
         game,
-        game.battle.biome || placeAt(game.player.x, game.player.z).biome || 'route1',
+        habitatLook(game.battle.biome) || placeAt(game.player.x, game.player.z).biome || 'route1',
         room,
         battleField,
       );
@@ -1212,6 +1231,8 @@ function dispatch(action, payload) {
   // The counter owns the screen until its treatment has been played. Its choices arrive from
   // the shared interface; a pad's A is Confirm there; nothing else is taken.
   if (centerCare.route(action, payload)) return;
+  // So does an open "forget which move?": it uses a pad's A and nothing else reaches the game.
+  if (learn.route(action, payload)) return;
   if (action === 'prologue' && !playing) {
     sound.unlock();
     opening.open(); // Title preview, never a save or a substitute for New Game.
@@ -1466,7 +1487,7 @@ function movement(dt) {
       onPad = !!pad;
     }
     if (!room) {
-      const biome = placeAt(surface.x, surface.z).biome,
+      const biome = placeAt(surface.x, surface.z).habitat,
         p = pathInfo(surface.x, surface.z);
       if (
         biome &&
@@ -1687,6 +1708,9 @@ function loop(ms) {
       const looked = performance.now();
       spot.step(dt, spotBlocked());
       spotCost += (performance.now() - looked - spotCost) * 0.02;
+      // A move that is waiting to be learned is asked about before anything else happens.
+      if (learn.active) learn.frame();
+      else if (idle() && pendingMove(game)) learn.open();
       movement(dt);
       wildActive =
         !palletPending(game.flags) && !room && !game.battle && !world.battle.active && !locked && !photo && !ui.isModal();
@@ -1850,6 +1874,7 @@ function diagnostics() {
     // what the journey remembers of the warnings given.
     early: { place: lastPlace, ahead: lastPlace ? ahead(game, lastPlace) : 0, known: early.known, warned: { ...early.places } },
     held: spot.holding,
+    learn: learn.inspect(),
     sight: playing && world ? { ...spot.inspect(spotBlocked()), ms: +spotCost.toFixed(4) } : null,
     following: !!(playing && world?.buddy.visible && !world.battle.active && !opening?.active),
     party: game.party.map((m) => m.species),

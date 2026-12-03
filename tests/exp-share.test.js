@@ -1,16 +1,17 @@
 import {expect,test} from 'bun:test';
-import {createGame,createMonster,serialize,deserialize} from '../src/core/game.js';
+import {BADGES,createGame,createMonster,serialize,deserialize} from '../src/core/game.js';
 import {startBattle,battleAction} from '../src/core/battle.js';
 import {expSharePreference} from '../src/ui/exp-share.js';
 const make = (n=1) => {
- const g=createGame(); g.party=['Pikachu','Pidgey','Caterpie','Rattata','Golem'].map((s,i)=>createMonster(s,i===4?100:12));
+ const g=createGame(); g.badges=[BADGES[0]]; /* one badge vouches for level 12 */ g.party=['Pikachu','Pidgey','Caterpie','Rattata','Golem'].map((s,i)=>createMonster(s,i===4?100:12));
  g.party[3].hp=0;g.box=[createMonster('Gastly',12)];const enemies=Array.from({length:n},()=>createMonster('Pidgey',3));
  startBattle(g, null, enemies, 'route1');return g;
 };
 const xp=g=>g.party.map(m=>m.xp), kill=(g,settings)=>{g.battle.enemy.hp=1;return battleAction(g,{type:'move',index:g.party[g.battle.active].moves.findIndex(m=>m.power>0)},()=>.25,settings)};
-test('missing preference and explicit On preserve the original participant/70%-bench XP, never another award',()=>{
+test('missing preference and explicit On pay the one that fought in full and the bench half, never another award',()=>{
  const g=make(),on=structuredClone(g),a=kill(g),b=kill(on,{expShare:true});expect(a.outcome).toBe('won');expect(b).toEqual(a);expect(on).toEqual(g);
- const base=(6+4*3)*(3+4)/(12+4);expect(xp(g)).toEqual([Math.round(base),Math.round(base*.7),Math.round(base*.7),0,0]);expect(g.box[0].xp).toBe(0);
+ // a wild level 3 to a level 12: (14 + 1.9 x 3) x (7/16)^2 = 3.77, so 4, and half of it, 2
+ const base=(14+1.9*3)*((3+4)/(12+4))**2;expect(xp(g)).toEqual([4,2,2,0,0]);expect([Math.round(base),Math.round(base*.5)]).toEqual([4,2]);expect(g.box[0].xp).toBe(0);
  const held=xp(g);battleAction(g,{type:'move',index:0},()=>.25,{expShare:true});expect(xp(g)).toEqual(held);
 });
 test('Off still pays switched-in participants and not spectators; eligibility resets per opponent',()=>{

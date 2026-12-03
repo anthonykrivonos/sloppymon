@@ -319,7 +319,7 @@ describe('who has one', () => {
     world.nearWild = [
       wild('Pidgey', 'route1', 5, -4),
       wild('Arcanine', 'meadow', 18, -2),
-      wild('Dragonair', 'island', 28, 0),
+      wild('Dragonair', 'route21', 25, 0), // the sea south of Pallet: 21 to 25
       wild('Rhydon', 'plateau', 34, 2),
     ];
     for (const e of world.nearWild)

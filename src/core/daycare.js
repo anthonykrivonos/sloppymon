@@ -1,5 +1,5 @@
 // The keeper boards one actual party member, never a copy or a reference into a party slot.
-import { PARTY_LIMIT, grantXp, message } from './state.js';
+import { PARTY_LIMIT, grantXp, message, vouchFactor, vouchedLevel } from './state.js';
 import { SPECIES } from './content.js';
 import { speciesName } from '../locales/names/index.js';
 import { copy } from '../locales/story/index.js';
@@ -43,10 +43,11 @@ export function walkDayCare(state, distance) {
   if (!stay || state.battle || !Number.isFinite(distance) || distance <= 0) return;
   const maxLevel = careCeiling(stay.mon);
   if (stay.mon.level >= maxLevel) return;
-  const walked = stay.metres + distance,
+  // A guest above the level the player's badges vouch for learns as slowly as in a fight.
+  const walked = stay.metres + distance * vouchFactor(stay.mon.level, vouchedLevel(state)),
     xp = Math.floor(walked / CARE_METRES_PER_XP);
   stay.metres = walked % CARE_METRES_PER_XP;
-  if (xp) grantXp(state, stay.mon, xp, [], { evolve: false, maxLevel });
+  if (xp) grantXp(state, stay.mon, xp, [], { evolve: false, maxLevel, vouched: vouchedLevel(state) });
   if (stay.mon.level === maxLevel) stay.metres = 0;
 }
 export function pickupIssue(state) {

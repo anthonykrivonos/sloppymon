@@ -20,7 +20,8 @@ export const SPOT = Object.freeze({
   bang: 0.85, // seconds the mark stands before they move
   walk: 5, // the longest walk; after it they call from where they are
   turn: 0.3,
-  grace: 2.5, // seconds after arriving anywhere in which nobody sees the player
+  grace: 2.5, // seconds after arriving anywhere in which nobody sees the player...
+  clear: 2, // ...unless they have gone this many metres from where they were set down
   after: 1.5, // and after a fight or a warning
   jump: 2.5, // metres in one frame that can only be a warp
   rest: 0.6, // seconds before the walk back
@@ -238,14 +239,22 @@ export function createSpot(host) {
   }
   function arrive(seconds = SPOT.grace) {
     const p = host.player();
-    arrived = { x: p.x, z: p.z };
-    quiet = Math.max(quiet, time + seconds);
+    arrived = { x: p.x, z: p.z, until: Math.max(arrived?.until ?? 0, time + seconds) };
   }
+  // The grace of an arrival is fair both ways. Nobody is seen on the spot they were set down
+  // on (a door mat, a landing, where a save was loaded), however long they stand there, and
+  // nobody is seen in the first seconds while they are still beside it. But the seconds are
+  // for getting one's bearings, not for running: whoever has gone SPOT.clear metres from the
+  // spot has set out across the room and is seen like anybody. (A gym used to be run from
+  // its door to its leader inside the grace, past every trainer.)
   function open(blocked) {
     if (scene || blocked || time < quiet) return false;
     const p = host.player();
-    if (arrived && Math.hypot(p.x - arrived.x, p.z - arrived.z) < SAFE) return false;
-    arrived = null;
+    if (arrived) {
+      const gone = Math.hypot(p.x - arrived.x, p.z - arrived.z);
+      if (gone < SAFE || (time < arrived.until && gone < SPOT.clear)) return false;
+      arrived = null;
+    }
     return true;
   }
   return {
@@ -268,7 +277,7 @@ export function createSpot(host) {
         state = host.state();
       return {
         blocked,
-        quiet: +Math.max(0, quiet - time).toFixed(2),
+        quiet: +Math.max(0, quiet - time, arrived ? arrived.until - time : 0).toFixed(2),
         arrived: !!arrived,
         near: list()
           .map((w) => ({ w, d: Math.hypot(w.actor.x - p.x, w.actor.z - p.z) }))

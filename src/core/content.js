@@ -186,8 +186,14 @@ export const speciesNames = Object.freeze(Object.keys(SPECIES));
 // Compact route levels and merged Red/Blue/Yellow habitats: no link trade is needed for a version-exclusive species.
 // Families unavailable in Yellow, such as Weedle, Ekans and Meowth, join the field pools; trade evolutions use levels.
 // Shell fossils are expedition gifts; legends are stationary encounters. Oak hosts Yellow’s event-only Mew after the League.
-function biome(name, min, max, pool) {
-  return { name, min, max, pool };
+//
+// A habitat is who lives somewhere and at what level. The eleven below are the FAMILIES: who
+// lives in a kind of country. A road that the story reaches at another stage than its family
+// has a habitat of its own further down (`road`): the family's residents at the levels of that
+// stage (docs/BALANCE.md). `was` is the range a family had before the levels were fitted to
+// the stages: a wild fight saved then is still read back (src/core/save.js).
+function biome(name, min, max, pool, more) {
+  return { name, min, max, pool, ...more };
 }
 export const BIOMES = {
   route1: biome('Route 1', 2, 5, [
@@ -195,14 +201,14 @@ export const BIOMES = {
     ['Rattata', 39],
     ['Spearow', 9],
   ]),
-  route2: biome('Route 2', 5, 8, [
+  route2: biome('Route 2', 4, 7, [
     ['Mankey', 42],
     ['Nidoran♂', 16],
     ['Nidoran♀', 16],
     ['Pidgey', 16],
     ['Rattata', 10],
-  ]),
-  forest: biome('Viridian Forest', 5, 9, [
+  ], { was: [5, 8] }),
+  forest: biome('Viridian Forest', 4, 7, [
     ['Caterpie', 32],
     ['Pidgey', 16],
     ['Metapod', 16],
@@ -210,8 +216,9 @@ export const BIOMES = {
     ['Oddish', 12],
     ['Butterfree', 9],
     ['Paras', 8],
-  ]),
-  mountain: biome('Mt. Moon', 8, 13, [
+  ], { was: [5, 9] }),
+  // Route 3, the mountain and Route 4 each have their own levels below; this is the three.
+  mountain: biome('Mt. Moon', 6, 11, [
     ['Geodude', 32],
     ['Zubat', 26],
     ['Sandshrew', 18],
@@ -219,16 +226,17 @@ export const BIOMES = {
     ['Clefairy', 12],
     ['Jigglypuff', 9],
     ['Paras', 7],
-  ]),
-  cave: biome('Rock Tunnel', 12, 18, [
+  ], { was: [8, 13] }),
+  cave: biome('Rock Tunnel', 14, 18, [
     ['Diglett', 28],
     ['Geodude', 22],
     ['Zubat', 18],
     ['Machop', 14],
     ['Cubone', 11],
     ['Onix', 7],
-  ]),
-  coast: biome('Coastal routes', 12, 19, [
+  ], { was: [12, 18] }),
+  // The shores from Cerulean's cape (8) to the sea south of Pallet (25), road by road below.
+  coast: biome('Coastal routes', 8, 25, [
     ['Poliwag', 22],
     ['Tentacool', 21],
     ['Krabby', 17],
@@ -242,8 +250,9 @@ export const BIOMES = {
     ['Goldeen', 10],
     // The original hands a Jynx over in Cerulean. Met this early it still knows Lovely Kiss.
     ['Jynx', 2],
-  ]),
-  meadow: biome('Central meadows', 15, 21, [
+  ], { was: [12, 19] }),
+  // The grass roads from Nugget Bridge (8) to Cycling Road (21), road by road below.
+  meadow: biome('Central meadows', 8, 21, [
     ['Oddish', 16],
     ['Growlithe', 15],
     ['Bellsprout', 14],
@@ -259,8 +268,8 @@ export const BIOMES = {
     ['Drowzee', 9],
     ['Mr. Mime', 3],
     ['Ditto', 4],
-  ]),
-  marsh: biome('Safari marsh', 18, 25, [
+  ], { was: [15, 21] }),
+  marsh: biome('Safari marsh', 17, 21, [
     ['Venonat', 18],
     ['Rhyhorn', 17],
     ['Exeggcute', 16],
@@ -272,8 +281,8 @@ export const BIOMES = {
     ['Lickitung', 5],
     ['Chansey', 3],
     ['Kangaskhan', 4],
-  ]),
-  power: biome('Power Plant', 19, 26, [
+  ], { was: [18, 25] }),
+  power: biome('Power Plant', 19, 23, [
     ['Magnemite', 26],
     ['Voltorb', 22],
     ['Pikachu', 17],
@@ -283,8 +292,8 @@ export const BIOMES = {
     ['Jolteon', 3],
     ['Grimer', 8],
     ['Porygon', 3],
-  ]),
-  island: biome('Cinnabar shores', 23, 30, [
+  ], { was: [19, 26] }),
+  island: biome('Cinnabar shores', 19, 23, [
     ['Seel', 15],
     ['Ponyta', 14],
     ['Growlithe', 14],
@@ -297,7 +306,7 @@ export const BIOMES = {
     ['Vaporeon', 5],
     ['Flareon', 4],
     ['Magmar', 7],
-  ]),
+  ], { was: [23, 30] }),
   plateau: biome('Victory Road', 27, 34, [
     ['Graveler', 18],
     ['Machoke', 16],
@@ -311,6 +320,56 @@ export const BIOMES = {
     ['Aerodactyl', 3],
   ]),
 };
+// Below the level at which it would have evolved, a resident is the form it grew from.
+const earlier = Object.fromEntries(
+  roster.filter(([, , , , into]) => into).map(([name, , , at, into]) => [into, { species: name, at }]),
+);
+function residents(pool, max) {
+  const weights = new Map();
+  for (let [species, weight] of pool) {
+    while (earlier[species] && earlier[species].at > max) species = earlier[species].species;
+    weights.set(species, (weights.get(species) || 0) + weight);
+  }
+  return [...weights];
+}
+/**
+ * The roads with levels of their own: [habitat id, the road's name (an ID of the names
+ * catalog), the family that lives there, lowest level, highest level, and the country it looks
+ * like when that is not the family's]. The levels follow the
+ * stage of the story that reaches the road (src/story/stages.js): about the levels of the
+ * trainers who stand on it, and never above the strongest of the leader that stage leads to.
+ * The picture of the country (the ground, the fight's backdrop) is the road's own
+ * (src/atlas.js): Route 22 is meadow to look at and has the residents of Route 2.
+ */
+export const ROAD_HABITATS = Object.freeze([
+  ['route22', 'Route 22', 'route2', 3, 6, 'meadow'],
+  ['route3', 'Route 3', 'mountain', 6, 9],
+  ['moon', 'Mt. Moon', 'mountain', 7, 10, 'cave'],
+  ['route4', 'Route 4', 'mountain', 8, 11],
+  ['route24', 'Route 24', 'meadow', 8, 12],
+  ['route25', 'Route 25', 'coast', 8, 12],
+  ['route5', 'Route 5', 'meadow', 10, 14],
+  ['route6', 'Route 6', 'coast', 10, 14],
+  ['route11', 'Route 11', 'meadow', 11, 15],
+  ['route9', 'Route 9', 'power', 13, 17],
+  ['route10', 'Route 10', 'power', 13, 17],
+  ['route7', 'Route 7', 'meadow', 14, 18],
+  ['route8', 'Route 8', 'meadow', 14, 18],
+  ['route12', 'Route 12', 'coast', 17, 21],
+  ['route13', 'Route 13', 'coast', 17, 21],
+  ['route16', 'Route 16', 'meadow', 17, 21],
+  ['route17', 'Route 17', 'meadow', 17, 21],
+  ['route19', 'Route 19', 'coast', 19, 23],
+  ['route21', 'Route 21', 'coast', 21, 25],
+]);
+for (const [id, name, family, min, max, look = family] of ROAD_HABITATS)
+  BIOMES[id] = biome(name, min, max, residents(BIOMES[family].pool, max), { family, look });
+/** The family of a habitat: itself, unless it is a road's own (then the country it is part of). */
+export const habitatFamily = (id) => (Object.hasOwn(BIOMES, id) ? (BIOMES[id].family ?? id) : null);
+/** The country a habitat is in, for the backdrop of a fight there (one of the families). */
+export const habitatLook = (id) => (Object.hasOwn(BIOMES, id) ? (BIOMES[id].look ?? id) : null);
+/** The eleven families, for a list of where a species lives: [id, habitat]. */
+export const habitatFamilies = () => Object.entries(BIOMES).filter(([, field]) => !field.family);
 export const biomePools = Object.freeze(
   Object.fromEntries(
     Object.entries(BIOMES).map(([id, field]) => [

@@ -47,6 +47,7 @@
     "xpTitle": "XP",
     "xp": "Experience. When an opponent goes down, everyone who fought it earns XP. The step from level {{low}} costs {{lowCost}} XP, the step from level {{high}} costs {{highCost}}.",
     "xpWorth": "A wild level {{level}} is worth {{wild}} XP to a level {{level}}, a trainer’s is worth {{trainer}}. A stronger opponent pays up to ×{{most}}, a weaker one down to ×{{least}}. The fainted earn nothing. See also [[term.expShare]].",
+    "xpVouch": "Your badges vouch for a level: two above the strongest of the next Gym Leader, so {{first}} before the first badge and {{last}} with all eight. A $t(names:terms.sloppymon) above that level coasts and keeps {{rest}}% of the XP it earns. A Champion has no limit.",
     "ppTitle": "PP",
     "pp": "Power points: how many times a move can still be used. Each use costs 1, hit or miss. At 0 the move cannot be chosen until a [[term.center]] refills it. With every move at 0, all that is left is {{struggle}}.",
     "powerTitle": "Power",

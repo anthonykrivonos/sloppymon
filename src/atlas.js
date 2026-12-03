@@ -1,6 +1,7 @@
 // Kanto is one continuous metric space: north is -Z, east is +X.
 import * as townPlans from './towns.js';
 import { sleepers } from './core/lavender-sites.js';
+import { ROAD_HABITATS } from './core/content.js';
 import { copy } from './locales/world/index.js';
 const { plans } = townPlans,
   wayfarers = townPlans.wayfarers || [];
@@ -29,7 +30,17 @@ export const towns = [
   r: plans[id]?.r ?? (id === 'pallet' ? 19 : id === 'indigo' ? 18 : 21),
 }));
 export const townById = Object.fromEntries(towns.map((t) => [t.id, t]));
-const R = (name, biome, points, water = false) => ({ name, biome, points, water });
+// A road: its name, the country it runs through (`biome`: how the ground and a fight's
+// backdrop look) and who lives beside it (`habitat`: the rules' habitat, with the levels of
+// the road's own stage where it has them, src/core/content.js).
+const roadHabitat = Object.fromEntries(ROAD_HABITATS.map(([id, name]) => [name, id]));
+const R = (name, biome, points, water = false) => ({
+  name,
+  biome,
+  habitat: roadHabitat[name.split(' · ')[0]] ?? biome,
+  points,
+  water,
+});
 export const routes = [
   R('Route 1', 'route1', [
     [0, 96],
@@ -573,11 +584,90 @@ function landPath(x, z) {
   }
   return { d: Math.sqrt(min), route };
 }
+/**
+ * Where a town ends on a road that leaves it, in metres along the road from the town's centre.
+ * A town's level ground (`r`) is wide and the roads are short: without a gate, Route 5 read as
+ * Cerulean for its north half and as Saffron for its south half, and was Route 5 for seven
+ * metres between them. Past a gate the bed of the road (GATE_BED metres to each side of its
+ * line) is the road: its name on the place board, its stage, its trainers' fights. Beside
+ * the bed the ground is still the town's, and so is every building of the town. Each gate
+ * stands between the last thing of the town on that road (a door, a guard, a townsperson)
+ * and the first thing of the road (a trainer, the Day Care, an Underground Path house):
+ * tests/atlas.test.js holds each one to that.
+ */
+export const GATES = Object.freeze({
+  pewter: { 'Viridian Forest': 20 },
+  cerulean: { 'Route 4': 25.5, 'Route 24 · Nugget Bridge': 13.5, 'Route 5': 20 },
+  // The four gate houses of the original: the city is what is inside its guards.
+  saffron: { 'Route 5': 22, 'Route 6': 19, 'Route 7': 25, 'Route 8': 26 },
+  lavender: { 'Route 8': 23, 'Route 10': 15.5, 'Route 12 · Silence Bridge': 16 },
+  fuchsia: { 'Route 15': 25.5, 'Route 18': 13, 'Route 19': 12.9 },
+  cinnabar: { 'Route 20 · Seafoam': 14, 'Route 21': 14.6 },
+  indigo: { 'Victory Road': 9.5 },
+});
+export const GATE_BED = 7,
+  // A sea road has no bed: the swimmers off a town's beach are a little further out.
+  GATE_BED_SEA = 12;
+const gatesOf = Object.fromEntries(
+  towns.map((t) => [
+    t.id,
+    Object.entries(GATES[t.id] || {}).map(([name, gate]) => {
+      const route = routes.find((r) => r.name === name),
+        from = route.points[0][0] === t.x && route.points[0][1] === t.z,
+        points = from ? route.points : [...route.points].reverse();
+      if (!from && !(points[0][0] === t.x && points[0][1] === t.z)) throw new Error(`${name} does not leave ${t.id}`);
+      return { route, gate, points };
+    }),
+  ]),
+);
+// The road a point inside a town's level ground belongs to, when it is on the bed of one
+// past that road's gate; null when it is the town's.
+function pastGate(town, x, z) {
+  let found = null,
+    nearest = Infinity;
+  for (const { route, gate, points } of gatesOf[town.id]) {
+    // Where on the road the point is nearest to it: how far along, and how far to the side.
+    let along = 0,
+      near = Infinity,
+      at = 0;
+    for (let j = 1; j < points.length && along <= town.r + 12; j++) {
+      const [ax, az] = points[j - 1],
+        [bx, bz] = points[j],
+        dx = bx - ax,
+        dz = bz - az,
+        l = Math.hypot(dx, dz),
+        t = clamp(((x - ax) * dx + (z - az) * dz) / (l * l)),
+        off = Math.hypot(x - ax - t * dx, z - az - t * dz);
+      if (off < near) {
+        near = off;
+        at = along + t * l;
+      }
+      along += l;
+    }
+    // Of two roads that leave by the same shore, the nearer one.
+    if (at > gate && near <= (route.water ? GATE_BED_SEA : GATE_BED) && near < nearest) {
+      found = route;
+      nearest = near;
+    }
+  }
+  return found;
+}
+/** The doorstep of a town's own building is the town, whatever road passes it: the ground
+ * within this many metres of its door. (The Day Care and the Underground Path houses are of
+ * their roads.) */
+export const DOORSTEP = 3;
+const ofTheRoad = (b) => b.look === 'underground' || b.id === 'day-care';
+function doorstep(town, x, z) {
+  for (const b of buildings)
+    if (b.town === town.id && !ofTheRoad(b) && Math.hypot(x - b.door.x, z - b.door.z) < DOORSTEP) return true;
+  return false;
+}
 export function placeAt(x, z) {
-  const { town, d } = townInfo(x, z);
-  if (d < town.r)
-    return { id: town.id, name: town.name, subtitle: town.subtitle, biome: null, town };
-  let { route, d: off } = pathInfo(x, z, true);
+  const { town, d } = townInfo(x, z),
+    gated = d < town.r && !doorstep(town, x, z) ? pastGate(town, x, z) : null;
+  if (d < town.r && !gated)
+    return { id: town.id, name: town.name, subtitle: town.subtitle, biome: null, habitat: null, town };
+  let { route, d: off } = gated ? { route: gated, d: 0 } : pathInfo(x, z, true);
   // A sea route begins in a town (Route 21 in Pallet). The dry ground beside that town is not
   // the sea: it belongs to the road that leaves the same town, when one is about as near.
   // (An island of a sea route has no road near it and keeps the sea route's name.)
@@ -597,6 +687,7 @@ export function placeAt(x, z) {
           ? copy('atlas.forestSubtitle')
           : copy('atlas.trailSubtitle'),
     biome: r.biome,
+    habitat: r.habitat,
     town: null,
   };
 }
@@ -666,6 +757,10 @@ function npc(id, name, role, x, z, rot = 0, text = null, species, fight) {
     text,
     ...(species ? { species } : {}),
     ...(fight?.team ? { team: fight.team, payout: fight.payout, after: fight.after } : {}),
+    // The line of somebody whose team the rules keep (a story's roadside trainer): said when
+    // they have walked up, and before the fight when they are spoken to. (`text` would be all
+    // they ever said: a person with text and no team only talks.)
+    ...(fight?.challenge ? { challenge: fight.challenge } : {}),
   });
 }
 function prop(kind, x, z, scale = 1, rot = 0, label, text) {
@@ -753,9 +848,9 @@ npc('route12-fisherman', 'Fisherman', 'fisher', 203.5, 49.5, -1.6, copy('locals.
 npc('plant-researcher', 'Researcher', 'scientist', 194, -69, -1.89, copy('locals.plantResearcher'));
 npc('route23-guard', 'Gate guard', 'guard', -75, 18.8, 1.7, copy('locals.route23Guard'));
 npc('blue-route22', 'Blue', 'blue', -41, 41.5, 0.8);
-npc('trainer-bugcatcher', 'Bug Catcher', 'bugcatcher', -7.3, -30.8, 1.1);
-npc('trainer-hiker', 'Mountain trainer', 'hiker', 86, -79.4, -1.8);
-npc('trainer-swimmer', 'Swimmer', 'lass', 72.5, 141, 2.7);
+npc('trainer-bugcatcher', 'Bug Catcher', 'bugcatcher', -7.3, -30.8, 1.1, null, null, { challenge: copy('towns.roadsideBugcatcher') });
+npc('trainer-hiker', 'Mountain trainer', 'hiker', 86, -79.4, -1.8, null, null, { challenge: copy('towns.roadsideHiker') });
+npc('trainer-swimmer', 'Swimmer', 'lass', 72.5, 141, 2.7, null, null, { challenge: copy('towns.roadsideSwimmer') });
 for (const b of buildings) {
   if (['home', 'rival', 'cottage'].includes(b.kind)) {
     // On Route 5 the station's lane approaches from the west. Put its mail drop on

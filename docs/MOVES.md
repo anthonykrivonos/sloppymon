@@ -59,15 +59,77 @@ the Champion.
 
 ### Four moves
 
-There is no "forget which move?" prompt. When a SloppyMon with four moves learns a fifth, the one it
-learned earliest makes room, as in the original's Day Care, **except that its strongest attack is
-never the one given up**. The same rule builds the moves of every wild SloppyMon and every
-trainer's, so one caught is exactly like one raised. (The original gives a wild one plainly its
-last four, which leaves some with no attack at all.)
+**A party member that knows four moves and meets a fifth asks its trainer**, as in the original
+(the next section). Everybody else has the automatic rule: every wild SloppyMon, every
+trainer's, and a guest of the Day Care. There the move it learned earliest makes room, as in the
+original's Day Care, **except that its strongest attack is never the one given up**. A wild one
+is built by that rule from its species' list, so one caught knows what one raised without a
+single answer would know. (The original gives a wild one plainly its last four, which leaves
+some with no attack at all.)
 
 "Strongest" is one figure a move: power times accuracy, half again for the user's own type, with
 plain allowances for moves that strike several times, take two turns or knock their user out
 (`attackWorth` in `src/core/moves.js`).
+
+### "Forget which move?"
+
+Found by playing the game through: a Geodude gave up Rock Throw for Explosion and was left with
+one attack that does not knock it out; the partner lost Thunder Wave and Quick Attack without a
+word. Now the player chooses.
+
+| Part | File |
+| --- | --- |
+| What waits, and the answer | `src/core/state.js` (`grantXp` with `choose`, `pendingMove`, `settleMove`, `mon.learning`) |
+| The question on screen | `src/ui/learn-prompt.js`, drawn by `src/interface.js` (`service`) |
+| When it is asked | `src/main.js` (`learn`, `idle`) |
+| The words | `src/locales/battle/copy.en.json`, group `learnPrompt` |
+
+**The rule.** When a party member earns a level in a fight (it fought, or it shared the
+experience) and the level, or the evolution it brings, has a move for it:
+
+- with fewer than four moves it learns the move at once, as before;
+- with four it learns nothing and forgets nothing. The move **waits** (`learning`, a list on
+  that party member, oldest first, at most eight), and the fight's report says
+  "{name} wants to learn {move}."
+
+**The question** is asked when nothing else has the screen: after the fight's report has been
+read, after the evolution's scene and its report, and after a reload. One move at a time, for
+the party from the front, in the order the moves were met:
+
+1. "{name} wants to learn {move}. But {name} already knows four moves. Forget one to make room
+   for {move}?" **Yes** / **No**. Under it, what the new move is: its type, power, accuracy
+   and PP from the move table.
+2. **Yes**: "Which move should {name} forget?" The four moves with their PP, and **Cancel**.
+   A move: "1, 2 and... Poof! {name} forgot {old}. And... {name} learned {move}!" The new move
+   takes the old one's place in the list with all its PP; the other three keep theirs.
+3. **No**, or **Cancel** (or Back) at the list: "Stop learning {move}?" **Yes** / **No**.
+   **Yes**: "{name} did not learn {move}." It is not offered again. **No**: back to 1.
+
+Each answer is saved at once. Continue goes on to the next move that waits, or back to the game.
+
+**How it is drawn.** It has no window of its own: the question is the interface's text window
+and its rows are the interface's choice window (`ui.service`), as at a Center's counter. So it
+answers to keys (the cursor and Confirm; Back is No, and at the list it is Cancel), to a tap
+on a row, and to a pad (A). The rows wait for the question to be printed; what happened is
+typed like speech and can be hurried, never skipped. While it is open nothing else the game is
+sent reaches the field, and if anything takes the text window away it is put back. With Hints on,
+each of the four moves has its card. `tests/menu-system.test.js` walks its five windows with
+every other surface, and `/menus?show=move%20prompt` on the QA server shows them: nothing is
+painted off the system at 1348 x 890, 390 x 844 or 844 x 390, and the five rows of the list stand
+clear of the text window at each (`docs/screens/move-prompt-desktop.jpg`, `-phone.jpg`,
+`-landscape.jpg`).
+
+**In a save.** `learning` is a new optional field of a party member (a list of move IDs), in
+the same save version. A save without it loads as it did. A save with it reads back byte for
+byte, in the field and in the middle of a fight, so closing the game on the question loses
+nothing: the question is asked again when the journey is continued. Unknown moves and repeats
+in it are dropped on loading. A party member put in storage keeps what waits and is asked when
+it is back in the party. An answer is refused during a fight.
+
+`tests/learn-prompt.test.js` holds the rule at cases worked out from the learn lists (Pikachu at
+10, Mankey that evolves at 26 and wants Rage, Abra that becomes a Kadabra with two moves
+waiting, a Geodude that gains two levels, the bench), the save, and the question by taps, by
+keys and by a pad in the real interface.
 
 ### Evolving
 
@@ -229,27 +291,18 @@ behind: a mimicked move and a copied form go back.
 
 ## Balance
 
-`tests/core-campaign.test.js` plays the whole campaign from a seed with real commands: the rival,
-catches, eight gyms, the League. Before and after, over the same 10 seeds:
+How fast a team grows and how strong the wild places are is docs/BALANCE.md: experience was
+retuned on 4 December (a knock-out pays less, badges vouch for a level, the bench earns half,
+every road has the wild levels of its stage), with the tables before and after.
 
-| | Practice fights | Retries | Team at the end |
-| --- | --- | --- | --- |
-| Before | 9 to 11 | 0 or 1 | levels 46 to 50 |
-| After | 9 to 11 | 0 or 1 | levels 44 to 51 |
-
-The two seeds the test pins: 1947 took 9 practice fights and no retry before and after; 721 took
-11 and one retry before, 9 and none after. The only fight ever retried is the opening duel with
-the rival (2 of the 10 seeds before, 3 after); every gym and every member of the League fell at the
-first attempt in every run, before and after. No trainer's team or level was changed. One thing in
-the pilot was: it does not choose a disabled move, which the move list greys out.
-
-The opening duel in Oak's lab is closer than it was: the partner's Thunder Shock and Eevee's Tackle
-are the original's now. Losing it is allowed, as in the original.
+When the 165 moves came in (before that retuning), `tests/core-campaign.test.js` played a
+journey that fought only the leaders: 9 to 11 practice fights and 0 or 1 retries before and
+after the moves, team at the end 46 to 50 before and 44 to 51 after. The opening duel in Oak's
+lab is closer than it was then: the partner's Thunder Shock and Eevee's Tackle are the
+original's. Losing it is allowed, as in the original.
 
 ## Not done
 
-- **No "forget which move?" prompt.** The fifth move is learned by the rule above. A prompt needs a
-  menu surface of its own and a pending state on the monster.
 - **Fly and Dig are not drawn out of reach.** The gathering turn plays the move's score held at the
   user's side; the model stays on its spot until the strike.
 - **No machines as items.** The seventeen machine moves are learned by level.

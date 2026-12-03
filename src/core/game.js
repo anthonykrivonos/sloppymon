@@ -35,7 +35,11 @@ import { copy } from '../locales/story/index.js';
 export {
   BADGES,
   BIOMES,
+  ROAD_HABITATS,
   biomePools,
+  habitatFamilies,
+  habitatFamily,
+  habitatLook,
   GYMS,
   LEAGUE,
   LEGENDARIES,
@@ -61,12 +65,15 @@ export {
   deposit,
   swapBox,
   swapBox as swapStorage,
+  pendingMove,
+  settleMove,
   switchLead,
   typeEffectiveness,
   usePotion,
   xpForNext,
 } from './state.js';
 export { battleAction, catchChance, encounter, estimateDamage, fieldLevel, xpFor } from './battle.js';
+export { BENCH_SHARE, vouchFactor, vouchedLevel } from './battle.js';
 export { wildPreview } from './battle.js';
 export {
   EV_MAX,

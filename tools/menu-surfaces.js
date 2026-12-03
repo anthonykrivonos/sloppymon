@@ -8,6 +8,7 @@ import { BADGES } from '../src/core/content.js';
 import { temperaments } from '../src/core/temperament.js';
 import { pages } from '../src/ui/pages.js';
 import { approachFacts } from '../src/approach.js';
+import { learnPrompt } from '../src/ui/learn-prompt.js';
 
 /** A Champion's journey with something on every page: a full party, a box, a guest, records. */
 export function reviewJourney() {
@@ -179,6 +180,37 @@ export function menuSurfaces(env) {
         },
         hide: () => ui.service(null),
       },
+      // "Forget which move?" (src/ui/learn-prompt.js), each of its four windows, asked by the
+      // game's own module about a partner that knows four moves and has met a fifth.
+      ...[
+        ['the question', []],
+        ['which of the four', ['yes']],
+        ['stop learning', ['no']],
+        ['learned', ['yes', 'forget:0']],
+        ['not learned', ['no', 'yes']],
+      ].map(([what, answers]) => {
+        let asking = null;
+        return {
+          name: 'move prompt: ' + what,
+          async show() {
+            field();
+            const game = structuredClone(state);
+            game.battle = null;
+            game.party[0].learning = ['Slam'];
+            asking = learnPrompt({ ui: () => ui, game: () => game });
+            asking.open();
+            for (const id of answers) {
+              await env.wait(4000);
+              tap(`.pk-talk [data-fu="service"][data-val="${id}"]`);
+            }
+            await env.wait(4000);
+          },
+          hide() {
+            asking?.reset();
+            ui.service(null);
+          },
+        };
+      }),
     ];
   if (env.opening)
     list.push({

@@ -227,6 +227,11 @@ const GLOSSARY = {
           most: fig(xp.most),
           least: fig(xp.least),
         }),
+        copy('glossary.xpVouch', {
+          first: fig(xp.vouchFirst),
+          last: fig(xp.vouchLast),
+          rest: fig(xp.vouchRest),
+        }),
       ];
     },
   ),

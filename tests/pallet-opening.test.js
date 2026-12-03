@@ -90,6 +90,7 @@ describe('English Yellow Pallet scene graph / compatibility boundary', () => {
       expect(g.party[0].hp).toBe(g.party[0].maxHp);
       expect(g.party.length).toBe(1);
       if (won) {
+        // One win over a level 5 is one level: 20 + 2.3 x 5 = 31.5, and level 5 costs 32.
         expect(g.party[0].level).toBe(6);
         expect(g.party[0].moves.map((m) => m.name)).toContain('Tail Whip');
       }

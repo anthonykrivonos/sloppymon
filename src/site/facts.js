@@ -2,7 +2,7 @@
 // rules (src/core/content.js), the register (src/ui/register.js), the map (src/atlas.js) and
 // the catalogs. IDs stay IDs here; a name is looked up when it is shown, so a page follows a
 // rename. Nothing in the game imports this folder; it is not in the bundle.
-import { BIOMES, GYMS, LEAGUE, LEGEND_BY_SPECIES, MOVES, SPECIES, gymPlace } from '../core/content.js';
+import { BIOMES, GYMS, LEAGUE, LEGEND_BY_SPECIES, MOVES, SPECIES, gymPlace, habitatFamilies } from '../core/content.js';
 import { register } from '../ui/register.js';
 import { towns as atlasTowns, townLore } from '../atlas.js';
 
@@ -42,7 +42,7 @@ const learned = (species) =>
     .map(({ name, level }) => ({ id: name, level }))
     .sort((a, b) => a.level - b.level || moveIds.indexOf(a.id) - moveIds.indexOf(b.id));
 const habitatsOf = (id) =>
-  Object.entries(BIOMES)
+  habitatFamilies()
     .filter(([, field]) => field.pool.some(([name]) => name === id))
     .map(([biome, field]) => {
       const total = field.pool.reduce((sum, [, weight]) => sum + weight, 0),
@@ -120,7 +120,7 @@ export const towns = atlasTowns.map((town) => ({
   gym: gyms.find((gym) => gym.town === town.id) ?? null,
 }));
 /** The fields with wild SloppyMon, in the order the road reaches them. */
-export const fields = Object.entries(BIOMES).map(([id, field]) => ({
+export const fields = habitatFamilies().map(([id, field]) => ({
   id,
   anchor: `field-${id}`,
   place: field.name,

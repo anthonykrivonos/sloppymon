@@ -178,7 +178,7 @@ export function trailResidents() {
   add('Caterpie', 'forest', 1.1, -12.6, 'Timid');
   add('Mankey', 'route2', -27, 36.4, 'Calm');
   for (const r of routes) {
-    const field = BIOMES[r.biome];
+    const field = BIOMES[r.habitat];
     if (!field) continue;
     for (let j = 1; j < r.points.length; j++) {
       const a = r.points[j - 1],
@@ -194,7 +194,7 @@ export function trailResidents() {
       const pool = field.pool || [];
       const species = pool[Math.floor(rs() * pool.length)]?.[0] || 'Pidgey';
       if (shore(x, z) < 0 && !r.water && r.biome !== 'coast') continue;
-      add(species, r.biome, x, z);
+      add(species, r.habitat, x, z);
     }
   }
   return out;

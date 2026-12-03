@@ -1,4 +1,4 @@
-import { BIOMES, GYMS, SPECIES } from '../core/content.js';
+import { GYMS, SPECIES, habitatFamilies } from '../core/content.js';
 import { POTION_HEAL } from '../core/state.js';
 import { knownTemperament } from '../core/temperament.js';
 import { register, recordFor } from './register.js';
@@ -108,10 +108,11 @@ export function partyPage(state, local) {
         : '';
   return `<div class="pk-party-stage"><div class="pk-party-grid" data-cols="2"${submenu ? ' inert' : ''}>${plates}</div>${submenu}</div><div class="pk-party-tail"${submenu ? ' inert' : ''}><strong>${esc(copy('roster.chooseMon'))}</strong><div>${inspect(m.species)}${btn('sub', `${icon('box')} ${esc(term('pc'))}`, 'box', { cls: 'pk-chip', title: copy('roster.openStorage') })}</div></div>`;
 }
+// The kinds of country a species lives in: the families, not each road of one.
 const habitatOf = (name) =>
-  Object.values(BIOMES)
-    .filter((b) => b.pool?.some(([n, w]) => n === name && w > 0))
-    .map((b) => placeName(b.name));
+  habitatFamilies()
+    .filter(([, b]) => b.pool?.some(([n, w]) => n === name && w > 0))
+    .map(([, b]) => placeName(b.name));
 export function dexPage(state, local) {
   const seen = new Set(state.dex?.seen || []),
     owned = new Set([

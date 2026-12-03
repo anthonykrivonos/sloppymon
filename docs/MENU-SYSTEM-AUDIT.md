@@ -59,6 +59,7 @@ Before step 5 no key, pad button or tap does anything; Cancel never does. A page
 | Title menu, replace-save page | `interface.js` | On | None |
 | Trainer card, Save, Options, key legend, Credits, Notices, Notes | `ui/pages.js`, `ui/roster.js` | On | None |
 | Speech, counter service, choice window | `interface.js`, `center/visit.js` | On | None |
+| "Forget which move?" (docs/MOVES.md): the question, the list of four, stop learning, learned, not learned | `ui/learn-prompt.js`, drawn by `interface.js` (`service`) | On | None |
 | Place board, notice, field prompt, MENU button, photo button | `interface.js` | On | None |
 | Touch pad | `interface.js`, `ui/stream-button.js` | On; round A, B, P and stick as on the handheld | None |
 | Start-up failure notice, no-JavaScript notice | `main.js`, `boot.css` | On: double-bordered paper box, PocketInk, ▶ on its one button, four shades | None. It lives in `#boot` because the interface may not exist when the game fails to start |
@@ -105,7 +106,7 @@ No other wording changed. "Next evolution", "Return to report", "Look at the gra
 
 `tests/menu-system.test.js`:
 
-1. **Where things are.** Walks every surface (`tools/menu-surfaces.js`: title, replace-save, field, approach card, photo mode, Start menu, all 15 pages and 8 of their sections, the fight's four menus and a turn being told, speech, a counter, Oak's scene, an evolution, the entrance, the model viewer) in the test document. After each: the page is `#world`, `#interface`, `#boot` and nothing else; no element with words or a control is outside `#interface.gb-ui` except the canvas, the boot notice and scripts; there is no `<dialog>`; the interface is not inert or hidden. It also proves it can see a stray window.
+1. **Where things are.** Walks every surface (`tools/menu-surfaces.js`: title, replace-save, field, approach card, photo mode, Start menu, all 15 pages and 8 of their sections, the fight's four menus and a turn being told, speech, a counter, the five windows of "forget which move?", Oak's scene, an evolution, the entrance, the model viewer) in the test document. After each: the page is `#world`, `#interface`, `#boot` and nothing else; no element with words or a control is outside `#interface.gb-ui` except the canvas, the boot notice and scripts; there is no `<dialog>`; the interface is not inert or hidden. It also proves it can see a stray window.
 2. **How modules mount.** No source file creates a `<dialog>`, calls `showModal`, or appends to `document.body`, to a parent of the interface or to `#game`. `index.html` holds exactly the three elements. Lettering written into markup names the system's faces.
 3. **How things look.** `tools/menu-style-scan.js` reads every style sheet of the game (not the public site's) and lists each font beside the two faces, each non-zero corner, each soft shadow and each colour beside the four shades. The result must equal the baseline plus the named exceptions, each of which has a reason and must be in use.
 

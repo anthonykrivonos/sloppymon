@@ -17,6 +17,7 @@ import {
   switchLead,
   battleAction,
   encounter,
+  BADGES,
 } from '../src/core/game.js';
 import { careFee, CARE_MAX } from '../src/core/daycare.js';
 import { grantXp } from '../src/core/state.js';
@@ -25,6 +26,8 @@ import * as N from '../src/locales/names/index.js';
 const reload = (s) => deserialize(serialize(s));
 const options = () => {
   const s = createGame();
+  s.badges = BADGES.slice(0, 1); // one badge vouches for level 12 (tests/balance.test.js)
+  s.flags.dex = true; // as anybody with a badge has
   joinParty(s, createMonster('Pidgey', 10));
   return s;
 };

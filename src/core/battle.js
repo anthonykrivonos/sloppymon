@@ -19,6 +19,9 @@ import {
   clamp,
   createMonster,
   grantXp,
+  setLearning,
+  vouchFactor,
+  vouchedLevel,
   joinParty,
   message,
   moveSlot,
@@ -1034,31 +1037,51 @@ function wear(ctx) {
     lines.push(copy('battle.seedSapped', { species: nameOf(actor), amount: lost }));
   }
 }
+/** The share of a fight's experience and EVs that a healthy party member earns for sitting it out. */
+export const BENCH_SHARE = 0.5;
 /**
  * The experience one party member of level `level` gets for an opponent of level `foeLevel`
  * that goes down: a wild one or a trainer's, to one that fought (`share` 1) or one that shares.
+ * An opponent above it is worth more, up to half again; one below it less, by the square of
+ * how far below, down to a fifth. `cap` is the level the player's badges vouch for.
  */
-export function xpFor(foeLevel, level, { trainer = false, share = 1 } = {}) {
-  const base = trainer ? 10 + 5 * foeLevel : 6 + 4 * foeLevel;
-  return Math.max(1, Math.round(base * share * clamp((foeLevel + 4) / (level + 4), 0.3, 1.8)));
+export { vouchFactor, vouchedLevel };
+export function xpFor(foeLevel, level, { trainer = false, share = 1, cap = 100 } = {}) {
+  // A level costs 12 + 4 x the level, as it always did. An opponent of the same level pays a
+  // whole level at 5 (the first win in the laboratory), about two thirds of one at 15 and
+  // about three fifths at 30 when it is a trainer's, and about three quarters of that when
+  // it is wild (docs/BALANCE.md).
+  const base = trainer ? 20 + 2.3 * foeLevel : 14 + 1.9 * foeLevel,
+    gap = (foeLevel + 4) / (level + 4),
+    worth = gap >= 1 ? Math.min(1.5, gap) : Math.max(0.2, gap * gap);
+  return Math.max(1, Math.round(base * share * worth * vouchFactor(level, cap)));
 }
 function awardXp(state, b, lines, expShare) {
+  const cap = vouchedLevel(state);
   state.party.forEach((mon, i) => {
     if (!mon.hp || mon.level >= 100) return;
     const participated = b.participants.includes(i);
     if (!participated && !expShare) return;
-    const xp = xpFor(b.enemy.level, mon.level, {
-      trainer: !!b.trainer,
-      share: participated ? 1 : 0.7,
-    });
-    if (i === b.active) lines.push(copy('battle.gainedXp', { species: nameOf(mon), amount: xp }));
+    const share = participated ? 1 : BENCH_SHARE,
+      xp = xpFor(b.enemy.level, mon.level, { trainer: !!b.trainer, share, cap });
+    if (i === b.active)
+      lines.push(
+        mon.level > cap
+          ? copy('battle.gainedXpCoasting', { species: nameOf(mon), amount: xp })
+          : copy('battle.gainedXp', { species: nameOf(mon), amount: xp }),
+      );
     // Whoever earns experience for it earns its EVs, in the same share, before the level is
     // counted: a level gained from this opponent already has them.
-    gainEvs(mon, b.enemy.species, participated ? 1 : 0.7);
+    gainEvs(mon, b.enemy.species, share);
+    // A party member that would learn a fifth move waits for its trainer's answer.
     grantXp(state, mon, xp, lines, {
+      choose: true,
+      vouched: cap,
       onEvolution: (from, to, level) =>
         notes.get(lines).evolutions.push({ slot: i, from, to, level }),
     });
+    // What it waits to learn is written last, after the EVs this opponent gave.
+    if (mon.learning) setLearning(mon, mon.learning);
   });
 }
 function victory(state, b, lines) {

@@ -1,4 +1,4 @@
-import { LEGENDARIES, MOVES, SPECIES } from './content.js';
+import { GYMS, LEAGUE, LEGENDARIES, MOVES, SPECIES } from './content.js';
 import { learnMove } from './moves.js';
 import { learnedAt, learnedOnEvolving, movesAt } from './learnsets.js';
 import { hideoutFlags } from './hideout.js';
@@ -12,6 +12,7 @@ export const PARTY_LIMIT = 6;
 export const POTION_HEAL = 30;
 export const SPAWN = Object.freeze({ x: 0, z: 99 });
 export const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+/** What the step from `level` to the next costs in experience. */
 export const xpForNext = (level) => (level >= 100 ? 0 : 12 + 4 * level);
 export const message = (text, extra = {}) => ({ text, ...extra });
 export function unit(rng) {
@@ -180,17 +181,99 @@ export function blackout(state) {
   rest(state);
   return fee ? copy('state.blackoutFee', { fee }) : copy('state.blackout');
 }
-/** XP is progress toward the next level, not lifetime XP. The traveling team shares battle experience. */
+/** How far past the next leader's strongest the player's badges vouch for a level. */
+export const VOUCH_MARGIN = 2;
+/** What a creature above the vouched level keeps of the experience it earns: 3 percent. */
+export const VOUCH_REST = 0.03;
+/**
+ * The level the player's badges vouch for: two above the strongest of the next leader, with
+ * all eight badges two above the strongest of the Champion, and no limit for a Champion. A
+ * party member above it keeps 3 percent of its experience (`vouchFactor`), so the story's
+ * own opponents cannot carry a team far past the gym it is on its way to (docs/BALANCE.md).
+ */
+export function vouchedLevel(state) {
+  if (state?.flags?.champion) return 100;
+  const next = GYMS[Math.min(GYMS.length, state?.badges?.length || 0)] ?? LEAGUE.at(-1);
+  return Math.min(100, Math.max(...next.team.map(([, level]) => level)) + VOUCH_MARGIN);
+}
+/** What is left of a gain for a creature of `level` when the badges vouch for `cap`. */
+export const vouchFactor = (level, cap = 100) => (level > cap ? VOUCH_REST : 1);
+/** How many moves may wait for an answer at once (docs/MOVES.md, Four moves). */
+export const LEARNING_LIMIT = 8;
+/** Keeps the moves a creature is waiting to learn as the last thing written of it, so that a
+ * save reads back as it was written; none waiting, no field. */
+export function setLearning(mon, list) {
+  delete mon.learning;
+  if (list?.length) mon.learning = list.slice(0, LEARNING_LIMIT);
+}
+/**
+ * The first party member that knows four moves and is waiting to learn another, with the
+ * move: { index, mon, move }, or null. Its trainer answers with `settleMove`.
+ */
+export function pendingMove(state) {
+  for (let index = 0; index < (state?.party?.length || 0); index++) {
+    const mon = state.party[index],
+      move = Array.isArray(mon?.learning) ? mon.learning[0] : null;
+    if (move) return { index, mon, move };
+  }
+  return null;
+}
+/**
+ * The answer to "forget which move?" for the party member at `index`: `forget` is the place
+ * (0 to 3) of the move that makes room, or null to give the new move up. One move at a time,
+ * in the order they were met. Never during a fight: the report after it asks.
+ */
+export function settleMove(state, index, forget = null) {
+  const mon = Number.isInteger(index) ? state.party[index] : null,
+    move = Array.isArray(mon?.learning) ? mon.learning[0] : null;
+  if (!move) return message(copy('state.noMoveWaiting'));
+  if (state.battle) return message(copy('state.moveAfterFight'));
+  const species = speciesName(mon.species),
+    rest = mon.learning.slice(1);
+  // Nothing to choose: it has learned the move since, or has room for it after all.
+  if (mon.moves.some((m) => m.name === move)) {
+    setLearning(mon, rest);
+    return message(copy('state.learned', { species, moves: moveName(move) }), { ok: true, learned: move, forgot: null });
+  }
+  if (mon.moves.length < 4) {
+    mon.moves.push(moveSlot(move));
+    setLearning(mon, rest);
+    return message(copy('state.learned', { species, moves: moveName(move) }), { ok: true, learned: move, forgot: null });
+  }
+  if (forget === null) {
+    setLearning(mon, rest);
+    return message(copy('state.gaveUpMove', { species, move: moveName(move) }), { ok: true, learned: null, forgot: null });
+  }
+  if (!Number.isInteger(forget) || !mon.moves[forget]) return message(copy('state.chooseMoveToForget'));
+  const old = mon.moves[forget].name;
+  mon.moves[forget] = moveSlot(move);
+  setLearning(mon, rest);
+  return message(copy('state.learnedOver', { species, move: moveName(move), old: moveName(old) }), {
+    ok: true,
+    learned: move,
+    forgot: old,
+  });
+}
+/**
+ * XP is progress toward the next level, not lifetime XP. The traveling team shares battle
+ * experience. With `choose` (a party member in a fight) a move met with four already known is
+ * not learned over another: it waits in `mon.learning` for its trainer's answer (`settleMove`).
+ * Without it (the Day Care, and how every wild and trainer's creature is made) the rule of
+ * src/core/moves.js makes room.
+ */
 export function grantXp(
   state,
   mon,
   amount,
   lines,
-  { evolve = true, maxLevel = 100, onEvolution } = {},
+  { evolve = true, maxLevel = 100, onEvolution, choose = false, vouched = 100 } = {},
 ) {
   if (mon.level >= maxLevel) return;
   mon.xp += Math.max(0, Math.trunc(amount));
   let leveled = false;
+  // What was earned at or below the vouched level was earned in full. The part of it that
+  // is left over on the level above is cut like anything earned there.
+  const full = mon.level <= vouched;
   while (mon.level < maxLevel && mon.xp >= xpForNext(mon.level)) {
     mon.xp -= xpForNext(mon.level);
     const old = mon.species,
@@ -210,11 +293,21 @@ export function grantXp(
     // level; evolving teaches what the new form would otherwise have missed. With four moves
     // known the earliest makes room, never the strongest attack (src/core/moves.js).
     let known = oldMoves.map((m) => m.name);
-    const told = [];
+    const told = [],
+      waiting = Array.isArray(mon.learning) ? [...mon.learning] : [],
+      asked = [];
     for (const name of [
       ...learnedAt(old, grown.level),
       ...(old !== next ? learnedOnEvolving(old, next, grown.level) : []),
     ]) {
+      if (choose && known.length >= 4) {
+        // Its trainer chooses what makes room, or that nothing does.
+        if (!known.includes(name) && !waiting.includes(name)) {
+          waiting.push(name);
+          asked.push(name);
+        }
+        continue;
+      }
       const after = learnMove(known, name, grown.types);
       if (after === known) continue;
       told.push({ name, forgot: known.find((m) => !after.includes(m)) ?? null });
@@ -228,6 +321,8 @@ export function grantXp(
       status: mon.status,
       sleepTurns: mon.sleepTurns,
     });
+    if (choose) setLearning(mon, waiting);
+    if (full && mon.level === vouched + 1) mon.xp = Math.floor(mon.xp * vouchFactor(mon.level, vouched));
     if (old !== next) {
       record(state.dex, next, true);
       lines.push(copy('state.evolved', { from: speciesName(old), to: speciesName(next) }));
@@ -253,6 +348,9 @@ export function grantXp(
           old: moveName(t.forgot),
         }),
       );
+    for (const name of asked.slice(0, LEARNING_LIMIT))
+      if (mon.learning?.includes(name))
+        lines.push(copy('state.wantsToLearn', { species: speciesName(next), move: moveName(name) }));
     leveled = true;
   }
   if (leveled)

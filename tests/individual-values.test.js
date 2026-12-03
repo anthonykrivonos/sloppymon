@@ -33,6 +33,7 @@ import {
   walkDayCare,
   wildIvs,
   wildPreview,
+  BADGES,
 } from '../src/core/game.js';
 import { startBattle, startTrainer } from '../src/core/battle.js';
 import { grantXp, xpForNext } from '../src/core/state.js';
@@ -241,6 +242,7 @@ describe('a creature without values of its own is neutral', () => {
 describe('EVs are earned with experience', () => {
   const make = (enemies = [['Pidgey', 3]]) => {
     const g = ready(['Pikachu', 12], ['Pidgey', 12], ['Caterpie', 12], ['Rattata', 12], ['Golem', 100]);
+    g.badges = BADGES.slice(0, 1); // one badge vouches for level 12 (tests/balance.test.js)
     g.party[3].hp = 0;
     g.box = [createMonster('Gastly', 12)];
     startBattle(g, null, enemies.map(([species, level]) => createMonster(species, level)), 'route1');
@@ -250,9 +252,9 @@ describe('EVs are earned with experience', () => {
   const none = { hp: 0, attack: 0, defense: 0, speed: 0, special: 0 };
   // Pidgey's base stats: 40 HP, 45 Attack, 40 Defense, 35 Special, 56 Speed.
   const pidgey = { hp: 40, attack: 45, defense: 40, speed: 56, special: 35 };
-  const shared = { hp: 28, attack: 31, defense: 28, speed: 39, special: 24 }; // floor of 70 percent
+  const shared = { hp: 20, attack: 22, defense: 20, speed: 28, special: 17 }; // floor of half
 
-  test('Exp. Share On: the one that fought adds the base stats, the bench 70 percent, as with experience', () => {
+  test('Exp. Share On: the one that fought adds the base stats, the bench half, as with experience', () => {
     const g = make();
     expect(SPECIES.Pidgey.base).toEqual([40, 45, 40, 35, 56]);
     expect(kill(g).outcome).toBe('won');
@@ -646,6 +648,7 @@ describe('saves', () => {
 describe('the values stay with the individual', () => {
   const trained = () => {
     const g = ready(['Pikachu', 20], ['Pidgey', 11, { ivs: IVS }], ['Rattata', 10]);
+    g.badges = BADGES.slice(0, 2); // two badges vouch for level 15 (tests/balance.test.js)
     for (let i = 0; i < 25; i++) gainEvs(g.party[1], 'Onix');
     grantXp(g, g.party[1], xpForNext(11), []);
     return g;
@@ -687,6 +690,7 @@ describe('the values stay with the individual', () => {
     expect(g.party.at(-1)).toBe(mon);
     // a neutral guest grows as it always did
     const old = ready(['Pikachu', 20], ['Rattata', 10]);
+    old.badges = BADGES.slice(0, 4); // four badges vouch for level 23
     boardPartner(old, 1);
     walkDayCare(old, 5000);
     expect(stats(old.dayCare.mon)).toEqual(oldStats('Rattata', old.dayCare.mon.level));

@@ -8,6 +8,7 @@ import { BIOMES, LEAGUE, LEGENDARIES, MOVES, SPECIES } from '../src/core/content
 import { attackWorth, learnLevel, learnMove } from '../src/core/moves.js';
 import { MACHINE_LEVELS, learnedAt, learnedOnEvolving, learnsetOf, movesAt } from '../src/core/learnsets.js';
 import { createGame, createMonster, grantXp, xpForNext } from '../src/core/state.js';
+import { BADGES } from '../src/core/game.js';
 import { boardPartner, walkDayCare } from '../src/core/daycare.js';
 import { battleAction, startBattle } from '../src/core/battle.js';
 import * as N from '../src/locales/names/index.js';
@@ -171,6 +172,7 @@ describe('growing', () => {
   });
   test('a level in the Day Care teaches a move like any other level', () => {
     const state = createGame();
+    state.badges = BADGES.slice(0, 1); // one badge vouches for level 12
     state.party.push(createMonster('Pidgey', 11));
     expect(boardPartner(state, 1).ok).toBe(true);
     expect(learnedAt('Pidgey', 12)).toEqual(['Whirlwind']);

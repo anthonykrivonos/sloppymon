@@ -15,9 +15,13 @@ import {
   insideBuilding,
   bounds,
   grassHabitat,
+  GATES,
+  GATE_BED,
+  GATE_BED_SEA,
 } from '../src/atlas.js';
 import { GYMS, INTERACTION_IDS, BIOMES } from '../src/core/game.js';
 import { walkHeight } from '../src/setpieces.js';
+import { ahead, recommended, stageOf } from '../src/story/stages.js';
 test('every settlement has an overland or maritime connection and a dry, clear travel arrival', () => {
   const coord = (x, z) => x + ':' + z,
     graph = new Map();
@@ -211,4 +215,148 @@ test('no building stands on a trail', () => {
     if (nearest < 2.3 && !known.has(b.id)) onTrail.push(`${b.id} ${nearest.toFixed(2)} m`);
   }
   expect(onTrail).toEqual([]);
+});
+
+// ---------------------------------------------------------------- where a town ends
+// Found by playing it through: Route 5 read "Sad Frog City" for its south half and Route 7
+// for its east half (a town's level ground is wide and the roads are short), so the trainers
+// of those roads fought "in" the city and the place board said "Recommended: 3 Badges" on a
+// road that was due. A town now ends at a gate on each road (GATES in src/atlas.js).
+const roadOf = (id) => {
+  const numbered = /^trail-(\d+)-/.exec(id);
+  if (numbered) return 'Route ' + Number(numbered[1]);
+  return {
+    'trail-forest': 'Viridian Forest',
+    'trail-moon': 'Mt. Moon',
+    'trail-nugget': 'Route 24',
+    'trail-rock': 'Rock Tunnel',
+    'trail-plant': 'Power Plant',
+    'trail-safari': 'Safari Zone',
+    'trail-victory': 'Victory Road',
+    'trainer-bugcatcher': 'Viridian Forest',
+    'trainer-hiker': 'Route 4',
+    'trainer-swimmer': 'Route 19',
+  }[id.split('-').slice(0, 2).join('-')];
+};
+const ofTheRoad = (b) => b.look === 'underground' || b.id === 'day-care';
+/** How far along a road a point is from the end at `town`, and how far to the side of it. */
+function alongFrom(town, route, x, z) {
+  const points = route.points[0][0] === town.x && route.points[0][1] === town.z ? route.points : [...route.points].reverse();
+  let along = 0,
+    best = { off: Infinity, at: 0 };
+  for (let j = 1; j < points.length; j++) {
+    const [ax, az] = points[j - 1],
+      [bx, bz] = points[j],
+      l = Math.hypot(bx - ax, bz - az),
+      t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / (l * l))),
+      off = Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az));
+    if (off < best.off) best = { off, at: along + t * l };
+    along += l;
+  }
+  return best;
+}
+
+test('every trainer of a road stands on that road, not in a town', () => {
+  const roadside = people.filter((p) => p.team || /^trainer-/.test(p.id)).filter((p) => roadOf(p.id));
+  expect(roadside).toHaveLength(77);
+  for (const p of roadside) {
+    const place = placeAt(p.x, p.z);
+    expect(place.town, `${p.id} reads ${place.id}`).toBeNull();
+    expect(place.id.startsWith(roadOf(p.id)), `${p.id} reads ${place.id}`).toBe(true);
+    // ...and a wild fight there, if there is grass, is the road's.
+    expect(place.habitat).toBe(routes.find((r) => r.name === place.id).habitat);
+  }
+  // The three who stand in a town and carry a team are people of that town.
+  for (const [id, town] of [['vermilion-quay-sailor', 'vermilion'], ['celadon-rocket-east', 'celadon'], ['saffron-rocket-silph', 'saffron']])
+    expect(placeAt(...['x', 'z'].map((k) => people.find((p) => p.id === id)[k])).id).toBe(town);
+});
+
+test('Routes 5 and 7 read as themselves between the towns, with their own stage', () => {
+  // Route 5 runs south from Cerulean (z = -73) to Saffron (z = -6).
+  const names = (points) => points.map(([x, z]) => placeAt(x, z).id);
+  expect(names([[132.3, -66], [133, -55], [134, -50], [136, -44], [138, -37], [140, -31], [140, -29], [140, -27], [140, -20]])).toEqual([
+    'cerulean', 'cerulean', 'Route 5', 'Route 5', 'Route 5', 'Route 5', 'Route 5', 'saffron', 'saffron',
+  ]);
+  // Route 7 runs east from Celadon (x = 66) to Saffron (x = 140).
+  expect(names([[90, -6], [97, -5.5], [99, -5.5], [105, -5.2], [111, -5], [114, -5], [116, -5.2], [125, -5.5]])).toEqual([
+    'celadon', 'celadon', 'Route 7', 'Route 7', 'Route 7', 'Route 7', 'saffron', 'saffron',
+  ]);
+  // Each is itself for a good stretch: it was 7 m of Route 5 and 11 m of Route 7.
+  const own = (name) => {
+    const r = routes.find((x) => x.name === name);
+    let metres = 0;
+    for (const s of r.segments) {
+      const l = Math.sqrt(s.den);
+      for (let u = 0.25; u < l; u += 0.5) if (placeAt(s.ax + (s.dx * u) / l, s.az + (s.dz * u) / l).id === name) metres += 0.5;
+    }
+    return metres;
+  };
+  expect(own('Route 5')).toBeGreaterThan(25);
+  expect(own('Route 7')).toBeGreaterThan(16);
+  expect(own('Route 6')).toBeGreaterThan(20);
+  expect(own('Route 8')).toBeGreaterThan(25);
+  // With two badges Route 5 is due and Saffron is not: the board warns in the city only.
+  const two = { flags: { dex: true }, badges: ['Boulder Badge', 'Cascade Badge'] };
+  expect([stageOf('Route 5'), stageOf('saffron'), stageOf('Route 7')]).toEqual([3, 4, 4]);
+  expect(recommended('Route 5')).toEqual({ badges: 2 });
+  expect(ahead(two, placeAt(140, -31).id)).toBe(0); // by Gentleman Vivian, where it said "3 Badges"
+  expect(ahead(two, placeAt(140, -20).id)).toBe(1);
+  // The Day Care and the Underground Path house of Route 5 stand on Route 5.
+  for (const id of ['day-care', 'underground-5']) {
+    const b = buildings.find((x) => x.id === id);
+    expect(placeAt(b.door.x, b.door.z + 0.38).id, id).toBe('Route 5');
+  }
+});
+
+test('every gate stands between the last thing of its town and the first thing of the road', () => {
+  expect(Object.keys(GATES).sort()).toEqual(['cerulean', 'cinnabar', 'fuchsia', 'indigo', 'lavender', 'pewter', 'saffron']);
+  for (const [id, gates] of Object.entries(GATES)) {
+    const town = towns.find((t) => t.id === id);
+    for (const [name, gate] of Object.entries(gates)) {
+      const route = routes.find((r) => r.name === name),
+        bed = route.water ? GATE_BED_SEA : GATE_BED;
+      expect(route, name).toBeDefined();
+      expect(gate, `${id} ${name}`).toBeGreaterThan(8);
+      expect(gate, `${id} ${name}`).toBeLessThan(town.r);
+      // The first trainer of the road inside the town's level ground is past the gate.
+      for (const p of people.filter((p) => roadOf(p.id) && name.startsWith(roadOf(p.id)))) {
+        if (Math.hypot(p.x - town.x, p.z - town.z) >= town.r) continue;
+        const at = alongFrom(town, route, p.x, p.z);
+        expect(at.at, `${p.id} at ${at.at.toFixed(1)} of ${name} from ${id}`).toBeGreaterThan(gate);
+        expect(at.off, p.id).toBeLessThanOrEqual(bed);
+      }
+    }
+    // Every door of the town's own buildings is the town, and so is everybody who lives there.
+    for (const b of buildings.filter((b) => b.town === id && !ofTheRoad(b)))
+      expect(placeAt(b.door.x, b.door.z + 0.38).id, `the door of ${b.id}`).toBe(id);
+    for (const p of people.filter((p) => p.id.startsWith(id + '-') && !roadOf(p.id)))
+      if (Math.hypot(p.x - town.x, p.z - town.z) < town.r) expect(placeAt(p.x, p.z).id, p.id).toBe(id);
+  }
+  // Saffron is what is inside its four guards.
+  for (const side of ['north', 'south', 'west', 'east']) {
+    const guard = people.find((p) => p.id === 'saffron-guard-' + side);
+    expect(placeAt(guard.x, guard.z).id, side).toBe('saffron');
+  }
+});
+
+test('along every road the names come in order: a town, the road, a town; never back and forth', () => {
+  for (const r of routes) {
+    const seen = [];
+    for (const s of r.segments) {
+      const l = Math.sqrt(s.den);
+      for (let u = 0; u < l; u += 0.25) {
+        const id = placeAt(s.ax + (s.dx * u) / l, s.az + (s.dz * u) / l).id;
+        if (seen.at(-1) !== id) seen.push(id);
+      }
+    }
+    expect(new Set(seen).size, `${r.name}: ${seen.join(' > ')}`).toBe(seen.length);
+    expect(seen, r.name).toContain(r.name);
+    // No road is called by a town it does not lead to.
+    for (const id of seen) {
+      const town = towns.find((t) => t.id === id);
+      if (town) expect([r.points[0], r.points.at(-1)].some(([x, z]) => Math.hypot(x - town.x, z - town.z) < town.r + 1), `${r.name} reads ${id}`).toBe(true);
+    }
+  }
+  // The middle of every town, where the Town Map sets a traveller down, is that town.
+  for (const t of towns) expect(placeAt(t.x, t.z + 3).id).toBe(t.id);
 });

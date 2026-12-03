@@ -49,7 +49,11 @@ A lane one tile wide in the direction the trainer faces, starting 0.3 m in front
    room). The way is found once, on a 35 cm grid about the two of you.
 3. **Turn** (0.3 s). You face each other.
 4. **Line.** Their own line in the shared text window. The window's controls are yours; the
-   text can be hurried as everywhere.
+   text can be hurried as everywhere. Everybody who can walk up has one
+   (`tests/spot.test.js`): the three roadside trainers the rules keep by a flag came over
+   without a word until a playthrough found it, and now say theirs (`challenge` on the person,
+   `towns.roadsideBugcatcher`, `roadsideHiker`, `roadsideSwimmer` in the world catalog), also
+   when they are spoken to first.
 5. **Fight.** The rules start the fight (`interact`) and it opens through `enterBattle` with the
    usual entrance. The encounter theme plays on into it.
 
@@ -103,11 +107,33 @@ Nobody looks at you:
 - during a fight, a scene, a menu or a text window, photo mode, a spinner ride, the Center
   treatment, an evolution, the opening, while surfing or on the ferry, or when the whole party
   has fainted (`unseen` in `src/spot.js`);
-- for 2.5 s after you arrive anywhere: loading a save, a door in either direction, a stair or
-  a lift, a pad, the Town Map, a ferry, waking in a Center. An arrival is another room or
-  floor, or a move of more than 2.5 m in one frame, so a new kind of warp is covered too;
-- and after those 2.5 s not until you have stepped 0.9 m away from where you were set down;
+- on the spot where you arrive, however long you stand there: within 0.9 m of where a save
+  was loaded or a door, a stair, a lift, a pad, the Town Map, a ferry or a Center set you
+  down. An arrival is another room or floor, or a move of more than 2.5 m in one frame, so a
+  new kind of warp is covered too;
+- for 2.5 s after you arrive, **while you are still within 2 m of that spot**
+  (`SPOT.grace`, `SPOT.clear`). The seconds are for getting your bearings, not for running:
+  whoever has gone 2 m from where they were set down has set out across the room and is seen
+  like anybody;
 - for 1.5 s after a fight, a ride or a scene, and 0.4 s after a menu.
+
+The grace was 2.5 s wherever you went, and a playthrough ran Pewter Gym from its door to
+Brock inside it (a jog is 4 m/s indoors, the room is 7 m): no gym fight. Now a runner meets
+whoever a walker meets, at the same place. `tests/spot.test.js` goes the shortest way from the
+door to the keeper of every room with trainers at a walk (after waiting out the grace), at a
+jog and at an outdoor run from the frame of arrival:
+
+| Room | Who watches the straight way to its leader |
+| --- | --- |
+| Pewter Gym | Liam (and Ren behind him) |
+| Cerulean Gym | Luis |
+| Celadon Gym | Mary |
+| Fuchsia Gym | Nate, when he is turned that way |
+| Cinnabar Gym | Erik |
+| Vermilion Gym, Viridian Gym, the dojo, Silph's lobby | nobody: their trainers watch other ground, and are met by going near them. This is how they are placed, not the grace: a walker passes them too |
+| Saffron Gym | its rooms are joined by pads; there is no way to run |
+
+Standing at the door, nobody ever comes.
 
 And by measurement, not only by that grace: no trainer's lane, in any way they ever face,
 covers a door mat, the inside of a door, the foot of a stair or a lift, the place a pad lets
@@ -143,7 +169,8 @@ On the QA server (`/replay.html`, the stepped clock):
   Lass Nell sees you at z = 66.4. From `x=4.5&z=77.5` the same walk north passes the first
   trainer outside his lane;
 - a gym: `/fixtures/at?x=-13.4&z=-65.9&level=8&party=Pikachu,Mankey&room=gym-pewter&rx=0&rz=3`,
-  wait, walk up the middle: the camper on the left sees you at z = 0.75.
+  walk or run up the middle, at once or after a wait: the camper on the left sees you at
+  z = 0.75 (2.25 m from where the door set you down).
 
 ## Cost
 
@@ -173,4 +200,5 @@ millisecond).
   the pace allows and none on blocked ground, a pace in front of the player or a call, one
   line, one fight, bounded time, the walk home. Water, a ledge and a wall in the way; a small
   thing walked round; each condition of "never unfair"; two at once; a lost fight; the two
-  stances; the tower's hook.
+  stances; the tower's hook. That all 118 have a line. The grace of an arrival both ways, and
+  every gym from its door at a walk, a jog and a run.

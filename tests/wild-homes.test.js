@@ -27,10 +27,11 @@ test('placed wild residents can stand on their actual terrain, outside town refu
   const original = trailResidents(),
     herd = settleWildHomes(trailResidents(), free);
   expect(herd.length).toBe(original.length);
-  const rock = herd.find((e) => e.species === 'Onix'),
+  // The broadest resident that walks (an Onix lived here until Mt. Moon had its own habitat).
+  const rock = herd.find((e) => e.species === 'Lickitung'),
     p = new T.Vector3();
-  rock.obj = makeCreature('Onix', { detail: 0.55 });
-  fitCreature(rock.obj, 'Onix');
+  rock.obj = makeCreature('Lickitung', { detail: 0.55 });
+  fitCreature(rock.obj, 'Lickitung');
   rock.obj.position.set(rock.x, settleBroadStance(rock, rock.x, rock.z), rock.z);
   rock.obj.updateMatrixWorld(true);
   let deepest = Infinity,

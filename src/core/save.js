@@ -16,6 +16,7 @@ import {
   VERSION,
   SPAWN,
   PARTY_LIMIT,
+  LEARNING_LIMIT,
   clamp,
   createGame,
   createMonster,
@@ -77,6 +78,15 @@ function restoreMonster(raw, values = 'all') {
         const slot = raw.moves.slice(0, 4).find((m) => object(m) && m.name === move.name);
         if (slot) move.pp = integer(slot.pp, move.maxPp, 0, move.maxPp);
       }
+  }
+  // The moves it is waiting to learn (its trainer has not answered yet), in order.
+  if (values === 'all' && Array.isArray(raw.learning)) {
+    const seen = new Set(),
+      waiting = raw.learning
+        .slice(0, 32)
+        .filter((id) => knownMove(id) && !seen.has(id) && seen.add(id))
+        .slice(0, LEARNING_LIMIT);
+    if (waiting.length) mon.learning = waiting;
   }
   return mon;
 }
@@ -215,10 +225,11 @@ function restoreBattle(raw, state, rawParty) {
       biome = raw.biome;
       const field = BIOMES[biome];
       // A visible map actor may be a visitor outside the weighted grass pool; its level still belongs to the habitat.
+      // The levels a habitat had before they were fitted to the stages still read back.
       if (
         Object.hasOwn(LEGEND_BY_SPECIES, enemy.species) ||
-        enemy.level < field.min ||
-        enemy.level > field.max
+        enemy.level < Math.min(field.min, field.was?.[0] ?? field.min) ||
+        enemy.level > Math.max(field.max, field.was?.[1] ?? field.max)
       )
         return null;
     } else return null;

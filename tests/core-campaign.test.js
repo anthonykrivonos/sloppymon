@@ -1,173 +1,115 @@
+// The whole campaign from a seed with real commands (tests/fixtures/journey.js): the rival,
+// catches, the gifts, every trainer of the road who sees the player, every trainer of each
+// gym, eight leaders, the story's fights, the League. It never edits HP, levels, items, teams
+// or results, and it saves and reloads on the way into every fight. A simulation of the
+// rules, not a recording of somebody walking the map: but who is fought comes from the real
+// map (who sees a walker on the bed of each road). docs/BALANCE.md has the tables.
 import { expect, test } from 'bun:test';
-import {
-  BADGES,
-  GYMS,
-  LEAGUE,
-  battleAction,
-  buy,
-  createGame,
-  createMonster,
-  deserialize,
-  encounter,
-  estimateDamage,
-  interact,
-  objective,
-  serialize,
-  switchLead,
-} from '../src/core/game.js';
-
+import { BADGES, GYMS, LEAGUE, deserialize, interact, objective, serialize } from '../src/core/game.js';
+import { people } from '../src/atlas.js';
+import { approaches } from '../src/trainer-sight.js';
+import { campaign, indoors, plan, roadside } from './fixtures/journey.js';
 import * as N from '../src/locales/names/index.js';
-// A real player path: never edit HP, levels, items, flags, trainer teams or battle results.
-// The small pilot consults the same move/party data a player has, then uses the public commands.
-// A move that is out of PP or disabled cannot be chosen: the move list shows it greyed out.
-function bestMove(mon, foe, disabled = null) {
-  const scores = mon.moves.map((move) =>
-    move.pp && move.name !== disabled ? (estimateDamage(mon, foe, move) * move.accuracy) / 100 : -1,
+
+const SEEDS = Array.from({ length: 10 }, (_, i) => 1947 + i * 389);
+const runs = new Map();
+const journey = (seed) => runs.get(seed) ?? runs.set(seed, campaign(seed)).get(seed);
+
+test('who a walker meets: the trainers whose lane covers the bed of a road, from the real map', () => {
+  const roads = roadside(),
+    met = new Set(Object.values(roads).flat()),
+    all = people.filter(approaches).map((p) => p.id);
+  // Seventy-four of the eighty are seen from the bed of a road; the rest stand back from it
+  // (a quay, a side street, a pier) and are fought by somebody who goes to them.
+  expect(all).toHaveLength(80);
+  expect(all.filter((id) => !met.has(id)).sort()).toEqual(
+    ['celadon-rocket-east', 'trail-12-min', 'trail-19-kai', 'trail-safari-ren', 'trainer-swimmer', 'vermilion-quay-sailor'].sort(),
   );
-  const damage = Math.max(...scores);
-  return { index: scores.indexOf(damage), damage: Math.max(0, damage) };
-}
-function matchup(mon, foe, disabled = null) {
-  if (!mon.hp) return { score: -Infinity };
-  const { index, damage } = bestMove(mon, foe, disabled),
-    incoming = bestMove(foe, mon).damage;
-  const ko =
-    damage >= foe.hp && (mon.speed >= foe.speed || mon.moves[index]?.name === 'Quick Attack');
-  return {
-    index,
-    incoming,
-    ko,
-    score: ko ? 200 + mon.hp / mon.maxHp : (damage / foe.hp) * (mon.hp / Math.max(1, incoming)),
-  };
-}
-function leadFor(s, foe) {
-  const scores = s.party.map((mon) => matchup(mon, foe).score);
-  switchLead(s, scores.indexOf(Math.max(...scores)));
-}
-function fight(s, rng) {
-  let result;
-  for (let turn = 0; s.battle && turn < 140; turn++) {
-    const { active, enemy } = s.battle,
-      // Only the one in the fight can have a move disabled.
-      ratings = s.party.map((m, i) => matchup(m, enemy, i === active ? s.battle.playerVol.disabled : null)),
-      me = ratings[active],
-      mon = s.party[active];
-    const scores = ratings.map((r, i) =>
-      i !== active && s.party[i].hp <= r.incoming ? -Infinity : r.score,
-    );
-    const best = scores.indexOf(Math.max(...scores));
-    if (best !== active && !me.ko && scores[best] > me.score * 1.55 + 0.15) {
-      result = battleAction(s, { type: 'switch', index: best }, rng);
-    } else if (
-      !me.ko &&
-      s.bag.potions &&
-      mon.hp <= me.incoming &&
-      me.incoming < 22 &&
-      mon.maxHp - mon.hp > me.incoming + 2
-    ) {
-      result = battleAction(s, { type: 'potion' }, rng);
-    } else result = battleAction(s, { type: 'move', index: me.index }, rng);
-  }
-  expect(s.battle, 'combat must always finish or allow a legal option').toBeNull();
-  return result?.outcome;
-}
-function campaign(seed) {
-  const rng = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  let s = createGame(),
-    practice = 0,
-    retries = 0;
-  const heal = () => interact(s, 'center');
-  function train(biome, n) {
-    for (let i = 0; i < n; i++) {
-      heal();
-      encounter(s, biome, rng);
-      fight(s, rng);
-      practice++;
-    }
-  }
-  function challenge(id, team, biome) {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      heal();
-      if (s.bag.potions < 5)
-        buy(s, 'potion', Math.min(5 - s.bag.potions, Math.floor(s.money / 80)));
-      leadFor(s, createMonster(...team[0]));
-      const r = interact(s, id);
-      expect(r.started, `${id}: ${r.text}`).toBe(true);
-      // A reload on the way into every challenge exercises the full live-battle save contract.
-      const snapshot = serialize(s);
-      s = deserialize(snapshot);
-      expect(serialize(s)).toBe(snapshot);
-      if (fight(s, rng) === 'won') return;
-      retries++;
-      train(biome, 2);
-    }
-    throw new Error(
-      `Could not beat ${id} with ${s.party.map((p) => `${p.species} ${p.level}`).join(', ')}`,
-    );
-  }
-  function catchField(biome, species) {
-    for (let i = 0; i < 16; i++) {
-      heal();
-      encounter(s, biome, rng);
-      if (s.battle.enemy.species !== species) {
-        battleAction(s, { type: 'run' }, rng);
-        continue;
-      }
-      while (s.battle && s.bag.balls) {
-        const r = battleAction(s, { type: 'ball' }, rng);
-        if (r.outcome === 'caught') return;
-      }
-      if (s.battle) battleAction(s, { type: 'run' }, rng);
-      if (s.bag.balls < 1) buy(s, 'ball', 3);
-    }
-    throw new Error(`No ${species} captured in ${biome}`);
-  }
-  challenge('blue', [['Eevee', 5]], 'route1');
-  interact(s, 'mom');
-  interact(s, 'mart');
-  interact(s, 'oak');
-  expect(interact(s, 'gym-viridian').started).not.toBe(true);
-  expect(interact(s, 'league').started).not.toBe(true);
-  catchField('route2', 'Mankey');
-  train('forest', 2);
-  const stops = ['forest', 'mountain', 'cave', 'meadow', 'marsh', 'meadow', 'island', 'plateau'];
-  for (let i = 0; i < GYMS.length; i++) {
-    const gym = GYMS[i];
-    expect(objective(s)).toContain(N.personName(gym.name));
-    challenge(gym.id, gym.team, stops[i]);
-    expect(s.badges).toEqual(BADGES.slice(0, i + 1));
-    const money = s.money;
-    expect(interact(s, gym.id).started).not.toBe(true);
-    expect(s.money).toBe(money);
-    if (i === 0) {
-      interact(s, 'gift-bulbasaur');
-      interact(s, 'gift-charmander');
-      challenge('blue-route22', [['Spearow', 7]], 'forest');
-    }
-    if (i === 1) {
-      catchField('cave', 'Diglett');
-      challenge('jessie', [['Ekans', 14]], 'mountain');
-    }
-    if (i === 2) interact(s, 'gift-squirtle');
-    if (i < GYMS.length - 1) train(stops[i + 1], 1);
-  }
-  expect(s.party).toHaveLength(6);
-  for (let i = 0; i < LEAGUE.length; i++) {
-    const who = LEAGUE[i];
-    expect(objective(s)).toContain(N.personName(who.name));
-    challenge('league', who.team, 'plateau');
-    expect(s.flags.leagueStep).toBe(i + 1);
-  }
+  // In the order the road meets them: Route 1 from Pallet, the forest from its south end.
+  expect(roads['Route 1']).toEqual(['trail-01-pip', 'trail-01-nell']);
+  expect(roads['Viridian Forest']).toEqual(['trail-02-otto', 'trail-forest-beck', 'trail-forest-rue', 'trainer-bugcatcher', 'trail-forest-fenn']);
+  // Each gym has trainers of its own, and all of them are fought before its leader.
+  for (const gym of GYMS) expect(indoors()[gym.id].length, gym.id).toBeGreaterThanOrEqual(2);
+});
+
+test('complete Kanto: parcel, rival, catches, starters, the roads, all eight gyms, Elite Four and Champion, with ordinary XP and no cheats', () => {
+  const a = journey(SEEDS[0]),
+    b = campaign(SEEDS[0]);
+  // The same seed is the same journey.
+  expect([b.gyms, b.champion, b.end, b.fights, b.losses]).toEqual([a.gyms, a.champion, a.end, a.fights, a.losses]);
+  const s = a.state;
+  expect(s.badges).toEqual(BADGES);
   expect(s.flags.champion).toBe(true);
+  expect(s.flags.leagueStep).toBe(LEAGUE.length);
+  expect(s.party).toHaveLength(6);
   expect(interact(s, 'league').started).not.toBe(true);
+  for (const gym of GYMS) expect(interact(s, gym.id).started).not.toBe(true);
   expect(objective(s)).toContain(N.term('champion'));
   expect(deserialize(serialize(s))).toEqual(s);
-  expect(practice, 'this compact campaign must not require a grind').toBeLessThanOrEqual(23);
-  expect(retries).toBeLessThanOrEqual(7);
-  return { party: s.party.map((p) => [p.species, p.level]), money: s.money, practice, retries };
-}
+  // Nothing is left waiting: every "forget which move?" was answered on the way.
+  expect(s.party.some((mon) => mon.learning)).toBe(false);
+  expect(s.party.every((mon) => mon.moves.length === 4)).toBe(true);
+});
 
-test('complete Kanto: parcel, rival, catches, starters, all eight gyms, Elite Four and Champion, with ordinary XP and no cheats', () => {
-  expect(campaign(1947)).toEqual(campaign(1947));
-  campaign(721);
+test('the team arrives at each gym about level with its leader, and at the Champion at 33 to 38', () => {
+  for (const seed of SEEDS) {
+    const run = journey(seed);
+    expect(run.gyms.map((g) => g.id)).toEqual(GYMS.map((g) => g.id));
+    for (const gym of run.gyms) {
+      // The strongest partner: from two levels below the leader's strongest to three above.
+      expect(gym.top, `${gym.id} seed ${seed}`).toBeGreaterThanOrEqual(gym.ace - 2);
+      expect(gym.top, `${gym.id} seed ${seed}`).toBeLessThanOrEqual(gym.ace + 3);
+    }
+    expect(run.champion.top, `seed ${seed}`).toBeGreaterThanOrEqual(33);
+    expect(run.champion.top, `seed ${seed}`).toBeLessThanOrEqual(38);
+    // No extra grinding: a wild fight is fought only after a second loss to the same opponent.
+    expect(run.practice, `seed ${seed}`).toBeLessThanOrEqual(30);
+  }
+});
+
+test('with sensible play a leader falls at the first or second attempt; the hardest of them at the third at worst', () => {
+  const tries = Object.fromEntries(GYMS.map((g) => [g.id, []]));
+  for (const seed of SEEDS) for (const gym of journey(seed).gyms) tries[gym.id].push(gym.tries);
+  for (const gym of GYMS) {
+    if (gym.id === 'gym-saffron') continue;
+    expect(Math.max(...tries[gym.id]), gym.id).toBeLessThanOrEqual(2);
+  }
+  // Sabrina's Kadabra and Alakazam outrun and outhit a team of their own level (docs/BALANCE.md):
+  // most journeys beat her at the first attempt, and none needs more than three.
+  const sabrina = tries['gym-saffron'].slice().sort((x, y) => x - y);
+  expect(sabrina[Math.floor(sabrina.length / 2)]).toBe(1);
+  expect(sabrina.filter((n) => n <= 2).length).toBeGreaterThanOrEqual(7);
+  expect(sabrina.at(-1)).toBeLessThanOrEqual(3);
+  // The League: every member within three attempts.
+  for (const seed of SEEDS) {
+    const run = journey(seed);
+    for (const who of [...run.league, run.champion]) expect(who.tries, `${who.id} seed ${seed}`).toBeLessThanOrEqual(3);
+  }
+});
+
+test('careless play loses: more fights are lost, and leaders take more attempts', () => {
+  let sensible = 0,
+    careless = 0;
+  for (const seed of SEEDS.slice(0, 5)) {
+    sensible += journey(seed).losses;
+    careless += campaign(seed, { careless: true, reload: false }).losses;
+  }
+  expect(careless).toBeGreaterThan(sensible * 1.5);
+});
+
+test('a player who avoids every trainer needs practice fights, and still gets there', () => {
+  for (const seed of SEEDS.slice(0, 3)) {
+    const run = campaign(seed, { avoid: true, reload: false });
+    expect(run.state.flags.champion).toBe(true);
+    expect(run.practice, `seed ${seed}`).toBeGreaterThanOrEqual(10);
+    expect(run.practice, `seed ${seed}`).toBeLessThanOrEqual(80);
+  }
+});
+
+test('the choices of the way come from the seed, and each is a way the map offers', () => {
+  const ways = SEEDS.map((seed) => journey(seed).way);
+  for (const key of ['celadon', 'fuchsia', 'cinnabar', 'bridge'])
+    expect(new Set(ways.map((w) => w[key])).size, key).toBe(2);
+  let n = 7;
+  expect(Object.keys(plan(() => (n = (n * 16807) % 2147483647) / 2147483647))).toEqual(Object.keys(ways[0]));
 });

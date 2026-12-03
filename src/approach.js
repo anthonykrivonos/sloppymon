@@ -13,7 +13,7 @@
 // `createMonster(species, level)`, with no IVs of their own. A wild one's own EVs are always 0:
 // the card says so in a word, and its EV column is what one that beats it earns, its species'
 // base stats.
-import { catchChance, fieldLevel, wildPreview, xpFor } from './core/battle.js';
+import { catchChance, fieldLevel, vouchedLevel, wildPreview, xpFor } from './core/battle.js';
 import { auraTier, partyTop } from './core/aura.js';
 import { createMonster } from './core/state.js';
 import { baseStats, individualValues } from './core/values.js';
@@ -190,7 +190,7 @@ export function approachFacts(state, { id, mon, temperament = null, doing = 'roa
       // A ball thrown at once, before any damage or status: the capture rule at full health.
       catchPercent: Math.round(catchChance(mon) * 100),
       // What the one sent out would get for beating it; none at level 100.
-      xp: lead && lead.level < 100 ? xpFor(mon.level, lead.level) : null,
+      xp: lead && lead.level < 100 ? xpFor(mon.level, lead.level, { cap: vouchedLevel(state) }) : null,
     };
   facts.figures = JSON.stringify([
     facts.species,

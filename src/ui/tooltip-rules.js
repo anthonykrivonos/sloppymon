@@ -13,6 +13,7 @@ import {
   moveSlot,
   typeEffectiveness,
   xpForNext,
+  vouchedLevel,
 } from '../core/state.js';
 import {
   CONFUSION_POWER,
@@ -49,13 +50,16 @@ const BODY = 'Snorlax',
 const mid = () => 0.5;
 
 /** A private wild fight: `hero` and `foe` are fields laid over two plain monsters. */
-function duel({ hero = {}, foe = {}, moves = [IDLE], foeMoves = [IDLE], level = 20, foeLevel = level, bench = [], as = 'wild' } = {}) {
+// `badges`: how many the player has, for the level they vouch for; null for a Champion (no limit).
+function duel({ hero = {}, foe = {}, moves = [IDLE], foeMoves = [IDLE], level = 20, foeLevel = level, bench = [], as = 'wild', badges = 0 } = {}) {
   const state = createGame(),
     a = Object.assign(createMonster(BODY, level), hero),
     b = Object.assign(createMonster(BODY, foeLevel), foe);
   a.moves = moves.map((name) => moveSlot(name));
   b.moves = foeMoves.map((name) => moveSlot(name));
   state.flags.dex = true;
+  if (badges === null) state.flags.champion = true;
+  else if (badges) state.badges = GYMS.slice(0, badges).map((gym) => gym.badge);
   state.money = 0;
   state.party = [a, ...bench];
   startBattle(state, as, [b]);
@@ -284,9 +288,9 @@ function earned(before, after) {
 function measureXp() {
   const look = (m) => ({ level: m.level, xp: m.xp });
   // One knock-out: what the one that fought earns, and one that sat it out, with the share on.
-  const fight = (level, foeLevel, as = 'wild') => {
+  const fight = (level, foeLevel, as = 'wild', badges = null) => {
     const sitter = createMonster(BODY, level),
-      d = duel({ level, foeLevel, as, hero: { attack: 1e6, speed: 1e6 }, foe: { hp: 1 }, moves: ['Scratch'], bench: [sitter] }),
+      d = duel({ level, foeLevel, as, badges, hero: { attack: 1e6, speed: 1e6 }, foe: { hp: 1 }, moves: ['Scratch'], bench: [sitter] }),
       was = [look(d.hero), look(sitter)],
       money = d.state.money;
     d.act();
@@ -304,7 +308,15 @@ function measureXp() {
     par = fight(level, level),
     over = fight(5, level),
     under = fight(99, 20),
-    parLow = fight(20, 20);
+    parLow = fight(20, 20),
+    // What badges vouch for (src/core/state.js): with all eight, the Champion's strongest.
+    all = GYMS.length,
+    vouched = vouchedLevel({ badges: GYMS.map((gym) => gym.badge), flags: {} }),
+    cut = (above) =>
+      percent(
+        fight(vouched + above, vouched + above, 'trainer-bugcatcher', all).fought /
+          fight(vouched + above, vouched + above, 'trainer-bugcatcher').fought,
+      );
   let top = 1;
   while (top < 1000 && xpForNext(top) > 0) top++;
   return {
@@ -316,6 +328,9 @@ function measureXp() {
     most: round(over.fought / par.fought, 1),
     least: round(under.fought / parLow.fought, 1),
     topLevel: top,
+    vouchFirst: vouchedLevel({ badges: [], flags: {} }),
+    vouchLast: vouched,
+    vouchRest: cut(1),
     evBenchShare: parLow.effort[0] ? percent(parLow.effort[1] / parLow.effort[0]) : 0,
   };
 }

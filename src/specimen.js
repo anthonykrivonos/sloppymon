@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { makeCreature, animateActor } from './art/actors.js';
-import { SPECIES, BIOMES } from './core/content.js';
+import { SPECIES, habitatFamilies } from './core/content.js';
 import { fitCreature, dexHeight, yellowHeight } from './scale.js';
 import { setupPicture } from './render/light.js';
 import { warmSurfaces } from './render/surfaces.js';
@@ -16,9 +16,9 @@ const ordered =
 export const specimenTypes = (name) => SPECIES[name].types.map((t) => typeName(t).toLowerCase());
 /** The names of the habitats where a species is regularly found in the wild. */
 export const specimenHabitats = (name) =>
-  Object.values(BIOMES)
-    .filter((b) => b.pool.some(([n, w]) => n === name && w > 0))
-    .map((b) => placeName(b.name));
+  habitatFamilies()
+    .filter(([, b]) => b.pool.some(([n, w]) => n === name && w > 0))
+    .map(([, b]) => placeName(b.name));
 // Field notes of the species that have one, read from the catalog when the card opens.
 const notes = {
   Pikachu: () => copy('specimen.notePikachu'),

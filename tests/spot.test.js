@@ -8,6 +8,7 @@ import { SAFE, approaches, headingsOf, sees, sightOf } from '../src/trainer-sigh
 import { routeTo, standPoint, walkAlong } from '../src/walk-up.js';
 import { roomFree } from '../src/roomwalk.js';
 import { fieldStage, roomStages } from './fixtures/sight-world.js';
+import { people } from '../src/atlas.js';
 
 const DT = 1 / 30;
 /** A game around the director: the same calls src/main.js answers, written down. */
@@ -566,4 +567,157 @@ test('the tower keeps its own rule for who has seen the player; the walk over is
   const plain = bind(null);
   expect(plain.ui.step(beside, inLane, room)).toBe(true);
   expect(plain.fights).toEqual([channeler.id]);
+});
+
+test('everybody who can walk up has a line of their own to say when they get there', () => {
+  // Found by playing it through: the three roadside trainers the rules keep by a flag came
+  // over with a "!" and the fight began without a word.
+  const said = new Map();
+  for (const p of people.filter(approaches)) said.set(p.id, p.text || p.challenge);
+  for (const s of roomStages()) for (const t of s.trainers) said.set(t.id, t.text || t.challenge);
+  expect(said.size).toBe(118);
+  for (const [id, line] of said) {
+    expect(typeof line, id).toBe('string');
+    expect(line.trim().length, id).toBeGreaterThan(12);
+    expect(line, id).not.toMatch(/[\u2014\u2013]/); // no long dashes in copy
+    expect(line, id).not.toContain('{{');
+  }
+  // The three have a line each, in their own voice, and it is not a line anybody else has.
+  const flagged = ['trainer-bugcatcher', 'trainer-hiker', 'trainer-swimmer'].map((id) => people.find((p) => p.id === id));
+  for (const p of flagged) {
+    expect(p.text, p.id).toBeNull(); // `text` would be all they ever said (src/main.js `service`)
+    expect([...said.values()].filter((line) => line === p.challenge), p.id).toHaveLength(1);
+  }
+  expect(flagged[0].challenge).toContain('bug');
+  expect(flagged[1].challenge).toContain('rocks');
+  expect(flagged[2].challenge).toContain('lifeguard');
+  // Everybody else's line is their own too: no two trainers of the road share one.
+  const road = people.filter(approaches).map((p) => said.get(p.id));
+  expect(new Set(road).size).toBe(road.length);
+});
+
+test('the grace of an arrival is fair both ways: not seen beside the spot, seen once they have set out', () => {
+  expect([SPOT.grace, SPOT.clear, SAFE]).toEqual([2.5, 2, 0.9]);
+  // A lane runs north from the trainer at z = 0 to z = -4.5. Set down in it at z = -4.3.
+  const fresh = () => {
+    const { env, trainer } = strip();
+    return stage({ env, cast: [trainer], player: { x: 0, z: -4.3 }, state: ready() });
+  };
+  // On the spot: never, however long.
+  let s = fresh();
+  s.run(SPOT.grace * 4);
+  expect(s.log).toEqual([]);
+  // A step off it inside the grace (1.2 m: off the spot, not yet 2 m away): not yet.
+  s = fresh();
+  s.frame();
+  s.player.z = -3.1;
+  s.run(SPOT.grace - 0.3);
+  expect(s.log, 'beside the spot, inside the grace').toEqual([]);
+  // The grace runs out with the player still there: seen.
+  s.run(0.5);
+  expect(s.spot.busy, 'beside the spot, after the grace').toBe(true);
+  // Two metres from the spot inside the grace: they have set out, and are seen at once.
+  s = fresh();
+  s.frame();
+  s.player.z = -4.3 + SPOT.clear - 0.05;
+  s.run(0.5);
+  expect(s.log, 'just short of two metres').toEqual([]);
+  s.player.z = -4.3 + SPOT.clear + 0.05;
+  s.frame();
+  expect(s.spot.busy, 'two metres from the spot').toBe(true);
+  expect(s.spot.scene.who.id).toBe('strip-lass');
+  // The moment after a fight or a menu is a matter of time only, as before.
+  s = fresh();
+  s.player.x = 2; // beside the lane
+  s.player.z = -1;
+  s.run(SPOT.grace + 0.2);
+  s.blocked = 'fight';
+  s.frame();
+  s.blocked = null;
+  s.player.x = 0;
+  s.run(SPOT.after - 0.2);
+  expect(s.log, 'just after a fight').toEqual([]);
+  s.run(0.4);
+  expect(s.spot.busy).toBe(true);
+});
+
+/** The shortest way on foot from where a room sets the player down to in front of its keeper. */
+function wayIn(st) {
+  // (Silph's lobby has no keeper: the way is to the lift at the back.)
+  const keeper = st.room.npc ?? { x: 0, z: -4 },
+    route = routeTo({ x: 0, z: 3 }, { x: keeper.x, z: keeper.z + 1 }, st.env, null, { reach: 14, limit: 60 });
+  return route.reached ? route.points.map(([x, z]) => ({ x, z })) : null;
+}
+/** Goes along a way at a speed from the frame of arrival; returns who saw the player, and where. */
+function goIn(st, way, speed, wait = 0) {
+  const s = stage({ env: st.env, cast: st.room.cast, player: { ...way[0] }, state: ready(), area: `${st.b.id}:${st.floor}` });
+  s.frame();
+  if (wait) s.run(wait);
+  for (let i = 1; i < way.length; i++) {
+    const a = way[i - 1],
+      b = way[i],
+      l = Math.hypot(b.x - a.x, b.z - a.z);
+    for (let d = speed * DT; d < l + speed * DT; d += speed * DT) {
+      const t = Math.min(1, d / l);
+      s.player.x = a.x + (b.x - a.x) * t;
+      s.player.z = a.z + (b.z - a.z) * t;
+      s.frame();
+      if (s.spot.scene) return { who: s.spot.scene.who.id, gone: Math.hypot(s.player.x - way[0].x, s.player.z - way[0].z) };
+    }
+  }
+  return null;
+}
+
+test('no gym can be run from its door to its leader inside the grace: whoever watches the way sees a runner as they see a walker', () => {
+  // Found by playing it through: at a jog (4 m/s indoors) the whole of Pewter Gym is 1.7 s
+  // from the door, inside the old 2.5 s in which nobody looked, so Brock was reached with no
+  // gym fight. The rooms with trainers on floor 1: the eight gyms, the dojo, Silph's lobby.
+  const rooms = roomStages().filter((st) => st.floor === 1 && st.b.id !== 'tower'),
+    seenBy = {};
+  expect(rooms.map((st) => st.b.id).sort()).toEqual(
+    ['fighting-dojo', 'gym-celadon', 'gym-cerulean', 'gym-cinnabar', 'gym-fuchsia', 'gym-pewter', 'gym-saffron', 'gym-vermilion', 'gym-viridian', 'silph'],
+  );
+  for (const st of rooms) {
+    const way = wayIn(st);
+    if (!way) {
+      // Sabrina's rooms are joined by pads, not by floor: there is no way to run.
+      expect(st.b.id).toBe('gym-saffron');
+      continue;
+    }
+    const fresh = () => roomStages().find((x) => x.b === st.b && x.floor === 1);
+    // Whoever a walker meets who has waited out the grace at the door...
+    const walked = goIn(fresh(), way, 2.7, SPOT.grace + 0.5),
+      // ...a jogger and a runner from the frame of arrival meet as well, at the same place.
+      jogged = goIn(fresh(), way, 4),
+      ran = goIn(fresh(), way, 7);
+    seenBy[st.b.id] = walked?.who ?? null;
+    // Kayden, Nate and Jason turn on the spot: whether they look down the way depends on the
+    // moment. Everybody else is the same for all three.
+    if (!walked || !['gym-fuchsia:kayden', 'gym-fuchsia:nate', 'gym-viridian:jason'].includes(walked.who)) {
+      expect(jogged?.who ?? null, `${st.b.id} at a jog`).toBe(walked?.who ?? null);
+      expect(ran?.who ?? null, `${st.b.id} at a run`).toBe(walked?.who ?? null);
+    }
+    for (const met of [walked, jogged, ran]) {
+      if (!met) continue;
+      // Never on the spot they arrived at or beside it: only once they have set out.
+      expect(met.gone, `${st.b.id}: ${met.who}`).toBeGreaterThanOrEqual(SPOT.clear);
+    }
+    // And standing where the door set them down, nobody ever comes.
+    const still = stage({ env: fresh().env, cast: fresh().room.cast, player: { x: 0, z: 3 }, state: ready(), area: st.b.id });
+    still.run(12);
+    expect(still.log, `${st.b.id}: at the door`).toEqual([]);
+  }
+  // Who stands on the straight way to each leader (the others are met by going to them, or
+  // not at all: everybody can be walked past, as in the original).
+  expect(seenBy).toEqual({
+    'gym-pewter': 'gym-pewter:liam',
+    'gym-cerulean': 'gym-cerulean:luis',
+    'gym-celadon': 'gym-celadon:mary',
+    'gym-fuchsia': 'gym-fuchsia:nate',
+    'gym-cinnabar': 'gym-cinnabar:erik',
+    'gym-vermilion': null,
+    'gym-viridian': null,
+    'fighting-dojo': null,
+    silph: null,
+  });
 });

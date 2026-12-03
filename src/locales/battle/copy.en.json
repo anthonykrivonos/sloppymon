@@ -107,6 +107,7 @@
     "dreamEaten": "{{species}} ate the dream and restored {{amount}} HP.",
     "recoil": "{{species}} took {{amount}} recoil damage.",
     "gainedXp": "{{species}} gained {{amount}} XP.",
+    "gainedXpCoasting": "{{species}} gained {{amount}} XP. It has outgrown your badges and is coasting.",
     "defeated": "You defeated {{trainer}} and earned $t(names:terms.currency){{payout}}!",
     "badgeAwarded": "{{leader}} awarded you the {{badge}}!",
     "nextGym": "Next up: {{gym}}.",
@@ -154,6 +155,11 @@
     "evolved": "{{from}} evolved into {{to}}!",
     "learned": "{{species}} learned {{moves}}.",
     "learnedOver": "{{species}} forgot {{old}} and learned {{move}}.",
+    "wantsToLearn": "{{species}} wants to learn {{move}}.",
+    "gaveUpMove": "{{species}} did not learn {{move}}.",
+    "noMoveWaiting": "No move is waiting to be learned.",
+    "moveAfterFight": "Finish the fight first. The move will wait.",
+    "chooseMoveToForget": "Choose one of the four moves it knows.",
     "moveAnd": "{{first}} and {{next}}",
     "reachedLevel": "{{species}} reached Lv. {{level}}.",
     "leadInBattle": "Use Switch in battle.",
@@ -223,6 +229,22 @@
   "evolutionPlates": {
     "ruleCentimetres": "{{length}} cm",
     "ruleMetres": "{{length}} m"
+  },
+  "learnPrompt": {
+    "title": "New move",
+    "ask": "{{species}} wants to learn {{move}}. But {{species}} already knows four moves. Forget one to make room for {{move}}?",
+    "yes": "Yes",
+    "no": "No",
+    "which": "Which move should {{species}} forget?",
+    "cancel": "Cancel",
+    "abandon": "Stop learning {{move}}?",
+    "poof": "1, 2 and... Poof! {{species}} forgot {{old}}. And... {{species}} learned {{move}}!",
+    "gaveUp": "{{species}} did not learn {{move}}.",
+    "next": "Continue",
+    "newMove": "New: {{move}}. {{type}}, {{detail}}, PP {{pp}}.",
+    "power": "power {{power}}, accuracy {{accuracy}}",
+    "noPower": "no damage of its own",
+    "row": "{{move}} · PP {{pp}}/{{maxPp}}"
   },
   "centerVisit": {
     "offer": "Heal your party?",

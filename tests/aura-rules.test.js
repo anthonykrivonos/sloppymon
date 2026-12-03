@@ -122,7 +122,7 @@ describe('a field creature shows the level it will fight at', () => {
   });
   test('the draws are spread evenly over the levels of a habitat, as the old roll was', () => {
     const fresh = trailResidents();
-    for (const biome of ['meadow', 'coast', 'cave']) {
+    for (const biome of ['route17', 'route13', 'cave']) {
       const field = BIOMES[biome],
         span = field.max - field.min + 1,
         counts = Array(span).fill(0);
@@ -156,13 +156,13 @@ describe('a field creature shows the level it will fight at', () => {
     const g = ready(5);
     g.flags.route2Scouted = false;
     for (const roll of [0, 0.5, 0.999]) expect(fieldLevel(g, 'route2', 'Mankey', roll)).toBe(7);
-    expect(fieldLevel(g, 'route2', 'Pidgey', 0.999)).toBe(8); // another species keeps its draw
+    expect(fieldLevel(g, 'route2', 'Pidgey', 0.999)).toBe(BIOMES.route2.max); // another species keeps its draw
     encounter(g, 'route2', () => 0.999, 'Mankey');
     expect(g.battle.enemy.level).toBe(7);
     g.battle = null;
-    expect(fieldLevel(g, 'route2', 'Mankey', 0.999)).toBe(8);
-    encounter(g, 'route2', () => 0.999, 'Mankey');
-    expect(g.battle.enemy.level).toBe(8);
+    expect(fieldLevel(g, 'route2', 'Mankey', 0)).toBe(BIOMES.route2.min); // and now it draws like any other
+    encounter(g, 'route2', () => 0, 'Mankey');
+    expect(g.battle.enemy.level).toBe(BIOMES.route2.min);
   });
   test('no level where no fight would start; a legend shows the level of its site', () => {
     const g = ready(5);

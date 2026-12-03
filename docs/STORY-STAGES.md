@@ -116,31 +116,55 @@ that they do not wait for the Sloppydex.
 Levels are not scaled. With a party at the level of its stage (the ace of the gym just
 beaten), two stages ahead looks like this:
 
-| You are at | Party | Two stages ahead | Wild there | Aura | Trainers there |
-| --- | --- | --- | --- | --- | --- |
-| start | Lv. 5 | Route 3 to Cerulean | 8 to 21 | none to blue | 8 to 11 |
-| dex | Lv. 7 | Routes 5, 6, 11 | 12 to 21 | none to blue | 12 to 15 |
-| boulder | Lv. 8 | Route 9 to Celadon | 12 to 26 | none to blue | 13 to 22 |
-| cascade | Lv. 12 | Routes 12 to 18, Safari | 12 to 25 | none to blue | 18 to 22 |
-| thunder | Lv. 15 | Routes 19, 20, Power Plant | 12 to 30 | none to blue | 16 to 24 |
-| rainbow | Lv. 18 | Route 21 | 12 to 19 | none | 24 |
-| marsh | Lv. 23 | Route 23, Victory Road | 27 to 34 | none to blue | 26 to 29 |
+| You are at | Party | Two stages ahead | Wild there | Trainers there |
+| --- | --- | --- | --- | --- |
+| start | Lv. 5 | Route 3 to Cerulean | 6 to 12 | 7 to 11 |
+| dex | Lv. 7 | Routes 5, 6, 11 | 10 to 15 | 12 to 15 |
+| boulder | Lv. 8 | Route 9 to Celadon | 13 to 18 | 14 to 17 |
+| cascade | Lv. 12 | Routes 12 to 18, Safari | 17 to 21 | 17 to 20 |
+| thunder | Lv. 15 | Routes 19, 20, Power Plant | 19 to 23 | 15 to 24 |
+| rainbow | Lv. 18 | Route 21 | 21 to 25 | 22 to 24 |
+| marsh | Lv. 23 | Route 23, Victory Road | 27 to 34 | 25 to 29 |
 
-Trainers climb steadily (their teams as they stood when this was written: they are being
-retuned), so being early is dangerous where there are trainers. The wild
-habitats do not: seven of them serve thirty routes, and two (coast 12 to 19, meadow 15 to 21)
-cover most of stages 2 to 7. Where a far place is no harder than a due one:
+Trainers climb steadily, and since 4 December so do the wild places: every road has the wild
+levels of its own stage (docs/BALANCE.md has the whole table). Two things hold for every road
+and are tested (`tests/balance.test.js`): no wild one of a stage is stronger than the leader
+that stage leads to, and from stage 3 on the weakest wild one of a place is at least as strong
+as the strongest of the leader two stages before. So going two stages early is dangerous in
+the grass as well as against trainers, and nothing caught where one is due is past what the
+badges vouch for.
 
-- Route 22 beside Viridian (stage 1) is meadow, 15 to 21: harder than anything else before
-  stage 4.
-- Mt. Moon uses the Rock Tunnel habitat (12 to 18), above the routes either side of it (8 to 13).
-- Routes 5, 6 and 11 (stage 3), Rock Tunnel and Routes 7 and 8 (stage 4), Routes 12, 13, 16 and
-  17 (stage 5) are no harder in the wild than Route 24 at stage 2.
-- Routes 19 and 21 (stages 6 and 7) are coast, 12 to 19: easier than the marsh before them.
-- An aura above blue needs a gap of more than 20 levels: only a starting party on Routes 9 and
-  10 or the Power Plant (19 to 26) or further sees pink.
+What that replaced: seven habitats served thirty roads. Route 22 beside Viridian was 15 to 21;
+Mt. Moon had the Rock Tunnel's 12 to 18 between roads of 8 to 13; Routes 5, 6 and 11, Rock
+Tunnel, Routes 7 and 8 and Routes 12, 13, 16 and 17 were no harder than Route 24; Routes 19 and
+21 were 12 to 19, easier than the marsh before them.
 
-Nothing was rebalanced: another piece of work owns the rules.
+## Where a town ends
+
+A town's level ground is wide and the roads between towns are short, so a place is not simply
+"inside the town's circle": Route 5 read as Cerulean for its north half and as Saffron for its
+south half, the place board said "Recommended: 3 Badges" on a road that was due, and the
+trainers of Routes 5 and 7 fought "in" the city. A town now ends at a **gate** on each road
+that needs one (`GATES` in `src/atlas.js`): so many metres along the road from the town's
+centre. Past the gate the bed of the road (7 m to each side of its line, 12 m for a sea road) is
+the road: its name, its stage, its fights. Beside the bed the ground is still the town's, and
+the doorstep of every building of the town is the town whatever road passes it.
+
+| Town | Gates |
+| --- | --- |
+| Pewter | Viridian Forest 20 m |
+| Cerulean | Route 4 25.5 m, Route 24 13.5 m, Route 5 20 m (the Day Care and the Underground Path house are on Route 5) |
+| Saffron | Route 5 22 m, Route 6 19 m, Route 7 25 m, Route 8 26 m: the city is what is inside its four guards |
+| Lavender | Route 8 23 m, Route 10 15.5 m, Route 12 16 m |
+| Fuchsia | Route 15 25.5 m, Route 18 13 m, Route 19 12.9 m |
+| Cinnabar | Route 20 14 m, Route 21 14.6 m |
+| Indigo Plateau | Victory Road 9.5 m |
+
+`tests/atlas.test.js` holds the map to it: every one of the 77 trainers of a road stands on
+that road and in no town; every gate stands past the town's last door and before the road's
+first trainer; every door and every inhabitant of a gated town reads as the town; along every
+road the names come in order (a town, the road, a town) and never back and forth; Route 5 is
+itself for more than 25 m and Route 7 for more than 16 (they were 7 and 11).
 
 ## Never trapped
 

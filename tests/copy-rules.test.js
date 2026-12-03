@@ -90,12 +90,13 @@ test('a battle report fills its values and follows a rename, while the rules and
   expect(before.said).toContain(`${N.personName('Brock')} awarded you the ${N.badgeName('Boulder Badge')}!`);
   expect(before.said).toContain(`Next up: ${N.placeName('Cerulean Gym')}.`);
   expect(before.said).toContain(`${N.speciesName('Squirtle')} used ${N.moveName('Hydro Pump')}. ${N.speciesName('Geodude')} lost 21 HP. Super effective!`);
-  expect(before.said).toContain(`${N.speciesName('Squirtle')} gained 12 XP.`);
+  // A level 60 before the first badge is far past the level 8 that no badges vouch for.
+  expect(before.said).toContain(`${N.speciesName('Squirtle')} gained 1 XP. It has outgrown your badges and is coasting.`);
 
   const after = renamed(pewter);
   expect(after.said[0]).toBe('Flint sent out Pebblet (Lv. 6). Go, Shelly!');
   expect(after.said).toContain('Shelly used Wave. Pebblet lost 21 HP. Super effective!');
-  expect(after.said).toContain('Shelly gained 12 XP.');
+  expect(after.said).toContain('Shelly gained 1 XP. It has outgrown your badges and is coasting.');
   expect(after.said).toContain('Pebblet fainted.');
   expect(after.said).toContain('You defeated Flint and earned ¤480!');
   expect(after.said).toContain('Flint awarded you the Pebble Badge!');

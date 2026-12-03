@@ -50,8 +50,8 @@ changes the view, `review.step(seconds)` moves the picture on, `review.bench(fra
 frame as `kantoBench()` does (compare `top: 3` with `top: 90`, the same herd without auras), and
 `review.shot(name)` saves the picture to `.playtest/tour/`. A viewport narrower than 760 px shows
 the thin device path. In the game itself, stage a save beside a resident with a low party, for
-example `/fixtures/at?x=-68.1&z=19.9&badges=8&level=5&party=Pikachu` (purple-pink, and a blue one
-behind the tree), or a fight with one far above the party (red):
+example `/fixtures/at?x=-68.1&z=19.9&badges=8&level=5&party=Pikachu` (purple-pink: a Dragonair
+of Route 23; the Nidoran of Route 22 beside it is 3 to 6 now and wears none), or a fight with one far above the party (red):
 `/fixtures/at?x=130.1&z=-107&champion=1&level=5&party=Pikachu&room=cerulean-cave&floor=2&rx=2&rz=-1.8&battle=legendary-mewtwo`.
 Red in the field needs a party whose highest is level 3 or less: no habitat goes above level 34.
 
@@ -73,8 +73,9 @@ board, the commentary, the A prompt and the pad up, and lists anything that is c
 box, off the screen, over the player or touching another control; `review.fits()` does it for
 the card as it stands. Run it at 1440x900, 390x844, 844x390 and 568x320 (all four list nothing),
 and on the phone sizes again as `review.audit({ stream: true })`, with the pad's P button above B.
-In the game, on `/replay.html`: `/fixtures/at?x=40.7&z=74.6&badges=4&level=14&party=Pikachu,Mankey`
-and walk north (a Bold one charges), or
+In the game, on `/replay.html`: `/fixtures/at?x=-44.8&z=37.5&badges=1&level=6&party=Pikachu,Mankey`
+and walk north (the Bold Rattata of Route 22 at z = 31.9 charges; the residents changed with the
+habitats on 4 December and this spot was chosen from their list, not replayed), or
 `/fixtures/at?x=-75.6&z=-11.8&badges=8&level=5&party=Pikachu` (one that wears an aura).
 `kantoDiagnostics().approach` is what the card says; the save has the opponent once A is pressed.
 
@@ -137,8 +138,8 @@ line on its place board and a mark on the Town Map (docs/STORY-STAGES.md).
   stage; the record in the save, its neutral default and what a save from before it knows.
 
 On a screen (`/replay.html`, stepped): `/fixtures/at?x=4.5&z=69.5&level=5&party=Pikachu`, wait
-three seconds (nobody looks for 2.5 s after a load), walk north: Lass Nell sees you at
-z = 66.4. `...&room=gym-pewter&rx=0&rz=3`: walk up the middle of Pewter Gym. From
+three seconds (nobody looks for 2.5 s after a load unless you have gone 2 m), walk north: Lass
+Nell sees you at z = 66.4. `...&room=gym-pewter&rx=0&rz=3`: walk up the middle of Pewter Gym. From
 `x=4.5&z=77.5` the walk north passes the first trainer of Route 1 outside his lane.
 `kantoDiagnostics()` has `spot`, `held`, `sight` (who is near, whether they see you, what keeps
 them from looking, and `ms`: what looking costs a frame) and `early`. For a warning the save
@@ -155,7 +156,16 @@ looked at. Each now has one:
 - `tests/opening-view.test.js`: that scene's camera on a phone, upright and sideways: nobody cut
   by the sides, nobody under the text window.
 - `tests/atlas.test.js`: dry ground beside a town is not called by the sea route that starts
-  there (the lawn by Red's house read "Route 21 / Recommended: 6 Badges").
+  there (the lawn by Red's house read "Route 21 / Recommended: 6 Badges"). A town ends at a gate
+  on each road: every trainer of a road stands on that road, Routes 5 and 7 read as themselves
+  between the towns (half of each read "Sad Frog City"), and along every road the names come in
+  order (docs/STORY-STAGES.md, Where a town ends).
+- `tests/spot.test.js`: no gym can be run from its door to its leader inside the grace of an
+  arrival (Brock was reached with no gym fight), and everybody who walks up has a line (the
+  three roadside trainers kept by a flag had none).
+- `tests/rooms.test.js`: the way to Koga is a walkable width (it was 72 cm between the last
+  wall of glass and a candle), and his maze is still a maze.
+- `tests/tooltip-layout.test.js`: pointing at a move brings three cards, not ten.
 - `tests/map.test.js`: no two town names on the Town Map overlap, at the small size either.
 - `tests/battle-entry-layout.test.js`, `tests/fight-list-layout.test.js`: the entrance slate's
   place name and a fight's list of six partners on a phone held sideways.
@@ -165,6 +175,29 @@ looked at. Each now has one:
 - `tests/boot-screen.test.js`: a game file that never arrives gets the failure dialog.
 - `tests/options-legend.test.js`: Options → Controls brings its list into view (on a laptop it
   opened below the fold and the button seemed to do nothing).
+
+## Balance, and "forget which move?"
+
+How fast a team grows and how strong the wild places are: docs/BALANCE.md.
+
+- `tests/balance.test.js`: what a knock-out pays at cases worked out by hand; what badges vouch
+  for (two levels past the next leader's strongest; 3 percent above it), in a fight, in what
+  is left over on a level, and in the Day Care; the wild levels of every road against its
+  stage; a wild fight saved at a level a habitat used to have.
+- `tests/core-campaign.test.js`: ten journeys from a new save to the Hall of Fame. The
+  strongest partner arrives at each gym from two levels below its leader's strongest to three
+  above, and at the Champion at 33 to 38; leaders fall at the first or second attempt (Sabrina
+  at the third at worst); careless play loses more; a player who avoids every trainer needs
+  practice fights.
+- `bun tools/balance-report.js 10` prints the table (`--careless`, `--avoid`, `--lost`).
+- `tests/learn-prompt.test.js`: a party member with four moves that meets a fifth asks
+  (docs/MOVES.md): the rule at hand-checked cases, the save, and the question by taps, keys and
+  a pad in the real interface.
+
+On a screen: `/menus?show=move%20prompt%3A%20which%20of%20the%20four` on the QA server leaves one
+window of the question up (`review.audit()` lists what is painted off the system: nothing). In
+the game, a save whose first party member has `"learning":["Slam"]` and four moves is asked
+as soon as it is continued; `kantoDiagnostics().learn` says what is being asked.
 
 ## Hints (the tooltips)
 
@@ -180,7 +213,8 @@ stack of cards says what it is and what each keyword in it means (docs/TOOLTIPS.
   reference resolves, stacks have no cycles, hold does not activate and a tap does, hold to run,
   the stick and the P button are untouched, nothing in a tooltip can be focused.
 - `tests/tooltip-rules.test.js`: every figure a card quotes against the rules.
-- `tests/tooltip-layout.test.js`: placement at 390 x 844, 844 x 390, 568 x 320 and 1440 x 900.
+- `tests/tooltip-layout.test.js`: placement at 390 x 844, 844 x 390, 568 x 320 and 1440 x 900,
+  and that never more than three cards are up at once, in one column beside a menu.
 
 On a screen: stage a fight with
 `/fixtures/at?level=14&party=Pikachu,Pidgey,Oddish&battle=wild:forest:Pidgey&badges=2`, set
@@ -215,10 +249,12 @@ On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each 
 `bun run check` runs the tests below and then builds the game and the single-file edition.
 
 - **Campaign.** A scripted player starts with a level 5 Pikachu and uses only the game's own commands:
-  fight, catch, switch, heal, shop. It beats the rival, all eight gyms, the Elite Four and the
-  Champion on two fixed random seeds, and saves and reloads before every major fight. It never edits
+  fight, catch, switch, heal, shop. It beats the rival, every trainer of the road who sees it,
+  every trainer of each gym, the eight leaders, the story's fights, the Elite Four and the
+  Champion on ten fixed seeds, and saves and reloads on the way into every fight. It never edits
   stats, items or results. This is a simulation of the rules, not a recording of somebody walking
-  the map.
+  the map, but who is fought comes from the real map: whoever's lane covers the bed of a road
+  the journey walks (`tests/fixtures/journey.js`, docs/BALANCE.md).
 - **Battle rules and saves.** Turn order, PP, immunities, status, blackout, storage, one-time gifts,
   legendary encounters, Ditto, and broken or incompatible saves. Generation I details such as
   Normal-type Bite, Gust and Karate Chop.

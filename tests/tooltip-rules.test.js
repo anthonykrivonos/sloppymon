@@ -18,10 +18,11 @@ import {
   typeEffectiveness,
   usePotion,
   xpForNext,
+  vouchedLevel,
 } from '../src/core/state.js';
 import { battleAction, catchChance, estimateDamage, startBattle } from '../src/core/battle.js';
 import { blow, staged } from '../src/core/strike.js';
-import { buy, interact } from '../src/core/game.js';
+import { BADGES, buy, interact } from '../src/core/game.js';
 import { auraTier } from '../src/core/aura.js';
 import { CARE_BASE, CARE_MAX, CARE_METRES_PER_XP, CARE_PER_LEVEL } from '../src/core/daycare.js';
 import { temperaments } from '../src/core/temperament.js';
@@ -40,13 +41,16 @@ afterEach(() => {
   undo = null;
 });
 /** A wild fight between two Snorlax with the given fields and moves. */
-function fight({ hero = {}, foe = {}, moves = ['Harden'], foeMoves = ['Harden'], level = 30, foeLevel = level, bench = [], as = 'wild' } = {}) {
+function fight({ hero = {}, foe = {}, moves = ['Harden'], foeMoves = ['Harden'], level = 30, foeLevel = level, bench = [], as = 'wild', badges = 0 } = {}) {
   const state = createGame(),
     a = Object.assign(createMonster('Snorlax', level), hero),
     b = Object.assign(createMonster('Snorlax', foeLevel), foe);
   a.moves = moves.map((n) => moveSlot(n));
   b.moves = foeMoves.map((n) => moveSlot(n));
   state.flags.dex = true;
+  // What badges vouch for: null is a Champion, for whom there is no limit.
+  if (badges === null) state.flags.champion = true;
+  else if (badges) state.badges = BADGES.slice(0, badges);
   state.money = 0;
   state.party = [a, ...bench];
   startBattle(state, as, [b]);
@@ -400,9 +404,9 @@ test('experience and the Exp. Share: what a knock-out pays, to the one that foug
       for (let level = was.level; level < m.level; level++) xp += xpForNext(level);
       return xp;
     };
-  const knock = (level, foeLevel, { as = 'wild', expShare = true } = {}) => {
+  const knock = (level, foeLevel, { as = 'wild', expShare = true, badges = null } = {}) => {
     const sitter = createMonster('Snorlax', level),
-      f = fight({ level, foeLevel, as, hero: { attack: 1e6, speed: 1e6 }, foe: { hp: 1 }, moves: ['Scratch'], bench: [sitter] }),
+      f = fight({ level, foeLevel, as, badges, hero: { attack: 1e6, speed: 1e6 }, foe: { hp: 1 }, moves: ['Scratch'], bench: [sitter] }),
       was = [look(f.hero), look(sitter)],
       money = f.state.money;
     battleAction(f.state, { type: 'move', index: 0 }, () => 0.5, { expShare });
@@ -411,7 +415,7 @@ test('experience and the Exp. Share: what a knock-out pays, to the one that foug
   expect(knock(x.level, x.level).fought).toBe(x.wild);
   expect(knock(x.level, x.level, { as: 'trainer-bugcatcher' }).fought).toBe(x.trainer);
   expect(knock(x.level, x.level).money).toBe(x.stipend);
-  for (const level of [33, 61, 80]) {
+  for (const level of [20, 40, 60, 80]) {
     const on = knock(level, level),
       off = knock(level, level, { expShare: false });
     expect(Math.round((100 * on.sat) / on.fought)).toBe(x.benchShare);
@@ -422,8 +426,16 @@ test('experience and the Exp. Share: what a knock-out pays, to the one that foug
   expect(Math.round((10 * knock(90, 12).fought) / knock(12, 12).fought) / 10).toBe(x.least);
   expect(xpForNext(x.topLevel)).toBe(0);
   expect(xpForNext(x.topLevel - 1)).toBeGreaterThan(0);
+  // What badges vouch for: the strongest of the next leader, then of the Champion.
+  // What badges vouch for: two above the strongest of the next leader, then of the Champion.
+  expect([x.vouchFirst, x.vouchLast]).toEqual([10, 37]);
+  expect(BADGES.map((_, n) => vouchedLevel({ badges: BADGES.slice(0, n), flags: {} }))).toEqual(GYMS.map((gym) => 2 + Math.max(...gym.team.map(([, level]) => level))));
+  expect(vouchedLevel({ badges: BADGES, flags: { champion: true } })).toBe(100);
+  const cut = (above) => Math.round((100 * knock(37 + above, 37 + above, { as: 'trainer-bugcatcher', badges: 8 }).fought) / knock(37 + above, 37 + above, { as: 'trainer-bugcatcher' }).fought);
+  expect([cut(0), cut(1), cut(2), cut(30)]).toEqual([100, x.vouchRest, x.vouchRest, x.vouchRest]);
+  expect(x.vouchRest).toBe(3);
   const text = said('stat.xp');
-  for (const figure of [xpForNext(5), xpForNext(50), x.wild, x.trainer, x.most, x.least]) expect(text).toContain(String(figure));
+  for (const figure of [xpForNext(5), xpForNext(50), x.wild, x.trainer, x.most, x.least, x.vouchFirst, x.vouchLast, `${x.vouchRest}%`]) expect(text).toContain(String(figure));
   expect(said('term.expShare')).toContain(`${x.benchShare}%`);
   expect(plainText(optionCard('exp-share', 'on', {}).text[0])).toContain(`${x.benchShare}%`);
   expect(said('stat.level')).toContain(String(x.topLevel));

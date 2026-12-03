@@ -157,6 +157,9 @@ test('every surface the game builds is inside its one interface; nothing with wo
   for (const name of Object.keys(pages)) expect(names, name).toContain('page ' + name);
   for (const part of ['title', 'field', 'fight: command', 'fight: moves', 'speech', 'counter service', 'Oak', 'evolution', 'entrance', 'model viewer', 'page hall', 'page notebook', 'approach card'])
     expect(names.some((n) => n.includes(part)), part).toBe(true);
+  // "Forget which move?": each of its windows.
+  for (const part of ['the question', 'which of the four', 'stop learning', 'learned', 'not learned'])
+    expect(names, part).toContain('move prompt: ' + part);
   expect(p.root.classList.contains('gb-ui')).toBe(true);
   expect(p.root.id).toBe('interface');
   let last = null;
@@ -178,7 +181,7 @@ test('every surface the game builds is inside its one interface; nothing with wo
   }
   last?.hide?.();
   expect(seen).toEqual(names);
-  expect(seen.length).toBeGreaterThanOrEqual(39);
+  expect(seen.length).toBeGreaterThanOrEqual(44);
   ui.title(true, true);
   expect(strays(p)).toEqual([]);
   // The check sees a window that is put beside the interface, and words put on the page.
@@ -200,7 +203,23 @@ test('the scenes are built from the shared components: the text window, a box, t
       await s.show();
       return s;
     };
-  let s = await show('evolution');
+  // "Forget which move?" has nothing of its own: the service text window, the choice box and
+  // its menu rows, the window's own Continue.
+  let s = await show('move prompt: which of the four');
+  expect(q('.pk-talk').classList.contains('pk-service')).toBe(true);
+  expect(q('.pk-talk').classList.contains('pk-scene')).toBe(false);
+  expect(q('.pk-talk-choices').hidden).toBe(false);
+  const rows = q('.pk-talk-choices .pk-choices.pk-box').querySelectorAll('button.pk-row[data-fu="service"]');
+  expect(rows.map((r) => r.dataset.val)).toEqual(['forget:0', 'forget:1', 'forget:2', 'forget:3', 'back']);
+  expect(p.root.querySelectorAll('.pk-talk > *').map((el) => el.className.split(' ')[0])).toEqual(['pk-talk-choices', 'pk-box']);
+  s.hide();
+  s = await show('move prompt: learned');
+  expect(q('.pk-talk-choices').hidden).toBe(true);
+  expect(q('.pk-speechbox .pk-more').hidden).toBe(false);
+  expect(q('#pk-fullspeech').textContent).toContain('Poof!');
+  s.hide();
+  expect(q('.pk-talk').hidden).toBe(true);
+  s = await show('evolution');
   expect(q('.ev-film').classList.contains('pk-box')).toBe(true);
   expect(q('.ev-film').dataset.art).toBe('plates');
   expect(q('.ev-stage').parentNode).toBe(q('.pk-talk'));
