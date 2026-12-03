@@ -807,6 +807,8 @@ describe('the card in the interface', () => {
     expect(css).toMatch(/transition:\s*transform 0\.2s steps/);
     expect(css).not.toMatch(/prefers-reduced-motion|animation: none|transition: none/);
     expect(js).not.toMatch(/reduce|matchMedia|localStorage|preference/i);
+    // The pad's optional P button stands above B: a card on that side keeps to the left of it.
+    expect(css).toMatch(/\.gb-ui:has\(\.fu-touch-stream\) \.pk-approach\[data-side='right'\] \{\s*right: calc\(var\(--side\) \+ 52px\)/);
     expect(css).toMatch(/filter: url\(#sloppy-lcd\)/); // the four shades of every other window
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i); // no colour of its own: only the shell's inks
     // It is part of the field interface, beside the prompt and the pad.

@@ -1,14 +1,14 @@
 // Review of the approach card (src/ui/approach-card.js) in the game's own interface, over a
 // plain backdrop: every species at the sizes of a desktop window and a phone. Nothing here is
 // in the game; the QA server bundles it for /card.
-//   /card?species=Kakuna&level=30&top=5&lead=Pikachu&temperament=Bold&doing=chase&side=left&mark=owned&set&dress
+//   /card?species=Kakuna&level=30&top=5&lead=Pikachu&temperament=Bold&doing=chase&side=left&mark=owned&set&dress&stream
 // window.review: { ui, show(species, level, {top, lead, temperament, doing, side, mark, set}), hide(),
 //   fits(), audit() }
 // `fits()` measures the card as it stands: whether any text is cut or runs out of its box, and
 // whether the card touches the MENU button, the place board, the commentary, the A prompt, the
 // stick or the A and B buttons and their captions (all of them put up for the measurement). `audit()` does that for
 // all 151 species at three levels, with one type and with the longest move names, and returns
-// the worst of each.
+// the worst of each; `audit({ stream: true })` with the pad's optional P button above B.
 import { createUI } from '../src/interface.js';
 import { approachFacts } from '../src/approach.js';
 import { speciesNames } from '../src/core/content.js';
@@ -45,9 +45,10 @@ const box = (el) => {
   return { l: r.left, t: r.top, r: r.right, b: r.bottom };
 };
 const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-/** Everything else the field can have on screen, put up at once. */
-function dress() {
+/** Everything else the field can have on screen, put up at once; `stream` adds the pad's P button. */
+function dress({ stream = false } = {}) {
   const species = speciesName('Kakuna');
+  if (stream) ui.sync(state, { streamButton: true });
   ui.area(placeName('Viridian City'));
   ui.prompt(copy('field.encounter', { species, temperament: temperamentName('Curious') }));
   ui.toast(copy('field.chaseTouch', { species }));
@@ -81,14 +82,20 @@ function fits() {
     const el = root.querySelector(selector);
     if (el?.getClientRects().length && hit(rest, box(el))) problems.push(`touches ${name}`);
   }
+  // The P button above B, when Options has it on the pad, with the caption over it.
+  const p = root.querySelector('.fu-touch-stream');
+  if (p?.getClientRects().length) {
+    const b = box(p);
+    if (hit(rest, { ...b, t: b.t - 18 })) problems.push('touches the P button');
+  }
   // The middle of the picture, where the player stands.
   const mid = { l: innerWidth / 2 - 30, r: innerWidth / 2 + 30, t: innerHeight * 0.42, b: innerHeight * 0.7 };
   if (hit(rest, mid)) problems.push('covers the player');
   if (rest.l < 0 || rest.t < 0 || rest.r > innerWidth || rest.b > innerHeight) problems.push('off the screen');
   return { box: Object.values(rest).map(Math.round), height: Math.round(rest.b - rest.t), problems, moving: c.l !== rest.l };
 }
-function audit() {
-  dress();
+function audit(o) {
+  dress(o);
   const worst = { height: 0, of: '', problems: [], seen: 0 };
   for (const side of ['left', 'right'])
     for (const species of speciesNames)
@@ -102,7 +109,7 @@ function audit() {
   return { size: [innerWidth, innerHeight], ...worst };
 }
 window.review = { ui, state, show, hide, fits, audit, dress };
-if (q.has('dress')) dress();
+if (q.has('dress')) dress({ stream: q.has('stream') });
 show(q.get('species') || 'Mankey', Number(q.get('level')) || 12, {
   top: Number(q.get('top')) || 5,
   lead: q.get('lead') || 'Pikachu',

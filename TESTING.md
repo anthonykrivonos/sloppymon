@@ -68,7 +68,8 @@ that a frame on which nothing changed writes nothing, and that it is announced o
 `review.audit()` puts all 151 species on the card at three levels on both sides, with the place
 board, the commentary, the A prompt and the pad up, and lists anything that is cut, out of its
 box, off the screen, over the player or touching another control; `review.fits()` does it for
-the card as it stands. Run it at 1440x900, 390x844, 844x390 and 568x320 (all four list nothing).
+the card as it stands. Run it at 1440x900, 390x844, 844x390 and 568x320 (all four list nothing),
+and on the phone sizes again as `review.audit({ stream: true })`, with the pad's P button above B.
 In the game, on `/replay.html`: `/fixtures/at?x=40.7&z=74.6&badges=4&level=14&party=Pikachu,Mankey`
 and walk north (a Bold one charges), or
 `/fixtures/at?x=-75.6&z=-11.8&badges=8&level=5&party=Pikachu` (one that wears an aura).

@@ -478,3 +478,19 @@
     margin-left: calc(var(--approach-room) / -2);
   }
 }
+/* The pad's optional P button stands above B, with its caption (src/ui/stream-button.css). On
+   a screen short enough for a card on that side to come down to it, the card keeps to the left
+   of that column, and the commentary and the prompt leave room for both. */
+@media (max-height: 600px) {
+  .gb-ui:has(.fu-touch-stream) .pk-approach[data-side='right'] {
+    right: calc(var(--side) + 52px);
+  }
+}
+@media (max-height: 520px) {
+  #interface.gb-ui:has(.fu-touch-stream):has(.pk-approach.on[data-side='right']) {
+    --approach-room: calc(186px + var(--side) + 60px);
+  }
+  #interface.gb-ui.pk-ui[data-input-hints='touch']:has(.fu-touch-stream):has(.pk-approach.on) > .pk-toast:not([hidden]) {
+    width: min(54ch, calc(100% - var(--approach-room) - var(--side)));
+  }
+}
