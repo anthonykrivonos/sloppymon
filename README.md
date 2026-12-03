@@ -12,7 +12,7 @@ A sloppy 3D parody of a certain 1998 monster-catching adventure. Walk the whole 
 - Pick NEW GAME. Your progress saves in that browser, on that device.
 - Turn the sound on. Every song is a slightly wrong version of one you know.
 
-![Outside a SloppyMon Center](docs/screens/ball-center.jpg)
+![A fight with a wild SloppyMon far above your level, glowing to say so](docs/screens/fight-aura.jpg)
 
 ## Controls
 
@@ -24,16 +24,20 @@ A sloppy 3D parody of a certain 1998 monster-catching adventure. Walk the whole 
 | Look around | Drag the scenery | Drag the scenery |
 | Menu | Enter | Tap MENU |
 | Back | Esc | Tap Back |
-| Town Map, party | M, P | From the menu |
+| Town Map, party | M, T | From the menu |
 | Photo mode | V | |
+| Piss | Hold P | Hold the P button |
 
-A gamepad works too.
+A gamepad works too: hold X to piss. The P button on a phone can be turned off in Options.
+
+Want to know what a word in a menu means? Turn on Hints in Options (they start off), then hover over it, rest the cursor on it, or press and hold.
 
 ![A Sloppy Ball doing its job](docs/screens/ball-battle.jpg)
 
 ## Good to know
 
 - Wild SloppyMon have moods. Some run, some watch, some chase you.
+- A wild one that glows is far above your level: blue, then pink, then red. Think twice.
 - Heal for free at any SloppyMon Center. Buy Sloppy Balls at a Sloppy Mart.
 - Exp. Share is on from the start. You can turn it off in Options.
 - This is an unofficial parody made for laughs. It is not connected to, or endorsed by, the makers of the game it makes fun of.
