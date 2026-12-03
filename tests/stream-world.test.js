@@ -268,6 +268,18 @@ test('nothing leaves without control: not when the button is up, and at once whe
   expect(live(stream)).toBe(0);
   // and he stands as he always does
   expect(world.red.userData.relief).toBe(0);
+  // Let go just before a menu opens: the last drips do not come out behind the menu either.
+  go(true, true, 45);
+  go(false, true, 40); // the taper is over, the drips are still to come
+  expect(stream.pressure).toBe(0);
+  expect(stream.flowing).toBe(true);
+  go(false, false, 1);
+  expect(stream.flowing).toBe(false);
+  const drying = ages();
+  go(false, false, 60);
+  expect(ages() === Infinity || ages() > drying + 0.9).toBe(true);
+  go(false, true, 60);
+  expect(live(stream)).toBe(0);
   // A fight cuts what is in the air as well.
   go(true, true, 45);
   expect(live(stream)).toBeGreaterThan(40);

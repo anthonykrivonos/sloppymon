@@ -18,6 +18,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game.                 |
 | `/aura`   | The auras in the game's own World, with a chosen herd round the player (see Auras below).   |
 | `/card`   | The approach card for any species, measured against the rest of the field interface.        |
+| `/stream-layout` | The touch pad with and without the P button, measured at three phone shapes (see The stream). |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
 while a page runs: a browser draws about one frame a second for a covered window or locked screen.
@@ -74,6 +75,40 @@ In the game, on `/replay.html`: `/fixtures/at?x=40.7&z=74.6&badges=4&level=14&pa
 and walk north (a Bold one charges), or
 `/fixtures/at?x=-75.6&z=-11.8&badges=8&level=5&party=Pikachu` (one that wears an aura).
 `kantoDiagnostics().approach` is what the card says; the save has the opponent once A is pressed.
+
+## The stream (hold P)
+
+A joke, and cosmetic: hold **P** (a pad's **X**; on a touch screen the **P** button above **B**,
+once Options → P button is On) and Rick makes water. The party's shortcut moved from P to **T**.
+`src/stream` flies the drops, `src/render/stream.js` draws them (two draw calls).
+
+- `tests/stream-sim.test.js`: the flight is the same at 30, 60 and 120 frames a second and with
+  uneven frames, and is the closed-form arc without drag; the ramp, the taper and the three last
+  drips; the crown where a drop lands; a wall, the top of a thing, water and a body each stop a
+  drop; patches grow, run downhill and dry in 22 s (earth) or 36 s (a hard floor); streaks run
+  down and drip; rings; the tables never grow, and 3000 warm frames leave no object on the heap.
+- `tests/stream-world.test.js`: the same against the real scenery and rooms. Drops stop on the
+  terrain mesh, at the wall of Rick's house (inside the box that keeps walkers off it), on the
+  bark of a tree, on the water and on a Mart's floor, shelf and wall. Nothing leaves without
+  control, and the jet stops on the frame control is taken. Whoever it lands on flinches once; a
+  wild one makes off or comes on, and the notebook does not count it; a save cannot tell.
+- `tests/stream-ui.test.js`: P and T, the rule that says when it may run, the touch button (only
+  with the setting on, held by its own finger, with the stick and B at the same time), the
+  Options row and its tooltips, and the trickle on a recording audio context.
+
+`/stream-layout` on the QA server measures the touch pad in a real layout at 390×844, 844×390
+and 568×320 with the button off and on, a prompt and a line of commentary up and P held:
+nothing may overlap or leave the screen, P must be over the middle of B, and turning it on may
+not move A, B, the stick or MENU. Choose **Measure the touch layout**; the result is also
+written to `.playtest/tour/stream-layout.txt`.
+
+To look at it: `/fixtures/at?x=-2&z=96&facing=-1.57` (open ground), `x=-12.95&z=90.2&facing=1.5708`
+(a wall), `x=-8&z=114.7&facing=0` (water), `x=1.2&z=98.7&facing=1.57` (the Professor is in the
+way), `room=mart-viridian&rx=-0.3&rz=2.9&facing=1.5708` (a hard floor). On `/replay.html` send
+`keydown` with `code: 'KeyP'` before each `kantoQAFrame()`; `kantoDiagnostics().stream` reports
+`{ live, marks, steps, flowing }`. `kantoBench()` with the stream running and without it differ
+by less than its own noise (about 0.2 ms) outdoors and in a room, on both device paths; the
+stream's own work is about 0.03 ms a frame. The sound was written, not heard: no test listens.
 
 ## Pallet opening (new journeys only)
 

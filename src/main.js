@@ -1412,6 +1412,7 @@ function controls() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       release();
+      sound.trickle(null); // no frame will come to quieten it
       save();
     }
   });
@@ -1688,6 +1689,8 @@ function diagnostics() {
     resolutionScale: world?.cap,
     surfaceQuality: getSurfaceQuality(),
     fieldParticles: world ? { ...world.fieldAir.stats } : null,
+    // The stream (src/stream): drops in the air, marks on the ground, whether it is running.
+    stream: world ? { ...world.stream.stats, flowing: world.stream.flowing } : null,
     trainerCues: world?.battle.active ? [world.battle.redCue, world.battle.foeCue] : null,
     speaker: currentModal === 'dialogue' && ui?.isModal() ? speaker?.name || null : null,
     triangles: (world?.finish.stats || world?.renderer.info.render)?.triangles,

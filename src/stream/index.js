@@ -165,7 +165,10 @@ export function createStream(world) {
     clock += Math.max(0, dt);
     const inRoom = !!world.room,
       idle = !on && !sim.active;
-    if (!may && sim.pressure > 0) sim.halt();
+    // control was taken: the jet stops on this frame, and so do the last drips of one let go
+    if (!may && sim.flowing) sim.halt();
+    // a wild one it set off, back at its own business: the provocation is forgotten
+    if (provoked.length) settle(provoked);
     if (idle && marks.count === 0) {
       if (shown) {
         view.hide();
@@ -196,7 +199,6 @@ export function createStream(world) {
     const size = world.renderer.getDrawingBufferSize(pixels);
     view.draw(sim, marks, scene, camera, size.y, sim.attached >= 0 ? nozzle : null);
     shown = true;
-    if (provoked.length) settle(provoked);
     // the sound follows what is landing, a little behind
     if (dt > 0) {
       const all = fell[SOFT] + fell[HARD] + fell[WALL] + fell[WATER] + fell[BODY],

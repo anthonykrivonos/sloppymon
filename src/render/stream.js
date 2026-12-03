@@ -157,7 +157,7 @@ const markFragment = () => /* glsl */ `
      float width=mix(.95,.5,smoothstep(.0,.35,y))*(.85+.15*noise(vec2(y*vTone.z*30.,vSeed*9.)));
      float body=(1.-smoothstep(width*.55,width,abs(x)))*smoothstep(0.,.03,y)*smoothstep(1.,.97,y);
      if(body<.004) discard;
-     cover=body*.42*smoothstep(0.,.3,wet);
+     cover=body*.5*smoothstep(0.,.3,wet);
      float ridge=pow(max(0.,1.-abs(x)/width),3.)*smoothstep(.35,1.,wet);
      vec3 H=normalize(keyDir+V);
      light=ridge*body*(around(reflect(-V,N),2.5)*.16+keyTint*lit*pow(max(dot(N,H),0.),30.)*.5);

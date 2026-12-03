@@ -142,7 +142,7 @@ export function createMarks({ thin = false, seed = 0x2f6e2b } = {}) {
       data[o + Z] = z + nz * 0.006;
       data[o + NX] = nx;
       data[o + NZ] = nz;
-      data[o + SIZE] = 0.018 + 0.016 * random(); // half its width
+      data[o + SIZE] = 0.024 + 0.02 * random(); // half its width
       data[o + LEN] = 0.02;
       data[o + WET] = 0.45;
       data[o + A] = amount;
