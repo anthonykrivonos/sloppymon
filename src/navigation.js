@@ -1,7 +1,9 @@
 import { buildings } from './atlas.js';
 import { GYMS } from './core/content.js';
 import { placeName } from './locales/names/index.js';
-// Used by map and exploration tools. The field itself no longer draws a permanent compass.
+// Used by map and exploration tools. The field itself draws no compass: a place board is shown
+// on entry (src/interface.js, area) and navigation otherwise lives in the Town Map. navigatorHUD
+// is kept as the call main.js makes each frame; it puts nothing on screen.
 export function waypoint(s) {
   if (s.flags.pallet === 'grass' || s.flags.pallet === 'catch')
     return { name: 'Northern grass', x: 0, z: 76 };

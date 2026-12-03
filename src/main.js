@@ -5,7 +5,6 @@ import { futureSpinner, spinnerEnvelope, spinnerStand, usesSpinnerLayout } from 
 import './shell.css';
 import './boot.css';
 import './specimen.css';
-import './navigation.css';
 import { Specimens } from './specimen.js';
 import { createEvolutionView } from './presentation/evolution-view.js';
 import { createBattleEntry } from './presentation/battle-entry.js';
