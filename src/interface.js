@@ -1,4 +1,5 @@
 import './interface.css';
+import { createTooltips } from './ui/tooltips.js';
 import { SHOP } from './core/content.js';
 import './ui/team.css';
 import { createAtlasArt } from './ui/atlas.js';
@@ -199,6 +200,10 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   );
   layoutHints();
   const fight = fightView(con, dispatch, cursor, () => info);
+  // Tooltips (src/ui/tooltips.js) read what the menus are showing; they change nothing.
+  const tips = createTooltips(root, {
+    context: () => ({ state, info, menu, local, fightMode: fight.mode, towns: atlas.towns }),
+  });
   const sound = (kind) => {
     if (!info.muted) dispatch('menu-sound', kind);
   };
@@ -237,6 +242,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     mem.set(viewKey, signature(n));
     if (menu === 'start') q('.pk-start-tip').textContent = help()[n.dataset.val] || '';
     if (fight.active) fight.focus();
+    tips.point(n);
   }
   function nav(direction, tab = false) {
     const all = items(region).filter((n) => !tab || n.tabIndex >= 0);
@@ -551,6 +557,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       layout();
       if (menu && menu !== 'start') renderPage();
       else if (battling) fight.sync(s);
+      tips.sync();
     },
     area(name, sub = '') {
       if (field.hidden || !name) return;
@@ -586,9 +593,11 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         return;
       }
       const text = words(view.text),
-        choices = (view.choices || []).map((c) => ({ id: String(c.id), label: words(c.label) })),
+        choices = (view.choices || []).map((c) => ({ id: String(c.id), label: words(c.label), tip: c.tip })),
         rows = choices.map((c, i) =>
-          menuRow('service', esc(c.label), c.id, i ? {} : { extra: 'data-initial' }),
+          menuRow('service', esc(c.label), c.id, {
+            extra: `${i ? '' : 'data-initial'}${c.tip ? ` data-tip="${esc(c.tip)}"` : ''}`,
+          }),
         ),
         box = talkChoices.firstElementChild,
         same = talk?.service && talk.key === view.key,
@@ -698,6 +707,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     isModal() {
       return !!(menu || talk || (battling && fight.mode !== 'command'));
     },
+    /** The tooltips of this interface (src/ui/tooltips.js), for diagnostics and tests. */
+    tips,
   };
   function act(op, value) {
     if (battling && !talk && !menu && fight.click(op, value)) return;

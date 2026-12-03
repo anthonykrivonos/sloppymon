@@ -154,7 +154,7 @@ export function pageBody(page, state, info, local, atlas, mapArt) {
       return (
         partyPage(state, local) +
         (state.dayCare && !local.section
-          ? `<p class="pk-footnote">${esc(copy('pages.dayCareGuest', { species: speciesName(state.dayCare.mon) }))}</p>`
+          ? `<p class="pk-footnote" data-tip="guest:">${esc(copy('pages.dayCareGuest', { species: speciesName(state.dayCare.mon) }))}</p>`
           : '')
       );
     case 'guide':
