@@ -65,6 +65,9 @@ import { createObserver, fileSurvey, trailQuestions } from './trail-survey.js';
 import { studySight } from './survey-sight.js';
 import { indexFieldPrompts, pickFieldPrompt } from './field-prompts.js';
 import { approachBlocked, approachOffer, approachWatch } from './approach.js';
+import { createSpot, unseen } from './spot.js';
+import { OWN_SIGHT, fieldEnv, roomEnv } from './trainer-sight.js';
+import { actorContact } from './field-contact.js';
 import { shownSize } from './scale.js';
 import { padAt, roomSpeechClear } from './roomwalk.js';
 import { BALL, beatSeconds, closingSeconds, impact, lead, moveStarts, script, showBeat } from './turn.js';
@@ -560,11 +563,12 @@ function nearest(offered) {
     const fixed = localPrompts(p.x, p.z);
     for (const n of fixed.people) {
       if (hidePalletPerson(game.flags, n.id) || (n.sleepFlag && game.flags[n.sleepFlag])) continue;
+      const at = standing(n); // where they are now: somebody may have walked over (src/spot.js)
       add(
         'person',
         n,
-        n.x,
-        n.z,
+        at.x,
+        at.z,
         // A SloppyMon on show is looked at over the fence of its pen.
         n.species && !n.sleepFlag ? 4.2 : 2.8,
         () =>
@@ -707,6 +711,93 @@ for (const p of people)
   if (p.team)
     registerTrainer({ id: p.id, name: p.name, team: p.team, payout: p.payout, role: p.role });
 for (const b of buildings) for (const t of rooms.trainersIn?.(b) || []) registerTrainer(t);
+// The spot (src/spot.js): a trainer who sees the player comes over and the fight begins; a
+// local with a warning does the same and lets them go (src/story/early.js). The director asks
+// this file for everything it needs of the game.
+let fieldSight = null,
+  byId = null;
+const roomSight = new WeakMap();
+/** Where somebody of the open world stands now (their post, unless they have walked). */
+const standing = (person) => (byId ??= new Map(world.npcs.map((n) => [n.id, n]))).get(person.id) || person;
+function sightEnv() {
+  if (!room) return (fieldSight ??= fieldEnv(world.sets, world.npcs));
+  if (!roomSight.has(world.room)) roomSight.set(world.room, roomEnv(world.room));
+  return roomSight.get(world.room);
+}
+const spot = createSpot({
+  player: () => (room ? roomPos : game.player),
+  area: () => (room ? `${room.id}:${roomFloor}` : 'field'),
+  env: sightEnv,
+  state: () => game,
+  // Everybody who could come over: the rule in src/trainer-sight.js says who does.
+  watchers: () =>
+    room
+      ? OWN_SIGHT[room.id]
+        ? []
+        : (world.room?.cast || []).filter((c) => c.team).map((c) => ({ who: c, actor: c }))
+      : world.npcs.filter((n) => !n.species).map((n) => ({ who: n, actor: n })),
+  hold(on) {
+    locked = on;
+    if (!on) return;
+    keys.clear();
+    stick = { x: 0, z: 0 };
+    heldSprint = heldStream = false;
+    setPrompt(null);
+  },
+  turn(angle, dt) {
+    facing += Math.atan2(Math.sin(angle - facing), Math.cos(angle - facing)) * Math.min(1, dt * 12);
+    game.player.facing = facing;
+  },
+  mark(scene) {
+    if (!scene) return ui.spot(null);
+    const a = scene.actor;
+    scene.key ??= `${scene.who.id}:${clock}`;
+    scene.name ??= personName(scene.who.name);
+    // Hung just over the top of their head (or of their hat or net), whatever their build.
+    const tall = (a.obj?.userData.height || 1.7) * (a.obj?.scale.y || 1) + 0.08;
+    ui.spot(scene, world.screenAt(a.x, (room ? 0 : actorContact(a.x, a.z)) + tall, a.z));
+  },
+  cue(scene) {
+    if (scene.kind !== 'challenge') return sound.fx('talk');
+    const meet = encounterCue({ trainer: scene.who.name, opponentId: scene.who.id }, scene.who.role);
+    if (meet) sound.music.previewUntilInput(meet, 120);
+  },
+  say(scene) {
+    const text = scene.line ? scene.line(scene) : scene.who.text;
+    if (!text) return false;
+    dialog(personName(scene.who.name), text, scene.actor.obj);
+    return true;
+  },
+  speaking: () => ui.isModal(),
+  // Their line has been said: the fight begins as it does when they are spoken to.
+  duel(scene) {
+    if (game.battle) return;
+    const who = scene.who,
+      r = interact(game, who.id);
+    if (game.battle) enterBattle(r.text, { ...who, x: scene.actor.x, z: scene.actor.z });
+    else if (r.text) dialog(personName(who.name), r.text, scene.actor.obj);
+  },
+});
+const spotFacts = {};
+/** Why nobody may stop the player on this frame, or null (see unseen in src/spot.js). */
+function spotBlocked() {
+  const f = spotFacts;
+  f.playing = playing;
+  f.battle = !!game.battle;
+  f.staged = world.battle.active;
+  f.entry = !!battleEntry?.active;
+  f.locked = locked && !spot.holding;
+  f.modal = ui.isModal();
+  f.photo = photo;
+  f.opening = !!opening?.active;
+  f.pending = palletPending(game.flags);
+  f.riding = spinner.active;
+  f.treatment = centerCare.active;
+  f.scene = evolutionView.active;
+  f.waterborne = !room && world.waterborne;
+  f.fainted = !game.party.some((m) => m.hp > 0);
+  return unseen(f);
+}
 /** Talks to someone who carries a team: a challenge the first time, a word once it is won. */
 function challenge(who, actor) {
   if (game.beaten.includes(who.id)) return dialog(personName(who.name), who.after || who.text || '…', actor);
@@ -1312,6 +1403,7 @@ function movement(dt) {
         surface.x = pad.to.x;
         surface.z = pad.to.z;
         sound.fx('travel');
+        spot.arrive(); // nobody sees the player where a pad has just set them down
       }
       onPad = !!pad;
     }
@@ -1532,6 +1624,8 @@ function loop(ms) {
     if (playing) {
       daySeconds += dt;
       playTime += raw;
+      // Before the player moves: whoever sees them now holds them where they stand.
+      spot.step(dt, spotBlocked());
       movement(dt);
       wildActive =
         !palletPending(game.flags) && !room && !game.battle && !world.battle.active && !locked && !photo && !ui.isModal();
@@ -1681,6 +1775,17 @@ function diagnostics() {
       moves: approachFacts.moves.map((m) => m.move),
       doing: approachFacts.doing,
     },
+    // The spot (src/spot.js): who has seen the player and how far the scene has got.
+    spot: spot.scene && {
+      who: spot.scene.who.id,
+      kind: spot.scene.kind,
+      phase: spot.scene.phase,
+      called: spot.scene.called,
+      x: +spot.scene.actor.x.toFixed(2),
+      z: +spot.scene.actor.z.toFixed(2),
+    },
+    held: spot.holding,
+    sight: playing && world ? spot.inspect(spotBlocked()) : null,
     following: !!(playing && world?.buddy.visible && !world.battle.active && !opening?.active),
     party: game.party.map((m) => m.species),
     badges: [...game.badges],

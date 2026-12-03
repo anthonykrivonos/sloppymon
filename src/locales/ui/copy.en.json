@@ -536,6 +536,10 @@
     "loading": "Loading $t(names:terms.sloppymon)",
     "noscript": "This adventure needs JavaScript and WebGL 2."
   },
+  "spot": {
+    "seen": "{{name}} has seen you and is coming over to fight.",
+    "noticed": "{{name}} has noticed you and is coming over."
+  },
   "approach": {
     "label": "Wild $t(names:terms.sloppymon) at hand",
     "yours": "Your {{species}}",

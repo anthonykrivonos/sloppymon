@@ -11,7 +11,8 @@ export function roomFree(room, x, z) {
   if (room.npc && Math.hypot(x - room.npc.x, z - room.npc.z) < 0.54) return false;
   for (const s of room.solids || [])
     if (Math.abs(x - s.x) < s.w / 2 + 0.24 && Math.abs(z - s.z) < s.d / 2 + 0.24) return false;
-  for (const c of room.cast || []) if (Math.hypot(x - c.x, z - c.z) < reachOf(c)) return false;
+  // (somebody walking back to their post is walked past: src/spot.js)
+  for (const c of room.cast || []) if (!c.passing && Math.hypot(x - c.x, z - c.z) < reachOf(c)) return false;
   return true;
 }
 /** A conversation must not cross a puzzle partition. Counters still permit service. Only

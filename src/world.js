@@ -390,7 +390,8 @@ export class World {
     return (
       walkableGround(x, z, surf) &&
       !this.sets.blocked(x, z) &&
-      !this.npcs.some((n) => n.obj?.visible && Math.hypot(x - n.x, z - n.z) < (n.reach || 0.37)) &&
+      // (somebody walking back to their post is walked past: src/spot.js)
+      !this.npcs.some((n) => n.obj?.visible && !n.passing && Math.hypot(x - n.x, z - n.z) < (n.reach || 0.37)) &&
       !this.nearWild.some((e) => {
         const d = Math.hypot(x - e.x, z - e.z);
         // If a save opens on an animal, walking *out* of contact is always legal.
@@ -600,6 +601,16 @@ export class World {
       obj.visible = true;
     }
   }
+  /** Where a point of the world is in the picture, in CSS pixels from its top left corner:
+   * [x, y], or null when it is behind the camera. For a mark the interface hangs over a head. */
+  screenAt(x, y, z) {
+    sidePoint.set(x, y, z).project(this.cam);
+    if (sidePoint.z > 1 || sidePoint.z < -1) return null;
+    return [
+      (sidePoint.x * 0.5 + 0.5) * (this.canvas.clientWidth || innerWidth),
+      (0.5 - sidePoint.y * 0.5) * (this.canvas.clientHeight || innerHeight),
+    ];
+  }
   /** Which half of the picture a point of the field is in: -1 the left, 1 the right. */
   screenSide(x, z) {
     return sidePoint.set(x, actorContact(x, z) + 0.4, z).project(this.cam).x < 0 ? -1 : 1;
@@ -700,8 +711,11 @@ export class World {
       n.sight = d;
       const h = actorContact(n.x, n.z);
       n.obj.position.set(n.x, h, n.z);
-      n.obj.rotation.y = d < 3 ? Math.atan2(x - n.x, z - n.z) : n.rot;
-      animateActor(n.obj, t + n.x * 0.35, 0, speaker === n.obj ? 'talk' : this.stream.mood(n, 'idle'));
+      // A trainer who watches, walks over or has finished is turned, paced and posed by
+      // src/spot.js (face, pace, mood); everybody else looks round at whoever comes near.
+      n.obj.rotation.y = n.face ?? (d < 3 ? Math.atan2(x - n.x, z - n.z) : n.rot);
+      n.clock ??= n.x * 0.35; // of the post: a walk does not shift the animation's time
+      animateActor(n.obj, t + n.clock, gaitFor(n.obj, n.pace || 0), speaker === n.obj ? 'talk' : this.stream.mood(n, n.mood || 'idle'));
       n.shadow.position.set(n.x, h + 0.04, n.z);
     }
   }
@@ -899,8 +913,16 @@ export class World {
         0,
         data.speaker === this.room.patron ? 'talk' : this.stream.mood(this.room.patron, 'idle'),
       );
-      for (const c of this.room.cast || [])
-        animateActor(c.obj, t + c.x, 0, data.speaker === c.obj ? 'talk' : this.stream.mood(c.obj, 'idle'));
+      for (const c of this.room.cast || []) {
+        // (src/spot.js turns, moves and poses a trainer of the room, as outdoors)
+        if (c.face !== undefined) c.obj.rotation.y = c.face;
+        if (c.moved) {
+          c.obj.position.x = c.shadow.position.x = c.x;
+          c.obj.position.z = c.shadow.position.z = c.z;
+        }
+        c.clock ??= c.x;
+        animateActor(c.obj, t + c.clock, gaitFor(c.obj, c.pace || 0), data.speaker === c.obj ? 'talk' : this.stream.mood(c.obj, c.mood || 'idle'));
+      }
     } else {
       const dist = this.distance * (this.cam.aspect < 0.8 ? 1.16 : 1),
         pitch = this.pitch,

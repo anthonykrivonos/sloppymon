@@ -1,0 +1,63 @@
+/* The mark over the head of somebody who has seen the player (src/ui/spot-mark.js): a square
+   bubble in the paper shade with the double ink border of the other windows and a tail, the
+   "!" or "?" in ink in the interface's face. It hangs from the point the game gives it (the
+   top of a head) and pops up in four steps. It takes no pointer. */
+.gb-ui .pk-spot {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 30%;
+  width: 34px;
+  height: 36px;
+  margin: -46px 0 0 -17px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 5px double var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 24px/1 var(--font);
+  filter: url(#sloppy-lcd);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: pk-spot-pop 0.2s steps(4, end);
+}
+.gb-ui .pk-spot[hidden] {
+  display: none;
+}
+/* The tail: a square notch under the middle of the bubble. */
+.gb-ui .pk-spot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--ink);
+}
+/* A warning is the same bubble turned over: ink with a paper "?". */
+.gb-ui .pk-spot[data-kind='warning'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--paper);
+  outline: 2px solid var(--ink);
+}
+.gb-ui .pk-spot b {
+  font-weight: 700;
+}
+@keyframes pk-spot-pop {
+  from {
+    transform: translateY(14px) scale(0.4);
+  }
+}
+@media (max-width: 760px) {
+  .gb-ui .pk-spot {
+    width: 30px;
+    height: 32px;
+    margin: -42px 0 0 -15px;
+    font-size: 21px;
+  }
+}
