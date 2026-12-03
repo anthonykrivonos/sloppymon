@@ -11,9 +11,9 @@
 ## Terms
 
 - **Beat**: one part of a scene that must be shown, such as Oak's throw or one evolution.
-- **Pending**: the beat is still playing. Its Continue control is on screen and focused, marked `aria-disabled="true"`, and does nothing.
+- **Pending**: the beat is still playing. A scene drawn by the interface (Oak's scene, an evolution: docs/MENU-SYSTEM-AUDIT.md) has no control at all while it is pending: the text window has the focus and its ▼ is absent. A control that must keep its place while it waits is marked `aria-disabled="true"` and does nothing.
 - **Finished**: the beat has been played. Continue now answers. A finished beat waits for the player and does not time out.
-- **Continue**: the one control of a scene. It is never hidden behind a second control and is never a way out before the beat is finished.
+- **Continue**: the one control of a scene: the ▼ of the shared text window, offered when the beat is finished and its line has been printed. It is never hidden behind a second control and is never a way out before the beat is finished.
 
 `src/presentation/required-beat.js` holds the shared pieces. `requiredBeat(seconds)` has one method that changes it, `step(dt)`, and nothing that ends it. `offerContinue` and `continueReady` set and read the pending mark on a control.
 
@@ -120,7 +120,7 @@ Changing either is small in the game (`advance` and `back` in `src/interface.js`
 1. **Not seen on a screen.** Layout of the Center windows on phone sizes, focus rings, and the look of a waiting Continue are untested by eye. The replay below covers them.
 2. **Reload forfeits** the rest of a battle entrance, a turn's telling and an evolution scene. Replaying them after Continue needs a list of unplayed scenes in the save, which is a save-format change.
 3. **A hidden page does not pause the telling of a turn.** Its timers keep running. Pausing them needs the turn's schedule rebuilt around a clock that stops.
-4. **A pad cannot press Continue in Oak's scene.** This was already so: the scene never read the pad.
+4. **A pad cannot press Continue in the title preview of Oak's scene.** The pad is not read on the title screen. On a journey the scene is speech in the text window, and a pad's A presses its ▼ like Confirm.
 5. **The browser test pages and tools in `tools/`** were edited to wait for each scene instead of skipping it, and to stop expecting a still battle caption: `qa-center.js`, `qa-pallet.js`, `qa-pallet-legacy.js`, `qa-lavender-seams.js`, `qa-lavender.js`, `qa-hideout.js`, `qa-music.html`, `tour.js`, `move-sampler.js`, `move-sampler.html`, `audit-moves.js`, `audit-sizes.js`, `check-cast.case.js` and `wild-trail.js`. They parse, and `check-cast.case.js` is run by the test suite. The rest have not been run. Several of them still store `reduced: true` before loading the game; that entry is now ignored, so those runs are slower than they were.
 6. **The labels "Enhanced intro" and "Enhanced scene" are removed**, with their elements, from the battle entrance and the evolution window. The battle entrance also lost its Hold text / Resume intro button and the pause behind it: it plays through at its normal length and leaves by itself.
 7. **A device with less motion requested gets full motion.** That is the rule, and it is listed here because it removes an accessibility accommodation: flashes, screen shake and moving backgrounds can no longer be turned off in the game.

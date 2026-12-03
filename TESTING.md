@@ -18,6 +18,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game.                 |
 | `/aura`   | The auras in the game's own World, with a chosen herd round the player (see Auras below).   |
 | `/card`   | The approach card for any species, measured against the rest of the field interface.        |
+| `/menus`  | Every surface of the menu system, read back for anything off it (docs/MENU-SYSTEM-AUDIT.md). |
 | `/stream-layout` | The touch pad with and without the P button, measured at three phone shapes (see The stream). |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
@@ -199,6 +200,18 @@ still boots the game; the single file names nothing on the network; analytics is
 only where Vercel serves it. `tests/share-images.test.js` fails while a stored share image is
 not of the current models, names and card design: run `bun run og` and commit. To look at the
 site: `bun tools/serve.js --port 4391` (clean addresses, the 404 page). docs/SEO.md has the rest.
+
+## The menu system
+
+Everything a player reads or presses is inside `#interface.gb-ui`, in four shades and two faces,
+square and flat (docs/MENU-SYSTEM-AUDIT.md). `tests/menu-system.test.js` walks every surface the
+game builds and fails when words or a control stand beside the interface, when a module mounts a
+window there or opens a native dialog, and when a style sheet gains a font, a rounded corner, a
+soft shadow or a colour that is not of the system (`bun tools/menu-style-scan.js` lists them by
+sheet; `--write` rewrites `docs/menu-style-baseline.tsv` after a declaration has been removed).
+`/menus` on the QA server puts the same surfaces up in a real browser:
+`await review.walk()` in its console returns what was painted off the system, surface by surface
+(nothing, at 1348×890, 390×844 and 844×390); `/menus?show=evolution%20scene` leaves one surface up.
 
 ## Scenes that cannot be skipped, and the Center windows
 
