@@ -7,15 +7,15 @@ import { etch } from './inscription.js';
 import { sockets } from '../center/treatment.js';
 import { copy } from '../locales/world/index.js';
 import { term } from '../locales/names/index.js';
-import { SKIN, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
+import { STUD, BAR, BEAD, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
 const graphite = () => dye('rubber', '#272c2b'),
   steel = () => dye('brushed', '#b3b6ad'),
   light = () => dye('enamel', '#e5e3d8');
 const front = { rx: PI / 2, b: 0 };
 /**
  * The Sloppy Ball: one shell of skin tone, a soft disc that swells a little out of the middle of
- * its front (+z) with no ring about it, and a small nub proud of the disc. `o.top` tints the disc
- * softly and the nub strongly; `o.bottom` is the shell.
+ * its front (+z) with no ring about it, and a small nub proud of the disc. `o.top` is the mark of
+ * a kind of ball and picks its skin tone (art/ball-look.js); `o.bottom` names the shell outright.
  */
 export function captureBall(r, x, y, z, R = 0.12, o = {}) {
   const close = o.assembled || R >= 0.125,
@@ -23,9 +23,10 @@ export function captureBall(r, x, y, z, R = 0.12, o = {}) {
     rings = close ? 7 : 4,
     lip = close ? 0.02 : 0,
     tint = ballTint(o.top),
-    disc = dye('skin', tint.disc),
-    nub = dye('skin', tint.nub),
-    shell = dye('skin', o.bottom || SKIN),
+    stock = tint.metal ? 'brass' : 'skin',
+    disc = dye(stock, tint.disc),
+    nub = dye(stock, tint.nub),
+    shell = dye(stock, o.bottom || tint.skin),
     metal = steel();
   r.at(x, y, z, o.turn || 0, () => {
     // One shell, pole to pole. Seen close, its two cups meet in a hairline groove of their own
@@ -69,6 +70,13 @@ export function captureBall(r, x, y, z, R = 0.12, o = {}) {
       ],
       { ...forward, seg: close ? 14 : 8 },
     );
+    if (tint.pierced) {
+      // A bar through the nub: all that shows of it is the bead on each end.
+      const stud = dye('brass', STUD),
+        at = foot + rise * 0.55;
+      for (const s of [-1, 1])
+        r.ball(stud, s * BAR * R, 0, at * R, BEAD * R, BEAD * R, BEAD * R, { seg: 6, rings: 3 });
+    }
     if (close) {
       for (const s of [-1, 1])
         r.rod(metal, [s * 0.055 * R, 0, -0.992 * R], [s * 0.257 * R, 0, -0.977 * R], 0.064 * R, {

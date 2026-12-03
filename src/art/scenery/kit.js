@@ -3,7 +3,7 @@ import { courses, halfRound } from './roofing.js';
 import { washWall } from './limewash.js';
 import { stock, recipe, paintedMesh, luminous, madeOf } from './stock.js';
 import { tint } from './pigment.js';
-import { SKIN, DISC_R, NUB_R, ballTint } from '../ball-look.js';
+import { STUD, BAR, BEAD, DISC_R, NUB_R, ballTint } from '../ball-look.js';
 export { stock, madeOf } from './stock.js';
 export { tint };
 
@@ -908,15 +908,18 @@ export function emblem(f, id, x, y, r, ground = ink, mark = cream) {
 const BALL_INK = '#30393e';
 /**
  * The Sloppy Ball as a sign: a disc of skin tone in a dark `rim`, a soft disc in the middle with
- * no ring about it, and a small darker nub standing out of that. `top` tints the two.
+ * no ring about it, and a small darker nub standing out of that. `top` picks the skin tone.
  */
 export function fieldBall(f, x, y, z, r, rim = BALL_INK, top) {
   const look = ballTint(top),
     face = z + 0.117;
   disc(f, rim, x, y, z, r, 0.16, 24);
-  disc(f, SKIN, x, y, z + 0.092, r * 0.9, 0.05, 24);
+  disc(f, look.skin, x, y, z + 0.092, r * 0.9, 0.05, 24);
   disc(f, look.disc, x, y, face - 0.003, r * DISC_R, 0.03);
   disc(f, look.nub, x, y, face + r * 0.06, r * NUB_R, r * 0.16);
+  if (look.pierced)
+    for (const s of [-1, 1])
+      disc(f, STUD, x + s * r * BAR, y, face + r * 0.07, r * BEAD, r * 0.1, 8);
 }
 // Fired clay, coloured glaze or slate; lime render; painted joinery. Town colours stay distinct.
 const tones = {

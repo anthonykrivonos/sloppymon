@@ -2,7 +2,7 @@
 // shell of skin tone, a soft disc that swells a little out of the middle of its front (+z) with
 // no ring about it, and a small nub proud of the disc. There is no belt and no second half.
 import * as T from 'three';
-import { SKIN, DISC_R, NUB_R, PROUD, ballTint, swell } from './ball-look.js';
+import { DISC_R, NUB_R, PROUD, ballTint, swell } from './ball-look.js';
 
 /**
  * The disc of a ball of radius 1: a cap of the sphere about +z that swells towards its middle
@@ -32,7 +32,7 @@ export function nubDome(seg) {
 }
 /**
  * The shared pieces of loose balls of radius R: [geometry, material] for the shell, the disc
- * and the nub. o: seg, top (a tint: soft on the disc, strong on the nub), rough ([shell, disc,
+ * and the nub. o: seg, top (the mark of a kind of ball: it picks the skin tone), rough ([shell, disc,
  * nub] roughness).
  */
 export function ballParts(R, o = {}) {
@@ -48,7 +48,7 @@ export function ballParts(R, o = {}) {
         emissiveIntensity: 0.05,
       });
   return [
-    [new T.SphereGeometry(R, seg, Math.round(seg * 0.6)), mat(SKIN, rough[0])],
+    [new T.SphereGeometry(R, seg, Math.round(seg * 0.6)), mat(tint.skin, rough[0])],
     [discCap(seg).scale(R, R, R), mat(tint.disc, rough[1])],
     [nubDome(Math.round(seg * 0.6)).scale(R, R, R), mat(tint.nub, rough[2])],
   ];

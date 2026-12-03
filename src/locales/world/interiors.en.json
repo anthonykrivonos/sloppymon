@@ -379,7 +379,7 @@
     "officeDeadTileName": "Warp tile",
     "officeDeadTileText": "It hums, but nothing happens. Whoever came through last switched the far end off behind them.",
     "officeMasterBallPrompt": "Look at the $t(names:items.masterBall)",
-    "officeMasterBallText": "A purple ball with a big letter on it: $t(names:places.silph)’s prototype, said never to miss. It is chained to the desk.",
+    "officeMasterBallText": "A ball of solid gold: $t(names:places.silph)’s prototype, said never to miss. It is chained to the desk.",
     "officeSecurityDoorPrompt": "Try the door",
     "officeSecurityDoorName": "Security door",
     "officeSecurityDoorText": "The reader blinks red: {{item}} REQUIRED.",
@@ -410,7 +410,7 @@
     "labDoorText": "The reader blinks red: {{item}} REQUIRED.",
     "labPrototypesPrompt": "Look at the prototypes",
     "labPrototypesName": "Prototypes",
-    "labPrototypesText": "Three balls under glass, each with a tag: “catches 3 in 4”, “catches 9 in 10”, and on the purple one only “M”."
+    "labPrototypesText": "Three balls under glass, each with a tag: “catches 3 in 4”, “catches 9 in 10”, and on the gold one only “M”."
   },
   "museum": {
     "aerodactylCaptionNumber": "{{item}} / 142",

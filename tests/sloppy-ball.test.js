@@ -9,7 +9,18 @@ import { Room, tone } from '../src/interiors/kit.js';
 import { ballMark, floorBall, wallBall, shelfBall, captureBall } from '../src/interiors/props.js';
 import { fieldBall } from '../src/art/scenery/kit.js';
 import { finishScenery } from '../src/art/scenery/stock.js';
-import { SKIN, DISC, NUB, DISC_R, NUB_R, ballTint } from '../src/art/ball-look.js';
+import {
+  SKIN,
+  DISC,
+  NUB,
+  DISC_R,
+  NUB_R,
+  STUD,
+  BAR,
+  BEAD,
+  TONES,
+  ballTint,
+} from '../src/art/ball-look.js';
 import { ballParts, looseBall } from '../src/art/loose-ball.js';
 import { starterBall } from '../src/story/pallet-lab.js';
 import { makeStage } from '../src/center/stage.js';
@@ -81,8 +92,13 @@ const triangles = (root) => {
  */
 function expectSkinBall(vertices, centre, R, label, top, fitting = () => false) {
   const look = ballTint(top),
-    paint = { shell: tone(SKIN), disc: tone(look.disc), nub: tone(look.nub) },
-    part = { shell: [], disc: [], nub: [] };
+    paint = {
+      shell: tone(look.skin),
+      disc: tone(look.disc),
+      nub: tone(look.nub),
+      stud: tone(STUD),
+    },
+    part = { shell: [], disc: [], nub: [], stud: [] };
   for (const { p, c } of vertices) {
     const v = {
       x: (p[0] - centre[0]) / R,
@@ -98,7 +114,16 @@ function expectSkinBall(vertices, centre, R, label, top, fitting = () => false) 
     expect(name, label + ': only the shell, the disc and the nub').toBeDefined();
     part[name].push(v);
   }
-  const { shell, disc, nub } = part;
+  const { shell, disc, nub, stud } = part;
+  // A bar through the nub shows as a small bead on each side of it, on the pierced kind only.
+  if (!look.pierced) expect(stud.length, label + ': no piercing').toBe(0);
+  for (const v of stud) {
+    expect(Math.abs(Math.abs(v.x) - BAR), label + ': a bead beside the nub').toBeLessThan(
+      BEAD + 1e-6,
+    );
+    expect(Math.abs(v.y), label).toBeLessThan(BEAD + 1e-6);
+    expect(v.z, label + ': the bead is on the front').toBeGreaterThan(0.95);
+  }
   // The shell: a whole sphere in one colour, above, below and at the middle.
   for (const v of shell) {
     expect(v.r, label + ': the shell is round').toBeGreaterThan(0.97);
@@ -135,23 +160,58 @@ function expectSkinBall(vertices, centre, R, label, top, fitting = () => false) 
   return part;
 }
 
-test('the look: skin, a soft disc and a darker nub; a tint is soft on the disc, strong on the nub', () => {
+test('the look: every kind of ball is a skin tone of its own; one is pierced and the best is gold', () => {
   expect([SKIN, DISC, NUB]).toEqual(['#f6c9a8', '#ee9a92', '#cf5f66']);
   expect(DISC_R).toBeLessThan(0.5);
   expect(NUB_R).toBeLessThan(0.2);
-  expect(ballTint()).toEqual({ disc: DISC, nub: NUB });
-  // a red tint is the ordinary ball
-  for (const red of ['#e8483f', '#b22b2e', '#bb473d'])
-    expect(ballTint(red)).toEqual({ disc: DISC, nub: NUB });
-  for (const top of ['#3f8fd6', '#5fa85a', '#7b4fc9', '#f2c230', '#3f76a1']) {
-    const { disc, nub } = ballTint(top),
-      skin = tone(SKIN);
-    // the nub is the stronger colour, the disc the same colour let down towards the skin
-    expect(strength(tone(nub)), top).toBeGreaterThan(strength(tone(disc)));
-    expect(far(tone(disc), skin), top).toBeLessThan(far(tone(nub), skin));
-    expect(far(tone(disc), skin), top + ': the disc still shows on the shell').toBeGreaterThan(0.1);
-    expect(dark(tone(nub)), top).toBe(false);
+  expect(ballTint()).toEqual({
+    tone: 'peach',
+    skin: SKIN,
+    disc: DISC,
+    nub: NUB,
+    pierced: false,
+    metal: false,
+  });
+  // a red mark is the ordinary ball
+  for (const red of ['#e8483f', '#b22b2e', '#bb473d']) expect(ballTint(red).tone).toBe('peach');
+  // the colours that marked the kinds of ball now pick a tone each, and are never painted
+  const kinds = {
+    '#3f8fd6': 'tan',
+    '#3f76a1': 'tan',
+    '#5fa85a': 'brown',
+    '#f2c230': 'golden',
+    '#7b4fc9': 'gold',
+  };
+  for (const [top, name] of Object.entries(kinds)) {
+    const look = ballTint(top);
+    expect(look.tone, top).toBe(name);
+    expect([look.skin, look.disc, look.nub], top).toEqual(TONES[name]);
+    for (const hex of TONES[name]) expect(far(tone(hex), tone(top)), top).toBeGreaterThan(0.1);
   }
+  expect(ballTint('#888888').tone).toBe('porcelain');
+  expect(ballTint('#d94fa0').tone).toBe('deep');
+  // one kind is pierced, one is metal, and they are not the same one
+  const marks = { ...kinds, '#888888': 'porcelain', '#d94fa0': 'deep', '#e8483f': 'peach' };
+  expect(new Set(Object.values(marks))).toEqual(new Set(Object.keys(TONES)));
+  const having = (what) => [
+    ...new Set(
+      Object.keys(marks)
+        .filter((k) => ballTint(k)[what])
+        .map((k) => marks[k]),
+    ),
+  ];
+  expect(having('pierced')).toEqual(['tan']);
+  expect(having('metal')).toEqual(['gold']);
+  // in every tone the shell is the lightest, the disc shows on it, the nub is darker than the
+  // disc, and nothing is as dark as ink
+  const light = (hex) => tone(hex).reduce((a, b) => a + b, 0);
+  for (const [name, [skin, disc, nub]] of Object.entries(TONES)) {
+    expect(light(skin), name).toBeGreaterThan(light(disc) * 1.15);
+    expect(light(disc), name).toBeGreaterThan(light(nub) * 1.1);
+    for (const hex of [skin, disc, nub]) expect(dark(tone(hex)), name).toBe(false);
+  }
+  const shells = Object.values(TONES).map(([skin]) => skin);
+  expect(new Set(shells).size).toBe(shells.length);
 });
 
 test('the furniture ball: one skin shell, no belt and no ring, a low disc and a proud nub', () => {
@@ -167,7 +227,10 @@ test('the furniture ball: one skin shell, no belt and no ring, a low disc and a 
     // Seen close, a ball has a small steel hinge at the back of its seam.
     const hinge = (q) => q.z < -0.9 && Math.abs(q.y) < 0.25 && Math.abs(q.x) < 0.35;
     const v = drawn((r) => captureBall(r, 1, 2, 3, R, o));
-    expectSkinBall(v, [1, 2, 3], R, label, o.top, hinge);
+    const { stud } = expectSkinBall(v, [1, 2, 3], R, label, o.top, hinge);
+    expect(stud.length > 0, label + ': the pierced kind has its beads').toBe(
+      ballTint(o.top).pierced,
+    );
   }
   // No dearer than the ball with a bezel and a dome, which drew 350, 1196 and 1292 triangles.
   expect(drawn((r) => captureBall(r, 0, 0, 0, 0.09)).triangles).toBeLessThanOrEqual(350);
@@ -179,18 +242,30 @@ test('the shelf ball: the same ball in few triangles, its disc and nub to the fr
   for (const top of [undefined, '#e8483f', '#3f8fd6', '#5fa85a', '#b22b2e']) {
     const R = 0.075,
       v = drawn((r) => shelfBall(r, 0.5, 1, -2, R, top)),
-      { shell } = expectSkinBall(v, [0.5, 1 + R, -2], R, 'shelf ' + top, top);
+      { shell, stud } = expectSkinBall(v, [0.5, 1 + R, -2], R, 'shelf ' + top, top);
+    expect(stud.length > 0, 'shelf ' + top).toBe(ballTint(top).pierced);
     // the shell reaches both poles and the middle in one colour
     expect(Math.max(...shell.map((q) => q.y))).toBeCloseTo(1, 5);
     expect(Math.min(...shell.map((q) => q.y))).toBeCloseTo(-1, 5);
     expect(shell.some((q) => Math.abs(q.y) < 1e-6)).toBe(true);
-    expect(v.triangles).toBeLessThanOrEqual(58); // what the ball with a ringed dot drew
+    // what the ball with a ringed dot drew, and two small beads on the pierced kind
+    expect(v.triangles).toBeLessThanOrEqual(ballTint(top).pierced ? 58 + 40 : 58);
   }
 });
 
 /** A flat mark is four whole circles about one centre: outline, shell, disc, nub. */
 function expectSkinMark(shapes, cx, cy, R, o = {}) {
-  expect(shapes.length).toBe(4);
+  const pierced = ballTint(o.top).pierced && !o.nub;
+  expect(shapes.length).toBe(pierced ? 6 : 4);
+  // the pierced kind has a bead on each side of the nub, level with it
+  for (const bead of shapes.splice(4)) {
+    expect(bead.colour).toBe(STUD);
+    expect(bead.level).toBe(4);
+    for (const [x, y] of bead.points) {
+      expect(Math.abs(Math.abs(x - cx) - R * BAR)).toBeLessThan(R * BEAD + 1e-9);
+      expect(Math.abs(y - cy)).toBeLessThan(R * BEAD + 1e-9);
+    }
+  }
   const radii = shapes.map(({ points }) => {
     const d = points.map(([x, y]) => Math.hypot(x - cx, y - cy));
     // a whole circle about the centre: no half, no band, no line across
@@ -208,14 +283,14 @@ function expectSkinMark(shapes, cx, cy, R, o = {}) {
   expect(radii[3]).toBeCloseTo(NUB_R, 6);
   expect(shapes.map((s) => s.level)).toEqual([0, 1, 2, 3]);
   expect(outline.colour).toBe(o.line || '#3a3f4c');
-  expect(shell.colour).toBe(o.bottom || SKIN);
+  expect(shell.colour).toBe(o.bottom || look.skin);
   expect(disc.colour).toBe(o.disc || look.disc);
   expect(nub.colour).toBe(o.nub || look.nub);
   // the outline is the only line: nothing is drawn about the disc
   expect(shapes.filter((s) => s.colour === outline.colour).length).toBe(1);
   for (const s of [shell, disc, nub]) expect(dark(tone(s.colour))).toBe(false);
 }
-test('the flat mark: an outline, a skin disc, a soft disc and a nub; a tint misses the shell', () => {
+test('the flat mark: an outline, a skin disc, a soft disc and a nub; the kind picks the tone', () => {
   for (const o of [
     {},
     { top: '#3b8de0' },
@@ -247,7 +322,9 @@ test('the wall and floor marks are that mark, flat on their surface', () => {
     for (const q of at) {
       // ink is the outline, never a ring about the disc
       if (dark(q.c)) expect(q.r).toBeGreaterThan(0.99);
-      else if (q.r > 0.9) expect(same(q.c, tone(SKIN))).toBe(true);
+      else if (look.pierced && same(q.c, tone(STUD)))
+        expect(Math.abs(q.r - BAR)).toBeLessThan(BEAD + 1e-6);
+      else if (q.r > 0.9) expect(same(q.c, tone(look.skin))).toBe(true);
       else if (q.r > 0.2) expect(same(q.c, tone(look.disc))).toBe(true);
       else expect(same(q.c, tone(look.nub))).toBe(true);
     }
@@ -258,7 +335,7 @@ test('the wall and floor marks are that mark, flat on their surface', () => {
       [NUB_R - 0.01, NUB_R + 0.01],
     ])
       expect(at.filter((q) => q.r > lo && q.r < hi).length).toBeGreaterThan(15);
-    expect(v.triangles).toBeLessThanOrEqual(112);
+    expect(v.triangles).toBeLessThanOrEqual(look.pierced ? 112 + 12 : 112);
   }
 });
 
@@ -272,14 +349,20 @@ test('the sign on a Center, a Mart and the League: a skin disc in a dark rim, a 
       look = ballTint(top),
       paint = (hex) => new T.Color(hex).toArray();
     fieldBall(g, 0, 0, 0, r, undefined, top);
-    expect(g.children.length, 'four discs').toBe(4);
+    expect(g.children.length, 'four discs, and two beads on the pierced kind').toBe(
+      look.pierced ? 6 : 4,
+    );
     // every part is a disc about the middle: nothing spans half the sign or crosses it
-    for (const m of g.children) {
+    for (const m of g.children.slice(0, 4)) {
       expect(m.geometry.type, label).toBe('CylinderGeometry');
       expect([m.position.x, m.position.y], label).toEqual([0, 0]);
       expect(m.scale.x, label).toBe(m.scale.z);
     }
-    expect(triangles(g), label).toBeLessThanOrEqual(320);
+    for (const m of g.children.slice(4)) {
+      expect(Math.abs(m.position.x), label).toBeCloseTo(r * BAR, 6);
+      expect(m.position.y, label).toBe(0);
+    }
+    expect(triangles(g), label).toBeLessThanOrEqual(look.pierced ? 320 + 64 : 320);
     finishScenery(g);
     const v = meshVertices(g, vertexColour).map(({ p, c }) => ({
       r: Math.hypot(p[0], p[1]) / r,
@@ -288,11 +371,15 @@ test('the sign on a Center, a Mart and the League: a skin disc in a dark rim, a 
     }));
     const front = (list) => Math.max(...list.map((q) => q.z)),
       rim = v.filter((q) => dark(q.c)),
-      face = v.filter((q) => !dark(q.c)),
-      skin = face.filter((q) => samePaint(q.c, paint(SKIN))),
+      beads = v.filter((q) => !dark(q.c) && samePaint(q.c, paint(STUD))),
+      face = v.filter((q) => !dark(q.c) && !beads.includes(q)),
+      skin = face.filter((q) => samePaint(q.c, paint(look.skin))),
       disc = face.filter((q) => samePaint(q.c, paint(look.disc))),
       nub = face.filter((q) => samePaint(q.c, paint(look.nub)));
-    expect(rim.length + skin.length + disc.length + nub.length, label).toBe(v.length);
+    expect(rim.length + skin.length + disc.length + nub.length + beads.length, label).toBe(
+      v.length,
+    );
+    expect(beads.length > 0, label).toBe(look.pierced);
     // the rim is the only dark part, and it lies behind the face: no ring about the disc
     for (const q of rim) {
       expect(q.r > 0.99 || q.r < 1e-6, label).toBe(true);

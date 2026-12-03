@@ -5,7 +5,7 @@ import { FLOOR, ink, dye } from './shell.js';
 import { curtain, seatPad, doorFront, vent, blade } from './joinery.js';
 import { fluted, counterpane } from './fittings.js';
 import { towns, routes, bounds as kanto } from '../atlas.js';
-import { SKIN, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
+import { STUD, BAR, BEAD, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
 
 const WHITE = '#fffaf0',
   DARK = '#3a3f4c';
@@ -14,14 +14,16 @@ const WHITE = '#fffaf0',
  * The Sloppy Ball as a flat mark: a disc of skin tone inside its outline, a soft disc in the
  * middle with no ring about it, and a small darker nub in the middle of that.
  * put(colour, points, level) draws one convex shape. o: line (the outline), bottom (the shell),
- * top (a tint: soft on the disc, strong on the nub), or disc and nub named outright.
+ * top (the mark of a kind of ball: it picks the skin tone), or disc and nub named outright.
  */
 export function ballMark(put, cx, cy, R, o = {}) {
   const tint = ballTint(o.top);
   put(o.line || DARK, arc(cx, cy, R, 0, TAU, 40), 0);
-  put(o.bottom || SKIN, arc(cx, cy, R * 0.93, 0, TAU, 40), 1);
+  put(o.bottom || tint.skin, arc(cx, cy, R * 0.93, 0, TAU, 40), 1);
   put(o.disc || tint.disc, arc(cx, cy, R * DISC_R, 0, TAU, 20), 2);
   put(o.nub || tint.nub, arc(cx, cy, R * NUB_R, 0, TAU, 20), 3);
+  if (tint.pierced && !o.nub)
+    for (const s of [-1, 1]) put(STUD, arc(cx + s * R * BAR, cy, R * BEAD, 0, TAU, 8), 4);
 }
 /** A Sloppy Ball mark inlaid in the floor. */
 export function floorBall(r, x, z, R, o = {}) {
@@ -993,14 +995,14 @@ export function carton(r, x, y, z, col, w = 0.16, h = 0.2, d = 0.1) {
   r.rect(paper, x, z - d * 0.14, w * 0.93, d * 0.019, y + h + 0.0005);
 }
 /**
- * A Sloppy Ball for a shelf: a shell of skin tone with its disc and nub to the front. `top` tints
- * the disc softly and the nub strongly.
+ * A Sloppy Ball for a shelf: a shell of skin tone with its disc and nub to the front. `top` is
+ * the mark of a kind of ball and picks its tone.
  */
 export function shelfBall(r, x, y, z, R = 0.07, top) {
   const tint = ballTint(top),
     cy = y + R;
   r.lathe(
-    dye('skin', SKIN),
+    dye(tint.metal ? 'brass' : 'skin', tint.skin),
     x,
     cy,
     z,
@@ -1029,8 +1031,26 @@ export function shelfBall(r, x, y, z, R = 0.07, top) {
     }
     r.put(null, P, N, colour, I);
   };
-  cone(dye('skin', tint.disc), 6, DISC_R, 0.9, swell(0));
-  cone(dye('skin', tint.nub), 4, NUB_R, swell(0) - 0.02, swell(0) + PROUD);
+  const stock = tint.metal ? 'brass' : 'skin';
+  cone(dye(stock, tint.disc), 6, DISC_R, 0.9, swell(0));
+  cone(dye(stock, tint.nub), 4, NUB_R, swell(0) - 0.02, swell(0) + PROUD);
+  if (tint.pierced) {
+    const stud = dye('brass', STUD);
+    for (const s of [-1, 1])
+      r.ball(
+        stud,
+        x + s * BAR * R,
+        cy,
+        z + (swell(0) + PROUD * 0.5) * R,
+        BEAD * R,
+        BEAD * R,
+        BEAD * R,
+        {
+          seg: 5,
+          rings: 2,
+        },
+      );
+  }
 }
 /** A vase with flowers, for a table top at height y. */
 export function vase(r, x, y, z, o = {}) {

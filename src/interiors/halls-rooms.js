@@ -94,7 +94,7 @@ export function silphHall(r) {
   r.puck(ink('#f2c14e'), 0.9, 0.87, dz, 0.16, 0.05, { r: 0.015, seg: 14 });
   captureBall(r, 0.9, 1.1, dz, 0.2, { top: '#7b4fc9', seg: 14 });
   for (const s of [-1, 1])
-    r.ball(ink('#ff7ab8'), 0.9 + s * 0.105, 1.225, dz + 0.105, 0.055, 0.055, 0.055, {
+    r.ball(ink('#f6d463'), 0.9 + s * 0.105, 1.225, dz + 0.105, 0.055, 0.055, 0.055, {
       seg: 8,
       rings: 5,
     });
