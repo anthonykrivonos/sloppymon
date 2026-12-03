@@ -137,8 +137,8 @@ It is a simulation of the rules, not a recording of a walk, but **who is fought 
 real map**: the pilot walks the bed of each road on its way (1.6 m to each side of its line),
 and every trainer whose lane covers that bed, tried against the real scenery with the game's
 own `sees`, comes over and is fought. That is 74 of the 80 who look for a fight; the other six
-stand back from a road (a quay, a pier, a side street) and are met by going to them, as three
-of them are. Every trainer of a gym is fought before its leader.
+stand back from a road (a quay, a pier, a side street) and are met by going to them, as the
+sailor on Vermilion's quay and the Rocket east of Celadon are. Every trainer of a gym is fought before its leader.
 
 The seed gives the rolls and the choices of the way that the open world leaves:
 
@@ -227,6 +227,23 @@ leader's strongest to three above it, and 33 to 38 at the Champion.
 
 ## In a browser
 
-`.playtest/campaign-1204/` replays the first three gyms from a new save with the pilot of the
-3 December playthrough (real key presses and clicks, the game's own collision map, the stepped
-clock), on the build of this change. Its report has the levels at each gym and every fight.
+`.playtest/campaign-1204/` replayed the game from a new save with the pilot of the 3 December
+playthrough (real key presses and clicks, the game's own collision map, the stepped clock), on
+the build of this change, to the fourth badge and into the tower:
+
+| Leader | Their strongest | Party on the way in, 3 December | Party on the way in, now |
+| --- | --- | --- | --- |
+| Brock | 8 | 15, 15 | 11, 11 |
+| Misty | 12 | 23, 22, 19, 13 | 15, 15, 15, 12 |
+| Lt. Surge | 15 | 31, 29, 27, 24, 20 | 18, 18, 18, 18, 16 |
+| Erika | 18 | 34, 31, 33, 28, 25, 23 | 21, 21, 20, 20, 20, 19 |
+
+58 fights, 56 won. Lost: Youngster Lark on Route 4, met with a party at 1, 0 and 2 HP after the
+Rocket pair and the hiker (17 turns each) and no Potion left; and the rival in the tower
+(20 to 25) against a whole party of 21 to 23. On 3 December nothing was lost in 87 fights. Each
+leader fell at the first attempt. Running in from the door, the pilot was seen by Liam and Ren
+in Pewter, Luis in Cerulean and Dwayne in Vermilion (Brock had been reached with no gym fight).
+The Geodude of Mt. Moon was level 10 (it had been 18). "Forget which move?" was asked 21 times
+and answered by clicks on its rows. No script error. The replay stops in the tower: the pilot's
+own script does not yet know what to do when it wakes in a Center there (it never lost before).
+Badges 5 to 8 and the League were not replayed in a browser.

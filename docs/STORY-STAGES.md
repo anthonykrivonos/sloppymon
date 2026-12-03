@@ -120,7 +120,7 @@ beaten), two stages ahead looks like this:
 | --- | --- | --- | --- | --- |
 | start | Lv. 5 | Route 3 to Cerulean | 6 to 12 | 7 to 11 |
 | dex | Lv. 7 | Routes 5, 6, 11 | 10 to 15 | 12 to 15 |
-| boulder | Lv. 8 | Route 9 to Celadon | 13 to 18 | 14 to 17 |
+| boulder | Lv. 8 | Route 9 to Celadon | 13 to 18 | 14 to 17 (the Rocket by Silph 20 to 22) |
 | cascade | Lv. 12 | Routes 12 to 18, Safari | 17 to 21 | 17 to 20 |
 | thunder | Lv. 15 | Routes 19, 20, Power Plant | 19 to 23 | 15 to 24 |
 | rainbow | Lv. 18 | Route 21 | 21 to 25 | 22 to 24 |

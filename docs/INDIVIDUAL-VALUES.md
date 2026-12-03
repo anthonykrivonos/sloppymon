@@ -11,7 +11,7 @@ game's own, under the names players use today. It lives in `src/core/values.js`.
 - **EVs.** Five counters from 0 to 65535 (HP, Attack, Defense, Speed, Special), all 0 on a
   SloppyMon that has just been met. When an opponent goes down, every party member that earns
   experience for it adds that species' five base stats to its counters: the ones that fought
-  add them in full, a benched one sharing through Exp. Share adds 70 percent (rounded down), as
+  add them in full, a benched one sharing through Exp. Share adds half (rounded down; 70 percent until 4 December, docs/BALANCE.md), as
   with the experience. With Exp. Share Off only those that fought earn. A fainted member, one
   at level 100 and anyone in storage or at the Day Care earn nothing.
 - **Stats.**

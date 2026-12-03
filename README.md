@@ -40,4 +40,6 @@ Want to know what a word in a menu means? Turn on Hints in Options (they start o
 - A wild one that glows is far above your level: blue, then pink, then red. Think twice.
 - Heal for free at any SloppyMon Center. Buy Sloppy Balls at a Sloppy Mart.
 - Exp. Share is on from the start. You can turn it off in Options.
+- A SloppyMon that outgrows your badges coasts: it learns next to nothing until you win the next one.
+- A SloppyMon with four moves asks before it learns a fifth. You pick what it forgets, or tell it no.
 - This is an unofficial parody made for laughs. It is not connected to, or endorsed by, the makers of the game it makes fun of.
