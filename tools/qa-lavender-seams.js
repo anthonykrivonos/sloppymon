@@ -9,7 +9,7 @@ export function combinedChecks({ w, doc, d, g, packet, assert, hit, activate, un
   const num = (id, lane = 'event') => d().music.recent.filter(e => e.lane === lane && e.id === id).length;
   const read = (name, ok, details = {}) => { assert(ok, name + ': ' + JSON.stringify(details)); checks.push({name,...details}); };
   async function fresh(label, kind, cue, lane = 'event') {
-    const dlg = doc().querySelector('dialog.be-plane[open]');
+    const dlg = doc().querySelector('.be-plane');
     const details = {kind:dlg?.dataset.kind, actor:dlg?.querySelector('#be-name')?.textContent, place:dlg?.querySelector('#be-place')?.textContent,
       hp:g().battle.enemy.hp,turn:g().battle.turn, buttons:dlg?.querySelectorAll('button').length, cue:cue || null, count:cue ? num(cue,lane) : null};
     // The entrance always moves and leaves by itself. It has no control.
@@ -18,7 +18,7 @@ export function combinedChecks({ w, doc, d, g, packet, assert, hit, activate, un
     assert(g().battle.turn===details.turn, 'The entrance advanced the turn');
   }
   function resumed(label, cue, lane='event') {
-    read(label + ': Continue does not replay entrance or cue', !!g().battle && !doc().querySelector('dialog.be-plane') && (!cue || !num(cue,lane)), {opponent:g().battle?.opponentId, turn:g().battle?.turn, cue:cue||null, count:cue?num(cue,lane):null});
+    read(label + ': Continue does not replay entrance or cue', !!g().battle && !doc().querySelector('.be-plane') && (!cue || !num(cue,lane)), {opponent:g().battle?.opponentId, turn:g().battle?.turn, cue:cue||null, count:cue?num(cue,lane):null});
   }
   function noReceipt(label) {read(label, !num('SFX_GET_KEY_ITEM') && !g().flags.flute,{keyCues:num('SFX_GET_KEY_ITEM'),flute:g().flags.flute});}
   async function refuseGift() {

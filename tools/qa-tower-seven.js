@@ -16,7 +16,7 @@ export async function towerWalkingControl(a) {
     if (id === 'tower-spirit' || id === 'tower-rockets') return true;
     if (id === 'blue-tower' || id?.startsWith('tower:')) {
       // The entrance always moves and leaves by itself.
-      if (a.doc().querySelector('dialog.be-plane[open]'))
+      if (a.doc().querySelector('.be-plane'))
         await a.until(() => !a.doc().querySelector('.be-plane'), 'Tower entrance leaves by itself');
       await a.bout();
       a.assert(
@@ -177,7 +177,7 @@ export async function focusedTower(a) {
     a.assert(a.packet().towerLayout === 7, 'New save lacks Tower layout tag');
     if (before.battle) {
       a.assert(
-        !a.doc().querySelector('dialog.be-plane[open]') &&
+        !a.doc().querySelector('.be-plane') &&
           a.g().battle.enemy.species === before.battle.enemy.species &&
           a.g().battle.turn === before.battle.turn,
         'Legacy battle changed or replayed intro',

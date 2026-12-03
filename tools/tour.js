@@ -268,14 +268,14 @@ async function shoot(s, ctx, x, y) {
     } else if (want.get('battle') && d.mode !== 'battle') note = ' · NO BATTLE';
   } else {
     press('[data-fu="prologue"]');
-    await until(() => doc().querySelector('.prologue'), 'prologue');
+    await until(() => doc().querySelector('.pk-talk.pk-scene:not([hidden])'), 'prologue');
     // A cut is left only when it has been played; then its one control answers.
     for (let i = 0; i < s.scene; i++) {
       await until(
-        () => doc().querySelector('.pro-next')?.getAttribute('aria-disabled') !== 'true',
+        () => doc().querySelector('.pk-talk.pk-scene .pk-more')?.hidden === false,
         'prologue cut ' + (i + 1),
       );
-      press('.pro-next');
+      press('.pk-talk.pk-scene .pk-more');
     }
   }
   // A fight opens with the SloppyMon coming out of their light: let that pass before the picture.

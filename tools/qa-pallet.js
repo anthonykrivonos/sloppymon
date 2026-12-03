@@ -22,7 +22,10 @@ export async function playPalletOpening(api, requested = null) {
     down,
   } = api;
   const save = () => JSON.parse(JSON.parse(localStorage.getItem(key)).game);
-  const scene = () => doc().querySelector('.prologue');
+  // Oak's scene is the game's own text window (src/interface.js, scene): its line, and its ▼
+  // once the cut on screen has been played.
+  const scene = () => doc().querySelector('.pk-talk.pk-scene:not([hidden])');
+  const sceneNext = () => scene().querySelector('.pk-more');
   const hold = async (key, test, message) => {
     down(key);
     try {
@@ -78,23 +81,23 @@ export async function playPalletOpening(api, requested = null) {
   await reload();
   await until(() => !!scene(), 'Capture checkpoint after reload');
   // Each cut answers only when it has been played. A press before that does nothing.
-  const cutPlayed = () => scene()?.querySelector('.pro-next').getAttribute('aria-disabled') !== 'true';
-  scene().querySelector('.pro-next').click();
+  const cutPlayed = () => !!scene() && !sceneNext().hidden;
+  sceneNext().click();
   verify(
-    scene().querySelectorAll('button').length === 1 &&
-      !scene().querySelector('.pro-line').textContent.includes('catches it'),
-    'Oak’s warning has one control and cannot be left early',
+    [...scene().querySelectorAll('button')].every((b) => b.closest('[hidden]')) &&
+      !scene().querySelector('#pk-fullspeech').textContent.includes('catches it'),
+    'Oak’s warning has no control while it plays and cannot be left early',
   );
   await until(cutPlayed, 'Oak’s warning plays in full');
-  scene().querySelector('.pro-next').click();
+  sceneNext().click();
   verify(
-    scene().querySelector('.pro-line').textContent.includes('catches it'),
+    scene().querySelector('#pk-fullspeech').textContent.includes('catches it'),
     'Oak catches Pikachu, not the player',
   );
-  scene().querySelector('.pro-next').click();
+  sceneNext().click();
   verify(!!scene() && save().flags.pallet === 'catch', 'The catch cannot be left early');
   await until(cutPlayed, 'Oak’s catch plays in full');
-  scene().querySelector('.pro-next').click();
+  sceneNext().click();
   verify(
     diag().room === 'oak-lab' && save().flags.pallet === 'table' && !diag().party.length,
     'Escort to the laboratory with the starter still unclaimed',
@@ -128,7 +131,7 @@ export async function playPalletOpening(api, requested = null) {
     'Leaving starts Blue’s mandatory Lv. 5 Eevee battle inside the lab',
   );
   if (integrated) {
-    const slate = doc().querySelector('dialog.be-plane[open]');
+    const slate = doc().querySelector('.be-plane');
     // The entrance always moves and leaves by itself. It has no control.
     verify(
       saidAnyCase`${personName('Blue')}`.test(slate?.querySelector('#be-name')?.textContent) &&
