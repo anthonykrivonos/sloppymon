@@ -119,7 +119,8 @@ const bootStage = (stage) => {
 };
 bootStage('script');
 lockGameSurface(document.getElementById('game'));
-document.title = term('sloppymon'); // the tab shows the brand from the names catalog
+// The tab keeps the title the page was built with (the brand first, then what the game is, for
+// search engines: docs/SEO.md). The build reads it from the catalogs, so it follows a rename.
 const expShare = expSharePreference();
 const streamPad = streamButtonPreference();
 const saves = journeyStore(
