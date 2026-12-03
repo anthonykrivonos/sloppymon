@@ -168,6 +168,17 @@ On a private QA origin: `/?stepped&pallet=win` and `/?stepped&pallet=loss` each 
   `tests/duel-size.test.js` checks physical scale, spacing, effect anchors and frusta in battle.
   [Measurement conventions, scope and limits](docs/YELLOW-SIZES.md).
 
+## The public site and the share images
+
+`tests/site.test.js` builds the whole site into a temporary folder and checks every page of it
+(175 with the 404 page): a title, description and canonical address of its own; a share image
+that exists and is 1200 by 630; sound structured data; no dead link, picture or `#place`; the
+sitemap lists exactly the indexable pages; no ID shown where a name belongs; the home page
+still boots the game; the single file names nothing on the network; analytics is asked for
+only where Vercel serves it. `tests/share-images.test.js` fails while a stored share image is
+not of the current models, names and card design: run `bun run og` and commit. To look at the
+site: `bun tools/serve.js --port 4391` (clean addresses, the 404 page). docs/SEO.md has the rest.
+
 ## Scenes that cannot be skipped, and the Center windows
 
 `tests/required-beats.test.js` and `tests/center-menu.test.js` run the game's own interface and scene modules in a small test document (`tests/fixtures/mini-dom.js`): real markup, selectors, focus, key and tap events, native dialogs, media queries and a clock that moves only when a test moves it. Nothing is laid out or painted.

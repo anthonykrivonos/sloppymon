@@ -33,7 +33,7 @@ export function pages({ images, assets, megabytes }) {
   const pick = (mon, current = false) =>
     `<a class="pick" href="${mon.path}"${current ? ' aria-current="page"' : ''}>${thumb(mon, 48)}<span>${esc(speciesName(mon.id))}</span></a>`;
   const cell = (mon, lazy) =>
-    `<a class="cell" href="${mon.path}">${thumb(mon, 56, lazy)}<b>${esc(speciesName(mon.id))}</b><small>${esc(copy('dex.numbered', { number: mon.nnn }))} · ${esc(typeNames(mon))}</small></a>`;
+    `<a class="cell" href="${mon.path}">${thumb(mon, 56, lazy)}<span><b>${esc(speciesName(mon.id))}</b><small>${esc(copy('dex.numbered', { number: mon.nnn }))}</small><small>${esc(typeNames(mon))}</small></span></a>`;
   const menu = [
     ['/dex', copy('nav.dex')],
     ['/guide', copy('nav.guide')],
@@ -49,7 +49,7 @@ export function pages({ images, assets, megabytes }) {
     const full = [[copy('meta.breadcrumbHome'), HOME], ...trail];
     const about = { path, title, description, card, index };
     about.data = [websiteData(), pageData(about), ...(index ? [trailData(full)] : []), ...data];
-    const html = `<!doctype html>
+    const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -224,7 +224,7 @@ ${mon.moves
 <ul class="grid">${types
           .map((type) => {
             const face = faceOfType(type);
-            return `<li><a class="cell" href="${typePath(type)}">${thumb(face, 56, false)}<b>${esc(typeName(type))}</b><small>${esc(copy('types.count', { count: typeCount(type) }))}</small></a></li>`;
+            return `<li><a class="cell" href="${typePath(type)}">${thumb(face, 56, false)}<span><b>${esc(typeName(type))}</b><small>${esc(copy('types.count', { count: typeCount(type) }))}</small></span></a></li>`;
           })
           .join('')}</ul>`,
       }),
@@ -276,16 +276,16 @@ ${typeTags(types.filter((other) => other !== type))}`,
         trail: [[copy('nav.moves'), '/moves']],
         body: `<h1>${esc(heading)}</h1>
 <p class="lede">${esc(copy('moves.lede', { count }))}</p>
-<section class="box"><div class="scroll"><table class="wide"><caption>${esc(copy('moves.caption'))}</caption>
+<section class="box"><table class="stack"><caption>${esc(copy('moves.caption'))}</caption>
 <thead><tr><th scope="col">${esc(copy('dex.moveColumn'))}</th><th scope="col">${esc(copy('dex.typeColumn'))}</th><th scope="col">${esc(copy('moves.kindColumn'))}</th><th scope="col" class="num">${esc(copy('dex.powerColumn'))}</th><th scope="col" class="num">${esc(copy('dex.accuracyColumn'))}</th><th scope="col" class="num">${esc(copy('dex.ppColumn'))}</th><th scope="col">${esc(copy('moves.learnersColumn'))}</th></tr></thead>
 <tbody>
 ${moves
   .map(
     (move) =>
-      `<tr id="${move.anchor}"><th scope="row">${esc(moveName(move.id))}</th><td>${link(typePath(move.type), typeName(move.type))}</td><td>${esc(kindName[move.category]())}</td><td class="num">${move.power > 1 ? move.power : esc(copy('dex.noPower'))}</td><td class="num">${esc(copy('dex.percent', { value: move.accuracy }))}</td><td class="num">${move.maxPp}</td><td class="said">${move.learners.map(monLink).join(', ')}</td></tr>`,
+      `<tr id="${move.anchor}"><th scope="row">${esc(moveName(move.id))}</th><td>${link(typePath(move.type), typeName(move.type))}</td><td>${esc(kindName[move.category]())}</td><td class="num" data-label="${esc(copy('dex.powerColumn'))}">${move.power > 1 ? move.power : esc(copy('dex.noPower'))}</td><td class="num" data-label="${esc(copy('dex.accuracyColumn'))}">${esc(copy('dex.percent', { value: move.accuracy }))}</td><td class="num" data-label="${esc(copy('dex.ppColumn'))}">${move.maxPp}</td><td class="said">${move.learners.map(monLink).join(', ')}</td></tr>`,
   )
   .join('\n')}
-</tbody></table></div></section>`,
+</tbody></table></section>`,
       }),
     );
   }
@@ -428,7 +428,7 @@ ${fields
 <div class="two">
 <section class="box"><h2>${esc(copy('about.whatHeading'))}</h2>${list([copy('about.what1'), copy('about.what2'), copy('about.what3')].map(esc))}</section>
 <section class="box"><h2>${esc(copy('about.isNotHeading'))}</h2>${list([copy('about.isNot1'), copy('about.isNot2'), copy('about.isNot3')].map(esc))}</section>
-<section class="box"><h2>${esc(copy('about.offlineHeading'))}</h2><p>${esc(copy('about.offlineLine'))}</p><p><a href="/SloppyMon.html" download rel="nofollow">${esc(copy('about.offlineLink'))}</a></p></section>
+<section class="box"><h2>${esc(copy('about.offlineHeading'))}</h2><p>${esc(copy('about.offlineLine'))}</p><p><a href="/SloppyMon" download="SloppyMon.html" rel="nofollow">${esc(copy('about.offlineLink'))}</a></p></section>
 <section class="box"><h2>${esc(copy('about.creditsHeading'))}</h2><p>${esc(copy('about.creditsLine'))}</p><p><a href="/NOTICE.txt">${esc(copy('about.noticesLink'))}</a></p></section>
 </div>`,
       }),

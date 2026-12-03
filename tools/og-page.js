@@ -288,9 +288,16 @@ function monCard(card, image) {
   if (ctx.measureText(kind).width <= inner - tagsW - 8) ctx.fillText(kind, x + pad + tagsW + 8, tagsY + 17);
   ctx.textBaseline = 'alphabetic';
   statBars(ctx, card.stats, x + pad, y + pad + 118, inner, 28, 21);
-  ctx.font = `600 20px ${MONO}`;
+  // Two lines of the entry: a size smaller when that lets all of it in, cut with an ellipsis otherwise.
   ctx.fillStyle = INK;
-  wrap(ctx, card.entry, inner, 2).forEach((line, i) => ctx.fillText(line, x + pad, y + pad + 284 + i * 26));
+  let said;
+  for (const size of [20, 18]) {
+    ctx.font = `600 ${size}px ${MONO}`;
+    said = wrap(ctx, card.entry, inner, 3);
+    if (said.length <= 2) break;
+  }
+  if (said.length > 2) said = wrap(ctx, card.entry, inner, 2);
+  said.forEach((line, i) => ctx.fillText(line, x + pad, y + pad + 284 + i * 26));
   footer(ctx, card, x + pad, y + h - pad + 2, inner);
   return canvas;
 }

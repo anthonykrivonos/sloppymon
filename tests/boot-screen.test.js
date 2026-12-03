@@ -83,7 +83,7 @@ test('both built pages carry the whole scene and every line before the game scri
         // The page on the web also names where it lives, its icons and its manifest (docs/SEO.md):
         // none of them holds up the screen. The single file names nothing at all.
         file === 'index.html'
-          ? ['<link rel="icon" href="./fieldmark.svg"', '<link rel="stylesheet" href="./app.css"', '<link rel="canonical" href="https://sloppymon.com/"', '<link rel="icon" href="./icons/favicon-48.png"', '<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"', '<link rel="manifest" href="./site.webmanifest"']
+          ? ['<link rel="icon" href="./fieldmark.svg"', '<link rel="stylesheet" href="./app.css"', '<link rel="canonical" href="https://sloppymon.com/"', '<link rel="icon" href="./icons/favicon-96.png"', '<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"', '<link rel="manifest" href="./site.webmanifest"']
           : [],
       );
     }

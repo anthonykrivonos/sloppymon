@@ -34,7 +34,6 @@
     "title": "$t(names:terms.sloppymon): Free 3D Monster-Catching Parody Game in Your Browser",
     "description": "Catch all 151 sloppy creatures in a full 3D region, beat eight $t(names:terms.gym)s and the $t(names:terms.league). A crude parody of a 1998 classic. Free, no download, on phone or computer.",
     "cardAlt": "$t(names:terms.sloppymon) share card: {{name}}, No. {{number}}, beside the $t(names:terms.sloppymon) logo",
-    "open": "About $t(names:terms.sloppymon), the $t(names:terms.dex) and how to play",
     "back": "Back to the game",
     "heading": "$t(names:terms.sloppymon), the free 3D monster-catching parody",
     "lede": "$t(names:terms.sloppymon) is a sloppy 3D parody of a certain 1998 monster-catching adventure. It runs in your browser, on a computer or a phone. It costs nothing, installs nothing and asks for no account.",

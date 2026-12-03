@@ -1,7 +1,7 @@
 // What the home page (index.html) carries for search engines, chat apps and visitors without
 // JavaScript (docs/SEO.md): its head, and an About section that the game covers. A reader
 // reaches the section at /#about, a screen reader by its link, a browser without JavaScript
-// sees it instead of the empty stage. src/page-shell.js puts both in place of their tokens;
+// sees it instead of the empty stage; on the title screen three small links lead to it. src/page-shell.js puts both in place of their tokens;
 // tools/standalone.js takes them out of the single file, which names nothing on the network.
 import { speciesName, term } from '../locales/names/index.js';
 import { copy } from '../locales/site/index.js';
@@ -25,8 +25,11 @@ export const WEB_OPEN = '<!--web-->',
   WEB_CLOSE = '<!--/web-->';
 // The About section in the four shades of the handheld. Hidden while the game is on the stage;
 // shown as a page of its own when it is the target of the address (/#about) or there is no script.
-const style = `#about{display:none;position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#e0f8d0;color:#081820;font:500 16px/1.55 ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:text;user-select:text;touch-action:auto}#about:target{display:block}#about div{max-width:760px;margin:0 auto;padding:18px 16px 40px}#about h2,#about h3{font-family:PocketInk,ui-monospace,monospace;font-weight:400;text-transform:uppercase;line-height:1.15;margin:1.1em 0 .5em}#about h2{font-size:1.6rem}#about h3{font-size:1.1rem}#about a{color:#081820;text-underline-offset:3px}#about a:hover,#about a:focus-visible{background:#88c070}#about li{margin:.3em 0}#about .go{display:inline-block;padding:9px 14px 8px;border:4px double #081820;background:#88c070;font-family:PocketInk,ui-monospace,monospace;text-transform:uppercase;text-decoration:none;box-shadow:3px 3px 0 #081820}#about-open{position:fixed;left:-200vw;top:8px;z-index:2147483001;padding:8px 12px;border:4px double #081820;background:#e0f8d0;color:#081820;font:600 15px ui-monospace,Menlo,monospace}#about-open:focus{left:8px}`;
-const bare = `html,body{height:auto;overflow:auto}#game{display:none}#about{display:block;position:static}#about .go,#about-open{display:none}`;
+// Three small links in the top corner lead to it and to the pages. They show on the title
+// screen only (the game's own markup says when: its title section is not hidden and the loading
+// screen is), so nothing lies over the loading screen or the game, and no script is involved.
+const style = `#about{display:none;position:fixed;inset:0;z-index:2147483000;overflow:auto;background:#e0f8d0;color:#081820;font:500 16px/1.55 ui-monospace,Menlo,Consolas,monospace;-webkit-user-select:text;user-select:text;touch-action:auto}#about:target{display:block}#about div{max-width:760px;margin:0 auto;padding:18px 16px 40px}#about h2,#about h3{font-family:PocketInk,ui-monospace,monospace;font-weight:400;text-transform:uppercase;line-height:1.15;margin:1.1em 0 .5em}#about h2{font-size:1.6rem}#about h3{font-size:1.1rem}#about a{color:#081820;text-underline-offset:3px}#about a:hover,#about a:focus-visible{background:#88c070}#about li{margin:.3em 0}#about .go{display:inline-block;padding:9px 14px 8px;border:4px double #081820;background:#88c070;font-family:PocketInk,ui-monospace,monospace;text-transform:uppercase;text-decoration:none;box-shadow:3px 3px 0 #081820}#site-links{display:none;position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:2147482999;gap:6px;font:400 12px/1 PocketInk,ui-monospace,monospace;text-transform:uppercase}body:has(#interface .pk-title:not([hidden])):not(:has(#boot:not([hidden]))) #site-links{display:flex}#site-links a{padding:7px 8px 5px;border:3px double #081820;background:#e0f8d0;color:#081820;text-decoration:none;box-shadow:2px 2px 0 #081820}#site-links a:hover,#site-links a:focus-visible{background:#88c070}`;
+const bare = `html,body{height:auto;overflow:auto}#game{display:none}#about{display:block;position:static}#about .go{display:none}`;
 
 /** The home page as the head and the structured data describe it. */
 export function homePage(facts = {}) {
@@ -90,5 +93,5 @@ export function homeAbout() {
     item('/about', copy('nav.about'), copy('home.aboutLine')),
   ].join('')}</ul>
 <p>${esc(copy('nav.footerLine'))}</p>
-</div></aside><a id="about-open" href="#about">${esc(copy('home.open'))}</a>${WEB_CLOSE}`;
+</div></aside><nav id="site-links" aria-label="${esc(copy('nav.label'))}"><a href="/dex">${esc(copy('nav.dex'))}</a><a href="/guide">${esc(copy('nav.guide'))}</a><a href="#about">${esc(copy('nav.about'))}</a></nav>${WEB_CLOSE}`;
 }

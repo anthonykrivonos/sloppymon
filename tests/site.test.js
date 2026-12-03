@@ -82,7 +82,7 @@ describe('what the build writes', () => {
       ['/', '/404', '/about', '/dex', ...dex.map((mon) => mon.path), '/guide', '/gyms', '/moves', '/towns', '/types', ...types.map((type) => `/types/${type}`).sort()].sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a < b ? -1 : 1)),
     );
     expect(dex.map((mon) => mon.path)).toEqual(Array.from({ length: 151 }, (_, i) => `/dex/${String(i + 1).padStart(3, '0')}`));
-    for (const file of ['sitemap.xml', 'robots.txt', 'site.webmanifest', 'app.js', 'app.css', 'SloppyMon.html', 'icons/favicon-48.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'])
+    for (const file of ['sitemap.xml', 'robots.txt', 'site.webmanifest', 'app.js', 'app.css', 'SloppyMon.html', 'icons/favicon-96.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'])
       expect(existsSync(path.join(out, file)), file).toBe(true);
   });
 
@@ -90,7 +90,7 @@ describe('what the build writes', () => {
     const seen = { title: new Map(), description: new Map(), canonical: new Map() };
     for (const page of site) {
       const h = head(page.html);
-      expect(page.html.startsWith('<!doctype html>\n<html lang="en">'), page.path).toBe(true);
+      expect(/^<!doctype html>\n<html lang="en">/i.test(page.html), page.path).toBe(true);
       expect(page.html, page.path).toMatch(/<meta\s+name="viewport"\s+content="width=device-width, initial-scale=1/);
       expect(h.title?.length, `${page.path} title`).toBeGreaterThan(15);
       expect(h.title.length, `${page.path} title "${h.title}"`).toBeLessThanOrEqual(90);
@@ -223,7 +223,7 @@ describe('what the build writes', () => {
         else if (target !== '/' && !served(target)) dead.push(`${page.path} → ${ref}`);
         else if (hash && !idsOf.get(target.replace(/\.html$/, ''))?.has(hash)) dead.push(`${page.path} → ${ref} (no such place)`);
         // An address is written the way it is canonical: no ".html", no trailing slash.
-        if (/\.html($|#)/.test(ref) && !ref.startsWith('/SloppyMon.html')) dead.push(`${page.path} → ${ref} is not a clean address`);
+        if (/\.html($|#)/.test(ref)) dead.push(`${page.path} → ${ref} is not a clean address`);
       }
     }
     expect(dead).toEqual([]);
@@ -352,10 +352,17 @@ describe('the home page', () => {
     for (const to of ['/dex', '/guide', '/gyms', '/towns', '/moves', '/types', '/about']) expect(about, to).toContain(`<a href="${to}">`);
     expect(about.replace(/<[^>]+>/g, ' ').split(/\s+/).length).toBeGreaterThan(150);
     // It is out of the game's way, and a reader can still get to it: by its address, by the
-    // link a screen reader and the Tab key find, and always when there is no script.
+    // three links in the corner of the title screen, and always when there is no script.
     expect(page).toContain('#about{display:none;');
     expect(page).toContain('#about:target{display:block}');
-    expect(page).toContain(`<a id="about-open" href="#about">${copy('home.open')}</a>`);
+    expect(page).toContain(`<nav id="site-links" aria-label="${copy('nav.label')}"><a href="/dex">${N.term('dex')}</a><a href="/guide">${copy('nav.guide')}</a><a href="#about">${copy('nav.about')}</a></nav>`);
+    // The links show on the title screen and at no other time: not over the loading screen, not
+    // in the field, a fight or a menu. The game's own markup says when; no script is involved.
+    expect(page).toContain('#site-links{display:none;');
+    expect(page).toContain('body:has(#interface .pk-title:not([hidden])):not(:has(#boot:not([hidden]))) #site-links{display:flex}');
+    const ui = readFileSync(path.join(root, 'src/interface.js'), 'utf8');
+    expect(ui).toContain('<section class="pk-title"');
+    expect(ui).toMatch(/title\.hidden = mode !== 'title'/);
     expect(page).toMatch(/<noscript><style>[^<]*#game\{display:none\}#about\{display:block;position:static\}/);
     // Nothing about it waits for, or is waited for by, the loading screen.
     expect(page.indexOf('id="boot-lines"')).toBeLessThan(page.indexOf('<aside id="about"'));

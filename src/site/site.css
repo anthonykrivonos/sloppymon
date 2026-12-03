@@ -1,12 +1,20 @@
 /* The public pages around the game (docs/SEO.md): the four shades of the handheld, the tile
    borders and the face of its menus, on plain HTML that reads without any script. The font
    face (PocketInk) is put in front of this file by the build, from src/ui/pocket-font.css. */
+/* PocketInk arrives a moment after the first paint. Both it and the face that stands in for it
+   are monospaced; with the stand-in widened to PocketInk's advance (0.75em against 0.6em), a
+   heading or a row of tags wraps the same before and after, and nothing below it moves. */
+@font-face {
+  font-family: PocketStandIn;
+  src: local('Menlo'), local('SF Mono'), local('DejaVu Sans Mono'), local('Liberation Mono'), local('Roboto Mono'), local('Droid Sans Mono'), local('Cousine'), local('Courier New');
+  size-adjust: 125%;
+}
 :root {
   --ink: #081820;
   --ink2: #346856;
   --mist: #88c070;
   --paper: #e0f8d0;
-  --pixel: PocketInk, ui-monospace, Menlo, Consolas, monospace;
+  --pixel: PocketInk, PocketStandIn, ui-monospace, Menlo, Consolas, monospace;
   --mono: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
   color-scheme: light;
 }
@@ -200,7 +208,8 @@ main {
   margin: 0;
 }
 .trail li + li::before {
-  content: '▸ ';
+  content: '▸';
+  margin: 0 0.5em;
 }
 .trail a {
   color: var(--ink2);
@@ -283,6 +292,47 @@ tbody th {
 .wide {
   min-width: 560px;
 }
+/* A table with a long last column (the moves and who learns them): on a narrow screen each row
+   is a block of its own, its figures in a line with their column's name before them. */
+@media (max-width: 719px) {
+  .stack,
+  .stack tbody {
+    display: block;
+  }
+  .stack thead {
+    position: absolute;
+    left: -200vw;
+  }
+  .stack tr {
+    display: block;
+    padding: 10px 0 8px;
+    border-bottom: 3px solid var(--ink);
+  }
+  .stack th,
+  .stack td {
+    display: inline;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .stack tbody th {
+    display: block;
+    font-family: var(--pixel);
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+  .stack td + td::before {
+    content: ' · ' attr(data-label) ' ';
+    color: var(--ink2);
+  }
+  .stack td.said {
+    display: block;
+    margin-top: 4px;
+  }
+  .stack td.said::before {
+    content: none;
+  }
+}
 blockquote {
   margin-left: 0;
   padding: 2px 0 2px 14px;
@@ -307,7 +357,11 @@ blockquote {
 /* ---- one SloppyMon ---- */
 .mon {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0 22px;
+}
+.mon > * {
+  min-width: 0;
 }
 .portrait {
   margin: 0 0 18px;
@@ -413,9 +467,9 @@ blockquote {
 }
 .cell {
   display: grid;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: center;
-  gap: 2px 8px;
+  gap: 8px;
   height: 100%;
   padding: 5px 6px;
   border: 3px solid var(--ink);
@@ -423,19 +477,24 @@ blockquote {
   background: var(--paper);
 }
 .cell img {
-  grid-row: span 2;
   width: 56px;
   height: 56px;
 }
+.cell b,
+.cell small {
+  display: block;
+}
 .cell b {
-  align-self: end;
   font-weight: 600;
   line-height: 1.15;
+  margin-bottom: 3px;
 }
+/* In capitals, like every line of the menu face here: its small letters lose their tails at this size. */
 .cell small {
-  align-self: start;
   font-family: var(--pixel);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-transform: uppercase;
   color: var(--ink2);
 }
 .cell:hover small,
@@ -477,6 +536,9 @@ blockquote {
 .foot a {
   color: var(--paper);
 }
+.foot .play {
+  color: var(--ink);
+}
 .foot a:hover,
 .foot a:focus-visible {
   background: var(--ink2);
@@ -516,7 +578,7 @@ blockquote {
     padding: 18px 20px 6px;
   }
   .mon {
-    grid-template-columns: minmax(260px, 380px) 1fr;
+    grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
     align-items: start;
   }
   .mon > .wide-row {

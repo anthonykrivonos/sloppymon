@@ -82,7 +82,7 @@ export function actorDigest(actor) {
 }
 
 const ICONS = [
-  ['icons/favicon-48.png', 48, 0],
+  ['icons/favicon-96.png', 96, 0],
   ['icons/apple-touch-icon.png', 180, 0],
   ['icons/icon-192.png', 192, 0],
   ['icons/icon-512.png', 512, 0],

@@ -46,7 +46,7 @@ export const iconLinks = (base = '/') =>
   join(
     [
       `<link rel="icon" href="${base}fieldmark.svg" type="image/svg+xml">`,
-      `<link rel="icon" href="${base}icons/favicon-48.png" type="image/png" sizes="48x48">`,
+      `<link rel="icon" href="${base}icons/favicon-96.png" type="image/png" sizes="96x96">`,
       `<link rel="apple-touch-icon" href="${base}icons/apple-touch-icon.png">`,
       `<link rel="manifest" href="${base}site.webmanifest">`,
     ],

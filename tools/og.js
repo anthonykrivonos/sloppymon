@@ -115,7 +115,8 @@ if (!preview) {
       }
   const sorted = Object.fromEntries(['cards', 'portraits', 'icons'].map((kind) => [kind, Object.fromEntries(Object.entries(manifest[kind] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)))]));
   writeFileSync(manifestPath, JSON.stringify(sorted, null, 1) + '\n');
-  const total = [...kept].filter(Boolean).reduce((sum, file) => sum + statSync(path.join(outDir, file)).size, 0);
+  kept.delete(undefined);
+  const total = [...kept].reduce((sum, file) => sum + statSync(path.join(outDir, file)).size, 0);
   console.log(`Drew ${ok.size} of ${jobs.length} in ${((performance.now() - started) / 1000).toFixed(1)} s, dropped ${pruned} old file${pruned === 1 ? '' : 's'}. ${kept.size} pictures, ${(total / 1e6).toFixed(1)} MB.`);
 } else console.log(`Drew ${ok.size} of ${jobs.length} into ${outDir} in ${((performance.now() - started) / 1000).toFixed(1)} s.`);
 if (ok.size !== jobs.length) {

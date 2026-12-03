@@ -12,7 +12,7 @@ catalogs are bundled into `app.js` (and into the single-file HTML).
 
 ```
 src/locales/messages.js            one i18next instance; createMessages, overrideCopy
-src/locales/catalogs.js            { names, ui, battle, story, world, system } for tools and tests
+src/locales/catalogs.js            { names, ui, battle, story, world, system, site } for tools and tests
 src/locales/<area>/copy.en.json    { "group": { "key": "English {{value}}" } }
 src/locales/<area>/*.en.json       further files of the same area (merged by its index.js)
 src/locales/<area>/index.js        export const { copy, has, resource } = createMessages(area, …files)
@@ -28,6 +28,7 @@ src/locales/names/index.js         the display lookups (speciesName, personName,
 | `story` | scripted scenes and quests | `copy.en.json` (scenes), `quests.en.json` (the rules' quest and service text) |
 | `world` | town and interior dialogue, trainer lines, signs, inscriptions, room and object labels, shop talk | `copy.en.json` (outdoors), `interiors.en.json`, `gyms.en.json` |
 | `system` | save/load/errors, notices shown in the game | `copy.en.json` |
+| `site` | the public pages around the game (docs/SEO.md): titles and descriptions, the Sloppydex pages, the guide, the share cards. Read by `src/site/` at build time; not in the game's bundle | `copy.en.json` |
 
 A message (`group.key`) may be written in only one file of its area; `createMessages` throws
 otherwise. To add a file to an area, import it in that area's `index.js` and pass it to
