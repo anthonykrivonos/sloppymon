@@ -141,7 +141,7 @@ const markFragment = () => /* glsl */ `
      // earth and grass go dark with it; a hard floor darkens less and carries a film
      float deep=mix(.46,.4,hard)*smoothstep(0.,.75,wet);
      cover=body*deep;
-     float film=body*smoothstep(mix(.55,.2,hard),1.,wet)*mix(.3,1.,hard);
+     float film=body*smoothstep(mix(.55,.2,hard),1.,wet)*mix(.12,1.,hard);
      vec3 n=normalize(N+.05*vec3(noise(vWorld.xz*40.)-.5,0.,noise(vWorld.zx*40.+7.)-.5));
      float ndv=max(dot(n,V),0.), fres=.02+.98*pow(1.-ndv,5.);
      vec3 H=normalize(keyDir+V);

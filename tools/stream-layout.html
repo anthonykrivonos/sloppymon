@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>The P button • touch layout matrix</title
+  ><style>
+    body {
+      color: #e8efeb;
+      background: #182320;
+      margin: 12px;
+      font: 15px system-ui;
+    }
+    button {
+      padding: 0.6em;
+    }
+    iframe {
+      display: block;
+      border: 1px solid #456;
+      margin-top: 8px;
+    }
+    pre {
+      white-space: pre-wrap;
+    }</style
+  ><button id="run">Measure the touch layout</button>
+  <span id="status">Ready on the isolated QA origin.</span>
+  <pre id="report"></pre>
+  <iframe src="about:blank" title="Private game under test"></iframe>
+  <script type="module" src="/stream-layout.js"></script>
+</html>

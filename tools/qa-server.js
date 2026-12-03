@@ -38,6 +38,7 @@ const bundles = {
   '/qa.js': 'qa.js',
   '/wild-trail.js': 'wild-trail.js',
   '/aura-review.js': 'aura-review.js',
+  '/stream-layout.js': 'stream-layout.js',
   '/card-review.js': 'card-review.js',
 };
 await Promise.all(Object.values(bundles).map(bundle)); // fail at start, not on first use
@@ -49,6 +50,7 @@ const pages = {
   '/music': 'qa-music.html',
   '/wild-trail': 'wild-trail.html',
   '/aura': 'aura-review.html',
+  '/stream-layout': 'stream-layout.html',
   '/card': 'card-review.html',
 };
 const shots = path.join(root, '.playtest/tour');
