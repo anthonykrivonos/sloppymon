@@ -88,7 +88,7 @@ test('surface data survives fusion, mirrors, thinning and instancing', () => {
     expect(kinds).toEqual(
       new Set([SURF.fur, SURF.skin, SURF.eye, SURF.slime, SURF.horn, SURF.hair]),
     );
-    expect(lengths.has(140) && lengths.has(18)).toBe(true);
+    expect(lengths.has(120) && lengths.has(18)).toBe(true);
     expect(Array.isArray(g.userData.coats)).toBe(true);
     const other = g.clone(true);
     expect(other.userData.coats).not.toBe(g.userData.coats);
@@ -1147,4 +1147,84 @@ test('the icons keep their canon builds', () => {
   for (const name of ['Bulbasaur', 'Venusaur'])
     for (const j of ['legFL', 'legFR', 'legBL', 'legBR', 'crest'])
       expect(measure(name).g.getObjectByName(j)).toBeTruthy();
+});
+// The art pass (docs/characters/PIKACHU.md): what was a leaf, a board and one comb is a cup,
+// a limb and a groomed face, at every detail level.
+test('the partner: cupped ears with a bare pinna, a tail of one closed pelt, a face combed from the nose', () => {
+  for (const detail of [1, 0.6, 0.35]) {
+    const g = makeCreature('Pikachu', { detail });
+    // an ear: fur outside and over the rims, bare skin in the hollow, black pigment at the tip
+    for (const name of ['earL', 'earR']) {
+      const { surf, color, position } = g.getObjectByName(name + ' paint').geometry.attributes,
+        kinds = new Set();
+      let dark = 0,
+        top = -Infinity,
+        topDark = false;
+      for (let i = 0; i < surf.count; i++) {
+        kinds.add(surf.getX(i));
+        const black = color.getX(i) < 0.08 && color.getY(i) < 0.08;
+        if (black) dark++;
+        if (position.getY(i) > top) {
+          top = position.getY(i);
+          topDark = black;
+        }
+      }
+      expect(kinds).toEqual(new Set([SURF.fur, SURF.skin]));
+      expect(dark).toBeGreaterThan(8);
+      expect(topDark).toBe(true);
+    }
+    // the tail: one watertight skin in two pigments, never two boards laid on each other
+    const tail = g.getObjectByName('tail paint').geometry,
+      ix = tail.index.array,
+      edges = new Map(),
+      weld = new Map(),
+      p = tail.attributes.position,
+      id = (i) => {
+        const key = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e5)).join();
+        if (!weld.has(key)) weld.set(key, weld.size);
+        return weld.get(key);
+      };
+    // the stalk that joins it to the back is a tube with its own ends; the bolt is what follows
+    let brown = 0,
+      yellow = 0;
+    for (let i = 0; i < p.count; i++) {
+      expect(tail.attributes.surf.getX(i)).toBe(SURF.fur);
+      if (tail.attributes.color.getY(i) < 0.2) brown++;
+      else yellow++;
+    }
+    expect(brown).toBeGreaterThan(20);
+    expect(yellow).toBeGreaterThan(brown);
+    for (let i = 0; i < ix.length; i += 3)
+      for (let k = 0; k < 3; k++) {
+        const a = id(ix[i + k]),
+          b = id(ix[i + ((k + 1) % 3)]),
+          key = a < b ? a * 1e6 + b : b * 1e6 + a;
+        edges.set(key, (edges.get(key) || 0) + 1);
+      }
+    expect([...edges.values()].every((n) => n === 2)).toBe(true);
+    // the face: above the nose the coat runs up and back, below it down, on a cheek outwards
+    const head = g.getObjectByName('head paint').geometry,
+      { position, flow, surf, normal } = head.attributes,
+      box = new THREE.Box3().setFromBufferAttribute(position),
+      nearest = (x, y) => {
+        let best = -1,
+          d = Infinity;
+        for (let i = 0; i < position.count; i++) {
+          if (surf.getX(i) !== SURF.fur || normal.getZ(i) < 0.3) continue;
+          const e = Math.hypot(position.getX(i) - x, position.getY(i) - y);
+          if (e < d) {
+            d = e;
+            best = i;
+          }
+        }
+        return best;
+      },
+      w = box.max.x,
+      up = nearest(0, box.max.y * 0.55),
+      down = nearest(0, box.min.y * 0.8),
+      out = nearest(w * 0.6, box.min.y * 0.2);
+    expect(flow.getY(up)).toBeGreaterThan(0.5);
+    expect(flow.getY(down)).toBeLessThan(-0.5);
+    expect(flow.getX(out)).toBeGreaterThan(0.5);
+  }
 });

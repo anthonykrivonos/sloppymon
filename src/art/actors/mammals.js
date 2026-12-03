@@ -61,6 +61,9 @@ import {
   mouthTrace,
   mouthStroke,
   marking,
+  toned,
+  slab,
+  scoop,
 } from './kit.js';
 const side = S;
 // Pikachu and Raichu.
@@ -70,12 +73,15 @@ function pika(g, n) {
     stripe = rai ? '#784d44' : '#875033',
     fur = (col, size, flow = [0, -0.55, -1], thin = 0) =>
       paint(col, 'fur', { size, flow, thin, finish: 0.39 }),
-    gold = fur(ground, 0.014),
-    brown = fur(stripe, 0.014),
-    face = fur(ground, 0.0045),
+    gold = fur(ground, 0.012),
+    brown = fur(stripe, 0.012),
+    sleeve = fur(ground, 0.007, [0, -1, 0.25]),
+    face = fur(ground, 0.0068),
     ear = fur(ground, 0.003, [0, 1, -0.1], 0.72),
     tip = fur('#383235', 0.004, [0, 1, -0.1], 0.72),
     paw = fur(rai ? stripe : ground, 0.0027, [0, -0.6, 1]),
+    // the coat is thin over the fingers and the skin shows through it
+    digit = fur(rai ? stripe : '#f4c95c', 0.0022, [0, -0.6, 1]),
     pad = paint('#bd8077', 'skin', { size: 0.00035, finish: 0.32 }),
     lip = paint('#604039', 'skin', { size: 0.0003, finish: 0.69 });
   // a pear of a body with no neck: the hips are its widest part
@@ -110,7 +116,16 @@ function pika(g, n) {
       ),
     );
   });
-  sculpt(B, rai ? 'raichu body' : 'pikachu body', br.shape, 0, 0, 0, ...br, saddle, 0, 0, 0, 64);
+  // Countershading, as on any small animal that lives under the sky: the chest and belly are
+  // paler than the back. Raichu's cream front is its own patch.
+  const pelt = rai
+    ? saddle
+    : toned(saddle, (x, y, z) => {
+        const front = ease((z + 0.1) / 0.75) * (1 - 0.5 * ease((y - 0.55) / 0.4)),
+          back = ease((-z - 0.15) / 0.7);
+        return [1 - 0.07 * back + 0.02 * front, 1 - 0.075 * back + 0.05 * front, 1 - 0.1 * back + 0.42 * front];
+      });
+  sculpt(B, rai ? 'raichu body' : 'pikachu body', br.shape, 0, 0, 0, ...br, pelt, 0, 0, 0, 64);
   if (rai) patch(B, O, br, 0, -0.14, 0.97, 1.08, fur('#fff1b8', 0.012));
   // The brown bands are pigment within the dorsal guard coat, not strips over it.
   for (const s of sides) {
@@ -176,23 +191,34 @@ function pika(g, n) {
         [s * 0.002, -0.13, 0.045, 0.07, 0.064],
         [-s * 0.012, -0.185, 0.078, 0.06, 0.052],
       ],
-      gold,
+      sleeve,
       14,
     );
-    // the paw and its five short fingers
+    // the paw and its five short fingers, each ending in a small blunt claw
     ell(a, -s * 0.018, -0.2, 0.09, 0.056, 0.044, 0.05, paw, 0.5);
     ell(a, -s * 0.018, -0.236, 0.088, 0.032, 0.01, 0.028, pad, 0.36);
     for (let i = 0; i < 5; i++) {
-      const u = (i - 2) / 2;
-      stem(
+      const u = (i - 2) / 2,
+        root = [-s * 0.018 + u * 0.036, -0.214 - 0.006 * u * u, 0.122 - 0.014 * u * u],
+        end = [-s * 0.018 + u * 0.05, -0.24 + 0.007 * u * u, 0.154 - 0.028 * u * u];
+      tube(
         a,
-        [-s * 0.018 + u * 0.036, -0.214 - 0.006 * u * u, 0.122 - 0.014 * u * u],
-        [-s * 0.018 + u * 0.05, -0.238 + 0.006 * u * u, 0.152 - 0.026 * u * u],
-        0.0155,
-        0.008,
-        paw,
+        [
+          [...root, 0.0158],
+          [(root[0] + end[0]) / 2, (root[1] + end[1]) / 2 + 0.004, (root[2] + end[2]) / 2 + 0.003, 0.0138],
+          [...end, 0.0098],
+        ],
+        digit,
         7,
       );
+      if (!rai)
+        fang(
+          a,
+          [end[0], end[1] + 0.002, end[2] + 0.003],
+          [end[0] + u * 0.003, end[1] - 0.008, end[2] + 0.011],
+          0.0056,
+          paint('#b89f86', 'horn', { finish: 0.6 }),
+        );
     }
   }
   // the head sits straight on the body: a soft collar of the same fur fills the join
@@ -200,25 +226,56 @@ function pika(g, n) {
   const h = joint(g, 'head', 0, rai ? 0.8 : 0.762, 0.051),
     r = rai ? [0.36, 0.31, 0.29] : [0.357, 0.294, 0.302];
   // a head wider than tall, with full cheeks low on its sides
+  // Under the coat there is a skull: a brow over each orbit, a bridge down to the nose, whisker
+  // pads either side of a cleft lip that overhangs a small receding chin, and a pouch in each cheek.
   r.shape = (x, y, z) => {
-    const cheek = Math.max(0, 1 - ((y + 0.38) / 0.6) ** 2),
+    const ax = Math.abs(x),
+      cheek = Math.max(0, 1 - ((y + 0.38) / 0.6) ** 2),
       front = ease((z - 0.38) / 0.6),
       top = Math.exp(-((y + 0.24) ** 2) / 0.118),
-      pads = Math.exp(-((Math.abs(x) - 0.23) ** 2) / 0.061),
+      pads = Math.exp(-((ax - 0.23) ** 2) / 0.061),
       muzzle = front * top * (0.12 + 0.21 * pads),
-      socket = Math.exp(-((Math.abs(x) - 0.48) ** 2) / 0.022 - (y - 0.15) ** 2 / 0.026) * front;
+      socket = Math.exp(-((ax - 0.48) ** 2) / 0.022 - (y - 0.15) ** 2 / 0.026) * front,
+      brow = Math.exp(-((ax - 0.45) ** 2) / 0.05 - (y - 0.41) ** 2 / 0.014) * front,
+      bridge = Math.exp(-(x * x) / 0.016 - (y - 0.03) ** 2 / 0.05) * front,
+      pouch = Math.exp(-((ax - 0.8) ** 2) / 0.06 - (y + 0.3) ** 2 / 0.08) * ease((z + 0.15) / 0.6),
+      chin = ease((-0.43 - y) / 0.22) * front * Math.exp(-(x * x) / 0.2);
     return [
-      x * (1 + 0.09 * cheek - 0.13 * Math.max(0, -y)),
-      y + front * 0.024 * top,
-      z * (1 + 0.025 * cheek) + muzzle - 0.066 * socket,
+      x * (1 + 0.09 * cheek - 0.13 * Math.max(0, -y) + 0.045 * pouch),
+      y + front * 0.024 * top + 0.014 * brow,
+      z * (1 + 0.025 * cheek) +
+        muzzle -
+        0.082 * socket +
+        0.04 * brow +
+        0.03 * bridge -
+        0.075 * chin +
+        0.035 * pouch,
     ];
+  };
+  // The face is combed away from the nose, as a face is; behind the ears the coat lies back and down.
+  r.shape.lay = (x, y, z) => {
+    const w = ease((0.25 - z) / 0.95),
+      dx = x,
+      dy = y + 0.164,
+      dz = z - 0.986,
+      k = 1 / Math.max(0.05, Math.hypot(dx, dy, dz));
+    return [dx * k * (1 - w), dy * k * (1 - w) - 0.38 * w, dz * k * (1 - w) - w];
   };
   const pouch = marking(face, fur(rai ? '#ffdb56' : '#dc493e', 0.0018), (x, y, z) => {
     const lon = Math.atan2(Math.abs(x), z),
       lat = Math.asin(Math.max(-1, Math.min(1, y)));
-    return ease((1 - ((lon - 0.984) / 0.35) ** 2 - ((lat + 0.26) / 0.32) ** 2) * 2.95);
+    return ease((1 - ((lon - 0.984) / 0.34) ** 2 - ((lat + 0.26) / 0.31) ** 2) * 3.4);
   });
-  sculpt(h, rai ? 'raichu head' : 'pikachu head', r.shape, 0, 0, 0, ...r, pouch, 0, 0, 0, 88);
+  // One pigment, not one paint: paler round the muzzle and under the chin, deeper over the crown.
+  const complexion = toned(pouch, (x, y, z) => {
+    const pale =
+        0.55 * Math.exp(-(x * x) / 0.14 - (y + 0.34) ** 2 / 0.07) * ease((z - 0.2) / 0.5) +
+        0.4 * ease((-0.55 - y) / 0.3),
+      deep = 0.5 * ease((y - 0.2) / 0.7) + 0.5 * ease((-0.1 - z) / 0.8),
+      k = 1 - 0.09 * deep;
+    return [k * (1 + 0.04 * pale), k * (1 + 0.075 * pale), k * (1 + 0.55 * pale)];
+  });
+  sculpt(h, rai ? 'raichu head' : 'pikachu head', r.shape, 0, 0, 0, ...r, complexion, 0, 0, 0, 88);
   for (const s of sides) {
     const e = joint(
       h,
@@ -231,36 +288,33 @@ function pika(g, n) {
       -s * (rai ? 0.48 : s > 0 ? 0.48 : 0.3),
     );
     if (!rai) {
-      // The bare pinna is an arc in the ear itself: no pink badge floating over the coat.
-      loft(
+      // A cup of an ear: the bare pinna lies in a hollow between rolled, furred rims, and the
+      // black of the tip is pigment in the same coat, its edge as ragged as the hairs are long.
+      scoop(
         e,
         [
           [0, -0.03, 0, 0.04, 0.036],
           [0, 0.01, 0, 0.052, 0.046],
-          [s * 0.007, 0.08, 0, 0.081, 0.034],
-          [s * 0.018, 0.174, -0.007, 0.091, 0.031],
-          [s * 0.025, 0.293, -0.023, 0.071, 0.025],
-        ],
-        ear,
-        {
-          n: 24,
-          belly: {
-            col: paint('#cb9784', 'skin', { finish: 0.32, thin: 0.9, size: 0.00032 }),
-            half: (u) => 0.04 + 0.59 * Math.sin(PI * u) ** 1.12,
-            at: PI / 2,
-          },
-        },
-      );
-      tube(
-        e,
-        [
-          [s * 0.025, 0.292, -0.023, 0.0713, 0.0253],
-          [s * 0.025, 0.353, -0.032, 0.057, 0.019],
-          [s * 0.019, 0.433, -0.052, 0.029, 0.011],
+          [s * 0.007, 0.08, 0, 0.081, 0.036],
+          [s * 0.018, 0.174, -0.007, 0.091, 0.034],
+          [s * 0.025, 0.293, -0.023, 0.071, 0.027],
+          [s * 0.025, 0.353, -0.032, 0.057, 0.02],
+          [s * 0.019, 0.433, -0.052, 0.029, 0.012],
           [s * 0.005, 0.49, -0.072, 0.001],
         ],
-        tip,
-        16,
+        marking(ear, tip, (x, y, z) =>
+          ease((y - 0.296 - 0.011 * Math.sin(61 * x + 5) - 0.008 * Math.sin(97 * z)) / 0.022),
+        ),
+        toned(paint('#d3a08f', 'skin', { finish: 0.3, thin: 0.9, size: 0.0011 }), (x, y) => {
+          const deep = ease((0.2 - y) / 0.2);
+          return [1 - 0.3 * deep, 1 - 0.4 * deep, 1 - 0.4 * deep];
+        }),
+        {
+          n: 24,
+          detail: 6,
+          cup: (t) => (t < 0.66 ? 1.5 * Math.sin((PI * t) / 0.66) ** 0.7 : 0),
+          rim: 0.78,
+        },
       );
     } else {
       // Raichu's ears: brown outside, yellow inside, ending in a curl
@@ -333,23 +387,45 @@ function pika(g, n) {
       );
     }
   }
-  const sn = surf(h, O, r, 0, -0.165, 0.003);
-  nose(sn, 0, 0, 0, 0.033, paint('#3c2e26', 'skin', { size: 0.00027, finish: 0.92 }));
+  // A wet leather nose pad standing proud of the coat: broad above, drawn to a point where the
+  // cleft of the lip begins, with a nostril turned out to each side.
+  const sn = surf(h, O, r, 0, -0.165, 0.001),
+    leather = paint('#35271f', 'skin', { size: 0.0004, finish: 0.95 }),
+    rhinarium = [0.036, 0.027, 0.02];
+  rhinarium.shape = (x, y, z) => {
+    const low = Math.max(0, -y);
+    return [x * (1 - 0.62 * low) * (1 + 0.12 * Math.max(0, y)), y - 0.1 * x * x, z * (1 - 0.3 * low)];
+  };
+  sculpt(sn, 'pika nose', rhinarium.shape, 0, 0.004, 0.004, ...rhinarium, leather, 0, 0, 0, 14);
   for (const s of sides)
     ell(
       sn,
-      s * 0.014,
-      0.002,
-      0.018,
-      0.0065,
-      0.0032,
-      0.002,
-      paint('#251d1a', 'skin', { finish: 0.89 }),
+      s * 0.0185,
+      0.0015,
+      0.0165,
+      0.0075,
+      0.0042,
+      0.0045,
+      paint('#120d0c', 'skin', { finish: 0.6 }),
       0,
-      0,
-      s * 0.26,
+      s * 0.5,
+      s * 0.42,
       0,
     );
+  // the cleft from the nose down to the lip
+  trace(
+    h,
+    O,
+    r,
+    [
+      [0, -0.235],
+      [0, -0.3],
+      [0, -0.362],
+    ],
+    0.0026,
+    lip,
+    0.0022,
+  );
   mouthTrace(
     h,
     O,
@@ -422,7 +498,7 @@ function pika(g, n) {
       10,
     );
     // it is turned so that its flat faces show to the cameras that follow from behind
-    const f = frame(t, 0, 0, -0.15, -0.3, 0.45, 0.36, 0.92, 0.92, 0.92),
+    const f = frame(t, 0, 0, -0.15, -0.3, 0.45, 0.36, 0.955, 0.955, 0.955),
       bolt = [
         [-0.044, 0.005],
         [0.064, -0.024],
@@ -440,21 +516,21 @@ function pika(g, n) {
         [0.189, 0.317],
         [-0.019, 0.232],
         [0.085, 0.133],
-      ],
-      root = [
-        [-0.05, 0.004],
-        [0.066, -0.03],
-        [0.21, 0.117],
-        [0.15, 0.204],
-        [0.236, 0.236],
-        [0.208, 0.262],
-        [0.178, 0.246],
-        [0.172, 0.282],
-        [-0.028, 0.234],
-        [0.08, 0.13],
       ];
-    cut(f, bolt, 0, 0.036, fur('#f8c93e', 0.009, [0.9, 0.7, 0]), 0.013);
-    cut(f, root, 0, 0.042, fur(stripe, 0.009, [0.75, 1, 0]), 0.013);
+    // Flesh under a coat, not a sawn board: thick in the middle, rounded over at every edge.
+    // The brown of the root is pigment in the same pelt, and ends where the first step does.
+    const tailFur = (col) => fur(col, 0.008, [0.75, 0.85, 0]);
+    slab(
+      f,
+      bolt,
+      0,
+      0.06,
+      marking(tailFur('#f8c93e'), tailFur(stripe), (x, y) =>
+        ease(0.5 - (0.62 * x + 0.79 * y - 0.318 - 0.014 * Math.sin(70 * (0.79 * x - 0.62 * y))) / 0.03),
+      ),
+      0.03,
+      0.026,
+    );
   }
   return { h: rai ? 1.35 : 1.05, gait: 'scamper' };
 }

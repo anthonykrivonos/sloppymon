@@ -86,6 +86,11 @@ export function marking(base, pigment, mask) {
     throw Error('A soft pigment edge must stay in the same tissue');
   return { ...base, dye: pigment, mask };
 }
+/** The same pigment, deeper or paler over the body: `shade(x, y, z)` on the primitive's own
+ * coordinates gives a factor, or three for a tint. Countershading, a dusty foot, a pale muzzle. */
+export function toned(base, shade) {
+  return { ...base, shade };
+}
 /** Give untagged colours in a drawing frame a surface without changing their pigments. */
 export function withSurface(g, kind, options) {
   const f = frame(g);
@@ -260,7 +265,11 @@ export function sculpt(g, key, shape, x, y, z, a, b, c, col, rx = 0, ry = 0, rz 
   const geo = unitGeo('sculpt ' + key + '/' + W, () => {
     const pos = [],
       ix = [],
-      put = (px, py, pz) => pos.push(...shape(px, py, pz)),
+      lays = shape.lay ? [] : null,
+      put = (px, py, pz) => {
+        pos.push(...shape(px, py, pz));
+        if (lays) lays.push(...shape.lay(px, py, pz));
+      },
       at = (j, i) => 1 + (j - 1) * W + (i % W);
     put(0, 1, 0);
     for (let j = 1; j < H; j++)
@@ -277,7 +286,11 @@ export function sculpt(g, key, shape, x, y, z, a, b, c, col, rx = 0, ry = 0, rz 
         ix.push(at(j, i), at(j + 1, i), at(j + 1, i + 1), at(j, i), at(j + 1, i + 1), at(j, i + 1));
       ix.push(south, at(H - 1, i + 1), at(H - 1, i));
     }
-    return meshGeo(pos, ix);
+    const made = meshGeo(pos, ix);
+    // A comb of its own: `shape.lay(x, y, z)` is the root-to-tip direction at each point of the
+    // ball, so a face can be brushed away from the nose instead of along one line.
+    if (lays) made.setAttribute('lay', new THREE.Float32BufferAttribute(lays, 3));
+    return made;
   });
   add(g, geo, col, xform(x, y, z, rx, ry, rz, a * k, b * k, c * k));
 }
@@ -658,6 +671,261 @@ export function cut(g, outline, z, depth, col, bevel = 0) {
     curveSegments: 5,
   });
   add(g, geo, col, xform(0, 0, z - depth / 2, 0, 0, 0));
+}
+// Turns the diagonals of a flat triangulation until no triangle is a sliver (Lawson's flips).
+// The outline's own edges have one triangle and stay where they are.
+function evenly(points, faces) {
+  const tris = [];
+  for (const [a, b, c] of faces) {
+    const turn =
+      (points[b].x - points[a].x) * (points[c].y - points[a].y) -
+      (points[b].y - points[a].y) * (points[c].x - points[a].x);
+    if (Math.abs(turn) > 1e-12) tris.push(turn > 0 ? [a, b, c] : [a, c, b]);
+  }
+  const area = (a, b, c) =>
+      (points[b].x - points[a].x) * (points[c].y - points[a].y) -
+      (points[b].y - points[a].y) * (points[c].x - points[a].x),
+    within = (a, b, c, d) => {
+      const ax = points[a].x - points[d].x,
+        ay = points[a].y - points[d].y,
+        bx = points[b].x - points[d].x,
+        by = points[b].y - points[d].y,
+        cx = points[c].x - points[d].x,
+        cy = points[c].y - points[d].y;
+      return (
+        (ax * ax + ay * ay) * (bx * cy - cx * by) -
+          (bx * bx + by * by) * (ax * cy - cx * ay) +
+          (cx * cx + cy * cy) * (ax * by - bx * ay) >
+        1e-14
+      );
+    };
+  for (let pass = 0; pass < 40; pass++) {
+    const edges = new Map();
+    tris.forEach((t, i) => {
+      for (let k = 0; k < 3; k++) {
+        const a = t[k],
+          b = t[(k + 1) % 3],
+          key = a < b ? a * 65536 + b : b * 65536 + a;
+        if (!edges.has(key)) edges.set(key, []);
+        edges.get(key).push(i);
+      }
+    });
+    const touched = new Set();
+    let flips = 0;
+    for (const [key, pair] of edges) {
+      if (pair.length !== 2 || touched.has(pair[0]) || touched.has(pair[1])) continue;
+      const a = Math.floor(key / 65536),
+        b = key % 65536,
+        t0 = tris[pair[0]],
+        t1 = tris[pair[1]],
+        c = t0.find((v) => v !== a && v !== b),
+        d = t1.find((v) => v !== a && v !== b),
+        // t0 goes round as (a, b, c) or (b, a, c)
+        fwd = t0[(t0.indexOf(a) + 1) % 3] === b,
+        p = fwd ? a : b,
+        q = fwd ? b : a;
+      if (!within(p, q, c, d)) continue;
+      if (area(c, p, d) <= 1e-12 || area(c, d, q) <= 1e-12) continue; // not convex
+      tris[pair[0]] = [c, p, d];
+      tris[pair[1]] = [c, d, q];
+      touched.add(pair[0]).add(pair[1]);
+      flips++;
+    }
+    if (!flips) break;
+  }
+  return tris;
+}
+/** A flat limb of flesh in the XY plane, such as a broad tail or a fin: the outline as given,
+ * thick in the middle and rounded over at the rim, in one skin with points all over its faces,
+ * so that a marking can cross it. `grain` is the spacing of those points. Never a sawn plank. */
+export function slab(g, outline, z, thick, col, rim = thick * 0.5, grain = rim * 0.7) {
+  const cell = grain / Math.max(0.4, quality),
+    n = outline.length,
+    edge = [],
+    inside = (x, y) => {
+      let hit = false;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const [xi, yi] = outline[i],
+          [xj, yj] = outline[j];
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+      }
+      return hit;
+    },
+    reach = (x, y) => {
+      let best = Infinity;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const [ax, ay] = outline[j],
+          [bx, by] = outline[i],
+          dx = bx - ax,
+          dy = by - ay,
+          t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1e-9), 0, 1);
+        best = Math.min(best, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+      }
+      return best;
+    };
+  // The outline, with a point every cell along each straight run. Three points in a line are
+  // no triangle, and the triangulator would leave the middle one out and a seam beside it: so
+  // a run bows out by a hair's breadth, and the lattice below is shaken a little.
+  let turn = 0;
+  for (let i = 0, j = n - 1; i < n; j = i++) turn += outline[j][0] * outline[i][1] - outline[i][0] * outline[j][1];
+  const outward = turn > 0 ? 1 : -1;
+  for (let i = 0; i < n; i++) {
+    const [ax, ay] = outline[i],
+      [bx, by] = outline[(i + 1) % n],
+      run = Math.hypot(bx - ax, by - ay) || 1e-9,
+      k = Math.max(1, Math.round(run / cell));
+    for (let j = 0; j < k; j++) {
+      const bow = (outward * 4e-5 * Math.sin((PI * j) / k)) / run;
+      edge.push(new THREE.Vector2(ax + ((bx - ax) * j) / k + (by - ay) * bow, ay + ((by - ay) * j) / k - (bx - ax) * bow));
+    }
+  }
+  // the face: a staggered lattice, kept clear of the outline so no sliver is made
+  const lo = [Math.min(...outline.map((p) => p[0])), Math.min(...outline.map((p) => p[1]))],
+    hi = [Math.max(...outline.map((p) => p[0])), Math.max(...outline.map((p) => p[1]))],
+    field = [];
+  let dice = 9151;
+  const shake = () => (((dice = (Math.imul(dice, 1664525) + 1013904223) >>> 0) / 4294967296 - 0.5) * 0.24 * cell);
+  for (let row = 0, y0 = lo[1] + cell * 0.5; y0 < hi[1]; y0 += cell * 0.866, row++)
+    for (let x0 = lo[0] + cell * (row % 2 ? 0.75 : 0.25); x0 < hi[0]; x0 += cell) {
+      const x = x0 + shake(),
+        y = y0 + shake();
+      if (inside(x, y) && reach(x, y) > cell * 0.55) field.push(new THREE.Vector2(x, y));
+    }
+  const all = [...edge, ...field],
+    faces = evenly(
+      all,
+      THREE.ShapeUtils.triangulateShape(
+        edge,
+        field.map((p) => [p]),
+      ),
+    ),
+    half = thick / 2,
+    pos = [],
+    ix = [];
+  // Where the limb is narrow a triangle may run from rim to rim, and the two faces would meet
+  // there in a crease. Such a chord gets a point of its own in the middle, with its own depth.
+  for (let pass = 0; pass < 3; pass++) {
+    const chords = new Map();
+    faces.forEach((t, i) => {
+      for (let k = 0; k < 3; k++) {
+        const a = t[k],
+          b = t[(k + 1) % 3];
+        if (a >= edge.length || b >= edge.length) continue;
+        const gap = Math.abs(a - b);
+        if (gap === 1 || gap === edge.length - 1) continue;
+        const key = a < b ? a * 65536 + b : b * 65536 + a;
+        if (!chords.has(key)) chords.set(key, []);
+        chords.get(key).push(i);
+      }
+    });
+    if (!chords.size) break;
+    const done = new Set();
+    for (const [key, pair] of chords) {
+      if (pair.some((i) => done.has(i))) continue;
+      const a = Math.floor(key / 65536),
+        b = key % 65536,
+        m = all.length;
+      all.push(new THREE.Vector2((all[a].x + all[b].x) / 2, (all[a].y + all[b].y) / 2));
+      for (const i of pair) {
+        const t = faces[i],
+          k = t.findIndex((v, j) => (v === a && t[(j + 1) % 3] === b) || (v === b && t[(j + 1) % 3] === a)),
+          p = t[k],
+          q = t[(k + 1) % 3],
+          c = t[(k + 2) % 3];
+        faces[i] = [p, m, c];
+        faces.push([m, q, c]);
+        done.add(i);
+      }
+    }
+  }
+  const back = new Int32Array(all.length);
+  all.forEach((p, i) => {
+    const d = i < edge.length ? 0 : Math.min(1, reach(p.x, p.y) / rim);
+    pos.push(p.x, p.y, half * Math.sqrt(1 - (1 - d) ** 2));
+  });
+  // the far face shares the outline's points, so the rim is one rounded surface
+  all.forEach((p, i) => {
+    if (i < edge.length) return void (back[i] = i);
+    back[i] = pos.length / 3;
+    pos.push(p.x, p.y, -pos[3 * i + 2]);
+  });
+  for (const [a, b, c] of faces) ix.push(a, b, c, back[a], back[c], back[b]);
+  add(g, meshGeo(pos, ix), col, xform(0, 0, z, 0, 0, 0));
+}
+/**
+ * An ear that is a cup, not a leaf: rings along its length as for `loft`
+ * ([x, y, z, half width, half thickness]); the front of each ring is hollowed by `cup(t)`
+ * (0 at the root to 1 at the tip gives the depth as a fraction of the thickness, up to about
+ * 1.6) between rolled rims. `col` covers the back and the rims, `inner` the hollow.
+ */
+export function scoop(g, pts, col, inner, { n = 20, detail = 4, cup = () => 1, rim = 0.74 } = {}) {
+  const sides = thin(n, 8),
+    div = thin(detail, 1),
+    rings = spline(pts, div, div),
+    F = frames(rings),
+    last = rings.length - 1,
+    pos = [],
+    dip = [];
+  for (let i = 0; i <= last; i++) {
+    const p = rings[i],
+      [u, w] = F[i],
+      W = Math.max(0.00002, p[3]),
+      Tk = Math.max(0.00002, p[4] ?? p[3]),
+      depth = cup(i / last) * Tk;
+    for (let j = 0; j < sides; j++) {
+      const a = -PI / 2 + (TAU * j) / sides, // the seam runs down the back
+        c = Math.cos(a),
+        f = Math.sin(a), // 1 at the middle of the front
+        hollow = f > 0 ? Math.max(0, 1 - (c / rim) ** 2) ** 1.4 : 0,
+        k = f * Tk - depth * hollow;
+      pos.push(p[0] + c * W * u.x + k * w.x, p[1] + c * W * u.y + k * w.y, p[2] + c * W * u.z + k * w.z);
+      dip.push(depth > 0.02 * Tk ? 1 : 0);
+    }
+  }
+  const ix = [],
+    hollowed = [],
+    at = (i, j) => i * sides + (j % sides);
+  for (let i = 0; i < last; i++)
+    for (let j = 0; j < sides; j++) {
+      ix.push(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j), at(i + 1, j + 1), at(i, j + 1));
+      // a strip belongs to the hollow by where its middle lies, so the edge of the pinna is a
+      // clean line at any mesh density
+      const mid = -PI / 2 + (TAU * (j + 0.5)) / sides,
+        inside = Math.sin(mid) > 0 && Math.abs(Math.cos(mid)) < rim * 0.8 && dip[at(i, j)] && dip[at(i + 1, j)];
+      hollowed.push(inside, inside);
+    }
+  for (const end of [0, 1]) {
+    const k = end ? last : 0,
+      id = pos.length / 3;
+    pos.push(rings[k][0], rings[k][1], rings[k][2]);
+    dip.push(0);
+    for (let j = 0; j < sides; j++)
+      if (end) ix.push(id, at(k, j + 1), at(k, j));
+      else ix.push(id, at(k, j), at(k, j + 1));
+  }
+  const whole = meshGeo(pos, ix),
+    normal = whole.attributes.normal;
+  // Two tissues, one surface: each takes the triangles that are its own, with the shared normals.
+  for (const part of inner ? [0, 1] : [0]) {
+    const map = new Map(),
+      p2 = [],
+      n2 = [],
+      i2 = [];
+    for (let t = 0; t < ix.length; t += 3) {
+      const tri = [ix[t], ix[t + 1], ix[t + 2]],
+        hollow = !!inner && !!hollowed[t / 3];
+      if (hollow !== !!part) continue;
+      for (const k of tri) {
+        if (!map.has(k)) {
+          map.set(k, p2.length / 3);
+          p2.push(pos[3 * k], pos[3 * k + 1], pos[3 * k + 2]);
+          n2.push(normal.getX(k), normal.getY(k), normal.getZ(k));
+        }
+        i2.push(map.get(k));
+      }
+    }
+    if (i2.length) add(g, meshGeo(p2, i2, n2), part ? inner : col);
+  }
 }
 export function torus(g, x, y, z, r, t, c, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
   const a = thin(6, 4),
@@ -2015,6 +2283,11 @@ function bake(g, q, name, gait) {
         (pigment ? pigment.getZ(i) : blend ? clr.b + (alt.b - clr.b) * blend : clr.b) *
           (0.83 + 0.17 * glaze) +
         0.003 * (1 - glaze);
+      if (brush.shade) {
+        const tone = brush.shade(src.getX(i), src.getY(i), src.getZ(i)),
+          each = Array.isArray(tone);
+        for (let k = 0; k < 3; k++) c[j + k] *= each ? tone[k] : tone;
+      }
     }
     for (const source of geo.morphAttributes.position || []) {
       if (!shapes.has(source.name)) shapes.set(source.name, new Float32Array(vc * 3));

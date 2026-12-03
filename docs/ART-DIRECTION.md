@@ -105,6 +105,25 @@ everywhere does not count. Particles need a source and an end: a chimney, canopy
 Check an actual turn, a moving camera and frame cost before accepting the change.
 Passing code tests is necessary, but it is not evidence of AAA visual quality.
 
+## Reviewing one character
+
+A character is judged on a matched pair: the model as it was and as it is, from one saved camera,
+lens, pose, moment, light and exposure (`tools/character-review-setups.js`), drawn with the
+game's own renderer settings, materials, coat shells, daylight, shadows and finishing pass.
+
+```sh
+bun tools/character-review.js pikachu --baseline --rev 31f2734   # "before", from a commit's models
+bun tools/character-review.js pikachu      # "after", and docs/screens/art-pikachu-before-after.jpg
+bun tools/character-review.js pikachu --look close:span=0.4 --mood cry --at 0.34   # another look
+bun tools/character-bench.js --shots       # the game itself: field and fights, desk and phone
+bun tools/character-bench.js --rev 31f2734 # the same of a commit, to compare cost
+```
+
+Both run in a headless browser view (as `bun run og` does); stills go to `.playtest/art/`.
+`docs/characters/` has a page for each character that has had a pass: what is authored, and what
+still gives the model away. The Sloppydex studio (`src/studio-light.js`) turns its subject to the
+sun; in the field the sun stands in the north, behind whoever faces the camera.
+
 ## Budgets
 
 Measured at 1920×1080 on the machine the game is built on; the game must hold 60 frames a second

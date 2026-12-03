@@ -150,17 +150,33 @@ const fibres = /* glsl */ `
      vec2 freq=(feather?vec2(.45,.45):hair?vec2(.67,.58):vec2(.50,.36))/len;
      vec4 strand=sfSwatch(p,freq,feather?L_feathers:hair?L_hair:L_fur);
      float cloud=sfGrain(p,len*1.07).r;
+     // A pelt is not one even pile. Hairs gather into locks a few lengths long, drawn out along
+     // the lay; between them the coat parts and the eye sees down towards the skin.
+     float lock=.5, parting=0.;
+     if(!feather && !hair && sfDetail>0.){
+       vec4 tuft=sfGrain(p-sfFlow*dot(p,sfFlow)*.58+len*vec3(.37,.11,.53),len*2.3);
+       // Only while a lock is several pixels wide: smaller than that it is the even coat again,
+       // not a speckle.
+       float seen=sfDetail*smoothstep(5.,16.,len*2.3/max(1e-6,length(fwidth(p))));
+       lock=mix(.5,tuft.r,seen);
+       parting=seen*(1.-smoothstep(.03,.32,tuft.b));
+     }
      #ifdef SF_COAT
        // Solid surviving samples: do not sort an actor's joints or write a misleading alpha to AO.
        float column=feather?(.14+.70*strand.b+.16*cloud):(.08+.84*strand.b+.16*(cloud-.35));
-       if(sfPlace.w < .08 || column < .14+.74*sfData.w) discard;
+       // Locks of unequal length, and no layer that ends along one line of the outline.
+       column+=.26*(lock-.5)-.20*parting;
+       float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+       if(sfPlace.w < .08 || column < .14+.74*(sfData.w+(feather?0.:.085*jitter))) discard;
      #endif
      float h=sfData.w;
      albedo*=feather?(.51+.69*strand.r+.10*strand.a):(.47+.63*strand.r+.23*strand.a+.14*(cloud-.5));
+     albedo*=(1.-.17*parting*(1.-h))*(1.+.15*(lock-.5));
      albedo*=1.+h*(feather?.12:(hair?.23:.36));
      // Weathered tips lose melanin: they become a little paler, not just brighter yellow.
      albedo=mix(albedo,sqrt(max(albedo,vec3(0.))),h*h*(hair?.11:.23));
      sfH=len*((strand.g-.5)*(feather?.079:hair?.019:.026)+(strand.a-.5)*(feather?.009:hair?.031:.023));
+     sfH+=len*(.07*(lock-.5)-.05*parting);
      if(hair){
        float part=(1.-smoothstep(.0005,.008,abs(p.x-.009-.11*p.z)))*smoothstep(.52,.94,sfFacing.y);
        albedo*=1.-.22*part; sfH-=.0009*part;
