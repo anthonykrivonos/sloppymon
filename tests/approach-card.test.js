@@ -297,6 +297,15 @@ describe('the numbers are the ones the fight uses', () => {
         expect(facts).not.toBeNull();
         // Asked again on the next frames: the same object, nothing made again.
         expect(watch.step({ state: g, herd: [e], player: at, time: e.hidden, offered: e })).toBe(facts);
+        // The card is the rules' own preview of this individual, and the fight then gives it.
+        const preview = wildPreview(g, e.biome, e.species, wildRoll(e)),
+          previewed = individualValues(preview);
+        expect(facts.level).toBe(preview.level);
+        expect(facts.stats.map((s) => s.value)).toEqual(stats(preview));
+        expect(facts.moves.map((m) => m.move)).toEqual(preview.moves.map((m) => m.name));
+        expect(facts.stats.map((s) => s.iv)).toEqual(
+          facts.stats.map((s) => (previewed.neutral ? null : previewed.ivs[s.stat])),
+        );
         const r = encounter(g, e.biome, () => wildRoll(e), e.species, e.temperament);
         expect(r.started).toBe(true);
         const foe = g.battle.enemy;
