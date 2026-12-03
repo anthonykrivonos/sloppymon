@@ -32,6 +32,7 @@
 @supports (width: 1cqh) {
   .gb-ui .ev-film {
     width: min(650px, 100cqw, (100cqh - var(--ev-head) - 14px) * 1.55);
+    container-type: inline-size; /* the heading is sized by the box, not by the screen */
   }
 }
 .gb-ui .ev-head {
@@ -52,6 +53,24 @@
     ui-monospace,
     monospace;
   letter-spacing: 0;
+}
+/* The heading is 41 letters of three quarters of an em, a gap and its padding: it takes the
+   size at which that is one line of the box. Beside the text window on a phone held sideways
+   the box is narrow though the screen is wide. */
+@supports (width: 1cqh) {
+  .gb-ui .ev-head {
+    font-size: clamp(7px, 3.2cqw - 1.2px, 15px);
+  }
+  /* A box too narrow for all of it at a size that can be read (a small phone held sideways)
+     leaves out the name of the book: 29 letters, larger. */
+  @container (max-width: 330px) {
+    .gb-ui .ev-head {
+      font-size: clamp(7px, 4.4cqw - 1.2px, 15px);
+    }
+    .gb-ui .ev-book {
+      display: none;
+    }
+  }
 }
 .gb-ui .ev-head b {
   font-weight: 400;

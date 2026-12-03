@@ -689,6 +689,9 @@ describe('the card in the interface', () => {
         },
       ],
       'the title screen': [() => ui.title(true), () => (ui.play(), ui.sync(state, {}))],
+      // The two scenes that take the screen: neither shares it with the card.
+      'an evolution scene': [() => ui.scene({ key: 'e', name: 'Caterpie', text: 'No. 010', ready: false }), () => ui.scene(null)],
+      'the battle entrance slate': [() => ui.curtain(p.doc.createElement('div')), () => ui.curtain(null)],
     };
     for (const [name, [enter, leave]] of Object.entries(cases)) {
       enter();

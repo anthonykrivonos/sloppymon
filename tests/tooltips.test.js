@@ -924,3 +924,51 @@ test('the Hints row in Options: its words, where it is, and that it takes effect
   const again = createUI(makePage({ storage: { ...page.storage } }).root, () => {});
   expect(again.tips.enabled).toBe(true);
 });
+
+test('a scene or a slate closes the stack that is up and leaves nothing of it in the page', () => {
+  const { page, ui } = interfaceOn();
+  const says = page.doc.getElementById(DESCRIPTION_ID);
+  const nothingLeft = (what) => {
+    expect(ui.tips.shown, what).toBe(null);
+    expect(ui.tips.layer.hidden, what).toBe(true);
+    expect(ui.tips.layer.children.length, what).toBe(0);
+    expect(says.textContent, what).toBe('');
+    expect(page.root.querySelectorAll('.pk-tipped').length, what).toBe(0);
+    expect(
+      page.root.querySelectorAll('[aria-describedby]').some((n) => n.getAttribute('aria-describedby').split(' ').includes(DESCRIPTION_ID)),
+      what,
+    ).toBe(false);
+  };
+  const stackUp = () => {
+    page.key('Enter'); // the Start menu
+    page.key('ArrowDown');
+    page.win.advance(REST + 1);
+    expect(ui.tips.shown.by).toBe('keys');
+    expect(says.textContent).not.toBe('');
+  };
+  // A scene (an evolution, Oak at the grass) takes the text window.
+  stackUp();
+  const scene = { key: 'one', name: 'Caterpie', text: 'No. 010', ready: false };
+  ui.scene(scene);
+  nothingLeft('a scene');
+  // Nothing comes up behind it afterwards either: no rest of the cursor is still waiting.
+  page.win.advance(REST * 3);
+  nothingLeft('a scene, later');
+  ui.scene(null);
+  // A cursor that has only just come to rest on a row has its description, and loses it.
+  page.key('Enter');
+  page.key('ArrowDown');
+  expect(says.textContent).not.toBe('');
+  ui.scene(scene);
+  page.win.advance(REST * 3);
+  nothingLeft('a scene before the stack came up');
+  ui.scene(null);
+  // A slate (the battle entrance) lies over the whole interface.
+  stackUp();
+  const slate = page.doc.createElement('div');
+  ui.curtain(slate);
+  nothingLeft('a slate');
+  page.win.advance(REST * 3);
+  nothingLeft('a slate, later');
+  ui.curtain(null);
+});

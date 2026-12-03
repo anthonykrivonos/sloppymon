@@ -75,7 +75,7 @@ export function createEvolutionView(root, ui = () => null) {
     // The picture: a box of the menu system with the scene's heading, and the plate in it.
     const stage = doc.createElement('div');
     stage.className = 'ev-stage';
-    stage.innerHTML = `<section class="ev-film pk-box"><header class="ev-head"><b class="ev-kind">${term('dex').toUpperCase()} <i>/</i> ${copy('evolutionView.evolution')}</b><span class="ev-index"></span></header><div class="ev-plate" aria-hidden="true"><div class="ev-photos"></div><div class="ev-dust"></div><span class="ev-rule" hidden></span></div></section>`;
+    stage.innerHTML = `<section class="ev-film pk-box"><header class="ev-head"><b class="ev-kind"><span class="ev-book">${term('dex').toUpperCase()} <i>/</i> </span>${copy('evolutionView.evolution')}</b><span class="ev-index"></span></header><div class="ev-plate" aria-hidden="true"><div class="ev-photos"></div><div class="ev-dust"></div><span class="ev-rule" hidden></span></div></section>`;
     const film = stage.firstElementChild,
       q = (s) => stage.querySelector(s);
     // `lost`: the interface took the text window away itself (a new journey, a fight). The

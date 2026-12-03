@@ -159,6 +159,8 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     if (ids.length) described.setAttribute('aria-describedby', ids.join(' '));
     else described.removeAttribute('aria-describedby');
     described = null;
+    // Words that describe nothing are not left in the page for a screen reader to find.
+    says.textContent = '';
   }
   function view() {
     const r = measure(root);
@@ -481,6 +483,18 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
       else show(anchor, how);
     },
     hide,
+    /**
+     * A scene or a slate takes the screen: the stack that is up closes, a hold or a rest that
+     * would bring one is dropped, and the description of the last option leaves the page.
+     */
+    clear() {
+      if (!on) return;
+      endHold();
+      hide();
+      undescribe();
+      swallow = false;
+      memo = null;
+    },
     /** The cards of an option, without showing them: what its stack would be now. */
     read(el) {
       memo = null;

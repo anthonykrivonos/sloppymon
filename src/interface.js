@@ -305,7 +305,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   function layout() {
     if (root.dataset.mode !== mode) root.dataset.mode = mode;
     title.hidden = mode !== 'title' || !!menu || !!talk?.scene;
-    const leaving = mode !== 'play' || !!menu || !!talk || battling || photo,
+    // (a slate lies over everything: the field interface, and the approach card with it, is
+    // down under it also when the fight it announces has not been drawn yet)
+    const leaving = mode !== 'play' || !!menu || !!talk || battling || photo || !!curtainEl,
       returning = field.hidden && !leaving;
     if (!field.hidden && leaving)
       fieldOpener = field.contains(doc.activeElement) ? doc.activeElement : null;
@@ -603,6 +605,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     stack = [];
     toast.hidden = true;
     if (!same) {
+      // A scene begins: nothing of a tooltip stays up or in the page behind it.
+      if (scene && !talk?.scene) tips.clear();
       // A new step: the window keeps its place, the old rows go before the new line is read.
       const under = scene ? (talk?.service ? talk.under : talk) : null;
       talk = {
@@ -740,7 +744,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     curtain(node) {
       if (curtainEl && curtainEl !== node) curtainEl.remove();
       curtainEl = node || null;
+      if (node) tips.clear(); // a slate is over everything: no tooltip stays under it
       if (node && node.parentNode !== root) root.append(node);
+      layout();
     },
     /** A pad's A button: the same as Confirm on the text window. False when nothing took it. */
     confirm() {
