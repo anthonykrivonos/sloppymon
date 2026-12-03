@@ -17,6 +17,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | `/tour`   | Stages saves at selected places, rooms and battles and photographs what the game draws. |
 | `/models` | Draws all 151 species and the 37 trainers on one sheet, lit as in the game.                 |
 | `/aura`   | The auras in the game's own World, with a chosen herd round the player (see Auras below).   |
+| `/card`   | The approach card for any species, measured against the rest of the field interface.        |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
 while a page runs: a browser draws about one frame a second for a covered window or locked screen.
@@ -50,6 +51,28 @@ example `/fixtures/at?x=-68.1&z=19.9&badges=8&level=5&party=Pikachu` (purple-pin
 behind the tree), or a fight with one far above the party (red):
 `/fixtures/at?x=130.1&z=-107&champion=1&level=5&party=Pikachu&room=cerulean-cave&floor=2&rx=2&rz=-1.8&battle=legendary-mewtwo`.
 Red in the field needs a party whose highest is level 3 or less: no habitat goes above level 34.
+
+## Approach card
+
+While a wild SloppyMon is coming at the player on purpose (a Bold one charging, a Curious one coming
+over), or the A prompt offers one (also a sleeper, or a shrine that would call), the field shows
+a card of that individual as the fight would meet it: `src/approach.js` (who and what),
+`src/ui/approach-card.js` (the card). `tests/approach-card.test.js` holds who has the card and
+when it goes, that its level, stats, moves and IVs are the opponent's over every resident and ten
+appearances, that the experience and EVs it promises are what a won fight gives, the Sloppydex
+marks, that nothing in it takes focus or a press, that it is down wherever the field interface is,
+that a frame on which nothing changed writes nothing, and that it is announced once.
+
+`/card` on the QA server shows the card in the game's interface over a plain backdrop:
+`?species=Kakuna&level=30&top=5&side=left|right&mark=owned|seen&set&dress`. In its console
+`review.audit()` puts all 151 species on the card at three levels on both sides, with the place
+board, the commentary, the A prompt and the pad up, and lists anything that is cut, out of its
+box, off the screen, over the player or touching another control; `review.fits()` does it for
+the card as it stands. Run it at 1440x900, 390x844, 844x390 and 568x320 (all four list nothing).
+In the game, on `/replay.html`: `/fixtures/at?x=40.7&z=74.6&badges=4&level=14&party=Pikachu,Mankey`
+and walk north (a Bold one charges), or
+`/fixtures/at?x=-75.6&z=-11.8&badges=8&level=5&party=Pikachu` (one that wears an aura).
+`kantoDiagnostics().approach` is what the card says; the save has the opponent once A is pressed.
 
 ## Pallet opening (new journeys only)
 
