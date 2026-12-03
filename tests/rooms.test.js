@@ -164,3 +164,49 @@ test('every floor of a building can be reached, walked and left again', () => {
     }
   }
 });
+
+test('Koga’s maze: the way to him is a walkable width, and the maze is still there', () => {
+  // Found by playing it through: the last wall of glass ran to z = -3 and a candle stood at
+  // z = -3.9, so the only way to Koga was 72 cm wide (a band 24 cm wide for the player's feet).
+  const room = interiorFor(buildings.find((b) => b.id === 'gym-fuchsia')),
+    koga = room.npc,
+    // A walker who needs `pad` metres clear of every wall and thing, on a 5 cm grid.
+    reach = (pad) => {
+      const step = 0.05,
+        free = (x, z) =>
+          roomFree({ ...room, cast: [] }, x, z) &&
+          !room.solids.some((s) => Math.abs(x - s.x) < s.w / 2 + pad && Math.abs(z - s.z) < s.d / 2 + pad),
+        seen = new Set(['0,60']),
+        queue = [[0, 60, 0]];
+      for (let n = 0; n < queue.length; n++) {
+        const [i, j, far] = queue[n];
+        if (Math.hypot(i * step - koga.x, j * step - (koga.z + 0.9)) < 0.12) return far * step;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const key = `${i + di},${j + dj}`;
+          if (seen.has(key) || !free((i + di) * step, (j + dj) * step)) continue;
+          seen.add(key);
+          queue.push([i + di, j + dj, far + 1]);
+        }
+      }
+      return null;
+    };
+  // With 45 cm clear on each side (a passage of 90 cm or more all the way) Koga is reached.
+  const wide = reach(0.45);
+  expect(wide).not.toBeNull();
+  // The gap itself, by hand: the glass ends at z = -2.3, the candle's stand begins at -4.12.
+  const glass = room.solids.filter((s) => Math.abs(s.x + 2) < 0.01 && s.w < 0.1),
+    candle = room.solids.find((s) => Math.abs(s.x + 1.9) < 0.01 && Math.abs(s.w - 0.36) < 0.01);
+  expect(glass).toHaveLength(1);
+  expect(glass[0].z - glass[0].d / 2).toBeCloseTo(-2.3, 5);
+  expect(candle.z + candle.d / 2).toBeCloseTo(-4.12, 5);
+  expect(candle.z + candle.d / 2 - (glass[0].z - glass[0].d / 2)).toBeLessThan(-1.8 + 1e-9);
+  // Still a maze: five walls of glass, and the way is nearly three times the straight line
+  // from the door (6.5 m): east past the first wall, back west, north, and east again.
+  const walls = room.solids.filter((s) => Math.min(s.w, s.d) < 0.1 && Math.max(s.w, s.d) > 1);
+  expect(walls).toHaveLength(5);
+  expect(wide).toBeGreaterThan(18);
+  // No wall of glass can be walked through, and Koga cannot be reached in a straight line.
+  expect(roomFree(room, -2, -1.6)).toBe(false);
+  expect(roomFree(room, 0, 1.4)).toBe(false);
+  expect(roomFree(room, 0, -1)).toBe(false);
+});

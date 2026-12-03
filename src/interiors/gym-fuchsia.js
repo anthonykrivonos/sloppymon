@@ -138,7 +138,9 @@ export function gymFuchsia() {
   glass(r, -2.7, -1.0, 6.95, -1.0);
   glass(r, -1.0, 1.4, -1.0, 0.3);
   glass(r, 3.0, -1.0, 3.0, 0.1);
-  glass(r, -2.0, -1.0, -2.0, -3.0);
+  // The last wall ends well short of Koga's candle: the way in to him is 1.8 m wide. (It ran
+  // to z = -3 and the candle stood at -3.9, which left 72 cm between glass and brass.)
+  glass(r, -2.0, -1.0, -2.0, -2.3);
 
   // Koga's place: his mark, a folding screen, candles, lanterns and the Soul Badge
   mark(r, 0, -3.5, 1.1, [DEEP, '#f3d9ff', PLUM]);
@@ -158,8 +160,8 @@ export function gymFuchsia() {
   r.wall(ink('#f6e3a1', 'south'), arc(0.3, 1.25, 0.3, 0, TAU, 20), north + 0.66);
   r.shadow(0, north + 0.55, 3.7, 0.4, { a: 0.3 });
   r.solid(0, north + 0.5, 3.8, 0.5);
-  candle(r, -1.9, -3.9);
-  candle(r, 1.9, -3.9);
+  candle(r, -1.9, -4.3);
+  candle(r, 1.9, -4.3);
   for (const x of [-5.25, -1.75, 1.75, 5.25]) lantern(r, x, 3.95, north);
   badge(r, 'soul', 0, 4.1, north, 0.6, { rim: '#f2c14e', field: '#fff4fb', glow: '#ffd9f2' });
   // training posts, a rack of throwing stars, bonsai
