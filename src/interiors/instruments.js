@@ -7,7 +7,7 @@ import { etch } from './inscription.js';
 import { sockets } from '../center/treatment.js';
 import { copy } from '../locales/world/index.js';
 import { term } from '../locales/names/index.js';
-import { STUD, BAR, BEAD, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
+import { STUD, BAR, BEAD, GOLD_STOCK, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
 const graphite = () => dye('rubber', '#272c2b'),
   steel = () => dye('brushed', '#b3b6ad'),
   light = () => dye('enamel', '#e5e3d8');
@@ -23,7 +23,7 @@ export function captureBall(r, x, y, z, R = 0.12, o = {}) {
     rings = close ? 7 : 4,
     lip = close ? 0.02 : 0,
     tint = ballTint(o.top),
-    stock = tint.metal ? 'brass' : 'skin',
+    stock = tint.metal ? GOLD_STOCK : 'skin',
     disc = dye(stock, tint.disc),
     nub = dye(stock, tint.nub),
     shell = dye(stock, o.bottom || tint.skin),
@@ -72,7 +72,7 @@ export function captureBall(r, x, y, z, R = 0.12, o = {}) {
     );
     if (tint.pierced) {
       // A bar through the nub: all that shows of it is the bead on each end.
-      const stud = dye('brass', STUD),
+      const stud = dye(GOLD_STOCK, STUD),
         at = foot + rise * 0.55;
       for (const s of [-1, 1])
         r.ball(stud, s * BAR * R, 0, at * R, BEAD * R, BEAD * R, BEAD * R, { seg: 6, rings: 3 });

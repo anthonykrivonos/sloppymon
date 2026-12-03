@@ -57,6 +57,19 @@
   --ball-disc: var(--mist);
   --ball-top: var(--ink);
 }
+/* The ball in the Start menu's heading: a whole number of pixels and taller than its line, so
+   that the disc and the nub are told apart at a glance. The margin keeps the bar its height. */
+.gb-ui .pk-start header .pk-ball {
+  width: 20px;
+  height: 20px;
+  margin: -2px 0;
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .gb-ui .pk-start header .pk-ball {
+    width: 16px;
+    height: 16px;
+  }
+}
 .gb-ui .pk-title .pk-title-choices {
   background: var(--paper);
   border: 6px double var(--ink);

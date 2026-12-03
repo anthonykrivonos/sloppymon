@@ -330,12 +330,13 @@ export function service(g, kind, o) {
     door(f, 0, 1.48, 2.59, { frame: color, wood: '#eef3f5', sash: white, glazed: true });
     steps(f, 0, 1.89, stone, 2, 0.31);
     awning(f, 0, 3.36, w - 0.22, 0.74, color, white, 9);
-    // A white sign board with the Sloppy Mart's own ball: the tan one, with the piercing.
+    // A white sign board with the Sloppy Mart's own ball: the tan one, with the piercing. The
+    // ball is a medallion taller than the blue panel, so its two beads show from the street.
     const sign = f.children.length;
     slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
-    box(f, color, 0, h + 0.17, 0.46, 3.0, 0.72, 0.04);
-    fieldBall(f, -0.95, h + 0.17, 0.44, 0.26, undefined, MART_BLUE);
-    letters(f, titleOf(o) || placeName('Sloppy Mart'), 0.32, h + 0.17, 0.5, 1.97, 0.32);
+    box(f, color, 0.14, h + 0.17, 0.46, 2.72, 0.72, 0.04);
+    fieldBall(f, -1.06, h + 0.17, 0.44, 0.44, undefined, MART_BLUE);
+    letters(f, titleOf(o) || placeName('Sloppy Mart'), 0.45, h + 0.17, 0.5, 1.86, 0.32);
     litFrom(f, sign, 0.7);
     // Two wrapped parcels by the door.
     for (let i = 0; i < 2; i++) {

@@ -5,7 +5,7 @@ import { FLOOR, ink, dye } from './shell.js';
 import { curtain, seatPad, doorFront, vent, blade } from './joinery.js';
 import { fluted, counterpane } from './fittings.js';
 import { towns, routes, bounds as kanto } from '../atlas.js';
-import { STUD, BAR, BEAD, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
+import { STUD, BAR, BEAD, GOLD_STOCK, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
 
 const WHITE = '#fffaf0',
   DARK = '#3a3f4c';
@@ -1002,7 +1002,7 @@ export function shelfBall(r, x, y, z, R = 0.07, top) {
   const tint = ballTint(top),
     cy = y + R;
   r.lathe(
-    dye(tint.metal ? 'brass' : 'skin', tint.skin),
+    dye(tint.metal ? GOLD_STOCK : 'skin', tint.skin),
     x,
     cy,
     z,
@@ -1031,11 +1031,11 @@ export function shelfBall(r, x, y, z, R = 0.07, top) {
     }
     r.put(null, P, N, colour, I);
   };
-  const stock = tint.metal ? 'brass' : 'skin';
+  const stock = tint.metal ? GOLD_STOCK : 'skin';
   cone(dye(stock, tint.disc), 6, DISC_R, 0.9, swell(0));
   cone(dye(stock, tint.nub), 4, NUB_R, swell(0) - 0.02, swell(0) + PROUD);
   if (tint.pierced) {
-    const stud = dye('brass', STUD);
+    const stud = dye(GOLD_STOCK, STUD);
     for (const s of [-1, 1])
       r.ball(
         stud,

@@ -25,13 +25,23 @@ export const TONES = Object.freeze({
   brown: [SKIN, '#9a6548', '#70392a'],
   deep: [SKIN, '#7f503a', '#6a3328'],
   // The best ball there is, in solid gold all through.
-  gold: ['#f4c63f', '#d79b2a', '#ad7620'],
+  gold: ['#fbd24a', '#eaae2c', '#d2921f'],
 });
 /** The metal of a piercing, and of nothing else on an ordinary ball. */
-export const STUD = '#e8c24e';
-/** Half the length of the bar through the nub, and the size of the bead on each end of it. */
+export const STUD = '#f2c53d';
+/**
+ * Half the length of the bar through the nub, and the size of the bead on each end of it. The
+ * beads touch the nub, so the two read as one bar through it, and are large enough to be seen
+ * on a sign from across the street.
+ */
 export const BAR = 0.27,
-  BEAD = 0.062;
+  BEAD = 0.105;
+/**
+ * What gold is cut from. Not the metal stock: that shows what the room reflects, and a room is
+ * dim, so a gold ball under glass came out brown. A deep lacquer keeps its own colour and
+ * still takes a highlight.
+ */
+export const GOLD_STOCK = 'lacquer';
 const look = (name) => {
   const [skin, disc, nub] = TONES[name];
   // One kind wears a bar through its nub. The gold one is metal all through.
