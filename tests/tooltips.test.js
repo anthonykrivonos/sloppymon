@@ -698,3 +698,35 @@ test('the approach card in the field: its figures, moves, mood, aura and odds ea
   expect(ui.tips.shown).toBe(null);
   expect(ui.tips.optionOf(moveEl)).toBe(null);
 });
+
+test('the P button: both choices of its Options row have a card, and the button on the pad has the card of its setting', () => {
+  // The setting itself, whether or not this edition draws the row yet.
+  for (const value of ['on', 'off']) {
+    const [first] = stackOf(optionCard('stream-button', value, { info: { streamButton: value === 'on' } }));
+    expect(first.title).toBe(copy('tips.streamTitle'));
+    expect(first.text[0]).toBe(value === 'on' ? copy('tips.streamOn') : copy('tips.streamOff'));
+    expect(first.text).toContain(copy('tips.settingCurrent'));
+  }
+  const { page, ui, state, info, sent } = interfaceOn();
+  ui.panel('settings', state);
+  const choices = shown(page).filter((n) => n.matches('[data-fu=stream-button]'));
+  for (const el of choices) expect(ui.tips.read(el)[0].id).toBe('stream:' + el.dataset.val);
+  ui.close();
+  ui.sync(state, { ...info, streamButton: true });
+  const button = page.root.querySelector('.fu-touch-stream');
+  // Where the pad has the button: a pointer that rests on it reads its card, and a finger held
+  // on it is the stream, never a stack.
+  if (button) {
+    expect(choices.length).toBe(2);
+    expect(ui.tips.read(button)[0].id).toBe('stream:on');
+    pointer('pointerover', button);
+    expect(ui.tips.shown.anchor).toBe(button);
+    pointer('pointerout', button, { relatedTarget: null });
+    button.dispatchEvent(makeEvent('pointerdown', { pointerType: 'touch', pointerId: 6, button: 0 }));
+    expect(sent.at(-1)).toEqual(['stream', true]);
+    page.win.advance(HOLD * 4);
+    expect(ui.tips.shown).toBe(null);
+    page.win.dispatchEvent(makeEvent('pointerup', { pointerType: 'touch', pointerId: 6 }));
+    expect(sent.at(-1)).toEqual(['stream', false]);
+  }
+});

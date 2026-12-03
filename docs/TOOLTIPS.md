@@ -24,7 +24,9 @@ src/locales/ui/glossary.en.json    the words: groups `glossary` (keywords) and `
 A tooltip is a description, never a control. The layer is `inert` and `aria-hidden`, takes no
 pointer and no focus, and nothing waits for it: no scene, turn or text is held, shortened or
 skipped by one. The field's own controls (the stick, A, B, MENU) have none, so hold to run is
-untouched. The game has one presentation, full motion: the stamp is always played and there is no
+untouched. The optional P button of the pad carries the card of its setting
+(`data-tip="stream-button:on"`) for a pointer that rests on it; a finger on it is the stream at
+once, never a stack. The game has one presentation, full motion: the stamp is always played and there is no
 setting for it.
 
 The option a stack is about is outlined like the cursor (`.pk-tipped`). A disabled button lets
