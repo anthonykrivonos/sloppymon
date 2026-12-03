@@ -63,6 +63,7 @@ import { registeredCenter, counterPos } from './center/treatment.js';
 import { createObserver, fileSurvey, trailQuestions } from './trail-survey.js';
 import { studySight } from './survey-sight.js';
 import { indexFieldPrompts, pickFieldPrompt } from './field-prompts.js';
+import { approachBlocked, approachOffer, approachWatch } from './approach.js';
 import { shownSize } from './scale.js';
 import { padAt, roomSpeechClear } from './roomwalk.js';
 import { BALL, beatSeconds, closingSeconds, impact, lead, moveStarts, script, showBeat } from './turn.js';
@@ -604,6 +605,39 @@ const ferries = [
   { x: 70, z: 140, to: 'cinnabar' },
 ];
 const localPrompts = indexFieldPrompts(people, buildings, sites, props, ferries);
+// The approach card (src/approach.js): asked once a frame, written only when what it says
+// changes. It is about the wild SloppyMon the A prompt offers, or the one coming at the player.
+const approach = approachWatch();
+let approachFacts = null;
+// The card keeps to the half of the picture its SloppyMon is not in.
+const approachSide = () => {
+  const who = approach.subject;
+  return who && world.screenSide(who.x, who.z) > 0 ? 'left' : 'right';
+};
+function showApproach() {
+  const blocked = approachBlocked({
+    playing,
+    room,
+    battle: game.battle,
+    staged: world.battle.active,
+    locked,
+    photo,
+    modal: ui.isModal(),
+    opening: opening?.active,
+    pending: palletPending(game.flags),
+    riding: spinner.active,
+    scene: evolutionView.active,
+  });
+  approachFacts = approach.step({
+    state: game,
+    herd: world.nearWild,
+    player: game.player,
+    time: world.wildTime,
+    offered: blocked ? null : approachOffer(game, near),
+    blocked,
+  });
+  ui.approach(approachFacts, { side: approachSide, time: world.wildTime });
+}
 // `toward` is where the opponent was met: a wild SloppyMon, a trainer or a shrine. Outdoors the
 // fight is staged on that side of the player, in the world itself.
 function enterBattle(text, toward, fresh = true) {
@@ -1486,6 +1520,7 @@ function loop(ms) {
       if (clock - syncAt > 1.25) sync();
       if (clock - saveAt > 3.6) save();
     }
+    showApproach();
     lastView = {
       state: game,
       field,
@@ -1599,6 +1634,15 @@ function diagnostics() {
             homeX: e.baseX,
             homeZ: e.baseZ,
           })),
+    // The approach card as it stands: who, the level and the figures it shows.
+    approach: approachFacts && {
+      id: approachFacts.id,
+      species: approachFacts.species,
+      level: approachFacts.level,
+      stats: Object.fromEntries(approachFacts.stats.map((s) => [s.stat, s.value])),
+      moves: approachFacts.moves.map((m) => m.move),
+      doing: approachFacts.doing,
+    },
     following: !!(playing && world?.buddy.visible && !world.battle.active && !opening?.active),
     party: game.party.map((m) => m.species),
     badges: [...game.badges],

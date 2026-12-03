@@ -9,6 +9,7 @@ import { brandLogo, logoWidth, logoHeight } from './ui/brand-logo.js';
 import { changeQuantity, legendRows, pageBody, pages } from './ui/pages.js';
 import './ui/cartridge.css';
 import { fightView } from './ui/fight.js';
+import { approachCard, approachShell } from './ui/approach-card.js';
 import {
   ball,
   btn,
@@ -28,6 +29,7 @@ import { itemName, term } from './locales/names/index.js';
 import { copy } from './locales/ui/index.js';
 import './ui/classic.css';
 import './ui/handheld-layout.css';
+import './ui/approach-card.css';
 import { scrollReading } from './ui/reader.js';
 const fresh = () => ({
   party: [],
@@ -78,6 +80,7 @@ const readingPages = new Set(['notebook', 'notes', 'hall', 'credits', 'notices']
 const signature = (n) => (n ? `${n.dataset.fu || n.dataset.fuSelect}:${n.dataset.val ?? ''}` : '');
 /** Game state belongs to main. Public API: title, play, sync, area, prompt, dialogue, toast,
  * panel, battle(state,text,{busy}), beat({text,own:{hp,maxHp},foe:{hp,maxHp}}), photo, close, isModal,
+ * approach(facts | null, {side, time}),
  * service({key,name,text,note,choices:[{id,label}],cancel,more:{id,label}} | null), serving, confirm,
  * talking.
  * A service is a counter prompt (the SloppyMon Center): the ordinary text window with the ordinary
@@ -129,7 +132,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (['slow', 'normal', 'fast', 'instant'].includes(t)) info.textSpeed = t;
   } catch {}
   root.classList.add('fu-root', 'pk-ui', 'gb-ui');
-  root.innerHTML = `${lcdDefs}<section class="pk-title" aria-label="${esc(copy('title.screenLabel'))}"><div class="pk-title-copy"><h1 class="pk-brand" aria-label="${esc(term('sloppymon'))}"><img src="${brandLogo}" alt="${esc(term('sloppymon'))}" width="${logoWidth}" height="${logoHeight}" draggable="false" decoding="async" /></h1><p class="pk-edition">${icon('electric')} ${esc(copy('title.edition'))}</p><div class="pk-title-choices pk-box"></div><small class="pk-start-hint"><kbd>${copy('title.startKey')}</kbd> ${copy('title.start')}</small></div></section><section class="pk-field" hidden><div class="pk-field-open">${btn('start', `${ball()} <b>${copy('shell.menu')}</b>`, undefined, { title: copy('shell.openStartMenu') })}</div><button type="button" class="fu-prompt pk-box" data-fu="interact" hidden><kbd>${copy('controlHints.keysInteract')}</kbd><span></span></button><div class="pk-touch"><div class="fu-stick" aria-hidden="true"><i></i></div><div class="pk-thumb-buttons">${btn('interact', copy('controlHints.touchInteract'), undefined, { title: copy('shell.interact'), extra: `data-caption="${copy('shell.interactCaption')}"` })}<button type="button" class="fu-touch-run" aria-label="${copy('shell.holdToRun')}" data-caption="${copy('shell.runCaption')}">${copy('controlHints.touchRun')}</button></div></div></section><div class="pk-placeboard" hidden>${icon('pin')}<strong></strong></div><section class="pk-photo" hidden>${btn('photo', copy('shell.exitPhoto'), undefined, { cls: 'pk-box' })}</section><section class="pk-fight" tabindex="-1" aria-label="${esc(copy('shell.battleLabel'))}" hidden></section><div class="pk-menu" hidden><section class="pk-start pk-box" role="dialog" aria-modal="true" aria-label="${copy('startMenu.label')}" hidden><header>${ball()} ${copy('startMenu.heading')}</header><div class="pk-start-list"></div><p class="pk-start-tip"></p></section><section class="pk-sheet pk-box" role="dialog" aria-modal="true" aria-labelledby="fu-sheet-name" hidden><header class="pk-sheet-head"><span class="pk-screen-icon"></span><h2 id="fu-sheet-name"></h2>${btn('back', copy('shell.back'), undefined, { cls: 'pk-back', title: copy('shell.goBack') })}</header><div class="pk-body"></div></section></div><section class="pk-talk" role="dialog" aria-modal="true" aria-labelledby="pk-speaker" aria-describedby="pk-fullspeech" hidden><div class="pk-talk-choices" hidden><div class="pk-box pk-choices" role="group" aria-label="${esc(copy('dialogue.choices'))}"></div></div><div class="pk-box pk-speechbox"><b class="pk-speaker" id="pk-speaker"></b><p id="fu-speech" aria-hidden="true"></p><small class="pk-talk-note" hidden></small><span id="pk-fullspeech" class="pk-sr" aria-live="polite" aria-atomic="true"></span><button type="button" data-fu="advance" class="pk-more" title="${copy('dialogue.continue')}" aria-label="${copy('dialogue.continue')}"><span aria-hidden="true">▼</span></button></div></section><aside class="pk-toast pk-box" role="status" aria-atomic="true" hidden><span aria-hidden="true"></span><span class="pk-sr"></span></aside>`;
+  root.innerHTML = `${lcdDefs}<section class="pk-title" aria-label="${esc(copy('title.screenLabel'))}"><div class="pk-title-copy"><h1 class="pk-brand" aria-label="${esc(term('sloppymon'))}"><img src="${brandLogo}" alt="${esc(term('sloppymon'))}" width="${logoWidth}" height="${logoHeight}" draggable="false" decoding="async" /></h1><p class="pk-edition">${icon('electric')} ${esc(copy('title.edition'))}</p><div class="pk-title-choices pk-box"></div><small class="pk-start-hint"><kbd>${copy('title.startKey')}</kbd> ${copy('title.start')}</small></div></section><section class="pk-field" hidden><div class="pk-field-open">${btn('start', `${ball()} <b>${copy('shell.menu')}</b>`, undefined, { title: copy('shell.openStartMenu') })}</div><button type="button" class="fu-prompt pk-box" data-fu="interact" hidden><kbd>${copy('controlHints.keysInteract')}</kbd><span></span></button><div class="pk-touch"><div class="fu-stick" aria-hidden="true"><i></i></div><div class="pk-thumb-buttons">${btn('interact', copy('controlHints.touchInteract'), undefined, { title: copy('shell.interact'), extra: `data-caption="${copy('shell.interactCaption')}"` })}<button type="button" class="fu-touch-run" aria-label="${copy('shell.holdToRun')}" data-caption="${copy('shell.runCaption')}">${copy('controlHints.touchRun')}</button></div></div>${approachShell()}</section><div class="pk-placeboard" hidden>${icon('pin')}<strong></strong></div><section class="pk-photo" hidden>${btn('photo', copy('shell.exitPhoto'), undefined, { cls: 'pk-box' })}</section><section class="pk-fight" tabindex="-1" aria-label="${esc(copy('shell.battleLabel'))}" hidden></section><div class="pk-menu" hidden><section class="pk-start pk-box" role="dialog" aria-modal="true" aria-label="${copy('startMenu.label')}" hidden><header>${ball()} ${copy('startMenu.heading')}</header><div class="pk-start-list"></div><p class="pk-start-tip"></p></section><section class="pk-sheet pk-box" role="dialog" aria-modal="true" aria-labelledby="fu-sheet-name" hidden><header class="pk-sheet-head"><span class="pk-screen-icon"></span><h2 id="fu-sheet-name"></h2>${btn('back', copy('shell.back'), undefined, { cls: 'pk-back', title: copy('shell.goBack') })}</header><div class="pk-body"></div></section></div><section class="pk-talk" role="dialog" aria-modal="true" aria-labelledby="pk-speaker" aria-describedby="pk-fullspeech" hidden><div class="pk-talk-choices" hidden><div class="pk-box pk-choices" role="group" aria-label="${esc(copy('dialogue.choices'))}"></div></div><div class="pk-box pk-speechbox"><b class="pk-speaker" id="pk-speaker"></b><p id="fu-speech" aria-hidden="true"></p><small class="pk-talk-note" hidden></small><span id="pk-fullspeech" class="pk-sr" aria-live="polite" aria-atomic="true"></span><button type="button" data-fu="advance" class="pk-more" title="${copy('dialogue.continue')}" aria-label="${copy('dialogue.continue')}"><span aria-hidden="true">▼</span></button></div></section><aside class="pk-toast pk-box" role="status" aria-atomic="true" hidden><span aria-hidden="true"></span><span class="pk-sr"></span></aside>`;
   const q = (s) => root.querySelector(s),
     field = q('.pk-field'),
     world = root.parentElement?.querySelector('#world'),
@@ -151,6 +154,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     board = q('.pk-placeboard'),
     prompt = q('.fu-prompt'),
     con = q('.pk-fight'),
+    approach = approachCard(q('.pk-approach'), q('.pk-approach-say')),
     resetThumb = thumbInput(root, dispatch);
   const media = win.matchMedia?.(touchLayout);
   const applyHints = (touch) => {
@@ -296,6 +300,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     if (field.hidden) {
       resetThumb();
       board.hidden = true;
+      approach.hide();
     }
     if (!field.hidden && mode === 'play') {
       region = null;
@@ -695,6 +700,15 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     },
     beat(ev) {
       fight.beat(ev);
+    },
+    /**
+     * The approach card (src/ui/approach-card.js): the facts of one wild SloppyMon, or null
+     * for none. A display of the field: it is down whenever the field interface is, and may be
+     * called on every frame.
+     */
+    approach(facts, opts) {
+      if (!facts || field.hidden || mode !== 'play') approach.hide(opts?.time);
+      else approach.show(facts, opts);
     },
     photo(on) {
       photo = !!on;

@@ -46,7 +46,8 @@ import {
 } from './atlas.js';
 import { BIOMES } from './core/game.js';
 const vec = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
-  mix = T.MathUtils.lerp;
+  mix = T.MathUtils.lerp,
+  sidePoint = vec();
 // Leave headroom for effects and transparent objects drawn after the fur and feather layers.
 const fieldCoatBudget = { triangles: 880000, calls: 308 },
   battleCoatBudget = { triangles: 1180000, calls: 188 };
@@ -595,6 +596,10 @@ export class World {
       }
       obj.visible = true;
     }
+  }
+  /** Which half of the picture a point of the field is in: -1 the left, 1 the right. */
+  screenSide(x, z) {
+    return sidePoint.set(x, actorContact(x, z) + 0.4, z).project(this.cam).x < 0 ? -1 : 1;
   }
   /** The rng of a fight with this field individual: its level is the one it has shown. */
   levelDraw(e) {

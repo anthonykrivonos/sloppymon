@@ -1,0 +1,480 @@
+/* The approach card (src/ui/approach-card.js): one wild SloppyMon as the fight would meet it,
+   in the four shades and the double border of the other windows. A display: it takes no
+   pointer, no focus and no key, and the world under it stays live.
+   It sits at the side of the picture its SloppyMon is not in, under the row of the place board
+   and the MENU button and above the stick and the A and B buttons.
+   Three sizes: the whole card (a desktop window), a narrow one (a phone held upright: the lid
+   goes, the gap to the party's best is a number only and a figure is named in three letters),
+   and a short one (a phone on its side: the marks of the moves' types, the line about what it
+   is doing and the odds go as well; on the shortest the Sloppydex number, the key of the bars
+   and the IV and EV columns go too). */
+.gb-ui .pk-approach {
+  --away: calc(-100% - var(--side) - 12px);
+  position: absolute;
+  z-index: 3;
+  top: calc(max(var(--base), env(safe-area-inset-top)) + 62px);
+  left: var(--side);
+  width: clamp(288px, 23vw, 344px);
+  margin: 0;
+  padding: 7px 10px 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font: 600 14px/1.25 var(--font);
+  filter: url(#sloppy-lcd);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Down: off the side it came from. */
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(var(--away));
+  transition:
+    transform 0.2s steps(5, end),
+    opacity 0.2s steps(5, end),
+    visibility 0s linear 0.2s;
+}
+.gb-ui .pk-approach[data-side='right'] {
+  --away: calc(100% + var(--side) + 12px);
+  left: auto;
+  right: var(--side);
+}
+.gb-ui .pk-approach.on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+/* The same stamp under two names: the one that takes the card over plays it again. */
+.gb-ui .pk-approach.on[data-beat='0'] {
+  animation: pk-approach-a 0.26s steps(6, end);
+}
+.gb-ui .pk-approach.on[data-beat='1'] {
+  animation: pk-approach-b 0.26s steps(6, end);
+}
+@keyframes pk-approach-a {
+  from {
+    opacity: 0;
+    transform: translateX(var(--away));
+  }
+}
+@keyframes pk-approach-b {
+  from {
+    opacity: 0;
+    transform: translateX(var(--away));
+  }
+}
+.gb-ui .pk-approach :is(p, dl, ul, dd, dt) {
+  margin: 0;
+  padding: 0;
+}
+.gb-ui .pk-approach :is(strong, small, dt, dd, .pk-level, .pk-approach-gap, .pk-approach-odds, .pk-approach-key) {
+  font-family: PocketInk, ui-monospace, monospace;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.gb-ui .pk-approach-lid {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -7px -10px 0;
+  padding: 3px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 3px double var(--paper);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.gb-ui .pk-approach-lid > i {
+  width: 6px;
+  height: 6px;
+  background: var(--mist);
+}
+/* The marks of an aura stand beside the name, and under it when the name needs the line. */
+.gb-ui .pk-approach-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  min-width: 0;
+}
+.gb-ui .pk-approach-id {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.gb-ui .pk-approach-mark {
+  flex: none;
+  display: inline-flex;
+  line-height: 0;
+}
+.gb-ui .pk-approach-mark .pk-ball {
+  width: 15px;
+  height: 15px;
+}
+.gb-ui .pk-approach-mark .pk-seen-dot,
+.gb-ui .pk-approach-new {
+  width: 11px;
+  height: 11px;
+  display: inline-block;
+  border: 2px solid var(--ink2);
+  border-radius: 50%;
+}
+.gb-ui .pk-approach-new {
+  border-style: dotted;
+  border-radius: 0;
+}
+/* A long name goes on to a second line; it is never cut and never pushes the card wider. */
+.gb-ui .pk-approach-name strong {
+  min-width: 0;
+  font-size: 21px;
+  line-height: 1.08;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.gb-ui .pk-approach-rank {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.gb-ui .pk-approach-rank small {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.gb-ui .pk-approach .pk-level {
+  margin: 0;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.gb-ui .pk-approach-gap {
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.gb-ui .pk-approach-gap > b {
+  display: none;
+  font-weight: 400;
+}
+/* One mark for each tier of its aura (src/core/aura.js), beside the name like a status. */
+.gb-ui .pk-approach-aura {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px 3px;
+  background: var(--ink);
+}
+.gb-ui .pk-approach-aura > i {
+  width: 7px;
+  height: 10px;
+  background: var(--paper);
+  clip-path: polygon(50% 0, 100% 62%, 78% 100%, 22% 100%, 0 62%);
+}
+.gb-ui .pk-approach-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.gb-ui .pk-approach .fu-type {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 5px;
+  font: 400 10px/1.5 PocketInk, ui-monospace, monospace;
+}
+.gb-ui .pk-approach .fu-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+}
+.gb-ui .pk-approach-heads,
+.gb-ui .pk-approach-stats > div {
+  --columns: 5.6em 2.6em minmax(0, 1fr) 1.7em 3em;
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+/* The heads of the two columns of individual values, and the key of the bars in front of them. */
+.gb-ui .pk-approach-heads {
+  align-items: end;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.gb-ui .pk-approach-heads > abbr {
+  font-family: PocketInk, ui-monospace, monospace;
+  text-align: right;
+  text-decoration: none;
+}
+.gb-ui .pk-approach-key {
+  grid-column: 1 / 4;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gb-ui .pk-approach-key > b {
+  flex: none;
+  width: 3px;
+  height: 11px;
+  background: var(--ink);
+  outline: 1px solid var(--paper);
+}
+.gb-ui .pk-approach-stats {
+  display: grid;
+  gap: 3px;
+}
+.gb-ui .pk-approach-stats dt {
+  text-transform: uppercase;
+}
+.gb-ui .pk-approach-stats dt > abbr {
+  display: none;
+  text-decoration: none;
+}
+.gb-ui .pk-approach-stats dd {
+  padding: 0 2px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* More than the player's own: the number is in reverse. */
+.gb-ui .pk-approach-stats .over dd:first-of-type {
+  background: var(--ink);
+  color: var(--paper);
+}
+.gb-ui .pk-approach-stats .pk-approach-iv,
+.gb-ui .pk-approach-stats .pk-approach-ev {
+  padding: 0;
+  color: var(--ink2);
+}
+.gb-ui .pk-approach-bar {
+  position: relative;
+  display: block;
+  height: 8px;
+  border: 1px solid var(--ink);
+  background: var(--mist);
+}
+.gb-ui .pk-approach-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+/* The player's own figure on the same scale. */
+.gb-ui .pk-approach-bar > b {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -2px;
+  background: var(--ink);
+  outline: 1px solid var(--paper);
+}
+.gb-ui .pk-approach-moves {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 8px;
+  padding-top: 4px;
+  border-top: 3px double var(--ink2);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.gb-ui .pk-approach-moves li {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.gb-ui .pk-approach-moves span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gb-ui .pk-approach-movetype {
+  flex: none;
+  display: inline-flex;
+  margin-top: 1px;
+}
+.gb-ui .pk-approach-mood {
+  padding-top: 4px;
+  border-top: 3px double var(--ink2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.gb-ui .pk-approach-odds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+/* A phone, either way up: a narrow card in the corner, away from the middle of the picture. */
+@media (max-width: 700px), (max-height: 520px) {
+  .gb-ui .pk-approach {
+    top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+    left: max(8px, env(safe-area-inset-left));
+    width: 186px;
+    padding: 4px 6px 5px;
+    gap: 3px;
+    font-size: 11px;
+  }
+  .gb-ui .pk-approach[data-side='right'] {
+    left: auto;
+    right: max(8px, env(safe-area-inset-right));
+  }
+  .gb-ui .pk-approach-lid {
+    display: none;
+  }
+  .gb-ui .pk-approach-name strong {
+    font-size: 15px;
+  }
+  .gb-ui .pk-approach-rank {
+    gap: 1px 6px;
+  }
+  .gb-ui .pk-approach .pk-level {
+    font-size: 12px;
+  }
+  .gb-ui .pk-approach-stats {
+    gap: 2px;
+  }
+  .gb-ui .pk-approach-heads,
+  .gb-ui .pk-approach-stats > div {
+    --columns: 2.3em 2.5em minmax(0, 1fr) 1.5em 3.1em;
+    gap: 3px;
+    font-size: 10px;
+  }
+  .gb-ui .pk-approach-heads {
+    font-size: 9px;
+  }
+  /* Three letters for a figure; its whole name is still there to be read out. */
+  .gb-ui .pk-approach-stats dt > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .gb-ui .pk-approach-stats dt > abbr {
+    display: inline;
+  }
+  .gb-ui .pk-approach-bar {
+    height: 6px;
+  }
+  .gb-ui .pk-approach-bar > b {
+    top: -3px;
+    bottom: -3px;
+  }
+  /* One move to a line: a long name is not broken in the middle of a word. */
+  .gb-ui .pk-approach-moves {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 6px;
+    padding-top: 3px;
+    font-size: 10px;
+  }
+  .gb-ui .pk-approach-mood {
+    padding-top: 3px;
+    font-size: 10px;
+  }
+  .gb-ui .pk-approach-odds {
+    font-size: 9px;
+  }
+  .gb-ui .pk-approach .fu-type {
+    font-size: 9px;
+    padding: 0 4px;
+  }
+  /* The gap is a number here; the words are still there to be read out. */
+  .gb-ui .pk-approach-gap > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .gb-ui .pk-approach-gap > b {
+    display: inline;
+    font-size: 11px;
+  }
+}
+/* A phone on its side: only what fits between the top row and the stick. */
+@media (max-height: 520px) {
+  .gb-ui .pk-approach-mood,
+  .gb-ui .pk-approach-odds,
+  .gb-ui .pk-approach-movetype {
+    display: none;
+  }
+  .gb-ui .pk-approach-moves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The shortest screens: everything a size smaller, no Sloppydex number and no columns of
+   individual values, so that long names on two lines still clear the stick and the captions of
+   the A and B buttons. */
+@media (max-height: 372px) {
+  .gb-ui .pk-approach {
+    top: calc(max(12px, env(safe-area-inset-top)) + 46px);
+    padding: 3px 5px 4px;
+    gap: 2px;
+  }
+  .gb-ui .pk-approach-rank small,
+  .gb-ui .pk-approach-heads,
+  .gb-ui .pk-approach-iv,
+  .gb-ui .pk-approach-ev {
+    display: none;
+  }
+  .gb-ui .pk-approach-stats > div {
+    --columns: 2.3em 2.5em minmax(0, 1fr);
+  }
+  .gb-ui .pk-approach-moves {
+    line-height: 1.1;
+  }
+  .gb-ui .pk-approach-name strong {
+    font-size: 13px;
+  }
+  .gb-ui .pk-approach-stats {
+    gap: 1px;
+  }
+  .gb-ui .pk-approach-stats > div,
+  .gb-ui .pk-approach-moves {
+    font-size: 9px;
+  }
+  .gb-ui .pk-approach .fu-type {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+}
+/* On a phone on its side the commentary and the A prompt are as wide as the picture. While the
+   card is up they keep to the room beside it; the stick and the A and B buttons do not move. */
+@media (max-height: 520px) {
+  #interface.gb-ui:has(.pk-approach.on) {
+    --approach-room: calc(186px + max(8px, env(safe-area-inset-left), env(safe-area-inset-right)) + 8px);
+  }
+  #interface.gb-ui:has(.pk-approach.on) > .pk-toast:not([hidden]) {
+    width: min(54ch, calc(100% - var(--approach-room) - var(--side)));
+  }
+  #interface.gb-ui:has(.pk-approach.on) > .pk-field:not([hidden]) > .fu-prompt {
+    max-width: calc(100% - var(--approach-room) - var(--side));
+  }
+  #interface.gb-ui:has(.pk-approach.on[data-side='left']) > .pk-toast:not([hidden]),
+  #interface.gb-ui:has(.pk-approach.on[data-side='left']):has(> .pk-toast:not([hidden])) > .pk-field:not([hidden]) > .fu-prompt {
+    margin-left: var(--approach-room);
+  }
+  #interface.gb-ui:has(.pk-approach.on[data-side='right']) > .pk-toast:not([hidden]),
+  #interface.gb-ui:has(.pk-approach.on[data-side='right']):has(> .pk-toast:not([hidden])) > .pk-field:not([hidden]) > .fu-prompt {
+    margin-right: var(--approach-room);
+  }
+  /* With no commentary the prompt is centred on the picture: centre it on the room instead. */
+  #interface.gb-ui:has(.pk-approach.on[data-side='left']):not(:has(> .pk-toast:not([hidden]))) > .pk-field > .fu-prompt {
+    margin-left: calc(var(--approach-room) / 2);
+  }
+  #interface.gb-ui:has(.pk-approach.on[data-side='right']):not(:has(> .pk-toast:not([hidden]))) > .pk-field > .fu-prompt {
+    margin-left: calc(var(--approach-room) / -2);
+  }
+}
