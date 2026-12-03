@@ -23,6 +23,7 @@ import {
   stackOf,
 } from '../src/ui/tooltip-book.js';
 import { lockGameSurface } from '../src/ui/game-surface.js';
+import { approachFacts } from '../src/approach.js';
 import { MOVES } from '../src/core/content.js';
 import { createGame, createMonster } from '../src/core/game.js';
 import { startBattle } from '../src/core/battle.js';
@@ -665,4 +666,35 @@ test('a rename reaches the tooltips, and keywords are found by their marks, not 
   expect(keywordsOf(keywordCard('status.poison', ctx))).toEqual(['stat.hp', 'term.center', 'type.poison']);
   expect(richText(keywordCard('stat.hp', ctx).text[0])).toContain('<b class="pk-kw">Party Level</b>');
   expect(richText('[[status.poison]]')).toBe('<b class="pk-kw">sleep &amp; paralysis</b>');
+});
+
+test('the approach card in the field: its figures, moves, mood, aura and odds each have a card', () => {
+  const { page, ui, state } = interfaceOn();
+  const wild = createMonster('Onix', 60);
+  const facts = approachFacts(state, { id: 'one', mon: wild, temperament: 'Bold', doing: 'chase' });
+  ui.approach(facts, { side: 'left', time: 1 });
+  const cardEl = page.root.querySelector('.pk-approach');
+  expect(cardEl.classList.contains('on')).toBe(true);
+  const marks = cardEl.querySelectorAll('[data-tip]'),
+    ids = marks.map((el) => ui.tips.read(el)[0]?.id);
+  expect(ids.every(Boolean)).toBe(true);
+  // The five figures, the types, the level, IV and EV, each move, the mood, the aura, the odds.
+  for (const id of ['kw:stat.hp', 'kw:stat.attack', 'kw:stat.defense', 'kw:stat.special', 'kw:stat.speed', 'kw:stat.level', 'kw:term.iv', 'kw:term.ev', 'kw:temper.bold', 'kw:aura.red', 'kw:term.catch', 'kw:stat.xp', ...wild.types.map((t) => 'kw:type.' + t)])
+    expect(ids, id).toContain(id);
+  expect(ids.filter((id) => id.startsWith('wild-move:') || id.startsWith('move:')).length).toBe(wild.moves.length);
+  // A move of the wild one says how its type does against the one the player would send out.
+  const lead = state.party.find((m) => m.hp > 0),
+    hit = wild.moves.find((m) => MOVES[m.name].power > 0 && !MOVES[m.name].effect),
+    moveEl = marks.find((el) => el.getAttribute('data-tip') === 'wild-move:' + hit.name);
+  expect(plainText(ui.tips.read(moveEl)[0].text.at(-1))).toContain(speciesName(lead.species));
+  // In the field a mark can be pointed at; the field's own controls still cannot.
+  pointer('pointerover', moveEl);
+  expect(ui.tips.shown.anchor).toBe(moveEl);
+  expect(ui.tips.shown.titles[0]).toBe(moveName(hit.name));
+  expect(ui.tips.optionOf(page.root.querySelector('.pk-field [data-fu=start]'))).toBe(null);
+  // A card that is down has nothing to point at.
+  ui.approach(null, { time: 2 });
+  ui.tips.sync();
+  expect(ui.tips.shown).toBe(null);
+  expect(ui.tips.optionOf(moveEl)).toBe(null);
 });

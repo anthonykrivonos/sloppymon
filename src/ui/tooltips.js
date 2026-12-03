@@ -89,7 +89,12 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
     hold = null, // { id, x, y, el, timer, shown }
     swallow = false; // the click that ends a hold is not an activation
 
-  const alive = (el) => !!el && el.isConnected && !el.closest('[hidden],[inert]') && el.getClientRects().length > 0;
+  // On the page, shown, and not on a card of the field that is down (the approach card).
+  const alive = (el) => {
+    if (!el || !el.isConnected || el.closest('[hidden],[inert]') || !el.getClientRects().length) return false;
+    const fieldCard = el.closest('.pk-approach');
+    return !fieldCard || fieldCard.classList.contains('on');
+  };
   /** The option an element belongs to: a row before the marks inside it; in the field, marks only. */
   function targetOf(node) {
     if (!node?.closest || !root.contains(node) || layer.contains(node)) return null;

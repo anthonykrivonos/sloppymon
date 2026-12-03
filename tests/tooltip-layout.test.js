@@ -84,8 +84,8 @@ test('at the four sizes every card of every page is on the screen and none cover
                 expect(card.height).toBe(heights[card.index]);
               }
               for (const a of page) for (const b of page) if (a !== b) expect(disjoint(a, b), `${at}: cards ${a.index} and ${b.index} overlap`).toBe(true);
-              // No more than two columns.
-              expect(new Set(page.map((c) => c.left)).size, at).toBeLessThanOrEqual(2);
+              // Two columns at most beside a menu, four in the strip above or below one.
+              expect(new Set(page.map((c) => c.left)).size, at).toBeLessThanOrEqual(['above', 'below'].includes(laid.side) ? 4 : 2);
             }
             // The option's own card never covers the option where its menu leaves any room.
             if (laid.over !== 'option') expect(cards(laid).some((c) => covers(c, anchor)), at).toBe(false);

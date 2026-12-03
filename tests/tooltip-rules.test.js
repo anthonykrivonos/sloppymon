@@ -71,9 +71,9 @@ test('types: the chart on every type card is the chart the rules use', () => {
       [by(2), (list) => copy('glossary.typeStrong', { type: name, list })],
       [by(0.5), (list) => copy('glossary.typeWeak', { type: name, list })],
       [by(0), (list) => copy('glossary.typeNone', { type: name, list })],
-      [from(2), (list) => copy('glossary.typeHurtBy', { type: name, list })],
-      [from(0.5), (list) => copy('glossary.typeResists', { type: name, list })],
-      [from(0), (list) => copy('glossary.typeIgnores', { type: name, list })],
+      [from(2), (list) => copy('glossary.typeHurtBy', { list })],
+      [from(0.5), (list) => copy('glossary.typeResists', { list })],
+      [from(0), (list) => copy('glossary.typeIgnores', { list })],
     ]) {
       if (types.length) expect(text, type).toContain(sentence(names(types)));
       else {

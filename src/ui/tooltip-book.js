@@ -95,9 +95,9 @@ function typeEntry(type) {
           copy('glossary.typeMatchup'),
         ),
         para(
-          some(row.hurtBy, (names) => copy('glossary.typeHurtBy', { type: name, list: names })),
-          some(row.resists, (names) => copy('glossary.typeResists', { type: name, list: names })),
-          some(row.ignores, (names) => copy('glossary.typeIgnores', { type: name, list: names })),
+          some(row.hurtBy, (names) => copy('glossary.typeHurtBy', { list: names })),
+          some(row.resists, (names) => copy('glossary.typeResists', { list: names })),
+          some(row.ignores, (names) => copy('glossary.typeIgnores', { list: names })),
         ),
       ].filter(Boolean);
     },
@@ -755,6 +755,30 @@ export function optionCard(op, value, ctx = {}) {
         slot = user?.moves?.find((s) => s.name === value) || null;
       return moveCard(value, slot ? { slot, user } : {});
     }
+    case 'wild-move': {
+      // A move of a wild SloppyMon in the field (the approach card): the move itself, and how
+      // its type does against the one the player would send out.
+      const first = moveCard(value),
+        lead = party.find((m) => m.hp > 0),
+        move = MOVES[value];
+      if (!first || !lead || !(move.power > 0) || move.effect) return first;
+      const mult = move.fixed && against(move.type, lead) ? 1 : against(move.type, lead),
+        yours = mon(lead);
+      return {
+        ...first,
+        id: 'wild-move:' + value,
+        text: [
+          ...first.text,
+          !mult
+            ? copy('tips.vsYoursNone', { yours })
+            : mult > 1
+              ? copy('tips.vsYoursStrong', { yours, mult: fig(mult) })
+              : mult < 1
+                ? copy('tips.vsYoursWeak', { yours, mult: fig(mult) })
+                : copy('tips.vsYoursEven', { yours }),
+        ],
+      };
+    }
     // The party.
     case 'member': {
       const m = party[at];
@@ -907,7 +931,7 @@ export function optionCard(op, value, ctx = {}) {
     }
     case 'exp-share': {
       const on = value === 'on';
-      return card('expshare:' + value, itemName('Exp. Share'), icon('swap'), [
+      return keywordWith('expshare:' + value, 'term.expShare', ctx, [
         on ? copy('tips.expShareOn', { share: fig(facts.xp.benchShare) }) : copy('tips.expShareOff'),
         (ctx.info?.expShare !== false) === on ? copy('tips.settingCurrent') : '',
       ], [[itemName('Exp. Share'), on ? copy('options.expShareOn') : copy('options.expShareOff')]]);

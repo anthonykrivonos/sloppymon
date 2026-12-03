@@ -4,8 +4,8 @@
 // The stack is laid beside the menu the option belongs to: to its right, else to its left, else
 // above it, else below it (a finger looks above first). Where the menu leaves no room on any
 // side, it is laid beside the option itself, over the menu but never over the option. It reads
-// downwards in a column; what does not fit continues in a second column; what does not fit in
-// two is shown as further pages (with the option's own card kept at the top of each where the
+// downwards in a column; what does not fit continues in a second column (in the wide, low strip
+// above or below a menu, in up to four); what still does not fit is shown as further pages (with the option's own card kept at the top of each where the
 // screen is large enough to spare the room).
 
 /** The width of a card for a screen of this size. */
@@ -85,7 +85,9 @@ export function placeStack({ view, anchor, menu = null, heights, width, gap = 6,
       const space = sides(view, avoid, gap, margin)[side],
         w = space.right - space.left,
         h = space.bottom - space.top,
-        fit = Math.min(columns, Math.floor((w + gap) / step));
+        // Beside a menu the stack is two columns at most. A strip above or below one is wide
+        // and low: there it may go on to a third and a fourth, which saves pages.
+        fit = Math.min(side === 'above' || side === 'below' ? columns * 2 : columns, Math.floor((w + gap) / step));
       if (fit < 1 || h < heights[0]) continue;
       const pages = paginate(heights, h, fit, gap),
         option = { side, space, pages, shown: pages[0].reduce((n, column) => n + column.length, 0) };

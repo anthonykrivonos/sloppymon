@@ -1,7 +1,8 @@
 // The approach card: one wild SloppyMon, as the fight would meet it. A display in the field
 // interface, in the family of the battle plates and the party summary. It takes no input and
 // no focus, and nothing waits for it. The facts come from src/approach.js; every word here is
-// looked up in the catalogs.
+// looked up in the catalogs. Its figures, moves, mood, aura and odds carry marks for the
+// tooltips (data-tip, docs/TOOLTIPS.md): attributes only, the card itself still takes no input.
 //
 // It is written once for each individual. A frame on which nothing changed writes nothing:
 // `show` compares the facts it was given with the ones on the card and returns.
@@ -103,7 +104,7 @@ function rows(stats) {
         mine = s.mine == null ? '' : `<b style="left:${((100 * num(s.mine)) / top).toFixed(1)}%"></b>`,
         // More than the player's own figure: the number is printed in reverse.
         over = s.mine != null && s.value > s.mine ? ' class="over"' : '';
-      return `<div${over}><dt><span>${esc(statLabel(s.stat))}</span><abbr aria-hidden="true">${esc(statShort(s.stat))}</abbr></dt><dd>${num(s.value)}</dd><span class="pk-approach-bar" aria-hidden="true"><i style="width:${fill.toFixed(1)}%"></i>${mine}</span><dd class="pk-approach-iv"><span class="pk-sr">${iv} </span>${
+      return `<div${over} data-tip="kw:stat.${esc(s.stat)}"><dt><span>${esc(statLabel(s.stat))}</span><abbr aria-hidden="true">${esc(statShort(s.stat))}</abbr></dt><dd>${num(s.value)}</dd><span class="pk-approach-bar" aria-hidden="true"><i style="width:${fill.toFixed(1)}%"></i>${mine}</span><dd class="pk-approach-iv"><span class="pk-sr">${iv} </span>${
         s.iv == null
           ? `<span aria-label="${esc(copy('values.unknownLabel'))}">${esc(copy('values.unknown'))}</span>`
           : num(s.iv)
@@ -116,18 +117,20 @@ function rows(stats) {
 export function approachMarkup(f) {
   const name = speciesName(f.species),
     pips = f.tier
-      ? `<span class="pk-approach-aura" data-tier="${num(f.tier)}" title="${esc(copy('approach.aura'))}">${'<i></i>'.repeat(num(f.tier))}<span class="pk-sr">${esc(copy('approach.aura'))}</span></span>`
+      ? `<span class="pk-approach-aura" data-tier="${num(f.tier)}" data-tip="kw:aura.${['blue', 'pink', 'red'][num(f.tier) - 1]}" title="${esc(copy('approach.aura'))}">${'<i></i>'.repeat(num(f.tier))}<span class="pk-sr">${esc(copy('approach.aura'))}</span></span>`
       : '';
-  return `<div class="pk-approach-lid"><i></i><small>${esc(copy('fight.roleWild'))}</small></div><div class="pk-approach-name"><span class="pk-approach-id"><span class="pk-approach-mark">${markOf(f.mark)}</span><strong>${esc(name)}</strong></span>${pips}</div><div class="pk-approach-rank"><small>${esc(copy('roster.summaryNumber', { number: dexNo(num(f.number)) }))}</small><b class="pk-level">${esc(copy('fight.level', { level: num(f.level) }))}</b>${
+  return `<div class="pk-approach-lid"><i></i><small>${esc(copy('fight.roleWild'))}</small></div><div class="pk-approach-name"><span class="pk-approach-id"><span class="pk-approach-mark">${markOf(f.mark)}</span><strong>${esc(name)}</strong></span>${pips}</div><div class="pk-approach-rank"><small>${esc(copy('roster.summaryNumber', { number: dexNo(num(f.number)) }))}</small><b class="pk-level" data-tip="kw:stat.level">${esc(copy('fight.level', { level: num(f.level) }))}</b>${
     f.gap == null
       ? ''
       : `<span class="pk-approach-gap"><b aria-hidden="true">${esc(gapShort(f.gap))}</b><span>${esc(gapLong(f.gap))}</span></span>`
   }</div><div class="pk-approach-types">${f.types.map(typeBadge).join('')}</div><p class="pk-approach-heads">${
     f.lead ? `<span class="pk-approach-key"><b aria-hidden="true"></b>${esc(copy('approach.yours', { species: speciesName(f.lead) }))}</span>` : '<span></span>'
-  }<abbr aria-hidden="true">${esc(term('iv'))}</abbr><abbr aria-hidden="true">${esc(term('ev'))}</abbr></p><dl class="pk-approach-stats">${rows(f.stats)}</dl><ul class="pk-approach-moves">${f.moves
-    .map((m) => `<li>${typeMark(m.type)}<span>${esc(moveName(m.move))}</span></li>`)
-    .join('')}</ul><p class="pk-approach-mood">${esc(doingLine(f.doing, f.temperament))}</p><p class="pk-approach-odds"><span>${esc(copy('approach.catch', { percent: num(f.catchPercent) }))}</span>${
-    f.xp == null ? '' : `<span>${esc(copy('approach.exp', { xp: num(f.xp) }))}</span>`
+  }<abbr aria-hidden="true" data-tip="kw:term.iv">${esc(term('iv'))}</abbr><abbr aria-hidden="true" data-tip="kw:term.ev">${esc(term('ev'))}</abbr></p><dl class="pk-approach-stats">${rows(f.stats)}</dl><ul class="pk-approach-moves">${f.moves
+    .map((m) => `<li data-tip="wild-move:${esc(m.move)}">${typeMark(m.type)}<span>${esc(moveName(m.move))}</span></li>`)
+    .join('')}</ul><p class="pk-approach-mood"${
+    Object.hasOwn(TEMPERAMENT_KEYS, f.temperament) ? ` data-tip="kw:temper.${esc(String(f.temperament).toLowerCase())}"` : ''
+  }>${esc(doingLine(f.doing, f.temperament))}</p><p class="pk-approach-odds"><span data-tip="kw:term.catch">${esc(copy('approach.catch', { percent: num(f.catchPercent) }))}</span>${
+    f.xp == null ? '' : `<span data-tip="kw:stat.xp">${esc(copy('approach.exp', { xp: num(f.xp) }))}</span>`
   }</p>`;
 }
 /** What a screen reader is told, once for each individual. */
