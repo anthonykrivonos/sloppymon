@@ -163,6 +163,8 @@ looked at. Each now has one:
   second half.
 - `tests/keepers.test.js`: the prompt in Mr. Fuji's house names the Volunteer who speaks.
 - `tests/boot-screen.test.js`: a game file that never arrives gets the failure dialog.
+- `tests/options-legend.test.js`: Options → Controls brings its list into view (on a laptop it
+  opened below the fold and the button seemed to do nothing).
 
 ## Hints (the tooltips)
 

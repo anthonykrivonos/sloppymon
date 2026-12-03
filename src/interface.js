@@ -957,6 +957,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       case 'legend':
         local.section = local.section === 'keys' ? '' : 'keys';
         renderPage(true, 'legend:');
+        // The list opens under the last setting, which on a laptop is below the fold of the
+        // page: it is brought into view, or the button seemed to do nothing but change its name.
+        if (local.section === 'keys') q('.pk-key-legend')?.scrollIntoView?.({ block: 'nearest' });
         break;
       case 'map':
         open('map');
