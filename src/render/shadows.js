@@ -60,7 +60,7 @@ const mine = /* glsl */ `
 				float wx = i == - 1 ? 1.0 - f.x : i == 2 ? f.x : 1.0;
 				vec2 o = vec2(i,j);
 				// Smooth sub-texel translation even when the penumbra changes width.
-				vec2 axis = sign(o-.5)*floor(radius+.5)*step(vec2(.6),abs(o-.5));
+				vec2 axis = sign(o-.5)*floor(max(0.,radius-.5))*step(vec2(.6),abs(o-.5));
 				o += axis;
 				lit += wx * wy * texture2DCompare(shadowMap,(cell+o+.5)*texel,coord.z+dot(slope,o-f));
 

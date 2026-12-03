@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BADGES, createGame, createMonster, encounter, interact, serialize } from '../src/core/game.js';
-import { towns } from '../src/atlas.js';
+import { buildings, towns } from '../src/atlas.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const args = process.argv.slice(2),
@@ -31,6 +31,8 @@ const scenes = [
   ['fight', 'x=2&z=70&level=5&party=Pikachu&day=0&battle=wild:route1:Pidgey'],
   // and on the far side (seen from the front)
   ['fight-far', 'x=2&z=70&level=5&party=Rattata&day=0&battle=wild:forest:Pikachu'],
+  // a leader and his room: people at a fight's distance
+  ['gym', (({ x, z }) => `x=${x}&z=${z}&badges=0&level=14&party=Pikachu&battle=gym-pewter&room=gym-pewter`)(buildings.find((b) => b.id === 'gym-pewter').door)],
 ];
 if (value('--scene')) {
   const [name, q] = value('--scene').split('|');
@@ -63,7 +65,8 @@ function stagedSave(q) {
     const r = kind === 'wild' ? encounter(s, biome, () => 0.5, species) : interact(s, kind);
     if (!s.battle) throw new Error(`No battle for "${battle}": ${r.text}`);
   }
-  return { game: serialize(s), visited: towns.map((t) => t.id), day: num('day', 0), room: null, roomPos: null, floor: 1, facing: num('facing', Math.PI) };
+  const room = q.get('room');
+  return { game: serialize(s), visited: towns.map((t) => t.id), day: num('day', 0), room: room || null, roomPos: room ? { x: num('rx', 0), z: num('rz', 2.2) } : null, floor: num('floor', 1), facing: num('facing', Math.PI) };
 }
 
 // Build into a scratch folder: never into dist/, which other work may be serving.

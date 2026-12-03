@@ -192,9 +192,14 @@ const living = /* glsl */ `
      float len=sfSize(.0075);
      vec4 pore=sfGrain(p,len*.48), dermis=sfGrain(p+vec3(1.4,.2,0.),len*3.8);
      float pit=1.-smoothstep(.17,.54,pore.g), crease=1.-smoothstep(.045,.38,dermis.b);
+     // A thick hide folds where it bends, and the folds are its look. Fine skin, a person's,
+     // does not crack like drying mud: its lines are too small to see from a step away, so
+     // there they are a faint grain and the blood under it only a soft flush.
+     float fine=1.-smoothstep(.002,.004,len);
      // Capillary patches warm the skin locally; the modeller's own pigmentation is retained.
-     albedo*=vec3(.961+.085*dermis.r,1.008-.065*dermis.r,1.018-.109*dermis.r)*(1.-.091*pit-.042*crease);
-     sfH=(-pit*.057-crease*.083+.014*dermis.a)*len;
+     float flush=dermis.r*(1.-.55*fine);
+     albedo*=vec3(.961+.085*flush,1.008-.065*flush,1.018-.109*flush)*(1.-.091*pit*(1.-.45*fine)-.042*crease*(1.-.85*fine));
+     sfH=(-pit*.057*(1.-.35*fine)-crease*.083*(1.-.88*fine)+.014*dermis.a)*len;
      rough=clamp(.74-.34*finish+.056*(pore.g-.4),.27,.84);
      sfWrap=.72; sfThin=.83*(1.-sfData.z); sfBlood=vec3(1.0,.48,.30);
      spec=.032;
@@ -291,9 +296,11 @@ const people = /* glsl */ `
      float len=sfSize(.0042);
      vec4 grain=sfGrain(p,len),fold=sfGrain(p+vec3(.7),len*5.8);
      float pore=1.-smoothstep(.18,.43,grain.g),line=1.-smoothstep(.055,.39,fold.b);
-     albedo*=.85+.22*fold.r-.071*pore-.072*line;
-     sfH=len*(.064*grain.a+.081*grain.b-.08*pore-.21*line);
-     rough=.77-.43*finish+.11*line+.048*pore;spec=.036;sfReflect=.30*finish;
+     // Grained hide: a pebbled surface with a few soft creases. (The creases were cut as deep
+     // as the grain is wide, all over, and a new shoe looked like dried mud.)
+     albedo*=.85+.22*fold.r-.071*pore-.03*line;
+     sfH=len*(.064*grain.a+.081*grain.b-.08*pore-.055*line);
+     rough=.77-.43*finish+.05*line+.048*pore;spec=.036;sfReflect=.30*finish;
    }else if(sfKind==S_plastic){
      float len=sfSize(.003);
      vec4 peel=sfGrain(p,len);albedo*=.986+.025*peel.r;

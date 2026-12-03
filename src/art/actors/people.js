@@ -84,9 +84,9 @@ const inkOf = (c) => c?.color ?? c,
     return { ...s, color: inkOf(c) };
   },
   asCloth = (c, name = 'poplin') => (c?.surf ? c : wear(c, name));
-// Complexion swatches, rather than a second warm light painted onto the neck. The kit deepens
-// costume inks before baking, whereas the portrait writes its colours in linear RGB directly.
-// Counter that ink treatment on human tissue so the jaw, neck, shoulders and hands match.
+// Complexion swatches, rather than a second warm light painted onto the neck. The portrait
+// and the kit both write these swatches as they are, so the neck, shoulders and hands are of
+// the very pigment the face is.
 const complexions = {
   blue: '#d5ab8e',
   oak: '#ccb099',
@@ -109,16 +109,7 @@ const complexions = {
   james: '#d9b7a4',
 };
 function complexion(dye, type) {
-  const c = new Color(dye),
-    h = c.getHSL({}, SRGBColorSpace);
-  if (h.s > 0.07)
-    c.setHSL(
-      h.h,
-      Math.max(0.071, (h.s - 0.04) / 1.3),
-      h.l > 0.55 ? 0.55 + (h.l - 0.55) / 0.86 : h.l,
-      SRGBColorSpace,
-    );
-  return { ...wear('#' + c.getHexString(), type), portraitDye: dye };
+  return { ...wear(dye, type), portraitDye: dye };
 }
 const roles = {
   ...extraRoles,
@@ -944,8 +935,11 @@ function groomOn(joint, length, finish) {
   joint.addEventListener('childadded', bake);
   return {
     trace,
-    stroke(f, p, c, n, span) {
-      trace(f, p, span);
+    stroke(f, p, c, n, span = length) {
+      // A lock thins to its end, and so does the loose fibre over it. With the full pile
+      // on a tip no wider than a hair, every shell layer drew the tip again beside itself,
+      // and a hairline was a comb of quills.
+      trace(f, p, (u, q) => span(u, q) * (1 - 0.94 * smooth((u - 0.5) / 0.45)));
       pipe(f, p, c, n);
     },
   };
@@ -1114,17 +1108,20 @@ function haircut(h, style, hair, r, role) {
       const a = ((i + 0.42 * wiggle(i + seed)) * TAU) / count - PI,
         ran = wiggle(i * 3 + seed),
         a0 = hat ? 0.48 + 0.2 * ran : 0.87 + 0.11 * ran,
-        tail = (hat ? 0.08 : loose ? 0.14 : 0.056) * (0.4 + ran),
+        tail = (hat ? 0.08 : loose ? 0.14 : 0.018) * (0.4 + ran),
         stroke = [];
       for (let j = 0; j <= 9; j++) {
         const u = j / 9,
           t = mix(a0, 0.004, u),
           v = comb(a + 0.025 * Math.sin(PI * u + i), t, 0.008 + 0.01 * Math.sin(PI * u)),
           k = smooth((u - 0.81) / 0.19);
-        v[0] += k * 0.035 * Math.sin(a) * (ran + 0.35);
-        v[1] -= k * tail;
-        v[2] += k * 0.031 * Math.cos(a);
-        const thick = (hat ? 0.011 : loose ? 0.014 : 0.013) * (0.48 + 0.63 * Math.sin(PI * u));
+        // The end of a lock lies down on the skin it grows from. (It stood off the head by
+        // its own thickness and more, and a hairline was a row of quills.)
+        v[0] += k * 0.011 * Math.sin(a) * (ran + 0.35);
+        v[1] -= k * tail * 0.7;
+        v[2] += k * 0.01 * Math.cos(a);
+        const thick =
+          (hat ? 0.011 : loose ? 0.014 : 0.013) * (0.48 + 0.63 * Math.sin(PI * u)) * (1 - 0.75 * k);
         stroke.push([...v, j === 9 ? 0.001 : thick, j === 9 ? 0.0007 : thick * 0.58]);
       }
       book.stroke(f, stroke, strand(i), 5);
@@ -1158,11 +1155,13 @@ function haircut(h, style, hair, r, role) {
           p[1] -= drop * k;
           p[2] += (0.045 + 0.028 * r0) * k * Math.max(0, Math.cos(a));
           p[0] += (hat ? -0.032 : 0.048) * k;
+          // A forelock is a flat lock that lies on the brow and ends in a soft, blunt
+          // edge of many hairs: not a quill drawn out to one point.
           const width =
             (loose ? 0.075 : hat ? 0.046 : 0.066) *
             (0.48 + 0.62 * Math.sin(PI * t)) *
-            (1 - 0.94 * k);
-          pts.push([...p, width, width * 0.3]);
+            (1 - 0.5 * k);
+          pts.push([...p, width, width * (0.3 - 0.17 * k)]);
         }
         book.stroke(
           f,
@@ -3396,7 +3395,27 @@ export function buildPerson(g, key, detail = 1) {
     sculpt(
       H,
       'human palm ' + s,
-      (u, v, w) => [u * (1 - 0.12 * v) + s * 0.11 * (1 - v * v), v, w * (1 - 0.17 * v) + 0.075 * v],
+      // A hand, not a mitten: broad and nearly flat across the back, squared off where the
+      // fingers leave it, with a knuckle over each of them, and narrowing to the wrist.
+      (u, v, w) => {
+        const r = Math.hypot(v, w) || 1e-6,
+          k = 1 + 0.8 * (r / (Math.abs(v) ** 3.4 + Math.abs(w) ** 3.4) ** (1 / 3.4) - 1),
+          V = v * k,
+          W = w * k,
+          flat = Math.sign(u) * Math.abs(u) ** 0.74,
+          row = Math.max(0, Math.min(1, (-V - 0.5) / 0.28)),
+          knuckle =
+            Math.max(0, s * u) *
+            row *
+            row *
+            (3 - 2 * row) *
+            [-0.57, -0.125, 0.315, 0.756].reduce((sum, at) => sum + Math.exp(-((W - at) ** 2) / 0.018), 0);
+        return [
+          flat * (1 - 0.12 * V) + s * 0.11 * (1 - V * V) + s * 0.2 * knuckle,
+          V * 0.93,
+          W * (1 - 0.17 * V) + 0.075 * V,
+        ];
+      },
       0,
       -0.05,
       0.004,
@@ -3407,7 +3426,7 @@ export function buildPerson(g, key, detail = 1) {
       0,
       0,
       0,
-      18,
+      20,
     );
     ell(H, -s * 0.008, -0.048, 0.025, 0.012, 0.033, 0.019, hc, 0.12, 0, -s * 0.13, 0);
     for (let k = 0; k < 4; k++) {
@@ -3438,11 +3457,15 @@ export function buildPerson(g, key, detail = 1) {
               [-s * 0.043, -0.096, z + 0.004, 0.0098],
               [-s * 0.036, -0.082, z + 0.004, 0.006],
             ]
-          : [
-              [0, -0.082, z + 0.004, 0.0118],
-              [-s * 0.003, -0.094 - l * 0.38, z * 1.02 + 0.004, 0.0112],
-              [-s * 0.014, -0.094 - l * 0.8, z * 1.02 + 0.004, 0.0102],
-              [-s * 0.022, -0.094 - l, z * 1.0 + 0.004, 0.006],
+          : // A finger at rest: three bones a little bent at each knuckle, a pad at the tip, and
+            // room between it and the next. (They were four sausages fused into one slab.)
+            [
+              [s * 0.001, -0.08, z + 0.004, 0.0101, 0.0097],
+              [-s * 0.004, -0.094 - l * 0.4, z * 1.055 + 0.004, 0.0096, 0.009],
+              [-s * 0.011, -0.094 - l * 0.62, z * 1.07 + 0.004, 0.0085, 0.0082],
+              [-s * 0.017, -0.094 - l * 0.8, z * 1.07 + 0.004, 0.0087, 0.008],
+              [-s * 0.0225, -0.094 - l * 0.95, z * 1.06 + 0.004, 0.0076, 0.0072],
+              [-s * 0.0245, -0.094 - l * 1.02, z * 1.06 + 0.004, 0.0042, 0.004],
             ],
         hc,
         8,
@@ -3458,10 +3481,12 @@ export function buildPerson(g, key, detail = 1) {
             [-s * 0.042, -0.084, 0.034, 0.006],
           ]
         : [
-            [0, -0.028, 0.034, 0.0145],
-            [-s * 0.006, -0.058, 0.054, 0.0135],
-            [-s * 0.014, -0.086, 0.06, 0.011],
-            [-s * 0.018, -0.1, 0.06, 0.006],
+            [0, -0.028, 0.034, 0.0148, 0.014],
+            [-s * 0.005, -0.047, 0.05, 0.0132, 0.0125],
+            [-s * 0.01, -0.066, 0.058, 0.0118, 0.011],
+            [-s * 0.015, -0.084, 0.061, 0.0106, 0.0098],
+            [-s * 0.019, -0.098, 0.061, 0.0088, 0.008],
+            [-s * 0.0205, -0.104, 0.061, 0.0046, 0.0042],
           ],
       hc,
       8,

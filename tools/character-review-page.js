@@ -87,6 +87,11 @@ async function draw(job) {
     for (let t = pose.time - 0.5; t <= pose.time + 1e-6; t += 1 / 60)
       animateActor(actor, t, pose.motion, pose.mood);
   } else animateActor(actor, pose.time, pose.motion, pose.mood);
+  // --uncast hair,head: joints whose meshes cast no shadow in this picture (to find a caster)
+  if (job.uncast)
+    actor.traverse((part) => {
+      if (part.isMesh && job.uncast.some((name) => part.parent?.name === name || part.name.startsWith(name))) part.castShadow = false;
+    });
   holder.add(actor);
   // The clouds stand still on the review's clock: `place` is a spot in the open sun.
   const [px, pz] = job.place;

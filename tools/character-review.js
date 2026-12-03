@@ -25,7 +25,7 @@ const root = fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, '');
 const args = process.argv.slice(2),
   flag = (name) => args.includes(name),
   value = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
-const named = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(rev|look|mood|at|motion|detail|size|time)$/));
+const named = args.filter((a, i) => !a.startsWith('--') && !(args[i - 1] || '').match(/^--(rev|look|mood|at|motion|detail|size|time|uncast)$/));
 const baseline = flag('--baseline'),
   rev = value('--rev'),
   look = value('--look'),
@@ -47,14 +47,14 @@ const shown = (setup) => {
 // What to draw.
 const jobs = [],
   sheets = [];
-const variant = flag('--low') || flag('--no-shadow') || value('--detail') || value('--mood') || value('--motion') || value('--time') || look;
+const variant = flag('--low') || value('--uncast') || flag('--no-shadow') || value('--detail') || value('--mood') || value('--motion') || value('--time') || look;
 for (const id of ids) {
   const setup = setups[id],
     pose = { ...setup.pose };
   if (value('--mood')) Object.assign(pose, { mood: value('--mood'), moodAt: Number(value('--at') ?? 0.2) });
   if (value('--motion')) pose.motion = Number(value('--motion'));
   if (value('--time')) pose.time = Number(value('--time'));
-  const base = { id, kind: setup.kind, name: setup.name, pose, day: setup.day, sun: setup.sun, place: setup.place, low: flag('--low'), noShadow: flag('--no-shadow'), detail: Number(value('--detail')) || 0, w: W, h: H };
+  const base = { id, kind: setup.kind, name: setup.name, pose, day: setup.day, sun: setup.sun, place: setup.place, low: flag('--low'), noShadow: flag('--no-shadow'), uncast: value('--uncast')?.split(','), detail: Number(value('--detail')) || 0, w: W, h: H };
   if (variant) {
     // A look: a named view of the setup with some of its numbers changed.
     const [from, ...changes] = (look || 'full').split(':'),
@@ -63,7 +63,7 @@ for (const id of ids) {
       const [key, v] = change.split('=');
       view[key] = key === 'at' ? v.split('/').map(Number) : Number(v);
     }
-    const tag = [look || 'full', value('--mood') && `${value('--mood')}${value('--at') ?? 0.2}`, value('--motion') && `m${value('--motion')}`, value('--time') && `t${value('--time')}`, value('--detail') && `d${value('--detail')}`, flag('--low') && 'low', flag('--no-shadow') && 'noshadow', baseline && 'before'].filter(Boolean).join('-').replace(/[^\w.-]+/g, '_');
+    const tag = [look || 'full', value('--mood') && `${value('--mood')}${value('--at') ?? 0.2}`, value('--motion') && `m${value('--motion')}`, value('--time') && `t${value('--time')}`, value('--detail') && `d${value('--detail')}`, flag('--low') && 'low', flag('--no-shadow') && 'noshadow', value('--uncast') && `uncast-${value('--uncast')}`, baseline && 'before'].filter(Boolean).join('-').replace(/[^\w.-]+/g, '_');
     jobs.push({ ...base, view, file: `${id}/look-${tag}.png` });
     continue;
   }

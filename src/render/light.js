@@ -288,7 +288,11 @@ export function createDaylight(scene, low = false) {
           c.right = c.top = reach;
           c.updateProjectionMatrix();
           light.shadow.bias = (-0.000085 * reach) / REACH;
-          light.shadow.normalBias = (0.009 * reach) / REACH;
+          // The stand-in that casts for an actor (caster-mesh.js) is no finer for a portrait
+          // than for the field: it lies up to a centimetre off the skin it stands for. So the
+          // lift off the surface does not shrink with the reach, or a lit cheek is a
+          // patchwork of the stand-in's own squares.
+          light.shadow.normalBias = Math.max(0.012, (0.009 * reach) / REACH);
           light.shadow.radius = (0.018 * (c.far - c.near) * size) / (2 * reach);
         }
       }

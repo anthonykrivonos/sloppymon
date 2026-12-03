@@ -31,3 +31,17 @@ bun test tests/red-portrait.test.js
 ## Visual standard
 
 Compare the exact same Pallet save, light, clock and lens, then change to a side view, a close-up in Oak's lab and normal walking distance. Run a blink, talk and a walk/run; don't use a passing test count as a judgement of realism. The eyes must occlude behind the lids, the straps must lie on the coat, the hairline must stay beneath the cap, and the trousers must bend without a detached knee. Remaining limitations: no scanned performance, full tear duct or offline strand rendering; hands, soft tissue during speech and the surrounding world can still give the model away.
+
+## Art pass (the review sheet)
+
+![Before and after](../screens/art-red-before-after.jpg)
+
+`bun tools/character-review.js red` draws it again from the saved setup. What changed is shared
+with every person in the cast (see [PEOPLE.md](PEOPLE.md)): fine skin no longer cracks like mud
+or flushes in patches, a brim's shadow lies on the face as one soft shape, hands are hands
+(a flat back with knuckles, separate bent fingers, a rounded thumb), and grained leather is not
+creased all over. The cap and its emblem are as they were.
+
+Still artificial: the brim's shadow has no crisp edge and reddens along its border; the eyes get
+no catchlight under the cap; arms are smooth tubes without tendon or elbow; the fingers meet the
+palm in a visible seam.
