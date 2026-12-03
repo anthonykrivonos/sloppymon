@@ -37,8 +37,8 @@ Compare the exact same Pallet save, light, clock and lens, then change to a side
 ![Before and after](../screens/art-red-before-after.jpg)
 
 `bun tools/character-review.js red` draws it again from the saved setup. What changed is shared
-with every person in the cast (see [PEOPLE.md](PEOPLE.md)): fine skin no longer cracks like mud
-or flushes in patches, a brim's shadow lies on the face as one soft shape, hands are hands
+with every person in the cast (see [PEOPLE.md](PEOPLE.md)): skin has the grain of skin, not the
+folds of a hide, a brim's shadow lies on the face as one soft shape, hands are hands
 (a flat back with knuckles, separate bent fingers, a rounded thumb), and grained leather is not
 creased all over. The cap and its emblem are as they were.
 

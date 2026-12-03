@@ -13,8 +13,9 @@ This pass fixed what was wrong with all of them at once; none has had a face of 
 
 ## What changed
 
-- **Skin.** A person's skin is fine skin: its lines are a faint grain, not a net of cracks, and
-  the blood under it is a soft flush, not patches (`shader.js`). A thick hide keeps its folds.
+- **Skin.** The size of a skin is that of its pores and the lines between them. A person's are a
+  fraction of a millimetre (`dermis`, `youngSkin`, `elderSkin`): at the sizes of an animal's
+  hide a face cracked like drying mud and flushed in patches. Hides keep their folds.
 - **One complexion.** Neck, shoulders, arms and hands are the pigment the face is. They were a
   paler, pinker swatch, and a head sat on a body of another colour.
 - **Hair.** A lock thins to its end and so does the loose fibre over it: a hairline is no longer

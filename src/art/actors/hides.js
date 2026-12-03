@@ -18,6 +18,9 @@ const tissue = {
   hide: brush('skin', 0.0015, 0.37),
   soft: brush('skin', 0.0006, 0.49),
   amphibian: brush('skin', 0.002, 0.69),
+  // A caterpillar's cuticle: soft, finely wrinkled between the segments, and thin enough
+  // that the light goes a little way into it.
+  larva: brush('skin', 0.0024, 0.6, 0.3),
   snout: brush('skin', 0.00045, 0.9),
   lip: brush('skin', 0.0004, 0.71),
   membrane: brush('skin', 0.0007, 0.47, 0.86),
@@ -141,8 +144,8 @@ family(
 );
 // Forest: caterpillar cuticle bends between segments; adult wing colour is microscopic scales,
 // not feathers. The horn and the thin flight membranes of the wasp are separate from its fuzz.
-family('caterpie', 'soft', { crest: 'membrane' }, { hide: 'f3e6ad', lip: '3f7f2f' });
-family('weedle', 'soft', { point: 'chitin' }, { snout: 'ee5f74', chitin: 'f6f1e0' });
+family('caterpie', 'larva', { crest: 'membrane' }, { hide: 'f3e6ad', lip: '3f7f2f' });
+family('weedle', 'larva', { point: 'chitin' }, { snout: 'ee5f74', chitin: 'f6f1e0' });
 family('metapod kakuna', 'chitin', {}, { optic: '31272f f6f3e0' });
 family(
   'butterfree',

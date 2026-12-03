@@ -37,9 +37,11 @@ import { classCoat, classHat } from './class-workwear.js';
 // Pigments can be shared; a red leather upper, canvas cap and rubber adjuster never share a finish.
 const stock = Object.fromEntries(
   Object.entries({
-    dermis: ['skin', 0.00145, 0.35, 0.055],
-    youngSkin: ['skin', 0.00096, 0.39, 0.075],
-    elderSkin: ['skin', 0.00172, 0.27, 0.065],
+    // The size of a skin is that of its pores and of the lines between them. A person's are a
+    // fraction of a millimetre: at the sizes of a hide a face cracked like drying mud.
+    dermis: ['skin', 0.0004, 0.35, 0.055],
+    youngSkin: ['skin', 0.0003, 0.39, 0.075],
+    elderSkin: ['skin', 0.0006, 0.27, 0.065],
     margin: ['skin', 0.0006, 0.69, 0.22],
     lip: ['skin', 0.0008, 0.67, 0.18],
     pinna: ['skin', 0.00112, 0.42, 0.6],

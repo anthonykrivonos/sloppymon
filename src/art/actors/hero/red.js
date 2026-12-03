@@ -61,7 +61,7 @@ function portraitPaint() {
   }
   return mat;
 }
-const skin = surface('skin', { size: 0.00093, finish: 0.34, thin: 0.063 }),
+const skin = surface('skin', { size: 0.0003, finish: 0.34, thin: 0.063 }),
   eye = surface('eye', { size: 0.00044, finish: 0.82 }),
   lining = surface('skin', { size: 0.00059, finish: 0.49 });
 const v3 = (arr, itemSize) => new T.BufferAttribute(arr, itemSize);

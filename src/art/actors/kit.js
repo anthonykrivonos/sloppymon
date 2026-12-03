@@ -1598,7 +1598,7 @@ export function whiskers(g, x, y, z, w, col = ink) {
           [s * (x + w * 0.46), y + 0.012 + j * 0.027, z + 0.018],
           [s * (x + w), y + (j ? 1 : -1) * w * 0.24, z - 0.015],
         ],
-        0.008,
+        0.0028, // a bristle, not a twig
         col,
       );
 }
