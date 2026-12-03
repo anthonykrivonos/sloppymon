@@ -22,5 +22,5 @@ export function valuesPanel(mon) {
     (stat) =>
       `<tr><th scope="row">${esc(labels[stat]())}</th><td>${v.neutral ? unknown : v.ivs[stat]}</td><td>${v.evs[stat]}</td></tr>`,
   ).join('');
-  return `<table class="pk-values"><caption>${esc(copy('values.caption', { species: speciesName(mon) }))}</caption><thead><tr><th scope="col">${esc(copy('values.stat'))}</th><th scope="col">${esc(term('iv'))}</th><th scope="col">${esc(term('ev'))}</th></tr></thead><tbody>${rows}</tbody></table><p class="pk-values-note">${esc(v.neutral ? copy('values.noteNeutral') : copy('values.note'))}</p>`;
+  return `<table class="pk-values" data-tip="summary-tab:values"><caption>${esc(copy('values.caption', { species: speciesName(mon) }))}</caption><thead><tr><th scope="col">${esc(copy('values.stat'))}</th><th scope="col">${esc(term('iv'))}</th><th scope="col">${esc(term('ev'))}</th></tr></thead><tbody>${rows}</tbody></table><p class="pk-values-note" data-tip="kw:${v.neutral ? 'term.iv' : 'term.ev'}">${esc(v.neutral ? copy('values.noteNeutral') : copy('values.note'))}</p>`;
 }

@@ -117,7 +117,7 @@
     "badgeHave": "You have it.",
     "badgeMissing": "You do not have it yet.",
     "iv": "Individual values: {{count}} numbers from 0 to {{most}}, one each for Attack, Defense, Speed and Special, that a wild $t(names:terms.sloppymon) has from the moment you meet it and keeps for life. A higher one means a higher stat: at level 100 the best is worth {{span}} points more than the worst. HP gets a value made from the other four.",
-    "ivNeutral": "One that was given to you, or that you had before the rule came in, has none on record and simply gets the usual stats of its species.",
+    "ivNeutral": "One that was given to you, or that you had before the rule came in, has none on record: its IV shows as a dash, and it gets the usual stats of its species.",
     "ev": "Effort values: five counters, one for each stat, that start at 0 and grow as it wins. They count at the next level, and are worth up to {{most}} points of a stat at level 100.",
     "evEarn": "Each opponent that goes down adds the base stats of its species to the counters of everyone who earns [[stat.xp]] for it, and {{share}}% of them to one that only shares."
   },

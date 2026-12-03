@@ -730,3 +730,32 @@ test('the P button: both choices of its Options row have a card, and the button 
     expect(sent.at(-1)).toEqual(['stream', false]);
   }
 });
+
+test('the IV and EV page of the summary: each stat, each IV and each EV has a card, and a dash is explained', () => {
+  const { page, ui, state } = interfaceOn();
+  // The first member is from before the rule (no IVs: a dash); the second has values of its own.
+  state.party[1] = createMonster('Pidgey', 11, false, { ivs: { attack: 3, defense: 9, speed: 15, special: 0 }, evs: { hp: 40, attack: 45, defense: 40, speed: 56, special: 35 } });
+  ui.sync(state, {});
+  ui.panel('party', state);
+  for (const member of [0, 1]) {
+    tap(page, `[data-fu=member][data-val="${member}"]`);
+    tap(page, '[data-fu=summary]');
+    tap(page, '[data-fu=summary-tab][data-val=values]');
+    // The table is one mark (its rows are pinned by the tests of the page itself): the card
+    // of the page, with IV and EV under it. The note below explains the dash, or the counters.
+    const table = shown(page).find((n) => n.matches('.pk-values')),
+      note = shown(page).find((n) => n.matches('.pk-values-note')),
+      stack = ui.tips.read(table);
+    expect(stack[0].id).toBe('tab:values');
+    expect(stack.map((c) => c.keyword)).toContain('term.iv');
+    expect(stack.map((c) => c.keyword)).toContain('term.ev');
+    // Pointing at any cell of the table finds the table.
+    expect(ui.tips.optionOf(table.querySelector('td')) === table).toBe(true);
+    expect(ui.tips.read(note)[0].id).toBe(member ? 'kw:term.ev' : 'kw:term.iv');
+    page.key('Escape');
+    page.key('Escape');
+  }
+  const iv = keywordCard('term.iv').text.map(plainText).join(' ');
+  expect(iv).toContain(copy('glossary.ivNeutral'));
+  expect(optionCard('summary-tab', 'values', { state }).text.map(plainText).join(' ')).toContain(keywordTitle('term.iv'));
+});
