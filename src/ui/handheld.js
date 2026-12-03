@@ -11,6 +11,7 @@ import {
   typeBadge,
   partnerArt,
   slug,
+  MIN_FILL,
 } from './marks.js';
 import {
   STATUS_KEYS,
@@ -52,21 +53,29 @@ export function hpValues(m) {
   const max = Math.max(1, num(m?.maxHp, 1)),
     hp = clamp(m?.hp ?? max, 0, max),
     pct = (100 * hp) / max;
-  return { max, hp, pct, color: pct <= 20 ? '#dd444b' : pct <= 50 ? '#e9ac27' : '#38a875' };
+  // `fill` is the width that is drawn: one that still stands shows a sliver, however little is
+  // left, so only a fainted one has an empty bar.
+  return {
+    max,
+    hp,
+    pct,
+    fill: hp > 0 ? Math.max(pct, MIN_FILL) : 0,
+    color: pct <= 20 ? '#dd444b' : pct <= 50 ? '#e9ac27' : '#38a875',
+  };
 }
 export function meter(m, figures = true) {
-  const { max, hp, pct, color } = hpValues(m);
-  return `<div class="pk-vitals" data-tip="kw:stat.hp"><span class="pk-meter"><b>${copy('handheld.hp')}</b><span class="pk-track" role="meter" aria-label="${copy('handheld.hitPoints')}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${pct}%;background:${color}"></i></span></span>${figures ? `<span class="pk-hpnum">${hp} / ${max}</span>` : ''}</div>`;
+  const { max, hp, fill, color } = hpValues(m);
+  return `<div class="pk-vitals" data-tip="kw:stat.hp"><span class="pk-meter"><b>${copy('handheld.hp')}</b><span class="pk-track" role="meter" aria-label="${copy('handheld.hitPoints')}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${fill}%;background:${color}"></i></span></span>${figures ? `<span class="pk-hpnum">${hp} / ${max}</span>` : ''}</div>`;
 }
 export function updateMeter(root, m) {
   if (!m) return;
-  const { max, hp, pct, color } = hpValues(m),
+  const { max, hp, fill, color } = hpValues(m),
     track = root.querySelector('.pk-track'),
     bar = track.firstElementChild,
     number = root.querySelector('.pk-hpnum');
   track.setAttribute('aria-valuenow', hp);
   track.setAttribute('aria-valuemax', max);
-  bar.style.width = pct + '%';
+  bar.style.width = fill + '%';
   bar.style.backgroundColor = color;
   if (number) number.textContent = `${hp} / ${max}`;
 }

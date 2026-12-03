@@ -67,7 +67,7 @@ export function fightView(root, dispatch, cursor, info) {
       const identity = speciesName(m) + '|' + (isFoe ? b.trainer || 'wild' : b.active);
       if (node.dataset.creature !== identity) {
         node.dataset.creature = identity;
-        node.innerHTML = `<div class="pk-plate-lid"><i></i><small class="pk-plate-role"></small><span class="pk-partyballs"></span></div><div class="pk-plate-name"><strong></strong><div class="pk-status-slot"></div><span class="pk-level"></span></div>${meter(m, !isFoe)}${!isFoe ? '<div class="pk-plate-exp"></div>' : ''}`;
+        node.innerHTML = `<div class="pk-plate-lid"><i></i><small class="pk-plate-role"></small><span class="pk-partyballs"></span></div><div class="pk-plate-name"><strong></strong><div class="pk-status-slot"></div><span class="pk-level"></span></div>${meter(m, true)}${!isFoe ? '<div class="pk-plate-exp"></div>' : ''}`;
       }
       node.querySelector('.pk-plate-role').textContent = role;
       node.querySelector('.pk-plate-name strong').textContent = speciesName(m);

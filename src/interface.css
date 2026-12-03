@@ -600,10 +600,10 @@
   white-space: nowrap;
   font-size: 0.87em;
 }
-.pk-plate.ally .pk-vitals {
+.pk-plate .pk-vitals {
   flex-wrap: wrap;
 }
-.pk-plate.ally .pk-hpnum {
+.pk-plate .pk-hpnum {
   width: 100%;
   text-align: right;
   margin-top: 0.05em;
