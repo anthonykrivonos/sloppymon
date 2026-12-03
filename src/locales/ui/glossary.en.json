@@ -27,7 +27,7 @@
     "sleep_one": "A sleeping $t(names:terms.sloppymon) cannot act. It loses its next move, then wakes up and acts on the turn after.",
     "sleep_other": "A sleeping $t(names:terms.sloppymon) cannot act. It loses its next {{count}} moves, then wakes up and acts on the turn after.",
     "sleepMore": "If the fight ends first it stays asleep until a [[term.center]] wakes it. Like any status, it makes a wild one easier to catch. It is not resting its eyes.",
-    "paralysis": "A paralysed $t(names:terms.sloppymon) has a {{chance}}% chance each turn to lose its move, and its [[stat.speed]] counts as {{speed}}% when the turn order is decided. It never wears off: only a [[term.center]] cures it. Pins and needles, everywhere, for good.",
+    "paralysis": "A paralysed $t(names:terms.sloppymon) loses its move {{chance}}% of the time, and its [[stat.speed]] counts as {{speed}}% when the turn order is decided. It never wears off: only a [[term.center]] cures it. Pins and needles, everywhere, for good.",
     "poison": "A poisoned $t(names:terms.sloppymon) loses 1/{{divisor}} of its maximum [[stat.hp]] (at least {{least}}) at the end of every turn of a fight. It does nothing while you walk around, and it stays until a [[term.center]] cures it. Something it ate. Probably something you fed it.",
     "statusImmune": "{{list}} types cannot get it.",
     "fainted": "At 0 HP a $t(names:terms.sloppymon) faints. It cannot fight and earns no experience until a [[term.center]] revives it. When the whole party has fainted, that is a [[term.blackout]]. It is fine. It is lying down very hard.",
