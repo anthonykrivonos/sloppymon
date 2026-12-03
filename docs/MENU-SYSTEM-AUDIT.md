@@ -76,12 +76,19 @@ Counts: 26 rows. 5 rebuilt or moved (4 into the interface, 1 dead sheet deleted)
 | The yellow and blue wordmark | The title, not a menu (docs/BRAND-AND-HANDHELD.md) |
 | The loading screen (`#boot`) | A drawing of the handheld; already in the four shades with one red lamp (docs/LOADING-SCREEN.md) |
 | Round shapes: the ball, the Sloppydex lens, lamps and seen mark, the map's "you are here", the notebook's stamp, the turntable, the pad's buttons and stick | A circle that is a shape, not a rounded panel |
+| The seen mark on the approach card (`.pk-approach-mark .pk-seen-dot`) | The same ring a species seen but not caught has in the Sloppydex list, beside the round ball of one that is owned. One never seen has a square dotted mark. A named exception of the scan, no longer in the baseline |
 | Lettering on signs in the 3D world (`setpieces.js`) | Painted on textures in the world |
 | The public site's About section and the three links on the bare title screen | The site (docs/SEO.md); reported below |
 
 ## What is still in the older sheets
 
-`src/interface.css`, `src/ui/cartridge.css` and `src/ui/team.css` were written before the Game Boy layer. They still hold 215 declarations with a colour, a corner or a shadow of that older look (and 3 in `src/ui/values.css`, 1 in `src/ui/approach-card.css`). None of them is what a player sees: `src/ui/classic.css` and the sheets after it override them, or the LCD filter repaints them, which is what `/menus` confirms. They are listed one by one in `docs/menu-style-baseline.tsv`. The list only shrinks: a declaration that goes is taken off it, and a new one fails the test.
+`src/interface.css`, `src/ui/cartridge.css` and `src/ui/team.css` were written before the Game Boy layer. They held 215 declarations with a colour, a corner or a shadow of that older look (and 3 in `src/ui/values.css`). They were of two kinds, and only one of them was dead.
+
+**Overridden, and now deleted: 72 rows of the list** (71 declarations; one stood under two kinds). A later rule of the Game Boy layer wins on every element, so the declaration never reached the screen: the rounded corners and soft shadows of boxes, plates, rows, slots, bars and tabs, the coloured heading bar of each page, the amber cursor, the blue-grey scrim, the nine colours `.pk-ui` gave the variables (`--ink` to `--line`; `.gb-ui` gives them again). Three more went with rules for elements nothing makes any more: the words of the old title (`.pk-title h1 span` and `strong`; the title is a picture now).
+
+How each deletion was proven to change nothing: on `/menus`, at 1348×890, 390×844 and 844×390, every surface was put up and every element (with its `:before` and `:after`) read back: its box and 90 computed properties (colours, borders, corners, shadows, outline, filter, lettering, the colour variables). That was done in nine states: as it stands, with every element hovered, focused and pressed, with every control disabled, and with each of the state classes `pk-current`, `chosen`, `empty`, `spent` and `recorded` on every element. First each declaration was taken out of the live sheet and put back, and whatever any element then computed differently named the declarations that were in use. Then the sheet was built without the dead ones and the whole walk compared again with the sheet as it was: 39 surfaces and about 124,000 readings (an element in a state) at each size, none different but one: the scale rule of the model viewer at 844×390, which the 3D view sets as it draws; read again under both sheets it was the same. A declaration whose rule no element of the walk reaches was kept, not deleted.
+
+**Still there: 143** (`docs/menu-style-baseline.tsv`). These are in use: the element really computes that colour, and the LCD filter over its window repaints it in one of the four shades, so removing it would change which shade is painted (133 by the read-back); or the rule is reached by no surface of the walk and so is unproven (8: the IV table, the seen mark in the Sloppydex list, a stat bar, a note line), or could not be matched to the built sheet (2 focus rules). They are not what a player sees as written, but they are not dead. Replacing them is a restyle (each colour by the shade the filter gives it), which is a change to look at, not a deletion. The list only shrinks: a declaration that goes is taken off it, and a new one fails the test.
 
 ## Labels that went with the old chrome
 
@@ -108,8 +115,9 @@ To add a surface: build it inside `#interface` from the parts above, with `var(-
 
 - **Title screen links** (public site task): "Sloppydex", "How to play" and "About" stand outside `#interface`, in the page's own markup, on the bare title screen only. They are in the four shades and PocketInk with square corners, but they are 30 px tall on a phone (under the 44 px target), the menu cursor cannot reach them (Tab only), and the guard knows them only as the `__SITE_ABOUT__` token of `index.html`.
 - **`src/ui/values.css`**: three blue-grey colours for the IV table. Repainted by the sheet's filter; in the baseline.
-- **`src/ui/approach-card.css`**: one round mark (`.pk-seen-dot`, `.pk-approach-new`). A shape; in the baseline.
-- **Tooltips**: on the system. With Hints on, the description of the last pointed row was still in the document while an evolution scene was up. It was not visible in the screenshots; whether a screen reader reaches it was not examined.
+- **`src/ui/approach-card.css`**: one round mark (`.pk-seen-dot`). Since named as an exception with its reason (see "Off the system on purpose"); `.pk-approach-new` is square.
+- **Tooltips**: on the system. With Hints on, the description of the last pointed row was still in the document while an evolution scene was up. Since fixed: a scene or a slate closes the stack and empties the description (`tips.clear()`), and the description of an option that has gone is emptied with it.
+- **`.gb-ui .pk-brand .word`** (`src/ui/classic.css`): the wordmark "when its image cannot be shown" is a named exception of the scan, but nothing in the game makes an element with that class. Not removed here.
 
 ## Not checked
 

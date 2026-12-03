@@ -2,7 +2,6 @@
 .pk-body .pk-chip,
 .pk-tabs button {
   border: 2px solid var(--ink);
-  border-radius: 7px;
   background: #fffef8;
   color: var(--ink);
   font-size: 0.8em;
@@ -21,7 +20,6 @@
   margin-bottom: 16px;
 }
 .pk-tabs button {
-  border-radius: 7px 7px 0 0;
   border-bottom: 0;
   min-width: 80px;
 }
@@ -50,9 +48,6 @@
 .pk-sheet[data-page='party'] {
   width: min(1010px, 100%);
 }
-.pk-sheet[data-page='party'] .pk-sheet-head {
-  background: #285487;
-}
 .pk-party-stage {
   position: relative;
 }
@@ -69,7 +64,6 @@
   min-height: 90px;
   padding: 10px 13px 9px 23px;
   border: 3px solid #526a83;
-  border-radius: 16px 5px 16px 5px;
   background: #e3ebed;
   color: var(--ink);
   min-width: 0;
@@ -138,9 +132,6 @@
   z-index: 1;
   width: max(173px, 31%);
   padding: 7px;
-  box-shadow:
-    0 6px 0 #25334b57,
-    inset 0 0 0 2px #ced6d5;
 }
 .pk-action-pop .pk-row {
   width: 100%;
@@ -156,7 +147,6 @@
 .pk-lcd {
   background: #e4eef0;
   border: 3px solid #7d98a7;
-  border-radius: 13px;
   position: relative;
   min-width: 0;
   display: flex;
@@ -278,10 +268,6 @@
 }
 .pk-sheet[data-page='guide'] {
   width: min(825px, 100%);
-  border-color: #283143;
-}
-.pk-sheet[data-page='guide'] .pk-sheet-head {
-  background: #b52f46;
 }
 .pk-dex-counter {
   display: flex;
@@ -290,7 +276,6 @@
   background: #d94456;
   color: white;
   border: 3px solid var(--ink);
-  border-radius: 12px 12px 4px 4px;
   padding: 8px 13px;
 }
 .pk-dex-counter > strong {
@@ -333,7 +318,6 @@
   overscroll-behavior: contain;
   border: 2px solid #8d9ba6;
   border-top: 0;
-  border-radius: 0 0 6px 6px;
   background: #edf1eb;
   scrollbar-color: #9daaad #e2e7e2;
   scrollbar-width: thin;
@@ -376,7 +360,6 @@
 .pk-dex-camera {
   background: #d94857;
   border: 3px solid #3a3745;
-  border-radius: 13px 13px 22px 13px;
   padding: 11px;
   display: flex;
   flex-direction: column;
@@ -464,9 +447,6 @@
 .pk-tools {
   margin-top: 9px;
 }
-.pk-sheet[data-page='bag'] .pk-sheet-head {
-  background: #9b6132;
-}
 .pk-bag-layout {
   display: grid;
   grid-template-columns: minmax(130px, 0.65fr) minmax(0, 1.5fr);
@@ -480,7 +460,6 @@
   justify-items: center;
   background: #f5dfad;
   border: 3px solid #b59b69;
-  border-radius: 13px;
   color: #80603f;
   min-height: 185px;
   overflow: hidden;
@@ -522,7 +501,6 @@
   margin-top: 12px;
   min-height: 60px;
   border: 2px solid #939ea6;
-  border-radius: 7px;
   padding: 9px 13px;
 }
 .pk-item-text > span {
@@ -531,12 +509,8 @@
 .pk-sheet[data-page='card'] {
   width: min(770px, 100%);
 }
-.pk-sheet[data-page='card'] .pk-sheet-head {
-  background: #35465c;
-}
 .pk-trainer-pass {
   border: 3px solid #38526c;
-  border-radius: 16px;
   background: #e7eff0;
   overflow: hidden;
 }

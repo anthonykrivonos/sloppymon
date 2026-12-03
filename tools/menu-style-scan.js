@@ -32,6 +32,7 @@ export const EXCEPTIONS = [
   ['src/presentation/evolution.css', '.ev-dust i', 'radius', 'a fleck is a small leaf shape'],
   ['src/specimen.css', '.sp-view:before', 'radius', 'the turntable under the 3D model is a ring'],
   ['src/ui/trail-notebook.css', '.sv-filed > svg', 'radius', 'the stamp of a filed survey is a ring'],
+  ['src/ui/approach-card.css', '.pk-seen-dot', 'radius', 'the mark of a species seen but not caught is the ring it has in the Sloppydex list, beside the round ball of one that is owned; one never seen has a square dotted mark'],
   ['src/shell.css', '*', 'colour', 'the page behind the 3D picture and the focus ring drawn on the picture itself'],
 ];
 const NAMED = /\b(white|black|red|green|blue|yellow|orange|gray|grey|silver|gold|navy|teal|purple|pink|brown)\b/gi;

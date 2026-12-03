@@ -303,6 +303,6 @@ test('no setting, class, option or branch for less motion is left in the game', 
   expect(prefs.match(/\br\.\w+|'\w+' in r/g)).toEqual(["'mute' in r", 'r.mute']);
   // Nothing switches an animation or a transition off, with one standing exception: the
   // area caption, which has never had one.
-  expect(lines(/animation(-name)?:\s*none|transition:\s*none|animation-play-state/)).toEqual(['src/ui/cartridge.css:454']);
-  expect(read(src + 'ui/cartridge.css').split('\n').slice(452, 455).join('')).toContain('.pk-ui .pk-placeboard');
+  expect(lines(/animation(-name)?:\s*none|transition:\s*none|animation-play-state/)).toEqual(['src/ui/cartridge.css:415']);
+  expect(read(src + 'ui/cartridge.css').split('\n').slice(413, 416).join('')).toContain('.pk-ui .pk-placeboard');
 });
