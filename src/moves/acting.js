@@ -105,11 +105,11 @@ export function performanceAt(beat, seconds) {
     air = seconds < wind ? 0 : Math.sin(Math.PI * clamp((seconds - wind) / (flight + tail * 0.6))),
     user = cue(takes[s.take], a, air, seconds >= land);
   if (s.name === 'Double Kick') {
-    // An alternating left/right leg phrase but one damage event in this game's rules.
-    user.kicks = [
-      -0.72 * Math.sin(piUnit(q / 0.77)) ** 2 * (1 - recovered),
-      -0.7 * smooth((q - 0.34) / 0.66) * (1 - recovered),
-    ];
+    // The rules report two blows: the left leg is the first, the right the second. A beat
+    // that names no blow (a miss, a study) plays the whole alternating phrase.
+    const left = -0.72 * Math.sin(piUnit(q / 0.77)) ** 2 * (1 - recovered),
+      right = -0.7 * smooth((q - 0.34) / 0.66) * (1 - recovered);
+    user.kicks = beat.hit === 1 ? [left, 0] : beat.hit === 2 ? [0, right] : [left, right];
   }
   if (s.target === 'self' || beat.on === 'self') user.step *= 0.24;
   let foe = null;

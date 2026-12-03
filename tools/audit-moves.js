@@ -11,51 +11,26 @@ const ref = readFileSync(new URL('../tests/fixtures/yellow-moves.tsv', import.me
   .slice(1);
 const csv = (s) => '"' + String(s ?? '').replaceAll('"', '""') + '"';
 const emit = (r) => console.log(r.map(csv).join(','));
+// The rules follow the original's table and effects (src/core/moves.js, docs/MOVES.md). What is
+// said here is where a rule deliberately departs, or which of the original's slips it leaves out.
 const special = {
-  Fly: 'One immediate damage beat here; no first-turn flight/invulnerability.',
-  Dig: 'One immediate damage beat here; no first-turn underground/invulnerability.',
-  'Double Kick': 'One combined damage beat; Yellow attacks twice.',
-  Twineedle: 'One combined damage beat; Yellow has two strikes and a poison side effect.',
-  'Pin Missile': 'One damage beat; Yellow rolls a 2–5 hit volley.',
-  'Petal Dance': 'One free-standing damage beat; no multi-turn lock or end confusion.',
-  Rage: 'Ordinary single damage here; no Rage lock or reactive attack boost.',
-  'Hyper Beam': 'No recharge rule; also absent from each of the 151 natural kits.',
-  'Dragon Rage': 'Uses ordinary power damage (60) here, not Yellow’s fixed 40 HP.',
-  'Night Shade':
-    'Level damage here, but checked for type immunity first (fails on Normal). Yellow ignores Normal’s immunity.',
-  Barrier: 'Self Special +1 here; Yellow raises Defense by 2.',
-  Struggle:
-    'Typeless and recoil 1/4 of actual damage here; Yellow is Normal, with 1/2 recoil. Only when all PP are exhausted.',
-  Submission: 'Actual recoil 1/4, separate hurt note if hit. Yellow recoil fraction also 1/4.',
-  'Quick Attack': 'Priority +1 in both; speed/tie formulas are game-specific.',
-  Swift:
-    'Listed 100 accuracy here and never rolls a miss; no distinct evasion-bypass rule in this engine.',
-  Transform:
-    'Datamodel copies target stats (except HP), types, stages and 5-PP slots; original identity retained for Dex. Resolver rejects active form/target form/Ditto target.',
-  Recover:
-    'Restores min(missing, ceil(maxHP/2)); full HP reports 0. No Yellow cartridge healing bug.',
-  'Soft-Boiled':
-    'Restores min(missing, ceil(maxHP/2)); full HP reports 0. Field use is not modeled here.',
-  Hypnosis: 'Applies simplified sleep (sleepTurns = 2).',
-  Sing: 'Applies simplified sleep (sleepTurns = 2).',
-  'Sleep Powder':
-    'Sleep lasts 2 per engine; Grass or an existing major status prevents application here.',
-  Spore: 'Sleep lasts 2 per engine; Grass or an existing major status prevents application here.',
-  'Thunder Wave':
-    'Existing status, Electric typing or a type immunity prevents application in this engine.',
-  'Poison Powder': 'Prevented by existing status or Poison typing; residual uses maxHP/12 here.',
+  Struggle: 'Typeless here (Normal in Yellow), so that it can always end a fight. Recoil 1/2, as in Yellow.',
+  'Focus Energy': 'Multiplies the critical-hit rate by 4, as intended; the cartridge divides it by 4.',
+  Recover: 'Restores floor(maxHP/2). The cartridge’s failure at certain HP differences is not reproduced.',
+  'Soft-Boiled': 'Restores floor(maxHP/2). Field use is not modeled.',
+  Rest: 'Full HP, two turns of sleep. The cartridge’s failure at certain HP differences is not reproduced.',
+  Substitute: 'Costs floor(maxHP/4) and needs more HP than that; the cartridge lets the user faint at exactly that HP.',
+  Toxic: 'Grows by 1/16 a turn. The cartridge’s stacking with Leech Seed and Rest is not reproduced.',
+  Psywave: '1 to floor(1.5 × level) − 1 for both sides; the cartridge lets the opponent’s deal 0.',
+  Counter: 'Answers the last Normal or Fighting blow taken since the user last acted, doubled.',
+  Mimic: 'Borrows one of the target’s moves at random for both sides (the cartridge lets the player choose).',
+  Fly: 'Out of reach on the first turn; comes down if asleep, frozen or fully paralysed (the cartridge can leave it up).',
+  Dig: 'Out of reach on the first turn; comes down if asleep, frozen or fully paralysed (the cartridge can leave it up).',
 };
-const famous = new Set(['Karate Chop', 'Razor Leaf', 'Crabhammer', 'Slash']);
-function note(n, m, e) {
-  if (!m) return 'No rule or battle slot here; reference-only visual study.';
+function note(n, m) {
+  if (!m) return 'No rule here.';
   if (special[n]) return special[n];
-  if (famous.has(n)) return 'High-critical move in Yellow; combat here has no critical rolls.';
-  if (e.includes('SIDE_EFFECT'))
-    return 'No secondary effect in this build; see the Yellow effect code.';
-  if (m.drain)
-    return 'After damage, actual half-drain (minimum 1, capped by missing HP); no return when at full HP.';
-  if (m.effect) return 'Actual rule: ' + m.effect + '. Stages clamp to ±6.';
-  return 'Single direct damage here. Per-move fields shown; generic accuracy/damage systems differ.';
+  return 'As in the original: ' + m.family + (m.accuracy === 100 ? '. A 100% move never misses (the cartridge misses 1 time in 256).' : '.');
 }
 const stage = new Group(),
   fx = createEffects(stage),
@@ -146,18 +121,8 @@ for (const r of ref) {
     m?.maxPp,
     diffs,
     eff,
-    m
-      ? m.effect ||
-        [
-          m.fixed ? 'level damage' : 'damage',
-          m.drain ? 'half drain' : '',
-          m.recoil ? 'quarter recoil' : '',
-          m.priority ? 'priority +1' : '',
-        ]
-          .filter(Boolean)
-          .join('; ')
-      : '',
-    note(n, m, eff),
+    m ? `${m.effect} (${m.family})` : '',
+    note(n, m),
     s.take,
     s.path,
     s.mark,

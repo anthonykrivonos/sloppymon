@@ -146,7 +146,9 @@ test('walking keeps fractional metres and condition through a save; normal moves
   expect(m.level).toBe(11);
   expect(m.xp).toBe(0);
   expect(m.xpNext).toBe(createMonster('Pidgey', 11).xpNext);
-  expect(m.moves[0].name).toBe('Wing Attack');
+  // The original's Pidgey learns nothing at this level: it keeps its moves, in order, with their PP.
+  // (A Day Care level that does teach a move is in tests/learnsets.test.js.)
+  expect(m.moves.map((v) => v.name)).toEqual(['Gust', 'Sand Attack', 'Quick Attack']);
   expect(m.moves[1].pp).toBe(3);
   expect(m.maxHp - m.hp).toBe(4);
   expect(m.status).toBe('sleep');

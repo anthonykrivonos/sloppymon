@@ -142,8 +142,18 @@ const finishes = {
 export function drawCondition(e, beat) {
   const pair = {
     sleep: ['moon', '#b097c2'],
+    wake: ['sun', '#e8c96a'],
     paralysis: ['zig', '#e5bd52'],
     poison: ['droplet', '#ad79af'],
+    burn: ['flame', '#e0703c'],
+    freeze: ['crystal', '#8fc7dc'],
+    confusion: ['spiral', '#c58ad0'],
+    flinch: ['scuff', '#c9b79a'],
+    recharge: ['aperture', '#d9a23c'],
+    bound: ['knot', '#b7a06b'],
+    disabled: ['lock', '#b097c2'],
+    seed: ['sprout', '#6fae58'],
+    stat: ['grain', '#9aa3ad'],
   }[beat.cause];
   if (!pair) return;
   const k = Math.min(0.58, 0.22 + 0.14 * Math.sqrt(e.fromSize));

@@ -23,6 +23,7 @@ import { fieldBook, studyList } from '../src/fieldbook.js';
 import { querySite, useSite } from '../src/expeditions.js';
 import { walkableGround } from '../src/setpieces.js';
 import * as N from '../src/locales/names/index.js';
+import { strike } from './fixtures/pilot.js';
 const reload = (g) => deserialize(serialize(g));
 function ready() {
   const g = createGame();
@@ -33,7 +34,7 @@ function ready() {
   g.dex.seen.push('Blastoise');
   return g;
 }
-const move = (g, i = 0) => battleAction(g, { type: 'move', index: i }, () => 0.5);
+const move = (g) => strike(g, () => 0.5);
 const win = (g) => {
   let r;
   for (let i = 0; g.battle && i < 30; i++) r = move(g);

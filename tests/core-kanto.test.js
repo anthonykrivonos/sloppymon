@@ -20,6 +20,7 @@ import {
 } from '../src/core/game.js';
 
 import * as N from '../src/locales/names/index.js';
+import { fightOn, slotOf } from './fixtures/pilot.js';
 const zero = () => 0;
 const acted = (s, type, index, rng = zero) => battleAction(s, { type, index }, rng);
 function ready(n = 5, champion = false) {
@@ -66,7 +67,7 @@ describe('the original Kanto register', () => {
     for (const [name, move] of [
       ['Articuno', 'Ice Beam'],
       ['Zapdos', 'Drill Peck'],
-      ['Moltres', 'Flamethrower'],
+      ['Moltres', 'Fire Spin'], // the original's Moltres never learns Flamethrower
       ['Mewtwo', 'Psychic'],
     ])
       expect(
@@ -179,8 +180,7 @@ describe('stationary expedition encounters', () => {
     s.player.x = 120;
     interact(s, site.id);
     s.party[0].hp = 1;
-    s.party[0].moves[1].pp = 0;
-    expect(acted(s, 'move', 2).outcome).toBe('blackout');
+    expect(acted(s, 'move', slotOf(s.party[0], 'Growl')).outcome).toBe('blackout');
     expect(s.player.x).toBe(-19);
     expect(s.flags.zapdos).toBe(false);
     expect(s.dex.caught).not.toContain('Zapdos');
@@ -189,8 +189,7 @@ describe('stationary expedition encounters', () => {
     switchLead(s, 1);
     const prior = s.money;
     interact(s, site.id);
-    let result;
-    for (let i = 0; s.battle && i < 10; i++) result = acted(s, 'move', 0);
+    const result = fightOn(s, zero, 10);
     expect(result.outcome).toBe('won');
     expect(s.flags.zapdos).toBe(true);
     expect(s.money).toBeGreaterThan(prior);
@@ -252,7 +251,7 @@ describe('Ditto’s field form', () => {
   test('Transform borrows the opponent’s attacks with five PP, survives a save and reverts on capture', () => {
     const s = ready();
     encounter(s, 'meadow', zero, 'Ditto');
-    acted(s, 'move', 2);
+    acted(s, 'move', slotOf(s.party[0], 'Growl'));
     expect(s.battle.enemy.form?.species).toBe('Pikachu');
     expect(s.battle.enemy.types).toEqual(['electric']);
     expect(s.battle.enemy.moves.every((m) => m.maxPp === 5)).toBe(true);

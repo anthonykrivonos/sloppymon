@@ -18,6 +18,8 @@ import {
 } from './handheld.js';
 import { displayName, itemName, moveName, term } from '../locales/names/index.js';
 import { copy } from '../locales/ui/index.js';
+import { copy as battleCopy } from '../locales/battle/index.js';
+import { forcedMove, isLocked, usableSlots } from '../core/battle.js';
 const summary = (m) =>
   `<strong>${esc(speciesName(m))}</strong><small>${copy('fight.targetStats', { level: num(m.level), hp: num(m.hp), max: num(m.maxHp) })}</small>`;
 // Read when a battle window is made, so the commands follow the catalogs as they are then.
@@ -35,13 +37,15 @@ export function fightView(root, dispatch, cursor, info) {
   const doc = root.ownerDocument,
     win = doc.defaultView,
     commands = battleCommands();
-  root.innerHTML = `<section class="pk-plate foe" data-tip="plate:foe" aria-label="${copy('fight.opponentLabel')}"></section><section class="pk-plate ally" data-tip="plate:ally" aria-label="${esc(copy('fight.allyLabel'))}"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="${copy('fight.choicesLabel')}"></section></div>`;
+  root.innerHTML = `<section class="pk-plate foe" data-tip="plate:foe" aria-label="${copy('fight.opponentLabel')}"></section><section class="pk-plate ally" data-tip="plate:ally" aria-label="${esc(copy('fight.allyLabel'))}"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"><span class="pk-btold"></span><span class="pk-btail"></span></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="${copy('fight.choicesLabel')}"></section></div>`;
   const el = (s) => root.querySelector(s),
     foe = el('.foe'),
     ally = el('.ally'),
     choices = el('.pk-choices'),
     caption = el('.pk-bcaption'),
-    out = printer(win, el('.pk-bline')),
+    told = el('.pk-bline .pk-btold'),
+    tail = el('.pk-bline .pk-btail'),
+    out = printer(win, tail),
     ann = el('.pk-bannounce'),
     frame = el('.fu-command-box');
   // The move / bag list can grow on a phone. Keep the ally plate above the actual
@@ -95,9 +99,14 @@ export function fightView(root, dispatch, cursor, info) {
     plate(foe, e, true, b.trainer ? displayName(String(b.trainer)) : copy('fight.roleWild'), b.trainer ? balls(b) : '');
     plate(ally, h, false, copy('fight.roleYours'), '');
   }
+  // A line that goes on from the one on screen (a move's result after its "used") is typed on
+  // from where that one ends: what was told stays, and only the new words are typed.
   function say(s) {
-    line = words(s);
-    out.set(line, info().textSpeed);
+    const next = words(s),
+      goesOn = line && next !== line && next.startsWith(line) && told.textContent + tail.textContent !== '';
+    told.textContent = goesOn ? line : '';
+    line = next;
+    out.set(goesOn ? next.slice(told.textContent.length) : next, info().textSpeed);
     ann.textContent = line;
   }
   function guide() {
@@ -113,7 +122,17 @@ export function fightView(root, dispatch, cursor, info) {
             : mode === 'switch'
               ? term('monCaps')
               : copy('fight.captionBattle');
-    if (mode === 'command') say(copy('fight.whatWill', { species: speciesName(m).toUpperCase() }));
+    // Gathering a move, locked into one or recharging: the original shows no menu at all.
+    // Here FIGHT is the one command left, and it goes on with the move.
+    const vol = stage.battle.playerVol,
+      going = forcedMove(vol);
+    if (mode === 'command' && isLocked(vol))
+      say(
+        going
+          ? battleCopy('fightMenu.goesOn', { species: speciesName(m).toUpperCase(), move: moveName(going) })
+          : battleCopy('fightMenu.mustRecharge', { species: speciesName(m).toUpperCase() }),
+      );
+    else if (mode === 'command') say(copy('fight.whatWill', { species: speciesName(m).toUpperCase() }));
     else if (mode === 'moves') say(copy('fight.whichMove'));
     else if (mode === 'bag') say(copy('fight.chooseItem'));
     else
@@ -136,16 +155,19 @@ export function fightView(root, dispatch, cursor, info) {
     }
     let html = '';
     if (mode === 'command') {
-      html = `<div class="pk-command-grid" data-cols="2">${commands.map(([op, n, ic], i) => menuRow(op, `<span>${icon(ic)}${n}</span>`, undefined, { cls: 'pk-command tone' + i, disabled: op === 'run' && !!b.trainer, title: op === 'run' && b.trainer ? copy('fight.cannotRun') : n })).join('')}</div>`;
+      const locked = isLocked(b.playerVol);
+      html = `<div class="pk-command-grid" data-cols="2">${commands.map(([op, n, ic], i) => menuRow(op, `<span>${icon(ic)}${n}</span>`, undefined, { cls: 'pk-command tone' + i, disabled: (op === 'run' && !!b.trainer) || (locked && op !== 'fight'), title: locked && op !== 'fight' ? battleCopy('fightMenu.lockedIn') : op === 'run' && b.trainer ? copy('fight.cannotRun') : n })).join('')}</div>`;
     } else if (mode === 'moves') {
       const moves = h.moves || [],
-        out = moves.length && moves.every((s) => !s.pp);
+        // Nothing left to choose (no PP, or the one move with PP is disabled): Struggle.
+        out = moves.length && !usableSlots(h, b.playerVol).length,
+        disabled = b.playerVol?.disabled;
       const slots = Array.from({ length: 4 }, (_, i) => {
         const m = moves[i];
         if (i === 0 && out)
           return menuRow('move', esc(moveName('Struggle')), 0, { cls: 'pk-move', title: moveName('Struggle') });
         return m
-          ? menuRow('move', esc(moveName(m.name)), i, { cls: 'pk-move', disabled: !m.pp })
+          ? menuRow('move', esc(moveName(m.name)), i, { cls: 'pk-move', disabled: !m.pp || m.name === disabled })
           : `<span class="pk-unused" aria-hidden="true">—</span>`;
       });
       html = `<div class="pk-moves" data-cols="2">${slots.join('')}</div><div class="pk-move-foot"><span class="pk-move-help"></span>${btn('bback', copy('fight.back'))}</div>`;
@@ -169,9 +191,12 @@ export function fightView(root, dispatch, cursor, info) {
       moves = stage.party[stage.battle.active || 0].moves,
       m = moves[Number(b?.dataset.val) || 0];
     if (!el || !m) return;
-    el.innerHTML = moves.every((v) => !v.pp)
+    const vol = stage.battle.playerVol;
+    el.innerHTML = !usableSlots({ moves }, vol).length
       ? copy('fight.noPp', { move: `<b>${esc(moveName('Struggle').toUpperCase())}</b>` })
-      : `${typeBadge(m.type)} <b data-tip="kw:term.pp">${copy('fight.pp')}</b> ${num(m.pp)} / ${num(m.maxPp)}`;
+      : m.name === vol?.disabled
+        ? esc(battleCopy('fightMenu.disabled', { move: moveName(m.name) }))
+        : `${typeBadge(m.type)} <b data-tip="kw:term.pp">${copy('fight.pp')}</b> ${num(m.pp)} / ${num(m.maxPp)}`;
   }
   function sub(next) {
     win.clearTimeout(temporary);
@@ -203,6 +228,8 @@ export function fightView(root, dispatch, cursor, info) {
         mode = 'command';
         last = '';
         stage = null;
+        told.textContent = '';
+        line = '';
         out.clear();
         win.clearTimeout(temporary);
         root.hidden = true;
@@ -262,7 +289,9 @@ export function fightView(root, dispatch, cursor, info) {
     },
     click(op, val) {
       if (!active || busy) return false;
-      if (op === 'fight') sub('moves');
+      // Locked in: FIGHT goes on with the move; there is nothing to choose.
+      if (op === 'fight' && isLocked(stage?.battle?.playerVol)) command('move', 0);
+      else if (op === 'fight') sub('moves');
       else if (op === 'bbag') sub('bag');
       else if (op === 'switch' || op === 'potion') sub(op);
       else if (op === 'bback') this.back();

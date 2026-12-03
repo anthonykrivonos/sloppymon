@@ -28,6 +28,7 @@ import { plate } from '../src/interiors/spinner-floor.js';
 import { roomFree, roomSpeechClear } from '../src/roomwalk.js';
 import { interiorFor, floorsOf } from '../src/interiors.js';
 import { buildings } from '../src/atlas.js';
+import { withCurrentMoves, withNeutralStates } from './fixtures/pilot.js';
 import { createGame, deserialize, serialize, interact } from '../src/core/game.js';
 import { keyItems } from '../src/ui/roster.js';
 import { fieldBook } from '../src/fieldbook.js';
@@ -366,8 +367,8 @@ for (const [name, p] of Object.entries(old.examples))
       }
       if (name.startsWith('B4-west-'))
         expect(r.spots.some((s) => s.action === 'hideout-key')).toBe(!g.flags.liftKey);
-      expect(g.battle).toEqual(raw.battle);
-      expect(g.party).toEqual(raw.party);
+      expect(g.battle).toEqual(withNeutralStates(raw.battle));
+      expect(g.party).toEqual(withCurrentMoves(raw.party));
       expect(g.money).toEqual(raw.money);
       expect(g.bag).toEqual(raw.bag);
       for (const k in raw.flags) expect(g.flags[k]).toBe(raw.flags[k]);

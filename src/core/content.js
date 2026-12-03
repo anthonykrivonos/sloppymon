@@ -1,403 +1,180 @@
-// Compact, original campaign data. Types are lowercase; species and moves use display names.
+// Compact, original campaign data. Types are lowercase; species and moves are named by their IDs.
 import { HIDEOUT_TRAINERS } from './hideout.js';
 import { towerRival, towerRivalTeam, towerTrainers } from '../story/tower-plan.js';
 import { copy } from '../locales/story/index.js';
-const moves = Object.create(null);
-function hit(name, type, power, pp = 20, extra = {}) {
-  const special = ['fire', 'water', 'grass', 'electric', 'ice', 'psychic', 'dragon'].includes(type);
-  moves[name] = {
-    name,
-    type,
-    power,
-    maxPp: pp,
-    accuracy: 100,
-    category: special ? 'special' : 'physical',
-    ...extra,
-  };
-}
-function technique(name, type, pp, effect, accuracy = 100) {
-  hit(name, type, 0, pp, { category: 'status', accuracy, effect });
-}
-hit('Tackle', 'normal', 35, 35, { accuracy: 95 });
-hit('Scratch', 'normal', 40, 35);
-hit('Quick Attack', 'normal', 40, 30, { priority: 1 });
-hit('Bite', 'normal', 60, 25);
-hit('Headbutt', 'normal', 70);
-hit('Swift', 'normal', 60);
-hit('Body Slam', 'normal', 85, 15);
-hit('Slash', 'normal', 75);
-hit('Hyper Beam', 'normal', 105, 5, { accuracy: 90 });
-hit('Thunder Shock', 'electric', 45, 30);
-hit('Thunderbolt', 'electric', 90, 15);
-hit('Thunder', 'electric', 110, 10, { accuracy: 75 });
-hit('Water Gun', 'water', 40, 25);
-hit('Bubble Beam', 'water', 65);
-hit('Surf', 'water', 90, 15);
-hit('Hydro Pump', 'water', 110, 5, { accuracy: 85 });
-hit('Crabhammer', 'water', 90, 10, { accuracy: 90 });
-hit('Vine Whip', 'grass', 45, 25);
-hit('Razor Leaf', 'grass', 65, 20);
-hit('Petal Dance', 'grass', 85, 10);
-hit('Absorb', 'grass', 35, 25, { drain: true });
-hit('Mega Drain', 'grass', 65, 15, { drain: true });
-hit('Ember', 'fire', 40, 25);
-hit('Flamethrower', 'fire', 90, 15);
-hit('Fire Blast', 'fire', 110, 5, { accuracy: 85 });
-hit('Low Kick', 'fighting', 55, 20);
-// These two would not change type until the second generation.
-hit('Karate Chop', 'normal', 50, 25);
-hit('Double Kick', 'fighting', 60, 25);
-hit('Submission', 'fighting', 80, 20, { recoil: true });
-hit('Rolling Kick', 'fighting', 70, 15, { accuracy: 95 });
-hit('Rock Throw', 'rock', 50, 20, { accuracy: 95 });
-hit('Rock Slide', 'rock', 75, 15, { accuracy: 90 });
-hit('Dig', 'ground', 65, 15);
-hit('Earthquake', 'ground', 95, 10);
-hit('Bone Club', 'ground', 65, 20, { accuracy: 90 });
-hit('Gust', 'normal', 40, 35);
-hit('Peck', 'flying', 40, 35);
-hit('Wing Attack', 'flying', 60, 25);
-hit('Drill Peck', 'flying', 80, 20);
-hit('Poison Sting', 'poison', 30, 30);
-hit('Acid', 'poison', 50, 25);
-hit('Sludge', 'poison', 70, 20);
-hit('Leech Life', 'bug', 50, 20, { drain: true });
-hit('Twineedle', 'bug', 60, 20);
-hit('Pin Missile', 'bug', 65, 15);
-hit('Confusion', 'psychic', 50, 25);
-hit('Psybeam', 'psychic', 65, 20);
-hit('Psychic', 'psychic', 90, 10);
-hit('Lick', 'ghost', 40, 30);
-hit('Night Shade', 'ghost', 1, 15, { fixed: true });
-hit('Aurora Beam', 'ice', 65, 20);
-hit('Ice Beam', 'ice', 90, 10);
-hit('Blizzard', 'ice', 105, 5, { accuracy: 80 });
-hit('Dragon Rage', 'dragon', 60, 15);
-hit('Struggle', 'typeless', 45, 1, { recoil: true });
-technique('Growl', 'normal', 30, 'foe:attack:-1');
-technique('Tail Whip', 'normal', 30, 'foe:defense:-1');
-technique('Leer', 'normal', 30, 'foe:defense:-1');
-technique('Harden', 'normal', 30, 'self:defense:1');
-technique('Barrier', 'psychic', 20, 'self:special:1');
-technique('Agility', 'psychic', 20, 'self:speed:2');
-technique('Meditate', 'psychic', 20, 'self:attack:1');
-technique('Growth', 'normal', 20, 'self:special:1');
-technique('String Shot', 'bug', 25, 'foe:speed:-1');
-technique('Thunder Wave', 'electric', 15, 'paralysis');
-technique('Sleep Powder', 'grass', 10, 'sleep', 75);
-technique('Hypnosis', 'psychic', 10, 'sleep', 70);
-technique('Poison Powder', 'poison', 15, 'poison', 85);
-technique('Recover', 'normal', 5, 'heal');
-hit('Pound', 'normal', 40, 35);
-hit('Stomp', 'normal', 65);
-hit('Tri Attack', 'normal', 80, 10);
-hit('Horn Attack', 'normal', 65, 25);
-hit('Fire Punch', 'fire', 75, 15);
-hit('Rage', 'normal', 35, 20);
-hit('Mega Punch', 'normal', 80, 20, { accuracy: 85 });
-hit('Fly', 'flying', 75, 15, { accuracy: 95 });
-technique('Sing', 'normal', 15, 'sleep', 70);
-technique('Spore', 'grass', 10, 'sleep');
-technique('Soft-Boiled', 'normal', 5, 'heal');
-technique('Amnesia', 'psychic', 10, 'self:special:2');
-technique('Withdraw', 'water', 20, 'self:defense:1');
-technique('Transform', 'normal', 10, 'transform');
-export const MOVES = Object.freeze(moves);
+import { MOVES } from './moves.js';
+import { learnsetOf } from './learnsets.js';
+// The move table is the original Yellow's (src/core/moves.js); so is what each species learns
+// (src/core/learnsets.js). docs/MOVES.md lists every deliberate difference.
+export { MOVES };
 
-// Each column is a move slot; upgrades replace that slot, never the only coverage move.
-const kits = {
-  pika: [
-    'Thunder Shock>Thunderbolt@14',
-    'Quick Attack',
-    'Growl>Thunder Wave@7',
-    'Swift@11>Thunder@33',
-  ],
-  bird: ['Gust>Wing Attack@11>Drill Peck@25', 'Quick Attack', 'Growl>Agility@15', 'Swift@14'],
-  rat: ['Tackle>Headbutt@9>Body Slam@21', 'Quick Attack', 'Tail Whip', 'Bite@7'],
-  ape: ['Low Kick>Submission@26', 'Scratch>Karate Chop@11>Slash@17', 'Leer', 'Rock Slide@19'],
-  catbug: ['Tackle', 'String Shot'],
-  cocoon: ['Tackle', 'Harden'],
-  butterfly: [
-    'Confusion>Psybeam@15>Psychic@28',
-    'Gust>Wing Attack@16',
-    'Sleep Powder',
-    'Mega Drain@17',
-  ],
-  weedle: ['Poison Sting', 'String Shot'],
-  bee: ['Twineedle>Pin Missile@19', 'Poison Sting>Sludge@20', 'Agility@14'],
-  scythe: ['Quick Attack>Slash@19', 'Wing Attack', 'Agility@17', 'Leer'],
-  stag: ['Low Kick>Submission@23', 'Scratch>Slash@17', 'Harden', 'Body Slam@21'],
-  nido: ['Double Kick', 'Poison Sting>Sludge@18', 'Leer', 'Dig@16>Earthquake@28'],
-  ground: ['Scratch>Slash@18', 'Dig>Earthquake@24', 'Growl>Harden@10', 'Rock Slide@21'],
-  rock: ['Rock Throw>Rock Slide@20', 'Tackle>Dig@11>Earthquake@26', 'Harden', 'Headbutt@12'],
-  bat: ['Leech Life', 'Gust>Wing Attack@14', 'Bite@10', 'Harden@13'],
-  fairy: ['Tackle>Body Slam@17', 'Growl', 'Confusion@10>Psybeam@20', 'Ice Beam@25'],
-  bulb: [
-    'Vine Whip>Razor Leaf@15>Petal Dance@29',
-    'Tackle>Body Slam@20',
-    'Growl>Sleep Powder@14',
-    'Poison Powder@10',
-  ],
-  leaf: [
-    'Absorb>Mega Drain@15>Petal Dance@27',
-    'Acid>Sludge@23',
-    'Poison Powder>Sleep Powder@18',
-    'Growth@13',
-  ],
-  vine: ['Vine Whip>Razor Leaf@14', 'Tackle>Body Slam@20', 'Growth', 'Sleep Powder@17'],
-  lizard: ['Ember>Flamethrower@20', 'Scratch>Slash@15', 'Growl>Leer@13', 'Wing Attack@32'],
-  fire: ['Ember>Flamethrower@18>Fire Blast@32', 'Quick Attack>Body Slam@22', 'Leer', 'Bite@13'],
-  turtle: [
-    'Water Gun>Bubble Beam@14>Surf@25',
-    'Tackle>Bite@13',
-    'Tail Whip>Harden@14',
-    'Ice Beam@27',
-  ],
-  star: ['Water Gun>Bubble Beam@11>Surf@25', 'Tackle>Swift@15', 'Harden>Recover@19', 'Psybeam@17'],
-  jelly: [
-    'Water Gun>Bubble Beam@13>Surf@24',
-    'Acid>Sludge@18',
-    'Poison Sting>Barrier@14',
-    'Ice Beam@26',
-  ],
-  crab: ['Water Gun>Bubble Beam@13>Crabhammer@22', 'Scratch>Body Slam@19', 'Harden', 'Leer@12'],
-  duck: [
-    'Water Gun>Bubble Beam@13>Surf@25',
-    'Confusion>Psybeam@21',
-    'Scratch>Headbutt@16',
-    'Tail Whip',
-  ],
-  polly: ['Water Gun>Bubble Beam@13>Surf@25', 'Tackle>Body Slam@16', 'Hypnosis', 'Double Kick@21'],
-  spark: ['Thunder Shock>Thunderbolt@19', 'Tackle>Swift@14', 'Thunder Wave', 'Agility@21'],
-  snake: ['Poison Sting>Acid@12>Sludge@21', 'Bite', 'Leer', 'Dig@19'],
-  smog: ['Sludge', 'Tackle>Body Slam@19', 'Poison Powder', 'Harden@13'],
-  cat: ['Scratch>Slash@17', 'Bite', 'Growl>Agility@16', 'Swift@15'],
-  eevee: ['Tackle>Body Slam@23', 'Quick Attack@8', 'Tail Whip', 'Bite@10'],
-  foxwater: ['Surf', 'Aurora Beam', 'Quick Attack', 'Tail Whip'],
-  foxfire: ['Flamethrower', 'Quick Attack', 'Bite', 'Leer'],
-  foxspark: ['Thunderbolt', 'Double Kick', 'Quick Attack', 'Thunder Wave'],
-  mind: ['Confusion>Psybeam@15>Psychic@25', 'Barrier', 'Recover@22', 'Swift@16'],
-  champ: ['Low Kick>Submission@25', 'Tackle>Karate Chop@13>Body Slam@21', 'Leer', 'Rock Slide@23'],
-  kick: ['Double Kick>Rolling Kick@22', 'Headbutt', 'Meditate', 'Submission@25'],
-  punch: ['Karate Chop', 'Headbutt', 'Agility', 'Submission@25'],
-  ghost: ['Lick>Night Shade@17', 'Confusion>Psybeam@18>Psychic@29', 'Hypnosis', 'Sludge@21'],
-  ice: ['Aurora Beam>Ice Beam@24', 'Water Gun>Surf@25', 'Growl', 'Body Slam@19'],
-  jynx: ['Aurora Beam>Ice Beam@24', 'Confusion>Psychic@25', 'Body Slam@20', 'Hypnosis@18'],
-  ox: ['Tackle>Headbutt@15>Body Slam@23', 'Leer', 'Dig@18>Earthquake@29', 'Rock Slide@25'],
-  bug: [
-    'Leech Life',
-    'Confusion>Psybeam@15>Psychic@26',
-    'Poison Powder>Sleep Powder@17',
-    'Gust@12',
-  ],
-  fish: ['Tackle'],
-  sea: ['Water Gun>Surf@23', 'Bite>Body Slam@24', 'Dragon Rage@19', 'Ice Beam@27'],
-  dragon: ['Dragon Rage', 'Thunder Wave>Thunderbolt@32', 'Agility', 'Wing Attack@32'],
-  fossil: ['Wing Attack>Drill Peck@30', 'Rock Slide', 'Bite', 'Agility'],
-  sleep: ['Body Slam', 'Headbutt', 'Harden', 'Earthquake@26'],
-  bone: ['Bone Club>Earthquake@25', 'Headbutt', 'Growl>Leer@13', 'Rock Slide@23'],
-  palm: ['Confusion>Psychic@26', 'Absorb>Mega Drain@18', 'Hypnosis', 'Growth@16'],
-  balloon: ['Pound>Body Slam@19', 'Sing', 'Harden@10', 'Ice Beam@24'],
-  mushroom: ['Scratch>Slash@20', 'Leech Life', 'Mega Drain@13', 'Spore@16'],
-  leek: ['Peck>Wing Attack@15', 'Leer', 'Slash@18', 'Agility@22'],
-  dodo: ['Peck>Drill Peck@21', 'Growl>Agility@20', 'Tri Attack@15'],
-  sludge: ['Pound>Body Slam@20', 'Sludge', 'Harden', 'Thunderbolt@26'],
-  shell: ['Tackle>Body Slam@20', 'Withdraw', 'Water Gun>Surf@24', 'Aurora Beam@15>Ice Beam@26'],
-  dream: ['Pound>Headbutt@14', 'Confusion>Psychic@24', 'Hypnosis', 'Meditate@14'],
-  tongue: ['Stomp>Body Slam@22', 'Growl', 'Surf@18', 'Earthquake@28'],
-  egg: ['Pound>Body Slam@23', 'Sing', 'Soft-Boiled@14', 'Ice Beam@24'],
-  kangaroo: ['Rage>Body Slam@21', 'Bite', 'Tail Whip', 'Earthquake@25'],
-  seahorse: ['Water Gun>Bubble Beam@15>Hydro Pump@27', 'Leer', 'Swift@16', 'Ice Beam@25'],
-  goldfish: ['Peck', 'Water Gun>Surf@22', 'Tail Whip', 'Horn Attack@13'],
-  mime: ['Confusion>Psychic@23', 'Barrier', 'Meditate@11', 'Thunderbolt@25'],
-  ember: ['Ember>Flamethrower@24', 'Fire Punch@14', 'Leer', 'Psychic@27'],
-  shapeshift: ['Transform'],
-  polygon: ['Tackle>Tri Attack@20', 'Psybeam@12', 'Recover@16', 'Agility@24'],
-  helix: ['Water Gun>Surf@24', 'Withdraw', 'Horn Attack@15', 'Ice Beam@27'],
-  dome: ['Scratch>Slash@22', 'Harden', 'Absorb>Mega Drain@18', 'Surf@24'],
-  icebird: ['Ice Beam', 'Peck>Fly@24', 'Agility@20', 'Blizzard@28'],
-  stormbird: ['Thunder Shock>Thunderbolt@23', 'Drill Peck', 'Thunder Wave@18', 'Thunder@29'],
-  flamebird: ['Ember>Flamethrower@23', 'Peck>Fly@24', 'Agility@20', 'Fire Blast@29'],
-  genetic: ['Confusion>Psychic@25', 'Barrier', 'Recover@25', 'Swift@18>Amnesia@34'],
-  mythical: ['Pound>Body Slam@23', 'Confusion@10>Psychic@25', 'Mega Punch@18', 'Thunderbolt@30'],
-};
-// name, types, base HP/attack/defense/special/speed, kit, optional field-guide evolution.
+// name, types, base HP/attack/defense/special/speed, optional field-guide evolution.
 const roster = [
-  ['Pikachu', 'electric', [35, 55, 30, 50, 90], 'pika'],
-  ['Raichu', 'electric', [60, 90, 55, 90, 100], 'pika'],
-  ['Pidgey', 'normal/flying', [40, 45, 40, 35, 56], 'bird', 16, 'Pidgeotto'],
-  ['Pidgeotto', 'normal/flying', [63, 60, 55, 50, 71], 'bird', 30, 'Pidgeot'],
-  ['Pidgeot', 'normal/flying', [83, 80, 75, 70, 91], 'bird'],
-  ['Spearow', 'normal/flying', [40, 60, 30, 31, 70], 'bird', 20, 'Fearow'],
-  ['Fearow', 'normal/flying', [65, 90, 65, 61, 100], 'bird'],
-  ['Rattata', 'normal', [30, 56, 35, 25, 72], 'rat', 18, 'Raticate'],
-  ['Raticate', 'normal', [55, 81, 60, 50, 97], 'rat'],
-  ['Mankey', 'fighting', [40, 80, 35, 35, 70], 'ape', 26, 'Primeape'],
-  ['Primeape', 'fighting', [65, 105, 60, 60, 95], 'ape'],
-  ['Caterpie', 'bug', [45, 30, 35, 20, 45], 'catbug', 7, 'Metapod'],
-  ['Metapod', 'bug', [50, 20, 55, 25, 30], 'cocoon', 10, 'Butterfree'],
-  ['Butterfree', 'bug/flying', [60, 45, 50, 80, 70], 'butterfly'],
-  ['Weedle', 'bug/poison', [40, 35, 30, 20, 50], 'weedle', 7, 'Kakuna'],
-  ['Kakuna', 'bug/poison', [45, 25, 50, 25, 35], 'cocoon', 10, 'Beedrill'],
-  ['Beedrill', 'bug/poison', [65, 80, 40, 45, 75], 'bee'],
-  ['Nidoran♂', 'poison', [46, 57, 40, 40, 50], 'nido', 16, 'Nidorino'],
-  ['Nidorino', 'poison', [61, 72, 57, 55, 65], 'nido', 26, 'Nidoking'],
-  ['Nidoking', 'poison/ground', [81, 92, 77, 75, 85], 'nido'],
-  ['Nidoran♀', 'poison', [55, 47, 52, 40, 41], 'nido', 16, 'Nidorina'],
-  ['Nidorina', 'poison', [70, 62, 67, 55, 56], 'nido', 26, 'Nidoqueen'],
-  ['Nidoqueen', 'poison/ground', [90, 82, 87, 75, 76], 'nido'],
-  ['Sandshrew', 'ground', [50, 75, 85, 30, 40], 'ground', 20, 'Sandslash'],
-  ['Sandslash', 'ground', [75, 100, 110, 55, 65], 'ground'],
-  ['Diglett', 'ground', [10, 55, 25, 45, 95], 'ground', 24, 'Dugtrio'],
-  ['Dugtrio', 'ground', [35, 80, 50, 70, 120], 'ground'],
-  ['Geodude', 'rock/ground', [40, 80, 100, 30, 20], 'rock', 23, 'Graveler'],
-  ['Graveler', 'rock/ground', [55, 95, 115, 45, 35], 'rock', 33, 'Golem'],
-  ['Golem', 'rock/ground', [80, 110, 130, 55, 45], 'rock'],
-  ['Onix', 'rock/ground', [35, 45, 160, 30, 70], 'rock'],
-  ['Zubat', 'poison/flying', [40, 45, 35, 40, 55], 'bat', 21, 'Golbat'],
-  ['Golbat', 'poison/flying', [75, 80, 70, 75, 90], 'bat'],
-  ['Clefairy', 'normal', [70, 45, 48, 60, 35], 'fairy', 25, 'Clefable'],
-  ['Clefable', 'normal', [95, 70, 73, 85, 60], 'fairy'],
-  ['Bulbasaur', 'grass/poison', [45, 49, 49, 65, 45], 'bulb', 16, 'Ivysaur'],
-  ['Ivysaur', 'grass/poison', [60, 62, 63, 80, 60], 'bulb', 32, 'Venusaur'],
-  ['Venusaur', 'grass/poison', [80, 82, 83, 100, 80], 'bulb'],
-  ['Charmander', 'fire', [39, 52, 43, 50, 65], 'lizard', 16, 'Charmeleon'],
-  ['Charmeleon', 'fire', [58, 64, 58, 65, 80], 'lizard', 32, 'Charizard'],
-  ['Charizard', 'fire/flying', [78, 84, 78, 85, 100], 'lizard'],
-  ['Squirtle', 'water', [44, 48, 65, 50, 43], 'turtle', 16, 'Wartortle'],
-  ['Wartortle', 'water', [59, 63, 80, 65, 58], 'turtle', 32, 'Blastoise'],
-  ['Blastoise', 'water', [79, 83, 100, 85, 78], 'turtle'],
-  ['Oddish', 'grass/poison', [45, 50, 55, 75, 30], 'leaf', 19, 'Gloom'],
-  ['Gloom', 'grass/poison', [60, 65, 70, 85, 40], 'leaf', 29, 'Vileplume'],
-  ['Vileplume', 'grass/poison', [75, 80, 85, 100, 50], 'leaf'],
-  ['Bellsprout', 'grass/poison', [50, 75, 35, 70, 40], 'leaf', 19, 'Weepinbell'],
-  ['Weepinbell', 'grass/poison', [65, 90, 50, 85, 55], 'leaf', 29, 'Victreebel'],
-  ['Victreebel', 'grass/poison', [80, 105, 65, 100, 70], 'leaf'],
-  ['Tangela', 'grass', [65, 55, 115, 100, 60], 'vine'],
-  ['Vulpix', 'fire', [38, 41, 40, 65, 65], 'fire', 24, 'Ninetales'],
-  ['Ninetales', 'fire', [73, 76, 75, 100, 100], 'fire'],
-  ['Growlithe', 'fire', [55, 70, 45, 50, 60], 'fire', 26, 'Arcanine'],
-  ['Arcanine', 'fire', [90, 110, 80, 80, 95], 'fire'],
-  ['Ponyta', 'fire', [50, 85, 55, 65, 90], 'fire', 28, 'Rapidash'],
-  ['Rapidash', 'fire', [65, 100, 70, 80, 105], 'fire'],
-  ['Staryu', 'water', [30, 45, 55, 70, 85], 'star', 22, 'Starmie'],
-  ['Starmie', 'water/psychic', [60, 75, 85, 100, 115], 'star'],
-  ['Tentacool', 'water/poison', [40, 40, 35, 100, 70], 'jelly', 26, 'Tentacruel'],
-  ['Tentacruel', 'water/poison', [80, 70, 65, 120, 100], 'jelly'],
-  ['Krabby', 'water', [30, 105, 90, 25, 50], 'crab', 24, 'Kingler'],
-  ['Kingler', 'water', [55, 130, 115, 50, 75], 'crab'],
-  ['Psyduck', 'water', [50, 52, 48, 50, 55], 'duck', 26, 'Golduck'],
-  ['Golduck', 'water', [80, 82, 78, 80, 85], 'duck'],
-  ['Poliwag', 'water', [40, 50, 40, 40, 90], 'polly', 20, 'Poliwhirl'],
-  ['Poliwhirl', 'water', [65, 65, 65, 50, 90], 'polly', 30, 'Poliwrath'],
-  ['Poliwrath', 'water/fighting', [90, 85, 95, 70, 70], 'polly'],
-  ['Magnemite', 'electric', [25, 35, 70, 95, 45], 'spark', 27, 'Magneton'],
-  ['Magneton', 'electric', [50, 60, 95, 120, 70], 'spark'],
-  ['Voltorb', 'electric', [40, 30, 50, 55, 100], 'spark', 27, 'Electrode'],
-  ['Electrode', 'electric', [60, 50, 70, 80, 140], 'spark'],
-  ['Electabuzz', 'electric', [65, 83, 57, 85, 105], 'spark'],
-  ['Ekans', 'poison', [35, 60, 44, 40, 55], 'snake', 20, 'Arbok'],
-  ['Arbok', 'poison', [60, 85, 69, 65, 80], 'snake'],
-  ['Koffing', 'poison', [40, 65, 95, 60, 35], 'smog', 28, 'Weezing'],
-  ['Weezing', 'poison', [65, 90, 120, 85, 60], 'smog'],
-  ['Meowth', 'normal', [40, 45, 35, 40, 90], 'cat', 23, 'Persian'],
-  ['Persian', 'normal', [65, 70, 60, 65, 115], 'cat'],
-  ['Eevee', 'normal', [55, 55, 50, 65, 55], 'eevee'],
-  ['Jolteon', 'electric', [65, 65, 60, 110, 130], 'foxspark'],
-  ['Flareon', 'fire', [65, 130, 60, 110, 65], 'foxfire'],
-  ['Vaporeon', 'water', [130, 65, 60, 110, 65], 'foxwater'],
-  ['Abra', 'psychic', [25, 20, 15, 105, 90], 'mind', 16, 'Kadabra'],
-  ['Kadabra', 'psychic', [40, 35, 30, 120, 105], 'mind', 29, 'Alakazam'],
-  ['Alakazam', 'psychic', [55, 50, 45, 135, 120], 'mind'],
-  ['Machop', 'fighting', [70, 80, 50, 35, 35], 'champ', 24, 'Machoke'],
-  ['Machoke', 'fighting', [80, 100, 70, 50, 45], 'champ', 33, 'Machamp'],
-  ['Machamp', 'fighting', [90, 130, 80, 65, 55], 'champ'],
-  ['Hitmonlee', 'fighting', [50, 120, 53, 35, 87], 'kick'],
-  ['Hitmonchan', 'fighting', [50, 105, 79, 35, 76], 'punch'],
-  ['Gastly', 'ghost/poison', [30, 35, 30, 100, 80], 'ghost', 23, 'Haunter'],
-  ['Haunter', 'ghost/poison', [45, 50, 45, 115, 95], 'ghost', 32, 'Gengar'],
-  ['Gengar', 'ghost/poison', [60, 65, 60, 130, 110], 'ghost'],
-  ['Seel', 'water', [65, 45, 55, 70, 45], 'ice', 27, 'Dewgong'],
-  ['Dewgong', 'water/ice', [90, 70, 80, 95, 70], 'ice'],
-  ['Cloyster', 'water/ice', [50, 95, 180, 85, 70], 'ice'],
-  ['Lapras', 'water/ice', [130, 85, 80, 95, 60], 'ice'],
-  ['Jynx', 'ice/psychic', [65, 50, 35, 95, 95], 'jynx'],
-  ['Slowbro', 'water/psychic', [95, 75, 110, 80, 30], 'duck'],
-  ['Rhyhorn', 'ground/rock', [80, 85, 95, 30, 25], 'ox', 30, 'Rhydon'],
-  ['Rhydon', 'ground/rock', [105, 130, 120, 45, 40], 'ox'],
-  ['Tauros', 'normal', [75, 100, 95, 70, 110], 'ox'],
-  ['Venonat', 'bug/poison', [60, 55, 50, 40, 45], 'bug', 22, 'Venomoth'],
-  ['Venomoth', 'bug/poison', [70, 65, 60, 90, 90], 'bug'],
-  ['Scyther', 'bug/flying', [70, 110, 80, 55, 105], 'scythe'],
-  ['Pinsir', 'bug', [65, 125, 100, 55, 85], 'stag'],
-  ['Magikarp', 'water', [20, 10, 55, 20, 80], 'fish', 20, 'Gyarados'],
-  ['Gyarados', 'water/flying', [95, 125, 79, 100, 81], 'sea'],
-  ['Dratini', 'dragon', [41, 64, 45, 50, 50], 'dragon', 26, 'Dragonair'],
-  ['Dragonair', 'dragon', [61, 84, 65, 70, 70], 'dragon', 35, 'Dragonite'],
-  ['Dragonite', 'dragon/flying', [91, 134, 95, 100, 80], 'dragon'],
-  ['Aerodactyl', 'rock/flying', [80, 105, 65, 60, 130], 'fossil'],
-  ['Snorlax', 'normal', [160, 110, 65, 65, 30], 'sleep'],
-  ['Cubone', 'ground', [50, 50, 95, 40, 35], 'bone', 24, 'Marowak'],
-  ['Marowak', 'ground', [60, 80, 110, 50, 45], 'bone'],
-  ['Exeggcute', 'grass/psychic', [60, 40, 80, 60, 40], 'palm', 25, 'Exeggutor'],
-  ['Exeggutor', 'grass/psychic', [95, 95, 85, 125, 55], 'palm'],
+  ['Pikachu', 'electric', [35, 55, 30, 50, 90]],
+  ['Raichu', 'electric', [60, 90, 55, 90, 100]],
+  ['Pidgey', 'normal/flying', [40, 45, 40, 35, 56], 16, 'Pidgeotto'],
+  ['Pidgeotto', 'normal/flying', [63, 60, 55, 50, 71], 30, 'Pidgeot'],
+  ['Pidgeot', 'normal/flying', [83, 80, 75, 70, 91]],
+  ['Spearow', 'normal/flying', [40, 60, 30, 31, 70], 20, 'Fearow'],
+  ['Fearow', 'normal/flying', [65, 90, 65, 61, 100]],
+  ['Rattata', 'normal', [30, 56, 35, 25, 72], 18, 'Raticate'],
+  ['Raticate', 'normal', [55, 81, 60, 50, 97]],
+  ['Mankey', 'fighting', [40, 80, 35, 35, 70], 26, 'Primeape'],
+  ['Primeape', 'fighting', [65, 105, 60, 60, 95]],
+  ['Caterpie', 'bug', [45, 30, 35, 20, 45], 7, 'Metapod'],
+  ['Metapod', 'bug', [50, 20, 55, 25, 30], 10, 'Butterfree'],
+  ['Butterfree', 'bug/flying', [60, 45, 50, 80, 70]],
+  ['Weedle', 'bug/poison', [40, 35, 30, 20, 50], 7, 'Kakuna'],
+  ['Kakuna', 'bug/poison', [45, 25, 50, 25, 35], 10, 'Beedrill'],
+  ['Beedrill', 'bug/poison', [65, 80, 40, 45, 75]],
+  ['Nidoran♂', 'poison', [46, 57, 40, 40, 50], 16, 'Nidorino'],
+  ['Nidorino', 'poison', [61, 72, 57, 55, 65], 26, 'Nidoking'],
+  ['Nidoking', 'poison/ground', [81, 92, 77, 75, 85]],
+  ['Nidoran♀', 'poison', [55, 47, 52, 40, 41], 16, 'Nidorina'],
+  ['Nidorina', 'poison', [70, 62, 67, 55, 56], 26, 'Nidoqueen'],
+  ['Nidoqueen', 'poison/ground', [90, 82, 87, 75, 76]],
+  ['Sandshrew', 'ground', [50, 75, 85, 30, 40], 20, 'Sandslash'],
+  ['Sandslash', 'ground', [75, 100, 110, 55, 65]],
+  ['Diglett', 'ground', [10, 55, 25, 45, 95], 24, 'Dugtrio'],
+  ['Dugtrio', 'ground', [35, 80, 50, 70, 120]],
+  ['Geodude', 'rock/ground', [40, 80, 100, 30, 20], 23, 'Graveler'],
+  ['Graveler', 'rock/ground', [55, 95, 115, 45, 35], 33, 'Golem'],
+  ['Golem', 'rock/ground', [80, 110, 130, 55, 45]],
+  ['Onix', 'rock/ground', [35, 45, 160, 30, 70]],
+  ['Zubat', 'poison/flying', [40, 45, 35, 40, 55], 21, 'Golbat'],
+  ['Golbat', 'poison/flying', [75, 80, 70, 75, 90]],
+  ['Clefairy', 'normal', [70, 45, 48, 60, 35], 25, 'Clefable'],
+  ['Clefable', 'normal', [95, 70, 73, 85, 60]],
+  ['Bulbasaur', 'grass/poison', [45, 49, 49, 65, 45], 16, 'Ivysaur'],
+  ['Ivysaur', 'grass/poison', [60, 62, 63, 80, 60], 32, 'Venusaur'],
+  ['Venusaur', 'grass/poison', [80, 82, 83, 100, 80]],
+  ['Charmander', 'fire', [39, 52, 43, 50, 65], 16, 'Charmeleon'],
+  ['Charmeleon', 'fire', [58, 64, 58, 65, 80], 32, 'Charizard'],
+  ['Charizard', 'fire/flying', [78, 84, 78, 85, 100]],
+  ['Squirtle', 'water', [44, 48, 65, 50, 43], 16, 'Wartortle'],
+  ['Wartortle', 'water', [59, 63, 80, 65, 58], 32, 'Blastoise'],
+  ['Blastoise', 'water', [79, 83, 100, 85, 78]],
+  ['Oddish', 'grass/poison', [45, 50, 55, 75, 30], 19, 'Gloom'],
+  ['Gloom', 'grass/poison', [60, 65, 70, 85, 40], 29, 'Vileplume'],
+  ['Vileplume', 'grass/poison', [75, 80, 85, 100, 50]],
+  ['Bellsprout', 'grass/poison', [50, 75, 35, 70, 40], 19, 'Weepinbell'],
+  ['Weepinbell', 'grass/poison', [65, 90, 50, 85, 55], 29, 'Victreebel'],
+  ['Victreebel', 'grass/poison', [80, 105, 65, 100, 70]],
+  ['Tangela', 'grass', [65, 55, 115, 100, 60]],
+  ['Vulpix', 'fire', [38, 41, 40, 65, 65], 24, 'Ninetales'],
+  ['Ninetales', 'fire', [73, 76, 75, 100, 100]],
+  ['Growlithe', 'fire', [55, 70, 45, 50, 60], 26, 'Arcanine'],
+  ['Arcanine', 'fire', [90, 110, 80, 80, 95]],
+  ['Ponyta', 'fire', [50, 85, 55, 65, 90], 28, 'Rapidash'],
+  ['Rapidash', 'fire', [65, 100, 70, 80, 105]],
+  ['Staryu', 'water', [30, 45, 55, 70, 85], 22, 'Starmie'],
+  ['Starmie', 'water/psychic', [60, 75, 85, 100, 115]],
+  ['Tentacool', 'water/poison', [40, 40, 35, 100, 70], 26, 'Tentacruel'],
+  ['Tentacruel', 'water/poison', [80, 70, 65, 120, 100]],
+  ['Krabby', 'water', [30, 105, 90, 25, 50], 24, 'Kingler'],
+  ['Kingler', 'water', [55, 130, 115, 50, 75]],
+  ['Psyduck', 'water', [50, 52, 48, 50, 55], 26, 'Golduck'],
+  ['Golduck', 'water', [80, 82, 78, 80, 85]],
+  ['Poliwag', 'water', [40, 50, 40, 40, 90], 20, 'Poliwhirl'],
+  ['Poliwhirl', 'water', [65, 65, 65, 50, 90], 30, 'Poliwrath'],
+  ['Poliwrath', 'water/fighting', [90, 85, 95, 70, 70]],
+  ['Magnemite', 'electric', [25, 35, 70, 95, 45], 27, 'Magneton'],
+  ['Magneton', 'electric', [50, 60, 95, 120, 70]],
+  ['Voltorb', 'electric', [40, 30, 50, 55, 100], 27, 'Electrode'],
+  ['Electrode', 'electric', [60, 50, 70, 80, 140]],
+  ['Electabuzz', 'electric', [65, 83, 57, 85, 105]],
+  ['Ekans', 'poison', [35, 60, 44, 40, 55], 20, 'Arbok'],
+  ['Arbok', 'poison', [60, 85, 69, 65, 80]],
+  ['Koffing', 'poison', [40, 65, 95, 60, 35], 28, 'Weezing'],
+  ['Weezing', 'poison', [65, 90, 120, 85, 60]],
+  ['Meowth', 'normal', [40, 45, 35, 40, 90], 23, 'Persian'],
+  ['Persian', 'normal', [65, 70, 60, 65, 115]],
+  ['Eevee', 'normal', [55, 55, 50, 65, 55]],
+  ['Jolteon', 'electric', [65, 65, 60, 110, 130]],
+  ['Flareon', 'fire', [65, 130, 60, 110, 65]],
+  ['Vaporeon', 'water', [130, 65, 60, 110, 65]],
+  ['Abra', 'psychic', [25, 20, 15, 105, 90], 16, 'Kadabra'],
+  ['Kadabra', 'psychic', [40, 35, 30, 120, 105], 29, 'Alakazam'],
+  ['Alakazam', 'psychic', [55, 50, 45, 135, 120]],
+  ['Machop', 'fighting', [70, 80, 50, 35, 35], 24, 'Machoke'],
+  ['Machoke', 'fighting', [80, 100, 70, 50, 45], 33, 'Machamp'],
+  ['Machamp', 'fighting', [90, 130, 80, 65, 55]],
+  ['Hitmonlee', 'fighting', [50, 120, 53, 35, 87]],
+  ['Hitmonchan', 'fighting', [50, 105, 79, 35, 76]],
+  ['Gastly', 'ghost/poison', [30, 35, 30, 100, 80], 23, 'Haunter'],
+  ['Haunter', 'ghost/poison', [45, 50, 45, 115, 95], 32, 'Gengar'],
+  ['Gengar', 'ghost/poison', [60, 65, 60, 130, 110]],
+  ['Seel', 'water', [65, 45, 55, 70, 45], 27, 'Dewgong'],
+  ['Dewgong', 'water/ice', [90, 70, 80, 95, 70]],
+  ['Cloyster', 'water/ice', [50, 95, 180, 85, 70]],
+  ['Lapras', 'water/ice', [130, 85, 80, 95, 60]],
+  ['Jynx', 'ice/psychic', [65, 50, 35, 95, 95]],
+  ['Slowbro', 'water/psychic', [95, 75, 110, 80, 30]],
+  ['Rhyhorn', 'ground/rock', [80, 85, 95, 30, 25], 30, 'Rhydon'],
+  ['Rhydon', 'ground/rock', [105, 130, 120, 45, 40]],
+  ['Tauros', 'normal', [75, 100, 95, 70, 110]],
+  ['Venonat', 'bug/poison', [60, 55, 50, 40, 45], 22, 'Venomoth'],
+  ['Venomoth', 'bug/poison', [70, 65, 60, 90, 90]],
+  ['Scyther', 'bug/flying', [70, 110, 80, 55, 105]],
+  ['Pinsir', 'bug', [65, 125, 100, 55, 85]],
+  ['Magikarp', 'water', [20, 10, 55, 20, 80], 20, 'Gyarados'],
+  ['Gyarados', 'water/flying', [95, 125, 79, 100, 81]],
+  ['Dratini', 'dragon', [41, 64, 45, 50, 50], 26, 'Dragonair'],
+  ['Dragonair', 'dragon', [61, 84, 65, 70, 70], 35, 'Dragonite'],
+  ['Dragonite', 'dragon/flying', [91, 134, 95, 100, 80]],
+  ['Aerodactyl', 'rock/flying', [80, 105, 65, 60, 130]],
+  ['Snorlax', 'normal', [160, 110, 65, 65, 30]],
+  ['Cubone', 'ground', [50, 50, 95, 40, 35], 24, 'Marowak'],
+  ['Marowak', 'ground', [60, 80, 110, 50, 45]],
+  ['Exeggcute', 'grass/psychic', [60, 40, 80, 60, 40], 25, 'Exeggutor'],
+  ['Exeggutor', 'grass/psychic', [95, 95, 85, 125, 55]],
 ];
 // The remaining Kanto register; five-stat tuples are Gen I HP / Attack / Defense / Special / Speed.
 roster.push(
-  ['Jigglypuff', 'normal', [115, 45, 20, 25, 20], 'balloon', 24, 'Wigglytuff'],
-  ['Wigglytuff', 'normal', [140, 70, 45, 50, 45], 'balloon'],
-  ['Paras', 'bug/grass', [35, 70, 55, 55, 25], 'mushroom', 24, 'Parasect'],
-  ['Parasect', 'bug/grass', [60, 95, 80, 80, 30], 'mushroom'],
-  ['Slowpoke', 'water/psychic', [90, 65, 65, 40, 15], 'duck', 30, 'Slowbro'],
-  ["Farfetch'd", 'normal/flying', [52, 65, 55, 58, 60], 'leek'],
-  ['Doduo', 'normal/flying', [35, 85, 45, 35, 75], 'dodo', 29, 'Dodrio'],
-  ['Dodrio', 'normal/flying', [60, 110, 70, 60, 100], 'dodo'],
-  ['Grimer', 'poison', [80, 80, 50, 40, 25], 'sludge', 31, 'Muk'],
-  ['Muk', 'poison', [105, 105, 75, 65, 50], 'sludge'],
-  ['Shellder', 'water', [30, 65, 100, 45, 40], 'shell', 25, 'Cloyster'],
-  ['Drowzee', 'psychic', [60, 48, 45, 90, 42], 'dream', 26, 'Hypno'],
-  ['Hypno', 'psychic', [85, 73, 70, 115, 67], 'dream'],
-  ['Lickitung', 'normal', [90, 55, 75, 60, 30], 'tongue'],
-  ['Chansey', 'normal', [250, 5, 5, 105, 50], 'egg'],
-  ['Kangaskhan', 'normal', [105, 95, 80, 40, 90], 'kangaroo'],
-  ['Horsea', 'water', [30, 40, 70, 70, 60], 'seahorse', 29, 'Seadra'],
-  ['Seadra', 'water', [55, 65, 95, 95, 85], 'seahorse'],
-  ['Goldeen', 'water', [45, 67, 60, 50, 63], 'goldfish', 28, 'Seaking'],
-  ['Seaking', 'water', [80, 92, 65, 80, 68], 'goldfish'],
-  ['Mr. Mime', 'psychic', [40, 45, 65, 100, 90], 'mime'],
-  ['Magmar', 'fire', [65, 95, 57, 85, 93], 'ember'],
-  ['Ditto', 'normal', [48, 48, 48, 48, 48], 'shapeshift'],
-  ['Porygon', 'normal', [65, 60, 70, 75, 40], 'polygon'],
-  ['Omanyte', 'rock/water', [35, 40, 100, 90, 35], 'helix', 40, 'Omastar'],
-  ['Omastar', 'rock/water', [70, 60, 125, 115, 55], 'helix'],
-  ['Kabuto', 'rock/water', [30, 80, 90, 45, 55], 'dome', 40, 'Kabutops'],
-  ['Kabutops', 'rock/water', [60, 115, 105, 70, 80], 'dome'],
-  ['Articuno', 'ice/flying', [90, 85, 100, 125, 85], 'icebird'],
-  ['Zapdos', 'electric/flying', [90, 90, 85, 125, 100], 'stormbird'],
-  ['Moltres', 'fire/flying', [90, 100, 90, 125, 90], 'flamebird'],
-  ['Mewtwo', 'psychic', [106, 110, 90, 154, 130], 'genetic'],
-  ['Mew', 'psychic', [100, 100, 100, 100, 100], 'mythical'],
-);
-const parsedKits = Object.fromEntries(
-  Object.entries(kits).map(([id, slots]) => [
-    id,
-    slots.map((slot) =>
-      slot.split('>').map((token) => {
-        const [name, level = '1'] = token.split('@');
-        return { name, level: Number(level) };
-      }),
-    ),
-  ]),
+  ['Jigglypuff', 'normal', [115, 45, 20, 25, 20], 24, 'Wigglytuff'],
+  ['Wigglytuff', 'normal', [140, 70, 45, 50, 45]],
+  ['Paras', 'bug/grass', [35, 70, 55, 55, 25], 24, 'Parasect'],
+  ['Parasect', 'bug/grass', [60, 95, 80, 80, 30]],
+  ['Slowpoke', 'water/psychic', [90, 65, 65, 40, 15], 30, 'Slowbro'],
+  ["Farfetch'd", 'normal/flying', [52, 65, 55, 58, 60]],
+  ['Doduo', 'normal/flying', [35, 85, 45, 35, 75], 29, 'Dodrio'],
+  ['Dodrio', 'normal/flying', [60, 110, 70, 60, 100]],
+  ['Grimer', 'poison', [80, 80, 50, 40, 25], 31, 'Muk'],
+  ['Muk', 'poison', [105, 105, 75, 65, 50]],
+  ['Shellder', 'water', [30, 65, 100, 45, 40], 25, 'Cloyster'],
+  ['Drowzee', 'psychic', [60, 48, 45, 90, 42], 26, 'Hypno'],
+  ['Hypno', 'psychic', [85, 73, 70, 115, 67]],
+  ['Lickitung', 'normal', [90, 55, 75, 60, 30]],
+  ['Chansey', 'normal', [250, 5, 5, 105, 50]],
+  ['Kangaskhan', 'normal', [105, 95, 80, 40, 90]],
+  ['Horsea', 'water', [30, 40, 70, 70, 60], 29, 'Seadra'],
+  ['Seadra', 'water', [55, 65, 95, 95, 85]],
+  ['Goldeen', 'water', [45, 67, 60, 50, 63], 28, 'Seaking'],
+  ['Seaking', 'water', [80, 92, 65, 80, 68]],
+  ['Mr. Mime', 'psychic', [40, 45, 65, 100, 90]],
+  ['Magmar', 'fire', [65, 95, 57, 85, 93]],
+  ['Ditto', 'normal', [48, 48, 48, 48, 48]],
+  ['Porygon', 'normal', [65, 60, 70, 75, 40]],
+  ['Omanyte', 'rock/water', [35, 40, 100, 90, 35], 40, 'Omastar'],
+  ['Omastar', 'rock/water', [70, 60, 125, 115, 55]],
+  ['Kabuto', 'rock/water', [30, 80, 90, 45, 55], 40, 'Kabutops'],
+  ['Kabutops', 'rock/water', [60, 115, 105, 70, 80]],
+  ['Articuno', 'ice/flying', [90, 85, 100, 125, 85]],
+  ['Zapdos', 'electric/flying', [90, 90, 85, 125, 100]],
+  ['Moltres', 'fire/flying', [90, 100, 90, 125, 90]],
+  ['Mewtwo', 'psychic', [106, 110, 90, 154, 130]],
+  ['Mew', 'psychic', [100, 100, 100, 100, 100]],
 );
 export const SPECIES = Object.freeze(
   Object.fromEntries(
-    roster.map(([name, types, base, kit, at, into]) => [
+    roster.map(([name, types, base, at, into]) => [
       name,
       {
         name,
         types: types.split('/'),
         base,
-        learnset: parsedKits[kit],
+        // Every move it learns, in order: [{ name, level }], its starting moves at level 1.
+        learnset: learnsetOf(name),
         evolution: into ? { level: at, species: into } : null,
       },
     ]),
@@ -463,6 +240,8 @@ export const BIOMES = {
     ['Shellder', 8],
     ['Horsea', 10],
     ['Goldeen', 10],
+    // The original hands a Jynx over in Cerulean. Met this early it still knows Lovely Kiss.
+    ['Jynx', 2],
   ]),
   meadow: biome('Central meadows', 15, 21, [
     ['Oddish', 16],

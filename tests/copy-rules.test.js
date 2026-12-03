@@ -36,7 +36,7 @@ const renames = {
   'names:species.squirtle': 'Shelly',
   'names:species.geodude': 'Pebblet',
   'names:species.butterfree': 'Flutter',
-  'names:moves.surf': 'Wave',
+  'names:moves.hydroPump': 'Wave',
   'names:moves.gust': 'Puff',
   'names:people.brock': 'Flint',
   'names:people.misty': 'Marina',
@@ -69,13 +69,15 @@ const ready = (...party) => {
   return game;
 };
 const steady = () => 0.5;
+// A Squirtle of level 60 knows Bite, Withdraw, Skull Bash and Hydro Pump, in that order.
+const WATER = 3;
 /** Everything the rules said while the gym fight was won, and the state it left. */
 function pewter() {
   const game = ready(createMonster('Squirtle', 60));
   const said = [interact(game, 'gym-pewter').text];
   const during = { trainer: game.battle.trainer, enemy: game.battle.enemy.species, saved: serialize(game) };
   for (let turn = 0; turn < 40 && game.battle; turn++)
-    said.push(...battleAction(game, { type: 'move', index: 0 }, steady).events);
+    said.push(...battleAction(game, { type: 'move', index: WATER }, steady).events);
   return { game, said, during };
 }
 
@@ -87,7 +89,7 @@ test('a battle report fills its values and follows a rename, while the rules and
   expect(before.said).toContain(`You defeated ${N.personName('Brock')} and earned ${N.term('currency')}480!`);
   expect(before.said).toContain(`${N.personName('Brock')} awarded you the ${N.badgeName('Boulder Badge')}!`);
   expect(before.said).toContain(`Next up: ${N.placeName('Cerulean Gym')}.`);
-  expect(before.said).toContain(`${N.speciesName('Squirtle')} used ${N.moveName('Surf')}. ${N.speciesName('Geodude')} lost 21 HP. Super effective!`);
+  expect(before.said).toContain(`${N.speciesName('Squirtle')} used ${N.moveName('Hydro Pump')}. ${N.speciesName('Geodude')} lost 21 HP. Super effective!`);
   expect(before.said).toContain(`${N.speciesName('Squirtle')} gained 12 XP.`);
 
   const after = renamed(pewter);
@@ -103,7 +105,7 @@ test('a battle report fills its values and follows a rename, while the rules and
   expect(after.during.enemy).toBe('Geodude');
   expect(after.game.badges).toEqual(['Boulder Badge']);
   expect(after.game.party[0].species).toBe('Squirtle');
-  expect(after.game.party[0].moves[0].name).toBe('Surf');
+  expect(after.game.party[0].moves[WATER].name).toBe('Hydro Pump');
   expect(after.game.money).toBe(before.game.money);
   // The log of a fight is text already told: a save keeps it as it was said.
   const stored = JSON.parse(before.during.saved);
@@ -187,9 +189,12 @@ test('the shop counts in the singular and the plural, and names its goods from t
 test('moves learned together are listed with “and”, each by its display name', () => {
   const lines = [];
   grantXp(createGame(), createMonster('Metapod', 5), 60000, lines);
-  expect(lines.slice(0, 2)).toEqual([
+  // The original's Butterfree learns Confusion, Poison Powder, Stun Spore and Sleep Powder at
+  // the levels this game folds into its evolution; the fourth takes the place of Harden.
+  expect(lines.slice(0, 3)).toEqual([
     `${N.speciesName('Metapod')} evolved into ${N.speciesName('Butterfree')}!`,
-    `${N.speciesName('Butterfree')} learned ${N.moveName('Confusion')} and ${N.moveName('Gust')} and ${N.moveName('Sleep Powder')}.`,
+    `${N.speciesName('Butterfree')} learned ${N.moveName('Confusion')} and ${N.moveName('Poison Powder')} and ${N.moveName('Stun Spore')}.`,
+    `${N.speciesName('Butterfree')} forgot ${N.moveName('Harden')} and learned ${N.moveName('Sleep Powder')}.`,
   ]);
   expect(lines.at(-1)).toBe(`${N.speciesName('Butterfree')} reached Lv. 100.`);
   renamed(() => {
@@ -198,10 +203,11 @@ test('moves learned together are listed with “and”, each by its display name
     grantXp(createGame(), mon, 60000, again);
     expect(again.slice(0, 2)).toEqual([
       `${N.speciesName('Metapod')} evolved into Flutter!`,
-      `Flutter learned ${N.moveName('Confusion')} and Puff and ${N.moveName('Sleep Powder')}.`,
+      `Flutter learned ${N.moveName('Confusion')} and ${N.moveName('Poison Powder')} and ${N.moveName('Stun Spore')}.`,
     ]);
+    expect(again).toContain(`Flutter forgot ${N.moveName('Sleep Powder')} and learned Puff.`);
     expect(mon.species).toBe('Butterfree');
-    expect(mon.moves.map((m) => m.name)).toEqual(['Psychic', 'Wing Attack', 'Sleep Powder', 'Mega Drain']);
+    expect(mon.moves.map((m) => m.name)).toEqual(['Supersonic', 'Whirlwind', 'Gust', 'Psybeam']);
   });
 });
 
@@ -280,12 +286,12 @@ test('the lead of a move is the start of its line, before and after a rename', (
   const check = () => {
     const game = ready(createMonster('Squirtle', 60));
     interact(game, 'gym-pewter');
-    const beats = battleAction(game, { type: 'move', index: 0 }, steady).beats.filter((b) => b.kind === 'move');
+    const beats = battleAction(game, { type: 'move', index: WATER }, steady).beats.filter((b) => b.kind === 'move');
     expect(beats.length).toBeGreaterThan(0);
     for (const beat of beats) expect(beat.text.startsWith(lead(beat))).toBe(true);
     return lead(beats[0]);
   };
-  expect(check()).toBe(`${N.speciesName('Squirtle')} used ${N.moveName('Surf')}.`);
+  expect(check()).toBe(`${N.speciesName('Squirtle')} used ${N.moveName('Hydro Pump')}.`);
   expect(renamed(check)).toBe('Shelly used Wave.');
   expect(lead({ kind: 'ball' })).toBe(`You threw a ${N.term('ball')}!`);
   expect(lead({ kind: 'heal', cause: 'drain', side: 'own', own: { species: 'Pikachu' } })).toBe(

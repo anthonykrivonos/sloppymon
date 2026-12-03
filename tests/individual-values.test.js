@@ -625,7 +625,7 @@ describe('saves', () => {
     const ditto = g.battle.enemy,
       own = { ...stats(ditto) };
     // it goes first when it is slower only if Pikachu holds back: let the turn play
-    battleAction(g, { type: 'move', index: 2 }, () => 0.5);
+    battleAction(g, { type: 'move', index: g.party[0].moves.findIndex((m) => m.name === 'Agility') }, () => 0.5);
     expect(ditto.form?.species).toBe('Pikachu');
     for (const stat of ['attack', 'defense', 'special', 'speed']) expect(ditto[stat]).toBe(g.party[0][stat]);
     expect(ditto.maxHp).toBe(own.maxHp);

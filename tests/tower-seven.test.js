@@ -28,6 +28,7 @@ import { roomGuest, opposingCast } from '../src/cast/identity.js';
 import { auditTower, tower } from '../tools/tower7-geometry.js';
 import old from '../tools/tower7-03-examples.json';
 import * as N from '../src/locales/names/index.js';
+import { strike, withCurrentMoves, withNeutralStates } from './fixtures/pilot.js';
 const fresh = () => {
   const g = createGame();
   interact(g, 'mart');
@@ -38,7 +39,7 @@ const fresh = () => {
 const room = (n) => interiorFor(tower, n),
   clone = structuredClone,
   reload = (g) => deserialize(serialize(g));
-const hit = (g) => battleAction(g, { type: 'move', index: 0 }, () => 0.42);
+const hit = (g) => strike(g, () => 0.42);
 const win = (g) => {
   let r;
   for (let i = 0; i < 30 && g.battle; i++) r = hit(g);
@@ -336,12 +337,12 @@ for (const [id, ex] of Object.entries(old.examples))
       expect(g.money).toBe(raw.money);
       expect(g.bag).toEqual(raw.bag);
       if (raw.battle) {
-        expect(g.battle).toEqual(raw.battle);
-        expect(g.party).toEqual(raw.party);
+        expect(g.battle).toEqual(withNeutralStates(raw.battle));
+        expect(g.party).toEqual(withCurrentMoves(raw.party));
         expect(g.flags.hideoutBoss).toBe(raw.flags.hideoutBoss);
       } else {
-        expect(g.party).toEqual(raw.party);
-        expect(g.box).toEqual(raw.box);
+        expect(g.party).toEqual(withCurrentMoves(raw.party));
+        expect(g.box).toEqual(withCurrentMoves(raw.box));
         expect(g.badges).toEqual(raw.badges);
         expect(d.f.induction.team).toHaveLength(6);
         expect(d.f.induction).toEqual(ex.field.induction);

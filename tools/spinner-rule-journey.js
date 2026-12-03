@@ -6,6 +6,8 @@ import {
   createMonster,
   interact,
   battleAction,
+  estimateDamage,
+  MOVES,
   serialize,
   deserialize,
 } from '../src/core/game.js';
@@ -187,8 +189,16 @@ export async function ruleJourney() {
   };
   function win(id) {
     check(g.battle?.opponentId === id, 'Expected ' + id);
-    for (let i = 0; g.battle && i < 40; i++)
-      battleAction(g, { type: 'move', index: 0 }, () => 0.46);
+    for (let i = 0; g.battle && i < 40; i++) {
+      // The partner's hardest blow that takes one turn, as a player would press it.
+      const mon = g.party[g.battle.active],
+        worth = mon.moves.map((slot) =>
+          !slot.pp || MOVES[slot.name].charge || MOVES[slot.name].recharge || MOVES[slot.name].explode
+            ? -1
+            : estimateDamage(mon, g.battle.enemy, slot),
+        );
+      battleAction(g, { type: 'move', index: Math.max(0, worth.indexOf(Math.max(...worth))) }, () => 0.46);
+    }
     check(!g.battle, 'Unresolved fight');
     refresh();
   }

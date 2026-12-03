@@ -9,7 +9,7 @@ bag/parcel	system	line	‹items.oaksParcel›	Key item description	src/ui/roster
 bag/scope	system	line	‹items.silphScope›	Key item description	src/ui/roster.js:193	2be4c5cca0055b212a369fba4fe71587d69ff9f60daa1636e9d7aad1bbfc0e42
 bag/ticket	system	line	‹items.ssTicket›	Key item description	src/ui/roster.js:189	6454e039296b003dbdbaaf6e68232d60f3eb4234334db166ac63d0dc717d685f
 binding/center/visit/centerVisit	system	binding	Router	centerVisit · code governing delivery	src/center/visit.js:16	e7487eac71881a6a73246365990b051483b869dcd7709ec69fec9e4245bbd3f6
-binding/core/battle/victory	system	binding	Router	victory · code governing delivery	src/core/battle.js:391	6a031767fddfa0d5e5679986fc8969fff37177d5b0cb1f23e48c66e1f71a1b03
+binding/core/battle/victory	system	binding	Router	victory · code governing delivery	src/core/battle.js:1064	b7a8d14f430b4fe1ba4ee21f4684ce2fa22d149be3c175cb7eb0c8e318735d62
 binding/core/game/gift	system	binding	Router	gift · code governing delivery	src/core/game.js:150	29f612b226a38ce3e0f24e82cb8de9ed1c0534d73ccf282b239fcf901d4147c2
 binding/core/game/interact	system	binding	Router	interact · code governing delivery	src/core/game.js:210	d93f09c44834311cb178223e566dd3072a1ac46a393193f71c01d27bea6d7759
 binding/core/game/objective	system	binding	Router	objective · code governing delivery	src/core/game.js:124	dda3d44b7b9fe300abea0a05503ca0521f6f52dec7ceef54abdcc1feec668032
@@ -27,7 +27,7 @@ binding/main/service	system	binding	Router	service · code governing delivery	sr
 binding/main/sourceName	system	binding	Router	sourceName · code governing delivery	src/main.js:340	9e89758175c6a4075a3276966e02789caa39004d2a0ed55eee2ed6036d07224d
 binding/main/talk	system	binding	Router	talk · code governing delivery	src/main.js:705	fd428f626c392e6ce638d122e1150fce05fe2854b231669ac10871d6676b6a30
 binding/story/pallet-play/palletPlay	system	binding	Router	palletPlay · code governing delivery	src/story/pallet-play.js:9	724261208a1d5d446cf7a0d880cc1b18ac2e7783fbbd4606d0012a88e70e7fb1
-binding/turn/script	system	binding	Router	script · code governing delivery	src/turn.js:84	75e78509be519925ffdf96905c57bb6d38d61617646b715e3b979038a6dad867
+binding/turn/script	system	binding	Router	script · code governing delivery	src/turn.js:92	75e78509be519925ffdf96905c57bb6d38d61617646b715e3b979038a6dad867
 binding/ui/daycare/dayCarePage	system	binding	Router	dayCarePage · code governing delivery	src/ui/daycare.js:23	f8f06d1d10028a63a57018e90e773b853fa3ad3bfeed66f44e3009f4e8d0ac12
 binding/ui/hall-record/hallPage	system	binding	Router	hallPage · code governing delivery	src/ui/hall-record.js:8	a983fcbdf7604086dca278abbc4896c2e2ca6adecf003182154109080f505061
 binding/ui/handheld/splitSpeech	system	binding	Router	splitSpeech · code governing delivery	src/ui/handheld.js:168	8a987e6b92532d976bf94f3f7773d45c7dce0018bae6eca84f3178279e56a639
@@ -235,86 +235,127 @@ emit/art/scenery/quarters/monlab/lettering/01	system	source	World lettering	monl
 emit/art/scenery/quarters/prizecorner/lettering/01	system	source	World lettering	prizecorner · drawn label; not a dialogue box	src/art/scenery/quarters.js:399	f0164d81ba74789d44f5c09ef3be8c0df5b5bc3ad5af153d0c4cfa82f376e2ad
 emit/art/scenery/quarters/restaurant/lettering/01	system	source	World lettering	restaurant · drawn label; not a dialogue box	src/art/scenery/quarters.js:376	2561bc7eeb68345ac7586c98f8818e99491d32bf973258d9cad5a817d1495198
 emit/art/scenery/structures/liner/lettering/01	system	source	World lettering	liner · drawn label; not a dialogue box	src/art/scenery/structures.js:420	ad4d89b4a29516e5d8068af077a99de900375903f3adfee81d6bc7465890f8b2
-emit/core/battle/awardXp/report/01	system	source	Battle narrator	awardXp · i === b.active	src/core/battle.js:384	eff5b0be6c27b5a95ee8d3a21cefdd84a14d9495e4d0faeb9e6632e1c253645f
-emit/core/battle/battleAction/message/01	system	source	Game system	battleAction · !b	src/core/battle.js:554	ae12695ab1717e5bc599c2fe3b534fad3584abb5234244612117d0ed855a64c3
-emit/core/battle/battleAction/message/02	system	source	Game system	battleAction · !command || typeof command !== 'object'	src/core/battle.js:555	966cd22b93241931b4b120261815186901944dbbccc2943a71bb0bc55983f9fa
-emit/core/battle/battleAction/message/03	system	source	Game system	battleAction · command.type === 'run' · b.trainer	src/core/battle.js:573	d9f76b89b140ce22d997feb1487d31577df0e561593740af729608a550ec7fa7
-emit/core/battle/battleAction/message/04	system	source	Game system	battleAction · command.type === 'ball' · b.trainer	src/core/battle.js:581	1df14cedb0ae50b94c47cbfc72fd1f64f5258338f28e4b9e52a98f4c019838e7
-emit/core/battle/battleAction/message/05	system	source	Game system	battleAction · command.type === 'ball' · !state.flags.dex	src/core/battle.js:583	8561f32121b5f9b4b1c2635c328adf8c016208d16866dfb4c36c1719e3eba00d
-emit/core/battle/battleAction/message/06	system	source	Game system	battleAction · command.type === 'ball' · state.bag.balls < 1	src/core/battle.js:584	97a8fc76fcea30896d3f02f1e466de56ad51fb98a133857aace2689b7f367600
-emit/core/battle/battleAction/message/07	system	source	Game system	battleAction · command.type === 'switch' · !mon	src/core/battle.js:632	ea8351f015155410d39b2aca8af8e840ea4ee4cea9cdf87732cb0b6a9bd02b90
-emit/core/battle/battleAction/message/08	system	source	Game system	battleAction · command.type === 'switch' · !mon.hp	src/core/battle.js:633	b5634a013a4b3f513542a8c19a26af0fc0ef973ba233ab8861878d7a4166e912
-emit/core/battle/battleAction/message/09	system	source	Game system	battleAction · command.type === 'switch' · index === b.active	src/core/battle.js:634	9100c9864d6dee7e9c256731b2c06b9ea720d0d8301ab1547bb5950f7f8cb933
-emit/core/battle/battleAction/message/10	system	source	Game system	battleAction · command.type !== 'move'	src/core/battle.js:644	2470f6db79ec6491c3d87fce293da203fe0657007d92cb9c93575d4e483a168b
-emit/core/battle/battleAction/message/11	system	source	Game system	battleAction · !Number.isInteger(index) || !hero.moves[index]	src/core/battle.js:647	24a4488dc1cb583bb061df221279e8545afb7b53af9656811ae18375a3244725
-emit/core/battle/battleAction/message/12	system	source	Game system	battleAction · !slot && hero.moves.some(available)	src/core/battle.js:650	3fd5a00513efa0aa52be8fab9d3c51b0ac331317b48358d30506c8805cb69fbd
-emit/core/battle/battleAction/outcome/01N	system	source	Battle narrator	battleAction · command.type === 'run' · not sleeper	src/core/battle.js:578	9078d554cad74c24b1558362eb9484823f70ece6f24addb1e8bc5d24becfe7af
-emit/core/battle/battleAction/outcome/01Y	system	source	Battle narrator	battleAction · command.type === 'run' · sleeper	src/core/battle.js:578	e18cf6a1126c4c35f0654d90149c809f0c3f98a32c1d78c37e0249ee8f95fdf6
-emit/core/battle/battleAction/report/01	system	source	Battle narrator	battleAction · command.type === 'ball' · b.opponentId === ghostId	src/core/battle.js:588	23fd6f297ab1337c451fadb598d699fd0c9211bbe1e08195125158bdda9c2ceb
-emit/core/battle/battleAction/report/02N	system	source	Battle narrator	battleAction · command.type === 'ball' · roll < chance · not where === 'box'	src/core/battle.js:608	f781105d974cf00d4b6d621074e0944be6d66b3b91638bd792ad593eeda29d8d
-emit/core/battle/battleAction/report/02Y	system	source	Battle narrator	battleAction · command.type === 'ball' · roll < chance · where === 'box'	src/core/battle.js:607	a6cdb878eda71dc4e0204fc76c64702ceae2984343cca91df30cedbfe5646fb5
-emit/core/battle/battleAction/report/03	system	source	Battle narrator	battleAction · command.type === 'ball'	src/core/battle.js:618	edc978a4128e1c8406157ecd70cd719685860ccf172a93bcf908319fdacd07d2
-emit/core/battle/battleAction/report/04	system	source	Battle narrator	battleAction · command.type === 'potion'	src/core/battle.js:626	98cd7b1c4e561b95f736f0411349ef2e86e17caf12d48ddd5e2d64c60fb78220
-emit/core/battle/battleAction/report/05	system	source	Battle narrator	battleAction · command.type === 'switch'	src/core/battle.js:641	473b05e6f0644b98c1cfdcdc90f4f8ccbe7a006e832e117b7bda2b0338edbb18
-emit/core/battle/encounter/message/01	system	source	Game system	encounter · state.battle	src/core/battle.js:149	375dbf1f9471a891d565551332507cb0d522db63a8e0940664a55b4468eb7bb8
-emit/core/battle/encounter/message/02	system	source	Game system	encounter · palletPending(state.flags)	src/core/battle.js:150	50d7d2c0179e9369d7904d7a0b2f9231c59ff4abdcd1b1452c908459a6c198b6
-emit/core/battle/encounter/message/03	system	source	Game system	encounter · !Object.hasOwn(BIOMES, biome)	src/core/battle.js:152	9265be35ba0f6e57168c80ce209d0771d1804d65887cfcc701b9051fd5dc71ca
-emit/core/battle/outcome/message/01	system	source	Game system	outcome	src/core/battle.js:542	42179b3a9082c76ec7e11c74614e06fdaf0ad41e26308e59732d1fe5bb895879
-emit/core/battle/performMove/battle-change/01NN	system	source	Battle narrator	performMove · move.effect · not effect === 'transform' · effect.includes(':') · not old === stages[stat] · not Number(num) > 0	src/core/battle.js:314	e0bf1217375ff9d361636b6131296ebb2c8098b8ee90eb0cf0c0cb874e1f3660
-emit/core/battle/performMove/battle-change/01NY	system	source	Battle narrator	performMove · move.effect · not effect === 'transform' · effect.includes(':') · not old === stages[stat] · Number(num) > 0	src/core/battle.js:313	37a85f0c68cfdd93f678730c6054bc2223b6e174e84c455807d471b5aa24e2c4
-emit/core/battle/performMove/battle-change/01Y	system	source	Battle narrator	performMove · move.effect · not effect === 'transform' · effect.includes(':') · old === stages[stat]	src/core/battle.js:311	c68fc4fa729570f6b0642f1ff642d99d725844117e907cc739d7858845dcd642
-emit/core/battle/performMove/battle-label/01	system	source	Battle narrator	performMove	src/core/battle.js:285	9456d1ec7aade4d94fb77c1b59b4fd55d565fbb61c105e1753f2e33f6a209a4e
-emit/core/battle/performMove/battle-phrase/01	system	source	Battle narrator	performMove · move.effect · not effect === 'transform' · not effect.includes(':') · not effect === 'heal' · not target.status || statusImmune(effect, move, target)	src/core/battle.js:328	d4702bdc37e0796b68e749abe0ff7a4b55db49399892bf2766ca652f02acdca9
-emit/core/battle/performMove/report/01	system	source	Battle narrator	performMove · actor.status === 'sleep' · actor.sleepTurns === 0	src/core/battle.js:272	c4ed8edc54b6699992e4c6e1a61b0180e2163d69f9591c5ed3f1571b381bbd2e
-emit/core/battle/performMove/report/02	system	source	Battle narrator	performMove · actor.status === 'sleep' · not actor.sleepTurns === 0	src/core/battle.js:275	067a2bc7537f9d53890955a07b4247c5bf1b8e79e63860e45520fb82587fd1de
-emit/core/battle/performMove/report/03	system	source	Battle narrator	performMove · actor.status === 'paralysis' && unit(rng) < 0.18	src/core/battle.js:281	3ab0eed5ee425f1aa8cec36ecca051d13581596df6b7ba690f6b0fcae21abc4b
-emit/core/battle/performMove/report/04	system	source	Battle narrator	performMove · move.accuracy < 100 && unit(rng) * 100 >= move.accuracy	src/core/battle.js:288	73052bffb1f724f429069e091d9e425a942b366d675bcf01a20474b919046175
-emit/core/battle/performMove/report/05	system	source	Battle narrator	performMove · move.effect · effect === 'transform' · actor.form || target.form || target.species === 'Ditto'	src/core/battle.js:296	7199185269677cd8fad264862d086994fe46fc99a30944991128b7d1d6694873
-emit/core/battle/performMove/report/06	system	source	Battle narrator	performMove · move.effect · effect === 'transform' · not actor.form || target.form || target.species === 'Ditto'	src/core/battle.js:301	4f7c7133dd69e6e51d536efba161b759211a74f8f872aa5f38789780bd5348a7
-emit/core/battle/performMove/report/07	system	source	Battle narrator	performMove · move.effect · not effect === 'transform' · effect.includes(':')	src/core/battle.js:316	12ea12eace7d655f471ce55e34f89b1b77a3d9d05a445ca82877dd2235beaa51
-emit/core/battle/performMove/report/08	system	source	Battle narrator	performMove · move.effect · not effect === 'transform' · not effect.includes(':') · effect === 'heal'	src/core/battle.js:321	be33cc88d2763db034dc494f74894579c4a86c42f11b36b763c7d065edaf40a9
-emit/core/battle/performMove/report/09	system	source	Battle narrator	performMove · move.effect · not effect === 'transform' · not effect.includes(':') · not effect === 'heal' · target.status || statusImmune(effect, move, target)	src/core/battle.js:324	0db9b79f93c0ef893edb36247b9ba8533bd4bfb7aa4367e7b4846fc2d3a2880b
-emit/core/battle/performMove/report/10	system	source	Battle narrator	performMove · move.effect · not effect === 'transform' · not effect.includes(':') · not effect === 'heal' · not target.status || statusImmune(effect, move, target)	src/core/battle.js:334	c9f2a50f063a461d282d76af9d83c5097e579e566d4b4d3bc7302097c4b5034c
-emit/core/battle/performMove/report/11	system	source	Battle narrator	performMove · !mult	src/core/battle.js:341	cb016dfb672b0a85e2611c227bb3333003cf49761a899402f6b2faca81ee5415
-emit/core/battle/performMove/report/12NN	system	source	Battle narrator	performMove · not !move.fixed && mult > 1 · not !move.fixed && mult < 1	src/core/battle.js:356	b2b20a52bd82afa44517a4a98ffdc3a11f65220ad996baa87ef77cb48804470d
-emit/core/battle/performMove/report/12NY	system	source	Battle narrator	performMove · not !move.fixed && mult > 1 · !move.fixed && mult < 1	src/core/battle.js:355	11732d5f2ee2bbedc0114d0f6df7f4c1667714c56a8c3dd05223b24cde639642
-emit/core/battle/performMove/report/12Y	system	source	Battle narrator	performMove · !move.fixed && mult > 1	src/core/battle.js:353	1f1c981dc35f2ae82468e5e976795d9363adc7b7248866f132e3aaa05742b9ec
-emit/core/battle/performMove/report/13	system	source	Battle narrator	performMove · move.drain · healed	src/core/battle.js:363	ff38b70a93ff24ae22c3c5f9cf4d8d767fd26ff48440980c0aefbae0ca699e50
-emit/core/battle/performMove/report/14	system	source	Battle narrator	performMove · move.recoil	src/core/battle.js:370	2e6c145d42e6e4bd933f3cee5c9b0a228d11be8dd8b9bbc6def99df504a98b5a
-emit/core/battle/residual/report/01	system	source	Battle narrator	residual · mon.hp && mon.status === 'poison'	src/core/battle.js:516	74da667dbdd1fc31e03bc3ed6361087293d8b2aafb3326490a2075034bc38eb7
-emit/core/battle/settle/report/01	system	source	Battle narrator	settle · playerDown	src/core/battle.js:465	5153afb604adbe1df961a679213c9595ac40bbc884298d6063051b27ef4a1ec9
-emit/core/battle/settle/report/02	system	source	Battle narrator	settle · enemyDown	src/core/battle.js:471	79d0d9d2960c3e8f58daed8e4c9fb264ea7a2f4db6a54ed3f54585aac6205b7b
-emit/core/battle/settle/report/03	system	source	Battle narrator	settle · next < 0 · departure	src/core/battle.js:478	a70712f49d7d1d9cc551fcf45ff89adb1906d511957a67932f591ba273266695
-emit/core/battle/settle/report/04	system	source	Battle narrator	settle · next < 0	src/core/battle.js:480	05fde91c459719db11256cca561e6efe2e250396ac25e91a97e78ff7d539efa1
-emit/core/battle/settle/report/05	system	source	Battle narrator	settle · playerDown	src/core/battle.js:492	8157a3dc50d01739126e82849930ed5cffda3480c6d04b10bc222503366e66c9
-emit/core/battle/settle/report/06	system	source	Battle narrator	settle · enemyDown	src/core/battle.js:501	49eb248d830cdc687bbb084ebf8b3795079bcfa14f02658079ad040c84499a7f
-emit/core/battle/startBattle/battle-text/01N	system	source	Battle narrator	startBattle · not trainer	src/core/battle.js:92	2bff79867257da48f53f62eee2c680d360fc66918cb18a89eaffc1e1be3c7efa
-emit/core/battle/startBattle/battle-text/01Y	system	source	Battle narrator	startBattle · trainer	src/core/battle.js:86	bbe4197a8e2f6048e3312978c6c2ec26d63a7e3620de4ecea9ece6040ec8c8c6
-emit/core/battle/startBattle/message/01	system	source	Game system	startBattle · state.battle	src/core/battle.js:78	ead2c7bd8e076c1e36c18159ca69da8305b457df2f3a5d32b8029c73ff7ee979
-emit/core/battle/startBattle/message/02	system	source	Game system	startBattle · palletPending(state.flags) && !(opponentId === 'blue' && state.flags.pallet === 'duel')	src/core/battle.js:80	19cb88d5b0402add545c22b251ff4aacc0c02e857d7746f57dce1f1107c041e9
-emit/core/battle/startBattle/message/03	system	source	Game system	startBattle · active < 0	src/core/battle.js:82	05fde91c459719db11256cca561e6efe2e250396ac25e91a97e78ff7d539efa1
-emit/core/battle/startBattle/message/04	system	source	Game system	startBattle	src/core/battle.js:110	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
-emit/core/battle/startLegendary/composed/01	system	source	Battle narrator	startLegendary · r.started	src/core/battle.js:136	2ced4f64be3d685aa6bb4b86e17ae03f2dabf3aa68ddf66f237c4ebce6f9692d
-emit/core/battle/startLegendary/message/01	system	source	Game system	startLegendary · state.battle	src/core/battle.js:125	a05392f9963a883d1ccd01e37b61714b28932cf10d7abd229b7d6e59bbad52fa
-emit/core/battle/startLegendary/message/02	system	source	Game system	startLegendary · state.flags[site.flag] || state.dex.caught.includes(site.species)	src/core/battle.js:127	0ddb3c83496154fe38ec2259dae2cf962cf9a885612b8686bf2254d1f8a72c9a
-emit/core/battle/startLegendary/message/03N	system	source	Game system	startLegendary · !legendaryUnlocked(state, site) · not site.requires === 'champion'	src/core/battle.js:132	dcf263f9fb71fb18372263a07893e5d07b88a9579047dc04fe37a78d9a2da20a
-emit/core/battle/startLegendary/message/03Y	system	source	Game system	startLegendary · !legendaryUnlocked(state, site) · site.requires === 'champion'	src/core/battle.js:131	94af61def301ffc4ba07b51b9b3e1c346396821ae4a7bf4609d96db27ceef23a
-emit/core/battle/startTrainer/message/01	system	source	Game system	startTrainer · blocked	src/core/battle.js:114	6973dddd3ef9cb6a2932702f31777faad9c9bf3124d147a84f31aadb6d139546
-emit/core/battle/startTrainer/message/02	system	source	Game system	startTrainer · not t	src/core/battle.js:122	851b6ae131522ff49cccf9c02eaf32b46fd6e342d88d92471fe3570382c1542e
-emit/core/battle/victory/report/01	system	source	Battle narrator	victory · b.trainer	src/core/battle.js:397	81d5c970cf8198e6b6af991f1e8b01d7519c6889fa1f3ed8c50307983e29871a
-emit/core/battle/victory/report/02	system	source	Battle narrator	victory · b.trainer · departure	src/core/battle.js:399	a70712f49d7d1d9cc551fcf45ff89adb1906d511957a67932f591ba273266695
-emit/core/battle/victory/report/03	system	source	Battle narrator	victory · b.trainer · t.badge && !state.badges.includes(t.badge)	src/core/battle.js:402	79fde2d32a2c6c7ca4b778b02ac4b153d3df67985299ffadb494b77d28bf4eb7
-emit/core/battle/victory/report/04N	system	source	Battle narrator	victory · b.trainer · t.badge && !state.badges.includes(t.badge) · not next	src/core/battle.js:405	6f5416951e198a246dcc19377063c6fac44b148ea2c6074e442ca5c7cde667ec
-emit/core/battle/victory/report/04Y	system	source	Battle narrator	victory · b.trainer · t.badge && !state.badges.includes(t.badge) · next	src/core/battle.js:405	a666d4a336f417b52426dc328d241c38b344b562379bb215c439fc64c4b2cebe
-emit/core/battle/victory/report/05N	system	source	Battle narrator	victory · b.trainer · t.challenger && !state.beaten.includes(t.id) · t.gift · not where === 'box'	src/core/battle.js:418	6928febaf4779990ac7783f58f222ae466432e0c9e8a600c1d1814f098729069
-emit/core/battle/victory/report/05Y	system	source	Battle narrator	victory · b.trainer · t.challenger && !state.beaten.includes(t.id) · t.gift · where === 'box'	src/core/battle.js:417	8554c23abf1bc3d41dec657b01d759e433b1621d8cf73311bf7183002ddd0c61
-emit/core/battle/victory/report/06	system	source	Battle narrator	victory · b.trainer · t.id === rocketId	src/core/battle.js:422	145a9697995bb4d899dab8829b10af316ae8c27c50c288ffc55bcd3c29582998
-emit/core/battle/victory/report/07	system	source	Battle narrator	victory · b.trainer · step >= 0 · step === LEAGUE.length - 1	src/core/battle.js:429	6102146d2fb1e0fdd6b509bdc022f760d833b4c04656389ff4b978b88b460cdd
-emit/core/battle/victory/report/08	system	source	Battle narrator	victory · b.trainer · step >= 0 · not step === LEAGUE.length - 1	src/core/battle.js:431	bd69ad19a5544328fd692cc3633d888dca0bb2d16a7d5b1625f7bd9f368f14d3
-emit/core/battle/victory/report/09	system	source	Battle narrator	victory · not b.trainer · state.flags.dex	src/core/battle.js:437	b1ec06a045c4fb936aea8d87d2ef06917b91cedacb98d3cca9e2c62f4988dfbd
-emit/core/battle/victory/report/10	system	source	Battle narrator	victory · not b.trainer · b.opponentId === ghostId	src/core/battle.js:441	bad483789415550c79fc553bdc19b3430f529b75c82edf263af6a8dbba2c38ae
-emit/core/battle/victory/report/11	system	source	Battle narrator	victory · not b.trainer · sleeper	src/core/battle.js:446	c0ddaf954cd61a41b72e31938a84fe60af466ac5bd9aa50517a09c2a8bee2f5d
-emit/core/battle/victory/report/12	system	source	Battle narrator	victory · not b.trainer · site	src/core/battle.js:451	c7d9f9ca5174888f8ef10ba23aee5b55efc4bf23410647179be3a4f30369f5e0
+emit/core/battle/afflict/report/01	system	source	Battle narrator	afflict	src/core/battle.js:461	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/core/battle/awardXp/report/01	system	source	Battle narrator	awardXp · i === b.active	src/core/battle.js:1054	eff5b0be6c27b5a95ee8d3a21cefdd84a14d9495e4d0faeb9e6632e1c253645f
+emit/core/battle/battleAction/message/01	system	source	Game system	battleAction · !b	src/core/battle.js:1231	ae12695ab1717e5bc599c2fe3b534fad3584abb5234244612117d0ed855a64c3
+emit/core/battle/battleAction/message/02	system	source	Game system	battleAction · !command || typeof command !== 'object'	src/core/battle.js:1232	966cd22b93241931b4b120261815186901944dbbccc2943a71bb0bc55983f9fa
+emit/core/battle/battleAction/message/03	system	source	Game system	battleAction · command.type === 'run' · b.trainer	src/core/battle.js:1277	d9f76b89b140ce22d997feb1487d31577df0e561593740af729608a550ec7fa7
+emit/core/battle/battleAction/message/04	system	source	Game system	battleAction · command.type === 'ball' · b.trainer	src/core/battle.js:1282	1df14cedb0ae50b94c47cbfc72fd1f64f5258338f28e4b9e52a98f4c019838e7
+emit/core/battle/battleAction/message/05	system	source	Game system	battleAction · command.type === 'ball' · !state.flags.dex	src/core/battle.js:1284	8561f32121b5f9b4b1c2635c328adf8c016208d16866dfb4c36c1719e3eba00d
+emit/core/battle/battleAction/message/06	system	source	Game system	battleAction · command.type === 'ball' · state.bag.balls < 1	src/core/battle.js:1285	97a8fc76fcea30896d3f02f1e466de56ad51fb98a133857aace2689b7f367600
+emit/core/battle/battleAction/message/07	system	source	Game system	battleAction · command.type === 'switch' · !mon	src/core/battle.js:1329	ea8351f015155410d39b2aca8af8e840ea4ee4cea9cdf87732cb0b6a9bd02b90
+emit/core/battle/battleAction/message/08	system	source	Game system	battleAction · command.type === 'switch' · !mon.hp	src/core/battle.js:1330	b5634a013a4b3f513542a8c19a26af0fc0ef973ba233ab8861878d7a4166e912
+emit/core/battle/battleAction/message/09	system	source	Game system	battleAction · command.type === 'switch' · index === b.active	src/core/battle.js:1331	9100c9864d6dee7e9c256731b2c06b9ea720d0d8301ab1547bb5950f7f8cb933
+emit/core/battle/battleAction/message/10	system	source	Game system	battleAction · command.type !== 'move'	src/core/battle.js:1343	2470f6db79ec6491c3d87fce293da203fe0657007d92cb9c93575d4e483a168b
+emit/core/battle/battleAction/message/11	system	source	Game system	battleAction · !locked · !Number.isInteger(index) || !hero.moves[index]	src/core/battle.js:1348	24a4488dc1cb583bb061df221279e8545afb7b53af9656811ae18375a3244725
+emit/core/battle/battleAction/message/12	system	source	Game system	battleAction · !locked · usableSlots(hero, b.playerVol).length · !slot.pp	src/core/battle.js:1352	3fd5a00513efa0aa52be8fab9d3c51b0ac331317b48358d30506c8805cb69fbd
+emit/core/battle/battleAction/message/13	system	source	Game system	battleAction · !locked · usableSlots(hero, b.playerVol).length · slot.name === b.playerVol.disabled	src/core/battle.js:1354	b55e20490c049d6fd5418e4a9267c0835f9b3b1c4d59530cdfa52528c0e16836
+emit/core/battle/battleAction/outcome/01N	system	source	Battle narrator	battleAction · command.type === 'run' · not sleeper	src/core/battle.js:1279	9078d554cad74c24b1558362eb9484823f70ece6f24addb1e8bc5d24becfe7af
+emit/core/battle/battleAction/outcome/01Y	system	source	Battle narrator	battleAction · command.type === 'run' · sleeper	src/core/battle.js:1279	e18cf6a1126c4c35f0654d90149c809f0c3f98a32c1d78c37e0249ee8f95fdf6
+emit/core/battle/battleAction/report/01	system	source	Battle narrator	battleAction · command.type === 'ball' · b.opponentId === ghostId	src/core/battle.js:1289	23fd6f297ab1337c451fadb598d699fd0c9211bbe1e08195125158bdda9c2ceb
+emit/core/battle/battleAction/report/02N	system	source	Battle narrator	battleAction · command.type === 'ball' · roll < chance · not where === 'box'	src/core/battle.js:1305	f781105d974cf00d4b6d621074e0944be6d66b3b91638bd792ad593eeda29d8d
+emit/core/battle/battleAction/report/02Y	system	source	Battle narrator	battleAction · command.type === 'ball' · roll < chance · where === 'box'	src/core/battle.js:1304	a6cdb878eda71dc4e0204fc76c64702ceae2984343cca91df30cedbfe5646fb5
+emit/core/battle/battleAction/report/03	system	source	Battle narrator	battleAction · command.type === 'ball'	src/core/battle.js:1315	edc978a4128e1c8406157ecd70cd719685860ccf172a93bcf908319fdacd07d2
+emit/core/battle/battleAction/report/04	system	source	Battle narrator	battleAction · command.type === 'potion'	src/core/battle.js:1323	98cd7b1c4e561b95f736f0411349ef2e86e17caf12d48ddd5e2d64c60fb78220
+emit/core/battle/battleAction/report/05	system	source	Battle narrator	battleAction · command.type === 'switch'	src/core/battle.js:1340	473b05e6f0644b98c1cfdcdc90f4f8ccbe7a006e832e117b7bda2b0338edbb18
+emit/core/battle/encounter/message/01	system	source	Game system	encounter · state.battle	src/core/battle.js:231	375dbf1f9471a891d565551332507cb0d522db63a8e0940664a55b4468eb7bb8
+emit/core/battle/encounter/message/02	system	source	Game system	encounter · palletPending(state.flags)	src/core/battle.js:232	50d7d2c0179e9369d7904d7a0b2f9231c59ff4abdcd1b1452c908459a6c198b6
+emit/core/battle/encounter/message/03	system	source	Game system	encounter · !Object.hasOwn(BIOMES, biome)	src/core/battle.js:234	9265be35ba0f6e57168c80ce209d0771d1804d65887cfcc701b9051fd5dc71ca
+emit/core/battle/fail/report/01	system	source	Battle narrator	fail	src/core/battle.js:654	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/core/battle/miss/report/01	system	source	Battle narrator	miss	src/core/battle.js:658	73052bffb1f724f429069e091d9e425a942b366d675bcf01a20474b919046175
+emit/core/battle/missed/report/01	system	source	Battle narrator	missed	src/core/battle.js:539	73052bffb1f724f429069e091d9e425a942b366d675bcf01a20474b919046175
+emit/core/battle/missed/report/02	system	source	Battle narrator	missed · move.crash	src/core/battle.js:544	6ff080f92f2ad29cdf7fb26d0fc4f3e5a721318801849c9662810b1423f2a3ec
+emit/core/battle/outcome/message/01	system	source	Game system	outcome	src/core/battle.js:1213	42179b3a9082c76ec7e11c74614e06fdaf0ad41e26308e59732d1fe5bb895879
+emit/core/battle/settle/report/01	system	source	Battle narrator	settle · playerDown	src/core/battle.js:1142	5153afb604adbe1df961a679213c9595ac40bbc884298d6063051b27ef4a1ec9
+emit/core/battle/settle/report/02	system	source	Battle narrator	settle · enemyDown	src/core/battle.js:1149	79d0d9d2960c3e8f58daed8e4c9fb264ea7a2f4db6a54ed3f54585aac6205b7b
+emit/core/battle/settle/report/03	system	source	Battle narrator	settle · next < 0 · departure	src/core/battle.js:1156	a70712f49d7d1d9cc551fcf45ff89adb1906d511957a67932f591ba273266695
+emit/core/battle/settle/report/04	system	source	Battle narrator	settle · next < 0	src/core/battle.js:1158	05fde91c459719db11256cca561e6efe2e250396ac25e91a97e78ff7d539efa1
+emit/core/battle/settle/report/05	system	source	Battle narrator	settle · playerDown	src/core/battle.js:1172	8157a3dc50d01739126e82849930ed5cffda3480c6d04b10bc222503366e66c9
+emit/core/battle/settle/report/06	system	source	Battle narrator	settle · enemyDown	src/core/battle.js:1183	49eb248d830cdc687bbb084ebf8b3795079bcfa14f02658079ad040c84499a7f
+emit/core/battle/startBattle/battle-text/01N	system	source	Battle narrator	startBattle · not trainer	src/core/battle.js:125	2bff79867257da48f53f62eee2c680d360fc66918cb18a89eaffc1e1be3c7efa
+emit/core/battle/startBattle/battle-text/01Y	system	source	Battle narrator	startBattle · trainer	src/core/battle.js:119	bbe4197a8e2f6048e3312978c6c2ec26d63a7e3620de4ecea9ece6040ec8c8c6
+emit/core/battle/startBattle/message/01	system	source	Game system	startBattle · state.battle	src/core/battle.js:111	ead2c7bd8e076c1e36c18159ca69da8305b457df2f3a5d32b8029c73ff7ee979
+emit/core/battle/startBattle/message/02	system	source	Game system	startBattle · palletPending(state.flags) && !(opponentId === 'blue' && state.flags.pallet === 'duel')	src/core/battle.js:113	19cb88d5b0402add545c22b251ff4aacc0c02e857d7746f57dce1f1107c041e9
+emit/core/battle/startBattle/message/03	system	source	Game system	startBattle · active < 0	src/core/battle.js:115	05fde91c459719db11256cca561e6efe2e250396ac25e91a97e78ff7d539efa1
+emit/core/battle/startBattle/message/04	system	source	Game system	startBattle	src/core/battle.js:146	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/core/battle/startLegendary/composed/01	system	source	Battle narrator	startLegendary · r.started	src/core/battle.js:172	2ced4f64be3d685aa6bb4b86e17ae03f2dabf3aa68ddf66f237c4ebce6f9692d
+emit/core/battle/startLegendary/message/01	system	source	Game system	startLegendary · state.battle	src/core/battle.js:161	a05392f9963a883d1ccd01e37b61714b28932cf10d7abd229b7d6e59bbad52fa
+emit/core/battle/startLegendary/message/02	system	source	Game system	startLegendary · state.flags[site.flag] || state.dex.caught.includes(site.species)	src/core/battle.js:163	0ddb3c83496154fe38ec2259dae2cf962cf9a885612b8686bf2254d1f8a72c9a
+emit/core/battle/startLegendary/message/03N	system	source	Game system	startLegendary · !legendaryUnlocked(state, site) · not site.requires === 'champion'	src/core/battle.js:168	dcf263f9fb71fb18372263a07893e5d07b88a9579047dc04fe37a78d9a2da20a
+emit/core/battle/startLegendary/message/03Y	system	source	Game system	startLegendary · !legendaryUnlocked(state, site) · site.requires === 'champion'	src/core/battle.js:167	94af61def301ffc4ba07b51b9b3e1c346396821ae4a7bf4609d96db27ceef23a
+emit/core/battle/startTrainer/message/01	system	source	Game system	startTrainer · blocked	src/core/battle.js:150	6973dddd3ef9cb6a2932702f31777faad9c9bf3124d147a84f31aadb6d139546
+emit/core/battle/startTrainer/message/02	system	source	Game system	startTrainer · not t	src/core/battle.js:158	851b6ae131522ff49cccf9c02eaf32b46fd6e342d88d92471fe3570382c1542e
+emit/core/battle/strike/report/01	system	source	Battle narrator	strike · move.charge && !second	src/core/battle.js:529	1a93228d2c320fa9c5a71d7f81abf82a46f3bdc5f7de990bfb10aa9a76477bdb
+emit/core/battle/strike/report/02	system	source	Battle narrator	strike · move.dream && target.status !== 'sleep'	src/core/battle.js:534	72e1ac5d17a669c904ccd623a45a544d26ec6694636ee82224987280ac8420a8
+emit/core/battle/strike/report/03	system	source	Battle narrator	strike · !mult	src/core/battle.js:553	cb016dfb672b0a85e2611c227bb3333003cf49761a899402f6b2faca81ee5415
+emit/core/battle/strike/report/04	system	source	Battle narrator	strike	src/core/battle.js:588	fad94c7100a8c095b6fbcdc88c49f8ee1686b7a2c506c05d551cd85b3291e793
+emit/core/battle/strike/report/05	system	source	Battle narrator	strike · r.broke	src/core/battle.js:589	70585ca01c51ef28431c67f4a6ddd2faca6fe26313ecf4d4af421d02cb1928b0
+emit/core/battle/strike/report/06	system	source	Battle narrator	strike · hits > 1	src/core/battle.js:592	a3051876af62248d70f6d96003d58537d69c393a8f7ecb6084c6b3104c2a48ad
+emit/core/battle/strike/report/07	system	source	Battle narrator	strike · move.payDay	src/core/battle.js:595	7451455206ab68b4812fe89c7fc26358a489435522b615746b3825be22e75a2a
+emit/core/battle/strike/report/08	system	source	Battle narrator	strike · target.hp && !onSub · ovol.lock === 'rage' && (foe.attack ?? 0) < 6	src/core/battle.js:601	8a562fe3fc9b28bdcae66a4cc06d82c4187d3d478ac3dc22a64435a94936a676
+emit/core/battle/strike/report/09	system	source	Battle narrator	strike · target.hp && !onSub · move.type === 'fire' && move.ail === 'burn' && target.status === 'freeze'	src/core/battle.js:605	aab4b4380a9ee23849394fe16640bf76e21064197f3479eccbd3de176ed53b66
+emit/core/battle/strike/report/10	system	source	Battle narrator	strike · target.hp && !onSub · move.lower && (foe[move.lower] ?? 0) > -6 && lucky(rng, move.chance / 100)	src/core/battle.js:621	2cb655f4943ceab88ba1a268def229c87d36046fca4acb3acf3425b1e18b027d
+emit/core/battle/strike/report/11N	system	source	Battle narrator	strike · move.drain && total · healed · not move.dream	src/core/battle.js:636	f7cb8e8405101971549289c3a064e17f30f78fee588e1bb6357baf050bb182b0
+emit/core/battle/strike/report/11Y	system	source	Battle narrator	strike · move.drain && total · healed · move.dream	src/core/battle.js:636	fbd542e48d224e97ace7bab3774cb8006d3946dd7d8a2fb7178856fc5f791dc6
+emit/core/battle/strike/report/12	system	source	Battle narrator	strike · move.recoil && total && actor.hp	src/core/battle.js:643	2e6c145d42e6e4bd933f3cee5c9b0a228d11be8dd8b9bbc6def99df504a98b5a
+emit/core/battle/stuck/report/01	system	source	Battle narrator	stuck	src/core/battle.js:900	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/core/battle/takeTurn/report/01	system	source	Battle narrator	takeTurn · actor.status === 'sleep' · !actor.sleepTurns	src/core/battle.js:908	0c8ae4d1e91ea5136a9059760e61ee28623b04d85a11112daebed2ca628aac6e
+emit/core/battle/takeTurn/report/02	system	source	Battle narrator	takeTurn · vol.disabled && --vol.disabledTurns <= 0	src/core/battle.js:927	6d8cfcf8cc0b881bb672275fa170e5089888cfd0678456718e5ba7e6e71d29a6
+emit/core/battle/takeTurn/report/03	system	source	Battle narrator	takeTurn · vol.confused · !vol.confused	src/core/battle.js:933	0b57aad89588ec2539ebe6144a769b44aa6fece859e555c370d54cbba10c44e3
+emit/core/battle/takeTurn/report/04	system	source	Battle narrator	takeTurn · vol.confused · not !vol.confused	src/core/battle.js:936	8c240b158ac86e459c6525b9b1aeb61c9bfaf10f0bb0e4484ae9c795a021b86f
+emit/core/battle/takeTurn/report/05	system	source	Battle narrator	takeTurn · vol.confused · not !vol.confused · chance(rng, CONFUSION_SELF_HIT)	src/core/battle.js:942	cc6291758ad8619ac9a88b0671d5fb391a66f779ef6f858577a22770d8d6c5c8
+emit/core/battle/takeTurn/report/06	system	source	Battle narrator	takeTurn · !forced && slot && slot.name === vol.disabled	src/core/battle.js:950	5f82d4e86f980290e0e492e3312c226b42c9ad77cc1bdf3bd7d79a224cc18219
+emit/core/battle/takeTurn/report/07	system	source	Battle narrator	takeTurn · vol.lock === 'bide' · --vol.lockTurns > 0	src/core/battle.js:962	a0a73ecae40f9e4587532a2e2308d57e90cbd74e28b971266f0cc9e781a0b636
+emit/core/battle/takeTurn/report/08	system	source	Battle narrator	takeTurn · vol.lock === 'bide' · !stored	src/core/battle.js:969	5a1d9248a75428bf6a486cc811c528cf12039c064acb0e53b074a0bce5f74db6
+emit/core/battle/takeTurn/report/09N	system	source	Battle narrator	takeTurn · vol.lock === 'bide' · not r.sub	src/core/battle.js:977	40fd73cec4df5e3509504cc53994270668db4c58825e481b056a7f4962083026
+emit/core/battle/takeTurn/report/09Y	system	source	Battle narrator	takeTurn · vol.lock === 'bide' · r.sub	src/core/battle.js:976	328322bce0d235b85bffd0f74539307303f6bc84da2b0d8562a3c61be958a1a3
+emit/core/battle/takeTurn/report/10	system	source	Battle narrator	takeTurn · vol.lock === 'bide' · r.broke	src/core/battle.js:979	c16ad5dd581f50f8327f7f41f42d7b0fb48a86fbfbd29420f9811e85317f867b
+emit/core/battle/takeTurn/report/11N	system	source	Battle narrator	takeTurn · vol.lock === 'trap' · not r.sub	src/core/battle.js:995	7de9700b8a261d3f9cfecf07d2432c40c2316c2b60e0949e314a7bd7291fede0
+emit/core/battle/takeTurn/report/11Y	system	source	Battle narrator	takeTurn · vol.lock === 'trap' · r.sub	src/core/battle.js:995	7e2977363122943b9235af17889f0d7e6949e886f0063ad3d6b5c6117bd6349d
+emit/core/battle/takeTurn/report/12	system	source	Battle narrator	takeTurn · vol.lock === 'trap' · r.broke	src/core/battle.js:996	c16ad5dd581f50f8327f7f41f42d7b0fb48a86fbfbd29420f9811e85317f867b
+emit/core/battle/takeTurn/report/13	system	source	Battle narrator	takeTurn · vol.lock === 'thrash' · --vol.lockTurns <= 0 && vol.lock === 'thrash' · actor.hp && !vol.confused	src/core/battle.js:1008	4a3c6f2516b6d78fc5c0e0fa8be6dc2cd3cabab09496d79f71ddffb5d43843f4
+emit/core/battle/technique/report/01	system	source	Battle narrator	technique · case status · target.status || statusImmune(move.status, move, target) || (poison && ovol.substitute)	src/core/battle.js:672	0db9b79f93c0ef893edb36247b9ba8533bd4bfb7aa4367e7b4846fc2d3a2880b
+emit/core/battle/technique/report/02	system	source	Battle narrator	technique · case status	src/core/battle.js:683	dd3f67e48a05dba468e3a56500911787a2b7df90473f227cf490baae336139f9
+emit/core/battle/technique/report/03	system	source	Battle narrator	technique · case confuse	src/core/battle.js:697	19fc23c519da867da116937ea0b3559f3c0878baaec1d5e93728dc2e85927758
+emit/core/battle/technique/report/04N	system	source	Battle narrator	technique · case leave · not self	src/core/battle.js:713	4120c08f4b92ca42efd60ba3c2c57a5e7ff63855656ece6e9f512026f9a95300
+emit/core/battle/technique/report/04Y	system	source	Battle narrator	technique · case leave · self	src/core/battle.js:713	5a873b03625bb42c6742a4d5464bfe0ce7b54a1a255e90cd87a4a70e3d248e33
+emit/core/battle/technique/report/05	system	source	Battle narrator	technique · case disable	src/core/battle.js:724	75f7d422a683fc488a3d6f4b393d6adb1a54e82aec998e53d7b2562d9bfa6966
+emit/core/battle/technique/report/06	system	source	Battle narrator	technique · case guard	src/core/battle.js:731	e35e243dbc66809902ea28d473fc4802e9dfe0b532ba99293922ccb0313ac6bc
+emit/core/battle/technique/report/07	system	source	Battle narrator	technique · case seed · target.types.includes('grass')	src/core/battle.js:737	cb016dfb672b0a85e2611c227bb3333003cf49761a899402f6b2faca81ee5415
+emit/core/battle/technique/report/08	system	source	Battle narrator	technique · case seed	src/core/battle.js:744	30581f6e459d43fd73bcdbaa9ddd37232572a7b8b662408d88e24cb2ad898fee
+emit/core/battle/technique/report/09	system	source	Battle narrator	technique · case mimic	src/core/battle.js:756	a927dd759ac663ba5458d23f3c630d6903437f1cba09b77ba19c67c15ed8b51f
+emit/core/battle/technique/report/10	system	source	Battle narrator	technique · case heal · actor.hp >= actor.maxHp	src/core/battle.js:762	72e1ac5d17a669c904ccd623a45a544d26ec6694636ee82224987280ac8420a8
+emit/core/battle/technique/report/11N	system	source	Battle narrator	technique · case heal · not move.rest	src/core/battle.js:774	a14891c929189358828bec55d0947dc828b9aa855c813e4b8939163e1497fa6e
+emit/core/battle/technique/report/11Y	system	source	Battle narrator	technique · case heal · move.rest	src/core/battle.js:774	2b1148f461aa9500a8613ab253cc6c54880b09122199ddc6fa0037100f8c058a
+emit/core/battle/technique/report/12	system	source	Battle narrator	technique · case haze	src/core/battle.js:792	ac903d67feef65f257f41520d203717dac845323f316138cbf1297f7662f0285
+emit/core/battle/technique/report/13	system	source	Battle narrator	technique · case bide	src/core/battle.js:801	c462c407f4493d7cf84c4187361c15de2a92ef2c853cbf92008b6cca280ef2f2
+emit/core/battle/technique/report/14	system	source	Battle narrator	technique · case counter	src/core/battle.js:809	3277577744a5f3c0100a3a12e53b739f8dd39aa9b4033fe3ec0e06d03445553d
+emit/core/battle/technique/report/15	system	source	Battle narrator	technique · case counter · r.broke	src/core/battle.js:810	70585ca01c51ef28431c67f4a6ddd2faca6fe26313ecf4d4af421d02cb1928b0
+emit/core/battle/technique/report/16	system	source	Battle narrator	technique · case metronome	src/core/battle.js:817	a3276cdf3dda2e40d1a39e2f80b0fac3eafeb09127eee90444a2f596362db16c
+emit/core/battle/technique/report/17	system	source	Battle narrator	technique · case mirror	src/core/battle.js:824	f37bd99b1673b431d17118bddbd8ddeed0394e9b6d3379b2e445c798585127f4
+emit/core/battle/technique/report/18	system	source	Battle narrator	technique · case transform · actor.form || target.form || target.species === 'Ditto' || ovol.away	src/core/battle.js:830	7199185269677cd8fad264862d086994fe46fc99a30944991128b7d1d6694873
+emit/core/battle/technique/report/19	system	source	Battle narrator	technique · case transform	src/core/battle.js:837	299e6e5fd91802cb8fda0fb7c8e024edacee16169c0a52fc42dc316025764941
+emit/core/battle/technique/report/20	system	source	Battle narrator	technique · case conversion	src/core/battle.js:845	98b2c7fd193fbbb81a08ee857c47ae02485ed6fe091acf26a2a044a56a977feb
+emit/core/battle/technique/report/21	system	source	Battle narrator	technique · case substitute	src/core/battle.js:855	27e6f9881e9e79f2cdf1b06adea21e6982eaa2f94bf5649c69130cdcbcc763e0
+emit/core/battle/technique/report/22	system	source	Battle narrator	technique · case splash	src/core/battle.js:860	e61961434d91bf58722d326c5f144354e373fb6fa0f7f4b6440a0915e1d6b4a7
+emit/core/battle/victory/report/01	system	source	Battle narrator	victory · b.coins > 0	src/core/battle.js:1067	f1b88c2eac95ca6aa2f373f51ee33115be47dad4c18b032c30c84c4215aec2da
+emit/core/battle/victory/report/02	system	source	Battle narrator	victory · b.trainer	src/core/battle.js:1074	81d5c970cf8198e6b6af991f1e8b01d7519c6889fa1f3ed8c50307983e29871a
+emit/core/battle/victory/report/03	system	source	Battle narrator	victory · b.trainer · departure	src/core/battle.js:1076	a70712f49d7d1d9cc551fcf45ff89adb1906d511957a67932f591ba273266695
+emit/core/battle/victory/report/04	system	source	Battle narrator	victory · b.trainer · t.badge && !state.badges.includes(t.badge)	src/core/battle.js:1079	79fde2d32a2c6c7ca4b778b02ac4b153d3df67985299ffadb494b77d28bf4eb7
+emit/core/battle/victory/report/05N	system	source	Battle narrator	victory · b.trainer · t.badge && !state.badges.includes(t.badge) · not next	src/core/battle.js:1082	6f5416951e198a246dcc19377063c6fac44b148ea2c6074e442ca5c7cde667ec
+emit/core/battle/victory/report/05Y	system	source	Battle narrator	victory · b.trainer · t.badge && !state.badges.includes(t.badge) · next	src/core/battle.js:1082	a666d4a336f417b52426dc328d241c38b344b562379bb215c439fc64c4b2cebe
+emit/core/battle/victory/report/06N	system	source	Battle narrator	victory · b.trainer · t.challenger && !state.beaten.includes(t.id) · t.gift · not where === 'box'	src/core/battle.js:1095	6928febaf4779990ac7783f58f222ae466432e0c9e8a600c1d1814f098729069
+emit/core/battle/victory/report/06Y	system	source	Battle narrator	victory · b.trainer · t.challenger && !state.beaten.includes(t.id) · t.gift · where === 'box'	src/core/battle.js:1094	8554c23abf1bc3d41dec657b01d759e433b1621d8cf73311bf7183002ddd0c61
+emit/core/battle/victory/report/07	system	source	Battle narrator	victory · b.trainer · t.id === rocketId	src/core/battle.js:1099	145a9697995bb4d899dab8829b10af316ae8c27c50c288ffc55bcd3c29582998
+emit/core/battle/victory/report/08	system	source	Battle narrator	victory · b.trainer · step >= 0 · step === LEAGUE.length - 1	src/core/battle.js:1106	6102146d2fb1e0fdd6b509bdc022f760d833b4c04656389ff4b978b88b460cdd
+emit/core/battle/victory/report/09	system	source	Battle narrator	victory · b.trainer · step >= 0 · not step === LEAGUE.length - 1	src/core/battle.js:1108	bd69ad19a5544328fd692cc3633d888dca0bb2d16a7d5b1625f7bd9f368f14d3
+emit/core/battle/victory/report/10	system	source	Battle narrator	victory · not b.trainer · state.flags.dex	src/core/battle.js:1114	b1ec06a045c4fb936aea8d87d2ef06917b91cedacb98d3cca9e2c62f4988dfbd
+emit/core/battle/victory/report/11	system	source	Battle narrator	victory · not b.trainer · b.opponentId === ghostId	src/core/battle.js:1118	bad483789415550c79fc553bdc19b3430f529b75c82edf263af6a8dbba2c38ae
+emit/core/battle/victory/report/12	system	source	Battle narrator	victory · not b.trainer · sleeper	src/core/battle.js:1123	c0ddaf954cd61a41b72e31938a84fe60af466ac5bd9aa50517a09c2a8bee2f5d
+emit/core/battle/victory/report/13	system	source	Battle narrator	victory · not b.trainer · site	src/core/battle.js:1128	c7d9f9ca5174888f8ef10ba23aee5b55efc4bf23410647179be3a4f30369f5e0
+emit/core/battle/wear/report/01N	system	source	Battle narrator	wear · actor.status === 'poison' || actor.status === 'burn' · not actor.status === 'burn'	src/core/battle.js:1027	e6e9561c32e241552f7a360948121dacc88cf2edb12dd299014a0c007c58ffa0
+emit/core/battle/wear/report/01Y	system	source	Battle narrator	wear · actor.status === 'poison' || actor.status === 'burn' · actor.status === 'burn'	src/core/battle.js:1027	9d1407b429cd04d555a02b49691c9872164bc75d224df7e812e45a8ebc5ad5f8
+emit/core/battle/wear/report/02	system	source	Battle narrator	wear · actor.hp && vol.seeded	src/core/battle.js:1034	fb6de0dc32bd776e890499cb55dc72c0daadad6c6c8128db3ac40ee3498af5a4
 emit/core/daycare/boardIssue/return/01	system	source	Day Care keeper	boardIssue · state.battle	src/core/daycare.js:23	02b82392ee16d1cda38e5170ab3d220797bdb02eaedc22219438656f2baa309e
 emit/core/daycare/boardIssue/return/02	system	source	Day Care keeper	boardIssue · state.dayCare	src/core/daycare.js:24	d211670757a1d24f85c48361df01d48c9aa12c52609b43135f65694d45c7a779
 emit/core/daycare/boardIssue/return/03	system	source	Day Care keeper	boardIssue · !mon	src/core/daycare.js:26	4bcc219a6cf3f698de4fa3c0fa810d51d4ed5469c74f0bd1e8e70b95341315f3
@@ -391,33 +432,34 @@ emit/core/game/objective/return/05NN	system	source	Game system	objective · targ
 emit/core/game/objective/return/05NY	system	source	Game system	objective · target === null · not state.dex.caught.length >= total · state.flags.mew	src/core/game.js:144	71cd181ec84cd5e874e23c2e5389d1a681f5533311785ce07563ed0d882e59f3
 emit/core/game/objective/return/05Y	system	source	Game system	objective · target === null · state.dex.caught.length >= total	src/core/game.js:142	c97857990f12f2d9229782450ad23707af152dc4805674fcd60bca3b36e05af4
 emit/core/game/objective/return/06	system	source	Game system	objective	src/core/game.js:148	86e8bbc776bb8e2431a1c6682bc13534f7bfb8474c99628d9fa43b3e52a3528c
-emit/core/state/applyPotion/message/01	system	source	Game system	applyPotion · state.bag.potions <= 0	src/core/state.js:239	e218fa45843cddbcd7b82ed15f8f25f71487bb97f5eb375598dcdc685325374f
-emit/core/state/applyPotion/message/02	system	source	Game system	applyPotion · !mon	src/core/state.js:241	611b6721c3e4bbcaa90ec9a6ad4c710cd9a52b5080c531417014037f69c437c6
-emit/core/state/applyPotion/message/03	system	source	Game system	applyPotion · !mon.hp	src/core/state.js:242	bf7c4bfda6a2b61b24470d0ea3f08df0bc6d365f58f7e0b241b6d97b348c2dec
-emit/core/state/applyPotion/message/04	system	source	Game system	applyPotion · mon.hp >= mon.maxHp	src/core/state.js:244	4c90c5bcf6a79802d94561ac21eacfeae6253a2657e2d2c1a56bc123d0c9071a
-emit/core/state/applyPotion/message/05	system	source	Game system	applyPotion	src/core/state.js:248	b594ddef0c857f16b7c5310e67d7edabd5ac77f94d2c7c56c82bb03f397d09e9
-emit/core/state/blackout/return/01N	system	source	Game system	blackout · not fee	src/core/state.js:172	b1bc5908b40e0ac3f5aca07f847f7f887fdf19023bccb7ee6865ddf473c60828
-emit/core/state/blackout/return/01Y	system	source	Game system	blackout · fee	src/core/state.js:172	5d13dc973f514bcae6d3a63b9e0678efccbb068b2ae74945951457078f34eb57
-emit/core/state/deposit/message/01	system	source	Game system	deposit · state.battle	src/core/state.js:289	aac31f7b15994783c9a154fe9395e587a0fa946a86d8e53dd5b0113b976bf465
-emit/core/state/deposit/message/02	system	source	Game system	deposit · !Number.isInteger(partyIndex) || !state.party[partyIndex]	src/core/state.js:291	4c5d6a2a9f035339b6482778512f581dcc2025551cb9262218d8d2f7207119e1
-emit/core/state/deposit/message/03	system	source	Game system	deposit · !state.party.some((p, i) => i !== partyIndex && p.hp > 0)	src/core/state.js:293	4e53125ff78cf193d23b41b1c700361d80316759ea13e2d0e1d68590a5c02616
-emit/core/state/deposit/message/04	system	source	Game system	deposit	src/core/state.js:296	c9712675e009c7b357be76bef80bab6595fb1b33ba0c53471292eb5d1416dca9
-emit/core/state/grantXp/report/01	system	source	Battle narrator	grantXp · old !== next	src/core/state.js:211	7ec2a5a3c9fac463092edb7d5f391e484eed5a5ba536eb22160f0312b8fee98b
-emit/core/state/grantXp/report/02	system	source	Battle narrator	grantXp · learned.length	src/core/state.js:216	6784265f4bcc71aa704b184085e85d1d7060ac3c330dd5d49c0c6f05b7394cac
-emit/core/state/grantXp/report/03	system	source	Battle narrator	grantXp · leveled	src/core/state.js:226	2ce563787a0208abcabecaca20502fd091ef050e9888995f857e0910eeb9418a
-emit/core/state/swapBox/message/01	system	source	Game system	swapBox · state.battle	src/core/state.js:262	a98e7cd9bdea0a91823c6e790f7cff293129b0d7d34f9daa95f0b4a7f8f2adc3
-emit/core/state/swapBox/message/02	system	source	Game system	swapBox · !Number.isInteger(boxIndex) || !state.box[boxIndex]	src/core/state.js:264	bf169c6acc4dbc33a3103f4b0bf09797f8ac930ea2b44d4d54917262709f7aad
-emit/core/state/swapBox/message/03	system	source	Game system	swapBox · partyIndex !== -1 && (!Number.isInteger(partyIndex) || !state.party[partyIndex])	src/core/state.js:266	723b3cc4066d817e1f4bc27657035e7918e7e3a2c4d43d812d8a7426658e6907
-emit/core/state/swapBox/message/04	system	source	Game system	swapBox · partyIndex === -1 · state.party.length >= PARTY_LIMIT	src/core/state.js:270	a0c7b2586e2873c0ba61a1fc6ceef3fdb1ab4c8394e0929c1e191a0a60885907
-emit/core/state/swapBox/message/05	system	source	Game system	swapBox · partyIndex === -1	src/core/state.js:272	4db14246c6d65447dd385fe71bb42ee146fd4fc004c22c2dd80824b09c1cd4f7
-emit/core/state/swapBox/message/06	system	source	Game system	swapBox · !incoming.hp && !state.party.some((p, i) => i !== partyIndex && p.hp > 0)	src/core/state.js:278	ce0872dfc7401a26e500d5fc80c7854a7b5428601dfa24f951b9d54d55921e41
-emit/core/state/swapBox/message/07	system	source	Game system	swapBox	src/core/state.js:281	c051686f9dbfad2954bc0e10f08847583d4a722becf1be11ddd206fe3a1201b2
-emit/core/state/switchLead/message/01	system	source	Game system	switchLead · state.battle	src/core/state.js:229	a2dc935b1f709b3d831f7bb96b7663d1823cb69393512097624afeb2c4d3759e
-emit/core/state/switchLead/message/02	system	source	Game system	switchLead · !mon	src/core/state.js:231	e466ebf6b888cc37f6504ecdffbc6cc76978172ec2232331e3cdf2cbb9fb942a
-emit/core/state/switchLead/message/03	system	source	Game system	switchLead · !mon.hp	src/core/state.js:233	53588d2be47184de9cbd1cbee392955e03153e25638f8e0f9d0e30bfd4eedc58
-emit/core/state/switchLead/message/04	system	source	Game system	switchLead · index === 0	src/core/state.js:234	b706282473b498bb8459d0634ef63834dcf8b4d73a940cee4bb87cc12b58b57f
-emit/core/state/switchLead/message/05	system	source	Game system	switchLead	src/core/state.js:236	7c3e986a8d84ffbd77751620441306253eeafa8a74e1bac498e202270a1cd720
-emit/core/state/usePotion/message/01	system	source	Game system	usePotion · state.battle	src/core/state.js:253	223430462c70deba2daf382725e9d42a099cd798b310e45c41d5c8e6b5fb5a92
+emit/core/state/applyPotion/message/01	system	source	Game system	applyPotion · state.bag.potions <= 0	src/core/state.js:272	e218fa45843cddbcd7b82ed15f8f25f71487bb97f5eb375598dcdc685325374f
+emit/core/state/applyPotion/message/02	system	source	Game system	applyPotion · !mon	src/core/state.js:274	611b6721c3e4bbcaa90ec9a6ad4c710cd9a52b5080c531417014037f69c437c6
+emit/core/state/applyPotion/message/03	system	source	Game system	applyPotion · !mon.hp	src/core/state.js:275	bf7c4bfda6a2b61b24470d0ea3f08df0bc6d365f58f7e0b241b6d97b348c2dec
+emit/core/state/applyPotion/message/04	system	source	Game system	applyPotion · mon.hp >= mon.maxHp	src/core/state.js:277	4c90c5bcf6a79802d94561ac21eacfeae6253a2657e2d2c1a56bc123d0c9071a
+emit/core/state/applyPotion/message/05	system	source	Game system	applyPotion	src/core/state.js:281	b594ddef0c857f16b7c5310e67d7edabd5ac77f94d2c7c56c82bb03f397d09e9
+emit/core/state/blackout/return/01N	system	source	Game system	blackout · not fee	src/core/state.js:181	b1bc5908b40e0ac3f5aca07f847f7f887fdf19023bccb7ee6865ddf473c60828
+emit/core/state/blackout/return/01Y	system	source	Game system	blackout · fee	src/core/state.js:181	5d13dc973f514bcae6d3a63b9e0678efccbb068b2ae74945951457078f34eb57
+emit/core/state/deposit/message/01	system	source	Game system	deposit · state.battle	src/core/state.js:322	aac31f7b15994783c9a154fe9395e587a0fa946a86d8e53dd5b0113b976bf465
+emit/core/state/deposit/message/02	system	source	Game system	deposit · !Number.isInteger(partyIndex) || !state.party[partyIndex]	src/core/state.js:324	4c5d6a2a9f035339b6482778512f581dcc2025551cb9262218d8d2f7207119e1
+emit/core/state/deposit/message/03	system	source	Game system	deposit · !state.party.some((p, i) => i !== partyIndex && p.hp > 0)	src/core/state.js:326	4e53125ff78cf193d23b41b1c700361d80316759ea13e2d0e1d68590a5c02616
+emit/core/state/deposit/message/04	system	source	Game system	deposit	src/core/state.js:329	c9712675e009c7b357be76bef80bab6595fb1b33ba0c53471292eb5d1416dca9
+emit/core/state/grantXp/report/01	system	source	Battle narrator	grantXp · old !== next	src/core/state.js:233	7ec2a5a3c9fac463092edb7d5f391e484eed5a5ba536eb22160f0312b8fee98b
+emit/core/state/grantXp/report/02	system	source	Battle narrator	grantXp · plain.length	src/core/state.js:241	8c694dcad44294e938a70bc5bebf8da857dbd66790f857645dbfa43dc183a9c7
+emit/core/state/grantXp/report/03	system	source	Battle narrator	grantXp	src/core/state.js:250	103e3862a9ad88797ff6ce80eaa3147f1ff05b642a6e5a89782a6921e7eeade8
+emit/core/state/grantXp/report/04	system	source	Battle narrator	grantXp · leveled	src/core/state.js:259	2ce563787a0208abcabecaca20502fd091ef050e9888995f857e0910eeb9418a
+emit/core/state/swapBox/message/01	system	source	Game system	swapBox · state.battle	src/core/state.js:295	a98e7cd9bdea0a91823c6e790f7cff293129b0d7d34f9daa95f0b4a7f8f2adc3
+emit/core/state/swapBox/message/02	system	source	Game system	swapBox · !Number.isInteger(boxIndex) || !state.box[boxIndex]	src/core/state.js:297	bf169c6acc4dbc33a3103f4b0bf09797f8ac930ea2b44d4d54917262709f7aad
+emit/core/state/swapBox/message/03	system	source	Game system	swapBox · partyIndex !== -1 && (!Number.isInteger(partyIndex) || !state.party[partyIndex])	src/core/state.js:299	723b3cc4066d817e1f4bc27657035e7918e7e3a2c4d43d812d8a7426658e6907
+emit/core/state/swapBox/message/04	system	source	Game system	swapBox · partyIndex === -1 · state.party.length >= PARTY_LIMIT	src/core/state.js:303	a0c7b2586e2873c0ba61a1fc6ceef3fdb1ab4c8394e0929c1e191a0a60885907
+emit/core/state/swapBox/message/05	system	source	Game system	swapBox · partyIndex === -1	src/core/state.js:305	4db14246c6d65447dd385fe71bb42ee146fd4fc004c22c2dd80824b09c1cd4f7
+emit/core/state/swapBox/message/06	system	source	Game system	swapBox · !incoming.hp && !state.party.some((p, i) => i !== partyIndex && p.hp > 0)	src/core/state.js:311	ce0872dfc7401a26e500d5fc80c7854a7b5428601dfa24f951b9d54d55921e41
+emit/core/state/swapBox/message/07	system	source	Game system	swapBox	src/core/state.js:314	c051686f9dbfad2954bc0e10f08847583d4a722becf1be11ddd206fe3a1201b2
+emit/core/state/switchLead/message/01	system	source	Game system	switchLead · state.battle	src/core/state.js:262	a2dc935b1f709b3d831f7bb96b7663d1823cb69393512097624afeb2c4d3759e
+emit/core/state/switchLead/message/02	system	source	Game system	switchLead · !mon	src/core/state.js:264	e466ebf6b888cc37f6504ecdffbc6cc76978172ec2232331e3cdf2cbb9fb942a
+emit/core/state/switchLead/message/03	system	source	Game system	switchLead · !mon.hp	src/core/state.js:266	53588d2be47184de9cbd1cbee392955e03153e25638f8e0f9d0e30bfd4eedc58
+emit/core/state/switchLead/message/04	system	source	Game system	switchLead · index === 0	src/core/state.js:267	b706282473b498bb8459d0634ef63834dcf8b4d73a940cee4bb87cc12b58b57f
+emit/core/state/switchLead/message/05	system	source	Game system	switchLead	src/core/state.js:269	7c3e986a8d84ffbd77751620441306253eeafa8a74e1bac498e202270a1cd720
+emit/core/state/usePotion/message/01	system	source	Game system	usePotion · state.battle	src/core/state.js:286	223430462c70deba2daf382725e9d42a099cd798b310e45c41d5c8e6b5fb5a92
 emit/expeditions/module/directions-atCape/01	fan	source	Field directions	module	src/expeditions.js:213	217b1dd803ba3c36d68a6052efc0d313c3fa7d336ba373ee54160fade5b14edb
 emit/expeditions/module/directions-atDock/01	fan	source	Field directions	module	src/expeditions.js:214	6e92969be940e9128f65e143104452207270bda74464690a4ab3efaed529c288
 emit/expeditions/module/directions-atGrove/01	fan	source	Field directions	module	src/expeditions.js:216	539c346b267049aaa254109d8ac2be61904bc6c7ad2abc7e8a6066971eebbc32
@@ -1027,14 +1069,16 @@ emit/ui/daycare/dayCarePage/counter-note/08	system	source	Day Care keeper	dayCar
 emit/ui/daycare/dayCarePage/counter-question/01	narrative	source	Day Care keeper	dayCarePage · stay	src/ui/daycare.js:36	8b9ba6208f54cdcc89cf2829a16bfe65fab641535b4915dbbdecfe9e372d8f72
 emit/ui/daycare/dayCarePage/counter-question/02	narrative	source	Day Care keeper	dayCarePage · local.section === 'care-confirm' && state.party[local.careSlot]	src/ui/daycare.js:63	056ff10af86f829c07b4a94618205afd781d5fd2232db785b6de886916ef2ac8
 emit/ui/daycare/dayCarePage/counter-question/03	narrative	source	Day Care keeper	dayCarePage	src/ui/daycare.js:72	b9da3a836fa5654a94f2e929f1b4247808b6b7360378d18b8f83a59eed6d0391
-emit/ui/fight/beat/say/01	system	source	Battle interface	beat · ev.text	src/ui/fight.js:250	bfc0171c4b02d119ec7120f736f23360fadcc3e320b68ad6b473c9bc75927198
-emit/ui/fight/guide/say/01	system	source	Battle interface	guide · mode === 'command'	src/ui/fight.js:116	41325bb577c55435995616cb419b99d5f9542d4f54d09bf3ac07ee0731e0fb48
-emit/ui/fight/guide/say/02	system	source	Battle interface	guide · not mode === 'command' · mode === 'moves'	src/ui/fight.js:117	8e28e3a0d3cdca506552ccae9cb43f07f38af87767e31f42245bfcdb4561ea43
-emit/ui/fight/guide/say/03	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · mode === 'bag'	src/ui/fight.js:118	8c38b04390e44fee586df2a796cb82d0cdafdd3bea4bd2f82290f0e94218c88e
-emit/ui/fight/guide/say/04N	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · not mode === 'bag' · not mode === 'potion'	src/ui/fight.js:121	144aae47b9b270f3416f7ac813c8d0786be6cad37998ed3ccc2ce38761c6476c
-emit/ui/fight/guide/say/04Y	system	source	Battle interface	guide · not mode === 'command' · not mode === 'moves' · not mode === 'bag' · mode === 'potion'	src/ui/fight.js:121	d5fcd553d3ad3c90f70e6baa2f4ed3bc46ec7995aa6485a37d612145a2cb1d4a
-emit/ui/fight/show/say/01	system	source	Battle interface	show · busy	src/ui/fight.js:224	5b899db1abb7b4d227fa8f2fbeab4f3424ca924fd2ad0e427701dfa236a10b96
-emit/ui/fight/show/say/02	system	source	Battle interface	show · msg && was && !wasBusy && words(msg) !== line	src/ui/fight.js:231	e46b320165eec91e6344fa10340d5b3208304d6cad29d0d5aed18466d1d9d80e
+emit/ui/fight/beat/say/01	system	source	Battle interface	beat · ev.text	src/ui/fight.js:277	bfc0171c4b02d119ec7120f736f23360fadcc3e320b68ad6b473c9bc75927198
+emit/ui/fight/guide/say/01N	system	source	Battle interface	guide · mode === 'command' && isLocked(vol) · not going	src/ui/fight.js:133	d0fef84344541a24be00643911836b3b9071d9f57b7dbfd5ea8f59fe8b1d68b2
+emit/ui/fight/guide/say/01Y	system	source	Battle interface	guide · mode === 'command' && isLocked(vol) · going	src/ui/fight.js:132	17f20a58383aaf4ea17e75c0eb72feac09383f00abf92795fd985570e57ffff3
+emit/ui/fight/guide/say/02	system	source	Battle interface	guide · not mode === 'command' && isLocked(vol) · mode === 'command'	src/ui/fight.js:135	41325bb577c55435995616cb419b99d5f9542d4f54d09bf3ac07ee0731e0fb48
+emit/ui/fight/guide/say/03	system	source	Battle interface	guide · not mode === 'command' && isLocked(vol) · not mode === 'command' · mode === 'moves'	src/ui/fight.js:136	8e28e3a0d3cdca506552ccae9cb43f07f38af87767e31f42245bfcdb4561ea43
+emit/ui/fight/guide/say/04	system	source	Battle interface	guide · not mode === 'command' && isLocked(vol) · not mode === 'command' · not mode === 'moves' · mode === 'bag'	src/ui/fight.js:137	8c38b04390e44fee586df2a796cb82d0cdafdd3bea4bd2f82290f0e94218c88e
+emit/ui/fight/guide/say/05N	system	source	Battle interface	guide · not mode === 'command' && isLocked(vol) · not mode === 'command' · not mode === 'moves' · not mode === 'bag' · not mode === 'potion'	src/ui/fight.js:140	144aae47b9b270f3416f7ac813c8d0786be6cad37998ed3ccc2ce38761c6476c
+emit/ui/fight/guide/say/05Y	system	source	Battle interface	guide · not mode === 'command' && isLocked(vol) · not mode === 'command' · not mode === 'moves' · not mode === 'bag' · mode === 'potion'	src/ui/fight.js:140	d5fcd553d3ad3c90f70e6baa2f4ed3bc46ec7995aa6485a37d612145a2cb1d4a
+emit/ui/fight/show/say/01	system	source	Battle interface	show · busy	src/ui/fight.js:251	5b899db1abb7b4d227fa8f2fbeab4f3424ca924fd2ad0e427701dfa236a10b96
+emit/ui/fight/show/say/02	system	source	Battle interface	show · msg && was && !wasBusy && words(msg) !== line	src/ui/fight.js:258	e46b320165eec91e6344fa10340d5b3208304d6cad29d0d5aed18466d1d9d80e
 emit/ui/marks/module/declared-speech/01	narrative	source	Unbound source	module · declaration; not proof of delivery	src/ui/marks.js:96	fc49ae8b886647242d33bc000a69b876d6af46f2e2d1590a4f3702c71d3d5cbb
 field/cinnabar-lab/amber/prompt	system	prompt	Interaction prompt	Cinnabar Island · amber	src/expeditions.js#querySite	56da285f5f921d9d0fd8df44544ca4d24556d3362bb2da659eabbd0e1493f024
 field/cinnabar-lab/amber/result	fan	sample	Cinnabar Lab technician	Cinnabar Island · amber	src/expeditions.js#useSite	79dce88a81632f7418b5c6d7be0e66cf35991079de9802a1d430906da694d8ce
@@ -1493,12 +1537,12 @@ pallet/step/01	narrative	line	‹places.palletTown›	Live Pallet scene · step	
 result/badge/01	system	sample	Battle narrator	gym-pewter · badge · ordered event 1 · acted	src/core/battle.js#battleAction	c78de7cfc5848c8cac0cb8fa235cf7f1334f37b417c88edaf7e2dfbfd92a5c38
 result/badge/02	system	sample	Battle narrator	gym-pewter · badge · ordered event 2 · acted	src/core/battle.js#battleAction	0b75e5da614bbbf7cec341c070e731e15b3416e4701697a059dd1a2407bede59
 result/badge/03	system	fragment	Battle narrator	gym-pewter · badge · ordered event 3 · included in end report	src/core/battle.js#battleAction	4ecc3ec34255c9de8eff36c9f349da7ffebe567d371d1a33d0b812c4dfdf438f
-result/badge/04	system	fragment	Battle narrator	gym-pewter · badge · ordered event 4 · included in end report	src/core/battle.js#battleAction	eff6afbb3d6b9d70c705fb6255898ca7811d9f22023ae3623751dc29484cf67a
+result/badge/04	system	fragment	Battle narrator	gym-pewter · badge · ordered event 4 · included in end report	src/core/battle.js#battleAction	c06be80f614e3c099a2bd8f9102c13415298a0f7e2cbb5617a9c2ec1ddc1b609
 result/badge/05	system	fragment	Battle narrator	gym-pewter · badge · ordered event 5 · included in end report	src/core/battle.js#battleAction	a19b2c084f45859426ac1b6e2e4b492c420ade6549e30eaa7fa03203be760b12
 result/badge/06	system	fragment	Battle narrator	gym-pewter · badge · ordered event 6 · included in end report	src/core/battle.js#battleAction	93848acc0b18c750dade91eeac0c3a0a5413179ea6ca7b9888e333953e0ff8a5
 result/badge/07	system	fragment	Battle narrator	gym-pewter · badge · ordered event 7 · included in end report	src/core/battle.js#battleAction	99f5ebba37ff5ade2b5ce583535e257ce154e13290bdcb3f6620a0e44c2cee12
 result/badge/08	system	fragment	Battle narrator	gym-pewter · badge · ordered event 8 · included in end report	src/core/battle.js#battleAction	16681c060e9b24862912da5fcc94474f4f1cd942d4019fd0fc312fc62dfb0fd4
-result/badge/report	system	sample	Badge earned	gym-pewter · badge · final dialogue box	src/turn.js#script	259686a942d34d6f9b8084a7c8664c5ad30ec018272a488cd59aee38aad19969
+result/badge/report	system	sample	Badge earned	gym-pewter · badge · final dialogue box	src/turn.js#script	c14e1fb6387280c4da6e3de414b89988ee76b2c391d0783a3d2958e87d770781
 result/blackout/01	system	sample	Battle narrator	blue · blackout · ordered event 1 · acted	src/core/battle.js#battleAction	e402e1cf3dab05c7304c2fe6cd8dd05b501c2195e8de01b35f9b5233f8d82adc
 result/blackout/02	system	sample	Battle narrator	blue · blackout · ordered event 2 · acted	src/core/battle.js#battleAction	9efd66dcd21aeb76557785ba4d3fc2349c422987344f1fb462c0774882290b27
 result/blackout/03	system	fragment	Battle narrator	blue · blackout · ordered event 3 · included in end report	src/core/battle.js#battleAction	325eafb9b87fbf9bc10ba0110ba09b5140f041865311affa7f0af5f1c6b52a32
@@ -1508,40 +1552,43 @@ result/catch/report	system	sample	Sloppydex updated	snorlax · catch · final di
 result/champion/01	system	sample	Battle narrator	league · champion · ordered event 1 · acted	src/core/battle.js#battleAction	f790648d1513578366fac4358c4ac9d4fa1054e1183fbde20365ecc350d65146
 result/champion/02	system	sample	Battle narrator	league · champion · ordered event 2 · acted	src/core/battle.js#battleAction	979f22ba8f95914caab75062825485c300ac2092baa9998d4ec7f21ad4de75f5
 result/champion/03	system	fragment	Battle narrator	league · champion · ordered event 3 · included in end report	src/core/battle.js#battleAction	7c8b80a1602eda38b1a9745e0192e184a5fd2946ff275c9f4c70a5d0628fef11
-result/champion/04	system	fragment	Battle narrator	league · champion · ordered event 4 · included in end report	src/core/battle.js#battleAction	eff6afbb3d6b9d70c705fb6255898ca7811d9f22023ae3623751dc29484cf67a
+result/champion/04	system	fragment	Battle narrator	league · champion · ordered event 4 · included in end report	src/core/battle.js#battleAction	c06be80f614e3c099a2bd8f9102c13415298a0f7e2cbb5617a9c2ec1ddc1b609
 result/champion/05	system	fragment	Battle narrator	league · champion · ordered event 5 · included in end report	src/core/battle.js#battleAction	5c84de0e4826a1ffeaeb561c3d65e20d852efe58b66e4e8c91bff0245f74537c
-result/champion/06	system	fragment	Battle narrator	league · champion · ordered event 6 · included in end report	src/core/battle.js#battleAction	32b67ce24baaf21c51c94241325c8fee3a51d496857c09841757d3dc2dcb01bd
-result/champion/07	system	fragment	Battle narrator	league · champion · ordered event 7 · included in end report	src/core/battle.js#battleAction	06a6dd8e589456cda99659edb55ddb0ca2de34c17cd060fdf684a492afcbe060
-result/champion/08	system	fragment	Battle narrator	league · champion · ordered event 8 · included in end report	src/core/battle.js#battleAction	4631adf4eecac1dcaa1faf7381a4eb81ca25718d877260ae9780bf85f275df94
-result/champion/09	system	fragment	Battle narrator	league · champion · ordered event 9 · included in end report	src/core/battle.js:429	9a858dd8f861f5001fa884ea38e52f242e3a74f9f3377958032596b70be2cad7
-result/champion/report	system	sample	Hall of Fame	league · champion · final dialogue box	src/turn.js#script	3b8b91d1d31f0567dd6eeeb2d5d969b456e9c7c59dc2ea5621f0ba71ec4863ec
+result/champion/06	system	fragment	Battle narrator	league · champion · ordered event 6 · included in end report	src/core/battle.js#battleAction	e01474e6d9520063863f62ba1fffbec1ae17ebe429eb8012caafd236749a5b71
+result/champion/07	system	fragment	Battle narrator	league · champion · ordered event 7 · included in end report	src/core/battle.js#battleAction	1035679275adba44e685ba95aa7096d568e1232a731a5985b6d187b4aaf7dc93
+result/champion/08	system	fragment	Battle narrator	league · champion · ordered event 8 · included in end report	src/core/battle.js#battleAction	06a6dd8e589456cda99659edb55ddb0ca2de34c17cd060fdf684a492afcbe060
+result/champion/09	system	fragment	Battle narrator	league · champion · ordered event 9 · included in end report	src/core/battle.js#battleAction	4631adf4eecac1dcaa1faf7381a4eb81ca25718d877260ae9780bf85f275df94
+result/champion/10	system	fragment	Battle narrator	league · champion · ordered event 10 · included in end report	src/core/battle.js:1106	9a858dd8f861f5001fa884ea38e52f242e3a74f9f3377958032596b70be2cad7
+result/champion/report	system	sample	Hall of Fame	league · champion · final dialogue box	src/turn.js#script	ee368c80a033700c6ff7d7973cbae6a66a4dc6ee1a0dcd823c19e46c9e8457d8
 result/elite/01	system	sample	Battle narrator	league · elite · ordered event 1 · acted	src/core/battle.js#battleAction	7b9eed79a2c87b648a0aebdc42b3bcbb1d55840820a80ba5d0d58c4acb8187dc
 result/elite/02	system	sample	Battle narrator	league · elite · ordered event 2 · acted	src/core/battle.js#battleAction	3e74f2fd87a768388716eb9bba21e920320ba7c11ef4d4b7655e0b806e2b37c5
 result/elite/03	system	fragment	Battle narrator	league · elite · ordered event 3 · included in end report	src/core/battle.js#battleAction	bd7a391d944b4eb24794d3c283c9147032bfc29ef9e5a7405522632d86c2b4e1
-result/elite/04	system	fragment	Battle narrator	league · elite · ordered event 4 · included in end report	src/core/battle.js#battleAction	eff6afbb3d6b9d70c705fb6255898ca7811d9f22023ae3623751dc29484cf67a
+result/elite/04	system	fragment	Battle narrator	league · elite · ordered event 4 · included in end report	src/core/battle.js#battleAction	c06be80f614e3c099a2bd8f9102c13415298a0f7e2cbb5617a9c2ec1ddc1b609
 result/elite/05	system	fragment	Battle narrator	league · elite · ordered event 5 · included in end report	src/core/battle.js#battleAction	5c84de0e4826a1ffeaeb561c3d65e20d852efe58b66e4e8c91bff0245f74537c
-result/elite/06	system	fragment	Battle narrator	league · elite · ordered event 6 · included in end report	src/core/battle.js#battleAction	32b67ce24baaf21c51c94241325c8fee3a51d496857c09841757d3dc2dcb01bd
-result/elite/07	system	fragment	Battle narrator	league · elite · ordered event 7 · included in end report	src/core/battle.js#battleAction	06a6dd8e589456cda99659edb55ddb0ca2de34c17cd060fdf684a492afcbe060
-result/elite/08	system	fragment	Battle narrator	league · elite · ordered event 8 · included in end report	src/core/battle.js#battleAction	25ddac5c719e05d63ceb05f28312579336feacc67d23ea01a4a24e7ce4c688f1
-result/elite/09	system	fragment	Battle narrator	league · elite · ordered event 9 · included in end report	src/core/battle.js#battleAction	abdb963ee4ecc48ce041125f2202f43cca79dfcf5e51898f46f32a3866772a62
-result/elite/report	system	sample	Battle report	league · elite · final dialogue box	src/turn.js#script	fd7281b6813a32a55205e58c46d02a3aa011a0756744212ae9f702effb279809
-result/flee/01	system	fragment	Battle narrator	snorlax · flee · ordered event 1 · included in end report	src/core/battle.js:578	75b813c46a660fe4199cf66e5edd044604a336657d6a72afac6ec5e4754a13c0
-result/flee/report	system	sample	Battle report	snorlax · flee · final dialogue box	src/core/battle.js:578	75b813c46a660fe4199cf66e5edd044604a336657d6a72afac6ec5e4754a13c0
+result/elite/06	system	fragment	Battle narrator	league · elite · ordered event 6 · included in end report	src/core/battle.js#battleAction	e01474e6d9520063863f62ba1fffbec1ae17ebe429eb8012caafd236749a5b71
+result/elite/07	system	fragment	Battle narrator	league · elite · ordered event 7 · included in end report	src/core/battle.js#battleAction	1035679275adba44e685ba95aa7096d568e1232a731a5985b6d187b4aaf7dc93
+result/elite/08	system	fragment	Battle narrator	league · elite · ordered event 8 · included in end report	src/core/battle.js#battleAction	06a6dd8e589456cda99659edb55ddb0ca2de34c17cd060fdf684a492afcbe060
+result/elite/09	system	fragment	Battle narrator	league · elite · ordered event 9 · included in end report	src/core/battle.js#battleAction	25ddac5c719e05d63ceb05f28312579336feacc67d23ea01a4a24e7ce4c688f1
+result/elite/10	system	fragment	Battle narrator	league · elite · ordered event 10 · included in end report	src/core/battle.js#battleAction	abdb963ee4ecc48ce041125f2202f43cca79dfcf5e51898f46f32a3866772a62
+result/elite/report	system	sample	Battle report	league · elite · final dialogue box	src/turn.js#script	5dc593f0b94020e83cdf336bdcf28128267c852d072bc3de23d601f07941d74b
+result/flee/01	system	fragment	Battle narrator	snorlax · flee · ordered event 1 · included in end report	src/core/battle.js:1279	75b813c46a660fe4199cf66e5edd044604a336657d6a72afac6ec5e4754a13c0
+result/flee/report	system	sample	Battle report	snorlax · flee · final dialogue box	src/core/battle.js:1279	75b813c46a660fe4199cf66e5edd044604a336657d6a72afac6ec5e4754a13c0
 result/rival/01	system	sample	Battle narrator	blue · rival · ordered event 1 · acted	src/core/battle.js#battleAction	9688802eca07b683d5cde56e39a3e0f7db0e22741170d318d7aaf4d22c063ba3
 result/rival/02	system	sample	Battle narrator	blue · rival · ordered event 2 · acted	src/core/battle.js#battleAction	b0232948a6d7ac1416e10f26a35d328bda2cb36fc6d566565000abd7b7221e76
 result/rival/03	system	fragment	Battle narrator	blue · rival · ordered event 3 · included in end report	src/core/battle.js#battleAction	bfb694ed01affd8fd2b4e6f8d8f1b4da740c79255f810c796c628e2490db921f
-result/rival/04	system	fragment	Battle narrator	blue · rival · ordered event 4 · included in end report	src/core/battle.js#battleAction	eff6afbb3d6b9d70c705fb6255898ca7811d9f22023ae3623751dc29484cf67a
+result/rival/04	system	fragment	Battle narrator	blue · rival · ordered event 4 · included in end report	src/core/battle.js#battleAction	c06be80f614e3c099a2bd8f9102c13415298a0f7e2cbb5617a9c2ec1ddc1b609
 result/rival/05	system	fragment	Battle narrator	blue · rival · ordered event 5 · included in end report	src/core/battle.js#battleAction	a19b2c084f45859426ac1b6e2e4b492c420ade6549e30eaa7fa03203be760b12
 result/rival/06	system	fragment	Battle narrator	blue · rival · ordered event 6 · included in end report	src/core/battle.js#battleAction	46adecaf9785767b64f4c5bb09228c7222201a790e483dacd8554c45e6c4eb7e
-result/rival/report	system	sample	Battle report	blue · rival · final dialogue box	src/turn.js#script	0ea6b3b37dc2721bde57a126d2d7c514cb9e2e5749047851f131321b3faa3d9d
+result/rival/report	system	sample	Battle report	blue · rival · final dialogue box	src/turn.js#script	a2b68920a5fad332e35652cc3962223055e3048f391abb7780768b8d29e3a980
 result/rocket/01	system	sample	Battle narrator	jessie · rocket · ordered event 1 · acted	src/core/battle.js#battleAction	187d9633a210b02bdbd66897c0ab94447919f05661f82c3f86ba479cf01674df
 result/rocket/02	system	sample	Battle narrator	jessie · rocket · ordered event 2 · acted	src/core/battle.js#battleAction	dff2cd975043f8f04fa2392d0b372efb59c9226ef72e618957871b3be88d29b8
 result/rocket/03	system	fragment	Battle narrator	jessie · rocket · ordered event 3 · included in end report	src/core/battle.js#battleAction	42ef1a32fb87d3a4bdc8eff8c4dd7bc897d3722e47584e08f0cc5cac96e0b499
-result/rocket/04	system	fragment	Battle narrator	jessie · rocket · ordered event 4 · included in end report	src/core/battle.js#battleAction	eff6afbb3d6b9d70c705fb6255898ca7811d9f22023ae3623751dc29484cf67a
+result/rocket/04	system	fragment	Battle narrator	jessie · rocket · ordered event 4 · included in end report	src/core/battle.js#battleAction	c06be80f614e3c099a2bd8f9102c13415298a0f7e2cbb5617a9c2ec1ddc1b609
 result/rocket/05	system	fragment	Battle narrator	jessie · rocket · ordered event 5 · included in end report	src/core/battle.js#battleAction	5c84de0e4826a1ffeaeb561c3d65e20d852efe58b66e4e8c91bff0245f74537c
-result/rocket/06	system	fragment	Battle narrator	jessie · rocket · ordered event 6 · included in end report	src/core/battle.js#battleAction	11a49030217f8174ee5fd7701509a7075c7d07c914e01805c0a8bcd6d11803f7
-result/rocket/07	system	fragment	Battle narrator	jessie · rocket · ordered event 7 · included in end report	src/core/battle.js#battleAction	d668ec7919dd8dbbb23e9c91e3f7fb8874a9e16fedca71eb7910ec2c8f03436c
-result/rocket/report	system	sample	Battle report	jessie · rocket · final dialogue box	src/turn.js#script	a3096273fd1d134c49e263699f97c64d4a80bb2c5241fbd8944bbe7201a5b772
+result/rocket/06	system	fragment	Battle narrator	jessie · rocket · ordered event 6 · included in end report	src/core/battle.js#battleAction	e01474e6d9520063863f62ba1fffbec1ae17ebe429eb8012caafd236749a5b71
+result/rocket/07	system	fragment	Battle narrator	jessie · rocket · ordered event 7 · included in end report	src/core/battle.js#battleAction	11a49030217f8174ee5fd7701509a7075c7d07c914e01805c0a8bcd6d11803f7
+result/rocket/08	system	fragment	Battle narrator	jessie · rocket · ordered event 8 · included in end report	src/core/battle.js#battleAction	d668ec7919dd8dbbb23e9c91e3f7fb8874a9e16fedca71eb7910ec2c8f03436c
+result/rocket/report	system	sample	Battle report	jessie · rocket · final dialogue box	src/turn.js#script	1411a36fc00dd5e8355dad44a3ccd91a382002233e5686c03ead5ef19b697941
 room/bike-shop/1/cast/boy/talk	narrative	line	Boy	Bike Shop · floor 1 (0.4, 1.9) · talk	src/interiors/shops.js:246	f734fc400f8d9f201a6ed4e36c02c8b2678f4fd27184e43c5c5f5fafaad70eab
 room/bike-shop/1/host/talk	narrative	line	Bike Shop	Bike Shop · floor 1 · talk to resident (caption may be the building)	src/towns.js:642	96fbb4c342f8eb030344044ee02b35d24edcb0b954460f09dad3a9ceb48b7fff
 room/bike-shop/1/spot/bicycles/read	narrative	line	Bicycles	Bike Shop · floor 1 (2.6, 0.3) · Look at the bicycles	src/interiors/shops.js:269	c254c40f319a7dd2c00370d0d661dd7bfbc43f33c02db471035be78eae49e1ea
@@ -2396,12 +2443,12 @@ service/legendary-articuno/fresh/no-direct-host	fan	indirect	No directly placed 
 service/legendary-articuno/registered/no-direct-host	fan	indirect	No directly placed host	legendary-articuno · registered · no-direct-host	src/core/game.js#interact	fc6f26b4262d8053324aed26f2b043dd4bc99a6ff5b7c1677dd52d6abd489603
 service/legendary-articuno/settled/no-direct-host	fan	indirect	No directly placed host	legendary-articuno · settled · no-direct-host	src/core/game.js#interact	94906b498c59408aa59ac235146537e28b224af36bda06425b1f65679c51633f
 service/legendary-mew/champion/no-direct-host	system	indirect	Battle narrator	legendary-mew · champion · no-direct-host · battle intro	src/core/battle.js#startBattle	07618267f2c01ee278be3417cb49adfb46377397b5f7c8345e705c3e7a003a68
-service/legendary-mew/fresh/no-direct-host	fan	indirect	No directly placed host	legendary-mew · fresh · no-direct-host	src/core/battle.js:131	1cabb0edf0c7b439bc2f7374d9eb401489d219e242a27779c68de6d1154b5121
-service/legendary-mew/registered/no-direct-host	fan	indirect	No directly placed host	legendary-mew · registered · no-direct-host	src/core/battle.js:131	1cabb0edf0c7b439bc2f7374d9eb401489d219e242a27779c68de6d1154b5121
+service/legendary-mew/fresh/no-direct-host	fan	indirect	No directly placed host	legendary-mew · fresh · no-direct-host	src/core/battle.js:167	1cabb0edf0c7b439bc2f7374d9eb401489d219e242a27779c68de6d1154b5121
+service/legendary-mew/registered/no-direct-host	fan	indirect	No directly placed host	legendary-mew · registered · no-direct-host	src/core/battle.js:167	1cabb0edf0c7b439bc2f7374d9eb401489d219e242a27779c68de6d1154b5121
 service/legendary-mew/settled/no-direct-host	fan	indirect	No directly placed host	legendary-mew · settled · no-direct-host	src/core/game.js#interact	0c2bc274ae9df1c9ca51dfbda9a1b7c3c7b79e4179f2cf6aa4d83ba5d14e5152
 service/legendary-mewtwo/champion/room/cerulean-cave/2/cast/mewtwo	system	sample	Battle narrator	legendary-mewtwo · champion · room/cerulean-cave/2/cast/mewtwo · battle intro	src/core/battle.js#startBattle	58e429ef3b79a4a9c5d3a4040b3fdec6c3084449a258df6dc52b3a0bb690ec38
-service/legendary-mewtwo/fresh/room/cerulean-cave/2/cast/mewtwo	fan	sample	Mewtwo	legendary-mewtwo · fresh · room/cerulean-cave/2/cast/mewtwo	src/core/battle.js:131	1cabb0edf0c7b439bc2f7374d9eb401489d219e242a27779c68de6d1154b5121
-service/legendary-mewtwo/registered/room/cerulean-cave/2/cast/mewtwo	fan	sample	Mewtwo	legendary-mewtwo · registered · room/cerulean-cave/2/cast/mewtwo	src/core/battle.js:131	1cabb0edf0c7b439bc2f7374d9eb401489d219e242a27779c68de6d1154b5121
+service/legendary-mewtwo/fresh/room/cerulean-cave/2/cast/mewtwo	fan	sample	Mewtwo	legendary-mewtwo · fresh · room/cerulean-cave/2/cast/mewtwo	src/core/battle.js:167	1cabb0edf0c7b439bc2f7374d9eb401489d219e242a27779c68de6d1154b5121
+service/legendary-mewtwo/registered/room/cerulean-cave/2/cast/mewtwo	fan	sample	Mewtwo	legendary-mewtwo · registered · room/cerulean-cave/2/cast/mewtwo	src/core/battle.js:167	1cabb0edf0c7b439bc2f7374d9eb401489d219e242a27779c68de6d1154b5121
 service/legendary-mewtwo/settled/room/cerulean-cave/2/cast/mewtwo	fan	sample	Mewtwo	legendary-mewtwo · settled · room/cerulean-cave/2/cast/mewtwo	src/core/game.js#interact	b158a31b3a4f8d8a8a4b33ade98a6ba53f022e7ef45479594325cfe2034cdf78
 service/legendary-moltres/champion/no-direct-host	system	indirect	Battle narrator	legendary-moltres · champion · no-direct-host · battle intro	src/core/battle.js#startBattle	3cf32cb41e27fb5cfc3da2a6cb1ccc93479e11c06f005587ac8a1efe9d9f0ba1
 service/legendary-moltres/fresh/no-direct-host	fan	indirect	No directly placed host	legendary-moltres · fresh · no-direct-host	src/core/game.js#interact	fc6f26b4262d8053324aed26f2b043dd4bc99a6ff5b7c1677dd52d6abd489603

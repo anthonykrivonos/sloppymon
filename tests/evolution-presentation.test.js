@@ -37,6 +37,7 @@ test('one UTF-8 range returns only the right form, including after gender symbol
     expect(JSON.parse(text)[n].name).toBe(n);
   }
 });
+import { strike } from './fixtures/pilot.js';
 function ready() {
   const s = createGame();
   interact(s, 'mart');
@@ -114,6 +115,8 @@ test('a party growth observed between opponents waits for the real end, not the 
   s.party.reverse();
   interact(s, 'gym-pewter');
   s.battle.enemy.hp = 1;
+  // The original's Metapod knows Harden and nothing else: out of PP, it Struggles.
+  for (const slot of s.party[0].moves) slot.pp = 0;
   const bout = s.battle,
     q = evolutionQueue(),
     r = battleAction(s, { type: 'move', index: 0 }, () => 0.35);
@@ -122,7 +125,7 @@ test('a party growth observed between opponents waits for the real end, not the 
   expect(bout.remaining).toHaveLength(0);
   expect(q.take({})).toEqual([]);
   s.battle.enemy.hp = 1;
-  const last = battleAction(s, { type: 'move', index: 1 }, () => 0.35);
+  const last = strike(s, () => 0.35);
   expect(last.outcome).toBe('won');
   expect(q.take(bout).length).toBeGreaterThan(0);
   expect(s.badges).toEqual(['Boulder Badge']);

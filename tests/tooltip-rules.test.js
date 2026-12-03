@@ -20,6 +20,7 @@ import {
   xpForNext,
 } from '../src/core/state.js';
 import { battleAction, catchChance, estimateDamage, startBattle } from '../src/core/battle.js';
+import { blow, staged } from '../src/core/strike.js';
 import { buy, interact } from '../src/core/game.js';
 import { auraTier } from '../src/core/aura.js';
 import { CARE_BASE, CARE_MAX, CARE_METRES_PER_XP, CARE_PER_LEVEL } from '../src/core/daycare.js';
@@ -93,32 +94,46 @@ test('types: the chart on every type card is the chart the rules use', () => {
   expect(facts.types.physical.filter((t) => facts.types.special.includes(t))).toEqual([]);
 });
 
-test('statuses: what poison takes, how long sleep lasts and what paralysis costs are what a fight does', () => {
-  const { poisonDivisor, poisonLeast, sleepMoves, paralysisChance, paralysisSpeed, immune, immuneTo, known } = facts.status;
-  // Poison, on bodies the measurement did not use.
-  for (const maxHp of [77, 240, 999]) {
-    const f = fight({ hero: { status: 'poison', maxHp, hp: maxHp } });
-    f.turn();
-    expect(maxHp - f.hero.hp).toBe(Math.max(poisonLeast, Math.floor(maxHp / poisonDivisor)));
+test('statuses: what poison and a burn take, how long sleep lasts and what paralysis costs are what a fight does', () => {
+  const st = facts.status,
+    { poisonDivisor, poisonLeast, burnDivisor, burnAttack, sleepLeast, sleepMost, paralysisChance, paralysisSpeed, immune, immuneTo, known } = st;
+  // Poison and a burn, on bodies the measurement did not use.
+  for (const [status, divisor] of [['poison', poisonDivisor], ['burn', burnDivisor]]) {
+    for (const maxHp of [77, 240, 999]) {
+      const f = fight({ hero: { status, maxHp, hp: maxHp } });
+      f.turn();
+      expect(maxHp - f.hero.hp).toBe(Math.max(poisonLeast, Math.floor(maxHp / divisor)));
+    }
+    expect(said('status.' + status)).toContain(`1/${divisor}`);
   }
   const tiny = fight({ hero: { status: 'poison', maxHp: 5, hp: 5 } });
   tiny.turn();
   expect(5 - tiny.hero.hp).toBe(poisonLeast);
-  expect(said('status.poison')).toContain(`1/${poisonDivisor}`);
-  // Sleep: the moves lost, whether the sleeper is the faster or the slower of the two.
-  for (const speed of [1, 999]) {
-    const f = fight({ foeMoves: ['Spore'], hero: { speed } });
-    let lost = 0,
-      acted = 0;
-    for (let i = 0; i < 6 && !(lost && acted > (speed === 999 ? 1 : 0)); i++) {
-      f.foe.moves[0].pp = 5;
-      const r = f.turn();
-      if (beat(r, 'own', 'stuck').length) lost++;
-      else acted++;
+  // A burn: what is left of a physical blow, and all of a special one.
+  const strong = { level: 100, attack: 250, special: 250, types: [] },
+    wall = { defense: 50, special: 50, types: ['water'], hp: 1e9 };
+  expect(Math.round((100 * estimateDamage({ ...strong, status: 'burn' }, wall, 'Slash')) / estimateDamage(strong, wall, 'Slash'))).toBe(burnAttack);
+  expect(estimateDamage({ ...strong, status: 'burn' }, wall, 'Psychic')).toBe(estimateDamage(strong, wall, 'Psychic'));
+  expect(said('status.burn')).toContain(`${burnAttack}%`);
+  // Sleep: the turns lost, from the shortest to the longest, the last of them spent waking up.
+  const slept = (roll) => {
+    const f = fight({ foeMoves: ['Spore'], hero: { speed: 1 } });
+    let lost = 0;
+    for (let i = 0; i < 12; i++) {
+      const r = f.turn(() => roll);
+      if (beat(r, 'own', 'move').length) break;
+      lost += beat(r, 'own', 'stuck').length;
+      f.foe.moves = [moveSlot('Harden')]; // once is enough
     }
-    expect(lost).toBe(sleepMoves);
-  }
-  expect(said('status.sleep')).toContain(plainText(copy('glossary.sleep', { count: sleepMoves })));
+    return lost;
+  };
+  expect(slept(0)).toBe(sleepLeast);
+  expect(slept(0.999)).toBe(sleepMost);
+  expect(slept(0.5)).toBe(sleepLeast + Math.floor(0.5 * (sleepMost - sleepLeast + 1)));
+  expect(said('status.sleep')).toContain(`${sleepLeast} to ${sleepMost}`);
+  const rester = fight({ moves: ['Rest'], hero: { hp: 1 } });
+  rester.turn();
+  expect([rester.hero.status, rester.hero.sleepTurns, rester.hero.hp]).toEqual(['sleep', st.restTurns, rester.hero.maxHp]);
   // Paralysis: a roll under the chance loses the move, one at it does not.
   const stuck = (roll) => beat(fight({ hero: { status: 'paralysis' } }).turn(() => roll), 'own', 'stuck').length > 0;
   expect(stuck(paralysisChance / 100 - 0.001)).toBe(true);
@@ -127,12 +142,43 @@ test('statuses: what poison takes, how long sleep lasts and what paralysis costs
     fight({ hero: { status: 'paralysis', speed: 200 }, foe: { speed: foeSpeed } })
       .turn(() => 0.999)
       .beats.find((b) => b.kind === 'move').side;
-  expect(first((200 * paralysisSpeed) / 100)).toBe('own');
+  expect(first((200 * paralysisSpeed) / 100 - 1)).toBe('own');
   expect(first((200 * paralysisSpeed) / 100 + 1)).toBe('foe');
   expect(said('status.paralysis')).toContain(`${paralysisChance}%`);
   expect(said('status.paralysis')).toContain(`${paralysisSpeed}%`);
+  // Confusion: how often it turns on itself, with what, and for how long.
+  const dazed = (roll) => {
+    const f = fight({ moves: ['Scratch'] });
+    f.turn();
+    f.state.battle.playerVol.confused = 3;
+    return beat(f.turn(() => roll), 'own', 'hurt').filter((b) => b.cause === 'confusion');
+  };
+  expect(dazed(st.confusionSelf / 100 - 0.001)).toHaveLength(1);
+  expect(dazed(st.confusionSelf / 100)).toHaveLength(0);
+  const self = fight({ moves: ['Scratch'] }).hero;
+  expect(dazed(0)[0].amount).toBe(blow(self, self, { power: st.confusionPower, type: 'typeless', category: 'physical' }));
+  for (const [roll, turns] of [[0, st.confusionLeast], [0.999, st.confusionMost]]) {
+    const f = fight({ moves: ['Confuse Ray'] });
+    f.turn(() => roll);
+    expect(f.state.battle.enemyVol.confused).toBeGreaterThanOrEqual(turns - 1); // one may already be spent
+    expect(f.state.battle.enemyVol.confused).toBeLessThanOrEqual(turns);
+  }
+  for (const figure of [st.confusionSelf, st.confusionPower, st.confusionLeast, st.confusionMost])
+    expect(said('term.confusion')).toContain(String(figure));
+  // Leech Seed and a substitute.
+  const seeded = fight({ moves: ['Leech Seed'], foe: { maxHp: 1600, hp: 1600 }, hero: { hp: 10 } });
+  seeded.turn();
+  expect(1600 - seeded.foe.hp).toBe(1600 / st.seedDivisor);
+  expect(seeded.hero.hp).toBe(10 + 1600 / st.seedDivisor);
+  expect(said('term.seed')).toContain(`1/${st.seedDivisor}`);
+  const doll = fight({ moves: ['Substitute'], hero: { maxHp: 400, hp: 400 } });
+  doll.turn();
+  expect(400 - doll.hero.hp).toBe((400 * facts.damage.substituteCost) / 100);
+  expect(doll.state.battle.playerVol.substitute).toBe((400 * facts.damage.substituteCost) / 100 + 1);
+  expect(said('term.substitute')).toContain(`${facts.damage.substituteCost}%`);
   // Which types a status move does nothing to, and a keyword for every status the rules give.
-  expect(known.sort()).toEqual([...new Set(Object.values(MOVES).map((m) => m.effect).filter((e) => ['sleep', 'poison', 'paralysis'].includes(e)))].sort());
+  const given = Object.values(MOVES).flatMap((m) => (m.family === 'status' ? [m.status === 'toxic' ? 'poison' : m.status] : m.ail ? [m.ail] : []));
+  expect(known.sort()).toEqual([...new Set(given)].sort());
   for (const [move, types] of Object.entries(immune))
     for (const type of facts.types.list) {
       const f = fight({ moves: [move], foe: { types: [type] } }),
@@ -143,23 +189,32 @@ test('statuses: what poison takes, how long sleep lasts and what paralysis costs
   for (const status of known)
     if (immuneTo[status].length)
       expect(said('status.' + status)).toContain(plainText(copy('glossary.statusImmune', { list: listOf(immuneTo[status].map((t) => typeName(t))) })));
+  // A blow never gives its condition to a target of its own type: that is the immunity quoted.
+  for (const [status, move, type] of [['burn', 'Flamethrower', 'fire'], ['freeze', 'Ice Beam', 'ice']]) {
+    expect(immuneTo[status]).toEqual([type]);
+    for (const types of [[type], ['normal']]) {
+      const f = fight({ moves: [move], foe: { types, hp: 1e6, maxHp: 1e6 } });
+      f.turn(() => 0.9999);
+      expect(f.foe.status, `${move} on ${types}`).toBe(types[0] === type ? null : status);
+    }
+  }
   // No keyword for a status no move gives.
   expect(keywordIds().filter((id) => id.startsWith('status.')).sort()).toEqual(['status.fainted', ...known.map((s) => 'status.' + s)].sort());
 });
-
 test('damage: the same-type bonus, stat stages, drain, recoil, healing, the roll and the turn order', () => {
   const d = facts.damage,
-    user = { level: 40, attack: 30000, special: 30000, types: [] },
-    target = { defense: 80, special: 80, types: ['water'] },
+    user = { level: 100, attack: 200, special: 200, types: [] },
+    target = { defense: 50, special: 50, types: ['water'], hp: 1e9 },
     hit = (attacker, stages = {}, defended = {}) => estimateDamage(attacker, target, 'Slash', stages, defended);
   const near = (a, b) => expect(Math.abs(a - b)).toBeLessThan(0.02);
   near(hit({ ...user, types: ['normal'] }) / hit(user), d.stab);
-  near(hit(user, { attack: 1 }) / hit(user), d.up1);
-  near(hit(user, { attack: 2 }) / hit(user), d.up2);
-  near(hit(user, { attack: d.stageTop }) / hit(user), d.upMost);
-  near(hit(user, { attack: -1 }) / hit(user), d.down1);
-  near(hit(user, { attack: -2 }) / hit(user), d.down2);
-  near(hit(user, { attack: d.stageBottom }) / hit(user), d.downMost);
+  // A stage is a share of the stat itself, asked of the rules' own function on another number.
+  for (const [stage, figure] of [[1, d.up1], [2, d.up2], [d.stageTop, d.upMost], [-1, d.down1], [-2, d.down2], [d.stageBottom, d.downMost]])
+    near(staged(200, stage) / 200, figure);
+  expect(hit(user, { attack: 1 })).toBeGreaterThan(hit(user));
+  expect(hit(user, { attack: -1 })).toBeLessThan(hit(user));
+  expect(hit(user, {}, { defense: 1 })).toBeLessThan(hit(user));
+  expect(staged(900, 6)).toBe(d.statCap);
   // A stage cannot go past the limit, up or down.
   const up = fight({ moves: ['Agility'] });
   for (let i = 0; i < 6; i++) up.turn();
@@ -171,18 +226,29 @@ test('damage: the same-type bonus, stat stages, drain, recoil, healing, the roll
   const drained = fight({ moves: ['Mega Drain'], hero: { hp: 10, maxHp: 5000, special: 900 }, foe: { hp: 9000, maxHp: 9000 } }),
     r1 = drained.turn();
   expect(beat(r1, 'own', 'heal')[0].amount).toBe(Math.floor((beat(r1, 'own', 'move')[0].damage * d.drain) / 100));
-  const struggler = fight({ moves: ['Struggle'], hero: { attack: 900 }, foe: { hp: 9000, maxHp: 9000 } }),
-    r2 = struggler.turn();
-  expect(beat(r2, 'own', 'hurt')[0].amount).toBe(Math.floor((beat(r2, 'own', 'move')[0].damage * d.recoil) / 100));
+  for (const [move, share] of [['Take Down', d.recoil], ['Struggle', d.struggleRecoil]]) {
+    const f = fight({ moves: [move], hero: { attack: 900, hp: 1e5, maxHp: 1e5 }, foe: { hp: 9000, maxHp: 9000 } }),
+      r = f.turn();
+    expect(beat(r, 'own', 'hurt')[0].amount).toBe(Math.floor((beat(r, 'own', 'move')[0].damage * share) / 100));
+    expect(plainText(moveCard(move).text.join(' '))).toContain(`${share}%`);
+  }
   const healer = fight({ moves: ['Soft-Boiled'], hero: { hp: 1, maxHp: 400 } });
   healer.turn();
   expect(healer.hero.hp - 1).toBe((400 * d.heal) / 100);
   for (const [id, figure] of [['term.drain', d.drain], ['term.recoil', d.recoil], ['term.stab', d.stab]])
     expect(said(id)).toContain(String(figure));
   expect(plainText(moveCard('Recover').text.join(' '))).toContain(`${d.heal}%`);
-  // The roll: the lowest hit is that share of the highest.
-  const roll = (rng) => beat(fight({ moves: ['Slash'], hero: { attack: 50000 }, foe: { hp: 1e9, maxHp: 1e9 } }).turn(rng), 'own', 'move')[0].damage;
-  expect(Math.round((100 * roll(() => 0)) / roll(() => 0.999999999))).toBe(d.lowRoll);
+  // The roll: the lowest blow is that share of the highest, and a fight stays between them.
+  const body = { level: 100, attack: 250, special: 250, defense: 50, types: [], hp: 1e9 },
+    low = blow(body, body, MOVES.Slash, { roll: 0 }),
+    high = blow(body, body, MOVES.Slash, { roll: 999 });
+  expect(Math.round((100 * low) / high)).toBe(d.lowRoll);
+  for (const roll of [0, 0.3, 0.8]) {
+    const dealt = beat(fight({ moves: ['Tackle'], hero: { speed: 500 }, foe: { hp: 1e6, maxHp: 1e6 } }).turn(() => roll), 'own', 'move')[0].damage,
+      f = fight({ moves: ['Tackle'] });
+    expect(dealt).toBeGreaterThanOrEqual(blow(f.hero, f.foe, MOVES.Tackle, { roll: 0 }));
+    expect(dealt).toBeLessThanOrEqual(blow(f.hero, f.foe, MOVES.Tackle, { roll: 999 }));
+  }
   expect(said('term.power')).toContain(`${d.lowRoll}%`);
   // Priority and ties.
   expect(d.priority).toEqual(Object.values(MOVES).filter((m) => m.priority > 0).map((m) => m.name));
@@ -191,9 +257,15 @@ test('damage: the same-type bonus, stat stages, drain, recoil, healing, the roll
     expect(slow.turn().beats.find((b) => b.kind === 'move').side).toBe('own');
     expect(said('term.priority')).toContain(moveName(id));
   }
-  const tie = fight({ moves: ['Tackle'], foeMoves: ['Tackle'], hero: { speed: 77 }, foe: { speed: 77 } });
-  expect(tie.turn().beats.find((b) => b.kind === 'move').side === 'own').toBe(d.tieGoesToPlayer);
-  expect(said('stat.speed')).toBe(d.tieGoesToPlayer ? plainText(copy('glossary.speedYours')) : plainText(copy('glossary.speedTheirs')));
+  for (const id of d.last) {
+    const quick = fight({ moves: [id], hero: { speed: 500 }, foe: { speed: 1 }, foeMoves: ['Tackle'] });
+    expect(quick.turn().beats.find((b) => b.kind === 'move').side).toBe('foe');
+  }
+  const tie = (roll) =>
+    fight({ moves: ['Tackle'], foeMoves: ['Tackle'], hero: { speed: 77 }, foe: { speed: 77 } }).turn(() => roll).beats.find((b) => b.kind === 'move').side;
+  expect(d.tie).toBe('toss');
+  expect([tie(0.2), tie(0.7)].sort()).toEqual(['foe', 'own']);
+  expect(said('stat.speed')).toBe(plainText(copy('glossary.speedToss')));
   // A full-accuracy move never misses, a miss costs the PP, and the effects are the ones worded.
   const sure = fight({ moves: ['Scratch'], foe: { hp: 1e6, maxHp: 1e6 } });
   expect(beat(sure.turn(() => 0.999999), 'own', 'move')[0].result).toBe('hit');
@@ -203,7 +275,64 @@ test('damage: the same-type bonus, stat stages, drain, recoil, healing, the roll
   expect(wild.hero.moves[0].pp).toBe(pp - 1);
   for (const id of Object.keys(MOVES)) expect(() => moveCard(id), id).not.toThrow();
 });
-
+test('critical hits, several hits, set damage and knock-out moves: the figures on the cards are what a fight does', () => {
+  const d = facts.damage,
+    c = d.crit;
+  // The chance of a species is half its base Speed out of 256; a sharp move has it eight times.
+  for (const [species, rate] of [[c.slowest, c.slowestRate], [c.fastest, c.fastestRate]]) {
+    expect(rate).toBeCloseTo((100 * Math.floor(SPECIES[species].base[4] / 2)) / 256, 1);
+    expect(said('term.crit')).toContain(`${rate}%`);
+  }
+  const crits = (species, move, roll) => {
+    const f = fight({ moves: [move], foe: { hp: 1e6, maxHp: 1e6 } });
+    f.hero.species = species;
+    return !!beat(f.turn(() => roll), 'own', 'move')[0].crit;
+  };
+  const edge = 1 - c.fastestRate / 100;
+  expect(crits(c.fastest, 'Scratch', edge + 0.01)).toBe(true);
+  expect(crits(c.fastest, 'Scratch', edge - 0.01)).toBe(false);
+  expect(crits(c.slowest, 'Scratch', 1 - (c.sharpTimes * c.slowestRate) / 100 + 0.01)).toBe(false);
+  expect(crits(c.slowest, 'Slash', 1 - (c.sharpTimes * c.slowestRate) / 100 + 0.01)).toBe(true);
+  expect(c.sharp.sort()).toEqual(Object.values(MOVES).filter((m) => m.sharp).map((m) => m.name).sort());
+  // A critical hit counts the level twice and reads the stats bare.
+  const a = { level: 30, attack: 100, special: 100, defense: 100, types: [], hp: 1e9 };
+  expect(blow(a, a, MOVES.Scratch, { crit: true })).toBe(blow({ ...a, level: 30 * c.levelTimes }, a, MOVES.Scratch));
+  expect(blow(a, a, MOVES.Scratch, { crit: true, aStages: { attack: -6 }, dStages: { defense: 6 }, screens: { reflect: true } })).toBe(
+    blow(a, a, MOVES.Scratch, { crit: true }),
+  );
+  // Several hits: every count from the least to the most, and two for the moves that say two.
+  const counts = new Set();
+  for (let i = 0; i < 8; i++) {
+    const f = fight({ moves: [d.hits.many[0]], hero: { speed: 500 }, foe: { hp: 1e6, maxHp: 1e6 } });
+    // The numbers a use asks for, in order: does it land, is it critical, the roll, how many blows.
+    let n = 0;
+    counts.add(beat(f.turn(() => (n++ === 3 ? (i + 0.5) / 8 : 0)), 'own', 'move').length);
+  }
+  expect([...counts].sort()).toEqual([2, 3, 4, 5].filter((n) => n >= d.hits.least && n <= d.hits.most));
+  for (const id of d.hits.twice)
+    expect(beat(fight({ moves: [id], foe: { hp: 1e6, maxHp: 1e6 } }).turn(() => 0), 'own', 'move')).toHaveLength(2);
+  // Set damage: the amount on the card, whatever the stats and the type chart say.
+  for (const { id, amount } of d.set.fixed) {
+    const f = fight({ moves: [id], foe: { types: ['ghost', 'rock'], defense: 999, special: 999 } });
+    expect(beat(f.turn(), 'own', 'move')[0].damage).toBe(amount);
+    expect(plainText(moveCard(id).text.join(' '))).toContain(String(amount));
+  }
+  for (const id of d.set.level)
+    expect(beat(fight({ moves: [id], level: 37, foe: { types: ['normal', 'ghost'] } }).turn(), 'own', 'move')[0].damage).toBe(37);
+  for (const id of d.set.half) {
+    const f = fight({ moves: [id], foe: { hp: 101, maxHp: 400 } });
+    expect(beat(f.turn(), 'own', 'move')[0].damage).toBe(50);
+  }
+  // A knock-out move takes everything, and never lands on a faster target.
+  for (const id of d.ohko) {
+    const f = fight({ moves: [id], hero: { speed: 500 }, foe: { speed: 1, types: ['normal'] } });
+    expect(beat(f.turn(() => 0), 'own', 'move')[0].damage).toBe(f.foe.maxHp);
+    const slow = fight({ moves: [id], hero: { speed: 1 }, foe: { speed: 500, types: ['normal'] } });
+    expect(beat(slow.turn(() => 0), 'own', 'move')[0].result).toBe('miss');
+    expect(MOVES[id].accuracy).toBe(d.ohkoAccuracy);
+  }
+  expect(said('term.ohko')).toContain(`${d.ohkoAccuracy}%`);
+});
 test('every move card states the type, power, accuracy and PP of the move, and how it does against the opponent', () => {
   const state = createGame();
   state.party = [createMonster('Pikachu', 20)];
@@ -220,7 +349,8 @@ test('every move card states the type, power, accuracy and PP of the move, and h
     if (move.type !== 'typeless') expect(facts[0]).toBe(`${copy('tips.factType')}|${typeName(move.type)}`);
     expect(facts).toContain(`${copy('glossary.accuracyTitle')}|${move.accuracy}%`);
     if (id !== 'Struggle') expect(facts).toContain(`${copy('glossary.ppTitle')}|3 / ${move.maxPp}`);
-    if (move.power && !move.effect && !move.fixed) {
+    // A plain blow, with or without something on the side: its power, and what it would take off.
+    if (move.family === 'hit' && move.power > 1 && !move.set && !move.ohko) {
       expect(facts).toContain(`${copy('glossary.powerTitle')}|${move.power}`);
       const mult = typeEffectiveness(move.type, foe),
         dealt = Math.min(foe.hp, estimateDamage(user, foe, id, b.playerStages, b.enemyStages));
@@ -231,11 +361,12 @@ test('every move card states the type, power, accuracy and PP of the move, and h
       }
       expect(text.includes(plainText(copy('tips.moveStab', { species: speciesName('Pikachu') })))).toBe(user.types.includes(move.type));
     }
+    // What a blow may do besides: the chance on the card is the chance in the table.
+    for (const chance of [move.chance, move.flinch, move.confuse].filter(Boolean)) expect(text, id).toContain(`${chance}%`);
   }
   // Without a fight nothing is said about an opponent.
   expect(moveCard('Thunderbolt').text.join(' ')).not.toContain(speciesName('Geodude'));
 });
-
 test('catching: the chance a ball has is the chance the card gives', () => {
   const c = facts.capture,
     mon = (species, extra) => ({ species, hp: 80, maxHp: 80, status: null, ...extra });

@@ -85,14 +85,12 @@ test('English Yellow index 1–165, cross-checked by numeric IDs; each move incl
   for (const name in MOVES) expect(MOVE_SCORES[name]?.name, name).toBe(name);
   expect(scoreFor('not a move')).toBeUndefined();
   expect(scoreFor('constructor')).toBeUndefined();
-  expect(learned.size).toBe(81);
-  expect(Object.keys(MOVES)).toHaveLength(83);
-  expect(all.filter((s) => availability(s.name) === 'art only')).toHaveLength(82);
-  expect(
-    Object.keys(MOVES)
-      .filter((k) => !learned.has(k))
-      .sort(),
-  ).toEqual(['Hyper Beam', 'Struggle']);
+  // Every score is a move of the rules, and every move but Struggle is one some creature knows.
+  expect(learned.size).toBe(164);
+  expect(Object.keys(MOVES)).toHaveLength(165);
+  expect(all.filter((s) => availability(s.name) !== 'learned').map((s) => s.name)).toEqual(['Struggle']);
+  expect(availability('Struggle')).toBe('PP fallback');
+  for (const s of all) expect(MOVES[s.name].number, s.name).toBe(s.id);
 });
 
 test('unique visible geometry/trajectories per name, not changes of color, text, ID, gesture name or timing alone', () => {
@@ -159,23 +157,30 @@ test('all recipes finite and bounded, and the same whatever motion an old caller
       }
 });
 
-test('all 82 normally available moves produce real rules beats; Hyper Beam only through the labeled fixture', () => {
+test('all 165 moves produce real rules beats with their own score, lead and landing', () => {
   for (const name in MOVES) {
     const c = makeCase(name),
-      b = c.beats[c.index];
+      b = c.beats[c.index],
+      move = MOVES[name];
     expect(b.move, name).toBe(name);
+    expect(c.source, name).toBe(name === 'Struggle' ? 'PP fallback' : 'learned');
     expect(lead(b)).toBe(`${N.speciesName(b.own.species)} used ${N.moveName(name)}.`);
-    expect(b.text.startsWith(lead(b))).toBe(true);
-    expect(resolution(b)).toBe('land');
-    expect(trace(b).rows.some((r) => r.param === markIndex[scoreFor(name).mark])).toBe(true);
-  }
-  for (const s of all.filter((s) => !MOVES[s.name])) {
-    const c = makeCase(s.name);
-    expect(c.beats[0].result).toBe('study');
-    expect(c.after).toEqual(c.initial);
+    expect(b.text.startsWith(lead(b)), name).toBe(true);
+    // Splash does nothing, by the original's own rule; Bide only begins. Everything else lands.
+    expect(resolution(b), name).toBe(name === 'Splash' ? 'held' : name === 'Bide' ? 'hold' : 'land');
+    // What lands draws the move's own mark; what is held stops at the user's side, drawn all the same.
+    if (resolution(b) === 'land') expect(trace(b).rows.some((r) => r.param === markIndex[scoreFor(name).mark]), name).toBe(true);
+    else expect(trace(b).rows.length, name).toBeGreaterThan(0);
+    // A two-turn move is told twice: gathered at the user's side, then struck.
+    if (move.charge) {
+      const first = c.beats[c.charge];
+      expect(first, name).toMatchObject({ kind: 'move', move: name, result: 'charge' });
+      expect(resolution(first)).toBe('hold');
+      expect(first.text.startsWith(lead(first)), name).toBe(true);
+      expect(c.charge).toBeLessThan(c.index);
+    } else expect(c.charge).toBe(-1);
   }
 });
-
 test('miss goes wide; immunity stops short; failure, charge, full health and stat cap do not stamp or hurt target', () => {
   for (const b of [
     at('Tackle', 'miss'),
@@ -228,9 +233,19 @@ test('separate drain, recoil, faint, stat, status, copy and failed-copy notes ma
   expect(stuck.kind).toBe('stuck');
   expect(trace(stuck).rows.length).toBeGreaterThan(0);
   expect(trace(stuck, { reduced: true }).rows).toEqual(trace(stuck).rows);
-  for (const name of ['Double Kick', 'Twineedle', 'Pin Missile', 'Dig', 'Fly', 'Hyper Beam']) {
-    const c = makeCase(name);
-    expect(c.beats.filter((b) => b.move === name && b.side === 'own')).toHaveLength(1);
+  // One beat for each blow the rules report, and one for each turn of a two-turn move: the
+  // original's Double Kick and Twineedle strike twice, Pin Missile two to five times (three on
+  // the fixture's number), Dig and Fly take two turns, and Hyper Beam is one blow.
+  for (const [name, beats] of [['Double Kick', 2], ['Twineedle', 2], ['Pin Missile', 3], ['Dig', 2], ['Fly', 2], ['Hyper Beam', 1]]) {
+    const c = makeCase(name),
+      uses = c.beats.filter((b) => b.move === name && b.side === 'own');
+    expect(uses, name).toHaveLength(beats);
+    if (MOVES[name].hits) {
+      expect(uses.map((b) => [b.hit, b.of])).toEqual(uses.map((_, i) => [i + 1, beats]));
+      expect(lead(uses[1])).toBe(`${N.speciesName(uses[1].own.species)} strikes again.`);
+      expect(uses[1].text.startsWith(lead(uses[1]))).toBe(true);
+      expect(c.beats.at(c.beats.indexOf(uses.at(-1)) + 1).text).toBe(`It hit ${beats} times.`);
+    }
   }
 });
 

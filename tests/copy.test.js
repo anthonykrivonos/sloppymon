@@ -60,9 +60,13 @@ const {
 const plural = /_(zero|one|two|few|many|other)$/;
 const messages = allMessages();
 const usages = allCopyUsages();
+import { asWrittenToday } from './fixtures/pilot.js';
 const fixture = readFileSync(join(root, 'tests/fixtures/pre-locales-save.json'), 'utf8').trim();
-// The fixture holds none of the strings the version 2 migration renames: only its version moves.
-const written = fixture.replace('{"version":1,', '{"version":2,');
+// The fixture holds none of the strings the version 2 migration renames. Written back today it
+// is the same save as version 2, with each move's numbers as the move table now has them (no
+// number of a move is read from a save) and a fight's newer optional fields at their neutral
+// values: tests/fixtures/pilot.js says exactly which.
+const written = JSON.stringify(asWrittenToday(JSON.parse(fixture)));
 
 describe('the message reader', () => {
   // A catalog of its own, so that nothing here depends on (or adds to) the game's text.

@@ -18,6 +18,7 @@ import { buildings } from '../src/atlas.js';
 import { interiorFor, trainersIn, floorsOf } from '../src/interiors.js';
 import { keyItems } from '../src/ui/roster.js';
 import * as N from '../src/locales/names/index.js';
+import { strike } from './fixtures/pilot.js';
 const addr = buildings.find((b) => b.id === 'game-corner');
 const load = (g) => deserialize(serialize(g)),
   ready = () => {
@@ -31,8 +32,7 @@ const load = (g) => deserialize(serialize(g)),
   };
 const win = (g) => {
   let r;
-  for (let i = 0; g.battle && i < 20; i++)
-    r = battleAction(g, { type: 'move', index: 0 }, () => 0.5);
+  for (let i = 0; g.battle && i < 20; i++) r = strike(g, () => 0.5);
   expect(r?.outcome).toBe('won');
 };
 const count = (g, f, id) => keyItems(g, { field: f }).filter(([i]) => i === id).length;
@@ -268,7 +268,7 @@ test('B4 ambush precedes first Giovanni; distinct teams and budgets, no shared b
     ['Rhyhorn', 24],
     ['Persian', 29],
   ]);
-  battleAction(d.g, { type: 'move', index: 0 }, () => 0.5);
+  strike(d.g, () => 0.5);
   d.reload();
   expect(d.g.battle.enemy.species).toBe('Rhyhorn');
   win(d.g);

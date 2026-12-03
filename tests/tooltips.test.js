@@ -306,10 +306,10 @@ test('every keyword reference resolves, every keyword and every move has a card,
       expect(card.text.length, id).toBeGreaterThan(0);
       expect(card.facts.length, id).toBeGreaterThanOrEqual(3);
     }
-  expect(Object.keys(MOVES).length).toBe(83);
+  expect(Object.keys(MOVES).length).toBe(165);
   expect(optionCard('move', 'No Such Move', { state })).toBe(null);
-  expect(optionCard('kw', 'status.burn', { state })).toBe(null);
-  expect(() => keywordCard('status.burn')).toThrow();
+  expect(optionCard('kw', 'status.frostbite', { state })).toBe(null);
+  expect(() => keywordCard('status.frostbite')).toThrow();
   expect(() => richText('[[nothing.here]]')).toThrow();
 });
 
@@ -693,7 +693,7 @@ test('the approach card in the field: its figures, moves, mood, aura and odds ea
   expect(ids.filter((id) => id.startsWith('wild-move:') || id.startsWith('move:')).length).toBe(wild.moves.length);
   // A move of the wild one says how its type does against the one the player would send out.
   const lead = state.party.find((m) => m.hp > 0),
-    hit = wild.moves.find((m) => MOVES[m.name].power > 0 && !MOVES[m.name].effect),
+    hit = wild.moves.find((m) => MOVES[m.name].family === 'hit' && MOVES[m.name].power > 1),
     moveEl = marks.find((el) => el.getAttribute('data-tip') === 'wild-move:' + hit.name);
   expect(plainText(ui.tips.read(moveEl)[0].text.at(-1))).toContain(speciesName(lead.species));
   // In the field a mark can be pointed at; the field's own controls still cannot.

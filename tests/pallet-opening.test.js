@@ -78,7 +78,8 @@ describe('English Yellow Pallet scene graph / compatibility boundary', () => {
       let result,
         n = 0;
       while (g.battle && n++ < 33) {
-        result = battleAction(g, { type: 'move', index: won ? 0 : 1 }, () => 0.35);
+        // Thunder Shock wins on a number high enough for its critical hits; Growl alone loses.
+        result = battleAction(g, { type: 'move', index: won ? 0 : 1 }, () => (won ? 0.85 : 0.35));
         g = reload(g);
       }
       expect(result.outcome).toBe(won ? 'won' : 'lost');

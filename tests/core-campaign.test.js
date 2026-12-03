@@ -19,16 +19,17 @@ import {
 import * as N from '../src/locales/names/index.js';
 // A real player path: never edit HP, levels, items, flags, trainer teams or battle results.
 // The small pilot consults the same move/party data a player has, then uses the public commands.
-function bestMove(mon, foe) {
+// A move that is out of PP or disabled cannot be chosen: the move list shows it greyed out.
+function bestMove(mon, foe, disabled = null) {
   const scores = mon.moves.map((move) =>
-    move.pp ? (estimateDamage(mon, foe, move) * move.accuracy) / 100 : -1,
+    move.pp && move.name !== disabled ? (estimateDamage(mon, foe, move) * move.accuracy) / 100 : -1,
   );
   const damage = Math.max(...scores);
   return { index: scores.indexOf(damage), damage: Math.max(0, damage) };
 }
-function matchup(mon, foe) {
+function matchup(mon, foe, disabled = null) {
   if (!mon.hp) return { score: -Infinity };
-  const { index, damage } = bestMove(mon, foe),
+  const { index, damage } = bestMove(mon, foe, disabled),
     incoming = bestMove(foe, mon).damage;
   const ko =
     damage >= foe.hp && (mon.speed >= foe.speed || mon.moves[index]?.name === 'Quick Attack');
@@ -47,7 +48,8 @@ function fight(s, rng) {
   let result;
   for (let turn = 0; s.battle && turn < 140; turn++) {
     const { active, enemy } = s.battle,
-      ratings = s.party.map((m) => matchup(m, enemy)),
+      // Only the one in the fight can have a move disabled.
+      ratings = s.party.map((m, i) => matchup(m, enemy, i === active ? s.battle.playerVol.disabled : null)),
       me = ratings[active],
       mon = s.party[active];
     const scores = ratings.map((r, i) =>

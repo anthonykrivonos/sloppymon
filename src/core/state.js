@@ -1,4 +1,6 @@
 import { LEGENDARIES, MOVES, SPECIES } from './content.js';
+import { learnMove } from './moves.js';
+import { learnedAt, learnedOnEvolving, movesAt } from './learnsets.js';
 import { hideoutFlags } from './hideout.js';
 import { moveName, speciesName } from '../locales/names/index.js';
 import { copy } from '../locales/battle/index.js';
@@ -65,11 +67,6 @@ export function moveSlot(name, pp) {
     maxPp: m.maxPp,
   };
 }
-function currentMoves(spec, level) {
-  return spec.learnset
-    .map((slot) => slot.filter((m) => m.level <= level).at(-1)?.name)
-    .filter(Boolean);
-}
 /**
  * `values` gives an individual what is its own: its field `temperament`, and its numbers
  * (src/core/values.js): `ivs`, the `evs` it has earned, and `evsApplied`, the EVs its stats are
@@ -99,9 +96,8 @@ export function createMonster(species, level = 5, palletPartner = false, values 
     status: null,
     sleepTurns: 0,
     ...(palletPartner && species === 'Pikachu' && { palletPartner: true }),
-    moves: (palletPartner && species === 'Pikachu' && level <= 6
-      ? ['Thunder Shock', 'Growl', ...(level === 6 ? ['Tail Whip'] : [])]
-      : currentMoves(spec, level)).map((name) => moveSlot(name)),
+    // What its species knows at this level (src/core/learnsets.js), raised or met wild.
+    moves: movesAt(species, level, spec.types).map((name) => moveSlot(name)),
     // Optional, and always in this order after the moves: a save reads back as it was written.
     ...(knownTemperament(values?.temperament) && { temperament: values.temperament }),
     ...(ivs && { ivs }),
@@ -210,13 +206,21 @@ export function grantXp(
       evs: mon.evs,
       evsApplied: mon.evs,
     });
-    for (const m of grown.moves) {
-      const previous = oldMoves.find((p) => p.name === m.name);
-      if (previous) m.pp = previous.pp;
+    // It keeps the moves it has. A level teaches what the species learns at exactly that
+    // level; evolving teaches what the new form would otherwise have missed. With four moves
+    // known the earliest makes room, never the strongest attack (src/core/moves.js).
+    let known = oldMoves.map((m) => m.name);
+    const told = [];
+    for (const name of [
+      ...learnedAt(old, grown.level),
+      ...(old !== next ? learnedOnEvolving(old, next, grown.level) : []),
+    ]) {
+      const after = learnMove(known, name, grown.types);
+      if (after === known) continue;
+      told.push({ name, forgot: known.find((m) => !after.includes(m)) ?? null });
+      known = after;
     }
-    const learned = grown.moves
-      .filter((m) => !oldMoves.some((o) => o.name === m.name))
-      .map((m) => m.name);
+    grown.moves = known.map((name) => oldMoves.find((m) => m.name === name) ?? moveSlot(name));
     const xp = mon.xp;
     Object.assign(mon, grown, {
       xp: grown.level === maxLevel ? 0 : xp,
@@ -229,13 +233,24 @@ export function grantXp(
       lines.push(copy('state.evolved', { from: speciesName(old), to: speciesName(next) }));
       onEvolution?.(old, next, mon.level); // transient observation, never part of the save
     }
-    if (learned.length)
+    // A move that was learned and gave way again at the same level is not told.
+    const kept = told.filter((t) => known.includes(t.name)),
+      plain = kept.filter((t) => !t.forgot);
+    if (plain.length)
       lines.push(
         copy('state.learned', {
           species: speciesName(next),
-          moves: learned
-            .map((name) => moveName(name))
+          moves: plain
+            .map((t) => moveName(t.name))
             .reduce((listed, name) => copy('state.moveAnd', { first: listed, next: name })),
+        }),
+      );
+    for (const t of kept.filter((t) => t.forgot))
+      lines.push(
+        copy('state.learnedOver', {
+          species: speciesName(next),
+          move: moveName(t.name),
+          old: moveName(t.forgot),
         }),
       );
     leveled = true;

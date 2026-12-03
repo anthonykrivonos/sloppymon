@@ -1,6 +1,9 @@
-// Original animation scores, NOT a move table for the rules. Numbering follows English Yellow.
+// Original animation scores, NOT a move table for the rules (that is src/core/moves.js).
+// Numbering follows English Yellow.
 // Each row: actor take, travel/blocking, hand-inked silhouette, landing, pigment, timing, recipient.
-// Timings are seconds of anticipation, travel and recovery. Hits/turns/HP never come from a score.
+// Timings are seconds of anticipation, travel and recovery. Hits/turns/HP never come from a score:
+// a move that strikes twice is played once for each blow the rules report, and a two-turn move
+// is played on its gathering turn (held at the user's side) and again when it strikes.
 const timings = {
   tap: [0.1, 0.18, 0.25],
   cut: [0.12, 0.19, 0.27],
@@ -34,12 +37,12 @@ Cut|chop scythe blade notch leaf cut|One shallow hooked cut parts the air from l
 Gust|wing wheel gust drift mint pour|The wings fold back; a widening curl of air unrolls forward.
 Wing Attack|wing sweep feather slice ivory cut|A leading feather sweeps sideways and trails a thin wake.
 Whirlwind|call wash funnel lift mist storm|A broad funnel rolls forward and slips past the target.
-Fly|dive vault wing settle sky leap|Lift, bank, then a feathered dive and a flared landing in one reported turn.
+Fly|dive vault wing settle sky leap|Lift and bank on the first turn; a feathered dive and a flared landing on the second.
 Bind|coil tether loop clasp sand hush|A taut binding reaches out and tightens once at its seam.
 Slam|tail sweep bar stamp ochre weight|A heavy sweeping bar falls flat across the contact point.
 Vine Whip|lash tether vine snap leaf cut|A kink travels down a long vine; its curled tip cracks and retracts.
 Stomp|stamp drop hoof crater soil weight|A lifted foot drops a broad sole onto the ground plane.
-Double Kick|kick pair heel split coral pair|Left and right heels converge at one damage beat; no invented hit count.
+Double Kick|kick pair heel split coral pair|Left heel, then right: one for each of the two blows the rules report.
 Mega Kick|kick surge heel press gold weight|A deeply cocked leg releases a single long heel print.
 Jump Kick|kick vault heel skid ivory leap|A raised knee opens at the top of a shallow arc.
 Rolling Kick|spin wheel heel sweep ochre wheel|The body turns through a corkscrew ending in a side heel.
@@ -106,7 +109,7 @@ Thunder|call sky bolt crater honey storm|A narrow leader climbs; one broad bolt 
 Rock Throw|pitch lob pebble chip soil weight|A single asymmetrical stone tumbles up and chips on landing.
 Earthquake|stamp seam crack crater soil storm|Ground-level fissures travel from the feet and lift chips under the target.
 Fissure|stamp seam chasm cleft iron charge|A deep tapering seam opens in the ground and closes from its far end.
-Dig|burrow burrow mound lift soil leap|The body dips; a trail of mounds surfaces at the opponent within one rules beat.
+Dig|burrow burrow mound lift soil leap|The body dips on the first turn; a trail of mounds surfaces at the opponent on the second.
 Toxic|spit lob skull wilt toxin grow|A heavy marked drop settles into a dark, slowly spreading pool.
 Confusion|tilt gaze spiral wobble orchid hush|A tilted head bends a small spiral inward and lets the target rock back.
 Psychic|focus shellcast brackets lift plum grow|Opposing brackets squeeze the target upward before relaxing their grip.
@@ -114,7 +117,7 @@ Hypnosis|focus voice pendulum sleep lilac hush|A pendulum swings under a trail o
 Meditate|focus rise bead rise lilac hush self|Hands draw inward; one centred bead rises and settles between them.
 Agility|dash orbit wing streak sky dash self|A quick pivot throws two side wakes around the user, not at the foe.
 Quick Attack|dash skim arrow streak ivory dash|A short low dash leaves pointed chevrons, then a fast stop.
-Rage|rush surge flare snap coral tap|A tight quivering flare rides a short jab; no unreported stat change.
+Rage|rush surge flare snap coral tap|A tight quivering flare rides a short jab; the rules report each rise in attack.
 Teleport|fold veil portal fold plum hush self|A narrow doorway folds in on a stationary centre and closes.
 Night Shade|loom veil mask eclipse plum grow|A dark mask slips across the gap and eclipses the target briefly.
 Mimic|study mirror mirror fold silver hush self|A reflected outline crosses back to the user and fits into place.
@@ -219,5 +222,6 @@ export function resolution(beat) {
     (beat.result === 'heal' && beat.amount === 0)
   )
     return 'held';
-  return ['hit', 'status', 'stat', 'heal', 'copy', 'study'].includes(beat.result) ? 'land' : 'held';
+  // 'done' is a move on the user or the field that worked; 'call' hands over to another move.
+  return ['hit', 'status', 'stat', 'heal', 'copy', 'done', 'call', 'study'].includes(beat.result) ? 'land' : 'held';
 }

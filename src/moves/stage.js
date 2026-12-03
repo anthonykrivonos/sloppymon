@@ -2,19 +2,22 @@ import { moveStarts } from '../turn.js';
 import { scoreFor, moveTiming } from './scores.js';
 import { performanceAt, putCue } from './acting.js';
 
+/** What a condition does to its own bearer: shown on that actor alone, never as an attack. */
+const WEARS = ['poison', 'burn', 'seed', 'confusion'];
 export const scoredBeat = (b) =>
   b &&
   (b.kind === 'move' ||
     b.kind === 'stuck' ||
+    b.kind === 'ail' ||
     (b.kind === 'heal' && b.cause === 'drain') ||
-    (b.kind === 'hurt' && ['recoil', 'poison'].includes(b.cause)));
+    (b.kind === 'hurt' && ['recoil', 'crash', ...WEARS].includes(b.cause)));
 /** Both positions are the existing stage's measured body sockets. Never infer an HP change,
  * replay a guessed number of hits, scale a fighter or modify the lens/game in this director. */
 export function directMove(view, beat, prev, base, mid, tall, mood, cues, once) {
   const me = beat.side === 'foe' ? 'b' : 'a',
     you = me === 'a' ? 'b' : 'a',
     moving = beat.kind === 'move',
-    condition = beat.kind === 'stuck' || beat.cause === 'poison',
+    condition = beat.kind === 'stuck' || beat.kind === 'ail' || WEARS.includes(beat.cause),
     start = moving ? moveStarts(beat) : 0;
   once('score', start, () => {
     if (!condition && !scoreFor(beat.move)) return; // a missing recipe is not a default attack

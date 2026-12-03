@@ -121,7 +121,7 @@ describe('field journal, shops and roster', () => {
     }
     for (const s of Object.values(SPECIES)) {
       if (s.evolution) expect(SPECIES[s.evolution.species]).toBeTruthy();
-      for (const slot of s.learnset) for (const step of slot) expect(MOVES[step.name]).toBeTruthy();
+      for (const step of s.learnset) expect(MOVES[step.name]).toBeTruthy();
       for (const level of [1, 5, 15, 25, 100]) {
         const mon = createMonster(s.name, level);
         expect(mon.moves.length).toBeWithin(1, 5);
@@ -204,7 +204,7 @@ describe('field journal, shops and roster', () => {
     const s = registered();
     encounter(s, 'route2', () => 0.99);
     expect(s.battle.enemy.species).toBe('Mankey');
-    expect(s.battle.enemy.moves[0].name).toBe('Low Kick');
+    expect(s.battle.enemy.moves.map((m) => m.name)).toContain('Low Kick');
     const potential = s.battle.enemy,
       full = catchChance(potential);
     potential.hp = 1;
@@ -309,9 +309,10 @@ describe('turn resolution and campaign events', () => {
     expect(s.battle.active).toBe(0);
     expect(s.party[0].hp).toBe(hp);
     s.party[0].hp = 1;
-    s.party[0].moves[1].pp = 0;
     const money = s.money;
-    expect(action(s, 'move', 2).outcome).toBe('blackout');
+    // Growl: the partner cannot win this turn, and Eevee's Tackle ends it.
+    expect(s.party[0].moves[1].name).toBe('Growl');
+    expect(action(s, 'move', 1).outcome).toBe('blackout');
     expect(s.player).toMatchObject({ x: 22, z: -19 });
     expect(s.flags.blue).toBe(false);
     expect(s.money).toBeLessThan(money);
@@ -342,7 +343,7 @@ describe('turn resolution and campaign events', () => {
     caterpie.xp = caterpie.xpNext - 1;
     s.party[2].hp = 0;
     encounter(s, 'route1', zero);
-    action(s, 'move', 0);
+    action(s, 'move', s.party[0].moves.findIndex((m) => m.name === 'Thunderbolt'));
     expect(s.battle).toBeNull();
     expect(caterpie.species).toBe('Metapod');
     expect(s.dex.caught).toContain('Metapod');

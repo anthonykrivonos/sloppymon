@@ -19,10 +19,12 @@ import {
   clamp,
   createGame,
   createMonster,
+  moveSlot,
   record,
   rest,
 } from './state.js';
-import { copyForm, freshStages } from './battle.js';
+import { copyForm, freshStages, freshVol, shedBorrowed } from './battle.js';
+import { MOVES } from './moves.js';
 import { ghostId, rocketId, sleeperAt } from './lavender-sites.js';
 import { validPalletParty } from '../story/pallet.js';
 import { CARE_METRES_PER_XP, careCeiling } from './daycare.js';
@@ -60,20 +62,44 @@ function restoreMonster(raw, values = 'all') {
   );
   mon.hp = integer(raw.hp, mon.maxHp, 0, mon.maxHp);
   mon.xp = integer(raw.xp, 0, 0, Math.max(0, mon.xpNext - 1));
-  mon.status = ['sleep', 'paralysis', 'poison'].includes(raw.status) ? raw.status : null;
-  mon.sleepTurns = mon.status === 'sleep' ? integer(raw.sleepTurns, 2, 1, 2) : 0;
-  if (Array.isArray(raw.moves)) {
-    for (const move of mon.moves) {
-      const saved = raw.moves.slice(0, 4).find((m) => object(m) && m.name === move.name);
-      if (saved) move.pp = integer(saved.pp, move.maxPp, 0, move.maxPp);
-    }
+  mon.status = STATUSES.includes(raw.status) ? raw.status : null;
+  mon.sleepTurns = mon.status === 'sleep' ? integer(raw.sleepTurns, 2, 1, 7) : 0;
+  // A creature keeps the moves it was saved with; it is never given its species' list again.
+  // A list that cannot be read (or a borrowed one: a copied form is restored with its fight)
+  // falls back to what the species knows at that level.
+  const saved = !object(raw.form) && savedMoves(raw.moves);
+  if (saved) mon.moves = saved;
+  else if (Array.isArray(raw.moves)) {
+    const own = object(raw.form) && savedMoves(raw.form.moves);
+    if (own) mon.moves = own;
+    else
+      for (const move of mon.moves) {
+        const slot = raw.moves.slice(0, 4).find((m) => object(m) && m.name === move.name);
+        if (slot) move.pp = integer(slot.pp, move.maxPp, 0, move.maxPp);
+      }
   }
   return mon;
+}
+const STATUSES = ['sleep', 'paralysis', 'poison', 'burn', 'freeze'];
+const knownMove = (id) => typeof id === 'string' && Object.hasOwn(MOVES, id) && id !== 'Struggle';
+/**
+ * The moves of a saved list that the rules still know, in order, each once, at most four, with
+ * their PP; null when none is left. `cap` is a borrowed move's PP limit.
+ */
+function savedMoves(list, cap = null) {
+  if (!Array.isArray(list)) return null;
+  const seen = new Set(),
+    kept = list.slice(0, 8).filter((m) => object(m) && knownMove(m.name) && !seen.has(m.name) && seen.add(m.name));
+  if (!kept.length) return null;
+  return kept.slice(0, 4).map((m) => {
+    const slot = moveSlot(m.name),
+      top = cap ?? slot.maxPp;
+    return { ...slot, pp: integer(m.pp, top, 0, top), maxPp: top };
+  });
 }
 function restoreForm(mon, raw) {
   const form = raw?.form;
   if (
-    mon.species !== 'Ditto' ||
     !object(form) ||
     !known(form.species) ||
     form.species === 'Ditto' ||
@@ -82,15 +108,16 @@ function restoreForm(mon, raw) {
     form.level > 100
   )
     return;
-  copyForm(
-    mon,
-    createMonster(form.species, form.level, false, {
+  const own = mon.moves.map((m) => ({ name: m.name, pp: m.pp })),
+    target = createMonster(form.species, form.level, false, {
       ivs: form.ivs,
       evs: form.evs,
       evsApplied: form.evs,
-    }),
-    integer(form.pp, 0, 0, mon.moves[0].maxPp - 1),
-  );
+    });
+  // The borrowed moves are the ones it was saved with; an older save names none it can keep.
+  const borrowed = savedMoves(raw.moves, 5);
+  if (borrowed) target.moves = borrowed;
+  copyForm(mon, target, integer(form.pp, 0, 0, MOVES.Transform.maxPp), own);
   if (Array.isArray(raw.moves))
     for (const move of mon.moves) {
       const slot = raw.moves.slice(0, 4).find((m) => object(m) && m.name === move.name);
@@ -103,6 +130,50 @@ function stages(raw) {
     for (const stat of Object.keys(result)) result[stat] = integer(raw[stat], 0, -6, 6);
   return result;
 }
+const flag = (v) => v === true;
+const moveId = (v) => (typeof v === 'string' && Object.hasOwn(MOVES, v) ? v : null);
+/** A side's fight states, key by key: anything unreadable is the neutral value. */
+function vol(raw, mon) {
+  const result = freshVol();
+  if (!object(raw)) return result;
+  result.confused = integer(raw.confused, 0, 0, 5);
+  result.seeded = flag(raw.seeded);
+  result.toxic = mon.status === 'poison' ? integer(raw.toxic, 0, 0, 255) : 0;
+  result.flinch = flag(raw.flinch);
+  result.recharge = flag(raw.recharge);
+  result.charging = MOVES[moveId(raw.charging)]?.charge ? raw.charging : null;
+  result.away = !!result.charging && flag(raw.away);
+  const lockMove = moveId(raw.lockMove);
+  if (['thrash', 'trap', 'bide', 'rage'].includes(raw.lock) && lockMove) {
+    result.lock = raw.lock;
+    result.lockMove = lockMove;
+    result.lockTurns = integer(raw.lockTurns, 0, 0, 5);
+    result.lockDamage = integer(raw.lockDamage, 0, 0, 100000);
+  }
+  result.substitute = integer(raw.substitute, 0, 0, Math.floor(mon.maxHp / 4) + 1);
+  result.reflect = flag(raw.reflect);
+  result.lightScreen = flag(raw.lightScreen);
+  result.mist = flag(raw.mist);
+  result.focus = flag(raw.focus);
+  result.disabled = mon.moves.some((m) => m.name === raw.disabled) ? raw.disabled : null;
+  result.disabledTurns = result.disabled ? integer(raw.disabledTurns, 1, 1, 8) : 0;
+  result.mimic = !mon.form && Number.isInteger(raw.mimic) && mon.moves[raw.mimic] ? raw.mimic : -1;
+  if (result.mimic >= 0) {
+    // The borrowed move has Mimic's own PP, not its own.
+    const slot = mon.moves[result.mimic];
+    slot.maxPp = MOVES.Mimic.maxPp;
+    slot.pp = Math.min(slot.pp, slot.maxPp);
+  }
+  if (Array.isArray(raw.converted) && raw.converted.length && raw.converted.length <= 2 && raw.converted.every((t) => TYPES.has(t))) {
+    result.converted = [...raw.converted];
+    if (!mon.form) mon.types = [...raw.converted];
+  }
+  result.lastMove = moveId(raw.lastMove);
+  result.hurt = integer(raw.hurt, 0, 0, 100000);
+  result.hurtBy = result.hurt && TYPES.has(raw.hurtBy) ? raw.hurtBy : null;
+  return result;
+}
+const TYPES = new Set(Object.values(SPECIES).flatMap((s) => s.types));
 function restoreBattle(raw, state, rawParty) {
   if (!object(raw) || typeof raw.opponentId !== 'string' || !['wild', 'trainer'].includes(raw.kind))
     return null;
@@ -215,6 +286,9 @@ function restoreBattle(raw, state, rawParty) {
     participants,
     playerStages: stages(raw.playerStages),
     enemyStages: stages(raw.enemyStages),
+    playerVol: vol(raw.playerVol, state.party[active]),
+    enemyVol: vol(raw.enemyVol, enemy),
+    coins: integer(raw.coins, 0, 0, 1_000_000),
     log,
   };
 }
@@ -321,6 +395,13 @@ export function deserialize(raw) {
     record(state.dex, species, true);
   if (state.dayCare) record(state.dex, state.dayCare.mon.species, true);
   state.battle = restoreBattle(data.battle, state, data.party);
+  // A fight that could not be kept leaves nothing borrowed behind: a mimicked move goes back.
+  if (!state.battle && object(data.battle) && object(data.battle.playerVol)) {
+    const mon = state.party[data.battle.active],
+      slot = data.battle.playerVol.mimic;
+    if (mon && Number.isInteger(slot) && mon.moves[slot] && !mon.moves.some((m) => m.name === 'Mimic'))
+      shedBorrowed(mon, { ...freshVol(), mimic: slot });
+  }
   if (state.party.length && !state.party.some((mon) => mon.hp > 0)) {
     rest(state);
     Object.assign(state.player, state.lastCenter);

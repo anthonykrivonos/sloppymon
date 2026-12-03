@@ -22,6 +22,7 @@ const acting = {
   switch: 1.25,
   item: 1.0,
   hurt: 0.75,
+  ail: 0.75,
   heal: 0.8,
   text: 0,
 };
@@ -43,12 +44,14 @@ export function beatSeconds(beat) {
     const t = moveTiming(beat),
       start = moveStarts(beat);
     const rest = (beat.text?.length || 0) - (lead(beat)?.length || 0);
-    // Leave room to read the result AFTER the landing, not during the wind-up.
+    // Leave room to read the result AFTER the landing, not during the wind-up. The result is
+    // typed on from the lead (src/ui/fight.js): the time to type it at the ordinary pace, and
+    // a moment to read it. A critical hit and a type note make a line long; it still gets all.
     return Math.max(
       1.05,
       read,
       start + t.end + 0.04,
-      start + t.land + Math.min(1.45, 0.32 + Math.max(0, rest) * 0.018),
+      start + t.land + Math.min(2.2, 0.45 + Math.max(0, rest) * 0.024),
     );
   }
   if (beat.kind === 'ball')
@@ -69,7 +72,12 @@ export function impact(beat) {
 export function lead(beat) {
   if (beat.kind === 'ball') return copy('turn.threwBall');
   if (beat.result === 'study') return `Animation study: ${beat.move}.`;
+  if (beat.lead === false) return null;
   const actor = (beat.side === 'foe' ? beat.foe : beat.own)?.species;
+  // A later blow of a move that strikes more than once, and a move that goes on by itself.
+  if (beat.kind === 'move' && actor && beat.hit > 1) return copy('turn.again', { species: speciesName(actor) });
+  if (beat.kind === 'move' && actor && beat.move && beat.again)
+    return copy('turn.goesOn', { species: speciesName(actor), move: moveName(beat.move) });
   if (beat.kind === 'move' && actor && beat.move)
     return copy('turn.used', { species: speciesName(actor), move: moveName(beat.move) });
   if (beat.kind === 'heal' && beat.cause === 'drain' && actor)

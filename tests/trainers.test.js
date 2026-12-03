@@ -56,6 +56,8 @@ test('an ordinary trainer fights once, pays out and remembers', () => {
   expect(novice.battle).toBeNull();
   const game = ready(),
     money = game.money;
+  // The original's Pikachu knows Slam at this level, and no Normal attack at the fixture's 60.
+  game.party = [createMonster('Pikachu', 20)];
   interact(game, 'test-camper');
   expect(game.battle.trainer).toBe('Camper Liam');
   expect(game.battle.enemy.species).toBe('Geodude');
@@ -63,8 +65,9 @@ test('an ordinary trainer fights once, pays out and remembers', () => {
   expect(battleAction(game, { type: 'ball' }, () => 0).text).toContain(`already has a ${N.term('trainer')}`);
   expect(battleAction(game, { type: 'run' }, () => 0).text).toMatch(/cannot be fled/);
   expect(game.battle.enemy.species).toBe('Geodude');
-  // Electric moves do nothing to Geodude, so Pikachu wins this one with Quick Attack.
-  const quick = game.party[0].moves.findIndex((m) => m.type === 'normal');
+  // Electric moves do nothing to Geodude, so Pikachu wins this one with Slam.
+  const quick = game.party[0].moves.findIndex((m) => m.name === 'Slam');
+  expect(quick).toBeGreaterThanOrEqual(0);
   for (let turn = 0; turn < 40 && game.battle; turn++)
     battleAction(game, { type: 'move', index: quick }, () => 0.5);
   expect(game.battle).toBeNull();

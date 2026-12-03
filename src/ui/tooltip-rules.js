@@ -14,7 +14,25 @@ import {
   typeEffectiveness,
   xpForNext,
 } from '../core/state.js';
-import { battleAction, catchChance, estimateDamage, startBattle } from '../core/battle.js';
+import {
+  CONFUSION_POWER,
+  CONFUSION_SELF_HIT,
+  CONFUSION_TURNS,
+  CRASH_DAMAGE,
+  DISABLE_TURNS,
+  FOE_STAT_DOWN_MISS,
+  PAY_DAY_PER_LEVEL,
+  RESIDUAL_DIVISOR,
+  REST_TURNS,
+  SLEEP_TURNS,
+  SUBSTITUTE_DIVISOR,
+  battleAction,
+  catchChance,
+  estimateDamage,
+  startBattle,
+} from '../core/battle.js';
+import { SHARP_MOVES } from '../core/moves.js';
+import { BURN_ATTACK, ROLL_MAX, ROLL_MIN, STAGE_RATIO, STAT_CAP, blow, critChance, critThreshold } from '../core/strike.js';
 import { buy, interact } from '../core/game.js';
 import { auraTier } from '../core/aura.js';
 import { temperaments } from '../core/temperament.js';
@@ -94,42 +112,43 @@ function measureTypes() {
   };
 }
 function measureDamage() {
-  const strong = { level: 50, attack: 1e6, special: 1e6, types: [] },
-    target = { defense: 100, special: 100, types: ['normal'] },
-    plain = estimateDamage(strong, target, 'Scratch'),
-    stage = (n) => round(estimateDamage(strong, target, 'Scratch', { attack: n }) / plain);
-  // A hit lands between a low roll and a full one.
-  const roll = (rng) => {
-    const d = duel({ hero: { attack: 1e5 }, foe: { hp: 1e9, maxHp: 1e9 }, moves: ['Scratch'] });
-    return beatsOf(d.act(rng), 'own', 'move')[0].damage;
-  };
+  const user = { level: 50, attack: 100, special: 100, types: [] },
+    target = { defense: 100, special: 100, types: ['normal'], hp: 1e9 },
+    scratch = MOVES.Scratch,
+    plain = blow(user, target, scratch),
+    stage = (n) => round(STAGE_RATIO[n + 6] / 100);
   // How far a stat can be pushed: the same move until it no longer changes anything.
   const pushed = (moves, foeMoves, read) => {
     const d = duel({ moves, foeMoves });
     for (let i = 0; i < 20; i++) {
       d.hero.moves[0].pp = d.foe.moves[0].pp = 9;
-      d.act();
+      d.act(() => 0.9);
     }
     return read(d.state.battle);
   };
   const top = pushed(['Harden'], [IDLE], (b) => b.playerStages.defense),
     bottom = pushed([IDLE], ['Growl'], (b) => b.playerStages.attack);
   const sideEffect = (move, kind) => {
-    const d = duel({ hero: { hp: 5e8, maxHp: 1e9, attack: 1e4, special: 1e4 }, foe: { hp: 1e9, maxHp: 1e9 }, moves: [move] });
+    const d = duel({ level: 100, hero: { hp: 5e8, maxHp: 1e9, attack: 250, special: 250 }, foe: { hp: 1e9, maxHp: 1e9, defense: 5, special: 5 }, moves: [move] });
     const r = d.act(),
       dealt = beatsOf(r, 'own', 'move')[0].damage;
     return round(beatsOf(r, 'own', kind)[0].amount / dealt);
   };
   const healer = duel({ hero: { hp: 1, maxHp: 1000 }, moves: ['Recover'] });
   healer.act();
-  const priority = Object.values(MOVES).filter((m) => (m.priority ?? 0) > 0).map((m) => m.name);
-  // Equal speeds: who moves first.
-  const tie = duel({ hero: { speed: 50 }, foe: { speed: 50 } }).act();
+  const all = Object.values(MOVES),
+    named = (test) => all.filter(test).map((m) => m.name);
+  // Equal speeds: whether the order follows the number drawn.
+  const first = (roll) => duel({ hero: { speed: 50 }, foe: { speed: 50 } }).act(() => roll).beats.find((b) => b.kind === 'move')?.side;
+  const tie = first(0.01) !== first(0.99) ? 'toss' : first(0.5) === 'own' ? 'yours' : 'theirs';
+  // Critical hits: the rate of a species is its base Speed over this divisor, out of 1.
+  const slowest = Object.keys(SPECIES).reduce((a, b) => (SPECIES[a].base[4] <= SPECIES[b].base[4] ? a : b)),
+    fastest = Object.keys(SPECIES).reduce((a, b) => (SPECIES[a].base[4] >= SPECIES[b].base[4] ? a : b)),
+    sharp = MOVES[SHARP_MOVES[0]],
+    rate = (species, move, focus) => round(critChance(species, move, focus) * 100, 1);
   return {
-    stab: round(
-      estimateDamage({ ...strong, types: ['normal'] }, target, 'Scratch') / plain,
-    ),
-    lowRoll: percent(roll(() => 0) / roll(() => 1 - 1e-12)),
+    stab: round(blow({ ...user, types: ['normal'] }, target, scratch) / plain, 1),
+    lowRoll: percent(ROLL_MIN / ROLL_MAX),
     stageTop: top,
     stageBottom: bottom,
     up1: stage(1),
@@ -138,29 +157,54 @@ function measureDamage() {
     down1: stage(-1),
     down2: stage(-2),
     downMost: stage(bottom),
+    statCap: STAT_CAP,
     drain: percent(sideEffect('Absorb', 'heal')),
     recoil: percent(sideEffect('Submission', 'hurt')),
+    struggleRecoil: percent(1 / MOVES.Struggle.recoil),
     heal: percent((healer.hero.hp - 1) / healer.hero.maxHp),
-    priority,
-    tieGoesToPlayer: tie.beats.find((b) => b.kind === 'move')?.side === 'own',
+    priority: named((m) => (m.priority ?? 0) > 0),
+    last: named((m) => (m.priority ?? 0) < 0),
+    tie,
+    crit: {
+      slowest,
+      slowestRate: rate(slowest, scratch),
+      fastest,
+      fastestRate: rate(fastest, scratch),
+      sharp: [...SHARP_MOVES],
+      sharpTimes: Math.round(critThreshold('Slowpoke', sharp) / critThreshold('Slowpoke', scratch)),
+      focusTimes: Math.round(critThreshold('Slowpoke', scratch, true) / critThreshold('Slowpoke', scratch)),
+      most: round((255 / 256) * 100, 1),
+      levelTimes: 2,
+    },
+    hits: { least: 2, most: 5, twice: named((m) => m.hits === 2), many: named((m) => m.hits === 'many') },
+    charge: named((m) => m.charge),
+    away: named((m) => m.away),
+    recharge: named((m) => m.recharge),
+    ohko: named((m) => m.ohko),
+    ohkoAccuracy: all.find((m) => m.ohko)?.accuracy ?? 0,
+    set: {
+      level: named((m) => m.set === 'level'),
+      fixed: all.filter((m) => typeof m.set === 'number').map((m) => ({ id: m.name, amount: m.set })),
+      half: named((m) => m.set === 'half'),
+      wave: named((m) => m.set === 'psywave'),
+      waveTimes: 1.5,
+    },
+    trap: named((m) => m.trap),
+    thrash: named((m) => m.thrash),
+    crashDamage: CRASH_DAMAGE,
+    payDay: PAY_DAY_PER_LEVEL,
+    substituteCost: percent(1 / SUBSTITUTE_DIVISOR),
+    foeStatDownMiss: percent(FOE_STAT_DOWN_MISS),
+    sideLower: all.find((m) => m.lower)?.chance ?? 0,
   };
 }
 function measureStatus(types) {
   // Poison: what a turn takes from a large body and from a tiny one.
-  const sick = (maxHp) => {
-    const d = duel({ hero: { status: 'poison', maxHp, hp: maxHp } });
+  const sick = (maxHp, status = 'poison') => {
+    const d = duel({ hero: { status, maxHp, hp: maxHp } });
     d.act();
     return maxHp - d.hero.hp;
   };
-  // Sleep: put to sleep by the rules' own move, then count the moves lost before the next one made.
-  const sleeper = duel({ foeMoves: ['Spore'], hero: { speed: 1 } });
-  let lost = 0;
-  for (let i = 0; i < 12; i++) {
-    sleeper.foe.moves[0].pp = 9;
-    const r = sleeper.act();
-    if (beatsOf(r, 'own', 'stuck').length) lost++;
-    else if (lost) break;
-  }
   // Paralysis: the share of turns lost (the rule compares one roll with a threshold), and how
   // much speed is left when the order of a turn is decided.
   const stuckAt = (roll) => beatsOf(duel({ hero: { status: 'paralysis' } }).act(() => roll / 1000), 'own', 'stuck').length > 0;
@@ -169,7 +213,7 @@ function measureStatus(types) {
       .act(() => 1 - 1e-12)
       .beats.find((b) => b.kind === 'move')?.side === 'own';
   // Which single types a status move does nothing to, for every move that gives a status.
-  const givers = Object.values(MOVES).filter((m) => ['sleep', 'poison', 'paralysis'].includes(m.effect));
+  const givers = Object.values(MOVES).filter((m) => m.family === 'status');
   const immune = Object.fromEntries(
     givers.map((m) => [
       m.name,
@@ -179,19 +223,41 @@ function measureStatus(types) {
       }),
     ]),
   );
+  const givesAs = (m) => (m.status === 'toxic' ? 'poison' : m.status);
   const immuneTo = (status) => {
-    const lists = givers.filter((m) => m.effect === status).map((m) => immune[m.name]);
+    const lists = givers.filter((m) => givesAs(m) === status).map((m) => immune[m.name]);
     return lists.length ? lists.reduce((all, list) => all.filter((t) => list.includes(t))) : [];
   };
+  // A blow's side effect never gives a status to a target of the move's own type.
+  const sideTypes = (status) => [...new Set(Object.values(MOVES).filter((m) => m.ail === status).map((m) => m.type))];
+  const given = new Set([...givers.map(givesAs), ...Object.values(MOVES).map((m) => m.ail).filter(Boolean)]);
   return {
-    poisonDivisor: Math.round(1200 / sick(1200)),
+    poisonDivisor: Math.round(1600 / sick(1600)),
     poisonLeast: sick(2),
-    sleepMoves: lost,
+    burnDivisor: Math.round(1600 / sick(1600, 'burn')),
+    burnAttack: percent(1 / BURN_ATTACK),
+    sleepLeast: SLEEP_TURNS[0],
+    sleepMost: SLEEP_TURNS[1],
+    restTurns: REST_TURNS,
     paralysisChance: Math.round((last(0, 1000, stuckAt) + 1) / 10),
     paralysisSpeed: Math.round(last(1, 1000, firstAt) / 10),
+    confusionLeast: CONFUSION_TURNS[0],
+    confusionMost: CONFUSION_TURNS[1],
+    confusionSelf: percent(CONFUSION_SELF_HIT),
+    confusionPower: CONFUSION_POWER,
+    disableLeast: DISABLE_TURNS[0],
+    disableMost: DISABLE_TURNS[1],
+    seedDivisor: RESIDUAL_DIVISOR,
+    thaw: Object.values(MOVES).filter((m) => m.type === 'fire' && m.ail === 'burn').map((m) => m.name),
     immune,
-    immuneTo: { sleep: immuneTo('sleep'), poison: immuneTo('poison'), paralysis: immuneTo('paralysis') },
-    known: ['sleep', 'paralysis', 'poison'].filter((s) => givers.some((m) => m.effect === s)),
+    immuneTo: {
+      sleep: immuneTo('sleep'),
+      poison: immuneTo('poison'),
+      paralysis: immuneTo('paralysis'),
+      burn: sideTypes('burn'),
+      freeze: sideTypes('freeze'),
+    },
+    known: ['sleep', 'paralysis', 'poison', 'burn', 'freeze'].filter((s) => given.has(s)),
   };
 }
 function measureCatch() {
@@ -310,8 +376,10 @@ let cached = null;
 /**
  * Every figure, by family:
  *   types   list, chart[type] = { strong, weak, none, hurtBy, resists, ignores }, strong, weak, …
- *   damage  stab, lowRoll, stage limits and multipliers, drain, recoil, heal, priority moves
- *   status  poisonDivisor, poisonLeast, sleepMoves, paralysisChance, paralysisSpeed, immune
+ *   damage  stab, lowRoll, stage limits and multipliers, drain, recoil, heal, priority moves,
+ *           critical hits, and which moves strike several times, gather, recharge or bind
+ *   status  what poison, a burn and Leech Seed take, how long sleep and confusion last,
+ *           paralysisChance, paralysisSpeed, immune
  *   capture base, empty, status, most, hard, hardBase, legendBase (all in percent)
  *   xp      what a knock-out is worth, the share of one that sat out, the top level
  *   world   blackout fee, gifts by badge count, legends, aura gaps

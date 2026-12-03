@@ -163,18 +163,31 @@ const GLOSSARY = {
     'star',
     () => [copy('glossary.typeless', { move: moveName('Struggle') })],
   ),
-  'status.sleep': statusEntry('sleep', () => [
-    copy('glossary.sleep', { count: ruleFacts().status.sleepMoves }),
-    copy('glossary.sleepMore'),
-  ]),
+  'status.sleep': statusEntry('sleep', () => {
+    const { sleepLeast, sleepMost, restTurns } = ruleFacts().status;
+    return [
+      copy('glossary.sleep', { least: fig(sleepLeast), most: fig(sleepMost), rest: moveName('Rest'), restTurns: fig(restTurns) }),
+      copy('glossary.sleepMore'),
+    ];
+  }),
   'status.paralysis': statusEntry('paralysis', () => {
     const { paralysisChance, paralysisSpeed } = ruleFacts().status;
     return [copy('glossary.paralysis', { chance: fig(paralysisChance), speed: fig(paralysisSpeed) })];
   }),
   'status.poison': statusEntry('poison', () => {
     const { poisonDivisor, poisonLeast } = ruleFacts().status;
-    return [copy('glossary.poison', { divisor: fig(poisonDivisor), least: fig(poisonLeast) })];
+    return [
+      copy('glossary.poison', { divisor: fig(poisonDivisor), least: fig(poisonLeast) }),
+      copy('glossary.poisonBad', { move: moveName('Toxic') }),
+    ];
   }),
+  'status.burn': statusEntry('burn', () => {
+    const { burnDivisor, burnAttack } = ruleFacts().status;
+    return [copy('glossary.burn', { divisor: fig(burnDivisor), attack: fig(burnAttack) })];
+  }),
+  'status.freeze': statusEntry('freeze', () => [
+    copy('glossary.freeze', { moves: listOf(ruleFacts().status.thaw.map((id) => moveName(id))) }),
+  ]),
   'status.fainted': statusEntry('fainted', () => [copy('glossary.fainted')]),
   'stat.hp': plain(
     () => copy('roster.statHp'),
@@ -187,8 +200,13 @@ const GLOSSARY = {
   'stat.speed': plain(
     () => copy('roster.statSpeed'),
     'run',
-    () => [ruleFacts().damage.tieGoesToPlayer ? copy('glossary.speedYours') : copy('glossary.speedTheirs')],
+    () => [
+      { toss: () => copy('glossary.speedToss'), yours: () => copy('glossary.speedYours'), theirs: () => copy('glossary.speedTheirs') }[
+        ruleFacts().damage.tie
+      ](),
+    ],
   ),
+  'stat.evasion': plain(() => copy('glossary.evasionTitle'), 'run', () => [copy('glossary.evasion')]),
   'stat.level': plain(
     () => copy('glossary.levelTitle'),
     'flag',
@@ -292,6 +310,107 @@ const GLOSSARY = {
     () => [copy('glossary.recoil', { percent: fig(ruleFacts().damage.recoil) })],
   ),
   'term.fixed': plain(() => copy('glossary.fixedTitle'), 'lock', () => [copy('glossary.fixed')]),
+  'term.crit': plain(
+    () => copy('glossary.critTitle'),
+    'star',
+    () => {
+      const c = ruleFacts().damage.crit;
+      return [
+        copy('glossary.crit', { times: fig(c.levelTimes) }),
+        copy('glossary.critChance', {
+          low: fig(c.slowestRate),
+          slowest: speciesName(c.slowest),
+          high: fig(c.fastestRate),
+          fastest: speciesName(c.fastest),
+        }),
+        copy('glossary.critSharp', {
+          moves: listOf(c.sharp.map((id) => moveName(id))),
+          sharp: fig(c.sharpTimes),
+          focus: moveName('Focus Energy'),
+          focusTimes: fig(c.focusTimes),
+        }),
+      ];
+    },
+  ),
+  'term.hits': plain(
+    () => copy('glossary.hitsTitle'),
+    'plus',
+    () => {
+      const h = ruleFacts().damage.hits;
+      return [
+        copy('glossary.hits', { least: fig(h.least), most: fig(h.most), many: listOf(h.many.map((id) => moveName(id))) }),
+        copy('glossary.hitsTwice', { twice: listOf(h.twice.map((id) => moveName(id))) }),
+      ];
+    },
+  ),
+  'term.charge': plain(
+    () => copy('glossary.chargeTitle'),
+    'journal',
+    () => {
+      const d = ruleFacts().damage;
+      return [
+        copy('glossary.charge', { moves: listOf(d.charge.map((id) => moveName(id))) }),
+        copy('glossary.chargeAway', { away: listOf(d.away.map((id) => moveName(id))), swift: moveName('Swift') }),
+      ];
+    },
+  ),
+  'term.recharge': plain(
+    () => copy('glossary.rechargeTitle'),
+    'mute',
+    () => [copy('glossary.recharge', { move: listOf(ruleFacts().damage.recharge.map((id) => moveName(id))) })],
+  ),
+  'term.ohko': plain(
+    () => copy('glossary.ohkoTitle'),
+    'close',
+    () => {
+      const d = ruleFacts().damage;
+      return [copy('glossary.ohko', { moves: listOf(d.ohko.map((id) => moveName(id))), accuracy: fig(d.ohkoAccuracy) })];
+    },
+  ),
+  'term.flinch': plain(() => copy('glossary.flinchTitle'), 'close', () => [copy('glossary.flinch')]),
+  'term.confusion': plain(
+    () => copy('glossary.confusionTitle'),
+    'swap',
+    () => {
+      const st = ruleFacts().status;
+      return [
+        copy('glossary.confusion', {
+          self: fig(st.confusionSelf),
+          power: fig(st.confusionPower),
+          least: fig(st.confusionLeast),
+          most: fig(st.confusionMost),
+        }),
+      ];
+    },
+  ),
+  'term.trap': plain(
+    () => copy('glossary.trapTitle'),
+    'lock',
+    () => {
+      const d = ruleFacts().damage;
+      return [copy('glossary.trap', { moves: listOf(d.trap.map((id) => moveName(id))), least: fig(d.hits.least), most: fig(d.hits.most) })];
+    },
+  ),
+  'term.seed': plain(
+    () => moveName('Leech Seed'),
+    'grass',
+    () => [copy('glossary.seed', { divisor: fig(ruleFacts().status.seedDivisor), type: kw('type.grass') })],
+  ),
+  'term.substitute': plain(
+    () => moveName('Substitute'),
+    'party',
+    () => [copy('glossary.substitute', { cost: fig(ruleFacts().damage.substituteCost) })],
+  ),
+  'term.screen': plain(
+    () => copy('glossary.screenTitle'),
+    'lock',
+    () => [copy('glossary.screen', { reflect: moveName('Reflect'), lightScreen: moveName('Light Screen') })],
+  ),
+  'term.badPoison': plain(
+    () => copy('glossary.badPoisonTitle'),
+    'poison',
+    () => [copy('glossary.badPoison', { divisor: fig(ruleFacts().status.poisonDivisor), move: moveName('Toxic') })],
+  ),
   'term.catch': plain(
     () => copy('glossary.catchTitle'),
     'ball',
@@ -498,43 +617,101 @@ export function moveCard(id, { slot = null, user = null, fight = null } = {}) {
   const move = MOVES[id];
   if (!move) return null;
   const { damage, status } = ruleFacts(),
-    damaging = move.power > 0 && !move.effect,
+    damaging = move.damaging,
+    blow = move.family === 'hit',
+    typed = blow && !move.set && !move.ohko,
+    statRef = (stat) => (stat === 'accuracy' ? kw('term.accuracy') : kw('stat.' + stat)),
     parts = [];
   if (id === 'Struggle') parts.push(copy('tips.moveStruggle'));
   if (damaging) {
     parts.push(move.category === 'special' ? copy('tips.moveSpecial') : copy('tips.movePhysical'));
-    if (move.fixed) parts.push(copy('tips.moveFixed'));
-    if (user && !move.fixed && (user.types || []).includes(move.type))
+    if (move.set === 'level') parts.push(copy('tips.moveFixed'));
+    else if (move.set === 'half') parts.push(copy('tips.moveSetHalf'));
+    else if (move.set === 'psywave') parts.push(copy('tips.moveSetWave', { times: fig(damage.set.waveTimes) }));
+    else if (move.set) parts.push(copy('tips.moveSetAmount', { amount: fig(move.set) }));
+    if (move.ohko) parts.push(copy('tips.moveOhko'));
+    if (user && typed && (user.types || []).includes(move.type))
       parts.push(copy('tips.moveStab', { species: mon(user) }));
     if ((move.priority ?? 0) > 0) parts.push(copy('tips.movePriority'));
+    if ((move.priority ?? 0) < 0) parts.push(copy('tips.moveLast'));
+    if (move.sharp) parts.push(copy('tips.moveSharp', { times: fig(damage.crit.sharpTimes) }));
+    if (move.hits === 'many') parts.push(copy('tips.moveHitsMany', { least: fig(damage.hits.least), most: fig(damage.hits.most) }));
+    if (move.hits === 2) parts.push(copy('tips.moveHitsTwice'));
+    if (move.sure) parts.push(copy('tips.moveSure'));
+    if (move.charge) parts.push(move.away ? copy('tips.moveChargeAway') : copy('tips.moveCharge'));
+    if (move.recharge) parts.push(copy('tips.moveRecharge'));
+    if (move.trap) parts.push(copy('tips.moveTrap', { least: fig(damage.hits.least), most: fig(damage.hits.most) }));
+    if (move.thrash) parts.push(copy('tips.moveThrash'));
+    if (move.rage) parts.push(copy('tips.moveRage'));
+    if (move.ail) parts.push(copy('tips.moveMayAil', { chance: fig(move.chance), status: kw('status.' + move.ail), type: kw('type.' + move.type) }));
+    if (move.flinch) parts.push(copy('tips.moveMayFlinch', { chance: fig(move.flinch) }));
+    if (move.confuse) parts.push(copy('tips.moveMayConfuse', { chance: fig(move.confuse) }));
+    if (move.lower) parts.push(copy('tips.moveMayLower', { chance: fig(move.chance), stat: statRef(move.lower) }));
+    if (move.dream) parts.push(copy('tips.moveDream'));
     if (move.drain) parts.push(copy('tips.moveDrain', { percent: fig(damage.drain) }));
-    if (move.recoil) parts.push(copy('tips.moveRecoil', { percent: fig(damage.recoil) }));
+    if (move.recoil) parts.push(copy('tips.moveRecoil', { percent: fig(Math.round(100 / move.recoil)) }));
+    if (move.crash) parts.push(copy('tips.moveCrash', { amount: fig(damage.crashDamage) }));
+    if (move.explode) parts.push(copy('tips.moveExplode'));
+    if (move.payDay) parts.push(copy('tips.movePayDay', { amount: fig(damage.payDay) }));
+    if (move.family === 'counter') parts.push(copy('tips.moveCounter', { normal: kw('type.normal'), fighting: kw('type.fighting') }));
+    if (move.family === 'bide') parts.push(copy('tips.moveBide'));
   } else {
     parts.push(copy('tips.moveStatus'));
-    const effect = move.effect || '';
-    if (effect.includes(':')) {
-      const [whose, stat, by] = effect.split(':'),
-        count = Math.abs(Number(by)),
-        ref = kw('stat.' + stat);
-      if (whose === 'self' && Number(by) > 0) parts.push(copy('tips.moveRaise', { stat: ref, count }));
-      else if (whose === 'foe' && Number(by) < 0) parts.push(copy('tips.moveLower', { stat: ref, count }));
-      else throw new Error(`No tooltip wording for the effect ${effect} of ${id}`);
-    } else if (effect === 'heal') parts.push(copy('tips.moveHeal', { percent: fig(damage.heal) }));
-    else if (effect === 'transform') {
-      const copied = createMonster('Ditto', 5);
-      copyForm(copied, createMonster('Pikachu', 5));
-      parts.push(copy('tips.moveTransform', { pp: fig(copied.moves[0].maxPp) }));
-    } else if (isKeyword('status.' + effect)) {
-      parts.push(copy('tips.moveInflict', { status: kw('status.' + effect) }));
-      const immune = status.immune[id] || [];
-      if (immune.length) parts.push(copy('tips.moveImmune', { list: typeNames(immune) }));
-    } else throw new Error(`No tooltip wording for the effect ${effect} of ${id}`);
+    const wording = {
+      stat: () => {
+        const count = Math.abs(move.change),
+          ref = statRef(move.stat);
+        if (move.on === 'self' && move.change > 0) return [copy('tips.moveRaise', { stat: ref, count })];
+        if (move.on === 'foe' && move.change < 0) return [copy('tips.moveLower', { stat: ref, count })];
+        throw new Error(`No tooltip wording for the effect of ${id}`);
+      },
+      status: () => {
+        const given = move.status === 'toxic' ? 'poison' : move.status,
+          immune = status.immune[id] || [];
+        return [
+          copy('tips.moveInflict', { status: kw('status.' + given) }),
+          move.status === 'toxic' ? copy('tips.moveToxic') : '',
+          immune.length ? copy('tips.moveImmune', { list: typeNames(immune) }) : '',
+        ];
+      },
+      confuse: () => [copy('tips.moveConfuse')],
+      leave: () => [id === 'Teleport' ? copy('tips.moveTeleport') : copy('tips.moveDriveOff')],
+      disable: () => [copy('tips.moveDisable', { least: fig(status.disableLeast), most: fig(status.disableMost) })],
+      guard: () => [
+        {
+          mist: () => copy('tips.moveMist'),
+          reflect: () => copy('tips.moveReflect'),
+          lightScreen: () => copy('tips.moveLightScreen'),
+          focus: () => copy('tips.moveFocus', { times: fig(damage.crit.focusTimes) }),
+        }[move.guard](),
+      ],
+      seed: () => [copy('tips.moveSeed')],
+      mimic: () => [copy('tips.moveMimic')],
+      heal: () => [
+        move.rest
+          ? copy('tips.moveRest', { turns: fig(status.restTurns) })
+          : copy('tips.moveHeal', { percent: fig(damage.heal) }),
+      ],
+      haze: () => [copy('tips.moveHaze')],
+      metronome: () => [copy('tips.moveMetronome')],
+      mirror: () => [copy('tips.moveMirror')],
+      transform: () => {
+        const copied = createMonster('Ditto', 5);
+        copyForm(copied, createMonster('Pikachu', 5));
+        return [copy('tips.moveTransform', { pp: fig(copied.moves[0].maxPp) })];
+      },
+      splash: () => [copy('tips.moveSplash')],
+      conversion: () => [copy('tips.moveConversion')],
+      substitute: () => [copy('tips.moveSubstitute', { cost: fig(damage.substituteCost) })],
+    }[move.family];
+    if (!wording) throw new Error(`No tooltip wording for the effect of ${id}`);
+    parts.push(...wording());
   }
   if (fight) {
     const foe = mon(fight.foe);
-    if (damaging) {
-      const mult = move.fixed && against(move.type, fight.foe) ? 1 : against(move.type, fight.foe),
-        dealt = Math.min(fight.foe.hp, estimateDamage(fight.hero, fight.foe, id, fight.b.playerStages, fight.b.enemyStages)),
+    if (blow) {
+      const mult = typed ? against(move.type, fight.foe) : 1,
+        dealt = Math.min(fight.foe.hp, estimateDamage(fight.hero, fight.foe, id, fight.b.playerStages, fight.b.enemyStages, fight.b.enemyVol)),
         figures = {
           foe,
           damage: fig(dealt),
@@ -543,13 +720,15 @@ export function moveCard(id, { slot = null, user = null, fight = null } = {}) {
       parts.push(
         !mult
           ? copy('tips.vsNone', { foe })
-          : mult > 1
-            ? copy('tips.vsStrong', { ...figures, mult: fig(mult) })
-            : mult < 1
-              ? copy('tips.vsWeak', { ...figures, mult: fig(mult) })
-              : copy('tips.vsEven', figures),
+          : move.ohko && !dealt
+            ? copy('tips.vsFaster', { foe })
+            : mult > 1
+              ? copy('tips.vsStrong', { ...figures, mult: fig(mult) })
+              : mult < 1
+                ? copy('tips.vsWeak', { ...figures, mult: fig(mult) })
+                : copy('tips.vsEven', figures),
       );
-    } else if (isKeyword('status.' + move.effect)) {
+    } else if (move.family === 'status') {
       const immune = (status.immune[id] || []).some((t) => (fight.foe.types || []).includes(t));
       parts.push(
         fight.foe.status
@@ -564,8 +743,8 @@ export function moveCard(id, { slot = null, user = null, fight = null } = {}) {
   const typeKey = 'type.' + move.type;
   return card('move:' + id, moveName(id), typeMark(move.type), parts, [
     [copy('tips.factType'), isKeyword(typeKey) ? kw(typeKey) : typeName(move.type)],
-    ...(damaging
-      ? [[kw('term.power'), move.fixed ? kw('stat.level') : fig(move.power)]]
+    ...(blow && (move.power > 1 || move.set === 'level')
+      ? [[kw('term.power'), move.set === 'level' ? kw('stat.level') : fig(move.power)]]
       : []),
     [kw('term.accuracy'), copy('tips.factPercent', { value: fig(move.accuracy) })],
     [
@@ -761,8 +940,9 @@ export function optionCard(op, value, ctx = {}) {
       const first = moveCard(value),
         lead = party.find((m) => m.hp > 0),
         move = MOVES[value];
-      if (!first || !lead || !(move.power > 0) || move.effect) return first;
-      const mult = move.fixed && against(move.type, lead) ? 1 : against(move.type, lead),
+      if (!first || !lead || move.family !== 'hit') return first;
+      // A move that sets its damage asks nothing of the type chart.
+      const mult = move.set ? 1 : against(move.type, lead),
         yours = mon(lead);
       return {
         ...first,
