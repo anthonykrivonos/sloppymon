@@ -1,0 +1,51 @@
+/* The touch pad's P button (src/ui/stream-button.js). It is in the page only while Options
+   asks for it, so with the setting off nothing here applies and the pad is as it was. It is a
+   button of .pk-thumb-buttons and takes the face the pad gives its buttons; here is only where
+   it sits: directly above B, clear of B's caption. */
+.pk-thumb-buttons .fu-touch-stream,
+.gb-ui .pk-thumb-buttons .fu-touch-stream {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 2px);
+  width: 39px;
+  height: 39px;
+  background: var(--ink2);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.gb-ui .pk-thumb-buttons .fu-touch-stream {
+  background: #88c070;
+}
+.gb-ui .pk-thumb-buttons .fu-touch-stream:before {
+  content: attr(data-caption);
+}
+.fu-touch-stream.held {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.gb-ui .pk-thumb-buttons .fu-touch-stream.held {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* With the button there, what is written above the pad keeps clear of it. An upright screen
+   has height to spare: the prompt and the commentary stand higher. */
+@media (orientation: portrait) {
+  .gb-ui.has-stream-button[data-input-hints='touch'] .fu-prompt {
+    bottom: calc(var(--base) + 142px);
+  }
+  #interface.gb-ui.has-stream-button:has(> .pk-field:not([hidden])):has(> .pk-toast:not([hidden])) {
+    grid-template-rows:
+      minmax(calc(56px + env(safe-area-inset-top, 0px)), 1fr) minmax(0, max-content)
+      auto calc(var(--base) + 142px);
+  }
+}
+/* A screen on its side has width to spare: they stay where they are and are a little narrower. */
+@media (orientation: landscape) {
+  .gb-ui.has-stream-button[data-input-hints='touch'] .fu-prompt {
+    max-width: calc(100% - 2 * (var(--side) + 58px));
+  }
+  #interface.gb-ui.has-stream-button[data-input-hints='touch']:has(> .pk-field:not([hidden])) > .pk-toast:not([hidden]) {
+    width: min(54ch, calc(100% - 2 * (var(--side) + 58px)));
+  }
+}

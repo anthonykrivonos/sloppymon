@@ -11,6 +11,7 @@ import { createFieldAir } from './field-air.js';
 import { wildIndividual, wildRoll, advanceWildlife, settleWildHomes } from './wild-behavior.js';
 import { wildBrush } from './render/wild-brush.js';
 import { createAuras } from './render/aura.js';
+import { createStream } from './stream/index.js';
 import { auraTier, partyTop } from './core/aura.js';
 import { fieldLevel } from './core/battle.js';
 import { sleeperLevel } from './core/lavender-sites.js';
@@ -280,6 +281,7 @@ export class World {
     this.wild = settleWildHomes(trailResidents(), this.wildFree);
     this.nearWild = [];
     this.auras = createAuras(this.low);
+    this.stream = createStream(this); // the joke on P: cosmetic, see src/stream
     this.compass = 0;
     this.target = vec();
     this.timers = {};
@@ -321,6 +323,7 @@ export class World {
   /** Shows the room of building `b` on the given floor, or the outdoors for null. */
   roomSet(b, floor = 1) {
     this.fieldAir.clear();
+    this.stream?.clear(); // (a World made in part, for a check, has none)
     this.brush.clear();
     if (this.room) {
       this.indoor.remove(this.room.obj, this.room.patron, this.room.ps);
@@ -681,7 +684,7 @@ export class World {
       if (!broad) e.obj.rotation.set(0, e.heading, 0);
       if (broad) e.shadow.quaternion.copy(e.obj.quaternion);
       const pace = fieldActive ? e.speed : 0;
-      animateActor(e.obj, t + e.phase, gaitFor(e.obj, pace), pace > 0.04 ? 'walk' : 'idle');
+      animateActor(e.obj, t + e.phase, gaitFor(e.obj, pace), this.stream.mood(e, pace > 0.04 ? 'walk' : 'idle'));
       e.shadow.position.set(nx, h + 0.035, nz);
       e.sight = d;
       this.nearWild.push(e);
@@ -698,7 +701,7 @@ export class World {
       const h = actorContact(n.x, n.z);
       n.obj.position.set(n.x, h, n.z);
       n.obj.rotation.y = d < 3 ? Math.atan2(x - n.x, z - n.z) : n.rot;
-      animateActor(n.obj, t + n.x * 0.35, 0, speaker === n.obj ? 'talk' : 'idle');
+      animateActor(n.obj, t + n.x * 0.35, 0, speaker === n.obj ? 'talk' : this.stream.mood(n, 'idle'));
       n.shadow.position.set(n.x, h + 0.04, n.z);
     }
   }
@@ -725,7 +728,8 @@ export class World {
       }
       const dist = Math.hypot(x - p.x, z - p.z),
         f = 1 - Math.exp(-dt * (dist > 2.6 ? 6.5 : 3.6));
-      if (dist > 1.15 || move > 0.2) {
+      // (it comes round behind when it would stand in the stream)
+      if (dist > 1.15 || move > 0.2 || this.stream.inWay(p.x, p.z, x, z, face)) {
         const dx = target.x - p.x,
           dz = target.z - p.z;
         if (Math.abs(dx) + Math.abs(dz) > 0.1)
@@ -786,6 +790,7 @@ export class World {
     this.scene.userData.coatBudget = fight ? battleCoatBudget : fieldCoatBudget;
     if (this.battle.active && !fight) {
       this.wasField = false;
+      this.stream.cut();
       const c = this.battle.update(t, dt, this.cam.aspect);
       this.auraPass(state, this.battle.scene, c, dt);
       this.finish.render(
@@ -807,6 +812,7 @@ export class World {
     this.sh.position.set(x, h + 0.04, z);
     // Red's stride matches the ground he covers, so his feet stay planted at any pace.
     const stride = fight || title ? 0 : gaitFor(this.red, data.speed || 0);
+    this.stream.pose(this.red, dt, !fight && !title);
     if (!fight) animateActor(this.red, t, stride, 'idle');
     this.buddyAt(x, z, h, dt, fight ? 0 : move, face, inRoom, title, t);
     // Pikachu walks behind Red, except while it is the one out on the field fighting.
@@ -891,10 +897,10 @@ export class World {
         this.room.patron,
         t + 0.8,
         0,
-        data.speaker === this.room.patron ? 'talk' : 'idle',
+        data.speaker === this.room.patron ? 'talk' : this.stream.mood(this.room.patron, 'idle'),
       );
       for (const c of this.room.cast || [])
-        animateActor(c.obj, t + c.x, 0, data.speaker === c.obj ? 'talk' : 'idle');
+        animateActor(c.obj, t + c.x, 0, data.speaker === c.obj ? 'talk' : this.stream.mood(c.obj, 'idle'));
     } else {
       const dist = this.distance * (this.cam.aspect < 0.8 ? 1.16 : 1),
         pitch = this.pitch,
@@ -980,6 +986,16 @@ export class World {
       });
       this.birds(x, z, t);
     }
+    this.stream.frame(
+      !!data.stream && !fight && !title,
+      !!data.streamOk && !fight && !title,
+      dt,
+      inRoom ? this.indoor : this.scene,
+      this.cam,
+      x,
+      z,
+      face,
+    );
     this.auraPass(state, inRoom ? this.indoor : this.scene, this.cam, dt);
     const focus = fight
       ? { at: this.battle.a, through: this.battle.b, mode: 'battle' }

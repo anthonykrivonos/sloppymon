@@ -219,9 +219,11 @@ test('control hints for a keyboard and for a touch screen', () => {
     ['Start menu', 'Enter / Esc'],
     ['Run', 'Hold Shift'],
     ['Camera', 'Drag / scroll'],
-    [`${N.itemName('Town Map')} / Party`, 'M / P'],
+    [`${N.itemName('Town Map')} / Party`, 'M / T'],
+    ['Take a leak', 'Hold P'],
     ['Photo mode', 'V / F'],
   ]);
+  expect(touch.legend).toContainEqual(['Take a leak', 'Hold P. Turn the button on in Options']);
   expect(touch.legend.at(-1)).toEqual([N.itemName('Town Map'), `MENU → Bag → Key items → ${N.itemName('Town Map')} → Use`]);
   expect(touch.legend.at(-2)).toEqual(['Party', `MENU → ${MON}`]);
   expect(legendRows(true)).toContain('<div><dt>Dialogue</dt><dd>Tap ▼ to continue</dd></div>');
@@ -268,7 +270,7 @@ test('the title screen, the Start menu and the text window, in the real interfac
   ui.close();
   // No control anywhere offers to skip, and the removed options have not come back.
   ui.panel('settings', game);
-  expect(rows('.pk-option legend')).toEqual(['Text speed', N.itemName('Exp. Share'), 'Sound']);
+  expect(rows('.pk-option legend')).toEqual(['Text speed', N.itemName('Exp. Share'), 'Sound', 'P button']);
   expect(p.root.innerHTML).not.toMatch(/skip|reduced motion|Battle animations|Event scenes/i);
   ui.panel(null, game);
   // The brand and a species renamed in the catalog reach a newly made interface.

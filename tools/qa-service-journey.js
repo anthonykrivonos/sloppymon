@@ -266,7 +266,7 @@ export async function careJourney({
       end.party.filter((m) => m.species === caught.species).length === 1,
     'More or fewer than one paid return',
   );
-  tap('KeyP');
+  tap('KeyT');
   click('member', 1);
   click('summary');
   assert(

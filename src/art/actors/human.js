@@ -287,7 +287,9 @@ export const standing = (R) => ({
  * Poses a person. `p` is the neutral skeleton (`rigOf`) with `p.rig` (`humanRig`); `state` is
  * { tt: seconds, G: gaitOf(motion), key: the mood, since: seconds since it began, turn: the gait
  * cycle in radians, phase: this person's own offset } and may fix `shift` (-1..1, the leg that
- * bears the weight) and `breath` (-1..1).
+ * bears the weight) and `breath` (-1..1). `relief` (0..1) lays the stance of someone passing
+ * water over whatever else they do (feet apart, hips forward, hands low in front, leaning back
+ * a little, looking down), and `shake` (0..1) is the little shake that ends it.
  */
 export function poseHuman(p, state) {
   const R = p.rig,
@@ -540,13 +542,33 @@ export function poseHuman(p, state) {
     }
     nod = -6 * DEG * fall;
   }
+  // --- the stance of passing water, over any of the above ---
+  const relief = clamp(state.relief || 0, 0, 1),
+    shake = clamp(state.shake || 0, 0, 1),
+    // both hands come round to the front
+    inward = relief * 30 * DEG,
+    // the hips go forward over feet that stay where they are
+    thrust = 0.04 * relief * R.leg;
+  if (relief > 0 || shake > 0) {
+    const quiver = shake * Math.sin(tt * 31);
+    lean -= (5.5 * relief + 1.2 * quiver) * DEG;
+    back += thrust + 0.006 * quiver * R.leg;
+    crouch += 0.006 * relief + 0.012 * shake * (0.5 + 0.5 * Math.sin(tt * 31));
+    nod += (11 * relief - 3 * shake) * DEG;
+    hold *= 1 - relief;
+    for (const a of arms) {
+      a[0] = mix(a[0], 7, relief);
+      a[1] = mix(a[1], 1, relief);
+      a[2] = mix(a[2], 40, relief) + 2.5 * quiver;
+    }
+  }
   // --- legs: each ankle is put on its path and the hip and knee follow ---
   const feet = [-1, 1].map((s) =>
       footPath(wrap(cycle + (s > 0 ? 0.5 : 0)), G, amp * (1 - fall), R),
     ),
     stance = G.stance,
     // the legs stand a little apart, less so in a stride
-    apart = S.wide * DEG * (1 - 0.6 * Math.min(1, amp)) * (1 - fall),
+    apart = (S.wide + 3.4 * relief) * DEG * (1 - 0.6 * Math.min(1, amp)) * (1 - fall),
     sway =
       0.045 * (1 - 0.4 * R.drape) * R.leg * shift - 0.016 * R.leg * amp * Math.sin(TURN * cycle),
     lie = [-1, 1].map((s) => {
@@ -604,7 +626,7 @@ export function poseHuman(p, state) {
         up + (hy - hop - up) / Math.cos(tilt),
         0,
         up,
-        az + rest * (0.1 - 0.14 * R.drape) * R.leg,
+        az + rest * (0.1 - 0.14 * R.drape) * R.leg - thrust,
       ),
       hip = by['leg' + side],
       knee = by['shin' + side],
@@ -696,7 +718,7 @@ export function poseHuman(p, state) {
       at[1] + 0.0026 * inhale,
       at[2],
       turn,
-      twist + (i === domin ? armYaw : 0),
+      twist + (i === domin ? armYaw : 0) - s * inward,
       aside,
     );
     set(fore, fore[2], fore[3], fore[4], -bend, i === domin ? wrist : 0, 0);

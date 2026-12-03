@@ -27,6 +27,9 @@ import { World } from './world.js';
 import { prepareDeparture } from './render/departure.js';
 import { getSurfaceQuality } from './render/surfaces.js';
 import { expSharePreference } from './ui/exp-share.js';
+import { streamButtonPreference } from './ui/stream-button.js';
+import { STREAM_PACE } from './stream/index.js';
+import { SHORTCUTS, STREAM_KEY, STREAM_PAD_BUTTON, streamAllowed, streamWanted } from './stream/control.js';
 import { storedMute, storeMute } from './ui/preferences.js';
 import { FieldSound } from './sound.js';
 import { bindLavender, readLavenderLegacy } from './lavender.js';
@@ -118,6 +121,7 @@ bootStage('script');
 lockGameSurface(document.getElementById('game'));
 document.title = term('sloppymon'); // the tab shows the brand from the names catalog
 const expShare = expSharePreference();
+const streamPad = streamButtonPreference();
 const saves = journeyStore(
   () => window.localStorage,
   decodeSave,
@@ -172,6 +176,9 @@ let game = createGame(),
   currentModal = '',
   isTyping = false,
   heldSprint = false,
+  heldStream = false, // the P button of the touch pad (src/stream: cosmetic)
+  padStream = false, // and a pad's X
+  streamFree = false,
   stick = { x: 0, z: 0 },
   mute = false,
   failedSave = false,
@@ -188,7 +195,7 @@ let activeGamepad = false,
   lastSeconds = 0;
 let centerReturn = null; // Only a presentation receipt; core.blackout already restored this team.
 const centerCare = centerVisit({ ui: () => ui, world: () => world, room: () => room, at: () => roomPos,
-  game: () => game, lock(on) { locked = on; keys.clear(); stick = {x:0,z:0}; heldSprint = false; setPrompt(null); },
+  game: () => game, lock(on) { locked = on; keys.clear(); stick = {x:0,z:0}; heldSprint = heldStream = false; setPrompt(null); },
   restore() { const r = interact(game, 'center'); if (!r.healed) return false; sync(); return save(); },
   // One guarded sequence: a machine sound per occupied socket, then one completion cue.
   // For blackouts the rules already healed the party, but the treatment still has its cue.
@@ -301,6 +308,7 @@ function details() {
     objective: objective(game),
     muted: mute,
     expShare: expShare.enabled,
+    streamButton: streamPad.enabled,
     visited: [...visited],
     biome: loc.biome || 'town',
     fps: Math.round(world.fps),
@@ -378,7 +386,7 @@ function start(mode) {
   centerReturn = s?.centerReturn ?? null;
   playing = true;
   photo = false;
-  heldSprint = false;
+  heldSprint = heldStream = false;
   stick = { x: 0, z: 0 };
   keys.clear();
   if (!world.canMove(game.player.x, game.player.z, true)) {
@@ -654,7 +662,7 @@ function enterBattle(text, toward, fresh = true) {
   sound.music.select(stagedBattleMusic);
   keys.clear();
   stick = { x: 0, z: 0 };
-  heldSprint = false;
+  heldSprint = heldStream = false;
   ui.close();
   currentModal = '';
   setPrompt(null);
@@ -1081,6 +1089,16 @@ function dispatch(action, payload) {
     heldSprint = !!payload;
     return;
   }
+  if (action === 'stream') {
+    heldStream = !!payload;
+    return;
+  }
+  if (action === 'stream-button') {
+    streamPad.set(payload);
+    if (!streamPad.enabled) heldStream = false;
+    sync();
+    return;
+  }
   if (action === 'close') {
     reportMusic = null;
     if (photo) {
@@ -1180,6 +1198,25 @@ function dispatch(action, payload) {
     return;
   }
 }
+// The player may make water whenever they could also walk (src/stream/control.js).
+const streamFacts = {};
+function mayStream() {
+  const f = streamFacts;
+  f.playing = playing;
+  f.battle = !!game.battle;
+  f.staged = world.battle.active;
+  f.locked = locked;
+  f.photo = photo;
+  f.modal = ui.isModal();
+  f.opening = !!opening?.active;
+  f.riding = spinner.active;
+  f.treatment = centerCare.active;
+  f.scene = evolutionView.active;
+  f.entry = !!battleEntry?.active;
+  return streamAllowed(f);
+}
+// Held, not pressed: P, the pad's X or the touch pad's own P button.
+const wantsStream = () => streamWanted(keys, heldStream, padStream);
 function movement(dt) {
   speedMotion = 0;
   groundSpeed = 0;
@@ -1205,6 +1242,7 @@ function movement(dt) {
     if (b && !padA && !battleEntry.confirm() && !evolutionView.confirm()) dispatch('interact');
     padA = b;
   }
+  padStream = !!gamepad?.buttons[STREAM_PAD_BUTTON]?.pressed;
   if (!playing || game.battle || locked || ui.isModal() || photo) return;
   if (keys.has('KeyQ')) world.yaw += 1.9 * dt;
   if (keys.has('KeyX') || keys.has('KeyR')) world.yaw -= 1.9 * dt;
@@ -1231,7 +1269,8 @@ function movement(dt) {
       heldSprint || keys.has('ShiftLeft') || keys.has('ShiftRight') || gamepad?.buttons[1]?.pressed,
     // A jog and a sprint outdoors, a walk and a jog indoors, in metres a second: paces at which
     // Red's feet stay planted on the ground.
-    spd = (room ? (run ? 4 : 2.7) : run ? 7 : 4.4) * Math.min(1, len),
+    // (and no faster than a shuffle while the stream runs)
+    spd = (wantsStream() ? STREAM_PACE : room ? (run ? 4 : 2.7) : run ? 7 : 4.4) * Math.min(1, len),
     yaw = room ? 0 : world.yaw;
   const dx = ((Math.cos(yaw) * ax + Math.sin(yaw) * az) / len) * dt * spd,
     dz = ((-Math.sin(yaw) * ax + Math.cos(yaw) * az) / len) * dt * spd,
@@ -1261,7 +1300,7 @@ function movement(dt) {
     }
     const want = Math.atan2(surface.x - prevX, surface.z - prevZ);
     facing += Math.atan2(Math.sin(want - facing), Math.cos(want - facing)) * Math.min(1, dt * 16);
-    speedMotion = run ? 1.52 : 0.9;
+    speedMotion = wantsStream() ? 0.5 : run ? 1.52 : 0.9;
     groundSpeed = dist / Math.max(dt, 1e-3);
     game.player.facing = facing;
     if (room) {
@@ -1302,16 +1341,7 @@ function movement(dt) {
     snap.water = clock + 10;
   }
 }
-const bindings = {
-  KeyM: 'map',
-  KeyP: 'party',
-  KeyJ: 'journal',
-  KeyI: 'journal',
-  KeyV: 'photo',
-  KeyH: 'controls',
-  KeyF: 'photo',
-  KeyB: 'party',
-};
+const bindings = SHORTCUTS; // P is the stream's: the party is on T
 function controls() {
   window.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1363,6 +1393,7 @@ function controls() {
         'KeyQ',
         'KeyR',
         'KeyX',
+        STREAM_KEY,
       ].includes(e.code)
     ) {
       if (!ui.isModal()) e.preventDefault();
@@ -1373,7 +1404,7 @@ function controls() {
   const release = () => {
     keys.clear();
     stick = { x: 0, z: 0 };
-    heldSprint = false;
+    heldSprint = heldStream = false;
     drag = null;
   };
   window.addEventListener('blur', release);
@@ -1534,6 +1565,10 @@ function loop(ms) {
       speaker: currentModal === 'dialogue' && ui.isModal() ? speaker : null,
       marker: near && near.kind !== 'buddy' && !ui.isModal() ? near : null,
       daySeconds,
+      // The stream (src/stream): wanted while its button is held, allowed while the player has
+      // control. Cosmetic: nothing it does is saved.
+      stream: (streamFree = mayStream()) && wantsStream(),
+      streamOk: streamFree,
     };
     // The counter's clock runs on frames the player can see, and waits behind another scene.
     if (centerCare.active) centerCare.frame(evolutionView.active ? 0 : dt, daySeconds);
@@ -1570,6 +1605,7 @@ function loop(ms) {
         !!room,
       );
     } else sound.tick(SCENE_CUES.title, null, 0, clock, true);
+    sound.trickle(world.stream.audio);
     requestAnimationFrame(loop);
   } catch (e) {
     fail(e);

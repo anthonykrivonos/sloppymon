@@ -115,6 +115,75 @@ export class FieldSound {
       }
     }
   }
+  /**
+   * The stream (src/stream): one continuous trickle, made of the same noise as a footstep.
+   * `audio` is { level 0..1, soft, hard, water }: how much is landing, and the shares of it
+   * that land on earth, on something hard and on water. Earth is a dull patter, a floor a
+   * brighter one, water a lower gurgle whose pitch wanders. Call it every frame; it starts by
+   * itself, follows what it is told and is gone when the level is.
+   */
+  trickle(audio) {
+    const level = audio?.level || 0,
+      voice = this.stream;
+    if (!this.ctx || this.muted || this.ctx.state !== 'running' || level < 0.004) {
+      if (voice) {
+        // let it die away, then take it apart
+        const now = this.ctx.currentTime;
+        voice.out.gain.setTargetAtTime(0, now, 0.04);
+        voice.source.stop(now + 0.3);
+        this.stream = null;
+      }
+      return;
+    }
+    const now = this.ctx.currentTime;
+    let v = voice;
+    if (!v) {
+      const ctx = this.ctx,
+        source = ctx.createBufferSource(),
+        band = ctx.createBiquadFilter(),
+        gurgle = ctx.createBiquadFilter(),
+        dry = ctx.createGain(),
+        wet = ctx.createGain(),
+        out = ctx.createGain();
+      source.buffer = this.noise;
+      source.loop = true;
+      band.type = 'bandpass';
+      band.Q.value = 0.8;
+      gurgle.type = 'bandpass';
+      gurgle.Q.value = 7;
+      dry.gain.value = wet.gain.value = out.gain.value = 0;
+      source.connect(band);
+      band.connect(dry);
+      source.connect(gurgle);
+      gurgle.connect(wet);
+      dry.connect(out);
+      wet.connect(out);
+      out.connect(this.main);
+      source.start(now);
+      source.onended = () => {
+        for (const node of [source, band, gurgle, dry, wet, out]) node.disconnect();
+      };
+      v = this.stream = { source, band, gurgle, dry, wet, out, turn: 0, seed: 0x9e3779b9 };
+    }
+    const soft = audio.soft || 0,
+      hard = audio.hard || 0,
+      water = audio.water || 0,
+      sum = Math.max(0.001, soft + hard + water);
+    // where the patter sits: earth low, a floor high
+    v.band.frequency.setTargetAtTime((1500 * soft + 3300 * hard + 1900 * water) / sum, now, 0.05);
+    v.dry.gain.setTargetAtTime((0.9 * soft + 1.5 * hard + 0.5 * water) / sum, now, 0.05);
+    v.wet.gain.setTargetAtTime((2.6 * water) / sum, now, 0.05);
+    // the gurgle of water into water: its pitch jumps about, a dozen times a second
+    if (now >= v.turn) {
+      // (numbers of its own: it takes nothing from the dice the game rolls)
+      v.seed = (Math.imul(v.seed, 1664525) + 1013904223) >>> 0;
+      const a = v.seed / 4294967296,
+        b = ((v.seed >>> 8) & 0xffff) / 65536;
+      v.turn = now + 0.05 + a * 0.06;
+      v.gurgle.frequency.setTargetAtTime(420 + b * 620, now, 0.012);
+    }
+    v.out.gain.setTargetAtTime(0.5 * Math.min(1, level), now, 0.045);
+  }
   // Brief cursor, selection and cancel sounds must not cover dialogue or a creature's call.
   menu(kind) {
     if (!this.ctx || this.muted) return;

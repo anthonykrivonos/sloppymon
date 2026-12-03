@@ -236,7 +236,7 @@ async function test() {
   await deliverPalletParcel(openingAPI);
   pass('Map, travel locks, return trip and Sloppydex reward inside the lab');
   if (options.has('pallet')) return steps;
-  tap('KeyP');
+  tap('KeyT');
   assert(doc().querySelector('#fu-sheet-name').textContent === 'Traveling party', 'Party view');
   click('inspect', 'Pikachu');
   await until(() => visible(doc().querySelector('.sp-frame canvas')), '3D specimen model');
@@ -294,7 +294,7 @@ async function test() {
   }
   assert(diag().party.length === 2, 'Caught partner actually joined the team');
   close();
-  tap('KeyP');
+  tap('KeyT');
   click('sub', 'box');
   const dep = doc().querySelector('#fu-deposit');
   dep.value = '1';

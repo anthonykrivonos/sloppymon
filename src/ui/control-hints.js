@@ -15,6 +15,7 @@ export function controlHints(touch) {
           [copy('controlHints.touchMove'), copy('controlHints.touchMoveHow')],
           [copy('controlHints.touchInteractLabel'), copy('controlHints.touchInteractHow')],
           [copy('controlHints.touchRunLabel'), copy('controlHints.touchRunHow')],
+          [copy('controlHints.touchStream'), copy('controlHints.touchStreamHow')],
           [copy('controlHints.touchLook'), copy('controlHints.touchLookHow')],
           [copy('controlHints.touchMenu'), copy('controlHints.touchMenuHow')],
           [copy('controlHints.touchChoose'), copy('controlHints.touchChooseHow')],
@@ -38,6 +39,7 @@ export function controlHints(touch) {
           [copy('controlHints.keysRunLabel'), copy('controlHints.keysRunHow')],
           [copy('controlHints.keysCamera'), copy('controlHints.keysCameraHow')],
           [copy('controlHints.keysMapParty'), copy('controlHints.keysMapPartyHow')],
+          [copy('controlHints.keysStream'), copy('controlHints.keysStreamHow')],
           [copy('controlHints.keysPhoto'), copy('controlHints.keysPhotoHow')],
         ],
       };

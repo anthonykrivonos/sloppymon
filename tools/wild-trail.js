@@ -179,7 +179,7 @@ run.onclick = async () => {
     assert(r.state === 'chase', 'Lost chase too early');
     await picture('turn');
     const beforePause = row();
-    tap('KeyP');
+    tap('KeyT');
     await step(22);
     const duringPause = row();
     assert(

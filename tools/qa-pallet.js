@@ -51,7 +51,7 @@ export async function playPalletOpening(api, requested = null) {
     diag().floor === 2 && save().flags.pallet === 'grass',
     'Continue before receiving any SloppyMon',
   );
-  tap('KeyP');
+  tap('KeyT');
   verify(
     doc().body.innerText.includes(`No ${term('sloppymon')} are traveling with you yet`),
     'Empty party is safe to open',

@@ -215,7 +215,7 @@ export async function checkRouteServices({
     'Receipt or starting fee lost on reload',
   );
   close();
-  tap('KeyP');
+  tap('KeyT');
   assert(desk().includes(`${speciesName('Caterpie')} is staying at the ${placeName('Route 5')} ${term('dayCare')}`), 'Party reminder');
   close();
   pass('Legacy save, last fit partner, cancel, disk-full check-in, successful boarding and reload');
@@ -253,7 +253,7 @@ export async function checkRouteServices({
   );
   close();
   // A real PC withdrawal fills the last slot. The keeper must not auto-swap the guest into it.
-  tap('KeyP');
+  tap('KeyT');
   click('sub', 'box');
   click('withdraw', 0);
   close();
@@ -267,7 +267,7 @@ export async function checkRouteServices({
     'Full party lost/overwrote the guest',
   );
   close();
-  tap('KeyP');
+  tap('KeyT');
   click('sub', 'box');
   click('pc-party', 5);
   click('deposit', 5);

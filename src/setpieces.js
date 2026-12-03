@@ -291,6 +291,7 @@ export function createSets(scene, low) {
   const dummy = new T.Object3D();
   const signs = [],
     airSources = [];
+  let placed = null; // the last model set down: { key, x, y, z, rot, s }
   // A lettered sign: its frame is a prop of its cell, its board a patch of the one sheet.
   function sign(label, x, z, rot = 0) {
     const y = height(x, z);
@@ -310,6 +311,8 @@ export function createSets(scene, low) {
       overhead: low > 0,
       bottom: low > 0 ? ground + low : -Infinity,
       top: ground + high,
+      // the model that stands here, when this is the footprint of the one just placed
+      model: placed && placed.x === x && placed.z === z ? placed : null,
     };
     for (let a = Math.floor((x - rx - 1) / 10); a <= Math.floor((x + rx + 1) / 10); a++)
       for (let b = Math.floor((z - rz - 1) / 10); b <= Math.floor((z + rz + 1) / 10); b++) {
@@ -329,6 +332,7 @@ export function createSets(scene, low) {
     dummy.scale.setScalar(s);
     dummy.updateMatrix();
     cells.get(id).matrices.push(dummy.matrix.clone());
+    placed = { key, x, y, z, rot, s };
     return cache.get(key);
   }
   function pp(kind, x, z, s = 1, rot = 0, v = 0) {
@@ -705,6 +709,21 @@ export function createSets(scene, low) {
     }
     return false;
   }
+  /** The solid shapes within r metres of a point, into `out`: { x, z, rx, rz, rect, bottom, top,
+   * model: { key, x, y, z, rot, s } | null }.
+   * For something that must know where their faces are, not only whether a point is inside. */
+  function around(x, z, r, out) {
+    out.length = 0;
+    for (let a = Math.floor((x - r) / 10); a <= Math.floor((x + r) / 10); a++)
+      for (let b = Math.floor((z - r) / 10); b <= Math.floor((z + r) / 10); b++) {
+        const near = obstacles.get(a + ',' + b);
+        if (!near) continue;
+        for (const o of near)
+          if (Math.abs(o.x - x) < o.rx + r && Math.abs(o.z - z) < o.rz + r && !out.includes(o))
+            out.push(o);
+      }
+    return out;
+  }
   // After dark each street lamp gets a warm halo and a pool of light on the ground. They are
   // additive pictures, not real lights: twenty lamps would otherwise cost twenty light sources.
   const glow = document.createElement('canvas');
@@ -765,5 +784,7 @@ export function createSets(scene, low) {
     depth.update(x, z);
     for (const b of buckets) b.m.visible = Math.hypot(x - b.x, z - b.z) < b.range + (low ? -16 : 8);
   }
-  return { blocked, update, airSources, signs }; // battle staging avoids the drawn signboards
+  /** The baked model of a placement's `key`, as it is drawn (see `around`: an obstacle's `model`). */
+  const shape = (key) => cache.get(key) || null;
+  return { blocked, around, shape, update, airSources, signs }; // battle staging avoids the drawn signboards
 }

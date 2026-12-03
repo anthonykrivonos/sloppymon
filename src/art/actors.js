@@ -834,7 +834,18 @@ export function animateActor(g, timeSeconds, motion = 0, mood = 'idle', moveCue 
       if (jaw !== undefined) weights[jaw] = Math.max(mouth, p.life?.jaw || 0, moveCue?.jaw || 0);
     }
   }
-  if (p.rig) poseHuman(p, { tt, G, key, since, turn: step, phase: g.userData.phase || 0 });
+  if (p.rig)
+    poseHuman(p, {
+      tt,
+      G,
+      key,
+      since,
+      turn: step,
+      phase: g.userData.phase || 0,
+      // the stance of the stream (src/stream), for the one actor that is given it
+      relief: g.userData.relief,
+      shake: g.userData.shake,
+    });
   // On the ground the floor decides the height: whatever the legs and the lean do, the lowest
   // foot stands on it, and a body that has fallen lies on it. A leap is added on top. A person's
   // legs are placed by their own reckoning and a flyer is in the air, until they fall.

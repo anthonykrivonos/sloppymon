@@ -76,7 +76,15 @@ function options(info, local) {
       ['off', copy('options.soundOff')],
     ],
     info.muted ? 'off' : 'on',
-  )}<div class="pk-tools">${btn('legend', `${icon('key')} ${local.section === 'keys' ? copy('options.hideControls') : copy('options.controls')}`, undefined, { cls: 'pk-chip' })}${!local.titleMode ? btn('photo', `${icon('camera')} ${copy('options.photoMode')}`, undefined, { cls: 'pk-chip' }) : ''}${btn('open', copy('options.credits'), 'credits', { cls: 'pk-chip' })}</div>${
+  )}${opt(
+    copy('options.streamButton'),
+    'stream-button',
+    [
+      ['on', copy('options.streamButtonOn')],
+      ['off', copy('options.streamButtonOff')],
+    ],
+    info.streamButton ? 'on' : 'off',
+  )}<p class="pk-footnote">${esc(copy('options.streamButtonNote'))}</p><div class="pk-tools">${btn('legend', `${icon('key')} ${local.section === 'keys' ? copy('options.hideControls') : copy('options.controls')}`, undefined, { cls: 'pk-chip' })}${!local.titleMode ? btn('photo', `${icon('camera')} ${copy('options.photoMode')}`, undefined, { cls: 'pk-chip' }) : ''}${btn('open', copy('options.credits'), 'credits', { cls: 'pk-chip' })}</div>${
     local.section === 'keys' ? `<dl class="pk-key-legend">${legendRows(info.touchHints)}</dl>` : ''
   }`;
 }

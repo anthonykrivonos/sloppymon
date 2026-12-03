@@ -1,6 +1,7 @@
 import './interface.css';
 import { createTooltips } from './ui/tooltips.js';
 import { SHOP } from './core/content.js';
+import { streamButton } from './ui/stream-button.js';
 import './ui/team.css';
 import { createAtlasArt } from './ui/atlas.js';
 import { controlHints, touchLayout } from './ui/control-hints.js';
@@ -203,6 +204,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     true,
   );
   layoutHints();
+  // The touch pad's P button (src/ui/stream-button.js): on the pad only while Options says so.
+  const streamPad = streamButton(root, dispatch);
   const fight = fightView(con, dispatch, cursor, () => info);
   // Tooltips (src/ui/tooltips.js) read what the menus are showing; they change nothing.
   const tips = createTooltips(root, {
@@ -560,6 +563,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       info = { ...info, ...extra };
       if ('photo' in extra) photo = !!extra.photo;
       layout();
+      streamPad.show(!!info.streamButton);
+      if (field.hidden) streamPad.release();
       if (menu && menu !== 'start') renderPage();
       else if (battling) fight.sync(s);
       tips.sync();
@@ -824,6 +829,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         break;
       case 'audio':
         if (info.muted !== (value === 'off')) dispatch('sound');
+        break;
+      case 'stream-button':
+        if (!!info.streamButton !== (value === 'on')) dispatch('stream-button', value === 'on');
         break;
       case 'legend':
         local.section = local.section === 'keys' ? '' : 'keys';

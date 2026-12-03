@@ -87,6 +87,7 @@ export function createObserver() {
         if (
           !knownTemperament(k) ||
           book.pages[k] ||
+          e.provoked || // set off by the player (src/stream): not what it does of itself
           e.behavior !== trailQuestions[k].action ||
           (k !== 'Calm' && !(e.speed > 0.08)) ||
           !canSee(e)
