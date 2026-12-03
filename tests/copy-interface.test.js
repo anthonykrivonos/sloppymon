@@ -54,9 +54,12 @@ test('the static page holds tokens, and the build fills them with the same five 
   expect(source.match(/__COPY_[A-Z_]+__/g).sort()).toEqual([
     '__COPY_BOOT_SCENE__',
     '__COPY_DESCRIPTION__',
+    '__COPY_FAILED_WHY__',
+    '__COPY_FAILED__',
     '__COPY_LANDSCAPE__',
     '__COPY_LOADING__',
     '__COPY_NOSCRIPT__',
+    '__COPY_RELOAD__',
     '__COPY_TITLE__',
   ]);
   // The shell types no name and no sentence: whatever the catalog says today is not in it.
@@ -73,6 +76,8 @@ test('the static page holds tokens, and the build fills them with the same five 
   expect(page).toContain(`<canvas id="world" tabindex="0" aria-label="3D ${N.term('kanto')} landscape"></canvas>`);
   expect(page).toContain(`<h1>Loading ${N.term('sloppymon')}<span>…</span></h1>`);
   expect(page).toContain('<noscript>This adventure needs JavaScript and WebGL 2.</noscript>');
+  // What the page says when the game's file never arrives: the game's own words for a failed start.
+  expect(page).toContain(`<script data-failed="${N.term('sloppymon')} could not start" data-why="A game resource did not load. Reload the page to try again." data-reload="Reload adventure">`);
   // A token nobody fills, or a sentence with no place in the page, stops the build.
   expect(() => renderShell(source.replace('__COPY_TITLE__', 'x'), facts)).toThrow('index.html has no __COPY_TITLE__');
   expect(() => renderShell(source.replace('__COPY_BOOT_SCENE__', 'x'), facts)).toThrow('index.html has no __COPY_BOOT_SCENE__');

@@ -43,6 +43,26 @@ export function openingBeatSeconds(phase) {
   return phase === 1 ? Math.max(read, BALL.release + THROW) : read;
 }
 export const openingCuts = cuts.length;
+/**
+ * How the scene is framed for a screen: `aspect` is its width over its height, `height` its
+ * height in CSS pixels (0 when unknown). The actors stand about three metres across (Red, Oak
+ * and the Pikachu that runs in), and the text window lies over the bottom of the picture.
+ *   upright  a phone held upright shows a narrow strip: the camera stands further back, so
+ *            that nobody is cut by the sides;
+ *   lift     a phone held sideways is so low that the text window covers the lower third,
+ *            where everybody stood: the picture is moved up by this share of its height.
+ */
+export function openingView(aspect, height = 0) {
+  const upright = aspect < 0.85,
+    low = !upright && height > 0 && height < 480;
+  return {
+    upright,
+    fov: upright ? 48 : 39,
+    rise: upright ? 2.5 : 1.72, // the camera above the ground
+    z: upright ? 83.6 : 79,
+    lift: low ? 0.2 : 0,
+  };
+}
 export class Opening {
   /** `ui` is the interface (src/interface.js): scene(view | null) and scening(). */
   constructor(world, root, sound, onPreviewEnd, ui) {
@@ -130,6 +150,11 @@ export class Opening {
     if (!this.phase) this.sound.fx('talk');
   }
   frame(dt) {
+    // The scene has its own Red, Oak and Pikachu. On a new journey it opens in the middle of a
+    // frame of the field, which is then drawn once more and shows the player again; so the
+    // field's own figures are put away on every frame of the scene, not only when it opens.
+    const field = this.world;
+    for (const part of [field.red, field.buddy, field.sh, field.psh]) if (part) part.visible = false;
     this.beat.step(dt);
     // Whatever else closed the text window, a scene in progress is never left without it; and
     // its ▼ is offered from the frame the cut has been played.
@@ -138,7 +163,7 @@ export class Opening {
     const w = this.world,
       t = (this.elapsed += dt),
       throwing = this.phase === 1,
-      portrait = w.cam.aspect < 0.85;
+      view = openingView(w.cam.aspect, this.root?.clientHeight || 0);
     const put = (k, x, z, rot, moving = 0, mood = 'idle', on = true) => {
       const { g, s } = this.actors[k];
       g.visible = s.visible = on;
@@ -149,7 +174,10 @@ export class Opening {
       if (on) animateActor(g, t + k.length * 0.32, moving, mood);
     };
     this.cam.aspect = w.cam.aspect;
-    this.cam.fov = portrait ? 48 : 39;
+    this.cam.fov = view.fov;
+    // The picture moved up from under the text window (see openingView).
+    if (view.lift) this.cam.setViewOffset(1000 * this.cam.aspect, 1000, 0, 1000 * view.lift, 1000 * this.cam.aspect, 1000);
+    else if (this.cam.view) this.cam.clearViewOffset();
     this.cam.updateProjectionMatrix();
     const h = height(-1, 74),
       start = BALL.release,
@@ -190,11 +218,7 @@ export class Opening {
         this.ball.position.y += 0.09 * u + 3.2 * u * (1 - u);
       }
     }
-    this.cam.position.set(
-      -2.6 + 0.1 * Math.sin(t * 0.45),
-      h + (portrait ? 2.15 : 1.72),
-      portrait ? 80.5 : 79,
-    );
+    this.cam.position.set(-2.6 + 0.1 * Math.sin(t * 0.45), h + view.rise, view.z);
     this.cam.lookAt(0.18, h + 0.82, 73.7);
     w.daylight.update(0, -1, h, 74);
     w.sets.update(-1, 74, t);

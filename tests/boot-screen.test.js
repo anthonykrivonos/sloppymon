@@ -15,6 +15,7 @@ import { BOOT_STAGES, bootJokes, bootLines, bootScene, bootTips, bootTurns, pixe
 import { catalogs } from '../src/locales/catalogs.js';
 import { overrideCopy } from '../src/locales/messages.js';
 import { copy } from '../src/locales/ui/index.js';
+import { copy as catalogCopy } from '../src/locales/system/index.js';
 import * as N from '../src/locales/names/index.js';
 import { composites } from './composites.js';
 import { makePage } from './fixtures/mini-dom.js';
@@ -379,6 +380,62 @@ test('the text box starts on a tip or the line before one, turns to the next one
   expect(css).toMatch(/#boot-lines\[data-turn='1'\] ~ i \{\s*animation-name: boot-type-odd;/);
 });
 
+test('when the game’s file never arrives the page says so and offers a reload; nothing else sets it off', () => {
+  // Found in play: with app.js cut off, the scene waited for ever with its first lamp blinking.
+  const source = read('index.html'),
+    tag = /<script data-failed="__COPY_FAILED__" data-why="__COPY_FAILED_WHY__" data-reload="__COPY_RELOAD__">([\s\S]*?)<\/script>/.exec(source);
+  expect(tag).not.toBeNull();
+  // It stands before the game's script, so it is listening when that file is asked for.
+  expect(source.indexOf(tag[0])).toBeLessThan(source.indexOf('<script type="module" src="./app.js">'));
+  const p = makePage();
+  undo.push(p.install());
+  const boot = p.doc.getElementById('boot');
+  boot.hidden = false;
+  boot.setAttribute('role', 'status');
+  boot.innerHTML = `<div class="boot-console">${bootScene(facts)}</div>`;
+  const heard = [];
+  let reloads = 0;
+  new Function('window', 'document', 'location', tag[1])(
+    { addEventListener: (type, fn, capture) => heard.push({ type, fn, capture }) },
+    {
+      getElementById: (id) => p.doc.getElementById(id),
+      createElement: (name) => p.doc.createElement(name),
+      currentScript: { dataset: { failed: 'It could not start', why: 'A file did not load.', reload: 'Load again' } },
+    },
+    { reload: () => reloads++ },
+  );
+  // One listener, for errors, in the capture phase (a file that fails does not bubble).
+  expect(heard.map((h) => [h.type, h.capture])).toEqual([['error', true]]);
+  const from = (tagName, src) => ({ target: { tagName, getAttribute: (name) => (name === 'src' ? src : null) } });
+  // An image, another script, an error of the game itself: the scene stays.
+  for (const e of [from('IMG', './app.js'), from('SCRIPT', '/_vercel/insights/script.js'), from('SCRIPT', null), { target: null }, {}]) {
+    heard[0].fn(e);
+    expect(boot.getAttribute('role')).toBe('status');
+    expect(boot.querySelector('.boot-console')).not.toBeNull();
+  }
+  // The game's own file: the dialog of a failed start, with the page's words.
+  heard[0].fn(from('SCRIPT', './app.js'));
+  expect(boot.hidden).toBe(false);
+  expect(boot.getAttribute('role')).toBe('alertdialog');
+  expect(boot.getAttribute('aria-modal')).toBe('true');
+  expect(boot.getAttribute('aria-labelledby')).toBe('recovery-title');
+  expect(boot.children.map((el) => [el.tagName.toLowerCase(), el.textContent])).toEqual([
+    ['h1', 'It could not start'],
+    ['p', 'A file did not load.'],
+    ['button', 'Load again'],
+  ]);
+  expect(boot.children[0].id).toBe('recovery-title');
+  expect(p.doc.activeElement).toBe(boot.children[2]);
+  expect(reloads).toBe(0);
+  boot.children[2].click();
+  expect(reloads).toBe(1);
+  // The built page carries the words of the catalog, and the same box as a failed start.
+  const page = renderShell(source, facts);
+  expect(page).toContain(`data-failed="${html(catalogCopy('recovery.couldNotStart'))}"`);
+  expect(page).toContain(`data-why="${html(catalogCopy('recovery.resourceFailed'))}"`);
+  expect(page).toContain(`data-reload="${html(catalogCopy('recovery.reload'))}"`);
+  for (const s of ["#boot[role='alertdialog'] > h1", "#boot[role='alertdialog'] > p", "#boot[role='alertdialog'] > button"]) expect(css).toContain(s);
+});
 test('a failed start replaces the scene with the recovery dialog, and the timer leaves it alone', () => {
   const main = read('src/main.js');
   const tree = parse(main, { ecmaVersion: 'latest', sourceType: 'module' });

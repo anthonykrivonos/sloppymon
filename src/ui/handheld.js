@@ -176,17 +176,39 @@ export function printer(win, node) {
     },
   };
 }
+// Where a sentence ends inside a line: its mark, a closing quote if any, then a space. A
+// period after a short capitalised word is a title or a measure ("Mr.", "Mt.", "Lv.", "No.",
+// "Pvt.", "S.S."), not an end.
+const SENTENCE_END = /([^\s]*)([.!?…]["”’)]?) (?=\S)/g;
+const abbreviated = (word) => /^[A-Z][A-Za-z]{0,2}$/.test(word) || word.includes('.');
+/**
+ * Speech as pages of at most `length` characters. A page that cannot hold the rest ends with
+ * a sentence where one ends in its second half, and otherwise at its last whole word: a page
+ * is never turned in the middle of "I am only telling / you." when it need not be.
+ */
 export function splitSpeech(s, length) {
   const parts = [];
-  let line = '';
-  for (const word of words(s).trim().split(/\s+/)) {
-    if (line && line.length + word.length + 1 > length) {
-      parts.push(line);
-      line = '';
+  let rest = words(s).trim().replace(/\s+/g, ' ');
+  while (rest.length > length) {
+    // The last word that fits (or the whole of a word longer than a page).
+    let cut = rest.lastIndexOf(' ', length);
+    if (cut <= 0) cut = rest.indexOf(' ', length);
+    if (cut < 0) break;
+    const head = rest.slice(0, cut + 1);
+    let end = -1;
+    for (const m of head.matchAll(SENTENCE_END))
+      if (!(m[2][0] === '.' && abbreviated(m[1]))) end = m.index + m[0].length - 1;
+    if (end >= length * 0.5) cut = end;
+    else {
+      // Cut at a word: a title is not left behind without its name ("…said Mr." / "Fuji").
+      const before = rest.lastIndexOf(' ', cut - 1),
+        last = rest.slice(before + 1, cut);
+      if (before > 0 && last.endsWith('.') && abbreviated(last.slice(0, -1))) cut = before;
     }
-    line += (line ? ' ' : '') + word;
+    parts.push(rest.slice(0, cut));
+    rest = rest.slice(cut + 1);
   }
-  if (line || !parts.length) parts.push(line);
+  if (rest || !parts.length) parts.push(rest);
   return parts;
 }
 export function thumbInput(root, dispatch) {

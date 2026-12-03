@@ -573,6 +573,10 @@ test('moods run from their start: a strike winds up and lunges, a blow knocks ba
     const g = name[0] === '@' ? makePerson(name.slice(1)) : makeCreature(name),
       h = g.userData.height,
       rest = g.getObjectByName('body').position.clone();
+    // An actor's phase is its number among all actors made so far (src/art/actors.js), and
+    // its idle habits run on it. Pinned here, so that this test reads the same however many
+    // actors the tests before it happened to make.
+    g.userData.phase = 0;
     expect(g.userData.gait).toBe(gait);
     if (gait !== 'human') {
       // the wind-up draws the body back, the strike throws it forward of where it stood

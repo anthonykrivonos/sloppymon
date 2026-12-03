@@ -81,7 +81,7 @@ and walk north (a Bold one charges), or
 ## The stream (hold P)
 
 A joke, and cosmetic: hold **P** (a pad's **X**; on a touch screen the **P** button above **B**,
-once Options → P button is On) and Rick makes water. The party's shortcut moved from P to **T**.
+which is there unless Options → P button is Off) and Rick makes water. The party's shortcut moved from P to **T**.
 `src/stream` flies the drops, `src/render/stream.js` draws them (two draw calls).
 
 - `tests/stream-sim.test.js`: the flight is the same at 30, 60 and 120 frames a second and with
@@ -144,6 +144,25 @@ z = 66.4. `...&room=gym-pewter&rx=0&rz=3`: walk up the middle of Pewter Gym. Fro
 them from looking, and `ms`: what looking costs a frame) and `early`. For a warning the save
 needs no Sloppydex and an `early` record of its own: docs/STORY-STAGES.md has the lines to
 paste. The sound of being seen was written, not heard: no test listens.
+
+## Found by playing it through
+
+A campaign from a new save to the Hall of Fame in a browser (3 December) found things no test
+looked at. Each now has one:
+
+- `tests/required-beats.test.js`: Oak's scene at the grass shows one Red (on a new journey the
+  player's own figure stayed in the picture beside the scene's).
+- `tests/opening-view.test.js`: that scene's camera on a phone, upright and sideways: nobody cut
+  by the sides, nobody under the text window.
+- `tests/atlas.test.js`: dry ground beside a town is not called by the sea route that starts
+  there (the lawn by Red's house read "Route 21 / Recommended: 6 Badges").
+- `tests/map.test.js`: no two town names on the Town Map overlap, at the small size either.
+- `tests/battle-entry-layout.test.js`, `tests/fight-list-layout.test.js`: the entrance slate's
+  place name and a fight's list of six partners on a phone held sideways.
+- `tests/speech-pages.test.js`: a page of speech ends with a sentence where one ends in its
+  second half.
+- `tests/keepers.test.js`: the prompt in Mr. Fuji's house names the Volunteer who speaks.
+- `tests/boot-screen.test.js`: a game file that never arrives gets the failure dialog.
 
 ## Hints (the tooltips)
 

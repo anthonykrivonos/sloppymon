@@ -365,6 +365,9 @@ const noun = {
 };
 function sourceName(b) {
   if(b.id === 'tower') return 'Channeler';
+  // Mr. Fuji's house is kept by a volunteer, who speaks as "Volunteer" (src/lavender.js): the
+  // prompt names the same person, not the building.
+  if (b.id === 'lavender-home') return 'Volunteer';
   return noun[b.service] || GYMS.find((g) => g.id === b.service)?.name || b.label;
 }
 // sourceName is the ID of whoever keeps a room (a person, or the building itself); this is

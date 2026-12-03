@@ -225,7 +225,9 @@
     padding-bottom: calc(var(--be-rise) + 4px);
   }
   .be-south {
-    padding-top: calc(var(--be-rise) + 4px);
+    /* The light line along the slanted edge ends 9px under the edge: the place name starts
+       below it (at 4px it was cut across its top on a phone held sideways). */
+    padding-top: calc(var(--be-rise) + 13px);
     padding-bottom: max(6px, env(safe-area-inset-bottom));
   }
   .be-category {

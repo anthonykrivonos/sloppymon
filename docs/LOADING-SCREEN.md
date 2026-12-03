@@ -37,6 +37,15 @@ The screen leaves by itself 0.56 s after `ready`. The game is already running un
 takes every key and tap during that time. Nothing dismisses or shortens the screen, and there
 is no calmer edition of it.
 
+## When the file never arrives
+
+If `app.js` cannot be fetched (a dropped connection, a blocked file), the page says so itself:
+a few lines of script in `index.html`, after the line turner, listen for the error of that one
+file and put the game's start-up failure dialog in place of the scene ("could not start", why,
+and a Reload button; the words are `recovery.*` of the system catalog, written into the page
+by the build). Before this the scene waited for ever with its first lamp blinking. A file that
+arrives changes nothing: the listener does nothing for any other error.
+
 ## The lines
 
 `src/locales/ui/boot.en.json`, group `bootLines`. Each line is a message of its own; names are
@@ -71,7 +80,7 @@ the typing, which is three covers sliding off the rows.
 | `src/boot-scene.js` | The pixel maps (one character a pixel), the wordmark, the markup. Build time only. |
 | `src/boot.css` | Layout and motion. Only `transform` and `opacity` are animated. |
 | `src/page-shell.js` | Fills `__COPY_BOOT_SCENE__` in `index.html`. |
-| `index.html` | `#boot`: the heading for screen readers, the scene, the `<noscript>` notice, the line turner. |
+| `index.html` | `#boot`: the heading for screen readers, the scene, the `<noscript>` notice, the line turner, the notice for a file that never arrives. |
 | `src/main.js` | `bootStage(…)` at the three stages; hides `#boot` after the flourish. |
 | `tests/boot-screen.test.js` | Builds the game into a temporary folder and reads both pages. |
 

@@ -43,3 +43,34 @@ test('the map still draws without a shoreline to survey', () => {
   }
   expect(surveyed.length).toBeGreaterThan(plain.length);
 });
+test('no two town names on the map run into each other, at the small size either', () => {
+  // The names are SVG text in the map's own units: 11 of them a line on a wide map, 14 on a
+  // phone held upright (src/ui/handheld-layout.css). PocketInk sets about 0.78 of a size a
+  // letter. Found in play at 390 px: "Indica Plateau" ran into "Pooter City".
+  const state = { party: [], player: { x: 0, z: 99 } },
+    html = createAtlasArt({ ...atlas, shore })(state, { visited: ['pallet'] }, 'pallet');
+  const marks = [
+    ...html.matchAll(
+      /<g class="fu-at-mark[^"]*" transform="translate\(([\d.]+) ([\d.]+)\)">.*?<text x="(-?[\d.]+)" y="(-?[\d.]+)" text-anchor="(\w+)" class="fu-at-label">([^<]*)<\/text>/g,
+    ),
+  ].map((m) => ({ px: +m[1], py: +m[2], dx: +m[3], dy: +m[4], anchor: m[5], name: m[6].replace(/&[^;]+;/g, 'x') }));
+  expect(marks).toHaveLength(towns.length);
+  for (const size of [11, 14]) {
+    const boxes = marks.map((m) => {
+      const w = m.name.length * size * 0.78,
+        x = m.px + m.dx - (m.anchor === 'middle' ? w / 2 : m.anchor === 'end' ? w : 0);
+      return { name: m.name, x0: x, x1: x + w, y0: m.py + m.dy - size * 0.8, y1: m.py + m.dy + size * 0.2 };
+    });
+    for (let i = 0; i < boxes.length; i++) {
+      const a = boxes[i];
+      // On the map: its picture is 620 units wide.
+      expect(a.x0, `${a.name} at ${size}`).toBeGreaterThanOrEqual(0);
+      expect(a.x1, `${a.name} at ${size}`).toBeLessThanOrEqual(620);
+      for (let j = i + 1; j < boxes.length; j++) {
+        const b = boxes[j],
+          apart = a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0;
+        expect(apart, `${a.name} and ${b.name} at ${size}`).toBe(true);
+      }
+    }
+  }
+});

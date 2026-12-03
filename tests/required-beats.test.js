@@ -276,6 +276,27 @@ test('a text window that something else closed is put back while Oak’s scene p
   expect(g.w.speaker()).toBe(N.personName('Professor Oak'));
   expect(g.opening.phase).toBe(0);
 });
+test("Oak's scene shows one Red: the player's own figure stays away while it plays", () => {
+  // On a new journey the scene opens from a step, in the middle of a frame; the field is then
+  // drawn once more and shows the player and the partner again (src/world.js). The scene has
+  // its own actors, so the field's are put away again on each of its frames.
+  const g = grass();
+  const parts = ['red', 'buddy', 'sh', 'psh'].map((k) => g.opening.world[k]);
+  for (const part of parts) expect(part.visible).toBe(false);
+  for (const part of parts) part.visible = true; // what the rest of that frame does
+  g.opening.frame(FRAME);
+  for (const part of parts) expect(part.visible).toBe(false);
+  // And when the scene has been played, the player is back.
+  g.frames(openingBeatSeconds(0) + 0.1);
+  g.p.tap(g.next());
+  for (const part of parts) part.visible = true;
+  g.frames(openingBeatSeconds(1) + 0.1);
+  for (const part of parts) expect(part.visible).toBe(false);
+  g.p.tap(g.next());
+  expect(g.opening.active).toBe(false);
+  expect(g.opening.world.red.visible).toBe(true);
+  expect(g.opening.world.sh.visible).toBe(true);
+});
 test("Oak's cuts last long enough to read, and the throw is never shorter than its flight", () => {
   expect(openingBeatSeconds(0)).toBeGreaterThanOrEqual(1.5);
   expect(openingBeatSeconds(1)).toBeGreaterThanOrEqual(Math.max(1.5, BALL.release + 0.95));

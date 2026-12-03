@@ -45,6 +45,42 @@
             }, 3600);
           })(document.getElementById('boot-lines'));
         </script>
+        <script data-failed="__COPY_FAILED__" data-why="__COPY_FAILED_WHY__" data-reload="__COPY_RELOAD__">
+          // app.js may never arrive (a dropped connection, a blocked file). The scene would
+          // then wait for ever with its first lamp blinking. The page says so instead, in the
+          // words and the box the game uses when its own start fails (recoveryScreen in
+          // src/main.js), and offers to load again. A file that arrives changes nothing here.
+          (function (words) {
+            window.addEventListener(
+              'error',
+              function (e) {
+                var from = e.target,
+                  boot = document.getElementById('boot');
+                if (!boot || !from || from.tagName !== 'SCRIPT') return;
+                if (!/(^|\/)app\.js([?#]|$)/.test(from.getAttribute('src') || '')) return;
+                var say = function (tag, text) {
+                  var el = document.createElement(tag);
+                  el.textContent = text;
+                  return el;
+                };
+                var title = say('h1', words.failed),
+                  again = say('button', words.reload);
+                title.id = 'recovery-title';
+                again.type = 'button';
+                again.addEventListener('click', function () {
+                  location.reload();
+                });
+                boot.hidden = false;
+                boot.setAttribute('role', 'alertdialog');
+                boot.setAttribute('aria-modal', 'true');
+                boot.setAttribute('aria-labelledby', 'recovery-title');
+                boot.replaceChildren(title, say('p', words.why), again);
+                again.focus();
+              },
+              true,
+            );
+          })(document.currentScript.dataset);
+        </script>
       </section>
     </main>
     __SITE_ABOUT__

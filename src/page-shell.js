@@ -3,6 +3,7 @@
 // says and follow a rename. Nothing in the game imports this file; it is not in the bundle.
 import { term } from './locales/names/index.js';
 import { copy } from './locales/ui/index.js';
+import { copy as systemCopy } from './locales/system/index.js';
 import { bootScene } from './boot-scene.js';
 import { homeAbout, homeHead, homeTitle } from './site/home.js';
 
@@ -15,6 +16,10 @@ export const shellCopy = () => ({
   __COPY_LANDSCAPE__: copy('page.landscape'),
   __COPY_LOADING__: copy('page.loading'),
   __COPY_NOSCRIPT__: copy('page.noscript'),
+  // What the page says when app.js never arrives: the game's own words for a failed start.
+  __COPY_FAILED__: systemCopy('recovery.couldNotStart'),
+  __COPY_FAILED_WHY__: systemCopy('recovery.resourceFailed'),
+  __COPY_RELOAD__: systemCopy('recovery.reload'),
   // The tab and search title of the home page (docs/SEO.md); the brand alone is __COPY_TITLE__.
   __SITE_TITLE__: homeTitle(),
 });

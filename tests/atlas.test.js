@@ -49,6 +49,26 @@ test('every settlement has an overland or maritime connection and a dry, clear t
   }
   expect(new Set(towns.map((t) => t.id)).size).toBe(towns.length);
 });
+test('dry ground beside a town is never called by the sea route that starts there', () => {
+  // Found in play: ten metres west of Red's house, by the well, the place board read
+  // "Route 21 / Recommended: 6 Badges" and the grass there held Route 21's wild SloppyMon.
+  const pallet = townById.pallet;
+  // All round the town, just outside it: dry ground level with the houses is the road's.
+  for (let a = 0; a < 6.28; a += 0.05)
+    for (const far of [0.4, 1.5, 3, 5]) {
+      const x = pallet.x + Math.sin(a) * (pallet.r + far),
+        z = pallet.z + Math.cos(a) * (pallet.r + far);
+      if (shore(x, z) <= 1.5 || z > pallet.z + 8) continue; // the beach is the sea route's
+      expect(routes.find((r) => r.name === placeAt(x, z).id)?.water, `${x.toFixed(1)}, ${z.toFixed(1)}`).toBeFalsy();
+    }
+  expect(placeAt(-19.5, 99).id).toBe('Route 1'); // the well beside Red's house
+  expect(placeAt(19.5, 99).id).toBe('Route 1');
+  // The sea itself, its jetty and its islands are still the sea routes'.
+  expect(placeAt(0, 125).id).toBe('Route 21');
+  expect(placeAt(0, 118).id).toBe('Route 21');
+  expect(placeAt(38.5, 178.5).id).toBe('Route 20 · Seafoam');
+  expect(placeAt(70, 160).id).toBe('Route 19');
+});
 test('every badge, league challenge and necessary story service is reachable from a door or NPC', () => {
   for (const b of buildings) {
     expect(insideBuilding(b.door.x, b.door.z, 0.35)).toBe(false);

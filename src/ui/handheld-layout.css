@@ -353,6 +353,15 @@
     max-height: 54px;
   }
 }
+/* A fight's list of partners on a phone held sideways. Two rows are all that fit under the
+   plates there, and with two columns the third row (the fifth and sixth partner) and Cancel
+   were below a fold that nothing pointed to. Four columns put all seven in the two rows. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .gb-ui .pk-bpartners {
+    --nav-cols: 4;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 @media (orientation: landscape) and (max-height: 480px) and (max-width: 950px) {
   .gb-ui .pk-plate {
     width: min(43vw, 252px);

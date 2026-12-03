@@ -554,11 +554,37 @@ export function height(x, z, pi = null, ti = null) {
   // Buildings have the last word, so their floors stay level whatever passes beside them.
   return onPads(y, x, z, ti);
 }
+/** How much nearer a sea route must be than a road for dry land to be called by its name. */
+const SEA_MARGIN = 8;
+// The nearest trail that is walked, not surfed.
+function landPath(x, z) {
+  let min = Infinity,
+    route = null;
+  for (const s of allSegments) {
+    if (s.route.water) continue;
+    const t = clamp(((x - s.ax) * s.dx + (z - s.az) * s.dz) / s.den),
+      dx = x - (s.ax + t * s.dx),
+      dz = z - (s.az + t * s.dz),
+      d = dx * dx + dz * dz;
+    if (d < min) {
+      min = d;
+      route = s.route;
+    }
+  }
+  return { d: Math.sqrt(min), route };
+}
 export function placeAt(x, z) {
   const { town, d } = townInfo(x, z);
   if (d < town.r)
     return { id: town.id, name: town.name, subtitle: town.subtitle, biome: null, town };
-  const { route } = pathInfo(x, z, true);
+  let { route, d: off } = pathInfo(x, z, true);
+  // A sea route begins in a town (Route 21 in Pallet). The dry ground beside that town is not
+  // the sea: it belongs to the road that leaves the same town, when one is about as near.
+  // (An island of a sea route has no road near it and keeps the sea route's name.)
+  if (route?.water && shore(x, z) > 1.5) {
+    const land = landPath(x, z);
+    if (land.route && land.d <= off + SEA_MARGIN) route = land.route;
+  }
   const r = route || routes[0];
   return {
     id: r.name,

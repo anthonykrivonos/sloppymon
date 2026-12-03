@@ -27,7 +27,8 @@ export function survey(shore, mapXY, bounds) {
 const fallback =
   'M47 21H576L565 159 535 226 504 240 461 235 407 246 363 268 328 286 291 291 247 276 213 285 171 276 135 286 90 275 55 266Z M184 369Q197 347 225 352T247 381Q231 404 204 395T184 369Z';
 const labels = {
-  indigo: [0, -12, 'middle'],
+  // Under its square: over it, on the small map, it ran into Pewter's name.
+  indigo: [0, 19, 'middle'],
   pewter: [0, -12, 'middle'],
   cerulean: [-7, 17, 'end'],
   lavender: [0, -13, 'middle'],
