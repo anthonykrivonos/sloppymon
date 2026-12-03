@@ -14,6 +14,14 @@ export function cardWidth(view) {
   if (view.h < 430) return Math.round(Math.max(230, Math.min(280, view.w * 0.3))); // a phone on its side
   return Math.round(Math.max(240, Math.min(320, view.w * 0.23)));
 }
+/**
+ * The width of a card in a low strip above or below a menu, on a screen too low to stack many:
+ * half the strip, so that two stand side by side. 0 where the ordinary width is to be kept.
+ */
+export function stripWidth(view, gap = 6, margin = 8) {
+  if (view.h >= 430 || view.w <= view.h) return 0;
+  return Math.max(0, Math.min(420, Math.floor((view.w - 2 * margin - gap) / 2)));
+}
 const rect = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
 const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));

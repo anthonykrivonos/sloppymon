@@ -930,11 +930,15 @@ export function optionCard(op, value, ctx = {}) {
       ], [[copy('options.textSpeed'), names[value]()]]);
     }
     case 'exp-share': {
+      // The choice says what the keyword would: it stands in for it, so the stack has it once.
       const on = value === 'on';
-      return keywordWith('expshare:' + value, 'term.expShare', ctx, [
-        on ? copy('tips.expShareOn', { share: fig(facts.xp.benchShare) }) : copy('tips.expShareOff'),
-        (ctx.info?.expShare !== false) === on ? copy('tips.settingCurrent') : '',
-      ], [[itemName('Exp. Share'), on ? copy('options.expShareOn') : copy('options.expShareOff')]]);
+      return {
+        ...card('expshare:' + value, itemName('Exp. Share'), icon('swap'), [
+          on ? copy('tips.expShareOn', { share: fig(facts.xp.benchShare) }) : copy('tips.expShareOff'),
+          (ctx.info?.expShare !== false) === on ? copy('tips.settingCurrent') : '',
+        ], [[itemName('Exp. Share'), on ? copy('options.expShareOn') : copy('options.expShareOff')]]),
+        keyword: 'term.expShare',
+      };
     }
     case 'audio': {
       const on = value === 'on';

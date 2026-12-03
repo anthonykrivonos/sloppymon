@@ -11,7 +11,7 @@
 // goes from src/ui/tooltip-layout.js. See docs/TOOLTIPS.md.
 import './tooltips.css';
 import { cardSentences, optionCard, richText, stackOf } from './tooltip-book.js';
-import { cardWidth, placeStack } from './tooltip-layout.js';
+import { cardWidth, placeStack, stripWidth } from './tooltip-layout.js';
 import { esc } from './marks.js';
 import { copy } from '../locales/ui/index.js';
 
@@ -164,27 +164,40 @@ export function createTooltips(root, { context = () => ({}), measure = (el) => e
   function place() {
     if (!anchor) return;
     const v = view(),
-      width = cardWidth(v),
       nodes = [...layer.children],
       pager = nodes[0]?.querySelector('.pk-tip-pager'),
       box = anchor.closest(WINDOWS);
-    layer.style.setProperty('--tip-w', width + 'px');
     for (const n of nodes) n.hidden = false;
-    const lay = () =>
-      placeStack({
-        view: v,
-        anchor: local(measure(anchor), v),
-        menu: box ? local(measure(box), v) : null,
-        // The size it is laid out at, whatever the stamp is doing to it at this moment.
-        heights: nodes.map((n) => n.offsetHeight ?? measure(n).height),
-        width,
-        touch: how === 'touch',
-      });
-    if (pager) pager.hidden = true;
-    let laid = lay();
-    if (laid.pages.length > 1 && pager) {
-      pager.hidden = false;
-      laid = lay();
+    const lay = (width) => {
+      layer.style.setProperty('--tip-w', width + 'px');
+      const once = () =>
+        placeStack({
+          view: v,
+          anchor: local(measure(anchor), v),
+          menu: box ? local(measure(box), v) : null,
+          // The size it is laid out at, whatever the stamp is doing to it at this moment.
+          heights: nodes.map((n) => n.offsetHeight ?? measure(n).height),
+          width,
+          touch: how === 'touch',
+        });
+      if (pager) pager.hidden = true;
+      let laid = once();
+      if (laid.pages.length > 1 && pager) {
+        pager.hidden = false;
+        laid = once();
+      }
+      return laid;
+    };
+    let laid = lay(cardWidth(v));
+    // A screen too low to stack many (a phone on its side): the same cards wider are lower,
+    // and two of them stand side by side in the strip above or below a menu. Taken when it
+    // keeps the stack off the menu, or needs fewer pages.
+    const wide = stripWidth(v),
+      cost = (l) => (l.over ? 1000 : 0) + l.pages.length;
+    if (wide > laid.width && (laid.over || laid.pages.length > 1)) {
+      const wider = lay(wide);
+      if (cost(wider) < cost(laid)) laid = wider;
+      else laid = lay(cardWidth(v));
     }
     pages = laid.pages;
     page = Math.min(page, pages.length - 1);

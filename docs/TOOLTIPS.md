@@ -58,8 +58,23 @@ trainer fight can still say why it is disabled.
   first page only. Nothing is cut off, and nothing needs a press: a tooltip takes no input.
 
 The width of a card comes from the screen (`cardWidth`): one wide column on a phone held upright
-(340 px at 390 x 844), 230 to 280 px on a phone on its side, 240 to 320 px otherwise. The text is
+(340 px at 390 x 844), 230 to 280 px on a phone on its side, 240 to 320 px otherwise. On a phone
+on its side the menu is as wide as the screen and leaves a low strip above it; there the cards
+are tried at half the strip's width (`stripWidth`, 411 px at 844 x 390), which makes them lower,
+and that layout is taken when it keeps the stack off the menu or needs fewer pages. The text is
 12 px on small screens and up to 15 px on large ones.
+
+What a screen holds (a move in a wild fight, measured in a browser):
+
+| Screen | Where | At once |
+| --- | --- | --- |
+| 1440 x 900 | left of the move menu, two columns | all 10 to 12 cards |
+| 390 x 844 | above the move menu, one column | 4 cards, 3 pages |
+| 844 x 390 | above the move menu, two wide columns | 2 to 4 cards, 3 to 5 pages |
+| 568 x 320 | beside the move, over the other half of the menu | 1 card, 6 to 8 pages |
+
+At 568 x 320 the strip above the move menu is 136 px high and no card of a move fits it, so the
+stack lies over the menu (never over the move pointed at). That size is cramped, not broken.
 
 ## For a screen reader
 
@@ -159,6 +174,9 @@ these files: the dialogue inventory (tools/dialogue-audit) reads those as speech
 - `tests/tooltip-layout.test.js`: stacks of 1 to 20 cards laid out for every row of six kinds of
   menu at 390 x 844, 844 x 390, 568 x 320 and 1440 x 900, by mouse and by finger: on the screen,
   off the option, off the menu when it leaves room, two columns at most, every card on a page.
+
+Screenshots: `docs/screens/tips-move.jpg`, `tips-start.jpg`, `tips-bag.jpg`,
+`tips-options.jpg` (1440 x 900) and `tips-phone.jpg` (390 x 844, press and hold).
 
 Sizes and the look are judged on a screen. On the QA origin (TESTING.md):
 `/fixtures/at?level=14&party=Pikachu,Pidgey,Oddish&battle=wild:forest:Pidgey&badges=2` into

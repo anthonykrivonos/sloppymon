@@ -3,7 +3,7 @@
 // stacks from one card to more than two columns hold. Nothing here is drawn; the browser replay
 // in docs/TOOLTIPS.md is where the look is judged.
 import { expect, test } from 'bun:test';
-import { PIN_SHARE, cardWidth, covers, inside, paginate, placeStack } from '../src/ui/tooltip-layout.js';
+import { PIN_SHARE, cardWidth, covers, inside, paginate, placeStack, stripWidth } from '../src/ui/tooltip-layout.js';
 
 const SIZES = [
   { w: 390, h: 844 },
@@ -40,7 +40,10 @@ const disjoint = (a, b) => a.left + a.width <= b.left || b.left + b.width <= a.l
 
 test('a card is wide enough to read at every size, and a phone held upright gets one wide column', () => {
   expect(SIZES.map(cardWidth)).toEqual([340, 253, 230, 320]);
+  // A phone on its side lays a strip above a full-width menu in two wide columns.
+  expect(SIZES.map((view) => stripWidth(view))).toEqual([0, 411, 273, 0]);
   for (const view of SIZES) {
+    if (stripWidth(view)) expect(2 * stripWidth(view) + 6).toBeLessThanOrEqual(view.w - 16);
     expect(cardWidth(view)).toBeGreaterThanOrEqual(180);
     expect(cardWidth(view)).toBeLessThanOrEqual(view.w - 16);
   }
