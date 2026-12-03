@@ -13,12 +13,13 @@ body,
   touch-action: pan-x pan-y;
 }
 body {
+  /* The text face of the menu system (src/ui/classic.css), so nothing on the page can fall
+     back to a face of the device. */
   font:
-    600 16px/1.4 ui-rounded,
-    'SF Pro Rounded',
-    'Arial Rounded MT Bold',
-    system-ui,
-    sans-serif;
+    600 16px/1.4 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
   color: #fdfbf2;
   -webkit-tap-highlight-color: transparent;
 }

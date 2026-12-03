@@ -92,7 +92,7 @@ export function createAtlasArt(atlas = {}) {
     )
     .join(
       '',
-    )}</g>${paths}<text x="423" y="351" text-anchor="middle" fill="#507d92" font-family="system-ui,sans-serif" font-size="12" font-weight="750" letter-spacing="2">${copy('atlas.sea')}</text><g transform="translate(565 366)" fill="#416b83"><path d="m0-9 5 12-5-3-5 3Z"/><text y="-13" font-size="10" font-weight="750" text-anchor="middle">${copy('atlas.north')}</text></g>`;
+    )}</g>${paths}<text x="423" y="351" text-anchor="middle" fill="#507d92" font-family="PocketInk,ui-monospace,monospace" font-size="12" font-weight="400" letter-spacing="2">${copy('atlas.sea')}</text><g transform="translate(565 366)" fill="#416b83"><path d="m0-9 5 12-5-3-5 3Z"/><text y="-13" font-family="PocketInk,ui-monospace,monospace" font-size="10" font-weight="400" text-anchor="middle">${copy('atlas.north')}</text></g>`;
   return (state = {}, info = {}, selected) => {
     const known = visitedSet(state, info),
       t =
@@ -106,7 +106,7 @@ export function createAtlasArt(atlas = {}) {
         const [dx, dy, anchor] = labels[q.id] || [0, -12, 'middle'],
           on = q === t,
           visited = known.has(q.id);
-        return `<g class="fu-at-mark${on ? ' is-selected' : ''}" transform="translate(${coord(q.x, q.z)})"><rect x="-4.6" y="-4.6" width="9.2" height="9.2" rx="1.8" fill="${visited ? '#d64a50' : '#f5f7e3'}" stroke="#3d535c" stroke-width="2"/>${on ? '<path d="M-10 -5v-5h5m10 0h5v5m0 10v5h-5m-10 0h-5V5" fill="none" stroke="#a54324" stroke-width="2.8"/>' : ''}<text x="${dx}" y="${dy}" text-anchor="${anchor}" class="fu-at-label">${esc(placeName(q.name))}</text></g>`;
+        return `<g class="fu-at-mark${on ? ' is-selected' : ''}" transform="translate(${coord(q.x, q.z)})"><rect x="-4.6" y="-4.6" width="9.2" height="9.2" fill="${visited ? '#d64a50' : '#f5f7e3'}" stroke="#3d535c" stroke-width="2"/>${on ? '<path d="M-10 -5v-5h5m10 0h5v5m0 10v5h-5m-10 0h-5V5" fill="none" stroke="#a54324" stroke-width="2.8"/>' : ''}<text x="${dx}" y="${dy}" text-anchor="${anchor}" class="fu-at-label">${esc(placeName(q.name))}</text></g>`;
       })
       .join('');
     // The coastline and labels scale; the physical buttons do not shrink with the drawing.

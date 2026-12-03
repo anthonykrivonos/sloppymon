@@ -1,11 +1,13 @@
+/* The Hall of Fame record is a page of a menu sheet, in the menu's four shades
+   (docs/MENU-SYSTEM-AUDIT.md). The sheet's LCD filter lies over its portraits. */
 .pk-hall-head {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 0.9rem;
-  background: #243747;
-  color: #fff1c6;
-  border-bottom: 4px double #cfaf5a;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 4px double var(--mist);
 }
 .pk-hall-head > svg {
   width: 2.4rem;
@@ -43,10 +45,10 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.45rem;
-  border: 1px solid #9e957c;
-  border-left: 4px solid #b98e30;
-  background: #fff9e8;
-  color: #253341;
+  border: 1px solid var(--mist);
+  border-left: 4px solid var(--mist);
+  background: var(--paper);
+  color: var(--ink);
 }
 .pk-hall-team li > div:last-child {
   display: grid;

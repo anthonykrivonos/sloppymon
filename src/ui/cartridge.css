@@ -344,9 +344,9 @@
 }
 .fu-at-label {
   font:
-    750 11px ui-rounded,
-    system-ui,
-    sans-serif;
+    400 11px PocketInk,
+    ui-monospace,
+    monospace;
   fill: #273f49;
   stroke: #e3ebcb;
   stroke-width: 2.7px;

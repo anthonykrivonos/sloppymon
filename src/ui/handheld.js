@@ -47,7 +47,7 @@ export function statusTag(m) {
     code = known ? statusCode(key) : String(key).slice(0, 3).toUpperCase(),
     color = statusColors[key] || '#52687a',
     label = known ? statusName(key) : key;
-  return `<svg class="pk-status"${known ? ` data-tip="kw:status.${key}"` : ''} role="img" aria-label="${esc(label)}" viewBox="0 0 39 18"><rect x=".8" y=".8" width="37.4" height="16.4" rx="3.5" fill="${color}"/><text x="19.5" y="13" text-anchor="middle" fill="white" font-size="12" font-family="system-ui,sans-serif" font-weight="850">${esc(code)}</text></svg>`;
+  return `<svg class="pk-status"${known ? ` data-tip="kw:status.${key}"` : ''} role="img" aria-label="${esc(label)}" viewBox="0 0 39 18"><rect x=".8" y=".8" width="37.4" height="16.4" fill="${color}"/><text x="19.5" y="13" text-anchor="middle" fill="white" font-size="11" font-family="PocketInk,ui-monospace,monospace" font-weight="400">${esc(code)}</text></svg>`;
 }
 export function hpValues(m) {
   const max = Math.max(1, num(m?.maxHp, 1)),

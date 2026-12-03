@@ -1,0 +1,220 @@
+file	kind	selector	declaration
+src/interface.css	colour	.ally .pk-plate-lid > i	background: #3d88aa
+src/interface.css	colour	.fu-stick	background: #24314899
+src/interface.css	colour	.fu-stick	border: 2px solid #f3f3e9c9
+src/interface.css	colour	.fu-stick i	background: #445064
+src/interface.css	colour	.fu-stick i	border: 2px solid white
+src/interface.css	colour	.pk-ball.empty	--ball-base: #e9eef0
+src/interface.css	colour	.pk-ball.empty	--ball-disc: #d6dcdf
+src/interface.css	colour	.pk-ball.empty	--ball-ink: #a5adb2
+src/interface.css	colour	.pk-ball.empty	--ball-top: #c3cbd0
+src/interface.css	colour	.pk-ball.spent	--ball-base: #b6bec3
+src/interface.css	colour	.pk-ball.spent	--ball-disc: #8f989f
+src/interface.css	colour	.pk-ball.spent	--ball-ink: #505864
+src/interface.css	colour	.pk-ball.spent	--ball-top: #5f6871
+src/interface.css	colour	.pk-bcaption	color: #717d87
+src/interface.css	colour	.pk-body	scrollbar-color: #a7b2b9 transparent
+src/interface.css	colour	.pk-box	box-shadow: 0 4px 0 #17213094, inset 0 0 0 3px #c5ccd0, inset 0 0 0 6px #fffefa
+src/interface.css	colour	.pk-command.tone0 .fu-icon	color: #c9434b
+src/interface.css	colour	.pk-command.tone1 .fu-icon	color: #9b7014
+src/interface.css	colour	.pk-command.tone2 .fu-icon	color: #46856a
+src/interface.css	colour	.pk-command.tone3 .fu-icon	color: #477fa6
+src/interface.css	colour	.pk-exp > span	background: #bac7d2
+src/interface.css	colour	.pk-exp b	color: #586b81
+src/interface.css	colour	.pk-exp i	background: #419acb
+src/interface.css	colour	.pk-menu:has(.pk-sheet:not([hidden]))	background: #17263866
+src/interface.css	colour	.pk-meter	color: #ffda52
+src/interface.css	colour	.pk-move-foot	border-top: 1px solid #c4cacf
+src/interface.css	colour	.pk-plate	background: #fffef1
+src/interface.css	colour	.pk-plate	box-shadow: 0 4px 0 #17233380
+src/interface.css	colour	.pk-plate-role	color: #566172
+src/interface.css	colour	.pk-row.pk-current	background: #ffe797
+src/interface.css	colour	.pk-row:hover:not(:disabled)	background: #fff0ba
+src/interface.css	colour	.pk-sheet-head	color: white
+src/interface.css	colour	.pk-speaker	box-shadow: inset 0 -3px #596071
+src/interface.css	colour	.pk-speaker	color: white
+src/interface.css	colour	.pk-start header	color: #fff
+src/interface.css	colour	.pk-start-list .pk-row > span > .fu-icon	color: #6a7482
+src/interface.css	colour	.pk-start-tip	background: #edf0ef
+src/interface.css	colour	.pk-start-tip	color: #485366
+src/interface.css	colour	.pk-thumb-buttons button	color: white
+src/interface.css	colour	.pk-title h1	text-shadow: 0 3px 0 #202738, 2px 0 0 #202738, -2px 0 0 #202738
+src/interface.css	colour	.pk-title-copy	color: white
+src/interface.css	colour	.pk-title-copy > p	color: white
+src/interface.css	colour	.pk-track	background: #576171
+src/interface.css	colour	.pk-ui	--bright: #ef5660
+src/interface.css	colour	.pk-ui	--cyan: #64bad6
+src/interface.css	colour	.pk-ui	--ink2: #394054
+src/interface.css	colour	.pk-ui	--ink: #202737
+src/interface.css	colour	.pk-ui	--line: #b7c0c5
+src/interface.css	colour	.pk-ui	--mist: #edf0ed
+src/interface.css	colour	.pk-ui	--paper: #fffef8
+src/interface.css	colour	.pk-ui	--red: #ce394d
+src/interface.css	colour	.pk-ui	--yellow: #ffcf47
+src/interface.css	colour	.pk-ui .fu-type	background: white
+src/interface.css	colour	.pk-ui .pk-back, .pk-ui .pk-move-foot button	background: #edf1ee
+src/interface.css	colour	.pk-ui .pk-back, .pk-ui .pk-move-foot button	border: 2px solid #667182
+src/interface.css	colour	.pk-ui .pk-current:not(.pk-row):not(g):not(select)	outline: 3px solid #c58b10
+src/interface.css	colour	.pk-ui button:disabled	color: #78808c
+src/interface.css	colour	.pk-ui button:focus-visible, .pk-ui select:focus-visible, .pk-ui [role='button']:focus-visible	outline: 3px solid #d48c08
+src/interface.css	radius	.fu-stick	border-radius: 50%
+src/interface.css	radius	.fu-stick i	border-radius: 50%
+src/interface.css	radius	.pk-box	border-radius: clamp(12px, 1.4vw, 23px)
+src/interface.css	radius	.pk-exp > span	border-radius: 3px
+src/interface.css	radius	.pk-field-open button, .pk-photo button, .fu-prompt	border-radius: 7px
+src/interface.css	radius	.pk-meter	border-radius: 99px
+src/interface.css	radius	.pk-placeboard	border-radius: 4px 12px 12px 4px
+src/interface.css	radius	.pk-plate-lid > i	border-radius: 50%
+src/interface.css	radius	.pk-plate.ally	border-radius: 21px 5px 23px 5px
+src/interface.css	radius	.pk-plate.foe	border-radius: 5px 21px 5px 23px
+src/interface.css	radius	.pk-speaker	border-radius: 7px 8px 6px 3px
+src/interface.css	radius	.pk-start-tip	border-radius: 0 0 12px 12px
+src/interface.css	radius	.pk-thumb-buttons button	border-radius: 50%
+src/interface.css	radius	.pk-track	border-radius: 99px
+src/interface.css	radius	.pk-ui .fu-type	border-radius: 5px
+src/interface.css	radius	.pk-ui .pk-back, .pk-ui .pk-move-foot button	border-radius: 7px
+src/interface.css	radius	.pk-ui .pk-more	border-radius: 6px
+src/interface.css	radius	.pk-ui .pk-row	border-radius: 5px
+src/interface.css	radius	.pk-ui kbd	border-radius: 4px
+src/ui/approach-card.css	radius	.gb-ui .pk-approach-mark .pk-seen-dot, .gb-ui .pk-approach-new	border-radius: 50%
+src/ui/cartridge.css	colour	.fu-at-label	fill: #273f49
+src/ui/cartridge.css	colour	.fu-at-label	stroke: #e3ebcb
+src/ui/cartridge.css	colour	.fu-at-town.pk-current rect, .fu-at-town:focus-visible rect	stroke: #f0a733
+src/ui/cartridge.css	colour	.pk-body select	background: #fffef7
+src/ui/cartridge.css	colour	.pk-body select	border: 2px solid #84939f
+src/ui/cartridge.css	colour	.pk-body select	color: #253447
+src/ui/cartridge.css	colour	.pk-box-grid	background: #d4e4d7
+src/ui/cartridge.css	colour	.pk-cell.chosen	background: #ffedb4
+src/ui/cartridge.css	colour	.pk-cell.chosen	border-color: #92782d
+src/ui/cartridge.css	colour	.pk-cell.empty i	background: #aabaa9
+src/ui/cartridge.css	colour	.pk-field-open button	box-shadow: 0 2px #29374555
+src/ui/cartridge.css	colour	.pk-map-choice small	color: #526476
+src/ui/cartridge.css	colour	.pk-map-display	background: #e5efed
+src/ui/cartridge.css	colour	.pk-map-display	border: 3px solid #4f7381
+src/ui/cartridge.css	colour	.pk-map-display footer	background: #ebf2e6
+src/ui/cartridge.css	colour	.pk-map-display footer .yes	background: #d64a50
+src/ui/cartridge.css	colour	.pk-map-display footer .you	background: #194d8a
+src/ui/cartridge.css	colour	.pk-map-display footer i	background: #f5f7e3
+src/ui/cartridge.css	colour	.pk-map-display footer i	border: 1px solid #485d64
+src/ui/cartridge.css	colour	.pk-option	border-bottom: 2px solid #c5cdd0
+src/ui/cartridge.css	colour	.pk-pc-box	background: #e3eee8
+src/ui/cartridge.css	colour	.pk-pc-box	border: 3px solid #496882
+src/ui/cartridge.css	colour	.pk-pc-box header button	color: white
+src/ui/cartridge.css	colour	.pk-pc-box header button:disabled	color: #becbd0
+src/ui/cartridge.css	colour	.pk-pc-box header, .pk-map-display header	background: #41667e
+src/ui/cartridge.css	colour	.pk-pc-box header, .pk-map-display header	color: white
+src/ui/cartridge.css	colour	.pk-pc-party .chosen	background: #e5ebeb
+src/ui/cartridge.css	colour	.pk-pc-party .pk-current	background: #ffe797
+src/ui/cartridge.css	colour	.pk-pc-party h3	border-bottom: 2px solid #c1cbd1
+src/ui/cartridge.css	colour	.pk-product > div	background: #e2edf0
+src/ui/cartridge.css	colour	.pk-product > div	border: 2px solid #95afbd
+src/ui/cartridge.css	colour	.pk-quantity [aria-disabled='true']	background: #e4e7e5
+src/ui/cartridge.css	colour	.pk-quantity [aria-disabled='true']	color: #5b6670
+src/ui/cartridge.css	colour	.pk-save-summary dt, .pk-key-legend dt	color: #505d69
+src/ui/cartridge.css	colour	.pk-save-summary, .pk-key-legend	background: #e8eeea
+src/ui/cartridge.css	colour	.pk-save-summary, .pk-key-legend	border-block: 2px solid #b5c6c5
+src/ui/cartridge.css	colour	.pk-sheet[data-page='daycare'] .pk-sheet-head	background: #476451
+src/ui/cartridge.css	colour	.pk-sheet[data-page='map'] .pk-sheet-head	background: #426f61
+src/ui/cartridge.css	colour	.pk-sheet[data-page='shop'] .pk-sheet-head	background: #397e97
+src/ui/cartridge.css	colour	.pk-shop-list	border-block: 2px solid #cad3d4
+src/ui/cartridge.css	colour	.pk-shop-money	background: #eaf3e3
+src/ui/cartridge.css	colour	.pk-shop-money	border: 2px solid #5c796a
+src/ui/cartridge.css	colour	.pk-start-hint	background: #222a39
+src/ui/cartridge.css	colour	.pk-start-hint	color: white
+src/ui/cartridge.css	colour	.pk-title .pk-title-choices .pk-current	background: #ffda60
+src/ui/cartridge.css	colour	.pk-title h1	filter: drop-shadow(0 4px 1px #20263499)
+src/ui/cartridge.css	colour	.pk-title h1 span	color: #fffaf0
+src/ui/cartridge.css	colour	.pk-title h1 strong	-webkit-text-stroke: 1.1px #554529
+src/ui/cartridge.css	colour	.pk-title h1 strong	color: #ffda50
+src/ui/cartridge.css	colour	.pk-title-choices	box-shadow: 0 4px #1a203c76, inset 0 0 0 2px #c2ced4
+src/ui/cartridge.css	colour	.pk-ui .pk-cell	background: #e4ece0
+src/ui/cartridge.css	colour	.pk-ui .pk-cell	border: 2px solid #92ab9d
+src/ui/cartridge.css	radius	.pk-body select	border-radius: 6px
+src/ui/cartridge.css	radius	.pk-cell.empty i	border-radius: 50%
+src/ui/cartridge.css	radius	.pk-map-display	border-radius: 10px
+src/ui/cartridge.css	radius	.pk-map-display footer .you	border-radius: 50%
+src/ui/cartridge.css	radius	.pk-map-display footer i	border-radius: 2px
+src/ui/cartridge.css	radius	.pk-pc-box	border-radius: 12px
+src/ui/cartridge.css	radius	.pk-product > div	border-radius: 9px
+src/ui/cartridge.css	radius	.pk-shop-money	border-radius: 7px
+src/ui/cartridge.css	radius	.pk-start-hint	border-radius: 4px
+src/ui/cartridge.css	radius	.pk-ui .pk-cell	border-radius: 6px
+src/ui/cartridge.css	shadow	.pk-title h1	filter: drop-shadow(0 4px 1px #20263499)
+src/ui/team.css	colour	.pk-action-pop	box-shadow: 0 6px 0 #25334b57, inset 0 0 0 2px #ced6d5
+src/ui/team.css	colour	.pk-badge-case	background: #f9f7ed
+src/ui/team.css	colour	.pk-badge-case li	color: #596575
+src/ui/team.css	colour	.pk-body .pk-chip, .pk-tabs button	background: #fffef8
+src/ui/team.css	colour	.pk-category	color: #536373
+src/ui/team.css	colour	.pk-dex-camera	background: #d94857
+src/ui/team.css	colour	.pk-dex-camera	border: 3px solid #3a3745
+src/ui/team.css	colour	.pk-dex-counter	background: #d94456
+src/ui/team.css	colour	.pk-dex-counter	color: white
+src/ui/team.css	colour	.pk-dex-description > b	color: #687b71
+src/ui/team.css	colour	.pk-dex-ledger	background: #edf1eb
+src/ui/team.css	colour	.pk-dex-ledger	border: 2px solid #8d9ba6
+src/ui/team.css	colour	.pk-dex-ledger	scrollbar-color: #9daaad #e2e7e2
+src/ui/team.css	colour	.pk-dex-row.recorded	background: #fbfcf3
+src/ui/team.css	colour	.pk-dex-row.recorded	color: #253747
+src/ui/team.css	colour	.pk-item-list .chosen	background: #fff1bc
+src/ui/team.css	colour	.pk-item-text	border: 2px solid #939ea6
+src/ui/team.css	colour	.pk-lcd	background: #cee2d5
+src/ui/team.css	colour	.pk-lcd	border: 5px solid #e9ebe4
+src/ui/team.css	colour	.pk-lcd	outline: 2px solid #702f43
+src/ui/team.css	colour	.pk-leds i	background: #f8db68
+src/ui/team.css	colour	.pk-leds i	border: 1px solid #512f36
+src/ui/team.css	colour	.pk-leds i:nth-child(2)	background: #79d1bd
+src/ui/team.css	colour	.pk-leds i:nth-child(3)	background: #fdba9c
+src/ui/team.css	colour	.pk-lens	background: #2584aa
+src/ui/team.css	colour	.pk-lens	border: 3px solid #fff8e9
+src/ui/team.css	colour	.pk-lens i	background: #d6faff
+src/ui/team.css	colour	.pk-measure dt	color: #617078
+src/ui/team.css	colour	.pk-noteline small	color: #596776
+src/ui/team.css	colour	.pk-party-grid .pk-party-slot	background: #e3ebed
+src/ui/team.css	colour	.pk-party-grid .pk-party-slot	border: 3px solid #526a83
+src/ui/team.css	colour	.pk-party-slot.chosen, .pk-party-slot.pk-current	background: #ffefb7
+src/ui/team.css	colour	.pk-party-slot.chosen, .pk-party-slot.pk-current	border-color: #7a5a19
+src/ui/team.css	colour	.pk-party-slot.empty	background: #ebedef
+src/ui/team.css	colour	.pk-pass-data dl > div	border-bottom: 1px solid #b0c4c8
+src/ui/team.css	colour	.pk-pass-top, .pk-badge-case header	background: #415d7b
+src/ui/team.css	colour	.pk-pass-top, .pk-badge-case header	color: #fff
+src/ui/team.css	colour	.pk-pocket-art	background: #f5dfad
+src/ui/team.css	colour	.pk-pocket-art	border: 3px solid #b59b69
+src/ui/team.css	colour	.pk-pocket-art	color: #80603f
+src/ui/team.css	colour	.pk-pocket-art:before	border-color: #d9bd80
+src/ui/team.css	colour	.pk-seen-dot	border: 2px solid #66777b
+src/ui/team.css	colour	.pk-sheet[data-page='bag'] .pk-sheet-head	background: #9b6132
+src/ui/team.css	colour	.pk-sheet[data-page='card'] .pk-sheet-head	background: #35465c
+src/ui/team.css	colour	.pk-sheet[data-page='guide']	border-color: #283143
+src/ui/team.css	colour	.pk-sheet[data-page='guide'] .pk-sheet-head	background: #b52f46
+src/ui/team.css	colour	.pk-sheet[data-page='party'] .pk-sheet-head	background: #285487
+src/ui/team.css	colour	.pk-stat-list i	background: #6593aa
+src/ui/team.css	colour	.pk-summary-art > span:not(.model-portrait), .pk-lcd > span:not(.model-portrait)	color: #526a77
+src/ui/team.css	colour	.pk-summary-art, .pk-lcd	background: #e4eef0
+src/ui/team.css	colour	.pk-summary-art, .pk-lcd	border: 3px solid #7d98a7
+src/ui/team.css	colour	.pk-summary-art:before, .pk-lcd:before, .pk-pocket-art:before	background: linear-gradient(0deg, transparent 46%, #9bb5bd59 46%, #9bb5bd59 52%, transparent 52%)
+src/ui/team.css	colour	.pk-summary-art:before, .pk-lcd:before, .pk-pocket-art:before	border: 7px solid #9bb5bd59
+src/ui/team.css	colour	.pk-summary-fields p, .pk-summary-fields .pk-vitals, .pk-stat-list > div, .pk-moves-list li	border-bottom: 1px solid #bac6ce
+src/ui/team.css	colour	.pk-summary-fields small	color: #61707d
+src/ui/team.css	colour	.pk-trainer-pass	background: #e7eff0
+src/ui/team.css	colour	.pk-trainer-pass	border: 3px solid #38526c
+src/ui/team.css	colour	.pk-ui .pk-dex-row	border-bottom: 1px solid #c4d0c9
+src/ui/team.css	colour	.pk-ui .pk-dex-row	color: #738177
+src/ui/team.css	radius	.pk-body .pk-chip, .pk-tabs button	border-radius: 7px
+src/ui/team.css	radius	.pk-dex-camera	border-radius: 13px 13px 22px 13px
+src/ui/team.css	radius	.pk-dex-counter	border-radius: 12px 12px 4px 4px
+src/ui/team.css	radius	.pk-dex-ledger	border-radius: 0 0 6px 6px
+src/ui/team.css	radius	.pk-item-text	border-radius: 7px
+src/ui/team.css	radius	.pk-leds i	border-radius: 50%
+src/ui/team.css	radius	.pk-lens	border-radius: 50%
+src/ui/team.css	radius	.pk-lens i	border-radius: 50%
+src/ui/team.css	radius	.pk-party-grid .pk-party-slot	border-radius: 16px 5px 16px 5px
+src/ui/team.css	radius	.pk-pocket-art	border-radius: 13px
+src/ui/team.css	radius	.pk-seen-dot	border-radius: 50%
+src/ui/team.css	radius	.pk-stat-list i	border-radius: 3px
+src/ui/team.css	radius	.pk-summary-art, .pk-lcd	border-radius: 13px
+src/ui/team.css	radius	.pk-summary-art:before, .pk-lcd:before, .pk-pocket-art:before	border-radius: 50%
+src/ui/team.css	radius	.pk-tabs button	border-radius: 7px 7px 0 0
+src/ui/team.css	radius	.pk-trainer-pass	border-radius: 16px
+src/ui/values.css	colour	.pk-values th, .pk-values td	border-bottom: 1px solid #bac6ce
+src/ui/values.css	colour	.pk-values thead th	color: #61707d
+src/ui/values.css	colour	.pk-values-note	color: #61707d

@@ -39,14 +39,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap; /* on a very narrow screen the record number takes a line of its own */
+  gap: 0 8px;
   min-height: var(--ev-head);
-  padding: 2px 10px;
+  padding: 2px 8px;
   background: var(--ink);
   color: var(--paper);
   border-bottom: 3px double var(--paper);
+  white-space: nowrap;
   font:
-    400 clamp(11px, 2.2vw, 15px)/1.2 PocketInk,
+    400 clamp(10px, 2.6vw, 15px)/1.2 PocketInk,
     ui-monospace,
     monospace;
   letter-spacing: 0;

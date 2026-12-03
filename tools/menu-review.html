@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Kanto • menu system review</title>
+    <script>
+      // The build that is in dist/ now, not the one this browser kept from the last visit.
+      document.write('<link rel="stylesheet" href="/app.css?' + Date.now() + '" />');
+    </script>
+    <style>
+      #world {
+        background: linear-gradient(#9fc2c9, #6f9a62 45%, #557d4a);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" tabindex="0"></canvas>
+      <div id="interface"></div>
+    </main>
+    <script>
+      document.write('<script type="module" src="/menu-review.js?' + Date.now() + '"><\/script>');
+    </script>
+  </body>
+</html>

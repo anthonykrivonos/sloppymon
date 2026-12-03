@@ -240,3 +240,44 @@
     font-size: clamp(24px, 4.55vw, 40px);
   }
 }
+/* The menus are square and flat (docs/MENU-SYSTEM-AUDIT.md). Whatever the older sheets beneath
+   this one still round off is squared here: bars, badges, frames, slips, small buttons. A shape
+   that is a circle stays one: the ball, the Sloppydex lens, the map's "you are here" mark. */
+.gb-ui
+  :is(
+    .pk-meter,
+    .pk-track,
+    .pk-track > i,
+    .pk-exp > span,
+    .fu-type,
+    .pk-dex-camera,
+    .pk-dex-counter,
+    .pk-dex-ledger,
+    .pk-item-text,
+    .pk-pocket-art,
+    .pk-map-display,
+    .pk-map-display footer i:not(.you),
+    .pk-shop-money,
+    .pk-product > div,
+    .pk-move-foot button,
+    .pk-start-tip,
+    .pk-plate-lid > i,
+    .pk-cell.empty i,
+    .pk-more
+  ) {
+  border-radius: 0;
+}
+/* The cursor on something that is not a row (a chip, a slot, the text window's arrow) is the
+   focus mark of the system: a dashed line in the darkest shade. */
+.gb-ui .pk-current:not(.pk-row):not(g):not(select) {
+  outline: 2px dashed var(--ink);
+  outline-offset: -3px;
+}
+/* A fight whose turn is being told holds the focus itself, and shows no ring for it. */
+.gb-ui .pk-fight:focus {
+  outline: none;
+}
+/* A sheet stands over the field on the darkest shade, thinned. */
+.gb-ui .pk-menu:has(.pk-sheet:not([hidden])) {
+  background: #08182066;
+}
