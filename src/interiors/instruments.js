@@ -13,9 +13,9 @@ const graphite = () => dye('rubber', '#272c2b'),
   light = () => dye('enamel', '#e5e3d8');
 const front = { rx: PI / 2, b: 0 };
 /**
- * The Sloppy Ball: one shell of skin tone, a soft disc that swells a little out of the middle of
+ * The Sloppy Ball: one plain off-white shell, a soft disc that swells a little out of the middle of
  * its front (+z) with no ring about it, and a small nub proud of the disc. `o.top` is the mark of
- * a kind of ball and picks its skin tone (art/ball-look.js); `o.bottom` names the shell outright.
+ * a kind of ball and picks the tone of its disc and nub (art/ball-look.js); `o.bottom` names the shell outright.
  */
 export function captureBall(r, x, y, z, R = 0.12, o = {}) {
   const close = o.assembled || R >= 0.125,

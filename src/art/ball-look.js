@@ -1,8 +1,9 @@
-// The look of the Sloppy Ball, shared by every maker of one: a shell of one skin tone, a
-// soft disc in the middle of its front, and a small darker nub in the middle of that. There is
-// no ring about the disc, no band and no second half.
-export const SKIN = '#f6c9a8',
-  DISC = '#ee9a92',
+// The look of the Sloppy Ball, shared by every maker of one: a plain off-white shell, a soft
+// disc in the middle of its front, and a small darker nub in the middle of that. There is no
+// ring about the disc, no band and no second half. (`SKIN` is the shell: the name is older than
+// the white ball.)
+export const SKIN = '#f3efe4',
+  DISC = '#f2a6a0',
   NUB = '#cf5f66';
 /** The radius of the disc and of the nub, as parts of the radius of the ball. */
 export const DISC_R = 0.47,
@@ -13,20 +14,20 @@ export const SWELL = 0.03,
 
 const parts = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 /**
- * Every kind of ball is a different skin tone, each with the disc and nub that go with it: the
- * shell, the disc and the nub of each, lightest to deepest. The ordinary ball is `peach`.
+ * Every kind of ball has the same off-white shell and a disc and nub in a skin tone of its own:
+ * the shell, the disc and the nub of each, lightest to deepest. The ordinary ball is `peach`.
  */
 export const TONES = Object.freeze({
-  porcelain: ['#fbe6d6', '#f2b6ae', '#d98089'],
+  porcelain: [SKIN, '#f6c9c0', '#e39aa0'],
   peach: [SKIN, DISC, NUB],
-  tan: ['#e3b184', '#cc8468', '#a9573f'],
-  golden: ['#cf9c6a', '#b0714f', '#8a4a33'],
-  brown: ['#a87650', '#85533a', '#70392a'],
-  deep: ['#8f5f41', '#7a4a36', '#6a3328'],
-  // Not a skin at all: the best ball there is, in solid gold.
+  tan: [SKIN, '#d99a7c', '#b0624a'],
+  golden: [SKIN, '#c48a62', '#935238'],
+  brown: [SKIN, '#9a6548', '#70392a'],
+  deep: [SKIN, '#7f503a', '#6a3328'],
+  // The best ball there is, in solid gold all through.
   gold: ['#f4c63f', '#d79b2a', '#ad7620'],
 });
-/** The metal of a piercing, and of nothing else on a ball of skin. */
+/** The metal of a piercing, and of nothing else on an ordinary ball. */
 export const STUD = '#e8c24e';
 /** Half the length of the bar through the nub, and the size of the bead on each end of it. */
 export const BAR = 0.27,
@@ -37,7 +38,7 @@ const look = (name) => {
   return { tone: name, skin, disc, nub, pierced: name === 'tan', metal: name === 'gold' };
 };
 /**
- * The skin, the disc and the nub of the kind of ball that used to be marked by the colour `top`.
+ * The shell, the disc and the nub of the kind of ball that used to be marked by the colour `top`.
  * The colour itself is never painted: it only picks the tone. None, or a red, is the ordinary
  * ball; yellow is golden, green brown, blue tan (and pierced), pink deep, a grey porcelain, and
  * purple, the mark of the best ball, is the gold one.

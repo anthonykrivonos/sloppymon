@@ -907,8 +907,8 @@ export function emblem(f, id, x, y, r, ground = ink, mark = cream) {
 }
 const BALL_INK = '#30393e';
 /**
- * The Sloppy Ball as a sign: a disc of skin tone in a dark `rim`, a soft disc in the middle with
- * no ring about it, and a small darker nub standing out of that. `top` picks the skin tone.
+ * The Sloppy Ball as a sign: an off-white disc in a dark `rim`, a soft disc in the middle with
+ * no ring about it, and a small darker nub standing out of that. `top` picks their tone.
  */
 export function fieldBall(f, x, y, z, r, rim = BALL_INK, top) {
   const look = ballTint(top),

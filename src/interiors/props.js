@@ -11,10 +11,10 @@ const WHITE = '#fffaf0',
   DARK = '#3a3f4c';
 
 /**
- * The Sloppy Ball as a flat mark: a disc of skin tone inside its outline, a soft disc in the
+ * The Sloppy Ball as a flat mark: an off-white disc inside its outline, a soft disc in the
  * middle with no ring about it, and a small darker nub in the middle of that.
  * put(colour, points, level) draws one convex shape. o: line (the outline), bottom (the shell),
- * top (the mark of a kind of ball: it picks the skin tone), or disc and nub named outright.
+ * top (the mark of a kind of ball: it picks their tone), or disc and nub named outright.
  */
 export function ballMark(put, cx, cy, R, o = {}) {
   const tint = ballTint(o.top);
@@ -995,7 +995,7 @@ export function carton(r, x, y, z, col, w = 0.16, h = 0.2, d = 0.1) {
   r.rect(paper, x, z - d * 0.14, w * 0.93, d * 0.019, y + h + 0.0005);
 }
 /**
- * A Sloppy Ball for a shelf: a shell of skin tone with its disc and nub to the front. `top` is
+ * A Sloppy Ball for a shelf: an off-white shell with its disc and nub to the front. `top` is
  * the mark of a kind of ball and picks its tone.
  */
 export function shelfBall(r, x, y, z, R = 0.07, top) {

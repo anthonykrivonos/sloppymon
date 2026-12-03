@@ -1,4 +1,4 @@
-// The look of the Sloppy Ball, wherever one is made: one shell of skin tone with no belt, no ring
+// The look of the Sloppy Ball, wherever one is made: one off-white shell with no belt, no ring
 // and no second half; a soft disc that swells a little out of the middle of its front; and a
 // small darker nub standing proud of the disc. A tint colours the disc and the nub, never the
 // shell.
@@ -84,7 +84,7 @@ const triangles = (root) => {
 /**
  * A round ball of radius R about `centre` that looks along +z. Every vertex is the shell, the
  * disc or the nub (or is passed by `fitting`), and:
- *   the shell is one skin tone from pole to pole, with nothing dark on it and no band;
+ *   the shell is one colour from pole to pole, with nothing dark on it and no band;
  *   the disc is within 0.5 R of the middle of the front, meets the shell with no step and swells
  *   only a little;
  *   the nub is within 0.2 R of the middle and stands proud of the disc.
@@ -160,8 +160,8 @@ function expectSkinBall(vertices, centre, R, label, top, fitting = () => false) 
   return part;
 }
 
-test('the look: every kind of ball is a skin tone of its own; one is pierced and the best is gold', () => {
-  expect([SKIN, DISC, NUB]).toEqual(['#f6c9a8', '#ee9a92', '#cf5f66']);
+test('the look: a white ball whose disc and nub are a skin tone of its kind; one is pierced and the best is gold', () => {
+  expect([SKIN, DISC, NUB]).toEqual(['#f3efe4', '#f2a6a0', '#cf5f66']);
   expect(DISC_R).toBeLessThan(0.5);
   expect(NUB_R).toBeLessThan(0.2);
   expect(ballTint()).toEqual({
@@ -210,8 +210,17 @@ test('the look: every kind of ball is a skin tone of its own; one is pierced and
     expect(light(disc), name).toBeGreaterThan(light(nub) * 1.1);
     for (const hex of [skin, disc, nub]) expect(dark(tone(hex)), name).toBe(false);
   }
-  const shells = Object.values(TONES).map(([skin]) => skin);
-  expect(new Set(shells).size).toBe(shells.length);
+  // every ball has the same off-white shell, but for the gold one; the kinds differ in the
+  // tone of the disc and the nub
+  for (const [name, [skin]] of Object.entries(TONES))
+    expect(skin === SKIN, name).toBe(name !== 'gold');
+  const discs = Object.values(TONES).map(([, disc]) => disc);
+  expect(new Set(discs).size).toBe(discs.length);
+  const [r, g, b] = tone(SKIN);
+  expect(
+    (Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(r, g, b),
+    'the shell is not a skin',
+  ).toBeLessThan(0.2);
 });
 
 test('the furniture ball: one skin shell, no belt and no ring, a low disc and a proud nub', () => {

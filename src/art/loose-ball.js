@@ -1,5 +1,5 @@
 // The Sloppy Ball as a loose object that is carried, set down or thrown outside a fight: one
-// shell of skin tone, a soft disc that swells a little out of the middle of its front (+z) with
+// off-white shell, a soft disc that swells a little out of the middle of its front (+z) with
 // no ring about it, and a small nub proud of the disc. There is no belt and no second half.
 import * as T from 'three';
 import { DISC_R, NUB_R, PROUD, ballTint, swell } from './ball-look.js';
@@ -32,7 +32,7 @@ export function nubDome(seg) {
 }
 /**
  * The shared pieces of loose balls of radius R: [geometry, material] for the shell, the disc
- * and the nub. o: seg, top (the mark of a kind of ball: it picks the skin tone), rough ([shell, disc,
+ * and the nub. o: seg, top (the mark of a kind of ball: it picks their tone), rough ([shell, disc,
  * nub] roughness).
  */
 export function ballParts(R, o = {}) {
