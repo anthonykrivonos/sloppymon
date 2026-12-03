@@ -41,6 +41,7 @@ const bundles = {
   '/stream-layout.js': 'stream-layout.js',
   '/card-review.js': 'card-review.js',
   '/menu-review.js': 'menu-review.js',
+  '/audio-levels.js': 'audio-levels.js',
 };
 await Promise.all(Object.values(bundles).map(bundle)); // fail at start, not on first use
 const pages = {
@@ -54,6 +55,7 @@ const pages = {
   '/stream-layout': 'stream-layout.html',
   '/card': 'card-review.html',
   '/menus': 'menu-review.html',
+  '/levels': 'audio-levels.html',
 };
 const shots = path.join(root, '.playtest/tour');
 

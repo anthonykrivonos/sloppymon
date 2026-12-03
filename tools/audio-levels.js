@@ -1,0 +1,151 @@
+// Levels of the sound that is made, not recorded: the stream's trickle on each kind of surface
+// and songs of the soundtrack, rendered through the game's own Web Audio graph (FieldSound:
+// main gain, compressor, echo; the chip voices of the music player) into an
+// OfflineAudioContext, and measured. Nothing here is in the game; the QA server bundles it for
+// /levels. Nobody hears anything: the page renders faster than real time into memory.
+//   await review.run()                      the trickle on earth, a hard floor and water, five songs
+//   await review.song('MUSIC_GYM')          one song, through its first loop point
+//   await review.stream({ soft: 1 })        three seconds of the trickle
+//   await review.all()                      every looping song; all({ ends: true }) the jingles
+// Each result: peak and RMS in dB below full scale, samples at full scale (clipping), the mean
+// (DC offset), and for a song the longest silence within a second of its loop point and the
+// longest anywhere else (a rest in the tune is silence too).
+import { FieldSound } from '../src/sound.js';
+import { CUES, cueId } from '../src/music/cues.js';
+import { quirkedSong } from '../src/music/quirks.js';
+import { FRAME_RATE, measure } from '../src/music/yellow/timing.js';
+
+const RATE = 44100,
+  FRAME = 1 / 60,
+  SILENT = 0.001; // -60 dB: below this a moment counts as silence
+const db = (v) => (v > 0 ? +(20 * Math.log10(v)).toFixed(1) : -Infinity);
+
+/** The game's sound on a context that renders into memory. `frame(sound, t)` is called 60 times a second of sound. */
+async function render(seconds, frame) {
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
+  // The game makes sound only on a running context; one that renders offline says "suspended"
+  // whenever it has stopped to be told what comes next.
+  Object.defineProperty(ctx, 'state', { get: () => 'running' });
+  const Real = window.AudioContext,
+    sound = new FieldSound();
+  window.AudioContext = function () {
+    return ctx;
+  };
+  try {
+    sound.unlock();
+  } finally {
+    window.AudioContext = Real;
+  }
+  const arm = (t) => {
+    if (t >= seconds) return;
+    ctx.suspend(t).then(() => {
+      frame(sound, t);
+      arm(t + FRAME);
+      ctx.resume();
+    });
+  };
+  frame(sound, 0);
+  arm(FRAME);
+  return ctx.startRendering();
+}
+/** Peak, RMS, clipping and DC of a rendered buffer between two times, over both channels. */
+function levels(buffer, from = 0, to = buffer.duration) {
+  let peak = 0,
+    sum = 0,
+    mean = 0,
+    clipped = 0,
+    n = 0;
+  const a = Math.floor(from * RATE),
+    b = Math.min(buffer.length, Math.floor(to * RATE));
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const x = buffer.getChannelData(c);
+    for (let i = a; i < b; i++) {
+      const v = x[i],
+        m = Math.abs(v);
+      if (m > peak) peak = m;
+      if (m >= 0.999) clipped++;
+      sum += v * v;
+      mean += v;
+      n++;
+    }
+  }
+  return { peakDb: db(peak), rmsDb: db(Math.sqrt(sum / n)), clipped, dc: +(mean / n).toFixed(5) };
+}
+/** The longest run of silence (both channels under -60 dB) between two times, in seconds. */
+function longestSilence(buffer, from, to) {
+  const l = buffer.getChannelData(0),
+    r = buffer.getChannelData(buffer.numberOfChannels - 1),
+    a = Math.max(0, Math.floor(from * RATE)),
+    b = Math.min(buffer.length, Math.floor(to * RATE));
+  let run = 0,
+    best = 0;
+  for (let i = a; i < b; i++) {
+    if (Math.abs(l[i]) < SILENT && Math.abs(r[i]) < SILENT) {
+      if (++run > best) best = run;
+    } else run = 0;
+  }
+  return +(best / RATE).toFixed(3);
+}
+/** Three seconds of the trickle with everything landing as told: { soft, hard, water } shares. */
+async function stream(shares = { soft: 1 }, seconds = 3) {
+  const audio = { level: 1, soft: 0, hard: 0, water: 0, ...shares };
+  const buffer = await render(seconds, (sound) => sound.trickle(audio));
+  // (the first half second is its rise)
+  return { seconds, ...levels(buffer, 0.5), whole: levels(buffer) };
+}
+/** A footstep, for comparison: the same noise, as the game plays it outdoors. */
+async function footstep() {
+  const buffer = await render(0.4, (sound, t) => {
+    if (t === 0) sound.rustle(0.02, 0.092, 770, 0.34);
+  });
+  return levels(buffer, 0.02, 0.12);
+}
+/** A song through its first loop point and three seconds more (or all of one that ends). */
+async function song(key, most = 240) {
+  const id = cueId(key);
+  if (!id) throw new Error('No cue ' + key);
+  const length = measure(quirkedSong(id)),
+    loop = length.loops
+      ? Math.max(...length.channels.filter((c) => c.laps).map((c) => c.intro + c.laps[0])) / FRAME_RATE
+      : null,
+    seconds = Math.min(most, length.loops ? loop + 3 : length.lastSound / FRAME_RATE + 0.5);
+  const buffer = await render(seconds, (sound, t) => {
+    // (a song that loops is the bed; one that ends is a fanfare over it)
+    if (t === 0) CUES[id].loop ? sound.music.select(id) : sound.music.events([id]);
+    else sound.music.tick();
+  });
+  const out = { id, seconds: +seconds.toFixed(1), ...levels(buffer, 0.1) };
+  if (loop !== null && loop + 1 < seconds) {
+    out.loopAt = +loop.toFixed(2);
+    out.silenceAtLoop = longestSilence(buffer, loop - 1, loop + 1);
+    out.silenceElsewhere = Math.max(longestSilence(buffer, 0.2, loop - 1), longestSilence(buffer, loop + 1, seconds));
+    out.beforeLoopDb = levels(buffer, loop - 1, loop).rmsDb;
+    out.afterLoopDb = levels(buffer, loop, loop + 1).rmsDb;
+  }
+  return out;
+}
+const FIVE = ['MUSIC_TITLE_SCREEN', 'MUSIC_PALLET_TOWN', 'MUSIC_WILD_BATTLE', 'MUSIC_CENTER', 'MUSIC_LAVENDER'];
+async function run() {
+  const out = { stream: {}, songs: [] };
+  for (const [name, shares] of [
+    ['earth', { soft: 1 }],
+    ['hard floor', { hard: 1 }],
+    ['water', { water: 1 }],
+  ])
+    out.stream[name] = await stream(shares);
+  out.footstep = await footstep();
+  for (const id of FIVE) out.songs.push(await song(id));
+  return out;
+}
+/** Every song that loops; `ends: true` gives the jingles and effects that end instead. */
+async function all({ ends = false } = {}) {
+  const out = [];
+  for (const id of Object.keys(CUES)) if (!CUES[id].loop === ends) out.push(await song(id));
+  return out;
+}
+window.review = { run, all, song, stream, footstep, FIVE };
+const log = document.querySelector('#log');
+document.querySelector('#run')?.addEventListener('click', async () => {
+  log.textContent = 'Rendering…';
+  log.textContent = JSON.stringify(await run(), null, 2);
+});

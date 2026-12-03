@@ -122,6 +122,15 @@ The rows are in the order of `QUIRKS` in `src/music/quirks.js`, which holds the 
 - In a browser, every song was rendered through the real Web Audio graph and measured: none
   silent, none clipping, and the loop heard in the rendered sound within a fiftieth of a second of
   the loop in the data.
+- `/levels` on the QA server (`tools/audio-levels.js`) renders any song through the game's own
+  output (main gain, compressor) into an `OfflineAudioContext`, through its first loop point,
+  and reports peak, RMS, samples at full scale, the mean (DC offset) and the longest silence
+  within a second of the loop point: `await review.run()` for the trickle and five songs,
+  `await review.all()` for all 44 that loop. As measured last: every looping song between
+  -22.6 and -26.9 dB RMS (peaks -10.7 dB or lower), no sample at full scale, a mean of 0.0024
+  at most, and no silence at a loop point longer than a rest of the tune itself (0.10 s).
+  Lavender and the wild victory tune were 5 dB under the middle of the rest and are turned up
+  by a factor of 1.4 in `src/music/player.js` (`TRIM`).
 - `tools/qa-music.html` (`/music` on `bun tools/qa-server.js`) replays title, towns, routes, a
   heal, encounters, fights, victories, a catch, a flight and a blackout in the real game and reads
   the cues from `kantoDiagnostics().music`.

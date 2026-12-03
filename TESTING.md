@@ -20,6 +20,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | `/card`   | The approach card for any species, measured against the rest of the field interface.        |
 | `/menus`  | Every surface of the menu system, read back for anything off it (docs/MENU-SYSTEM-AUDIT.md). |
 | `/stream-layout` | The touch pad with and without the P button, measured at three phone shapes (see The stream). |
+| `/levels` | The trickle and the songs rendered into memory through the game's own sound graph, and measured (docs/MUSIC.md). |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
 while a page runs: a browser draws about one frame a second for a covered window or locked screen.
@@ -110,6 +111,9 @@ way), `room=mart-viridian&rx=-0.3&rz=2.9&facing=1.5708` (a hard floor). On `/rep
 `{ live, marks, steps, flowing }`. `kantoBench()` with the stream running and without it differ
 by less than its own noise (about 0.2 ms) outdoors and in a room, on both device paths; the
 stream's own work is about 0.03 ms a frame. The sound was written, not heard: no test listens.
+`/levels` measures it: three seconds of the trickle land at -37 dB RMS on earth, -36 on a hard
+floor and -33 on water (peaks -25, -24, -20), with no clipping and no DC offset; the music sits
+near -24.
 
 ## Hints (the tooltips)
 

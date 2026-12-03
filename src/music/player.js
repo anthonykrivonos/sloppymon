@@ -18,6 +18,12 @@ export function cueSeconds(id) {
 // The hardware channels (0 to 3) a jingle takes from the music under it.
 const channelsOf = (id) => quirkedSong(id).channels.map((c) => (c.chan - 1) & 3);
 
+// Two songs are written far quieter than the rest: rendered through the output and measured
+// (/levels on the QA server), they sat five decibels under the middle of the 44 that loop and
+// six under the loudest. They are turned up to within four of the loudest. By measurement,
+// not by ear.
+const TRIM = { MUSIC_LAVENDER: 1.4, MUSIC_DEFEATED_WILD_MON: 1.4 };
+
 // One map/battle bed, one foreground fanfare. No timers touch game state or block controls.
 // Both play the imported Yellow songs through the chip voices, each with its quirks.
 export class CuePlayer {
@@ -110,7 +116,10 @@ export class CuePlayer {
     if (!lane.track) {
       // A fanfare that began while the sound was off is joined where it would be by now.
       const late = which === 'event' ? Math.max(0, this.clock() - start) : 0;
-      lane.track = new ChipTrack(ctx, sound.main, quirkedSong(id), { from: Math.round(late * FRAME_RATE) });
+      lane.track = new ChipTrack(ctx, sound.main, quirkedSong(id), {
+        from: Math.round(late * FRAME_RATE),
+        gain: TRIM[id] || 1,
+      });
     }
     lane.track.pump(ctx.currentTime);
   }
