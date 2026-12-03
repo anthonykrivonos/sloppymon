@@ -223,10 +223,10 @@ test('control hints for a keyboard and for a touch screen', () => {
     ['Run', 'Hold Shift'],
     ['Camera', 'Drag / scroll'],
     [`${N.itemName('Town Map')} / Party`, 'M / T'],
-    ['Take a leak', 'Hold P'],
+    ['Piss', 'Hold P'],
     ['Photo mode', 'V / F'],
   ]);
-  expect(touch.legend).toContainEqual(['Take a leak', 'Hold P. Turn the button on in Options']);
+  expect(touch.legend).toContainEqual(['Piss', 'Hold P. Turn the button on in Options']);
   expect(touch.legend.at(-1)).toEqual([N.itemName('Town Map'), `MENU → Bag → Key items → ${N.itemName('Town Map')} → Use`]);
   expect(touch.legend.at(-2)).toEqual(['Party', `MENU → ${MON}`]);
   expect(legendRows(true)).toContain('<div><dt>Dialogue</dt><dd>Tap ▼ to continue</dd></div>');

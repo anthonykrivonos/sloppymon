@@ -11,7 +11,8 @@
     "stageFetch": "Fetch {{size}} MB of game",
     "stageWorld": "Build and paint $t(names:terms.kanto)",
     "stageTitle": "Rig the title screen",
-    "fine": "No refunds. It’s free."
+    "fine": "No refunds. It’s free.",
+    "tip": "Tip: {{tip}}"
   },
   "bootLines": {
     "wild": "Wild {{foe}} appeared!",
@@ -50,5 +51,25 @@
     "mow": "Mowing $t(names:places.palletTown) one blade at a time.",
     "headache": "$t(names:species.psyduck) has a headache. You’re next.",
     "untangle": "Untangling $t(names:species.tangela). It bites."
+  },
+  "bootTips": {
+    "piss": "Hold P to piss. It does nothing useful.",
+    "run": "Hold Shift to run. On a phone, hold B.",
+    "interact": "Press E to talk and snoop. Tap A on a phone.",
+    "pissPhone": "On a phone, turn on the P button in Options to piss.",
+    "hints": "Turn on Hints in Options and the game explains every word.",
+    "sight": "A trainer sees only straight ahead. Sneak around.",
+    "party": "Press T to see your party. P was taken.",
+    "aura": "A red glow on a $t(names:terms.sloppymon) means walk away.",
+    "look": "Drag the scenery to look around. Scroll to zoom.",
+    "catch": "Weaken a $t(names:terms.sloppymon) before you throw a $t(names:terms.ball).",
+    "pissPad": "On a gamepad, hold X to piss.",
+    "heal": "A $t(names:terms.monCenter) heals your whole party.",
+    "speed": "Slow text? Set Text speed to Instant in Options.",
+    "travel": "The $t(names:items.townMap) takes you back to towns you walked to.",
+    "moves": "In a fight, keys 1 to 4 pick a move.",
+    "device": "Your save stays in this browser. Wipe it, lose it.",
+    "photo": "Press V for photo mode. Nobody is ready.",
+    "controls": "Forgot the controls? They are in Options."
   }
 }

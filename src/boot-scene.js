@@ -221,8 +221,8 @@ export function pixelArt(rows, name, scale = 1) {
   return `<svg class="boot-art boot-art-${name}" viewBox="0 0 ${width} ${height}" style="width:${width * scale}em;height:${height * scale}em" shape-rendering="crispEdges" focusable="false">${paths}</svg>`;
 }
 
-/** What the wait says, one at a time, in the text box. Each is a message of its own. */
-export const bootLines = () => [
+/** What the wait says for a laugh. Each is a message of its own. */
+export const bootJokes = () => [
   copy('bootLines.wild', { foe: copy('boot.foe').toUpperCase() }),
   copy('bootLines.carpet'),
   copy('bootLines.sitting'),
@@ -261,6 +261,46 @@ export const bootLines = () => [
   copy('bootLines.untangle'),
 ];
 
+/** What the wait says that is true and of use: how the game is played. Each is a message of its
+    own and is shown as a tip, so that nobody takes a joke for advice or advice for a joke. */
+export const bootTips = () =>
+  [
+    copy('bootTips.piss'),
+    copy('bootTips.run'),
+    copy('bootTips.interact'),
+    copy('bootTips.pissPhone'),
+    copy('bootTips.hints'),
+    copy('bootTips.sight'),
+    copy('bootTips.party'),
+    copy('bootTips.aura'),
+    copy('bootTips.look'),
+    copy('bootTips.catch'),
+    copy('bootTips.pissPad'),
+    copy('bootTips.heal'),
+    copy('bootTips.speed'),
+    copy('bootTips.travel'),
+    copy('bootTips.moves'),
+    copy('bootTips.device'),
+    copy('bootTips.photo'),
+    copy('bootTips.controls'),
+  ].map((tip) => copy('boot.tip', { tip }));
+
+/** What the text box shows, one at a time and in this order: the tips spread evenly through the
+    jokes, each after a joke (two jokes for every tip as the lists stand, so a tip is never more
+    than one line away). `tip` says which they are. */
+export const bootTurns = () => {
+  const jokes = bootJokes(),
+    tips = bootTips(),
+    turns = [];
+  let next = 0;
+  jokes.forEach((text, i) => {
+    turns.push({ text, tip: false });
+    while (next < tips.length && Math.floor((next * jokes.length) / tips.length) === i) turns.push({ text: tips[next++], tip: true });
+  });
+  return turns;
+};
+export const bootLines = () => bootTurns().map((turn) => turn.text);
+
 /** The stages src/main.js reports with boot.dataset.stage, in order, and the lamp each lights. */
 export const BOOT_STAGES = ['script', 'world', 'ready'];
 
@@ -287,8 +327,8 @@ export function bootScene({ megabytes }) {
     `<div class="boot-partner">${pixelArt(PARTNER, 'partner', 2)}</div>`,
     `<b class="boot-snore">${snore}</b><b class="boot-snore boot-snore-late">${snore}</b>`,
     `<div class="boot-hud boot-hud-you"><b>${put(copy('boot.patience'))}</b>${bar}</div>`,
-    `<div class="boot-say"><ol id="boot-lines">${bootLines()
-      .map((line) => `<li>${put(line)}</li>`)
+    `<div class="boot-say"><ol id="boot-lines">${bootTurns()
+      .map((turn) => `<li${turn.tip ? ' data-tip' : ''}>${put(turn.text)}</li>`)
       .join('')}</ol><i></i><i></i><i></i><b></b></div>`,
     '</div>',
     `<p class="boot-battery"><i></i><span>${put(copy('boot.battery'))}</span></p>`,

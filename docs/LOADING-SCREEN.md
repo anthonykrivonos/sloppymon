@@ -13,7 +13,7 @@ One object: a handheld on a dark table.
 - **On the screen** a battle is going badly. The foe is the wait itself, an hourglass with a
   smirk. The partner is seen from behind and is asleep. A ball is thrown every seven seconds,
   swallows the foe, rocks three times and bursts open again. The text box types out one line
-  at a time (36 of them, see below).
+  at a time (54 of them: 36 jokes and 18 tips, see below).
 - **On the body** are the wordmark, three lamps with the stages of the start, a line of fine
   print and the speaker.
 
@@ -45,9 +45,24 @@ written `$t(names:group.key)`. To add one: add the message, then add its
 missing). Keep what is typed to the characters the handheld's face has (letters, digits and
 `. , : ; ! ? ' ’ ( ) / + -`) and to three rows of 22 characters.
 
+## The tips
+
+Group `bootTips` in the same file: 18 true things about how the game is played (hold P to
+piss, Shift or B to run, where Hints and Text speed are, what a red glow means). Each is shown
+through `boot.tip`, which writes "Tip: " in front, so nobody takes a joke for advice or advice
+for a joke. To add one: add the message, then its `copy('bootTips.key')` to `bootTips()`. A
+tip, "Tip: " included, must fit the same three rows of 22 characters; a test
+breaks every line as the box does. A tip that names a key or a setting is tied by that test to
+the code or the message that makes it true, so a control that moves fails here.
+
+`bootTurns()` spreads the tips evenly through the jokes: joke, tip, joke, and so on while there
+are two jokes for every tip. A tip is an `<li data-tip>`.
+
 The page shows the first line of the list; a few lines of script in `index.html` start on a
-random one and turn to the next every 3.6 s. Changing `data-turn` on the list restarts the
-typing, which is three covers sliding off the rows.
+random one and turn to the next every 3.6 s. While the random line and the one after it are both
+jokes, the script starts one line later, so the first or the second line shown is always a tip
+and a wait of four seconds still teaches something. Changing `data-turn` on the list restarts
+the typing, which is three covers sliding off the rows.
 
 ## Files
 

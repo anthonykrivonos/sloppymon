@@ -56,8 +56,8 @@ test('P is the stream and T is the party', () => {
   const keys = controlHints(false).legend,
     touch = controlHints(true).legend;
   expect(keys).toContainEqual([expect.stringContaining('Party'), 'M / T']);
-  expect(keys).toContainEqual(['Take a leak', 'Hold P']);
-  expect(touch).toContainEqual(['Take a leak', 'Hold P. Turn the button on in Options']);
+  expect(keys).toContainEqual(['Piss', 'Hold P']);
+  expect(touch).toContainEqual(['Piss', 'Hold P. Turn the button on in Options']);
   expect(JSON.stringify([keys, touch])).not.toContain('M / P');
 });
 
@@ -114,8 +114,8 @@ test('the touch button is there only with the setting on: a device preference, o
   expect(names()).toEqual(['A', 'B', 'P']);
   const p = page.root.querySelector('.fu-touch-stream');
   expect(p.parentElement).toBe(pad);
-  expect(p.getAttribute('aria-label')).toBe('Hold to take a leak');
-  expect(p.getAttribute('data-caption')).toBe('LEAK');
+  expect(p.getAttribute('aria-label')).toBe('Hold to piss');
+  expect(p.getAttribute('data-caption')).toBe('PISS');
   expect(p.getAttribute('type')).toBe('button');
   expect(page.root.classList.contains('has-stream-button')).toBe(true);
   ui.sync(game, { streamButton: true }); // drawn again: still one
@@ -206,7 +206,7 @@ test('Options has the setting, with its explanation and a card for each choice',
   const off = row({});
   expect(off).toContain('<legend>P button</legend>');
   expect(off).toContain(
-    'On: a P button sits above B on the touch pad. Hold it and Rick takes a leak on whatever is in front of him. It does nothing useful.',
+    'On: a P button sits above B on the touch pad. Hold it and Rick pisses on whatever is in front of him. It does nothing useful.',
   );
   expect(off).not.toContain('—');
   expect(off).toMatch(/data-fu="stream-button"[^>]*data-val="off"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*data-fu="stream-button"[^>]*data-val="off"|data-val="off"[^>]*aria-pressed="true"/);

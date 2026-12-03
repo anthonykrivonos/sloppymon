@@ -68,8 +68,8 @@ export function streamButton(root, dispatch) {
     const b = doc.createElement('button');
     b.type = 'button';
     b.className = 'fu-touch-stream';
-    b.setAttribute('aria-label', copy('shell.holdToLeak'));
-    b.dataset.caption = copy('shell.leakCaption');
+    b.setAttribute('aria-label', copy('shell.holdToPiss'));
+    b.dataset.caption = copy('shell.pissCaption');
     // its card, for a pointer that rests on it (src/ui/tooltips.js): the one of its setting
     b.dataset.tip = 'stream-button:on';
     b.textContent = copy('controlHints.touchStreamKey');

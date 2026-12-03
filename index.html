@@ -24,11 +24,16 @@
         <noscript>__COPY_NOSCRIPT__</noscript>
         <script>
           // The text box shows one line of the list: a different first one on each visit, then
-          // the next every few seconds until the screen goes. Nothing here waits for app.js.
+          // the next every few seconds until the screen goes. A short wait still gets a tip: the
+          // first line is a tip or the line before one. Nothing here waits for app.js.
           (function (list) {
             var lines = list.children,
               at = Math.floor(Math.random() * lines.length),
-              turn = 0;
+              turn = 0,
+              tip = function (i) {
+                return lines[i % lines.length].hasAttribute('data-tip');
+              };
+            for (var n = lines.length; n-- && !tip(at) && !tip(at + 1); ) at = (at + 1) % lines.length;
             lines[at].className = 'on';
             list.setAttribute('data-turn', 0);
             var timer = setInterval(function () {

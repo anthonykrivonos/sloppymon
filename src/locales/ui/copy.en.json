@@ -172,7 +172,7 @@
     "streamButton": "P button",
     "streamButtonOn": "On",
     "streamButtonOff": "Off",
-    "streamButtonNote": "On: a P button sits above B on the touch pad. Hold it and $t(names:people.red) takes a leak on whatever is in front of him. It does nothing useful.",
+    "streamButtonNote": "On: a P button sits above B on the touch pad. Hold it and $t(names:people.red) pisses on whatever is in front of him. It does nothing useful.",
     "controls": "Controls",
     "hideControls": "Hide controls",
     "photoMode": "Photo mode",
@@ -290,7 +290,7 @@
     "touchRunLabel": "Run",
     "touchRunHow": "Hold B while moving",
     "touchStreamKey": "P",
-    "touchStream": "Take a leak",
+    "touchStream": "Piss",
     "touchStreamHow": "Hold P. Turn the button on in Options",
     "touchLook": "Look",
     "touchLookHow": "Drag the scenery",
@@ -325,7 +325,7 @@
     "keysCameraHow": "Drag / scroll",
     "keysMapParty": "$t(names:items.townMap) / Party",
     "keysMapPartyHow": "M / T",
-    "keysStream": "Take a leak",
+    "keysStream": "Piss",
     "keysStreamHow": "Hold P",
     "keysPhoto": "Photo mode",
     "keysPhotoHow": "V / F"
@@ -402,7 +402,7 @@
     "openStartMenu": "Open Start menu",
     "interact": "Interact",
     "holdToRun": "Hold to run",
-    "holdToLeak": "Hold to take a leak",
+    "holdToPiss": "Hold to piss",
     "exitPhoto": "Exit photo mode",
     "battleLabel": "$t(names:terms.sloppymon) battle",
     "back": "Back",
@@ -410,7 +410,7 @@
     "noDexData": "No data for this $t(names:terms.sloppymon) yet.",
     "interactCaption": "INTERACT",
     "runCaption": "RUN",
-    "leakCaption": "LEAK"
+    "pissCaption": "PISS"
   },
   "field": {
     "addedToMap": "{{place}} added to your travel map.",

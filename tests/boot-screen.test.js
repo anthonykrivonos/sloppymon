@@ -11,7 +11,7 @@ import path from 'node:path';
 import { parse } from 'acorn';
 import { build } from '../tools/build.js';
 import { renderShell } from '../src/page-shell.js';
-import { BOOT_STAGES, bootLines, bootScene, pixelArt } from '../src/boot-scene.js';
+import { BOOT_STAGES, bootJokes, bootLines, bootScene, bootTips, bootTurns, pixelArt } from '../src/boot-scene.js';
 import { catalogs } from '../src/locales/catalogs.js';
 import { overrideCopy } from '../src/locales/messages.js';
 import { copy } from '../src/locales/ui/index.js';
@@ -30,7 +30,7 @@ afterEach(() => {
 /** The text of every item of the list in the text box, as the page holds it. */
 const listed = (page) => {
   const list = /<ol id="boot-lines">(.*?)<\/ol>/s.exec(page);
-  return list ? [...list[1].matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]) : null;
+  return list ? [...list[1].matchAll(/<li(?: data-tip)?>(.*?)<\/li>/g)].map((m) => m[1]) : null;
 };
 /** What a rule of the style sheet declares, as written: block('.boot-lcd') → 'position: relative; …'. */
 const css = read('src/boot.css');
@@ -93,12 +93,13 @@ test('both built pages carry the whole scene and every line before the game scri
 }, 30000);
 
 test('there are at least 24 lines, each a message of its own that reads its names from the catalog', () => {
-  const lines = bootLines(),
+  const lines = bootJokes(),
     written = catalogs.ui.bootLines;
   // Every message of the group is on the screen, once.
   expect(lines).toHaveLength(Object.keys(written).length);
   expect(lines.length).toBeGreaterThanOrEqual(24);
   expect(new Set(lines).size).toBe(lines.length);
+  for (const line of lines) expect(bootLines()).toContain(line);
   const source = read('src/boot-scene.js');
   for (const key of Object.keys(written)) expect(source.split(`copy('bootLines.${key}'`).length - 1, key).toBe(1);
   for (const [key, message] of Object.entries(written)) {
@@ -129,6 +130,74 @@ test('there are at least 24 lines, each a message of its own that reads its name
   expect(N.personName('Professor Oak')).toContain('Elm');
   expect(holds(scene, '<span>Build and paint Johto</span>')).toBe(true);
   expect(listed(renderShell(read('index.html'), facts))).toContain('Rubbing Sparky &lt;3 on the carpet for power.');
+});
+
+/** A line as the text box breaks it: whole words, 22 characters to a row. */
+const rows = (line) =>
+  line.split(' ').reduce((all, word) => {
+    const last = all[all.length - 1];
+    if (last && `${last} ${word}`.length <= 22) all[all.length - 1] = `${last} ${word}`;
+    else all.push(word);
+    return all;
+  }, []);
+
+test('the tips say how the game is played, are marked as tips, and one is never more than a line away', () => {
+  const tips = bootTips(),
+    written = catalogs.ui.bootTips,
+    turns = bootTurns(),
+    source = read('src/boot-scene.js');
+  // Every message of the group is a tip of the screen, once, and reads as one.
+  expect(tips).toHaveLength(Object.keys(written).length);
+  expect(tips.length).toBeGreaterThanOrEqual(12);
+  expect(new Set(tips).size).toBe(tips.length);
+  for (const key of Object.keys(written)) expect(source.split(`copy('bootTips.${key}')`).length - 1, key).toBe(1);
+  for (const [key, message] of Object.entries(written)) {
+    const tip = copy('boot.tip', { tip: copy(`bootTips.${key}`) });
+    expect(tips, key).toContain(tip);
+    expect(tip.startsWith('Tip: '), key).toBe(true);
+    expect(message, key).toMatch(/[.!?]$/);
+    expect(message, key).not.toMatch(/[—–]/);
+    const typed = message.replace(/\$t\([^)]*\)/g, '');
+    expect(typed, key).toMatch(/^[A-Za-z0-9 .,:;!?'’()\/+-]*$/);
+    // No name of the catalog is typed: a rename is followed.
+    for (const name of [N.term('sloppymon'), N.term('ball'), N.term('dex'), N.term('monCenter'), N.itemName('map'), N.personName('Red')])
+      expect(typed.toLowerCase(), `${key} types ${name}`).not.toContain(name.toLowerCase());
+  }
+  // The action of the P button is called pissing, on the screen and in the game.
+  expect(tips[0]).toBe('Tip: Hold P to piss. It does nothing useful.');
+  expect(tips.filter((tip) => /\bpiss\b/.test(tip)).length).toBe(3);
+  for (const said of [...Object.values(written), copy('options.streamButtonNote'), copy('controlHints.keysStream'), copy('controlHints.touchStream'), copy('shell.holdToPiss'), copy('shell.pissCaption'), copy('tips.streamOn')])
+    expect(said).not.toMatch(/leak/i);
+  expect(copy('controlHints.keysStream')).toBe('Piss');
+  expect(copy('shell.pissCaption')).toBe('PISS');
+  // What a tip says about the controls is what the game does (src/stream/control.js and the legend).
+  const control = read('src/stream/control.js');
+  expect(control).toMatch(/STREAM_KEY = 'KeyP',\s*STREAM_PAD_BUTTON = 2;/);
+  expect(control).toMatch(/KeyT: 'party'/);
+  expect(control).toMatch(/KeyV: 'photo'/);
+  expect(copy('controlHints.keysRunHow')).toBe('Hold Shift');
+  expect(copy('controlHints.keysInteractHow')).toBe('E');
+  expect(copy('controlHints.touchRunHow')).toContain('Hold B');
+  expect(copy('controlHints.touchInteractHow')).toContain('Tap A');
+  expect(copy('options.speedInstant')).toBe('Instant');
+  expect(copy('options.textSpeed')).toBe('Text speed');
+  expect(copy('tips.hintsLabel')).toBe('Hints');
+  expect(read('src/main.js')).toMatch(/\/\^Digit\[1-4\]\$\/\.test\(e\.code\)/);
+  // Every line of the text box, joke or tip, fits its three rows of 22 characters.
+  for (const { text } of turns) expect(rows(text).length, text).toBeLessThanOrEqual(3);
+  // The order: a joke first (the page without scripts shows it), then a tip after every two.
+  expect(turns).toHaveLength(tips.length + bootJokes().length);
+  expect(turns.map((turn) => turn.text)).toEqual(bootLines());
+  turns.forEach((turn, i) => expect(turn.tip, turn.text).toBe(i % 3 === 1));
+  expect(turns.filter((turn) => turn.tip).map((turn) => turn.text)).toEqual(tips);
+  // The page marks each tip, so the lines that turn the list can begin near one.
+  const scene = bootScene(facts),
+    marked = [...scene.matchAll(/<li data-tip>(.*?)<\/li>/g)].map((m) => m[1]);
+  expect(marked).toEqual(tips.map(html));
+  expect(/<ol id="boot-lines">(.*?)<\/ol>/s.exec(scene)[1].split('<li>').length - 1).toBe(bootJokes().length);
+  // A rename is followed by a tip as by a joke.
+  undo.push(overrideCopy({ ...composites, 'names:terms.ball': 'Slop Orb' }));
+  expect(bootTips()).toContain(`Tip: Weaken a ${N.term('sloppymon')} before you throw a Slop Orb.`);
 });
 
 test('the scene is drawn from pixel maps, and the size of the game is a fact of the build', () => {
@@ -262,9 +331,27 @@ function turning(random) {
   return { boot, list, timers, cleared, shown: () => list.children.map((li, i) => (li.className === 'on' ? i : null)).filter((i) => i !== null) };
 }
 
-test('the text box starts on any line, turns to the next one, and stops with the screen', () => {
-  const count = bootLines().length;
-  for (const [random, first] of [[0, 0], [0.5, Math.floor(count / 2)], [0.999, count - 1]]) {
+test('the text box starts on a tip or the line before one, turns to the next one, and stops with the screen', () => {
+  const count = bootLines().length,
+    tip = (i) => bootTurns()[i % count].tip,
+    // A joke with another joke after it is passed over: the next line is the one before a tip.
+    begin = (random) => {
+      let at = Math.floor(random * count);
+      while (!tip(at) && !tip(at + 1)) at = (at + 1) % count;
+      return at;
+    };
+  // Wherever chance points, the first or the second line shown is a tip.
+  for (let at = 0; at < count; at++) {
+    const first = begin(at / count);
+    expect(tip(first) || tip(first + 1), `from ${at}`).toBe(true);
+    expect(turning(at / count).shown(), `from ${at}`).toEqual([first]);
+    for (const f of undo.splice(0).reverse()) f();
+  }
+  expect(begin(0)).toBe(0);
+  expect(begin(1 / count)).toBe(1);
+  expect(begin(2 / count)).toBe(3);
+  expect(begin(0.999)).toBe(0);
+  for (const [random, first] of [[0, 0], [0.5, begin(0.5)], [0.999, 0]]) {
     const t = turning(random);
     expect(t.shown()).toEqual([first]);
     expect(t.list.getAttribute('data-turn')).toBe('0');
