@@ -1,0 +1,213 @@
+/* Tooltips: a stack of small windows of the same four-shade interface. The layer takes no
+   pointer and no focus; src/ui/tooltips.js puts each card where src/ui/tooltip-layout.js says. */
+.pk-tips {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  --tip-w: 300px;
+  --tip-size: clamp(12px, 0.92vw, 15px);
+}
+.pk-ui .pk-tips *,
+.pk-ui .pk-tips [data-tip] {
+  pointer-events: none;
+  cursor: default;
+}
+.gb-ui .pk-tips .pk-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--tip-w);
+  max-height: calc(100% - 16px);
+  margin: 0;
+  overflow: hidden;
+  border-width: 4px;
+  font: 600 var(--tip-size) / 1.34 var(--font);
+  filter: url(#sloppy-lcd);
+}
+/* The title bar: the keyword and its mark, as the head of every window here. */
+.gb-ui .pk-tips .pk-tip > header {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 1.9em;
+  padding: 0.22em 0.5em 0.2em;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 3px double var(--paper);
+  font-family: PocketInk, ui-monospace, monospace;
+  font-weight: 400;
+  font-size: 0.92em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.pk-tip > header > b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  overflow-wrap: break-word;
+}
+/* A card under another is marked with one cursor notch for each level it stands below the option. */
+.pk-tip[data-depth='1'] > header::before,
+.pk-tip[data-depth='2'] > header::before,
+.pk-tip[data-depth='3'] > header::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 9px;
+  background: var(--mist);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.pk-tip[data-depth='2'] > header::before {
+  width: 12px;
+  clip-path: polygon(0 0, 41% 50%, 0 100%, 59% 100%, 100% 50%, 59% 0);
+}
+.pk-tip[data-depth='3'] > header::before {
+  width: 19px;
+  clip-path: polygon(0 0, 26% 50%, 0 100%, 37% 100%, 63% 50%, 37% 0, 37% 100%, 74% 100%, 100% 50%, 74% 0, 37% 0);
+}
+.pk-tip-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 1.25em;
+  height: 1.25em;
+}
+.pk-tip-mark:empty {
+  display: none;
+}
+.pk-ui .pk-tip-mark > svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.pk-ui .pk-tip-mark > .pk-status {
+  width: 2.6em;
+  height: 1.2em;
+}
+.pk-ui .pk-tip-mark > .pk-gym-badge {
+  width: 1.5em;
+  height: 1.5em;
+}
+.gb-ui .pk-tip-mark .pk-ball {
+  --ball-ink: var(--paper);
+  --ball-base: var(--ink);
+  --ball-disc: var(--mist);
+  --ball-top: var(--paper);
+}
+.pk-tip > p {
+  margin: 0;
+  padding: 0.38em 0.6em 0;
+}
+.pk-tip > p:last-child,
+.pk-tip > dl:last-child {
+  padding-bottom: 0.45em;
+}
+/* The figures of an option, set apart under its title. */
+.pk-tip-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.9em;
+  margin: 0;
+  padding: 0.34em 0.6em 0.3em;
+  border-bottom: 2px dotted var(--ink2);
+}
+.pk-tip-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  min-width: 0;
+}
+.pk-tip-facts dt {
+  font-size: 0.86em;
+  color: var(--ink2);
+}
+.pk-tip-facts dd {
+  margin: 0;
+  font-weight: 800;
+}
+/* A keyword in running text, the same wherever one is named: heavy, on a dotted line. */
+.pk-kw {
+  font-weight: 800;
+  text-decoration: underline dotted var(--ink);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.16em;
+}
+.pk-tip-facts dt .pk-kw {
+  color: var(--ink);
+}
+/* A figure from the rules: heavy, on the second shade. */
+.pk-fig {
+  padding: 0 0.22em;
+  background: var(--mist);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pk-tip-facts .pk-fig {
+  padding: 0 0.3em;
+}
+/* More pages than fit: which one is up, and a bar that runs until the next. */
+.pk-tip-pager {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  font-size: 0.86em;
+  text-align: right;
+}
+.pk-tip-pager > i {
+  display: block;
+  height: 3px;
+  background: var(--mist);
+  transform-origin: left;
+  animation: pk-tip-wait var(--dwell, 4s) linear both;
+}
+@keyframes pk-tip-wait {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* The stamp: each card is pressed on, one after the other down the stack. */
+.pk-tip-in {
+  animation: pk-tip-stamp 0.17s steps(4, end) both;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+@keyframes pk-tip-stamp {
+  0% {
+    transform: translate(-4px, -4px) scale(1.07);
+    clip-path: inset(46% 0 46% 0);
+  }
+  55% {
+    transform: translate(1px, 1px) scale(0.985);
+    clip-path: inset(0);
+  }
+  100% {
+    transform: none;
+    clip-path: inset(0);
+  }
+}
+/* What can be pointed at. A mark that is not a button says so with the pointer; a disabled
+   button lets the pointer through, so that the interface can still tell where it is. */
+.pk-ui [data-tip] {
+  pointer-events: auto;
+}
+.pk-ui :not(button)[data-tip] {
+  cursor: help;
+}
+.pk-ui button[data-fu]:disabled {
+  pointer-events: none;
+}
+@media (max-width: 650px), (max-height: 480px) {
+  .pk-tips {
+    --tip-size: 12px;
+  }
+  .gb-ui .pk-tips .pk-tip {
+    border-width: 3px;
+    line-height: 1.28;
+  }
+  .pk-tip > p {
+    padding: 0.3em 0.5em 0;
+  }
+}

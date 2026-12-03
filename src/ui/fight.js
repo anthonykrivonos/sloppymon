@@ -35,7 +35,7 @@ export function fightView(root, dispatch, cursor, info) {
   const doc = root.ownerDocument,
     win = doc.defaultView,
     commands = battleCommands();
-  root.innerHTML = `<section class="pk-plate foe" aria-label="${copy('fight.opponentLabel')}"></section><section class="pk-plate ally" aria-label="${esc(copy('fight.allyLabel'))}"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="${copy('fight.choicesLabel')}"></section></div>`;
+  root.innerHTML = `<section class="pk-plate foe" data-tip="plate:foe" aria-label="${copy('fight.opponentLabel')}"></section><section class="pk-plate ally" data-tip="plate:ally" aria-label="${esc(copy('fight.allyLabel'))}"></section><div class="fu-command-box"><div class="pk-box pk-btext"><div class="pk-bcaption"></div><p class="pk-bline" aria-hidden="true"></p><span class="pk-sr pk-bannounce" aria-live="polite"></span></div><section class="pk-box pk-choices" aria-label="${copy('fight.choicesLabel')}"></section></div>`;
   const el = (s) => root.querySelector(s),
     foe = el('.foe'),
     ally = el('.ally'),
@@ -171,7 +171,7 @@ export function fightView(root, dispatch, cursor, info) {
     if (!el || !m) return;
     el.innerHTML = moves.every((v) => !v.pp)
       ? copy('fight.noPp', { move: `<b>${esc(moveName('Struggle').toUpperCase())}</b>` })
-      : `${typeBadge(m.type)} <b>${copy('fight.pp')}</b> ${num(m.pp)} / ${num(m.maxPp)}`;
+      : `${typeBadge(m.type)} <b data-tip="kw:term.pp">${copy('fight.pp')}</b> ${num(m.pp)} / ${num(m.maxPp)}`;
   }
   function sub(next) {
     win.clearTimeout(temporary);

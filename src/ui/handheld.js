@@ -46,7 +46,7 @@ export function statusTag(m) {
     code = known ? statusCode(key) : String(key).slice(0, 3).toUpperCase(),
     color = statusColors[key] || '#52687a',
     label = known ? statusName(key) : key;
-  return `<svg class="pk-status" role="img" aria-label="${esc(label)}" viewBox="0 0 39 18"><rect x=".8" y=".8" width="37.4" height="16.4" rx="3.5" fill="${color}"/><text x="19.5" y="13" text-anchor="middle" fill="white" font-size="12" font-family="system-ui,sans-serif" font-weight="850">${esc(code)}</text></svg>`;
+  return `<svg class="pk-status"${known ? ` data-tip="kw:status.${key}"` : ''} role="img" aria-label="${esc(label)}" viewBox="0 0 39 18"><rect x=".8" y=".8" width="37.4" height="16.4" rx="3.5" fill="${color}"/><text x="19.5" y="13" text-anchor="middle" fill="white" font-size="12" font-family="system-ui,sans-serif" font-weight="850">${esc(code)}</text></svg>`;
 }
 export function hpValues(m) {
   const max = Math.max(1, num(m?.maxHp, 1)),
@@ -56,7 +56,7 @@ export function hpValues(m) {
 }
 export function meter(m, figures = true) {
   const { max, hp, pct, color } = hpValues(m);
-  return `<div class="pk-vitals"><span class="pk-meter"><b>${copy('handheld.hp')}</b><span class="pk-track" role="meter" aria-label="${copy('handheld.hitPoints')}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${pct}%;background:${color}"></i></span></span>${figures ? `<span class="pk-hpnum">${hp} / ${max}</span>` : ''}</div>`;
+  return `<div class="pk-vitals" data-tip="kw:stat.hp"><span class="pk-meter"><b>${copy('handheld.hp')}</b><span class="pk-track" role="meter" aria-label="${copy('handheld.hitPoints')}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="width:${pct}%;background:${color}"></i></span></span>${figures ? `<span class="pk-hpnum">${hp} / ${max}</span>` : ''}</div>`;
 }
 export function updateMeter(root, m) {
   if (!m) return;
@@ -73,7 +73,7 @@ export function updateMeter(root, m) {
 export function expStrip(m) {
   const max = num(m?.xpNext),
     pct = max ? clamp((num(m.xp) / max) * 100, 0, 100) : 100;
-  return `<div class="pk-exp" aria-label="${copy('handheld.experience', { xp: num(m?.xp), next: max })}"><b>${copy('handheld.exp')}</b><span><i style="width:${pct}%"></i></span></div>`;
+  return `<div class="pk-exp" data-tip="kw:stat.xp" aria-label="${copy('handheld.experience', { xp: num(m?.xp), next: max })}"><b>${copy('handheld.exp')}</b><span><i style="width:${pct}%"></i></span></div>`;
 }
 /** The ID of a place (its English name in the atlas); placeLabel is what the player reads. */
 export function labelOf(place) {
@@ -103,6 +103,8 @@ export function focus(node, reveal = true) {
   }
   if (reveal) node.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
 }
+/** Milliseconds a letter of dialogue takes at each typed text speed. Instant has none. */
+export const TEXT_PACE = Object.freeze({ slow: 36, normal: 21, fast: 10 });
 export function printer(win, node) {
   let timer = 0,
     value = '',
@@ -142,7 +144,7 @@ export function printer(win, node) {
       }
       node.textContent = '';
       const start = Date.now(),
-        interval = { slow: 36, normal: 21, fast: 10 }[speed] || 21;
+        interval = TEXT_PACE[speed] || TEXT_PACE.normal;
       function tick() {
         pos = Math.min(value.length, 1 + Math.floor((Date.now() - start) / interval));
         node.textContent = value.slice(0, pos);

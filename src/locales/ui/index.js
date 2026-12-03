@@ -7,5 +7,6 @@ import { createMessages } from '../messages.js';
 import messages from './copy.en.json';
 import boot from './boot.en.json';
 import dex from './dex.en.json';
+import glossary from './glossary.en.json';
 
-export const { copy, has, resource } = createMessages('ui', messages, dex, boot);
+export const { copy, has, resource } = createMessages('ui', messages, dex, boot, glossary);

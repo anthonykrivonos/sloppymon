@@ -184,7 +184,7 @@ export function hpBar(m, showText = true) {
 }
 export function typeBadge(type) {
   const t = slug(type || 'normal');
-  return `<span class="fu-type" style="--element:${COLORS[t] || COLORS.normal}">${icon(typeIcon(t))}${esc(Object.hasOwn(TYPE_KEYS, t) ? typeName(t) : asName(t))}</span>`;
+  return `<span class="fu-type" data-tip="kw:type.${esc(t)}" style="--element:${COLORS[t] || COLORS.normal}">${icon(typeIcon(t))}${esc(Object.hasOwn(TYPE_KEYS, t) ? typeName(t) : asName(t))}</span>`;
 }
 export function dexEntries(state = {}) {
   const entries = new Map();

@@ -10,7 +10,7 @@ import { placeName } from '../locales/names/index.js';
 // window and the ordinary choice window. This file decides what they say, never how they look.
 const title = placeName('SloppyMon Center');
 const choices = Object.freeze([
-  Object.freeze({ id: 'heal', label: copy('center.heal') }),
+  Object.freeze({ id: 'heal', label: copy('center.heal'), tip: 'center:heal' }),
   Object.freeze({ id: 'cancel', label: copy('center.cancel') }),
 ]);
 export function centerVisit({
