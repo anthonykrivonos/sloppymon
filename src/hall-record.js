@@ -1,4 +1,5 @@
 import { SPECIES } from './core/content.js';
+import { readEvs, readIvs } from './core/values.js';
 // An induction is historical: it must not point at the mutable party or reconstruct a team
 // from whoever happens to be traveling when a pre-record Champion save is opened.
 export function readInduction(raw) {
@@ -15,7 +16,16 @@ export function readInduction(raw) {
     )
   )
     return null;
-  return { seconds: raw.seconds, team: raw.team.map(({ species, level }) => ({ species, level })) };
+  // An inductee's individual values are part of who stood there (src/core/values.js). One that
+  // had none is recorded as before.
+  return {
+    seconds: raw.seconds,
+    team: raw.team.map((m) => {
+      const ivs = readIvs(m.ivs),
+        evs = readEvs(m.evs);
+      return { species: m.species, level: m.level, ...(ivs && { ivs }), ...(evs && { evs }) };
+    }),
+  };
 }
 export function registerInduction(field, game, wasChampion, played) {
   if (wasChampion || !game.flags.champion || field.induction) return false;

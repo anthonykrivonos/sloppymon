@@ -24,7 +24,6 @@ import {
 } from './state.js';
 import { copyForm, freshStages } from './battle.js';
 import { ghostId, rocketId, sleeperAt } from './lavender-sites.js';
-import { knownTemperament } from './temperament.js';
 import { validPalletParty } from '../story/pallet.js';
 import { CARE_METRES_PER_XP, careCeiling } from './daycare.js';
 import { displayName, speciesName } from '../locales/names/index.js';
@@ -39,7 +38,10 @@ const position = (p) =>
     ? { x: p.x, z: p.z }
     : { ...SPAWN };
 const known = (id) => typeof id === 'string' && Object.hasOwn(SPECIES, id);
-function restoreMonster(raw) {
+// `values`: 'all' keeps a saved individual's IVs and EVs (the player's own), 'ivs' only its IVs
+// (a wild opponent has earned nothing), 'none' neither (an authored opponent is neutral). The
+// numbers are checked and the stats are made from them again; no stat is read from a save.
+function restoreMonster(raw, values = 'all') {
   if (
     !object(raw) ||
     !known(raw.species) ||
@@ -48,8 +50,14 @@ function restoreMonster(raw) {
     raw.level > 100
   )
     return null;
-  const mon = createMonster(raw.species, raw.level, raw.palletPartner === true);
-  if (knownTemperament(raw.temperament)) mon.temperament = raw.temperament;
+  const mon = createMonster(
+    raw.species,
+    raw.level,
+    raw.palletPartner === true,
+    values === 'all'
+      ? raw
+      : { temperament: raw.temperament, ...(values === 'ivs' && { ivs: raw.ivs }) },
+  );
   mon.hp = integer(raw.hp, mon.maxHp, 0, mon.maxHp);
   mon.xp = integer(raw.xp, 0, 0, Math.max(0, mon.xpNext - 1));
   mon.status = ['sleep', 'paralysis', 'poison'].includes(raw.status) ? raw.status : null;
@@ -76,7 +84,11 @@ function restoreForm(mon, raw) {
     return;
   copyForm(
     mon,
-    createMonster(form.species, form.level),
+    createMonster(form.species, form.level, false, {
+      ivs: form.ivs,
+      evs: form.evs,
+      evsApplied: form.evs,
+    }),
     integer(form.pp, 0, 0, mon.moves[0].maxPp - 1),
   );
   if (Array.isArray(raw.moves))
@@ -94,9 +106,10 @@ function stages(raw) {
 function restoreBattle(raw, state, rawParty) {
   if (!object(raw) || typeof raw.opponentId !== 'string' || !['wild', 'trainer'].includes(raw.kind))
     return null;
-  const enemy = restoreMonster(raw.enemy);
+  // Only an ordinary wild one has IVs of its own. Trainers' teams and set encounters are neutral.
+  const enemy = restoreMonster(raw.enemy, raw.opponentId === 'wild' && raw.kind === 'wild' ? 'ivs' : 'none');
   if (!enemy?.hp || !Array.isArray(raw.remaining) || raw.remaining.length > 5) return null;
-  const remaining = raw.remaining.map(restoreMonster);
+  const remaining = raw.remaining.map((mon) => restoreMonster(mon, 'none'));
   if (remaining.some((mon) => !mon?.hp)) return null;
   const active = raw.active;
   if (!Number.isInteger(active) || !state.party[active]?.hp) return null;
@@ -224,7 +237,7 @@ export function deserialize(raw) {
     data.party.length > PARTY_LIMIT
   )
     return null;
-  const party = data.party.map(restoreMonster);
+  const party = data.party.map((mon) => restoreMonster(mon));
   // Don't silently shift battle-active indices or erase a teammate from a damaged party.
   if (party.some((mon) => !mon)) return null;
   const state = createGame();
@@ -250,7 +263,7 @@ export function deserialize(raw) {
     };
   }
   state.box = Array.isArray(data.box)
-    ? data.box.slice(0, 10000).map(restoreMonster).filter(Boolean)
+    ? data.box.slice(0, 10000).map((mon) => restoreMonster(mon)).filter(Boolean)
     : [];
   state.player = { ...position(data.player), facing: 0 };
   if (object(data.player)) {

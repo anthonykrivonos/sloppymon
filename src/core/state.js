@@ -2,6 +2,8 @@ import { LEGENDARIES, MOVES, SPECIES } from './content.js';
 import { hideoutFlags } from './hideout.js';
 import { moveName, speciesName } from '../locales/names/index.js';
 import { copy } from '../locales/battle/index.js';
+import { knownTemperament } from './temperament.js';
+import { readEvs, readIvs, statsFor } from './values.js';
 
 export const VERSION = 2; // 2: no stored string holds the old franchise word (save-migration.js)
 export const PARTY_LIMIT = 6;
@@ -68,24 +70,30 @@ function currentMoves(spec, level) {
     .map((slot) => slot.filter((m) => m.level <= level).at(-1)?.name)
     .filter(Boolean);
 }
-export function createMonster(species, level = 5, palletPartner = false) {
+/**
+ * `values` gives an individual what is its own: its field `temperament`, and its numbers
+ * (src/core/values.js): `ivs`, the `evs` it has earned, and `evsApplied`, the EVs its stats are
+ * made with. Any monster can be passed. Without IVs it is neutral and has the stats the species
+ * has always had at that level.
+ */
+export function createMonster(species, level = 5, palletPartner = false, values = null) {
   if (!Object.hasOwn(SPECIES, species) || !Number.isFinite(level)) return null;
   level = clamp(Math.trunc(level), 1, 100);
   const spec = SPECIES[species];
-  const [hp, attack, defense, special, speed] = spec.base.map((b) =>
-    Math.floor(((2 * b + 15) * level) / 100),
-  );
-  const maxHp = hp + level + 10;
+  const ivs = readIvs(values?.ivs),
+    evs = readEvs(values?.evs),
+    evsApplied = evs && readEvs(values?.evsApplied, evs);
+  const { maxHp, attack, defense, special, speed } = statsFor(species, level, ivs, evsApplied);
   return {
     species,
     types: [...spec.types],
     level,
     hp: maxHp,
     maxHp,
-    attack: attack + 5,
-    defense: defense + 5,
-    special: special + 5,
-    speed: speed + 5,
+    attack,
+    defense,
+    special,
+    speed,
     xp: 0,
     xpNext: xpForNext(level),
     status: null,
@@ -94,6 +102,11 @@ export function createMonster(species, level = 5, palletPartner = false) {
     moves: (palletPartner && species === 'Pikachu' && level <= 6
       ? ['Thunder Shock', 'Growl', ...(level === 6 ? ['Tail Whip'] : [])]
       : currentMoves(spec, level)).map((name) => moveSlot(name)),
+    // Optional, and always in this order after the moves: a save reads back as it was written.
+    ...(knownTemperament(values?.temperament) && { temperament: values.temperament }),
+    ...(ivs && { ivs }),
+    ...(evs && { evs }),
+    ...(evsApplied && { evsApplied }),
   };
 }
 // Exact save keys and initial values. Optional events never gate the badges or the League.
@@ -191,7 +204,12 @@ export function grantXp(
     let next = old;
     const evo = SPECIES[old].evolution;
     if (evolve && evo && mon.level + 1 >= evo.level) next = evo.species;
-    const grown = createMonster(next, mon.level + 1, mon.palletPartner);
+    // A new level (and a new species) is made with the EVs earned so far.
+    const grown = createMonster(next, mon.level + 1, mon.palletPartner, {
+      ivs: mon.ivs,
+      evs: mon.evs,
+      evsApplied: mon.evs,
+    });
     for (const m of grown.moves) {
       const previous = oldMoves.find((p) => p.name === m.name);
       if (previous) m.pp = previous.pp;
