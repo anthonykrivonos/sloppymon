@@ -8,5 +8,6 @@ import messages from './copy.en.json';
 import boot from './boot.en.json';
 import dex from './dex.en.json';
 import glossary from './glossary.en.json';
+import approach from './approach.en.json';
 
-export const { copy, has, resource } = createMessages('ui', messages, dex, boot, glossary);
+export const { copy, has, resource } = createMessages('ui', messages, dex, boot, glossary, approach);

@@ -10,8 +10,9 @@
 // What. Only numbers the fight will use: the monster `wildPreview` gives for the number this
 // individual drew when it appeared (`wildRoll`): its level, its stats and moves, and the IVs it
 // keeps when caught (docs/INDIVIDUAL-VALUES.md). A sleeper and a shrine are set encounters:
-// `createMonster(species, level)`, with no IVs of their own. A wild one's own EVs are always 0,
-// so the card shows the EVs it gives to one that beats it: its species' base stats.
+// `createMonster(species, level)`, with no IVs of their own. A wild one's own EVs are always 0:
+// the card says so in a word, and its EV column is what one that beats it earns, its species'
+// base stats.
 import { catchChance, fieldLevel, wildPreview, xpFor } from './core/battle.js';
 import { auraTier, partyTop } from './core/aura.js';
 import { createMonster } from './core/state.js';
@@ -184,6 +185,8 @@ export function approachFacts(state, { id, mon, temperament = null, doing = 'roa
       moves: mon.moves.map((m) => ({ move: m.name, type: m.type })),
       temperament,
       doing,
+      // Its own EVs, all five counters together: 0 for every wild one, which has earned none.
+      evs: own.evs.hp + own.evs.attack + own.evs.defense + own.evs.speed + own.evs.special,
       // A ball thrown at once, before any damage or status: the capture rule at full health.
       catchPercent: Math.round(catchChance(mon) * 100),
       // What the one sent out would get for beating it; none at level 100.
@@ -203,6 +206,7 @@ export function approachFacts(state, { id, mon, temperament = null, doing = 'roa
     facts.catchPercent,
     facts.xp,
     facts.lead,
+    facts.evs,
   ]);
   return facts;
 }

@@ -315,6 +315,9 @@ describe('the numbers are the ones the fight uses', () => {
         expect(facts.stats.map((s) => s.iv)).toEqual(
           facts.stats.map((s) => (values.neutral ? null : values.ivs[s.stat])),
         );
+        // Its own EVs: none, as the opponent has none.
+        expect(Object.values(values.evs)).toEqual([0, 0, 0, 0, 0]);
+        expect(facts.evs).toBe(0);
         if (!values.neutral) own++;
         if (String(stats(foe)) !== String(stats(createMonster(foe.species, foe.level)))) differ++;
         expect(facts.catchPercent).toBe(Math.round(catchChance(foe) * 100));
@@ -510,6 +513,10 @@ describe('the card in the interface', () => {
       ['hp', 'attack', 'defense', 'special', 'speed'].map((s) => `EV for beating it +${baseStats('Bulbasaur')[s]}`),
     );
     expect(card.querySelectorAll('.pk-approach-heads > abbr').map(textOf)).toEqual([N.term('iv'), N.term('ev')]);
+    // A wild one's own EVs are all 0: no row of zeros, one line that says so and what the + is.
+    expect(facts.evs).toBe(0);
+    expect(textOf(card.querySelector('.pk-approach-note'))).toBe(`Untrained: ${N.term('ev')} 0. The + is what beating it gives.`);
+    expect(textOf(card.querySelector('.pk-approach-note > b'))).toBe(`Untrained: ${N.term('ev')} 0.`);
     expect(textOf(card.querySelector('.pk-approach-key'))).toBe(`Your ${N.speciesName('Pikachu')}`);
     // One scale for all the bars: the largest figure is the whole bar, and the notch is the player's.
     const top = Math.max(mon.maxHp, mon.attack, mon.defense, mon.special, mon.speed, ...['maxHp', 'attack', 'defense', 'special', 'speed'].map((k) => state.party[0][k]));
@@ -525,6 +532,7 @@ describe('the card in the interface', () => {
     ui.approach(factsOf(state, 'Snorlax', 30, { set: true, temperament: null, doing: 'asleep' }), { time: 1 });
     expect(card.querySelectorAll('.pk-approach-iv span[aria-label]').map((n) => n.getAttribute('aria-label'))).toEqual(Array(5).fill('Unknown'));
     expect(textOf(card.querySelector('.pk-approach-mood'))).toBe('Fast asleep. It will not wake by itself.');
+    expect(card.querySelector('.pk-approach-note')).not.toBeNull(); // a set one is untrained too
     expect(card.querySelectorAll('.pk-approach-aura > i').length).toBe(2);
     expect(textOf(card.querySelector('.pk-approach-odds span'))).toBe('Catch 20%');
     // Below the party's best, level with it, and three tiers above it.
@@ -602,7 +610,7 @@ describe('the card in the interface', () => {
         expect(at, selector).toBeGreaterThan(-1);
         return css.slice(at, css.indexOf('}', at));
       };
-    for (const selector of ['.gb-ui .pk-approach-name strong', '.gb-ui .pk-approach-moves span', '.gb-ui .pk-approach-mood', '.gb-ui .pk-approach-key']) {
+    for (const selector of ['.gb-ui .pk-approach-name strong', '.gb-ui .pk-approach-moves span', '.gb-ui .pk-approach-mood', '.gb-ui .pk-approach-key', '.gb-ui .pk-approach-note']) {
       expect(rule(selector), selector).toContain('overflow-wrap: anywhere');
       expect(rule(selector), selector).not.toMatch(/nowrap|ellipsis|overflow: hidden|max-height|line-clamp/);
     }

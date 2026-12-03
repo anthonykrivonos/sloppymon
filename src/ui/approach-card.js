@@ -7,9 +7,10 @@
 // It is written once for each individual. A frame on which nothing changed writes nothing:
 // `show` compares the facts it was given with the ones on the card and returns.
 //
-// Rows, top to bottom: lid, name, number and level, types, the five figures, moves, what it is
-// doing, the odds. Each figure has its bar (against the one the player would send out), this
-// individual's IV and the EVs it gives when beaten (docs/INDIVIDUAL-VALUES.md).
+// Rows, top to bottom: lid, name, number and level, types, the five figures, a word on its own
+// EVs, moves, what it is doing, the odds. Each figure has its bar (against the one the player
+// would send out), this individual's IV and the EVs it gives when beaten
+// (docs/INDIVIDUAL-VALUES.md).
 import { APPROACH_QUIET } from '../approach.js';
 import { ball, dexNo, esc, icon, num, typeBadge } from './handheld.js';
 import { slug, typeIcon } from './marks.js';
@@ -125,7 +126,10 @@ export function approachMarkup(f) {
       : `<span class="pk-approach-gap"><b aria-hidden="true">${esc(gapShort(f.gap))}</b><span>${esc(gapLong(f.gap))}</span></span>`
   }</div><div class="pk-approach-types">${f.types.map(typeBadge).join('')}</div><p class="pk-approach-heads">${
     f.lead ? `<span class="pk-approach-key"><b aria-hidden="true"></b>${esc(copy('approach.yours', { species: speciesName(f.lead) }))}</span>` : '<span></span>'
-  }<abbr aria-hidden="true" data-tip="kw:term.iv">${esc(term('iv'))}</abbr><abbr aria-hidden="true" data-tip="kw:term.ev">${esc(term('ev'))}</abbr></p><dl class="pk-approach-stats">${rows(f.stats)}</dl><ul class="pk-approach-moves">${f.moves
+  }<abbr aria-hidden="true" data-tip="kw:term.iv">${esc(term('iv'))}</abbr><abbr aria-hidden="true" data-tip="kw:term.ev">${esc(term('ev'))}</abbr></p><dl class="pk-approach-stats">${rows(f.stats)}</dl>${
+    // Its own EVs. A wild one has earned none, so there is no row of zeros: one word says it.
+    f.evs ? '' : `<p class="pk-approach-note"><b>${esc(copy('approach.untrained'))}</b> <span>${esc(copy('approach.evNote'))}</span></p>`
+  }<ul class="pk-approach-moves">${f.moves
     .map((m) => `<li data-tip="wild-move:${esc(m.move)}">${typeMark(m.type)}<span>${esc(moveName(m.move))}</span></li>`)
     .join('')}</ul><p class="pk-approach-mood"${
     Object.hasOwn(TEMPERAMENT_KEYS, f.temperament) ? ` data-tip="kw:temper.${esc(String(f.temperament).toLowerCase())}"` : ''
