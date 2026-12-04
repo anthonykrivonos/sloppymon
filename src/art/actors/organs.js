@@ -144,10 +144,12 @@ export function oralLining(samples, drop) {
   const all = [],
     v = new Vector3();
   // Bands from dorsal to ventral: gum, dark oral vault, tongue, lower lip.
-  const keys = [0, 0.12, 0.52, 0.78, 1],
+  // (mostly the dark of the mouth, the tongue low in it, and a thin lower lip)
+  const keys = [0, 0.1, 0.6, 0.9, 1],
     shades = ['gum', 'vault', 'tongue', 'lip'];
   for (let row = 0; row < 4; row++) {
     const p = [],
+      nor = [],
       ix = [],
       gap = [];
     for (let j = 0; j < 2; j++)
@@ -162,6 +164,9 @@ export function oralLining(samples, drop) {
         v.copy(a).addScaledVector(n, embed);
         v.y += (0.5 - t) * drop * 0.032 * s;
         p.push(v.x, v.y, v.z);
+        // Folded into the seam at rest, the lining has no face to take a normal from. Open, it
+        // looks out of the mouth: with any other normal it was lit edge-on, as bright as the sky.
+        nor.push(n.x, n.y, n.z);
         gap.push(n.x * -cushion, -open * t - n.y * cushion, n.z * -cushion);
         if (j && i) {
           const a0 = i - 1,
@@ -171,7 +176,7 @@ export function oralLining(samples, drop) {
           ix.push(a0, c, b, b, c, d);
         }
       }
-    const mesh = delta(geometry(p, null, ix), 'jaw', gap);
+    const mesh = delta(geometry(p, nor, ix), 'jaw', gap);
     all.push([mesh, shades[row]]);
   }
   return all;

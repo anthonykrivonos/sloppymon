@@ -101,6 +101,9 @@ function pika(g, n) {
         0.043 * back * ribs * Math.exp(-((Math.abs(x) - 0.46) ** 2) / 0.075),
     ];
   };
+  // The coat of the trunk runs down from the neck, a little out from the breastbone in front and
+  // back over the haunches: one comb for the whole pelt left a whorl in the middle of the chest.
+  br.shape.lay = (x, y, z) => [0.34 * x * Math.max(0, z), -1, -0.22 - 0.3 * Math.max(0, -z)];
   const saddle = marking(gold, brown, (x, y, z) => {
     if (z >= 0) return 0;
     const u = Math.atan2(x, -z),
@@ -123,7 +126,7 @@ function pika(g, n) {
     : toned(saddle, (x, y, z) => {
         const front = ease((z + 0.1) / 0.75) * (1 - 0.5 * ease((y - 0.55) / 0.4)),
           back = ease((-z - 0.15) / 0.7);
-        return [1 - 0.07 * back + 0.02 * front, 1 - 0.075 * back + 0.05 * front, 1 - 0.1 * back + 0.42 * front];
+        return [1 - 0.05 * back + 0.02 * front, 1 - 0.12 * back + 0.055 * front, 1 - 0.32 * back + 0.5 * front];
       });
   sculpt(B, rai ? 'raichu body' : 'pikachu body', br.shape, 0, 0, 0, ...br, pelt, 0, 0, 0, 64);
   if (rai) patch(B, O, br, 0, -0.14, 0.97, 1.08, fur('#fff1b8', 0.012));
@@ -232,24 +235,29 @@ function pika(g, n) {
     const ax = Math.abs(x),
       cheek = Math.max(0, 1 - ((y + 0.38) / 0.6) ** 2),
       front = ease((z - 0.38) / 0.6),
-      top = Math.exp(-((y + 0.24) ** 2) / 0.118),
+      top = Math.exp(-((y + 0.24) ** 2) / 0.1),
       pads = Math.exp(-((ax - 0.23) ** 2) / 0.061),
-      muzzle = front * top * (0.12 + 0.21 * pads),
+      muzzle = front * top * (0.16 + 0.23 * pads),
       socket = Math.exp(-((ax - 0.48) ** 2) / 0.022 - (y - 0.15) ** 2 / 0.026) * front,
       brow = Math.exp(-((ax - 0.45) ** 2) / 0.05 - (y - 0.41) ** 2 / 0.014) * front,
       bridge = Math.exp(-(x * x) / 0.016 - (y - 0.03) ** 2 / 0.05) * front,
+      // the stop: the dip between the forehead and the muzzle
+      stop = Math.exp(-(x * x) / 0.09 - (y - 0.17) ** 2 / 0.018) * front,
       pouch = Math.exp(-((ax - 0.8) ** 2) / 0.06 - (y + 0.3) ** 2 / 0.08) * ease((z + 0.15) / 0.6),
-      chin = ease((-0.43 - y) / 0.22) * front * Math.exp(-(x * x) / 0.2);
+      chin = ease((-0.43 - y) / 0.22) * front * Math.exp(-(x * x) / 0.2),
+      // a braincase narrower than the jaws: the head is widest at the cheeks, not at its middle
+      crown = Math.max(0, y) ** 1.3;
     return [
-      x * (1 + 0.09 * cheek - 0.13 * Math.max(0, -y) + 0.045 * pouch),
-      y + front * 0.024 * top + 0.014 * brow,
-      z * (1 + 0.025 * cheek) +
+      x * (1 + 0.11 * cheek - 0.13 * Math.max(0, -y) + 0.075 * pouch - 0.13 * crown),
+      (y + front * 0.024 * top + 0.016 * brow) * (1 - 0.035 * Math.max(0, y)),
+      z * (1 + 0.025 * cheek - 0.05 * crown) +
         muzzle -
-        0.082 * socket +
-        0.04 * brow +
+        0.1 * socket +
+        0.055 * brow +
         0.03 * bridge -
-        0.075 * chin +
-        0.035 * pouch,
+        0.03 * stop -
+        0.085 * chin +
+        0.05 * pouch,
     ];
   };
   // The face is combed away from the nose, as a face is; behind the ears the coat lies back and down.
@@ -264,7 +272,8 @@ function pika(g, n) {
   const pouch = marking(face, fur(rai ? '#ffdb56' : '#dc493e', 0.0018), (x, y, z) => {
     const lon = Math.atan2(Math.abs(x), z),
       lat = Math.asin(Math.max(-1, Math.min(1, y)));
-    return ease((1 - ((lon - 0.984) / 0.34) ** 2 - ((lat + 0.26) / 0.31) ** 2) * 3.4);
+    // (an edge a little wider than the mesh is fine: a sharper one is drawn in steps)
+    return ease((1 - ((lon - 0.984) / 0.35) ** 2 - ((lat + 0.26) / 0.32) ** 2) * 2.5);
   });
   // One pigment, not one paint: paler round the muzzle and under the chin, deeper over the crown.
   const complexion = toned(pouch, (x, y, z) => {
@@ -272,8 +281,9 @@ function pika(g, n) {
         0.55 * Math.exp(-(x * x) / 0.14 - (y + 0.34) ** 2 / 0.07) * ease((z - 0.2) / 0.5) +
         0.4 * ease((-0.55 - y) / 0.3),
       deep = 0.5 * ease((y - 0.2) / 0.7) + 0.5 * ease((-0.1 - z) / 0.8),
-      k = 1 - 0.09 * deep;
-    return [k * (1 + 0.04 * pale), k * (1 + 0.075 * pale), k * (1 + 0.55 * pale)];
+      // deeper is not only darker: more pigment is more amber
+      k = [1 - 0.045 * deep, 1 - 0.11 * deep, 1 - 0.3 * deep];
+    return [k[0] * (1 + 0.04 * pale), k[1] * (1 + 0.075 * pale), k[2] * (1 + 0.55 * pale)];
   },
   // Nor one length: cropped on the muzzle and round the eyes, a ruff on each cheek and jowl,
   // a little longer over the crown. The outline of the head is fur, not a ball.
@@ -379,7 +389,7 @@ function pika(g, n) {
     }
   }
   for (const s of sides) {
-    cornea(surf(h, O, r, s * 0.565, 0.155, 0.006), 0.054, 0.056, '#684731', ground, 0.034, {
+    cornea(surf(h, O, r, s * 0.565, 0.155, 0.006), rai ? 0.054 : 0.059, rai ? 0.056 : 0.061, '#684731', ground, rai ? 0.034 : 0.037, {
       pupilRadius: 0.7,
     });
     for (let i = 0; i < 3; i++) {

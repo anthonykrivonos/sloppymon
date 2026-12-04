@@ -154,12 +154,12 @@ const fibres = /* glsl */ `
      // the lay; between them the coat parts and the eye sees down towards the skin.
      float lock=.5, parting=0.;
      if(!feather && !hair && sfDetail>0.){
-       vec4 tuft=sfGrain(p-sfFlow*dot(p,sfFlow)*.58+len*vec3(.37,.11,.53),len*2.3);
+       vec4 tuft=sfGrain(p-sfFlow*dot(p,sfFlow)*.74+len*vec3(.37,.11,.53),len*1.9);
        // Only while a lock is several pixels wide: smaller than that it is the even coat again,
        // not a speckle.
-       float seen=sfDetail*smoothstep(5.,16.,len*2.3/max(1e-6,length(fwidth(p))));
+       float seen=sfDetail*smoothstep(5.,16.,len*1.9/max(1e-6,length(fwidth(p))));
        lock=mix(.5,tuft.r,seen);
-       parting=seen*(1.-smoothstep(.03,.32,tuft.b));
+       parting=seen*(1.-smoothstep(.0,.42,tuft.b));parting*=parting;
      }
      #ifdef SF_COAT
        // Solid surviving samples: do not sort an actor's joints or write a misleading alpha to AO.
@@ -167,16 +167,21 @@ const fibres = /* glsl */ `
        // Locks of unequal length, and no layer that ends along one line of the outline.
        column+=.26*(lock-.5)-.20*parting;
        float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
-       if(sfPlace.w < .08 || column < .14+.74*(sfData.w+(feather?0.:.085*jitter))) discard;
+       // Seen edge-on, a coat of shells is a stack of sheets. There each sheet gives way to
+       // its neighbours hair by hair, the more the flatter the view, and the stack is a pile.
+       float edge=feather?0.:.085+.5*smoothstep(.5,.08,nv);
+       if(sfPlace.w < .08 || column < .14+.74*(sfData.w+edge*jitter)) discard;
      #endif
      float h=sfData.w;
      albedo*=feather?(.51+.69*strand.r+.10*strand.a):(.47+.63*strand.r+.23*strand.a+.14*(cloud-.5));
-     albedo*=(1.-.17*parting*(1.-h))*(1.+.15*(lock-.5));
+     // Down a parting the eye sees more pigment and less scattered light: deeper and warmer,
+     // not only darker. The ends of a lock are the palest part of it.
+     albedo*=(vec3(1.)-parting*(1.-h)*vec3(.08,.14,.26))*(1.+(lock-.5)*vec3(.13,.15,.24));
      albedo*=1.+h*(feather?.12:(hair?.23:.36));
      // Weathered tips lose melanin: they become a little paler, not just brighter yellow.
      albedo=mix(albedo,sqrt(max(albedo,vec3(0.))),h*h*(hair?.11:.23));
      sfH=len*((strand.g-.5)*(feather?.079:hair?.019:.026)+(strand.a-.5)*(feather?.009:hair?.031:.023));
-     sfH+=len*(.07*(lock-.5)-.05*parting);
+     sfH+=len*(.07*(lock-.5)-.036*parting);
      if(hair){
        float part=(1.-smoothstep(.0005,.008,abs(p.x-.009-.11*p.z)))*smoothstep(.52,.94,sfFacing.y);
        albedo*=1.-.22*part; sfH-=.0009*part;

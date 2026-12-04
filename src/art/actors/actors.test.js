@@ -86,7 +86,7 @@ test('surface data survives fusion, mirrors, thinning and instancing', () => {
       expect(worstNormal).toBeLessThan(0.00001);
     }
     expect(kinds).toEqual(
-      new Set([SURF.fur, SURF.skin, SURF.eye, SURF.slime, SURF.horn, SURF.hair]),
+      new Set([SURF.fur, SURF.skin, SURF.eye, SURF.horn, SURF.hair]), // the tongue is wet flesh
     );
     expect(lengths.has(120) && lengths.has(18)).toBe(true);
     expect(Array.isArray(g.userData.coats)).toBe(true);

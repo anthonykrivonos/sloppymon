@@ -841,10 +841,25 @@ export function slab(g, outline, z, thick, col, rim = thick * 0.5, grain = rim *
     }
   }
   const back = new Int32Array(all.length);
-  all.forEach((p, i) => {
-    const d = i < edge.length ? 0 : Math.min(1, reach(p.x, p.y) / rim);
-    pos.push(p.x, p.y, half * Math.sqrt(1 - (1 - d) ** 2));
-  });
+  // How thick it is at each point: round at the rim by its distance from the outline, then
+  // eased among its neighbours, as flesh is, so no crease runs where two edges are equally near.
+  const depth = all.map((p, i) => (i < edge.length ? 0 : Math.sqrt(1 - (1 - Math.min(1, reach(p.x, p.y) / rim)) ** 2))),
+    around = all.map(() => new Set());
+  for (const [a, b, c] of faces) {
+    around[a].add(b).add(c);
+    around[b].add(a).add(c);
+    around[c].add(a).add(b);
+  }
+  for (let pass = 0; pass < 10; pass++) {
+    const was = depth.slice();
+    for (let i = edge.length; i < all.length; i++) {
+      let sum = 0;
+      for (const j of around[i]) sum += was[j];
+      depth[i] = 0.45 * was[i] + (0.55 * sum) / Math.max(1, around[i].size);
+    }
+  }
+  const most = Math.max(1e-6, ...depth);
+  all.forEach((p, i) => pos.push(p.x, p.y, (half * depth[i]) / most));
   // the far face shares the outline's points, so the rim is one rounded surface
   all.forEach((p, i) => {
     if (i < edge.length) return void (back[i] = i);
@@ -852,7 +867,29 @@ export function slab(g, outline, z, thick, col, rim = thick * 0.5, grain = rim *
     pos.push(p.x, p.y, -pos[3 * i + 2]);
   });
   for (const [a, b, c] of faces) ix.push(a, b, c, back[a], back[c], back[b]);
-  add(g, meshGeo(pos, ix), col, xform(0, 0, z, 0, 0, 0));
+  const made = meshGeo(pos, ix),
+    comb = col?.flow;
+  // The coat is combed along one line of the flat limb. Laid over its rounded faces that line
+  // keeps its heading as seen square on; left to the slope of each point it would veer, and
+  // the strands of one face would be drawn in a patchwork.
+  // (The renderer reads a coat along the axis of the joint its face looks down most: that is
+  // the eye this is square to.)
+  if (comb && Math.hypot(comb[0], comb[1]) > 1e-6) {
+    const e = g.m ? g.m.elements : ident.elements,
+      // the joint's axes in the drawing frame: the rows of the frame's rotation
+      rows = [0, 1, 2].map((r) => v(e[r], e[r + 4], e[r + 8]).normalize()),
+      k = rows.reduce((best, row) => (Math.abs(row.z) > Math.abs(best.z) ? row : best)),
+      n = made.attributes.normal,
+      lays = [];
+    for (let i = 0; i < n.count; i++) {
+      const across = n.getX(i) * k.x + n.getY(i) * k.y + n.getZ(i) * k.z,
+        steep = Math.sign(across || 1) * Math.max(0.3, Math.abs(across)),
+        t = -(n.getX(i) * comb[0] + n.getY(i) * comb[1] + n.getZ(i) * (comb[2] || 0)) / steep;
+      lays.push(comb[0] + k.x * t, comb[1] + k.y * t, (comb[2] || 0) + k.z * t);
+    }
+    made.setAttribute('lay', new THREE.Float32BufferAttribute(lays, 3));
+  }
+  add(g, made, col, xform(0, 0, z, 0, 0, 0));
 }
 /**
  * An ear that is a cup, not a leaf: rings along its length as for `loft`
@@ -1393,7 +1430,9 @@ function mouthLine(g, samples, rad, col) {
     add(
       g,
       geo,
-      paint(tones[zone], zone === 'tongue' ? 'slime' : 'skin', { size: 0.00072, finish: 0.83 }),
+      // (a tongue is wet flesh; as a jelly it was a mirror for the sky, and an open mouth
+      // was a strip of chrome)
+      paint(tones[zone], 'skin', { size: 0.00072, finish: zone === 'tongue' ? 0.72 : 0.83 }),
     );
   }
   const upper = part(g, 'lip');
