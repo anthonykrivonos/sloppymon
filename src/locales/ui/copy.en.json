@@ -215,7 +215,7 @@
     "money": "MONEY"
   },
   "credits": {
-    "about": "An unofficial, non-commercial $t(names:terms.kanto) fan adventure. The interface, text and sound effects are original implementations. The music is the soundtrack of the original $t(names:terms.gameBoy) game, every song bent a little for parody.",
+    "about": "An unofficial, non-commercial $t(names:terms.kanto) fan adventure. The interface and text are original implementations. The music and the sound effects are those of the original $t(names:terms.gameBoy) game, every song bent a little for parody.",
     "engine": "3D engine",
     "engineCredit": "Three.js authors · MIT",
     "characterGeometry": "Character geometry",

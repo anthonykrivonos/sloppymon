@@ -65,8 +65,23 @@ Nobody can hear a test, so each layer says what it asked for:
   lands; a ball is the toss, the pop, a tink for each rock and the pop again, or the two
   jingles of a catch; a trainer's SloppyMon falls with `SFX_FAINT_FALL` and `SFX_FAINT_THUD`
   and the next one calls; the alarm goes on at 1 of 21 HP and off at the faint, then the
-  player's own calls, the ball pops and the next one calls. Not replayed in a browser: the
-  storage computer, a Center's treatment, an evolution, the Hideout's lift and switch.
+  player's own calls, the ball pops and the next one calls.
+- Replayed the same day in the game itself (`/index.html` on the QA server, sound on and the
+  audio context running, 1298x890; the storage computer and the lift again at 390x844):
+  a trainer's fight opens with the sting, the call of the one met, the pop and the player's
+  own call, a wild one with the call, the pop and the call; a level gained in a fight is
+  `SFX_LEVEL_UP` after the fall and the thud (after nothing for a wild one), the text held;
+  an evolution is `SFX_TINK`, the old call, the scene's song, silence, the new call and
+  `SFX_GET_ITEM_2`; a Center's treatment stops the song, sounds `SFX_HEALING_MACHINE` once
+  for each ball half a second apart, then the healed jingle, and the song returns; the
+  storage computer is `SFX_TURN_ON_PC`, the call of the one moved with no press before it,
+  and `SFX_TURN_OFF_PC`; the switch behind the poster is `SFX_SWITCH` and then
+  `SFX_GO_INSIDE`, each waited for; the Lift Key on the ground is `SFX_GET_ITEM_1` and a
+  fossil `SFX_GET_KEY_ITEM`, the text held; a floor chosen in the Hideout's lift, and the
+  lift of the Silk Road office, are the rattle for 200 frames and then `SFX_SAFARI_ZONE_PA`
+  of the first bank; walking into the cab and out of its door are `SFX_GO_OUTSIDE`. The
+  browser drew one to six frames a second for part of it: a sound that waits its turn then
+  starts up to a frame late, in its place in the order.
 
 ## Auras
 

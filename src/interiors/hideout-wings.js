@@ -156,10 +156,12 @@ export function hideoutWing(n) {
           0.025,
           { m: 'glow' },
         );
+      // A floor chosen at the panel is a ride: the lift rattles and its bell sounds (src/main.js).
       r.stairs(copy('hideoutWings.liftSelect', { floor: title }), x, back + 0.35, to, arrive, {
         reach: 1.35,
         announce: true,
         h: 1.6,
+        lift: true,
       });
     }
     r.use(copy('hideoutWings.liftLeavePrompt'), 0, 2.0, copy('hideoutWings.liftDoorName'), copy('hideoutWings.liftLeaveText'), {

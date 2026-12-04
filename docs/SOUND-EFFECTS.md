@@ -86,7 +86,7 @@ The rules of the original's engine, kept here:
 | `SFX_TURN_OFF_PC` | a short falling blip | `engine/menus/pc.asm LogOff` (waits); `engine/menus/players_pc.asm ExitPlayerPC` (waits); `engine/p~mon/bills_pc.asm ExitBillsPC` (waits) | the storage computer is left (`pc.off`) | was missing, now plays |
 | `SFX_ENTER_PC` | a double beep | `engine/menus/pc.asm PCMainMenu` (waits); `engine/menus/pc.asm OaksPC` (waits); `engine/menus/pc.asm PKMNLeague` (waits); `engine/menus/pc.asm BillsPC` (waits) | nowhere | no such moment in SloppyMon: the computer of a Center opens the storage at once: there is no list of computers to choose from |
 | `SFX_SHRINK` | a long falling whistle | `engine/events/hidden_events/bills_house_pc.asm BillsHousePC` (waits); `engine/movie/oak_speech/oak_speech.asm OakSpeech` | nowhere | no such moment in SloppyMon: the Professor's opening speech and the inventor's machine are not in the game |
-| `SFX_SWITCH` | a click | `engine/events/hidden_events/bills_house_pc.asm BillsHouseInitiatedText` (waits); `engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessText1` (waits); `engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessPlaySfx` (waits); `scripts/GameCorner.asm GameCornerPosterText` (waits) | a switch is thrown (`field.switch`) | was missing, now plays |
+| `SFX_SWITCH` | a click | `engine/events/hidden_events/bills_house_pc.asm BillsHouseInitiatedText` (waits); `engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessText1` (waits); `engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessPlaySfx` (waits); `scripts/GameCorner.asm GameCornerPosterText` (waits) | the switch behind the poster is pressed (`field.switch`) | was missing, now plays |
 | `SFX_HEALING_MACHINE` | one soft chime | `engine/items/item_effects.asm ItemUseItemfinder` (after the sound before it); `engine/overworld/healing_machine.asm AnimateHealingMachine` | once for each ball on the machine of a Center, 30 frames apart | plays correctly |
 | `SFX_TELEPORT_EXIT_1` | a long rising swirl | `engine/overworld/player_animations.asm _LeaveMapAnim` | nowhere | no such moment in SloppyMon: no move or item takes the player out of a place |
 | `SFX_TELEPORT_ENTER_1` | a long falling swirl | `engine/overworld/player_animations.asm EnterMapAnim` | nowhere | no such moment in SloppyMon: no move or item takes the player out of a place |
@@ -100,15 +100,15 @@ The rules of the original's engine, kept here:
 | `SFX_SS_ANNE_HORN` | a deep two-voice horn | `scripts/VermilionDock.asm VermilionDockSSAnneLeavesScript` (after the sound before it); `scripts/VermilionDock.asm VermilionDock_EraseSSAnne` | a ferry sails (`field.horn`) | was wrong, now fixed |
 | `SFX_WITHDRAW_DEPOSIT` | a short whirr | `engine/menus/players_pc.asm PlayerPCDeposit` (waits); `engine/menus/players_pc.asm PlayerPCWithdraw` (waits) | nowhere | no such moment in SloppyMon: items are not stored |
 | `SFX_CUT` | a slash of noise that dies away | `engine/overworld/cut.asm UsedCut`; `engine/overworld/push_boulder.asm DoBoulderDustAnimation` | nowhere | no such moment in SloppyMon: no tree is cut down |
-| `SFX_GO_INSIDE` | a short step of noise | `engine/events/card_key.asm PrintCardKeyText`; `engine/events/hidden_events/cinnabar_gym_quiz.asm CinnabarGymQuizCorrectText` (waits); `engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessText3` (waits); `home/overworld.asm PlayMapChangeSound`; `scripts/CinnabarGym.asm CinnabarGymOpenGateScript` (waits); `scripts/GameCorner.asm GameCornerPosterText` (waits); and 5 more | a door from the open world is gone through (`field.inside`); a locked door or gate opens (`field.unlock`) | was wrong, now fixed |
+| `SFX_GO_INSIDE` | a short step of noise | `engine/events/card_key.asm PrintCardKeyText`; `engine/events/hidden_events/cinnabar_gym_quiz.asm CinnabarGymQuizCorrectText` (waits); `engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessText3` (waits); `home/overworld.asm PlayMapChangeSound`; `scripts/CinnabarGym.asm CinnabarGymOpenGateScript` (waits); `scripts/GameCorner.asm GameCornerPosterText` (waits); and 5 more | a door from the open world is gone through (`field.inside`); the stairway behind the poster opens, after the switch has sounded (`field.unlock`) | was wrong, now fixed |
 | `SFX_SWAP` | a quick double pop | `engine/battle/animations.asm TradeJumpP~ball`; `engine/menus/start_sub_menus.asm SwitchPartyMon_ClearGfx`; `engine/p~mon/learn_move.asm OneTwoAndText` (waits) | a party member is made the leader (`menu.swap`); a move is forgotten ("1, 2 and... Poof!"), the music paused (`battle.forgot`) | was wrong, now fixed |
 | `SFX_59` | a quick double pop, a little shorter | nowhere | nowhere | no such moment in SloppyMon: the original itself never asks for it |
 | `SFX_PURCHASE` | a two-voice "ka-ching" | `engine/events/p~mart.asm DisplayP~martDialogue_` (waits); `engine/items/item_effects.asm ItemUseItemfinder` (after the sound before it); `home/inventory.asm AddAmountSoldToMoney` (waits); `scripts/Daycare.asm DaycareGentlemanText` (after the sound before it); `scripts/Museum1F_2.asm Museum1FPrintScientist1Text` (waits); `scripts/SafariZoneGate_2.asm SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText` (waits) | a purchase at a Mart (`mart.purchase`); the Day Care is paid on collecting (`daycare.pay`) | was wrong, now fixed |
-| `SFX_COLLISION` | a dull bump | `engine/overworld/elevator.asm ShakeElevator`; `home/overworld.asm CollisionCheckOnLand`; `home/overworld.asm CollisionCheckOnWater` | the player walks into something solid (`field.collision`); the Hideout lift travels (the sound is restarted every two frames) (`lift.rattle`) | was wrong, now fixed |
+| `SFX_COLLISION` | a dull bump | `engine/overworld/elevator.asm ShakeElevator`; `home/overworld.asm CollisionCheckOnLand`; `home/overworld.asm CollisionCheckOnWater` | the player walks into something solid (`field.collision`); a lift travels: a floor chosen at the Hideout's panel, the lift of the Silk Road office (the sound is restarted every two frames) (`lift.rattle`) | was wrong, now fixed |
 | `SFX_GO_OUTSIDE` | a longer rush of noise | `home/overworld.asm PlayMapChangeSound` | a building is left, a stair or a ladder is taken, a cave mouth is entered (`field.outside`); a warp pad is stepped on (`field.warp`) | was wrong, now fixed |
 | `SFX_SAVE` | a rising two-voice chime | `engine/debug/set_box_debug_menu.asm DebugForceChangeBox` (waits); `engine/link/cable_club_npc.asm CableClubNPC` (after the sound before it); `engine/menus/save.asm SaveMenu` (waits); `engine/menus/save.asm ChangeBox` (waits) | the journey has been saved from the menu (`menu.save`) | was wrong, now fixed |
 | `SFX_FLUTE` | the flute tune, one voice | `engine/items/item_effects.asm PlayedFluteHadEffectText` | the Sloppy Flute wakes a sleeper | plays correctly |
-| `SFX_SAFARI_ZONE_PA` | a two-note "ding-dong" | `engine/events/hidden_events/safari_game.asm SafariZoneGameOver`; `engine/overworld/elevator.asm ShakeElevator` | the Hideout lift arrives (`lift.arrive`) | was missing, now plays |
+| `SFX_SAFARI_ZONE_PA` | a two-note "ding-dong" | `engine/events/hidden_events/safari_game.asm SafariZoneGameOver`; `engine/overworld/elevator.asm ShakeElevator` | the lift arrives (`lift.arrive`) | was missing, now plays |
 | `SFX_LEVEL_UP` | a triumphant jingle | `engine/battle/experience.asm GrewLevelText` (in a text: it waits); `scripts/ViridianGym.asm ViridianGymGiovanniText` (in a text: it waits) | a level is gained (`battle.level`) | plays correctly |
 | `SFX_BALL_TOSS` | a falling whistle | `engine/battle/animations.asm DoBallTossSpecialEffects` | a ball leaves the hand (`battle.toss`); the Professor's ball leaves his hand in the demonstration (`oak.ball`) | was wrong, now fixed |
 | `SFX_BALL_POOF` | a pop with a puff of noise | `engine/battle/animations.asm DoPoofSpecialEffects` | a ball opens: a send-out, a ball closing on a wild one, a breakout (`battle.poof`); the Professor's ball closes (`oak.poof`) | was missing, now plays |
@@ -210,12 +210,16 @@ Menus, the Mart and the field:
 | `field.fly` | flying to a town from the map | `engine/overworld/player_animations.asm LeaveMapAnim` | was wrong, now fixed (its own three notes) |
 | `field.land` | landing in the town flown to | `engine/overworld/player_animations.asm EnterMapAnim` | was missing, now plays |
 | `field.horn` | a ferry sails | `scripts/VermilionDock.asm VermilionDockSSAnneLeavesScript` | was wrong, now fixed (its own three notes) |
-| `field.switch` | a switch is thrown | `engine/events/hidden_events/vermilion_gym_trash.asm GymTrashScript` | was missing, now plays |
-| `field.unlock` | a locked door or gate opens | `engine/events/card_key.asm PrintCardKeyText` | was missing, now plays |
-| `lift.rattle` | the Hideout lift travels (the sound is restarted every two frames) | `engine/overworld/elevator.asm ShakeElevator` | was wrong, now fixed (its own three rising notes) |
-| `lift.arrive` | the Hideout lift arrives | `engine/overworld/elevator.asm ShakeElevator` | was missing, now plays |
+| `field.switch` | the switch behind the poster is pressed | `scripts/GameCorner.asm GameCornerPosterText` | was missing, now plays |
+| `field.unlock` | the stairway behind the poster opens, after the switch has sounded | `scripts/GameCorner.asm GameCornerPosterText` | was missing, now plays |
+| `lift.rattle` | a lift travels: a floor chosen at the Hideout's panel, the lift of the Silk Road office (the sound is restarted every two frames) | `engine/overworld/elevator.asm ShakeElevator` | was wrong, now fixed (its own three rising notes) |
+| `lift.arrive` | the lift arrives | `engine/overworld/elevator.asm ShakeElevator` | was missing, now plays |
 | `item.found` | an item is picked up or given | `home/text.asm TextCommand_SOUND` | plays correctly |
 | `item.key` | a key item is given | `home/text.asm TextCommand_SOUND` | plays correctly |
+
+In the menus of the storage computer a press makes no sound, as in the original
+(`BIT_NO_MENU_BUTTON_SOUND` in `engine/menus/pc.asm`): the call of the one moved is heard
+alone, and the machine's switching off is not refused by the press that asked for it.
 
 Fights, evolution and the Professor's demonstration:
 
@@ -305,8 +309,11 @@ in the Professor's speech). They would also have added about 190 KB to the bundl
   (the first always begins with the move), and the sound of the blow is at the blow. The
   spacing itself is the original's frame-block counts; the length of a special effect of an
   animation is read from its routine and rounded (`EFFECT_FRAMES` in `tools/sfx-import.js`).
-- The Hideout's lift has no ride to watch here: its rattle (the bump restarted every two
-  frames, a hundred times) and its bell are heard on arrival, with the music silent.
+- A lift has no ride to watch here. When a floor is chosen at the panel of the Hideout's
+  lift, or the lift of the Silk Road office is taken, its rattle (the bump restarted every two
+  frames, a hundred times) and its bell are heard on arrival, with the music silent. Walking
+  into the cab, and leaving it by its door without choosing a floor, are ordinary ways
+  through with the sound of one.
 - The ferries sound the horn of the liner. Travel by the map is the original's flight: the
   flap on leaving and again on landing.
 - A spinner tile sounds once, as the ride begins.

@@ -336,6 +336,10 @@ Menus, the Mart and the field:
 | --- | --- | --- | --- |
 ${momentRows((m) => !/^(battle|cry|evolve|oak)\./.test(m.moment))}
 
+In the menus of the storage computer a press makes no sound, as in the original
+(\`BIT_NO_MENU_BUTTON_SOUND\` in \`engine/menus/pc.asm\`): the call of the one moved is heard
+alone, and the machine's switching off is not refused by the press that asked for it.
+
 Fights, evolution and the Professor's demonstration:
 
 | Moment | In SloppyMon | The original's code | Status |
@@ -392,8 +396,11 @@ in the Professor's speech). They would also have added about 190 KB to the bundl
   (the first always begins with the move), and the sound of the blow is at the blow. The
   spacing itself is the original's frame-block counts; the length of a special effect of an
   animation is read from its routine and rounded (\`EFFECT_FRAMES\` in \`tools/sfx-import.js\`).
-- The Hideout's lift has no ride to watch here: its rattle (the bump restarted every two
-  frames, a hundred times) and its bell are heard on arrival, with the music silent.
+- A lift has no ride to watch here. When a floor is chosen at the panel of the Hideout's
+  lift, or the lift of the Silk Road office is taken, its rattle (the bump restarted every two
+  frames, a hundred times) and its bell are heard on arrival, with the music silent. Walking
+  into the cab, and leaving it by its door without choosing a floor, are ordinary ways
+  through with the sound of one.
 - The ferries sound the horn of the liner. Travel by the map is the original's flight: the
   flap on leaving and again on landing.
 - A spinner tile sounds once, as the ride begins.

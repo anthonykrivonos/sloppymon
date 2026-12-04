@@ -119,6 +119,34 @@ test('a sound that is waited for holds the text; one asked for "after" starts wh
   expect(fx.holding()).toBe(false);
   expect(fx.playing('SFX_PRESS_AB')).toBe(true);
   expect(fx.playing('SFX_COLLISION')).toBe(false);
+  // A waited sound that itself waits its turn holds the text from the moment it is asked for,
+  // also behind a sound nobody waits for (the fall before the thud of a faint).
+  run(1);
+  fx.play('SFX_FAINT_FALL', { bank: 2, pitch: 0, tempo: 0 });
+  fx.play('SFX_FAINT_THUD', { bank: 2, after: true, wait: true });
+  for (let i = 0; i < 20; i++) {
+    expect(fx.holding(), `frame ${i}`).toBe(true);
+    run(frames(1));
+  }
+  expect(fx.recent.at(-1).id).toBe('SFX_FAINT_THUD');
+  expect(fx.holding()).toBe(true);
+  // Sounds that wait their turn keep their order when frames are slow: a second one asked for
+  // after the first has ended, but before a frame has started the one in between, goes behind it.
+  run(1);
+  const { fx: slow, ctx } = stage();
+  slow.play('SFX_TRAINER_APPEARED', { bank: 2, pitch: 0, tempo: 0x80, wait: true });
+  slow.cry(50, { bank: 2, after: true, wait: true });
+  ctx.advance(1); // no frame in a whole second
+  slow.play('SFX_BALL_POOF', { bank: 2, after: true });
+  slow.cry(7, { bank: 2, after: true, wait: true });
+  expect(slow.recent.map((e) => e.id)).toEqual(['SFX_TRAINER_APPEARED']);
+  for (let i = 0; i < 8; i++) {
+    slow.tick();
+    ctx.advance(1);
+  }
+  expect(slow.recent.map((e) => e.id)).toEqual(['SFX_TRAINER_APPEARED', 'SFX_CRY_0B', 'SFX_BALL_POOF', 'SFX_CRY_1D']);
+  run(1);
+  expect(fx.holding()).toBe(false);
 });
 
 test('the bank of the playing song decides what a request plays; the jingles stay with the music player', () => {

@@ -145,7 +145,7 @@ export class EffectPlayer {
   holding(now = this.clock()) {
     if (this.alarmOn) return false;
     const music = this.sound.music;
-    return now < this.holdUntil || this.pending.some((p) => p.wait) || !!(music && (music.event || music.queue?.length));
+    return now < this.holdUntil || this.pending.some((p) => p.options.wait) || !!(music && (music.event || music.queue?.length));
   }
   /**
    * Ask for an effect by the ID the game's code uses at this moment. Options:
@@ -159,7 +159,8 @@ export class EffectPlayer {
    */
   play(id, options = {}) {
     const now = this.clock();
-    if (options.after && this.busy(now)) {
+    // (behind whatever already waits its turn, also when a slow frame has not started it yet)
+    if (options.after && (this.pending.length || this.busy(now))) {
       this.pending.push({ id, options: { ...options, after: false } });
       if (options.wait) this.holdUntil = Math.max(this.holdUntil, now + 0.05);
       return { ok: true, seconds: 0, deferred: true };

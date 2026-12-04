@@ -6,11 +6,14 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { CRY_MOMENTS, MOMENTS } from '../src/sound/moments.js';
 import { fightSounds } from '../src/sound/fight.js';
 import { FieldSound } from '../src/sound.js';
-import { EFFECT_IDS, animationSounds, ANIMATIONS } from '../src/music/yellow/effects.js';
+import { EFFECT_IDS, animationSounds, ANIMATIONS, resolve } from '../src/music/yellow/effects.js';
 import { MOVE_SCORES, moveTiming } from '../src/moves/scores.js';
 import { BALL, ballLands, impact, moveStarts } from '../src/turn.js';
 import { recordFor } from '../src/ui/register.js';
 import { FakeAudioContext } from './fixtures/music-fake-audio.js';
+import { interiorFor } from '../src/interiors.js';
+import { bindHideout } from '../src/hideout.js';
+import { buildings } from '../src/atlas.js';
 
 const root = new URL('../', import.meta.url),
   read = (file) => readFileSync(new URL(file, root), 'utf8');
@@ -120,6 +123,83 @@ test('menus: moving the cursor is silent; a choice and going back are the same p
   expect(ctx.started.length).toBeGreaterThan(0);
   expect(() => sound.play('no.such')).toThrow();
   expect(() => sound.cry(25, 'no.such')).toThrow();
+});
+
+test('the storage computer: no press in its menus, so a call is heard alone and its switching off is not refused', () => {
+  const { sound, run, ids } = soundStage();
+  sound.play('pc.on');
+  run(1.3);
+  // Somebody is put into storage: the press of the choice is silent, the call is not.
+  expect(sound.menu('confirm', true)).toBeNull();
+  sound.cry(recordFor('Rattata'), 'cry.deposit');
+  run(0.6);
+  // Leaving: the press would hold the channel the machine's sound needs (a higher number is refused).
+  expect(sound.menu('back', true)).toBeNull();
+  expect(sound.play('pc.off').ok).toBe(true);
+  expect(ids()).toEqual(['SFX_TURN_ON_PC', 'SFX_CRY_22', 'SFX_TURN_OFF_PC']);
+  expect(sound.effects.recent.some((e) => e.refused)).toBe(false);
+  // Outside the computer the same press sounds, and the machine's sound right after it is refused.
+  run(0.6);
+  sound.menu('back');
+  expect(sound.play('pc.off').ok).toBe(false);
+  // The game tells the menus when the computer is on (src/main.js).
+  expect(read('src/main.js')).toMatch(/sound\.menu\(payload, pcOpen\b/);
+});
+
+test('a lift rattles when a floor is chosen, not when the player walks into the cab or out of its door', () => {
+  const corner = buildings.find((b) => b.id === 'game-corner'),
+    floors = (id, n) => interiorFor(buildings.find((b) => b.id === id), n).spots.filter((s) => s.action === 'floor');
+  // The cab is the Hideout's seventh room: each of its three panels is a ride.
+  expect(floors('game-corner', 7).map((s) => [s.floor, !!s.lift])).toEqual([[2, true], [3, true], [6, true]]);
+  // The ways into the cab, and every stair of the Hideout, are not.
+  for (let n = 1; n <= 6; n++) for (const s of floors('game-corner', n)) expect(!!s.lift, `floor ${n} to ${s.floor}`).toBe(false);
+  // Its door sets the player down where they came from: the lift has not moved.
+  let dest;
+  const g = { flags: { liftKey: true }, beaten: [] };
+  bindHideout({ building: { ...corner }, game: () => g, field: () => ({ hideoutLiftFrom: 3 }), where: () => [corner.id, 7], floorTo: (s) => (dest = s), dialog() {} }).act('spot', { action: 'lift-back' });
+  expect(dest.floor).toBe(3);
+  expect(!!dest.lift).toBe(false);
+  // The Silk Road office has one lift that is used: from the president's floor down to the lobby.
+  const silph = buildings.find((b) => b.id === 'silph'),
+    rides = [];
+  for (let n = 1; n <= 12; n++) {
+    let room;
+    try {
+      room = interiorFor(silph, n);
+    } catch {
+      break;
+    }
+    if (!room) break;
+    for (const s of room.spots.filter((s) => s.action === 'floor' && s.lift)) rides.push(s.floor);
+  }
+  expect(rides).toEqual([1]);
+  // Both lifts are under a song of the third bank, where the bell's number is another sound:
+  // the original names the first bank for the rattle and the bell, and so does the game.
+  expect(MOMENTS['lift.rattle']).toEqual({ id: 'SFX_COLLISION', force: true, bank: 1 });
+  expect(MOMENTS['lift.arrive']).toEqual({ id: 'SFX_SAFARI_ZONE_PA', force: true, wait: true, bank: 1 });
+  {
+    const { sound, run } = soundStage();
+    sound.music.select('MUSIC_DUNGEON1');
+    run(0.2);
+    expect(sound.effects.bank).toBe(3);
+    sound.play('lift.rattle', { repeat: { every: 2, count: 100 }, quiet: true });
+    sound.play('lift.arrive', { after: true, quiet: true });
+    run(3.6);
+    const heard = sound.effects.recent.map((e) => [e.id, e.plays, e.bank, e.refused]);
+    expect(heard).toEqual([['SFX_COLLISION', undefined, 1, undefined], ['SFX_SAFARI_ZONE_PA', undefined, 1, undefined]]);
+  }
+  // The game plays the ride for such a spot and the ordinary way through for any other.
+  expect(read('src/main.js')).toMatch(/if \(spot\.lift\) \{[^}]*sound\.play\('lift\.rattle', \{ repeat: \{ every: 2, count: 100 \}, quiet: true \}\);\s*sound\.play\('lift\.arrive', \{ after: true, quiet: true \}\);\s*\} else sound\.play\('field\.outside'\);/);
+});
+
+test('under a song of the first or the third bank every moment is its own effect, never the number of another', () => {
+  for (const [key, m] of Object.entries(MOMENTS))
+    for (const bank of m.bank ? [m.bank] : [1, 3]) {
+      const hit = resolve(m.id, bank);
+      // (a move learned in a fight is the level-up jingle: the original's own wrong bank)
+      if (key === 'battle.learned') expect(hit.key).toBe('SFX_LEVEL_UP');
+      else expect([m.id, `${m.id}@3`], `${key} in bank ${bank}`).toContain(hit?.key);
+    }
 });
 
 test('a call is the species own, asked for by its register entry; an unknown one is nothing', () => {

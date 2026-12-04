@@ -212,9 +212,10 @@ export class FieldSound {
     return this.effects.cry(dex, { ...m, ...more, why: `${moment}:${dex}` });
   }
   // What the menus ask for. Moving the cursor is silent, as in the original; choosing and
-  // going back are the same press.
-  menu(kind) {
-    if (kind === 'confirm' || kind === 'back') return this.play('menu.press');
+  // going back are the same press. `computer` is true in the menus of the storage computer:
+  // the original turns the press off there, so that only the machine and the calls are heard.
+  menu(kind, computer = false) {
+    if (kind === 'confirm' || kind === 'back') return computer ? null : this.play('menu.press');
     if (kind === 'start') return this.play('menu.start');
     if (kind === 'next') return this.play('text.next');
     return null;

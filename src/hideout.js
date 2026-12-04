@@ -116,7 +116,8 @@ export function bindHideout({
         const from = f.hideoutLiftFrom,
           stop = Object.hasOwn(liftStops, from) && (from !== 6 || g.flags.liftKey) ? from : 2;
         const [x, z] = liftStops[stop];
-        floorTo({ floor: stop, arrive: { x, z }, announce: true, lift: true });
+        // The door of the cab: the lift has not moved, so this is an ordinary way out.
+        floorTo({ floor: stop, arrive: { x, z }, announce: true });
       } else if (v.action === 'floor') {
         if (n === 7 && !g.flags.liftKey)
           say(copy('hideout.liftPanelSpeaker'), copy('hideout.liftNeedsKey'));

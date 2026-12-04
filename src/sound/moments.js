@@ -32,8 +32,10 @@ export const MOMENTS = Object.freeze({
   'field.horn': m('SFX_SS_ANNE_HORN', { after: true }),
   'field.switch': m('SFX_SWITCH', { after: true, wait: true }),
   'field.unlock': m('SFX_GO_INSIDE'),
-  'lift.rattle': m('SFX_COLLISION', { force: true }),
-  'lift.arrive': m('SFX_SAFARI_ZONE_PA', { force: true, wait: true }),
+  // (the original names the first bank for both: a lift is under a song of the third, where
+  // the bell's number is another sound)
+  'lift.rattle': m('SFX_COLLISION', { force: true, bank: 1 }),
+  'lift.arrive': m('SFX_SAFARI_ZONE_PA', { force: true, wait: true, bank: 1 }),
   'item.found': m('SFX_GET_ITEM_1', { wait: true }),
   'item.key': m('SFX_GET_KEY_ITEM', { wait: true }),
   'battle.trainer': m('SFX_TRAINER_APPEARED', { pitch: 0, tempo: 0x80, wait: true, bank: 2 }),

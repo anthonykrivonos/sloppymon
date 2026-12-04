@@ -17,10 +17,10 @@ field.arrow	SFX_ARROW_TILES	a spinner tile of the Hideout takes the player	scrip
 field.fly	SFX_FLY	flying to a town from the map	engine/overworld/player_animations.asm LeaveMapAnim	wrong: its own three notes
 field.land	SFX_FLY	landing in the town flown to	engine/overworld/player_animations.asm EnterMapAnim	missing
 field.horn	SFX_SS_ANNE_HORN	a ferry sails	scripts/VermilionDock.asm VermilionDockSSAnneLeavesScript	wrong: its own three notes
-field.switch	SFX_SWITCH	a switch is thrown	engine/events/hidden_events/vermilion_gym_trash.asm GymTrashScript	missing
-field.unlock	SFX_GO_INSIDE	a locked door or gate opens	engine/events/card_key.asm PrintCardKeyText	missing
-lift.rattle	SFX_COLLISION	the Hideout lift travels (the sound is restarted every two frames)	engine/overworld/elevator.asm ShakeElevator	wrong: its own three rising notes
-lift.arrive	SFX_SAFARI_ZONE_PA	the Hideout lift arrives	engine/overworld/elevator.asm ShakeElevator	missing
+field.switch	SFX_SWITCH	the switch behind the poster is pressed	scripts/GameCorner.asm GameCornerPosterText	missing
+field.unlock	SFX_GO_INSIDE	the stairway behind the poster opens, after the switch has sounded	scripts/GameCorner.asm GameCornerPosterText	missing
+lift.rattle	SFX_COLLISION	a lift travels: a floor chosen at the Hideout's panel, the lift of the Silk Road office (the sound is restarted every two frames)	engine/overworld/elevator.asm ShakeElevator	wrong: its own three rising notes
+lift.arrive	SFX_SAFARI_ZONE_PA	the lift arrives	engine/overworld/elevator.asm ShakeElevator	missing
 item.found	SFX_GET_ITEM_1	an item is picked up or given	home/text.asm TextCommand_SOUND	right
 item.key	SFX_GET_KEY_ITEM	a key item is given	home/text.asm TextCommand_SOUND	right
 battle.trainer	SFX_TRAINER_APPEARED	a trainer battle begins	engine/battle/common_text.asm PrintBeginningBattleText	wrong: its own three-note sting, for wild fights too

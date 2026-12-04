@@ -318,7 +318,7 @@ function office() {
   Object.assign(r.cast.at(-1),{castPerson:'james',castOnly:true});
   // the way in is the warp tile from the laboratory; the lift goes down to the lobby
   r.stairs(copy('silph.officeWarpStepPrompt'), -5.9, 0.7, 3, [4.9, 0.7], { reach: 1.1, h: 1.0 });
-  r.stairs(copy('silph.officeLiftDownPrompt'), -5.75, north, 1, [-2.9, -3.4], { reach: 1.9, h: 2.9 });
+  r.stairs(copy('silph.officeLiftDownPrompt'), -5.75, north, 1, [-2.9, -3.4], { reach: 1.9, h: 2.9, lift: true });
   r.use(
     copy('silph.officeDeadTilePrompt'),
     5.9,

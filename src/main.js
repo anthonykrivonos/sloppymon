@@ -535,7 +535,9 @@ function changeFloor(spot) {
   onPad = true;
   setPrompt(null);
   if (spot.lift) {
-    // The Hideout's lift: it rattles for as long as the original's does, then its bell.
+    // A lift's ride (a floor chosen at the Hideout's panel, the lift of the Silk Road office): it
+    // rattles for as long as the original's does, then its bell. Walking into a cab or out of
+    // its door is an ordinary way through.
     sound.play('lift.rattle', { repeat: { every: 2, count: 100 }, quiet: true });
     sound.play('lift.arrive', { after: true, quiet: true });
   } else sound.play('field.outside');
@@ -1267,7 +1269,7 @@ function dispatch(action, payload) {
   if (interrupted) return;
   if (action === 'menu-sound') {
     if (!mute && sound.ctx?.state !== 'running') sound.unlock();
-    sound.menu(payload);
+    sound.menu(payload, pcOpen && currentModal === 'party' && ui.isModal());
     return;
   }
   // The counter owns the screen until its treatment has been played. Its choices arrive from
