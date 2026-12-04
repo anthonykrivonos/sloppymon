@@ -1114,7 +1114,8 @@ function haircut(h, style, hair, r, role) {
         stroke = [];
       for (let j = 0; j <= 9; j++) {
         const u = j / 9,
-          t = mix(a0, 0.004, u),
+          // (it ends in the hair, a little short of the hairline, which is the scalp's own)
+          t = mix(a0, 0.075, u),
           v = comb(a + 0.025 * Math.sin(PI * u + i), t, 0.008 + 0.01 * Math.sin(PI * u)),
           k = smooth((u - 0.81) / 0.19);
         // The end of a lock lies down on the skin it grows from. (It stood off the head by
@@ -1123,8 +1124,9 @@ function haircut(h, style, hair, r, role) {
         v[1] -= k * tail * 0.7;
         v[2] += k * 0.01 * Math.cos(a);
         const thick =
-          (hat ? 0.011 : loose ? 0.014 : 0.013) * (0.48 + 0.63 * Math.sin(PI * u)) * (1 - 0.75 * k);
-        stroke.push([...v, j === 9 ? 0.001 : thick, j === 9 ? 0.0007 : thick * 0.58]);
+          (hat ? 0.011 : loose ? 0.014 : 0.013) * (0.48 + 0.63 * Math.sin(PI * u)) * (1 - 0.4 * k);
+        // (a lock ends in many hairs together, not in one needle)
+        stroke.push([...v, j === 9 ? thick * 0.5 : thick, j === 9 ? thick * 0.2 : thick * 0.58]);
       }
       book.stroke(f, stroke, strand(i), 5);
     }
@@ -1145,7 +1147,7 @@ function haircut(h, style, hair, r, role) {
                   : hat
                     ? 0.22
                     : style === 'prof'
-                      ? 0.095
+                      ? 0.05
                       : 0.21) *
             (0.72 + 0.48 * r0),
           pts = [];
@@ -1155,7 +1157,8 @@ function haircut(h, style, hair, r, role) {
             p = comb(a, mix(0.73, 0.005, t), 0.02 + 0.034 * Math.sin(PI * t)),
             k = smooth((t - 0.67) / 0.33);
           p[1] -= drop * k;
-          p[2] += (0.045 + 0.028 * r0) * k * Math.max(0, Math.cos(a));
+          // (a lock that falls on a brow lies on it: stood off by its own width it was a tusk)
+          p[2] += (0.014 + 0.012 * r0) * k * Math.max(0, Math.cos(a));
           p[0] += (hat ? -0.032 : 0.048) * k;
           // A forelock is a flat lock that lies on the brow and ends in a soft, blunt
           // edge of many hairs: not a quill drawn out to one point.
@@ -1624,7 +1627,8 @@ function portrait(head, key, hr, skin, hair, female, kid) {
           ff = smooth((z - 0.04) / 0.42),
           blush =
             ff * (0.24 * G2(a - 0.6, y + 0.24, 0.25, 0.177) + 0.24 * G2(x, y - noseY, 0.21, 0.11));
-        const jawShadow = (!kid && !female ? 0.073 : 0.024) * G2(x, y + 0.69, 0.61, 0.19) * ff,
+        // (a shaven jaw is a little cooler than a cheek; at three times this it was a smear of ash)
+        const jawShadow = (!kid && !female ? 0.026 : 0.012) * G2(x, y + 0.69, 0.61, 0.19) * ff,
           temple = age * 0.065 * G2(a - 0.72, y - 0.22, 0.24, 0.21) * ff;
         let tint = dye(
             dye(dye(base, flush, blush), pigment('#827c77'), jawShadow),
@@ -1775,7 +1779,10 @@ function portrait(head, key, hr, skin, hair, female, kid) {
     for (const s of sides) {
       const ex = cx * s,
         ey = cy + (key === 'blue' ? s * 0.014 : 0),
-        w = (kid ? 0.178 : 0.167) * (key === 'brock' ? 1.02 : 1),
+        // (an eye a fifth of the face across, as eyes are: at a sixth these were buttons)
+        w = (kid ? 0.208 : 0.198) * (key === 'brock' ? 1.02 : 1),
+        // the lids part in proportion to the eye they cover
+        open = (opening * w) / 0.167,
         rz = 0.098,
         ry = (w * hr[0]) / hr[1],
         cz = front(ex, ey) + 0.06 - rz,
@@ -1805,7 +1812,7 @@ function portrait(head, key, hr, skin, hair, female, kid) {
           const t = u * 2 - 1,
             a = Math.max(0, 1 - t * t) ** 0.66,
             x = ex + w * t,
-            y = ey + 0.012 * s * t + mix(-0.04, 0.058, v) * opening * a * (1 - 0.13 * s * t),
+            y = ey + 0.012 * s * t + mix(-0.04, 0.058, v) * open * a * (1 - 0.13 * s * t),
             dx = (x - ex) / w,
             dy = (y - ey - 0.007) / ry,
             r = Math.hypot(dx, dy);
@@ -1824,7 +1831,7 @@ function portrait(head, key, hr, skin, hair, female, kid) {
               arc = Math.max(0, 1 - t * t) ** 0.66,
               x = ex + t * w,
               corner = ey + 0.012 * s * t,
-              ap = (upper ? 0.054 : -0.037) * opening * arc * (1 - 0.13 * s * t),
+              ap = (upper ? 0.054 : -0.037) * open * arc * (1 - 0.13 * s * t),
               lineY = corner + ap,
               edgeY = corner + (upper ? 0.178 : -0.155) * arc,
               y = mix(lineY, edgeY, v),

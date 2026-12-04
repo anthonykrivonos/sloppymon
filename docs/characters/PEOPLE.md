@@ -19,13 +19,18 @@ This pass fixed what was wrong with all of them at once; none has had a face of 
 - **One complexion.** Neck, shoulders, arms and hands are the pigment the face is. They were a
   paler, pinker swatch, and a head sat on a body of another colour.
 - **Hair.** A lock thins to its end and so does the loose fibre over it: a hairline is no longer
-  a comb of quills (every shell layer drew each thin tip again beside itself). Ends lie down on
-  the skin; a forelock ends in a soft edge.
+  a comb of quills (every shell layer drew each thin tip again beside itself). A lock ends in the
+  hair, a little short of the hairline, in many hairs together and not in one needle; a forelock
+  lies on the brow (stood off by its own width it was a tusk) and ends in a soft edge.
+- **Eyes** are a fifth of the face across, with lids that part in proportion; at a sixth they
+  were buttons. A shaven jaw is a little cooler than a cheek, not a smear of ash.
 - **Hands.** A flat back with a knuckle over each finger, squared where the fingers leave it;
   fingers of three bent bones with room between them; a rounded thumb.
 - **Leather.** Pebbled grain with a few soft creases, not creases all over.
 - **Shadows on a face.** At portrait distance the sun's shadow keeps its lift off the surface
-  and its close-packed filter (`light.js`, `shadows.js`): a lit cheek was a patchwork of squares.
+  and its close-packed filter, a face that fills the picture gets a map drawn for a face, and a
+  head and its hair cast with a finer stand-in (`light.js`, `shadows.js`, `actor-shadows.js`): a
+  lit cheek was a patchwork of squares. Skin past a shadow's edge is tinged warm, not orange.
 
 ## What still looks artificial
 
