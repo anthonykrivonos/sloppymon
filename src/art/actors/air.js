@@ -58,6 +58,7 @@ import {
   aim,
   rounded,
   aside,
+  paint,
 } from './kit.js';
 function bill(g, o, l, w, h, c, low = c, open = 0) {
   const [x, y, z] = o;
@@ -136,7 +137,9 @@ function bird(g, n) {
     B = [0, 0.38, -0.03],
     br = [0.2 * q, 0.25 * q, 0.22 * q];
   ell(g, ...B, ...br, c, 0, 0, 0, 2);
-  patch(g, B, br, 0, -0.06, 1.1, 1.25, cr);
+  // Breast feathers lie downwards, each over the next. Combed towards the tail like the back's
+  // they stood on end facing the eye, and the breast was a starburst.
+  patch(g, B, br, 0, -0.06, 1.1, 1.25, paint(cr, 'feathers', { size: 0.021, finish: 0.44, flow: [0, -1, 0.12] }));
   const h = joint(g, 'head', 0, 0.69 * q, 0.07),
     r = [0.165, 0.15, 0.16];
   ell(h, ...O, ...r, c, 0, 0, 0, 2);

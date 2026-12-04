@@ -59,6 +59,8 @@ import {
   aim,
   rounded,
   aside,
+  paint,
+  toned,
 } from './kit.js';
 function flower(g, x, y, z, rad, c, light, mottled = false) {
   const p = frame(g, x, y, z);
@@ -137,7 +139,21 @@ function bulb(g, n) {
     y * (1 - 0.07 * Math.exp(-((z - 0.05) ** 2) / 0.2)) + 0.05 * Math.abs(x) * Math.max(y, 0),
     z + 0.045 * Math.max(y, 0),
   ];
-  sculpt(g, 'bulb host trunk', br.shape, ...B, ...br, c, 0, 0, 0, 38);
+  // A toad's hide: the belly and throat are paler than the back, and no two hand's breadths
+  // of it are quite the same green. (The dark patches stay crisp pieces: the mesh is too
+  // coarse to carry their edges as pigment, and they came out as bruises.)
+  const hide = (col) => paint(col, 'skin', { size: 0.0024, finish: 0.7 }),
+    mottle = (x, y, z) =>
+      1 +
+      0.05 * Math.sin(9 * x + 4 * y) * Math.sin(7 * z - 5 * y) +
+      0.03 * Math.sin(23 * x - 17 * z + 11 * y),
+    skinOf = (under) =>
+      toned(hide(c), (x, y, z) => {
+        const pale = under(x, y, z),
+          k = mottle(x, y, z) * (1 - 0.12 * Math.max(0, y));
+        return [k * (1 + 0.55 * pale), k * (1 + 0.2 * pale), k * (1 + 0.16 * pale)];
+      });
+  sculpt(g, 'bulb host trunk', br.shape, ...B, ...br, skinOf((x, y) => 0.6 * ease((-0.2 - y) / 0.5)), 0, 0, 0, 44);
   for (const s of sides)
     for (const [lon, lat, w, hh] of [
       [1.25, 0.36, 0.2, 0.17],
@@ -188,7 +204,19 @@ function bulb(g, n) {
       cheek = Math.exp(-((y + 0.21) ** 2) / 0.17);
     return [x * (1 + 0.065 * cheek), y + 0.049 * brow, z + 0.13 * ease(z) * cheek + 0.04 * brow];
   };
-  sculpt(h, 'bulb host skull', r.shape, ...O, ...r, c, 0, 0, 0, 40);
+  sculpt(
+    h,
+    'bulb host skull',
+    r.shape,
+    ...O,
+    ...r,
+    // the throat and the lower lip
+    skinOf((x, y, z) => 0.55 * ease((-0.28 - y) / 0.45) * ease((z + 0.2) / 0.6)),
+    0,
+    0,
+    0,
+    44,
+  );
   patch(h, O, r, 0, 1.02, 0.2, 0.15, spot, 0, (t) => 0.92 + 0.14 * Math.cos(3 * t));
   for (const s of sides) {
     patch(h, O, r, s * 1.45, 0.5, 0.17, 0.15, spot, s * 0.5, (t) => 0.92 + 0.14 * Math.cos(3 * t));

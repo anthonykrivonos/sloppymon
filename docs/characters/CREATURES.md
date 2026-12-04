@@ -21,12 +21,17 @@ IDs in brackets; `bun tools/character-review.js <id>` draws each sheet again.
 - **Every coat of fur** (Mansplain, Ratatooey, the Nidos, Raunchu): locks and partings, and shell
   layers that do not end on one line (see [PIKACHU.md](PIKACHU.md)).
 - **Raunchu** shares Ickachu's builder: its nose, face comb and coat, and a bolt that is a limb.
-- **Pudgey, Geohomie, Bulbasore, Chadmander, Squirts**: nothing of their own yet. Their sheets
-  show them as they are, in the sun.
+- **Pudgey.** Breast feathers lie downwards, each over the next; combed towards the tail like
+  the back's they stood on end facing the eye, and the breast was a starburst.
+- **Bulbasore.** A toad's hide: pebbled, mottled, paler on the belly and the throat. Its dark
+  patches stay crisp pieces (the mesh is too coarse to carry their edges as pigment).
+- **Every hide, pelt and plumage** varies a little more over the body, and where it is deeper it
+  is warmer (`pigments.js`). **Every open mouth** is the dark of a mouth with the tongue low in
+  it, not a strip of chrome (`organs.js`).
+- **Geohomie, Chadmander, Squirts**: nothing of their own yet beyond those two.
 
 ## What still looks artificial
 
 All of them are collectible figures of very good quality, not animals: balls and tubes joined
 without muscle or bone under them, even saturated colour, eyes that are domes with a painted
-ring. Pudgey's breast feathers radiate from one point. The caterpillars are a row of balls.
-None of these has had a pass of its own for form.
+ring. The caterpillars are a row of balls. None of these has had a pass of its own for form.
