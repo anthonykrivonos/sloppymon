@@ -1228,3 +1228,53 @@ test('the partner: cupped ears with a bare pinna, a tail of one closed pelt, a f
     expect(flow.getX(out)).toBeGreaterThan(0.5);
   }
 });
+test('the partner close up: guard hairs over the shells, a cheek with an edge, lashes that shut with the lid', () => {
+  const g = makeCreature('Pikachu'),
+    head = g.getObjectByName('head paint'),
+    geo = head.geometry;
+  // the red of a cheek is pigment in the same pelt; what it adds is kept apart, so the
+  // picture can draw its edge as fine as a hair wherever the mesh put it
+  const { dye, color, surf } = geo.attributes;
+  expect(dye.itemSize).toBe(4);
+  let edge = 0,
+    whole = 0;
+  for (let i = 0; i < dye.count; i++) {
+    const share = dye.getW(i);
+    if (share > 0.02 && share < 0.98) edge++;
+    if (share >= 0.98) {
+      whole++;
+      expect(color.getX(i)).toBeGreaterThan(2 * color.getY(i)); // red
+      expect(surf.getX(i)).toBe(SURF.fur);
+    }
+  }
+  expect(edge).toBeGreaterThan(30);
+  expect(whole).toBeGreaterThan(30);
+  // strands: one more coat on the head, drawn by the shells' own child and never measured
+  const shells = head.children.find((o) => o.userData.actorCoat),
+    strands = shells.children.find((o) => o.name === 'Surface strands');
+  expect(strands.userData.actorCoat).toBe(true);
+  expect(strands.geometry.userData.strands).toBeGreaterThan(4000);
+  expect(strands.count).toBe(0); // none until a camera is near enough for a hair to show
+  expect(strands.boundingBox.isEmpty()).toBe(true);
+  const roots = strands.geometry.attributes.sfRoot,
+    eyes = [];
+  for (let i = 0; i < surf.count; i++)
+    if (surf.getX(i) === SURF.eye) eyes.push(new THREE.Vector3().fromBufferAttribute(geo.attributes.position, i));
+  const centre = (s) =>
+      eyes.filter((e) => e.x * s > 0).reduce((a, e, _, all) => a.addScaledVector(e, 1 / all.length), new THREE.Vector3()),
+    spots = [centre(-1), centre(1)],
+    at = new THREE.Vector3();
+  // none is rooted in the skin under a globe
+  for (let i = 0; i < roots.count; i++) {
+    at.fromBufferAttribute(roots, i);
+    for (const c of spots) expect(at.distanceTo(c)).toBeGreaterThan(0.03);
+  }
+  // lashes ride the upper lid: they move by what its edge moves
+  const lid = geo.morphAttributes.position[head.morphTargetDictionary.lid];
+  let lashes = 0;
+  for (let i = 0; i < surf.count; i++)
+    if (surf.getX(i) === SURF.hair && color.getX(i) < 0.03 && Math.abs(lid.getY(i)) > 0.01) lashes++;
+  expect(lashes).toBeGreaterThanOrEqual(2 * 34 * 3);
+  // a phone and the smaller meshes grow no strands
+  expect(makeCreature('Pikachu', { detail: 0.35 }).getObjectByName('head paint').children).toHaveLength(0);
+});

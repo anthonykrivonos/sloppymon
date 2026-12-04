@@ -11,6 +11,12 @@ import { Finish } from '../src/finish.js';
 import { performer } from '../src/cast/performer.js';
 import { storyCard } from '../src/cast/identity.js';
 
+// A shader that does not compile says so on the console: the review reports it.
+const say = console.error.bind(console);
+console.error = (...a) => {
+  say(...a);
+  fetch('/log', { method: 'POST', body: a.map(String).join(' ').slice(0, 2400) });
+};
 let stage = null;
 function open(low) {
   if (stage?.low === low) return stage;

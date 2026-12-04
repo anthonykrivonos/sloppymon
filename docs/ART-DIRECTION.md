@@ -93,7 +93,11 @@ coat(mesh, 16); // shells of fur, hair or feathers over a mesh; null when it has
 `warmSurfaces(renderer)` generates the shared texture data once and uploads it for that WebGL
 context. `setSurfaceQuality({ low, reducedMotion })` controls the optional coat layers without
 changing the base surface. The renderer thins layers with distance and screen size, up to the
-remaining triangle and draw budgets for the scene.
+remaining triangle and draw budgets for the scene. A coat of eight layers or more over fur also
+grows guard hairs, single strands that stand past the shells and cross each other, drawn only
+while a pile is several pixels on the screen (`STRAND_PIXELS`) and within an allowance of their
+own (`STRAND_TRIANGLES`, or a scene's `coatBudget.strandTriangles`). Two pigments in one pelt
+can have an edge finer than the mesh: `marking(base, pigment, mask, { crisp: true })`.
 
 ## What counts as a visual pass
 
@@ -132,6 +136,6 @@ there with room to spare, so a whole frame stays under 11 ms.
 - A field view: up to 900,000 triangles and 320 draw calls.
 - A battle: up to 1,200,000 triangles (fur shells included) and 200 draw calls.
 - A room: up to 300,000 triangles and 120 draw calls with its company.
-- Small screens and software rendering use the low path (`World.low`): no fur shells; the base
+- Small screens and software rendering use the low path (`World.low`): no fur shells or strands; the base
   material still draws the fur, feathers or hair. That is a detail budget. There is no
   reduced-motion setting (`REQUIRED-BEATS.md`): nothing else takes shells or motion away.

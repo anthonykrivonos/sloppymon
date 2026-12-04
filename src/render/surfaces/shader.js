@@ -13,6 +13,9 @@ const vary = /* glsl */ `
  varying vec4 sfData;  // feature length, finish, solidity, depth in the coat
  varying vec3 sfFacing, sfFlow, sfViewFlow;
  flat varying int sfKind;
+ #ifdef SF_DYE
+ varying vec4 sfDye; // what a second pigment adds here, and its share (see marking in the actor kit)
+ #endif
 `;
 const vertex = /* glsl */ `
  sfKind=int(floor(surf.x+0.5));
@@ -21,7 +24,12 @@ const vertex = /* glsl */ `
    sfModel=sfModel*mat3(instanceMatrix);
  #endif
  vec3 sfScale=max(vec3(length(sfModel[0]),length(sfModel[1]),length(sfModel[2])),vec3(.00001));
- sfPlace=vec4(position*sfScale,glow);
+ #ifdef SF_STRAND
+   vec3 sfAt=sfRoot;
+ #else
+   vec3 sfAt=position;
+ #endif
+ sfPlace=vec4(sfAt*sfScale,glow);
  sfFacing=normalize(normal/sfScale);
  vec3 sfDir=flow*sfScale;
  if(dot(sfDir,sfDir)<1e-10){
@@ -36,13 +44,34 @@ const vertex = /* glsl */ `
  sfViewFlow=vec3(0.);
  if(sfKind==S_fur || sfKind==S_hair || sfKind==S_feathers || sfKind==S_cloth)sfViewFlow=sfModel*(sfFlow/sfScale);
  sfData=vec4(surf.yzw,0.);
+ #ifdef SF_DYE
+   sfDye=dye;
+ #endif
  #ifdef SF_MIST_ACTOR
    if(sfKind==S_mist){
      sfData.w=sfMistRadius.x*dot(sfScale,vec3(.33333333));
      sfFacing.x=sfMistRadius.y; // unused projection normal for gas: relative, rest-space radius
    }
  #endif
- #ifdef SF_COAT
+ #ifdef SF_STRAND
+   // One hair: up out of the skin and over with the lay, each at its own angle to its
+   // neighbours, so that hairs cross; none is quite as long as the next.
+   float sfR1=fract(sfSeed*7.13+.31), sfR2=fract(sfSeed*17.71+.13), sfR3=fract(sfSeed*31.97+.57);
+   float len=sfData.x>0.?sfData.x:.018;
+   // (a strand leans any way and is longer than the pile: none lies across an eye)
+   len*=smoothstep(2.6*len,4.2*len,sfClear*min(sfScale.x,min(sfScale.y,sfScale.z)));
+   vec3 along=sfFlow-sfFacing*dot(sfFacing,sfFlow);
+   along*=inversesqrt(max(1e-6,dot(along,along)));
+   vec3 aside=cross(sfFacing,along);
+   float turn=(sfR1-.5)*1.5, t=position.y, stand=.30+.75*sfR2;
+   vec3 lie=along*cos(turn)+aside*sin(turn);
+   vec3 at=sfFacing*(stand*t*(1.-.32*t))+lie*(t*(.55+.45*t));
+   vec3 heading=sfFacing*(stand*(1.-.64*t))+lie*(.55+.9*t);
+   transformed=sfRoot+len*(.8+.75*sfR3)*at/sfScale;
+   sfViewFlow=sfModel*(heading/sfScale);
+   sfData.w=t;
+   sfPlace.w=sfSeed;
+ #elif defined(SF_COAT)
    // Any prefix of this low-discrepancy sequence samples the whole depth of the coat. Reducing
    // instance count therefore thins it, without a sudden haircut or a per-mesh uniform upload.
    float h=fract(.53+.61803399*float(gl_InstanceID));
@@ -57,6 +86,30 @@ const vertex = /* glsl */ `
    transformed+=len*(sfFacing*(erect*h*(1.-.23*h))+along*orient*(slide*h*(.41+.49*h)))/sfScale;
    sfData.w=h;
  #endif
+`;
+// A hair is far thinner than a pixel: its ribbon is turned to the camera and is never drawn
+// narrower than the multisampling can still resolve, so it is a line and not a row of dots.
+const ribbon = /* glsl */ `
+ #ifdef SF_STRAND
+ {
+   vec3 axis=sfViewFlow*inversesqrt(max(1e-10,dot(sfViewFlow,sfViewFlow)));
+   vec3 across=cross(axis,isOrthographic?vec3(0.,0.,-1.):normalize(mvPosition.xyz));
+   across*=inversesqrt(max(1e-8,dot(across,across)));
+   float pixel=(isOrthographic?1.:-mvPosition.z)*sfPixel;
+   mvPosition.xyz+=across*(position.x*max(.000035,.5*pixel)*(1.-.35*position.y));
+   gl_Position=projectionMatrix*mvPosition;
+ }
+ #endif
+`;
+const strandLook = /* glsl */ `
+   {
+     // Deepest in the pile, where its neighbours stand in its light; palest at its end.
+     float t=sfData.w, tone=fract(sfPlace.w*43.7);
+     albedo*=(.80+.34*t)*(.92+.16*tone);
+     albedo=mix(albedo,sqrt(max(albedo,vec3(0.))),t*t*.23);
+     sfFibre=1.05; rough=mix(.94,.61,finish); spec=.021;
+     sfThin=(1.-sfData.z)*.29; sfBlood=vec3(1.,.77,.59);
+   }
 `;
 const fragment = /* glsl */ `
  uniform highp sampler3D sfSolid;
@@ -311,15 +364,24 @@ const people = /* glsl */ `
      spec=.039;sfReflect=.52*finish;
    }
 `;
-const apply = (shell) => /* glsl */ `
+const apply = (shell, strand) => /* glsl */ `
  sfDetail=1.-smoothstep(mix(8.,3.5,sfLow),mix(15.,8.,sfLow),vViewPosition.z);
  vec3 p=sfPlace.xyz, albedo=diffuseColor.rgb, emission=vec3(0.);
  float finish=sfData.y, rough=roughnessFactor, metal=metalnessFactor, spec=.04;
+ #ifdef SF_DYE
+ if(sfDye.a>.004 && sfDye.a<.996){
+   // The edge of a marking: every hair or scale is of one pigment or the other, so the line
+   // between them is as fine as they are and frays as they lie, wherever the mesh put it.
+   float fray=texture(sfSolid,p/.019).g-.5, wide=clamp(.75*fwidth(sfDye.a),.004,.25);
+   float share=smoothstep(.5-wide,.5+wide,sfDye.a+.22*fray);
+   albedo=max(vec3(0.),albedo+sfDye.rgb*(share-sfDye.a));
+ }
+ #endif
  float nv=abs(dot(normal,normalize(vViewPosition)));
  sfFibre=0.;sfWrap=0.;sfThin=0.;sfReflect=0.;sfH=0.;sfBlood=vec3(1.);
  sfT=sfViewFlow-normal*dot(normal,sfViewFlow);
  sfT*=inversesqrt(max(.0001,dot(sfT,sfT)));
- ${fibres}
+ ${strand ? strandLook : fibres}
  ${shell ? '' : living + people + built}
  #ifndef SF_COAT
    float lamp=clamp(sfPlace.w,0.,1.)*sfNight;
@@ -359,6 +421,7 @@ export function fieldMaterial(
   kinds,
   {
     shell = false,
+    strand = false,
     sight = false,
     double = false,
     room = false,
@@ -389,14 +452,21 @@ export function fieldMaterial(
     flow: [0, 0, 0],
     glow: [0],
     sfClear: [1e4],
+    dye: [0, 0, 0, 0],
     sfMistRadius: [0, 0],
   };
   const night = { value: 0 },
     low = { value: 0 },
-    cheap = { value: 0 };
-  mat.onBeforeRender = (r, scene) => {
+    cheap = { value: 0 },
+    pixel = { value: 0.001 };
+  mat.onBeforeRender = (r, scene, camera) => {
     low.value = narrowDevice() || device(r).soft ? 1 : 0;
     if (actor) cheap.value = low.value || noCoats() ? 1 : 0;
+    if (strand) {
+      // the width of a pixel a metre away (or anywhere, for a camera without perspective)
+      const h = r.getRenderTarget()?.height ?? r.domElement.height;
+      pixel.value = 2 / (camera.projectionMatrix.elements[5] * h);
+    }
     if (vapour) {
       // The HDR alpha is a material/focus tag, not opacity. The canvas used by the Sloppydex,
       // on the other hand, composites over a real DOM background and needs source-over alpha.
@@ -414,6 +484,8 @@ export function fieldMaterial(
       .map(([k, v]) => `#define S_${k} ${v}`)
       .concat(Object.entries(LAYER).map(([k, v]) => `#define L_${k} ${v}.0`))
       .join('\n') + '\n';
+  // the crisp edge of a marking is a matter of creatures and their coats
+  const dyed = (actor || shell) && !strand && !vapour;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       sfSolid: { value: volume() },
@@ -421,17 +493,24 @@ export function fieldMaterial(
       sfNight: night,
       sfLow: low,
       sfMistCheap: cheap,
+      sfPixel: pixel,
     });
     s.vertexShader =
       (shell ? '#define SF_COAT\n#undef USE_INSTANCING\n' : '') +
+      (strand ? '#define SF_STRAND\nattribute vec3 sfRoot; attribute float sfSeed; uniform float sfPixel;\n' : '') +
+      (dyed ? '#define SF_DYE\nattribute vec4 dye;\n' : '') +
       (actor ? '#define SF_MIST_ACTOR\nattribute vec2 sfMistRadius;\n' : '') +
       defs +
       vary +
       'attribute vec4 surf; attribute vec3 flow; attribute float glow;\n' +
       (shell ? 'attribute float sfClear;\n' : '') +
-      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vertex);
+      s.vertexShader
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vertex)
+        .replace('#include <project_vertex>', '#include <project_vertex>\n' + (strand ? ribbon : ''));
     s.fragmentShader =
       (shell ? '#define SF_COAT\n' : room ? '#define SF_ROOM\n' : '') +
+      (strand ? '#define SF_STRAND\n' : '') +
+      (dyed ? '#define SF_DYE\n' : '') +
       (actor ? '#define SF_MIST_ACTOR\n' : '') +
       (vapour ? '#define SF_VAPOUR\n' : '') +
       defs +
@@ -443,7 +522,7 @@ export function fieldMaterial(
         )
         .replace(
           '#include <normal_fragment_maps>',
-          '#include <normal_fragment_maps>\n' + apply(shell),
+          '#include <normal_fragment_maps>\n' + apply(shell, strand),
         )
         .replace(
           '#include <lights_physical_fragment>',
@@ -453,6 +532,6 @@ export function fieldMaterial(
     if (sight) fadeNearCamera(s, 1.4, 4.2, true);
   };
   mat.customProgramCacheKey = () =>
-    `field-surfaces:${shell ? 'coat' : room ? 'room' : vapour ? 'vapour' : actor ? 'actor' : 'base'}:${sight ? 'sight' : 'solid'}`;
+    `field-surfaces:${strand ? 'strands' : shell ? 'coat' : room ? 'room' : vapour ? 'vapour' : actor ? 'actor' : 'base'}:${sight ? 'sight' : 'solid'}`;
   return mat;
 }

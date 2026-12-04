@@ -63,6 +63,7 @@ export function surface(kind = 'clay', { size = 0, finish = 0.5, thin = 0 } = {}
 let actors = null,
   rooms = null,
   shells = null,
+  strands = null,
   vapour = null;
 const scenery = new Map();
 
@@ -107,5 +108,6 @@ export function coat(mesh, layers = 12) {
     layers,
     SURF,
     () => (shells ||= fieldMaterial('coat', SURF, { shell: true })),
+    () => (strands ||= fieldMaterial('strands', SURF, { shell: true, strand: true })),
   );
 }

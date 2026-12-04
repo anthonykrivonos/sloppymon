@@ -231,8 +231,39 @@ function pika(g, n) {
   // a head wider than tall, with full cheeks low on its sides
   // Under the coat there is a skull: a brow over each orbit, a bridge down to the nose, whisker
   // pads either side of a cleft lip that overhangs a small receding chin, and a pouch in each cheek.
+  // The line of the mouth, as the latitude it lies at for a longitude: the lip seam below is
+  // drawn along it, and the skull has its lips either side of it.
+  const seam = [
+      [0, -0.367],
+      [0.09, -0.39],
+      [0.25, -0.408],
+      [0.43, -0.355],
+    ],
+    mouthAt = (lon) => {
+      const a = Math.min(0.43, Math.abs(lon));
+      let i = 0;
+      while (i < seam.length - 2 && a > seam[i + 1][0]) i++;
+      const t = (a - seam[i][0]) / (seam[i + 1][0] - seam[i][0]);
+      return seam[i][1] + (seam[i + 1][1] - seam[i][1]) * t;
+    },
+    // how far above the seam a point of the ball is (in latitude), and how much it is mouth
+    lips = (x, y, z) => {
+      const lon = Math.atan2(x, z);
+      return [
+        Math.asin(Math.max(-1, Math.min(1, y))) - mouthAt(lon),
+        z > 0 ? ease((0.5 - Math.abs(lon)) / 0.1) : 0,
+      ];
+    };
   r.shape = (x, y, z) => {
     const ax = Math.abs(x),
+      [above, oral] = lips(x, y, z),
+      // an upper lip that swells over the seam, the crease of the seam itself, and a lower
+      // lip set back beneath it: a closed mouth is a shadow, not a line drawn on a ball
+      lip =
+        oral *
+        (0.03 * Math.exp(-(((above - 0.075) / 0.055) ** 2)) -
+          0.042 * Math.exp(-(((above + 0.006) / 0.024) ** 2)) -
+          0.03 * Math.exp(-(((above + 0.1) / 0.07) ** 2))),
       cheek = Math.max(0, 1 - ((y + 0.38) / 0.6) ** 2),
       front = ease((z - 0.38) / 0.6),
       top = Math.exp(-((y + 0.24) ** 2) / 0.1),
@@ -257,8 +288,16 @@ function pika(g, n) {
         0.03 * bridge -
         0.03 * stop -
         0.085 * chin +
-        0.05 * pouch,
+        0.05 * pouch +
+        lip,
     ];
+  };
+  // Half of the rings of the head lie across the face, between the brow and the chin, where
+  // the eyes, the lips and the edge of a cheek need them; the crown and the throat have the rest.
+  r.shape.rings = (t) => {
+    const a = 0.39,
+      b = 0.7;
+    return t < 0.25 ? (t / 0.25) * a : t < 0.75 ? a + ((t - 0.25) / 0.5) * (b - a) : b + ((t - 0.75) / 0.25) * (1 - b);
   };
   // The face is combed away from the nose, as a face is; behind the ears the coat lies back and down.
   r.shape.lay = (x, y, z) => {
@@ -273,8 +312,8 @@ function pika(g, n) {
     const lon = Math.atan2(Math.abs(x), z),
       lat = Math.asin(Math.max(-1, Math.min(1, y)));
     // (an edge a little wider than the mesh is fine: a sharper one is drawn in steps)
-    return ease((1 - ((lon - 0.984) / 0.35) ** 2 - ((lat + 0.26) / 0.32) ** 2) * 2.5);
-  });
+    return ease((1.06 - ((lon - 0.984) / 0.35) ** 2 - ((lat + 0.26) / 0.32) ** 2) * 1.5);
+  }, { crisp: true });
   // One pigment, not one paint: paler round the muzzle and under the chin, deeper over the crown.
   const complexion = toned(pouch, (x, y, z) => {
     const pale =
@@ -282,8 +321,15 @@ function pika(g, n) {
         0.4 * ease((-0.55 - y) / 0.3),
       deep = 0.5 * ease((y - 0.2) / 0.7) + 0.5 * ease((-0.1 - z) / 0.8),
       // deeper is not only darker: more pigment is more amber
-      k = [1 - 0.045 * deep, 1 - 0.11 * deep, 1 - 0.3 * deep];
-    return [k[0] * (1 + 0.04 * pale), k[1] * (1 + 0.075 * pale), k[2] * (1 + 0.55 * pale)];
+      k = [1 - 0.045 * deep, 1 - 0.11 * deep, 1 - 0.3 * deep],
+      // the hair in the crease of the lips is damp, flattened and in its own shade
+      [above, oral] = lips(x, y, z),
+      crease = 1 - 0.34 * oral * Math.exp(-(((above + 0.004) / 0.03) ** 2));
+    return [
+      k[0] * (1 + 0.04 * pale) * crease,
+      k[1] * (1 + 0.075 * pale) * crease * crease,
+      k[2] * (1 + 0.55 * pale) * crease * crease,
+    ];
   },
   // Nor one length: cropped on the muzzle and round the eyes, a ruff on each cheek and jowl,
   // a little longer over the crown. The outline of the head is fur, not a ball.
@@ -293,9 +339,11 @@ function pika(g, n) {
       muzzle = front * Math.exp(-(x * x) / 0.16 - (y + 0.22) ** 2 / 0.09),
       eye = front * Math.exp(-((ax - 0.5) ** 2) / 0.05 - (y - 0.15) ** 2 / 0.05),
       jowl = Math.exp(-((ax - 0.85) ** 2) / 0.12 - (y + 0.42) ** 2 / 0.16),
-      crown = ease((y - 0.45) / 0.5);
+      crown = ease((y - 0.45) / 0.5),
+      [above, oral] = lips(x, y, z),
+      crease = oral * Math.exp(-(((above + 0.004) / 0.035) ** 2));
     // (never as short as the pouch's own nap, which is what the charge of a cheek looks for)
-    return Math.max(0.72, 1 - 0.5 * muzzle - 0.45 * eye + 1.05 * jowl + 0.3 * crown);
+    return Math.max(0.72, 1 - 0.5 * muzzle - 0.45 * eye + 1.05 * jowl + 0.3 * crown) * (1 - 0.5 * crease);
   });
   sculpt(h, rai ? 'raichu head' : 'pikachu head', r.shape, 0, 0, 0, ...r, complexion, 0, 0, 0, 88);
   for (const s of sides) {
@@ -389,22 +437,32 @@ function pika(g, n) {
     }
   }
   for (const s of sides) {
-    cornea(surf(h, O, r, s * 0.565, 0.155, 0.006), rai ? 0.054 : 0.059, rai ? 0.056 : 0.061, '#684731', ground, rai ? 0.034 : 0.037, {
+    // The lids end in a bare, dark, wet margin, as a mouse's do, and the upper one has lashes:
+    // without them a globe lies on the coat like a bead sewn to it.
+    cornea(surf(h, O, r, s * 0.565, 0.155, rai ? 0.006 : -0.004), rai ? 0.054 : 0.059, rai ? 0.056 : 0.061, rai ? '#684731' : '#3d2a1f', ground, rai ? 0.034 : 0.037, {
       pupilRadius: 0.7,
+      margin: '#1f1613',
+      rim: 0.11,
+      lashes: 34,
+      lashLength: 0.14,
     });
-    for (let i = 0; i < 3; i++) {
-      const f = surf(h, O, r, s * (0.3 + i * 0.073), -0.31 + 0.047 * (i % 2), 0.0007);
-      ell(f, 0, 0, 0, 0.0045, 0.0034, 0.0028, paint('#a67d4c', 'skin', { size: 0.0004 }));
-      line(
+    // Whiskers: each stout where it leaves its follicle and drawn out to nothing, of unequal
+    // lengths, the longest low on the pad (they were three wires of one gauge).
+    for (let i = 0; i < 5; i++) {
+      const f = surf(h, O, r, s * (0.27 + (i % 3) * 0.07 + (i > 2 ? 0.035 : 0)), -0.33 + (i > 2 ? 0.075 : 0.035 * (i % 2)), 0.0005),
+        reach = (i > 2 ? 0.62 : 1) * (0.9 + 0.14 * i),
+        sag = 0.004 * i - (i > 2 ? 0.016 : 0);
+      ell(f, 0, 0, 0, 0.0036, 0.0028, 0.0022, paint('#a67d4c', 'skin', { size: 0.0004 }));
+      tube(
         f,
         [
-          [0, 0, 0.001],
-          [s * 0.026, 0.002 + i * 0.002, 0.012],
-          [s * (0.073 + i * 0.009), 0.008 - i * 0.007, 0.02],
-          [s * (0.108 + i * 0.011), 0.014 - i * 0.01, 0.012],
+          [0, 0, 0.0005, 0.0012],
+          [s * 0.024 * reach, 0.002 - sag * 0.2, 0.011, 0.001],
+          [s * 0.07 * reach, 0.007 - sag, 0.02, 0.0007],
+          [s * 0.115 * reach, 0.012 - sag * 2, 0.016, 0.00036],
+          [s * 0.15 * reach, 0.013 - sag * 3.2, 0.006, 0.00012],
         ],
-        0.00145,
-        paint('#806b50', 'hair', { size: 0.0003, flow: [s, 0.05, 0.1] }),
+        paint(i % 2 ? '#cfc2a6' : '#8e7a5c', 'hair', { size: 0.0003, finish: 0.8, flow: [s, 0.05, 0.1] }),
         5,
       );
     }

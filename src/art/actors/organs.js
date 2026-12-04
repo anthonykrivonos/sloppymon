@@ -74,7 +74,10 @@ export function orbit(w, h, d, iris, pupil, sclera, N, options = {}) {
       }
     }
   const globe = geometry(p, ns, ix, c),
-    lids = [];
+    lids = [],
+    lashes = [],
+    // `options.rim`: how wide the bare edge of a lid is, in radians of the globe
+    brim = options.rim ?? 0.064;
   // Theta follows the optic meridian at each x; the upper tarsus travels farther than the lower.
   for (const side of [-1, 1]) {
     const pos = [],
@@ -103,8 +106,8 @@ export function orbit(w, h, d, iris, pupil, sclera, N, options = {}) {
             const x = Math.cos((pi * col) / steps),
               R = Math.sin((pi * col) / steps),
               u = row / rows,
-              t0 = edgeOnly ? edge + side * (u - 0.5) * 0.064 : lerp(edge, outer, u),
-              t1 = edgeOnly ? sealed + side * (u - 0.5) * 0.064 : lerp(sealed, outer, u),
+              t0 = edgeOnly ? edge + side * (u - 0.5) * brim : lerp(edge, outer, u),
+              t1 = edgeOnly ? sealed + side * (u - 0.5) * brim : lerp(sealed, outer, u),
               rad = edgeOnly ? 1.025 : 1.01,
               o = at(x, R, t0, rad),
               s = at(x, R, t1, rad),
@@ -134,8 +137,48 @@ export function orbit(w, h, d, iris, pupil, sclera, N, options = {}) {
     strip(rim, rimN, rimI, rimS, rimA, 1, true);
     const make = (p, n, i, s, a) => delta(delta(geometry(p, n, i), 'lid', s), 'lidArc', a);
     lids.push(make(pos, nor, idx, shut, arc), make(rim, rimN, rimI, rimS, rimA));
+    // `options.lashes`: that many lashes along the upper lid, each rooted in its edge and
+    // carried by it when the eye shuts. Flat, tapered, standing out and up from the globe.
+    const count = side > 0 ? Math.round(options.lashes || 0) : 0;
+    if (count) {
+      const lp = [],
+        ln = [],
+        li = [],
+        ls = [],
+        la = [],
+        length = (options.lashLength ?? 0.3) * w;
+      for (let k = 0; k < count; k++) {
+        const f = (k + 0.5) / count,
+          // more of them, and longer, towards the outer corner; none in the corners themselves
+          phi = pi * (0.14 + 0.72 * f + 0.02 * Math.sin(k * 7.3)),
+          x = Math.cos(phi),
+          R = Math.sin(phi),
+          o = at(x, R, edge, 1.03),
+          sh = at(x, R, sealed, 1.03),
+          mid = at(x, R, (edge + sealed) * 0.5, 1.03),
+          out = norm.set(x / w, (R * Math.sin(edge)) / h, (R * Math.cos(edge)) / d).normalize(),
+          L = length * (0.6 + 0.4 * R) * (0.8 + 0.4 * ((k * 0.618) % 1)),
+          tip = [
+            o[0] + L * (0.6 * out.x + 0.5 * x),
+            o[1] + L * (0.6 * out.y + 0.3),
+            o[2] + L * (0.6 * out.z + 0.55),
+          ],
+          half = 0.009 * w;
+        const b = lp.length / 3;
+        lp.push(o[0] - half, o[1], o[2], o[0] + half, o[1], o[2], ...tip);
+        for (let j = 0; j < 3; j++) {
+          ln.push(out.x, out.y, out.z);
+          for (let c = 0; c < 3; c++) {
+            ls.push(sh[c] - o[c]);
+            la.push(mid[c] - 0.5 * (sh[c] + o[c]));
+          }
+        }
+        li.push(b, b + 1, b + 2, b, b + 2, b + 1);
+      }
+      lashes.push(make(lp, ln, li, ls, la));
+    }
   }
-  return { globe, lids };
+  return { globe, lids, lashes };
 }
 /** An oral vestibule following the authored lip seam. At rest the wet inner surfaces fold into
  * the crease. Opening exposes a recessed vault and tongue between a fixed upper and mobile lower

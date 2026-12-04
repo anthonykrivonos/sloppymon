@@ -81,10 +81,13 @@ export function paint(color, kind, options) {
 }
 /** Two pigments within the same pelt or hide, without layering two meshes or two coats.
  * The mask is evaluated on the primitive's original local coordinates, before frame scaling. */
-export function marking(base, pigment, mask) {
+export function marking(base, pigment, mask, { crisp = false } = {}) {
   if (base.surf[0] !== pigment.surf[0])
     throw Error('A soft pigment edge must stay in the same tissue');
-  return { ...base, dye: pigment, mask };
+  // `crisp`: where the mask passes one half the picture draws an edge as fine as a hair, frayed
+  // as hairs are (the mesh alone carries one no finer than its own faces, in steps). The mask
+  // should then rise over two faces or more, so that the line between them is well placed.
+  return { ...base, dye: pigment, mask, crisp };
 }
 /** The same pigment, deeper or paler over the body: `shade(x, y, z)` on the primitive's own
  * coordinates gives a factor, or three for a tint. Countershading, a dusty foot, a pale muzzle.
@@ -276,7 +279,9 @@ export function sculpt(g, key, shape, x, y, z, a, b, c, col, rx = 0, ry = 0, rz 
     put(0, 1, 0);
     for (let j = 1; j < H; j++)
       for (let i = 0; i < W; i++) {
-        const lat = PI / 2 - (j * PI) / H,
+        // `shape.rings(t)`: where the ring a fraction t of the way down stands, as a fraction of
+        // the way from pole to pole. A face can have its rings where its features are.
+        const lat = PI / 2 - (shape.rings ? shape.rings(j / H) : j / H) * PI,
           lon = (i * TAU) / W;
         put(Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat));
       }
@@ -1321,11 +1326,12 @@ export function eyes(g, o, r, opts = {}) {
 export function cornea(f, w, h, iris, lid, depth = 0.52 * w, options = {}) {
   const pigment = lid?.color || lid || pending.get(f.base || f)?.[0]?.[1] || '#a88972',
     shell = paint(pigment, options.shutter || 'skin', { size: 0.00045, finish: 0.43 }),
-    margin = paint(new THREE.Color(pigment).multiplyScalar(0.43), 'skin', {
+    // (`options.margin`: the bare, wet edge of the lids, when it is not the lid's own pigment)
+    margin = paint(options.margin || new THREE.Color(pigment).multiplyScalar(0.43), 'skin', {
       size: 0.00025,
-      finish: 0.73,
+      finish: options.margin ? 0.9 : 0.73,
     }),
-    { globe, lids } = orbit(
+    { globe, lids, lashes } = orbit(
       w,
       h,
       depth,
@@ -1340,6 +1346,10 @@ export function cornea(f, w, h, iris, lid, depth = 0.52 * w, options = {}) {
     geo.userData.sleepy = !!options.sleepy;
     add(f, geo, i % 2 ? margin : shell);
   });
+  for (const geo of lashes) {
+    geo.userData.sleepy = !!options.sleepy;
+    add(f, geo, paint(options.lash || '#1c1614', 'hair', { size: 0.0006, finish: 0.6 }));
+  }
 }
 /** A compound eye: a convex mosaic of ommatidia, not a mammalian iris or a painted highlight. */
 export function compoundEye(f, w, h, depth, color) {
@@ -2270,7 +2280,8 @@ function bake(g, q, name, gait) {
     shapes = new Map(),
     protectedFace = [],
     bend = warps.get(g);
-  let sleepy = false;
+  let sleepy = false,
+    dyes = null;
   for (const [geo, col, m, off, brush, authorFrame, flow, hinge, tag] of q) {
     const src = geo.attributes.position,
       sn = geo.attributes.normal,
@@ -2327,10 +2338,18 @@ function bake(g, q, name, gait) {
         (pigment ? pigment.getZ(i) : blend ? clr.b + (alt.b - clr.b) * blend : clr.b) *
           (0.83 + 0.17 * glaze) +
         0.003 * (1 - glaze);
-      if (brush.shade && brush.surf) {
-        const tone = brush.shade(src.getX(i), src.getY(i), src.getZ(i)),
-          each = Array.isArray(tone);
-        for (let k = 0; k < 3; k++) c[j + k] *= each ? tone[k] : tone;
+      const tone = brush.shade && brush.surf ? brush.shade(src.getX(i), src.getY(i), src.getZ(i)) : 1,
+        each = Array.isArray(tone);
+      if (tone !== 1) for (let k = 0; k < 3; k++) c[j + k] *= each ? tone[k] : tone;
+      if (alt && brush.crisp && !pigment) {
+        // what the second pigment adds to the first here; the picture weighs it again
+        const d = (dyes ||= new Float32Array(vc * 4)),
+          at = (base + i) * 4,
+          lit = [0.9 + 0.14 * glaze, 0.845 + 0.17 * glaze, 0.83 + 0.17 * glaze];
+        d[at] = (alt.r - clr.r) * lit[0] * (each ? tone[0] : tone);
+        d[at + 1] = (alt.g - clr.g) * lit[1] * (each ? tone[1] : tone);
+        d[at + 2] = (alt.b - clr.b) * lit[2] * (each ? tone[2] : tone);
+        d[at + 3] = blend;
       }
     }
     for (const source of geo.morphAttributes.position || []) {
@@ -2387,6 +2406,7 @@ function bake(g, q, name, gait) {
   geo.setAttribute('surf', new THREE.BufferAttribute(surfaces, 4));
   geo.setAttribute('flow', new THREE.BufferAttribute(flows, 3));
   geo.setAttribute('glow', new THREE.BufferAttribute(glow, 1));
+  if (dyes) geo.setAttribute('dye', new THREE.BufferAttribute(dyes, 4));
   geo.setIndex(new THREE.BufferAttribute(ix, 1));
   geo.morphTargetsRelative = true;
   for (const [name, a] of shapes) {

@@ -110,3 +110,46 @@ test('low and software paths draw no shells and never change the underlying pigm
     setSurfaceQuality(was);
   }
 });
+
+test('a pelt large enough grows strands: none far off, all of them close, within their own allowance', () => {
+  const g = new T.SphereGeometry(0.2, 24, 16);
+  const tags = [];
+  for (let i = 0; i < g.attributes.position.count; i++) tags.push(...surface('fur', { size: 0.012 }));
+  g.setAttribute('surf', new T.Float32BufferAttribute(tags, 4));
+  g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.5), 3));
+  g.setAttribute('flow', new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.577), 3));
+  const m = new T.Mesh(g, actorMaterial()),
+    c = coat(m, 12),
+    strands = c.children[0],
+    r = renderer(),
+    sc = new T.Scene(),
+    cam = new T.PerspectiveCamera(30, 1, 0.02, 100);
+  expect(coat(new T.Mesh(g, actorMaterial()), 4).children).toHaveLength(0); // a thin coat has none
+  expect(strands.name).toBe('Surface strands');
+  expect(strands.geometry.index.count).toBe(9);
+  const all = strands.geometry.userData.strands;
+  expect(all).toBeGreaterThan(5000);
+  sc.add(m);
+  sc.updateMatrixWorld(true);
+  cam.position.z = 6;
+  cam.updateMatrixWorld();
+  strands.onBeforeRender(r, sc, cam);
+  expect(strands.count).toBe(0);
+  cam.position.z = 0.5;
+  cam.updateMatrixWorld();
+  r.info.render.frame++;
+  strands.onBeforeRender(r, sc, cam);
+  expect(strands.count).toBe(all);
+  sc.userData.coatBudget = { strandTriangles: 300 };
+  r.info.render.frame++;
+  strands.onBeforeRender(r, sc, cam);
+  expect(strands.count).toBe(100);
+  const was = getSurfaceQuality();
+  try {
+    setSurfaceQuality({ low: true });
+    strands.onBeforeRender(r, sc, cam);
+    expect(strands.count).toBe(0);
+  } finally {
+    setSurfaceQuality(was);
+  }
+});
