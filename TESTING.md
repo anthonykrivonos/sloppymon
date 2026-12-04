@@ -49,6 +49,11 @@ Nobody can hear a test, so each layer says what it asked for:
   tests/sound-render.test.js tests/menu-audio.test.js`: the inventory against the imported
   data, the engine's rules, every moment's effect, what each beat of a fight asks for, every
   effect, call and move sound rendered.
+- `tests/sound-reference.test.js`: all 151 calls, every move sound and 159 effects note for
+  note against what the original's own code writes to the sound chip (the frame, pitch,
+  envelope and duty of every note, every step of a vibrato). The reference is
+  `tests/fixtures/yellow-sound-registers.json`; `tools/sound-reference/trace.py` says how it
+  is recorded again.
 - `/levels` on the QA server, in its console: `await review.effects()` renders all of them
   through the game's own output (main gain, compressor) and lists any that is silent or clips;
   `await review.effect('SFX_PURCHASE')` or `review.effect(25)` (a call by register number)

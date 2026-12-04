@@ -233,7 +233,7 @@ CRY 079	call	1 2 3 4		5 6 8	25	SFX_CRY_02 pitch 0 length 128	data/p~mon/cries.as
 CRY 080	call	1 2 3 4		5 6 8	65	SFX_CRY_1F pitch 0 length 128	data/p~mon/cries.asm	Slowbruh	was wrong, now fixed	
 CRY 081	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 128 length 96	data/p~mon/cries.asm	Magnemeh	was wrong, now fixed	
 CRY 082	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 32 length 192	data/p~mon/cries.asm	Magnemoron	was wrong, now fixed	
-CRY 083	call	1 2 3 4		5 6 8	37	SFX_CRY_10 pitch 221 length 1	data/p~mon/cries.asm	Farfart'd	was wrong, now fixed	
+CRY 083	call	1 2 3 4		5 6 8	32	SFX_CRY_10 pitch 221 length 1	data/p~mon/cries.asm	Farfart'd	was wrong, now fixed	
 CRY 084	call	1 2 3 4		5 6 8	56	SFX_CRY_0B pitch 187 length 1	data/p~mon/cries.asm	Dumduo	was wrong, now fixed	
 CRY 085	call	1 2 3 4		5 6 8	56	SFX_CRY_0B pitch 153 length 32	data/p~mon/cries.asm	Dumtrio	was wrong, now fixed	
 CRY 086	call	1 2 3 4		5 6 8	55	SFX_CRY_0C pitch 136 length 192	data/p~mon/cries.asm	Seal	was wrong, now fixed	

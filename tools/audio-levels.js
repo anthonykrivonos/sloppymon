@@ -9,6 +9,7 @@
 //   await review.all()                      every looping song; all({ ends: true }) the jingles
 //   await review.effects()                  every sound effect, call and move sound (docs/SOUND-EFFECTS.md)
 //   await review.effect('SFX_PURCHASE')     one effect; effect(25) the call of number 25
+//   await review.calls()                    every call as samples in .playtest/tour, to set beside a recording
 // Each result: peak and RMS in dB below full scale, samples at full scale (clipping), the mean
 // (DC offset), and for a song the longest silence within a second of its loop point and the
 // longest anywhere else (a rest in the tune is silence too).
@@ -161,7 +162,27 @@ async function effect(id, options = {}) {
     if (t === 0) call ? sound.effects.cry(id, { force: true }) : sound.effects.play(id, { ...options, bank: options.bank || homeBank(id.replace(/@\d$/, '')), direct: true, force: true });
     else sound.effects.tick();
   });
-  return { id: call ? `call ${id}` : id, seconds: +seconds.toFixed(2), ...levels(buffer, 0) };
+  return { id: call ? `call ${id}` : id, seconds: +seconds.toFixed(2), ...levels(buffer, 0), ...(options.keep && { buffer }) };
+}
+/**
+ * Every call as the game sounds it, written to `.playtest/tour/call-NNN.txt` (base64 of 16-bit
+ * mono samples at 44.1 kHz), to set beside a recording of the original. What is played is
+ * held note for note by tests/sound-reference.test.js; this is for the voices themselves.
+ */
+async function calls(from = 1, to = 151) {
+  for (let dex = from; dex <= to; dex++) {
+    const { buffer } = await effect(dex, { keep: true }),
+      l = buffer.getChannelData(0),
+      r = buffer.getChannelData(1),
+      pcm = new Int16Array(buffer.length);
+    for (let i = 0; i < pcm.length; i++) pcm[i] = Math.max(-1, Math.min(1, (l[i] + r[i]) / 2)) * 32767;
+    let text = '';
+    const bytes = new Uint8Array(pcm.buffer);
+    for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const put = await fetch(`/shots/call-${String(dex).padStart(3, '0')}.txt`, { method: 'PUT', body: btoa(text) });
+    if (!put.ok) throw new Error(`call ${dex} was not saved`);
+  }
+  return to - from + 1;
 }
 /** Every effect, every call and every move sound: a summary, and the rows that are silent or clip. */
 async function effects() {
@@ -186,7 +207,7 @@ async function effects() {
     rows,
   };
 }
-window.review = { run, all, song, stream, footstep, effect, effects, FIVE };
+window.review = { run, all, song, stream, footstep, effect, effects, calls, FIVE };
 const log = document.querySelector('#log');
 document.querySelector('#run')?.addEventListener('click', async () => {
   log.textContent = 'Rendering…';

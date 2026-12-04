@@ -57,13 +57,17 @@ export class Sequencer {
    * every other sound). The engine asks before every note whether the sound "is a call": it
    * looks at what channel 5 is playing. So a call's other channels lose both once its channel
    * 5 has ended; a battle effect keeps them while its channel 5 or its noise channel runs.
+   * A channel is "playing" until it reads the end of its data, which comes after its last
+   * note has sounded for its whole length: channel 5's own last note has both.
    */
   mods(t, frame) {
     const m = this.song.mods;
     if (!m) return null;
     const alive = (chan) => {
       const x = this.tracks.find((y) => y.channel.chan === chan);
-      return !!x && !x.done && !(x.i >= x.channel.events.length && x.at <= frame);
+      if (!x || x.done) return false;
+      if (x === t) return true; // it is reading a note: the end of its data is still to come
+      return !(x.i >= x.channel.events.length && x.at <= frame);
     };
     return alive(5) || (m.battle && alive(8)) ? m : null;
   }
@@ -157,11 +161,14 @@ export class Sequencer {
     }
     const wave = t.c === 2 || t.c === 6,
       base = registerOf(e.key),
-      reg = (registerOf(e.key, e.perfect) + shift) & 0x7ff,
+      plain = registerOf(e.key, e.perfect),
+      reg = (plain + shift) & 0x7ff,
       steps = [],
       duties = [];
     if (e.slide) this.startSlide(t, base, registerOf(e.slide.key), frames, e.slide.modifier);
-    t.lo = reg & 255;
+    // The engine keeps the low byte for the vibrato before it adds a pitch modifier: a note
+    // of a battle effect that wavers does so about its unmodified pitch (the high bits stay).
+    t.lo = plain & 255;
     this.effects(t, e, frames, reg, steps, duties);
     const out = wave
       ? { k: 'wave', chan: t.channel.chan, frame, frames, reg, wave: e.wave, level: e.level, steps, master }

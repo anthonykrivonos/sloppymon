@@ -56,7 +56,10 @@ The rules of the original's engine, kept here:
   every pitch (and to the noise channel's polynomial), the other sets the tempo of the pulse
   channels. The engine asks before every note whether "a call is playing" by looking at the
   first pulse channel, so a call's other channels lose both once that one has ended. This is
-  kept.
+  kept. That channel is "playing" until it reads the end of its data, after its last note:
+  its own last note has the pitch and the length too. A note that wavers (the vibrato of
+  `SFX_BATTLE_35`) wavers about its unmodified pitch: the engine keeps the low byte for the
+  vibrato before it adds the modifier.
 - **Waiting.** Where the original waits for a sound to end before the text goes on, the text
   window here does not turn its page or close until it has (`holding`). A sound the original
   starts only after the one before it (`after`) waits here too.
@@ -351,7 +354,25 @@ the three sounds of a move by its type, the thud, the ball's notes, the notes of
   151 calls and every move sound assembled, played to its end and rendered (not silent, not
   clipping, at the level of the music's voices); the engine's rules; every moment's effect
   and manner against `docs/sound-moments.tsv`; what a turn of a fight asks for.
+- `bun test tests/sound-reference.test.js`: every call, every move sound and every effect
+  on the effect channels against what the original's own code writes to the sound chip, note
+  for note: the frame, the pitch register, the envelope, the duty of every frame, every
+  step of a vibrato, the polynomial of every noise note, and the frame at which a call's
+  first channel ends. The reference (`tests/fixtures/yellow-sound-registers.json`) is the
+  log of an emulator that runs the original with a loop in place of its opening movie, which
+  plays each sound through the game's own `PlaySound` and `PlayCry`
+  (`tools/sound-reference`: the patch, the recorder, how to build it again). It is how two
+  faults of the first import were found, on 4 December: the last note of a call's first
+  channel was played without the species' pitch and length (121 of the 151 calls, and the
+  last noise note of 101 move sounds with it), and the vibrato of `SFX_BATTLE_35` kept the
+  move's pitch.
 - `/levels` on the QA server: `await review.effects()` renders every effect and every call
-  through the game's own output and measures it.
+  through the game's own output and measures it; `await review.calls()` writes every call
+  as samples. Set beside the emulator's own sound of the same call, the samples have the same
+  loudness over time and the same balance of low and high up to 8 kHz, and for 140 of the
+  151 the same length within 40 ms. Where they differ, a note of the original is above
+  hearing (a pitch register of 2045 is 44 kHz): the emulator samples the square wave as it is
+  and folds it back into hearing, and the game's voices, which have no partial above half
+  the sample rate, are silent there, as a loudspeaker is.
 
 Nobody has listened to it in these checks.

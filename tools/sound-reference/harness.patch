@@ -1,0 +1,70 @@
+diff --git a/home/init.asm b/home/init.asm
+index 6baff0df..c233d639 100644
+--- a/home/init.asm
++++ b/home/init.asm
+@@ -98,16 +98,7 @@ Init::
+ 	dec a
+ 	ld [wUpdateSpritesEnabled], a
+ 
+-	predef PlayIntro
+-
+-	call DisableLCD
+-	call ClearVram
+-	call GBPalNormal
+-	call ClearSprites
+-	ld a, LCDC_DEFAULT
+-	ldh [rLCDC], a
+-
+-	jp PrepareTitleScreen
++	jpfar CryTest
+ 
+ ClearVram::
+ 	ld hl, STARTOF(VRAM)
+@@ -125,3 +116,4 @@ StopAllSounds::
+ 	ld [wNewSoundID], a
+ 	ld [wLastMusicSoundID], a
+ 	jp StopAllMusic
++
+diff --git a/main.asm b/main.asm
+index 89f60d17..2a353897 100644
+--- a/main.asm
++++ b/main.asm
+@@ -423,3 +423,38 @@ INCLUDE "engine/pikachu/pikachu_emotions.asm"
+ INCLUDE "engine/pikachu/pikachu_movement.asm"
+ INCLUDE "engine/pikachu/pikachu_pic_animation.asm"
+ INCLUDE "engine/debug/debug_menu.asm"
++
++
++SECTION "CryTest", ROMX
++CryTest::
++	ld a, BANK(Music_PalletTown)
++	ld [wAudioROMBank], a
++	ld [wAudioSavedROMBank], a
++.cryTestLoop
++	ld a, [wUnusedMusicByte]
++	and a
++	jr z, .noSfx
++	call PlaySound
++	call WaitForSoundToFinish
++	xor a
++	ld [wUnusedMusicByte], a
++	jr .cryTestWait
++.noSfx
++	ld a, [wUnusedCreditsByte]
++	and a
++	jr z, .cryTestWait
++	cp $ff
++	jr nz, .cryTestPlay
++	ld a, BANK(Music_TrainerBattle)
++	ld [wAudioROMBank], a
++	ld [wAudioSavedROMBank], a
++	xor a
++	ld [wUnusedCreditsByte], a
++	jr .cryTestWait
++.cryTestPlay
++	call PlayCry
++	xor a
++	ld [wUnusedCreditsByte], a
++.cryTestWait
++	call DelayFrame
++	jr .cryTestLoop
