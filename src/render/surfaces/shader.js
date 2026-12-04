@@ -153,7 +153,8 @@ const fibres = /* glsl */ `
      // A pelt is not one even pile. Hairs gather into locks a few lengths long, drawn out along
      // the lay; between them the coat parts and the eye sees down towards the skin.
      float lock=.5, parting=0.;
-     if(!feather && !hair && sfDetail>0.){
+     // (A detail of the full path: a thin device draws the even coat, at the cost it had.)
+     if(!feather && !hair && sfDetail>0. && sfLow<.5){
        vec4 tuft=sfGrain(p-sfFlow*dot(p,sfFlow)*.74+len*vec3(.37,.11,.53),len*1.9);
        // Only while a lock is several pixels wide: smaller than that it is the even coat again,
        // not a speckle.
