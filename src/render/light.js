@@ -279,8 +279,16 @@ export function createDaylight(scene, low = false) {
         const f =
           Math.hypot(eye.position.x - x, eye.position.y - h - 1.2, eye.position.z - z) /
           eye.projectionMatrix.elements[5];
+        // (and a face that fills the picture needs a map drawn for a face: 2.2 m, a texel of
+        // two millimetres, or a brim's shadow lies on a cheek in squares)
         const next =
-          f < (reach === 5.5 ? 0.83 : 0.66) ? 5.5 : f < (reach <= 12 ? 1.8 : 1.44) ? 12 : REACH;
+          f < (reach === 2.2 ? 0.36 : 0.29)
+            ? 2.2
+            : f < (reach <= 5.5 ? 0.83 : 0.66)
+              ? 5.5
+              : f < (reach <= 12 ? 1.8 : 1.44)
+                ? 12
+                : REACH;
         if (next !== reach) {
           reach = next;
           const c = light.shadow.camera;
@@ -297,6 +305,7 @@ export function createDaylight(scene, low = false) {
         }
       }
     }
+    look.shadowReach = reach; // actor-shadows.js casts a head finely into a portrait's map
     snap(
       place.copy(aim).addScaledVector(ahead, reach === REACH ? AHEAD : reach * 0.18),
       (2 * reach) / size,

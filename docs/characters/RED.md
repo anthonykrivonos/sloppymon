@@ -36,12 +36,20 @@ Compare the exact same Pallet save, light, clock and lens, then change to a side
 
 ![Before and after](../screens/art-red-before-after.jpg)
 
-`bun tools/character-review.js red` draws it again from the saved setup. What changed is shared
-with every person in the cast (see [PEOPLE.md](PEOPLE.md)): skin has the grain of skin, not the
-folds of a hide, a brim's shadow lies on the face as one soft shape, hands are hands
-(a flat back with knuckles, separate bent fingers, a rounded thumb), and grained leather is not
-creased all over. The cap and its emblem are as they were.
+`bun tools/character-review.js red` draws it again from the saved setup.
 
-Still artificial: the brim's shadow has no crisp edge and reddens along its border; the eyes get
-no catchlight under the cap; arms are smooth tubes without tendon or elbow; the fingers meet the
-palm in a visible seam.
+- **Skin** has the grain of skin, not the folds of a hide, and the light that comes back out of
+  it past a shadow's edge is a warm tinge, not a second orange light (with every person in the
+  cast, see [PEOPLE.md](PEOPLE.md)).
+- **The cap's shadow** lies on the face as one shape with an edge. A face that fills the picture
+  gets a sun map drawn for a face (2.2 m, two millimetres a texel), and a head and what is on it
+  cast with a finer stand-in while the map is that close. It was a patchwork of squares.
+- **Hands** are hands: a flat back with knuckles, separate bent fingers, a rounded thumb. The
+  wristbands are round, knitted and turned in at their edges (they were ten-sided cups).
+- **The seat of his jeans** is the denim his legs are cut from. In the slate of the wardrobe
+  table it read as a dark bib hanging from under the vest, on the title screen too.
+- **Shoes**: grained leather, not creased all over. The cap and its emblem are as they were.
+
+Still artificial: under the brim the eyes get no catchlight and look painted; the arms are
+smooth tubes without tendon or elbow; the fingers meet the palm in a visible seam; the fringe
+under the cap is a few dozen cards.

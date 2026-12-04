@@ -201,7 +201,9 @@ const living = /* glsl */ `
      albedo*=vec3(.961+.085*dermis.r,1.008-.065*dermis.r,1.018-.109*dermis.r)*(1.-.091*pit-.042*crease);
      sfH=(-pit*.057-crease*.083+.014*dermis.a)*len;
      rough=clamp(.74-.34*finish+.056*(pore.g-.4),.27,.84);
-     sfWrap=.72; sfThin=.83*(1.-sfData.z); sfBlood=vec3(1.0,.48,.30);
+     // (the light that comes back out of skin past the terminator is a warm tinge on it, not
+     // a second, orange light: at .72 the edge of every shadow on a cheek was a sunburn)
+     sfWrap=.46; sfThin=.83*(1.-sfData.z); sfBlood=vec3(1.0,.56,.40);
      spec=.032;
    }else if(sfKind==S_scales){
      float len=sfSize(.021);vec4 sc=sfSwatch(p,vec2(.25,.34)/len,L_scales);

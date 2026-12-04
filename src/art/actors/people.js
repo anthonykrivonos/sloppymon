@@ -2719,7 +2719,9 @@ export function buildPerson(g, key, detail = 1) {
       (0.05 + 0.152) * LEG[2] - ankle[2],
     ];
   }
-  garment(tor, pants, [
+  // The seat of the trousers. Rick's is the denim his legs are cut from: in the slate of the
+  // wardrobe table it read as a dark bib hanging from under his vest.
+  garment(tor, red ? wear('#445a6e', 'denim') : pants, [
     [0.584, wa * 0.91, 0.09],
     [0.644, wa * 1.1, 0.112],
     [0.715, wa * 1.03, 0.108],
@@ -3379,15 +3381,21 @@ export function buildPerson(g, key, detail = 1) {
     }
     const gl = uniform || is('koga', 'lance'),
       hc = gl ? wear('#5f5665', 'glove') : skin;
-    if (gl || red)
-      stem(
+    if (gl)
+      stem(W, [s * 0.045, -0.243, 0.014], [s * 0.047, -0.283, 0.021], 0.046, 0.042, hc, 10);
+    // Rick's wristband is knitted and elastic: round, a little fuller in its middle, and turned
+    // in at both edges. (It was a ten-sided cup.)
+    else if (red)
+      tube(
         W,
-        [s * 0.045, -0.243, 0.014],
-        [s * 0.047, -0.283, 0.021],
-        0.046,
-        0.042,
-        gl ? hc : wear('#596575', 'knit'),
-        10,
+        [
+          [s * 0.0448, -0.239, 0.0133, 0.0405],
+          [s * 0.0452, -0.246, 0.0146, 0.0456],
+          [s * 0.0468, -0.28, 0.0204, 0.0432],
+          [s * 0.0472, -0.287, 0.0217, 0.0378],
+        ],
+        wear('#596575', 'knit'),
+        13,
       );
     // The hand is built against the arm's stretch, so it keeps a hand's proportions: a flat palm
     // that faces the thigh, four fingers that curl a little, and a thumb to the front. A hand
@@ -3428,7 +3436,7 @@ export function buildPerson(g, key, detail = 1) {
       0,
       0,
       0,
-      20,
+      18,
     );
     ell(H, -s * 0.008, -0.048, 0.025, 0.012, 0.033, 0.019, hc, 0.12, 0, -s * 0.13, 0);
     for (let k = 0; k < 4; k++) {
@@ -3484,9 +3492,8 @@ export function buildPerson(g, key, detail = 1) {
           ]
         : [
             [0, -0.028, 0.034, 0.0148, 0.014],
-            [-s * 0.005, -0.047, 0.05, 0.0132, 0.0125],
-            [-s * 0.01, -0.066, 0.058, 0.0118, 0.011],
-            [-s * 0.015, -0.084, 0.061, 0.0106, 0.0098],
+            [-s * 0.006, -0.052, 0.053, 0.0129, 0.0122],
+            [-s * 0.014, -0.08, 0.061, 0.0109, 0.01],
             [-s * 0.019, -0.098, 0.061, 0.0088, 0.008],
             [-s * 0.0205, -0.104, 0.061, 0.0046, 0.0042],
           ],

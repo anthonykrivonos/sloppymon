@@ -5,9 +5,27 @@ import * as T from 'three';
 import { shadowShape, shadowMesh } from './caster-mesh.js';
 const scenes = new WeakMap(),
   parts = new WeakMap();
-function paint(root) {
-  let result = parts.get(root);
+// A stand-in a twelfth of a part across is right for the field's map. A portrait's map is four
+// times as fine, and there a face under a brim or a fringe needs the brim and the fringe
+// themselves: a head and what is on it get a finer stand-in while the sun's map is drawn close.
+const close = new WeakMap(),
+  HEAD = /^(head|hair|crest|ear)/;
+function paint(root, near) {
+  const cache = near ? close : parts;
+  let result = cache.get(root);
   if (result) return result;
+  if (near) {
+    const far = paint(root, false);
+    result = far.map((entry) => {
+      const m = entry.mesh;
+      if (!HEAD.test(m.parent?.name || '')) return entry;
+      const { min, max } = m.geometry.boundingBox,
+        span = Math.max(max.x - min.x, max.y - min.y, max.z - min.z);
+      return { mesh: m, shape: shadowShape(m.geometry, Math.max(0.003, Math.min(0.012, span / 44))) };
+    });
+    close.set(root, result);
+    return result;
+  }
   result = [];
   root.traverse((m) => {
     if (m.isMesh && m.castShadow && !m.isInstancedMesh && m.geometry?.attributes.position) {
@@ -47,7 +65,8 @@ function make(scene) {
   scene.add(mesh);
   let previous = [],
     active = [],
-    capacity = 0;
+    capacity = 0,
+    near = false;
   const capacityFor = (n) => 2 ** Math.ceil(Math.log2(Math.max(1, n)));
   function rebuild() {
     let nv = 0,
@@ -111,7 +130,7 @@ function make(scene) {
   function gather(o) {
     if (!o.visible) return;
     if (o.userData.actor) {
-      for (const entry of paint(o)) {
+      for (const entry of paint(o, near)) {
         const m = entry.mesh;
         if (!m.castShadow) continue;
         let p = m;
@@ -136,6 +155,8 @@ function make(scene) {
   });
   return function prepare() {
     active.length = 0;
+    // light.js says how far the sun's sharp map reaches; under 20 m it is drawn for a portrait
+    near = (scene.userData.look?.shadowReach ?? 24) < 20;
     gather(scene);
     if (active.length !== previous.length || active.some((a, i) => a !== previous[i])) rebuild();
     mesh.visible = active.length > 0;
