@@ -50,6 +50,17 @@ Compare the exact same Pallet save, light, clock and lens, then change to a side
   table it read as a dark bib hanging from under the vest, on the title screen too.
 - **Shoes**: grained leather, not creased all over. The cap and its emblem are as they were.
 
-Still artificial: under the brim the eyes get no catchlight and look painted; the arms are
-smooth tubes without tendon or elbow; the fingers meet the palm in a visible seam; the fringe
-under the cap is a few dozen cards.
+- **The shade under the brim is whole.** The sun's filter followed a surface's own slope as
+  far as it liked: a cheek that the sun only grazes, carried on as a plane for four texels of a
+  portrait's map, rose above the brim that shades it, and was lit in pale patches the shape of
+  its own faces. A slope is now followed no steeper for a close map than for the field's, and
+  never more than a texel and a half's worth towards the light (`src/render/shadows.js`, for
+  everything the sun lights).
+- **Forearms** have the mass that runs down the thumb's side and the flexors behind it, with a
+  shallow furrow between them, a flat oval wrist and a point to the elbow; the inside of the
+  arm is paler. Within his 50,000 triangles (he has 48 to spare).
+
+Still artificial: skin in the shade of the brim is evenly lit and looks waxy, because nothing
+but the sun picks out its grain; the eyes have the sky in them but no lashes that read at
+this distance; the hand is a block with fingers set into it (one skin for palm and fingers
+needs triangles he does not have to spare); the fringe under the cap is a few dozen cards.

@@ -42,12 +42,15 @@ const mine = /* glsl */ `
 	// Four symmetric blocker taps estimate caster-to-receiver separation in orthographic
 	// light depth. The calibrated angular light width converts it to filter texels. At
 	// contact use ordinary smooth bilinear coverage; only detached shadows spread.
-	float kantoSoft( sampler2D shadowMap, vec2 size, vec3 coord, vec2 slope, float width ) {
+	// A surface is followed along its own slope only as far as \`most\` allows towards the light:
+	// a cheek that the sun grazes is not a plane, and carried on for four texels as one it
+	// rises above the brim that shades it and is lit in patches the shape of its own faces.
+	float kantoSoft( sampler2D shadowMap, vec2 size, vec3 coord, vec2 slope, float width, float most ) {
 		vec2 texel=1.0/size, at=coord.xy*size-.5, cell=floor(at), f=at-cell;
-		float gap=0.,count=0.;
+		float gap=0.,count=0.,rise=-1.5*most;
 		if(width>1.){for(int k=0;k<4;k++){
 			vec2 o=vec2((k&1)==0?-2.:2.,(k&2)==0?-2.:2.);
-			float dz=coord.z+dot(slope,o-f)-unpackRGBAToDepth(texture2D(shadowMap,(cell+o+.5)*texel));
+			float dz=coord.z+max(rise,dot(slope,o-f))-unpackRGBAToDepth(texture2D(shadowMap,(cell+o+.5)*texel));
 			if(dz>.00008){gap+=dz;count+=1.;}
 		}}
 		float radius=clamp(.36+width*gap/max(count,1.),.36,3.7);
@@ -62,7 +65,7 @@ const mine = /* glsl */ `
 				// Smooth sub-texel translation even when the penumbra changes width.
 				vec2 axis = sign(o-.5)*floor(max(0.,radius-.5))*step(vec2(.6),abs(o-.5));
 				o += axis;
-				lit += wx * wy * texture2DCompare(shadowMap,(cell+o+.5)*texel,coord.z+dot(slope,o-f));
+				lit += wx * wy * texture2DCompare(shadowMap,(cell+o+.5)*texel,coord.z+max(rise,dot(slope,o-f)));
 
 			}
 
@@ -87,11 +90,14 @@ const mine = /* glsl */ `
 	float kantoCascade( sampler2D nearMap, vec2 nearSize, float intensity, float nearBias, float width, vec4 nearCoord, sampler2D wideMap, vec2 wideSize, float wideBias, vec4 wideCoord ) {
 
 		vec3 nc = nearCoord.xyz / nearCoord.w, wc = wideCoord.xyz / wideCoord.w;
-		vec2 nearSlope = kantoSlope( nc, 1.0 / nearSize, 0.0012 ), wideSlope = kantoSlope( wc, 1.0 / wideSize, 0.002 );
+		// (the bias of the sharp map shrinks with the ground it covers, light.js: the steepest
+		// slope followed is the same angle for a portrait's map as for the field's)
+		float most = min( 0.0012, - 14.1 * nearBias );
+		vec2 nearSlope = kantoSlope( nc, 1.0 / nearSize, most ), wideSlope = kantoSlope( wc, 1.0 / wideSize, 0.002 );
 		nc.z += nearBias;
 		wc.z += wideBias;
 		float inside = kantoInside( nc ), lit = 1.0;
-		if ( inside > 0.001 ) lit = kantoSoft( nearMap, nearSize, nc, nearSlope, width );
+		if ( inside > 0.001 ) lit = kantoSoft( nearMap, nearSize, nc, nearSlope, width, most );
 		if ( inside < 0.999 ) {
 
 			float beyond = kantoInside( wc );
@@ -110,11 +116,12 @@ const mine = /* glsl */ `
 	#if defined( SHADOWMAP_TYPE_PCF_SOFT ) && ! defined( USE_REVERSED_DEPTH_BUFFER )
 
 		vec3 coord = shadowCoord.xyz / shadowCoord.w;
-		vec2 slope = kantoSlope( coord, 1.0 / shadowMapSize, 0.0012 );
+		float most = min( 0.0012, - 14.1 * shadowBias );
+		vec2 slope = kantoSlope( coord, 1.0 / shadowMapSize, most );
 		coord.z += shadowBias;
 		float inside = kantoInside( coord );
 		if ( inside <= 0.001 ) return 1.0;
-		return mix( 1.0, kantoSoft( shadowMap, shadowMapSize, coord, slope, shadowRadius ), inside * shadowIntensity );
+		return mix( 1.0, kantoSoft( shadowMap, shadowMapSize, coord, slope, shadowRadius, most ), inside * shadowIntensity );
 
 	#else
 

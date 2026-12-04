@@ -144,6 +144,6 @@ try {
 }
 if (!done) throw new Error('The browser view did not finish in ten minutes.');
 for (const problem of problems) console.error(problem);
-for (const r of done) console.log(`.playtest/art/${r.file}  ${r.calls} draw calls, ${r.triangles} triangles, ${r.ms.toFixed(1)} ms, sun ${r.sun.toFixed(2)}`);
+for (const r of done) console.log(`.playtest/art/${r.file}  ${r.calls} draw calls, ${r.triangles} triangles, ${r.ms.toFixed(1)} ms, sun ${r.sun.toFixed(2)} at ${r.height.toFixed(2)} rad up`);
 for (const sheet of sheets) console.log(`docs/screens/${sheet.file}`);
 if (problems.length) process.exitCode = 1;

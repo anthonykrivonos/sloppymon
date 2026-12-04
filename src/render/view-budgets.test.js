@@ -142,3 +142,15 @@ test('rigid shadow joints follow the current pose and restore original mesh owne
   finish();
   expect(x.castShadow).toBe(true);
 });
+
+test("the sun's filter follows a slope no steeper for a close map, and never far towards the light", async () => {
+  const T = await import('three');
+  await import('./shadows.js');
+  const chunk = T.ShaderChunk.shadowmap_pars_fragment;
+  // the steepest slope followed scales with the map's bias, which light.js scales with its reach
+  expect(chunk).toContain('float most = min( 0.0012, - 14.1 * nearBias );');
+  expect(chunk).toContain('float most = min( 0.0012, - 14.1 * shadowBias );');
+  // every one of the sixteen taps and the four blocker taps is held to it
+  expect(chunk.match(/max\(rise,dot\(slope,o-f\)\)/g)).toHaveLength(2);
+  expect(chunk).toContain('rise=-1.5*most');
+});

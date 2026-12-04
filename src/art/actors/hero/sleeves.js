@@ -123,17 +123,20 @@ export function redSleeve(U, W, side, ARM, d) {
   rings(U, count, rows.length, draft, tee, (a, j) => draft(a, j, true));
   // One continuous forearm, from the wrist under the original wristband to a rounded
   // olecranon, with no doubled intersection line across the visible flesh in a three-quarter view.
+  // (height, centre x and z, half-widths across and fore-and-aft) The palm faces the thigh, so
+  // the wrist is a flat oval, broad fore and aft; the belly of the forearm lies in its upper
+  // third and is round; the arm narrows again into the elbow.
   const cut = [
-    [-0.272, 0.047, 0.016, 0.029, 0.033],
-    [-0.245, 0.045, 0.01, 0.033, 0.036],
-    [-0.218, 0.043, 0.004, 0.042, 0.044],
-    [-0.196, 0.04, -0.001, 0.048, 0.049],
+    [-0.272, 0.047, 0.016, 0.0265, 0.0345],
+    [-0.251, 0.0455, 0.0115, 0.029, 0.036],
+    [-0.228, 0.0438, 0.0062, 0.037, 0.041],
+    [-0.209, 0.0418, 0.002, 0.0442, 0.0462],
+    [-0.19, 0.039, -0.0022, 0.0495, 0.0507],
     [-0.173, 0.036, -0.006, 0.052, 0.054],
     [-0.152, 0.03, -0.008, 0.049, 0.052],
-    [-0.134, 0.025, -0.008, 0.048, 0.052],
-    [-0.122, 0.023, -0.007, 0.045, 0.047],
-    [-0.111, 0.022, -0.006, 0.034, 0.037],
-    [-0.104, 0.022, -0.006, 0.016, 0.02],
+    [-0.131, 0.0245, -0.008, 0.048, 0.0515],
+    [-0.112, 0.022, -0.006, 0.036, 0.039],
+    [-0.105, 0.022, -0.006, 0.02, 0.023],
     [-0.102, 0.022, -0.006, 0.003, 0.003],
   ];
   rings(
@@ -144,14 +147,42 @@ export function redSleeve(U, W, side, ARM, d) {
       const [h, ax, az, rx, rz] = cut[j],
         sn = Math.sin(a),
         cs = Math.cos(a),
-        muscle = 0.0031 * gauss(h + 0.179, 0.03) * (0.6 + 0.4 * side * sn),
+        out = side * sn, // away from the body
+        // The mass that runs from the outside of the elbow down the thumb's side of the arm,
+        // and the flexors behind and inside it: two bellies with a shallow furrow between
+        // them down the outside, not one round sausage.
+        radial = 0.0042 * gauss(h + 0.176, 0.034) * sat(0.55 * out + 0.75 * cs) ** 1.5,
+        flexor = 0.0034 * gauss(h + 0.186, 0.04) * sat(-0.35 * out - 0.85 * cs) ** 1.5,
+        furrow = 0.0016 * gauss(h + 0.19, 0.045) * gauss(out - 0.92, 0.3) * sat(1 - Math.abs(cs) * 2.2),
+        // the two tendons of the wrist's inner face, with the hollow between them
+        cords =
+          sat((-0.208 - h) / 0.04) *
+          sat(-out) *
+          (0.0012 * gauss(cs - 0.22, 0.13) + 0.001 * gauss(cs + 0.2, 0.13) - 0.0009 * gauss(cs, 0.1)),
+        // the knob of the ulna at the back of the wrist, on the little finger's side
+        knob = 0.0036 * gauss(h + 0.251, 0.011) * gauss(cs + 0.82, 0.34) * sat(0.45 + out),
+        // and the point of the elbow behind
+        point = 0.004 * gauss(h + 0.127, 0.014) * sat(-cs) ** 2,
+        swell = radial + flexor - furrow + cords + knob + point,
         back = (1 - cs) * 0.5,
         blush = gauss(h + 0.14, 0.037) * back,
-        c = flesh.map((v, k) => v * (1 + 0.027 * side * sn - [0.006, 0.042, 0.052][k] * blush));
+        // The inside of a forearm sees less sun: paler and a little cooler. Knuckles of bone
+        // under thin skin are paler too, and the elbow is redder.
+        inner = sat(-out * 0.8 + 0.2),
+        tone = 1 + 0.03 * out - 0.012 * inner,
+        c = flesh.map(
+          (v, k) =>
+            v *
+            (tone +
+              [0.01, 0.022, 0.036][k] * inner +
+              [0.02, 0.016, 0.01][k] * knob * 250 -
+              [0.006, 0.042, 0.052][k] * blush -
+              [0.0, 0.02, 0.03][k] * point * 200),
+        );
       return [
-        side * ax + (rx + muscle) * sn,
+        side * ax + (rx + swell) * sn,
         h,
-        az + (rz + muscle) * cs - 0.0034 * back * gauss(h + 0.137, 0.022),
+        az + (rz + swell) * cs - 0.0034 * back * gauss(h + 0.137, 0.022),
         c,
       ];
     },

@@ -136,7 +136,7 @@ async function draw(job) {
   copy.getContext('2d').drawImage(s.canvas, 0, 0);
   const blob = await new Promise((resolve) => copy.toBlob(resolve, 'image/png'));
   const { calls, triangles } = finish.stats;
-  return { blob, calls, triangles, ms, sun: scene.userData.look.directTransmission };
+  return { blob, calls, triangles, ms, sun: scene.userData.look.directTransmission, height: Math.asin(sun.y / Math.hypot(sun.x, sun.y, sun.z)) };
 }
 const load = (url) =>
   new Promise((resolve, reject) => {
