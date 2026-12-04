@@ -1,0 +1,512 @@
+id	group	banks	number	channels	frames	sounds like	the original plays it	in SloppyMon	status	note
+SFX_GET_ITEM_1	effect	1 3 4	134	5 6 7	72	a short rising jingle	engine/events/card_key.asm CardKeySuccessText (in a text: it waits); engine/events/give_p~mon.asm GotMonText (in a text: it waits); engine/events/hidden_events/bills_house_pc.asm BillsHousePC (waits); engine/events/hidden_events/cinnabar_gym_quiz.asm CinnabarGymQuizCorrectText (in a text: it waits); engine/events/oaks_aide.asm OaksAideGotItemText (in a text: it waits); engine/events/pick_up_item.asm FoundItemText (in a text: it waits); and 35 more	an item is picked up or given (item.found); a move is learned on gaining a level (battle.learned)	was wrong, now fixed	
+SFX_GET_ITEM_2	effect	1 2 3 4	137	5 6 7	185	a longer, grander jingle	engine/events/hidden_items.asm FoundHiddenItemText (waits); engine/events/hidden_items.asm FoundHiddenCoinsText (in a text: it waits); engine/events/hidden_items.asm DroppedHiddenCoinsText (in a text: it waits); engine/p~mon/evos_moves.asm Evolution_PartyMonLoop (waits); engine/slots/slot_machine.asm SlotReward300Func; scripts/ViridianCity_2.asm ViridianCityPrintFisherText (in a text: it waits)	the evolution is complete (evolve.done)	was missing, now plays	
+SFX_TINK	effect	1 2 3 4	140	5	32	a small metallic tick	engine/battle/animations.asm DoBallShakeSpecialEffects; engine/events/hidden_events/bills_house_pc.asm BillsHousePC (waits); engine/items/town_map.asm DisplayTownMap; engine/items/town_map.asm LoadTownMap_Fly; engine/movie/evolution.asm EvolveMon; engine/movie/trade.asm Trade_AnimateBallEnteringLinkCable	each rock of a ball that has closed (battle.shake); an evolution begins, the music stopped (evolve.begin)	was missing, now plays	
+SFX_HEAL_HP	effect	1 2 3 4	141	5	44	a quick rising run	engine/items/item_effects.asm ItemUseMedicine (after the sound before it); engine/movie/trade.asm Trade_DrawOpenEndOfLinkCable	a potion is used from the party menu (item.heal); a potion is used in battle (battle.heal)	was wrong, now fixed	
+SFX_HEAL_AILMENT	effect	1 2 3 4	142	5	38	two soft rising chimes	engine/battle/trainer_ai.asm AIPlayRestoringSFX (after the sound before it); engine/items/item_effects.asm ItemUseEvoStone (waits); engine/items/item_effects.asm ItemUseMedicine; engine/items/item_effects.asm FishingInit; engine/items/item_effects.asm ItemUsePPRestore; engine/items/item_effects.asm PrintItemUseTextAndRemoveItem; and 1 more		no such moment in SloppyMon	nothing cures an ailment by itself: the bag holds balls and potions, and a Center has its own sounds
+SFX_START_MENU	effect	1 2 3 4	143	8	27	a quick puff of noise	home/start_menu.asm DisplayStartMenu	the Start menu opens (menu.start)	was wrong, now fixed	
+SFX_PRESS_AB	effect	1 2 3 4	144	5	16	a short high blip	engine/menus/naming_screen.asm DisplayNamingScreen; engine/menus/unused_input.asm HandleMenuInputP~monSelectionDuplicate; engine/minigame/surfing_pikachu.asm SurfingMinigame_AddRemainingHPToTotal; engine/minigame/surfing_pikachu.asm SurfingMinigame_AddRadnessToTotal; home/joypad2.asm ManualTextScroll; home/window.asm HandleMenuInput_	A or B in any menu (menu.press); a page of text is turned or closed (text.next)	was wrong, now fixed	
+SFX_DEX_RATING	effect	1 3	145	5 6 7	143	a short fanfare	nowhere		no such moment in SloppyMon	nobody rates the Sloppydex
+SFX_GET_KEY_ITEM	effect	1 3	148	5 6 7	125	a bright jingle that climbs twice	engine/events/in_game_trades.asm TradedForText (in a text: it waits); engine/slots/slot_machine.asm SlotReward100Func; scripts/BikeShop.asm BikeShopExchangedVoucherText (in a text: it waits); scripts/BillsHouse_2.asm BillsHousePrintBillSSTicketText (in a text: it waits); scripts/BluesHouse.asm GotMapText (in a text: it waits); scripts/CeladonDiner_2.asm CeladonDinerPrintGymGuideText (in a text: it waits); and 18 more	a key item is given (item.key); the parcel, the register, the ticket, a fossil, the flute; its noise half alone at two badges	plays correctly	
+SFX_POISONED	effect	1 3	151	5	62	a low wavering buzz	engine/events/poison.asm ApplyOutOfBattlePoisonDamage		no such moment in SloppyMon	poison does nothing outside a fight
+SFX_TRADE_MACHINE	effect	1 3	152	5	44	a pulsing hum	engine/battle/animations.asm TradeShakeP~ball		no such moment in SloppyMon	there are no trades
+SFX_TURN_ON_PC	effect	1 3	153	5	70	a rising boot-up whirr	engine/menus/pc.asm ActivatePC (waits); engine/menus/players_pc.asm PlayerPC; engine/p~mon/bills_pc.asm BillsPC_	the storage computer of a Center is switched on (pc.on)	was missing, now plays	
+SFX_TURN_OFF_PC	effect	1 3	154	5	17	a short falling blip	engine/menus/pc.asm LogOff (waits); engine/menus/players_pc.asm ExitPlayerPC (waits); engine/p~mon/bills_pc.asm ExitBillsPC (waits)	the storage computer is left (pc.off)	was missing, now plays	
+SFX_ENTER_PC	effect	1 3	155	5	21	a double beep	engine/menus/pc.asm PCMainMenu (waits); engine/menus/pc.asm OaksPC (waits); engine/menus/pc.asm PKMNLeague (waits); engine/menus/pc.asm BillsPC (waits)		no such moment in SloppyMon	the computer of a Center opens the storage at once: there is no list of computers to choose from
+SFX_SHRINK	effect	1 3	156	5	80	a long falling whistle	engine/events/hidden_events/bills_house_pc.asm BillsHousePC (waits); engine/movie/oak_speech/oak_speech.asm OakSpeech		no such moment in SloppyMon	the Professor's opening speech and the inventor's machine are not in the game
+SFX_SWITCH	effect	1 3	157	5	20	a click	engine/events/hidden_events/bills_house_pc.asm BillsHouseInitiatedText (waits); engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessText1 (waits); engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessPlaySfx (waits); scripts/GameCorner.asm GameCornerPosterText (waits)	a switch is thrown (field.switch)	was missing, now plays	
+SFX_HEALING_MACHINE	effect	1 3	158	5	10	one soft chime	engine/items/item_effects.asm ItemUseItemfinder (after the sound before it); engine/overworld/healing_machine.asm AnimateHealingMachine	once for each ball on the machine of a Center, 30 frames apart	plays correctly	
+SFX_TELEPORT_EXIT_1	effect	1 3	159	5	80	a long rising swirl	engine/overworld/player_animations.asm _LeaveMapAnim		no such moment in SloppyMon	no move or item takes the player out of a place
+SFX_TELEPORT_ENTER_1	effect	1 3	160	5	80	a long falling swirl	engine/overworld/player_animations.asm EnterMapAnim		no such moment in SloppyMon	no move or item takes the player out of a place
+SFX_TELEPORT_EXIT_2	effect	1 3	161	5	25	a quick rising chirp	engine/overworld/player_animations.asm _LeaveMapAnim		no such moment in SloppyMon	no move or item takes the player out of a place
+SFX_LEDGE	effect	1 3	162	5	28	a short falling hop	engine/overworld/ledges.asm HandleLedges		no such moment in SloppyMon	the open world has no ledges to hop down
+SFX_TELEPORT_ENTER_2	effect	1 3	163	8	20	a quick whoosh of noise	engine/overworld/player_animations.asm EnterMapAnim		no such moment in SloppyMon	no move or item takes the player out of a place
+SFX_FLY	effect	1 3	164	8	48	a long flap of wind	engine/overworld/player_animations.asm EnterMapAnim; engine/overworld/player_animations.asm _LeaveMapAnim	flying to a town from the map (field.fly); landing in the town flown to (field.land)	was wrong, now fixed	
+SFX_DENIED	effect	1 3	165	5 6	28	a low double buzz	engine/events/hidden_events/cinnabar_gym_quiz.asm CinnabarGymQuiz_AskQuestion (waits); engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashFailText (waits); engine/items/item_effects.asm ItemUseTMHM (after the sound before it); scripts/Route22Gate.asm Route22GateGuardNoBoulderbadgeText (waits); scripts/Route23.asm Route23YouDontHaveTheBadgeYetText (waits)		no such moment in SloppyMon	nothing refuses with a buzzer: no machine is taught, no quiz is answered, no guard turns the player back
+SFX_ARROW_TILES	effect	1 3	167	5	25	a quick rising zip	scripts/RocketHideoutB2F.asm RocketHideoutB2FDefaultScript; scripts/RocketHideoutB3F.asm RocketHideoutB3FDefaultScript; scripts/ViridianGym.asm ViridianGymDefaultScript	a spinner tile of the Hideout takes the player (field.arrow)	was missing, now plays	
+SFX_PUSH_BOULDER	effect	1 3	168	8	134	a long scraping rumble	engine/events/vending_machine.asm VendingMachineMenu; engine/overworld/push_boulder.asm TryPushingBoulder		no such moment in SloppyMon	there are no boulders and no vending machines
+SFX_SS_ANNE_HORN	effect	1 3	169	5 6	113	a deep two-voice horn	scripts/VermilionDock.asm VermilionDockSSAnneLeavesScript (after the sound before it); scripts/VermilionDock.asm VermilionDock_EraseSSAnne	a ferry sails (field.horn)	was wrong, now fixed	
+SFX_WITHDRAW_DEPOSIT	effect	1 3	171	5	42	a short whirr	engine/menus/players_pc.asm PlayerPCDeposit (waits); engine/menus/players_pc.asm PlayerPCWithdraw (waits)		no such moment in SloppyMon	items are not stored
+SFX_CUT	effect	1 3	172	8	104	a slash of noise that dies away	engine/overworld/cut.asm UsedCut; engine/overworld/push_boulder.asm DoBoulderDustAnimation		no such moment in SloppyMon	no tree is cut down
+SFX_GO_INSIDE	effect	1 3	173	8	23	a short step of noise	engine/events/card_key.asm PrintCardKeyText; engine/events/hidden_events/cinnabar_gym_quiz.asm CinnabarGymQuizCorrectText (waits); engine/events/hidden_events/vermilion_gym_trash.asm VermilionGymTrashSuccessText3 (waits); home/overworld.asm PlayMapChangeSound; scripts/CinnabarGym.asm CinnabarGymOpenGateScript (waits); scripts/GameCorner.asm GameCornerPosterText (waits); and 5 more	a door from the open world is gone through (field.inside); a locked door or gate opens (field.unlock)	was wrong, now fixed	
+SFX_SWAP	effect	1 3	174	5 6	14	a quick double pop	engine/battle/animations.asm TradeJumpP~ball; engine/menus/start_sub_menus.asm SwitchPartyMon_ClearGfx; engine/p~mon/learn_move.asm OneTwoAndText (waits)	a party member is made the leader (menu.swap); a move is forgotten ("1, 2 and... Poof!"), the music paused (battle.forgot)	was wrong, now fixed	
+SFX_59	effect	1 3	176	5 6	14	a quick double pop, a little shorter	nowhere		no such moment in SloppyMon	the original itself never asks for it
+SFX_PURCHASE	effect	1 3	178	5 6	33	a two-voice "ka-ching"	engine/events/p~mart.asm DisplayP~martDialogue_ (waits); engine/items/item_effects.asm ItemUseItemfinder (after the sound before it); home/inventory.asm AddAmountSoldToMoney (waits); scripts/Daycare.asm DaycareGentlemanText (after the sound before it); scripts/Museum1F_2.asm Museum1FPrintScientist1Text (waits); scripts/SafariZoneGate_2.asm SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText (waits)	a purchase at a Mart (mart.purchase); the Day Care is paid on collecting (daycare.pay)	was wrong, now fixed	
+SFX_COLLISION	effect	1 3	180	5	16	a dull bump	engine/overworld/elevator.asm ShakeElevator; home/overworld.asm CollisionCheckOnLand; home/overworld.asm CollisionCheckOnWater	the player walks into something solid (field.collision); the Hideout lift travels (the sound is restarted every two frames) (lift.rattle)	was wrong, now fixed	
+SFX_GO_OUTSIDE	effect	1 3	181	8	39	a longer rush of noise	home/overworld.asm PlayMapChangeSound	a building is left, a stair or a ladder is taken, a cave mouth is entered (field.outside); a warp pad is stepped on (field.warp)	was wrong, now fixed	
+SFX_SAVE	effect	1 3	182	5 6	48	a rising two-voice chime	engine/debug/set_box_debug_menu.asm DebugForceChangeBox (waits); engine/link/cable_club_npc.asm CableClubNPC (after the sound before it); engine/menus/save.asm SaveMenu (waits); engine/menus/save.asm ChangeBox (waits)	the journey has been saved from the menu (menu.save)	was wrong, now fixed	
+SFX_FLUTE	effect	1	184	3	432	the flute tune, one voice	engine/items/item_effects.asm PlayedFluteHadEffectText	the Sloppy Flute wakes a sleeper	plays correctly	
+SFX_SAFARI_ZONE_PA	effect	1	185	5	89	a two-note "ding-dong"	engine/events/hidden_events/safari_game.asm SafariZoneGameOver; engine/overworld/elevator.asm ShakeElevator	the Hideout lift arrives (lift.arrive)	was missing, now plays	
+SFX_LEVEL_UP	effect	2	134	5 6 7	132	a triumphant jingle	engine/battle/experience.asm GrewLevelText (in a text: it waits); scripts/ViridianGym.asm ViridianGymGiovanniText (in a text: it waits)	a level is gained (battle.level)	plays correctly	
+SFX_BALL_TOSS	effect	2	145	5 6	28	a falling whistle	engine/battle/animations.asm DoBallTossSpecialEffects	a ball leaves the hand (battle.toss); the Professor's ball leaves his hand in the demonstration (oak.ball)	was wrong, now fixed	
+SFX_BALL_POOF	effect	2	147	5 8	28	a pop with a puff of noise	engine/battle/animations.asm DoPoofSpecialEffects	a ball opens: a send-out, a ball closing on a wild one, a breakout (battle.poof); the Professor's ball closes (oak.poof)	was missing, now plays	
+SFX_FAINT_THUD	effect	2	149	5 8	70	a heavy thud	engine/battle/animations.asm TossBallAnimation; engine/battle/core.asm FaintEnemyP~mon (waits)	a trainer's SloppyMon faints: it lands (battle.thud)	was missing, now plays	
+SFX_RUN	effect	2	151	8	39	scurrying noise	engine/battle/core.asm EnemyRan (after the sound before it); engine/battle/core.asm TryRunningFromBattle (waits)	the player gets away, or a wild one flees (battle.run)	was missing, now plays	
+SFX_DEX_PAGE_ADDED	effect	2	152	5 6	44	a quick two-voice run	engine/items/item_effects.asm ItemUseBallText06 (in a text: it waits)	a new species is registered after a catch (battle.dex)	plays correctly	
+SFX_CAUGHT_MON	effect	2	154	5 6 7	152	the jingle of a catch	engine/items/item_effects.asm ItemUseBallText05 (in a text: it waits)	the ball holds (battle.caught)	plays correctly	
+SFX_PECK	effect	2	157	8	10	noise, 0.17 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of the move Pecker	was wrong, now fixed	
+SFX_FAINT_FALL	effect	2	158	5	28	a falling whistle	engine/battle/core.asm FaintEnemyP~mon (after the sound before it)	a trainer's SloppyMon faints: it drops (battle.fall); the animation of 4 moves: Zoomies, Spoon Bend, Catfish, Drunk Punch	was wrong, now fixed	
+SFX_BATTLE_09	effect	2	159	5	28	pulse, 0.47 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 7 moves: Twerk, Medicate, Mock, Button Mash, Monkey See and 2 more	was wrong, now fixed	
+SFX_POUND	effect	2	160	8	10	noise, 0.17 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 3 moves: Pound Town, Payday Loan, Struggle Bus	was wrong, now fixed	
+SFX_BATTLE_0B	effect	2	161	8	14	noise, 0.23 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 4 moves: Sucker Punch, Grumble, Yell, Sonic Boomer	was wrong, now fixed	
+SFX_BATTLE_0C	effect	2	162	8	35	noise, 0.59 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of the move Pork Chop	was wrong, now fixed	
+SFX_BATTLE_0D	effect	2	163	8	44	noise, 0.74 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 7 moves: Falcon Paunch, Hot Fist, Cold Fist, Thunder Fist, Hyperactive Beam and 2 more	was wrong, now fixed	
+SFX_BATTLE_0E	effect	2	164	8	30	noise, 0.50 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 6 moves: Razor Burn, Lettuce Slap, Tag Team, Roadblock, Sunscreen and 1 more	was wrong, now fixed	
+SFX_BATTLE_0F	effect	2	165	8	31	noise, 0.52 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 5 moves: Wedgie, Paper Cut, Toxic Ex, Clam Slam, Splish Splash	was wrong, now fixed	
+SFX_DAMAGE	effect	2	166	8	59	a thump	engine/battle/animations.asm PlayApplyingAttackSound	a blow of ordinary effect lands (battle.hit); the animation of 2 moves: Scratch ’n’ Sniff, Dig a Hole	was wrong, now fixed	
+SFX_NOT_VERY_EFFECTIVE	effect	2	167	8	64	a dull, muffled thump	engine/battle/animations.asm PlayApplyingAttackSound	a not very effective blow lands (battle.hit.weak); the animation of 8 moves: Sword Fight, Shank, Yeet, Deflect, Fart Cloud and 3 more	was wrong, now fixed	
+SFX_BATTLE_12	effect	2	168	8	117	noise, 1.96 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 4 moves: Guff, Hot Wing Attack, Sonic Boomer, Lettuce Slap	was wrong, now fixed	
+SFX_BATTLE_13	effect	2	169	8	54	noise, 0.90 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 4 moves: Swirly, Drill Pecker, Flower Power, Gaslight	was wrong, now fixed	
+SFX_BATTLE_14	effect	2	170	8	65	noise, 1.09 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 10 moves: Bear Hug, Burrito Wrap, Chuck a Rock, Brain Fart, Throw Shade and 5 more	was wrong, now fixed	
+SFX_VINE_WHIP	effect	2	171	8	54	noise, 0.90 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of the move Towel Whip	was wrong, now fixed	
+SFX_BATTLE_16	effect	2	172	8	44	noise, 0.74 s	nowhere		no such moment in SloppyMon	no move's animation asks for it, in the original either
+SFX_BATTLE_17	effect	2	173	8	45	noise, 0.75 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 4 moves: Nut Kick, Jump Scare, Faceplant, Bird Poop	was wrong, now fixed	
+SFX_BATTLE_18	effect	2	174	8	19	noise, 0.32 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Buttheadbutt, Sulk	was wrong, now fixed	
+SFX_BATTLE_19	effect	2	175	8	48	noise, 0.80 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 3 moves: Pinprick, Lighter, Hairspray Torch	was wrong, now fixed	
+SFX_SUPER_EFFECTIVE	effect	2	176	8	33	a hard crack	engine/battle/animations.asm PlayApplyingAttackSound	a super effective blow lands (battle.hit.super); the animation of 5 moves: Mega Nut Kick, Takedown Notice, Double-Wedgie, No U, Crabhammered	was wrong, now fixed	
+SFX_BATTLE_1B	effect	2	177	8	31	noise, 0.52 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 20 moves: Pocket Sand, Tickle, Dad Bod Slam, Takedown Notice, Double-Wedgie and 15 more	was wrong, now fixed	
+SFX_BATTLE_1C	effect	2	178	8	59	noise, 0.99 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 6 moves: Leech Weed, Itching Powder, Pepper Spray, Melatonin, Dutch Oven and 1 more	was wrong, now fixed	
+SFX_DOUBLESLAP	effect	2	179	8	23	noise, 0.39 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Double Smack, Drunk Punch	was wrong, now fixed	
+SFX_BATTLE_1E	effect	2	180	5 8	32	pulse and noise, 0.54 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 5 moves: Horny Attack, Hissy Fit, Nibble, Landslide, Overbite	was wrong, now fixed	
+SFX_HORN_DRILL	effect	2	182	8	31	noise, 0.52 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of the move Horny Drill	was wrong, now fixed	
+SFX_BATTLE_20	effect	2	183	8	27	noise, 0.45 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of the move Curb Stomp	was wrong, now fixed	
+SFX_BATTLE_21	effect	2	184	8	39	noise, 0.65 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Rolling Blackout, Sleep It Off	was wrong, now fixed	
+SFX_BATTLE_22	effect	2	185	8	31	noise, 0.52 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Slam Dunk, Trash	was wrong, now fixed	
+SFX_BATTLE_23	effect	2	186	8	55	noise, 0.92 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Tap Out, Low Blow	was wrong, now fixed	
+SFX_BATTLE_24	effect	2	187	5 8	44	pulse and noise, 0.74 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 5 moves: Squirt Gun, Mooch, Mega Mooch, Leech Wi-Fi, Spit Bubble	was wrong, now fixed	
+SFX_BATTLE_25	effect	2	189	8	71	noise, 1.19 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 4 moves: Growth Spurt, Quickie, Energy Drink, Bird Poop	was wrong, now fixed	
+SFX_BATTLE_26	effect	2	190	8	87	noise, 1.46 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 6 moves: Seismic Tosser, Big Thunder, Rage Quit, Numbskull Bash, T-Shirt Cannon and 1 more	was wrong, now fixed	
+SFX_BATTLE_27	effect	2	191	5 6 8	131	two pulse and noise, 2.19 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Dog Whistle, Bad Vibes	was wrong, now fixed	
+SFX_BATTLE_28	effect	2	194	5 6 8	37	two pulse and noise, falling, 0.62 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Brain Freeze, Disco Beam	was wrong, now fixed	
+SFX_BATTLE_29	effect	2	197	5 8	187	pulse and noise, falling, 3.13 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 7 moves: Dandruff, Road Rage, Fidget Spin, Earthquack, Butt Crack and 2 more	was wrong, now fixed	
+SFX_BATTLE_2A	effect	2	199	5 6 8	100	two pulse and noise, 1.67 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 8 moves: Acid Reflux, Hydro Dump, Couch Surf, Dandruff, Bubble Bath and 3 more	was wrong, now fixed	
+SFX_BATTLE_2B	effect	2	202	5 8	113	pulse and noise, rising, 1.89 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 3 moves: Lettuce Slap, Glitter Bomb, Bonerang	was wrong, now fixed	
+SFX_BATTLE_2C	effect	2	204	5 6 8	196	two pulse and noise, rising, 3.28 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 5 moves: Body Mist, Couch Surf, Toxic Ex, Vape Cloud, Substitute Teacher	was wrong, now fixed	
+SFX_PSYBEAM	effect	2	207	5 6 8	148	two pulse and noise, 2.48 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of the move Sigh Beam	was wrong, now fixed	
+SFX_BATTLE_2E	effect	2	210	5 6 8	168	two pulse and noise, rising, 2.81 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Sunburn, Tingle	was wrong, now fixed	
+SFX_BATTLE_2F	effect	2	213	5 6 8	113	two pulse and noise, falling, 1.89 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 3 moves: Static Shock, Thunderbutt, Big Thunder	was wrong, now fixed	
+SFX_PSYCHIC_M	effect	2	216	5 6 8	103	two pulse and noise, rising, 1.72 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of the move Psycho	was wrong, now fixed	
+SFX_BATTLE_31	effect	2	219	5 6	92	two pulse, 1.54 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 4 moves: Side-Eye, Unplug, Karen Screech, Sharpie	was wrong, now fixed	
+SFX_BATTLE_32	effect	2	221	5 6	14	two pulse, 0.23 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 6 moves: Seismic Tosser, Pull Out, Fetal Position, Boner Club, Hard-Boiled and 1 more	was wrong, now fixed	
+SFX_BATTLE_33	effect	2	223	5 6	42	two pulse, rising, 0.70 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 4 moves: Irish Goodbye, Tag Team, Nap, Conversion Van	was wrong, now fixed	
+SFX_BATTLE_34	effect	2	225	5 6 8	72	two pulse and noise, rising, 1.21 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 3 moves: Self-Sabotage, Egging, Blowout	was wrong, now fixed	
+SFX_BATTLE_35	effect	2	228	5 6	248	two pulse, 4.15 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 3 moves: Karaoke, Hypno-nap, Dream Crusher	was wrong, now fixed	
+SFX_BATTLE_36	effect	2	230	5 6 8	121	two pulse and noise, falling, 2.03 s	data/moves/sfx.asm MoveSoundTable: the sound of its moves, played by their animations (data/moves/animations.asm)	the animation of 2 moves: Hyperactive Beam, Landslide	was wrong, now fixed	
+SFX_TRAINER_APPEARED	effect	2	233	5	17	a short sting	engine/battle/common_text.asm PrintBeginningBattleText (waits)	a trainer battle begins (battle.trainer); the animation of the move Payday Loan	was wrong, now fixed	
+SFX_TURN_ON_PC@3	effect	1 3	153	5	84	a rising boot-up whirr, a little different	as SFX_TURN_ON_PC	as SFX_TURN_ON_PC, while a song of bank 3 plays	was missing, now plays	the copy in bank 3, which differs a little from the one in bank 1: it is what plays while a song of bank 3 does (caves, the Tower, the Lab, the Game Corner)
+SFX_ENTER_PC@3	effect	1 3	155	5	17	a double beep, a little different	as SFX_ENTER_PC		no such moment in SloppyMon	the copy in bank 3, which differs a little from the one in bank 1: it is what plays while a song of bank 3 does (caves, the Tower, the Lab, the Game Corner)
+SFX_SAVE@3	effect	1 3	182	5 6	45	a rising two-voice chime, a little different	as SFX_SAVE	as SFX_SAVE, while a song of bank 3 plays	was missing, now plays	the copy in bank 3, which differs a little from the one in bank 1: it is what plays while a song of bank 3 does (caves, the Tower, the Lab, the Game Corner)
+SFX_INTRO_LUNGE	effect	3	184	8	136	noise, 2.28 s	nowhere		no such moment in SloppyMon	the original itself never asks for it (it is left over from the first editions)
+SFX_INTRO_HIP	effect	3	185	5	23	pulse, 0.39 s	nowhere		no such moment in SloppyMon	the original itself never asks for it (it is left over from the first editions)
+SFX_INTRO_HOP	effect	3	186	5	23	pulse, 0.39 s	nowhere		no such moment in SloppyMon	the original itself never asks for it (it is left over from the first editions)
+SFX_INTRO_RAISE	effect	3	187	8	34	noise, 0.57 s	nowhere		no such moment in SloppyMon	the original itself never asks for it (it is left over from the first editions)
+SFX_INTRO_CRASH	effect	3	188	8	31	a crash of noise	engine/movie/title.asm DisplayTitleScreen		no such moment in SloppyMon	the title is shown assembled: no logo drops, and a browser gives no sound before the first press
+SFX_INTRO_WHOOSH	effect	3	189	8	42	a whoosh	engine/movie/title.asm DisplayTitleScreen		no such moment in SloppyMon	the title is shown assembled: nothing slides in, and a browser gives no sound before the first press
+SFX_SLOTS_STOP_WHEEL	effect	3	190	5	18	a click	engine/slots/slot_machine.asm SlotMachine_HandleInputWhileWheelsSpin		no such moment in SloppyMon	the Game Corner has no slot machines to play
+SFX_SLOTS_REWARD	effect	3	191	5	12	a coin chime	engine/slots/slot_machine.asm SlotMachine_PayCoinsToPlayer		no such moment in SloppyMon	the Game Corner has no slot machines to play
+SFX_SLOTS_NEW_SPIN	effect	3	192	5 6	25	a quick two-voice whirr	engine/slots/slot_machine.asm MainSlotMachineLoop		no such moment in SloppyMon	the Game Corner has no slot machines to play
+SFX_SHOOTING_STAR	effect	3	194	5	76	a long falling twinkle	engine/movie/splash.asm AnimateShootingStar		no such moment in SloppyMon	there is no studio's star before the title
+SFX_SURFING_JUMP	effect	4	145	8	155	noise, 2.60 s	engine/minigame/surfing_pikachu.asm SurfingMinigame_UpdateRidingPikachu		no such moment in SloppyMon	there is no surfing game
+SFX_SURFING_FLIP	effect	4	146	5	25	pulse, 0.42 s	engine/minigame/surfing_pikachu.asm SurfingMinigame_DPadAction		no such moment in SloppyMon	there is no surfing game
+SFX_SURFING_CRASH	effect	4	147	8	78	noise, 1.31 s	engine/minigame/surfing_pikachu.asm SurfingMinigame_UpdateJumpingPikachu		no such moment in SloppyMon	there is no surfing game
+SFX_SURFING_UNUSED	effect	4	148	5	14	pulse, falling, 0.23 s	nowhere		no such moment in SloppyMon	there is no surfing game (and the original never asks for it)
+SFX_SURFING_LAND	effect	4	149	8	85	noise, 1.42 s	engine/minigame/surfing_pikachu.asm SurfingMinigame_TileInteraction		no such moment in SloppyMon	there is no surfing game
+SFX_GET_ITEM2_4_2	effect	4	150	5 6 7	185	two pulse and wave, 3.10 s	engine/minigame/surfing_pikachu.asm DidPlayerGetAHighScore		no such moment in SloppyMon	there is no surfing game
+SFX_FLUTE_IN_BATTLE	effect			5 6 7	256	the flute tune, three voices	nowhere		no such moment in SloppyMon	the flute is not an item of a fight
+SFX_CRY_00	call base	1 2 3 4	20	5 6 8	38	two pulse and noise, rising, 0.64 s	data/p~mon/cries.asm: the base of 4 species	27 Sandscrew, 28 Sandrash, 32 Nidobro♂, 33 Nidorhino	was wrong, now fixed	
+SFX_CRY_01	call base	1 2 3 4	23	5 6 8	38	two pulse and noise, rising, 0.64 s	data/p~mon/cries.asm: the base of 2 species	29 Nidorable♀, 30 Nidorita	was wrong, now fixed	
+SFX_CRY_02	call base	1 2 3 4	26	5 6 8	25	two pulse and noise, rising, 0.42 s	data/p~mon/cries.asm: the base of 1 species	79 Slowjoke	was wrong, now fixed	
+SFX_CRY_03	call base	1 2 3 4	29	5 6 8	92	two pulse and noise, falling, 1.54 s	data/p~mon/cries.asm: the base of 1 species	115 Kangaskan’t	was wrong, now fixed	
+SFX_CRY_04	call base	1 2 3 4	32	5 6 8	87	two pulse and noise, falling, 1.46 s	data/p~mon/cries.asm: the base of 5 species	4 Chadmander, 5 Chadmeleon, 6 Chadizard, 111 Rhyhorny, 126 Magmad	was wrong, now fixed	
+SFX_CRY_05	call base	1 2 3 4	35	5 6 8	31	two pulse and noise, rising, 0.52 s	data/p~mon/cries.asm: the base of 2 species	88 Grimy, 143 Sloblax	was wrong, now fixed	
+SFX_CRY_06	call base	1 2 3 4	38	5 6 8	124	two pulse and noise, falling, 2.08 s	data/p~mon/cries.asm: the base of 3 species	100 Doltorb, 101 Electrude, 125 Electabuzzed	was wrong, now fixed	
+SFX_CRY_07	call base	1 2 3 4	41	5 6 8	84	two pulse and noise, falling, 1.41 s	data/p~mon/cries.asm: the base of 2 species	89 Yuk, 94 Gengsta	was wrong, now fixed	
+SFX_CRY_08	call base	1 2 3 4	44	5 6 8	98	two pulse and noise, falling, 1.64 s	data/p~mon/cries.asm: the base of 3 species	43 Radish, 44 Glum, 105 Marowhack	was wrong, now fixed	
+SFX_CRY_09	call base	1 2 3 4	47	5 6 8	104	two pulse and noise, rising, 1.74 s	data/p~mon/cries.asm: the base of 4 species	26 Raunchu, 34 Nidokink, 144 Articunope, 146 Moltrash	was wrong, now fixed	
+SFX_CRY_0A	call base	1 2 3 4	50	5 6 8	97	two pulse and noise, falling, 1.62 s	data/p~mon/cries.asm: the base of 3 species	31 Nidoqueef, 56 Mansplain, 57 Crimeape	was wrong, now fixed	
+SFX_CRY_0B	call base	1 2 3 4	53	5 6 8	56	two pulse and noise, rising, 0.94 s	data/p~mon/cries.asm: the base of 5 species	50 Dinglett, 51 Thugtrio, 84 Dumduo, 85 Dumtrio, 102 Eggscuse	was wrong, now fixed	
+SFX_CRY_0C	call base	1 2 3 4	56	5 6 8	44	two pulse and noise, rising, 0.74 s	data/p~mon/cries.asm: the base of 4 species	86 Seal, 87 Dewbong, 107 Hitmonchump, 108 Lickmytung	was wrong, now fixed	
+SFX_CRY_0D	call base	1 2 3 4	59	5 6 8	96	two pulse and noise, falling, 1.61 s	data/p~mon/cries.asm: the base of 4 species	96 Boozee, 97 Creepno, 103 Eggsecutor, 124 Jinxy	was wrong, now fixed	
+SFX_CRY_0E	call base	1 2 3 4	62	5 6 8	27	two pulse and noise, falling, 0.45 s	data/p~mon/cries.asm: the base of 7 species	16 Pudgey, 39 Jigglybutt, 40 Wigglytush, 60 Poliswag, 61 Polihurl, 62 Poliroid, 132 Samesies	was wrong, now fixed	
+SFX_CRY_0F	call base	1 2 3 4	65	5 6 8	94	two pulse and noise, falling, 1.57 s	data/p~mon/cries.asm: the base of 7 species	1 Bulbasore, 2 Itchysaur, 3 Venereasaur, 25 Ickachu, 147 Dratweenie, 148 Dragonhair, 149 Dragginite	was wrong, now fixed	
+SFX_CRY_10	call base	1 2 3 4	68	5 6 8	58	two pulse and noise, rising, 0.97 s	data/p~mon/cries.asm: the base of 2 species	21 Sneerow, 83 Farfart'd	was wrong, now fixed	
+SFX_CRY_11	call base	1 2 3 4	71	5 6 8	95	two pulse and noise, falling, 1.59 s	data/p~mon/cries.asm: the base of 1 species	112 Rhydon’t	was wrong, now fixed	
+SFX_CRY_12	call base	1 2 3 4	74	5 6 8	79	two pulse and noise, rising, 1.32 s	data/p~mon/cries.asm: the base of 5 species	76 Geodaddy, 106 Hitmonknee, 109 Hacking, 110 Wheezin’, 114 Spaghettela	was wrong, now fixed	
+SFX_CRY_13	call base	1 2 3 4	77	5 6 8	84	two pulse and noise, rising, 1.41 s	data/p~mon/cries.asm: the base of 3 species	9 Blasturd, 14 Kakuna Matata, 15 Beerdrill	was wrong, now fixed	
+SFX_CRY_14	call base	1 2 3 4	80	5 6 8	54	two pulse and noise, rising, 0.90 s	data/p~mon/cries.asm: the base of 4 species	17 Pudgeotto, 18 Pudgeothicc, 113 Fat Chancey, 127 Pinchy	was wrong, now fixed	
+SFX_CRY_15	call base	1 2 3 4	83	5 6 8	90	two pulse and noise, falling, 1.51 s	data/p~mon/cries.asm: the base of 2 species	13 Weedlet, 59 Narcanine	was wrong, now fixed	
+SFX_CRY_16	call base	1 2 3 4	86	5 6 8	93	two pulse and noise, falling, 1.56 s	data/p~mon/cries.asm: the base of 6 species	10 Caterpisser, 12 Butterface, 118 Moldeen, 119 Leaking, 123 Stabby, 140 Kabooty	was wrong, now fixed	
+SFX_CRY_17	call base	1 2 3 4	89	5 6 8	99	two pulse and noise, falling, 1.66 s	data/p~mon/cries.asm: the base of 5 species	23 Nope Rope, 24 Danger Noodle, 95 Schlonix, 129 Tragikarp, 130 Gyaradouche	was wrong, now fixed	
+SFX_CRY_18	call base	1 2 3 4	92	5 6 8	65	two pulse and noise, rising, 1.09 s	data/p~mon/cries.asm: the base of 5 species	22 Jeerow, 90 Shelldon, 91 Moyster, 141 Kabootops, 145 Crapdos	was wrong, now fixed	
+SFX_CRY_19	call base	1 2 3 4	95	5 6 8	43	two pulse and noise, falling, 0.72 s	data/p~mon/cries.asm: the base of 7 species	35 Clefarty, 36 Clefabulous, 52 Mehowth, 53 Purrsian, 104 Cuboner, 116 Horsey, 117 Seadrama	was wrong, now fixed	
+SFX_CRY_1A	call base	1 2 3 4	98	5 6 8	98	two pulse and noise, rising, 1.64 s	data/p~mon/cries.asm: the base of 8 species	48 Venognat, 49 Venomouth, 72 Tentafool, 73 Tentatool, 133 Eewee, 134 Vapeoreon, 135 Dolteon, 136 Flakeon	was wrong, now fixed	
+SFX_CRY_1B	call base	1 2 3 4	101	5 6 8	56	two pulse and noise, rising, 0.94 s	data/p~mon/cries.asm: the base of 1 species	131 Lapdance	was wrong, now fixed	
+SFX_CRY_1C	call base	1 2 3 4	104	5 6 8	112	two pulse and noise, falling, 1.88 s	data/p~mon/cries.asm: the base of 8 species	11 Metapud, 63 Abruh, 64 Kadabruh, 65 Alakadamn, 81 Magnemeh, 82 Magnemoron, 92 Gassy, 93 Taunter	was wrong, now fixed	
+SFX_CRY_1D	call base	1 2 3 4	107	5 6 8	80	two pulse and noise, falling, 1.34 s	data/p~mon/cries.asm: the base of 5 species	7 Squirts, 8 Fartortle, 41 Zubutt, 42 Golbutt, 128 Taurass	was wrong, now fixed	
+SFX_CRY_1E	call base	1 2 3 4	110	5 6 8	62	two pulse and noise, rising, 1.04 s	data/p~mon/cries.asm: the base of 6 species	46 Parasite, 47 Parasuck, 120 Stareatu, 121 Stareatme, 150 Meh Two, 151 Meh	was wrong, now fixed	
+SFX_CRY_1F	call base	1 2 3 4	113	5 6 8	65	two pulse and noise, rising, 1.09 s	data/p~mon/cries.asm: the base of 7 species	58 Growlite, 66 Machbro, 67 Machjoke, 68 Machump, 80 Slowbruh, 138 Ohmanyte, 139 Ohmastar	was wrong, now fixed	
+SFX_CRY_20	call base	1 2 3 4	116	5 6 8	57	two pulse and noise, 0.95 s	data/p~mon/cries.asm: the base of 3 species	98 Crabs, 99 Dingler, 122 Mr. Meme	was wrong, now fixed	
+SFX_CRY_21	call base	1 2 3 4	119	5 6 8	47	two pulse and noise, falling, 0.79 s	data/p~mon/cries.asm: the base of 3 species	54 Psyduh, 55 Golduh, 69 Smellsprout	was wrong, now fixed	
+SFX_CRY_22	call base	1 2 3 4	122	5 6 8	55	two pulse and noise, 0.92 s	data/p~mon/cries.asm: the base of 2 species	19 Ratatooey, 20 Rabiescate	was wrong, now fixed	
+SFX_CRY_23	call base	1 2 3 4	125	5 6 8	103	two pulse and noise, 1.72 s	data/p~mon/cries.asm: the base of 2 species	45 Vilefume, 142 Aerodorktyl	was wrong, now fixed	
+SFX_CRY_24	call base	1 2 3 4	128	5 6 8	110	two pulse and noise, falling, 1.84 s	data/p~mon/cries.asm: the base of 4 species	37 Vulgarpix, 38 Ninefails, 74 Geohomie, 75 Geobro	was wrong, now fixed	
+SFX_CRY_25	call base	1 2 3 4	131	5 6 8	84	two pulse and noise, rising, 1.41 s	data/p~mon/cries.asm: the base of 5 species	70 Creepinbell, 71 Victimbell, 77 Phonyta, 78 Rapidrash, 137 Pornygon	was wrong, now fixed	
+CRY 001	call	1 2 3 4		5 6 8	94	SFX_CRY_0F pitch 128 length 1	data/p~mon/cries.asm	Bulbasore	was wrong, now fixed	
+CRY 002	call	1 2 3 4		5 6 8	94	SFX_CRY_0F pitch 32 length 128	data/p~mon/cries.asm	Itchysaur	was wrong, now fixed	
+CRY 003	call	1 2 3 4		5 6 8	94	SFX_CRY_0F pitch 0 length 192	data/p~mon/cries.asm	Venereasaur	was wrong, now fixed	
+CRY 004	call	1 2 3 4		5 6 8	87	SFX_CRY_04 pitch 96 length 64	data/p~mon/cries.asm	Chadmander	was wrong, now fixed	
+CRY 005	call	1 2 3 4		5 6 8	87	SFX_CRY_04 pitch 32 length 64	data/p~mon/cries.asm	Chadmeleon	was wrong, now fixed	
+CRY 006	call	1 2 3 4		5 6 8	87	SFX_CRY_04 pitch 0 length 128	data/p~mon/cries.asm	Chadizard	was wrong, now fixed	
+CRY 007	call	1 2 3 4		5 6 8	80	SFX_CRY_1D pitch 96 length 64	data/p~mon/cries.asm	Squirts	was wrong, now fixed	
+CRY 008	call	1 2 3 4		5 6 8	80	SFX_CRY_1D pitch 32 length 64	data/p~mon/cries.asm	Fartortle	was wrong, now fixed	
+CRY 009	call	1 2 3 4		5 6 8	84	SFX_CRY_13 pitch 0 length 128	data/p~mon/cries.asm	Blasturd	was wrong, now fixed	
+CRY 010	call	1 2 3 4		5 6 8	93	SFX_CRY_16 pitch 128 length 32	data/p~mon/cries.asm	Caterpisser	was wrong, now fixed	
+CRY 011	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 204 length 1	data/p~mon/cries.asm	Metapud	was wrong, now fixed	
+CRY 012	call	1 2 3 4		5 6 8	93	SFX_CRY_16 pitch 119 length 64	data/p~mon/cries.asm	Butterface	was wrong, now fixed	
+CRY 013	call	1 2 3 4		5 6 8	90	SFX_CRY_15 pitch 238 length 1	data/p~mon/cries.asm	Weedlet	was wrong, now fixed	
+CRY 014	call	1 2 3 4		5 6 8	84	SFX_CRY_13 pitch 255 length 1	data/p~mon/cries.asm	Kakuna Matata	was wrong, now fixed	
+CRY 015	call	1 2 3 4		5 6 8	84	SFX_CRY_13 pitch 96 length 128	data/p~mon/cries.asm	Beerdrill	was wrong, now fixed	
+CRY 016	call	1 2 3 4		5 6 8	20	SFX_CRY_0E pitch 223 length 4	data/p~mon/cries.asm	Pudgey	was wrong, now fixed	
+CRY 017	call	1 2 3 4		5 6 8	54	SFX_CRY_14 pitch 40 length 192	data/p~mon/cries.asm	Pudgeotto	was wrong, now fixed	
+CRY 018	call	1 2 3 4		5 6 8	54	SFX_CRY_14 pitch 17 length 255	data/p~mon/cries.asm	Pudgeothicc	was wrong, now fixed	
+CRY 019	call	1 2 3 4		5 6 8	55	SFX_CRY_22 pitch 0 length 128	data/p~mon/cries.asm	Ratatooey	was wrong, now fixed	
+CRY 020	call	1 2 3 4		5 6 8	55	SFX_CRY_22 pitch 32 length 255	data/p~mon/cries.asm	Rabiescate	was wrong, now fixed	
+CRY 021	call	1 2 3 4		5 6 8	58	SFX_CRY_10 pitch 0 length 128	data/p~mon/cries.asm	Sneerow	was wrong, now fixed	
+CRY 022	call	1 2 3 4		5 6 8	65	SFX_CRY_18 pitch 64 length 160	data/p~mon/cries.asm	Jeerow	was wrong, now fixed	
+CRY 023	call	1 2 3 4		5 6 8	99	SFX_CRY_17 pitch 18 length 64	data/p~mon/cries.asm	Nope Rope	was wrong, now fixed	
+CRY 024	call	1 2 3 4		5 6 8	99	SFX_CRY_17 pitch 224 length 16	data/p~mon/cries.asm	Danger Noodle	was wrong, now fixed	
+CRY 025	call	1 2 3 4		5 6 8	94	SFX_CRY_0F pitch 238 length 1	data/p~mon/cries.asm	Ickachu	was wrong, now fixed	
+CRY 026	call	1 2 3 4		5 6 8	104	SFX_CRY_09 pitch 238 length 8	data/p~mon/cries.asm	Raunchu	was wrong, now fixed	
+CRY 027	call	1 2 3 4		5 6 8	38	SFX_CRY_00 pitch 32 length 64	data/p~mon/cries.asm	Sandscrew	was wrong, now fixed	
+CRY 028	call	1 2 3 4		5 6 8	46	SFX_CRY_00 pitch 255 length 255	data/p~mon/cries.asm	Sandrash	was wrong, now fixed	
+CRY 029	call	1 2 3 4		5 6 8	38	SFX_CRY_01 pitch 0 length 128	data/p~mon/cries.asm	Nidorable♀	was wrong, now fixed	
+CRY 030	call	1 2 3 4		5 6 8	38	SFX_CRY_01 pitch 44 length 224	data/p~mon/cries.asm	Nidorita	was wrong, now fixed	
+CRY 031	call	1 2 3 4		5 6 8	97	SFX_CRY_0A pitch 0 length 128	data/p~mon/cries.asm	Nidoqueef	was wrong, now fixed	
+CRY 032	call	1 2 3 4		5 6 8	38	SFX_CRY_00 pitch 0 length 128	data/p~mon/cries.asm	Nidobro♂	was wrong, now fixed	
+CRY 033	call	1 2 3 4		5 6 8	38	SFX_CRY_00 pitch 44 length 192	data/p~mon/cries.asm	Nidorhino	was wrong, now fixed	
+CRY 034	call	1 2 3 4		5 6 8	104	SFX_CRY_09 pitch 0 length 128	data/p~mon/cries.asm	Nidokink	was wrong, now fixed	
+CRY 035	call	1 2 3 4		5 6 8	31	SFX_CRY_19 pitch 204 length 1	data/p~mon/cries.asm	Clefarty	was wrong, now fixed	
+CRY 036	call	1 2 3 4		5 6 8	34	SFX_CRY_19 pitch 170 length 32	data/p~mon/cries.asm	Clefabulous	was wrong, now fixed	
+CRY 037	call	1 2 3 4		5 6 8	110	SFX_CRY_24 pitch 79 length 16	data/p~mon/cries.asm	Vulgarpix	was wrong, now fixed	
+CRY 038	call	1 2 3 4		5 6 8	110	SFX_CRY_24 pitch 136 length 96	data/p~mon/cries.asm	Ninefails	was wrong, now fixed	
+CRY 039	call	1 2 3 4		5 6 8	23	SFX_CRY_0E pitch 255 length 53	data/p~mon/cries.asm	Jigglybutt	was wrong, now fixed	
+CRY 040	call	1 2 3 4		5 6 8	25	SFX_CRY_0E pitch 104 length 96	data/p~mon/cries.asm	Wigglytush	was wrong, now fixed	
+CRY 041	call	1 2 3 4		5 6 8	80	SFX_CRY_1D pitch 224 length 128	data/p~mon/cries.asm	Zubutt	was wrong, now fixed	
+CRY 042	call	1 2 3 4		5 6 8	80	SFX_CRY_1D pitch 250 length 128	data/p~mon/cries.asm	Golbutt	was wrong, now fixed	
+CRY 043	call	1 2 3 4		5 6 8	98	SFX_CRY_08 pitch 221 length 1	data/p~mon/cries.asm	Radish	was wrong, now fixed	
+CRY 044	call	1 2 3 4		5 6 8	98	SFX_CRY_08 pitch 170 length 64	data/p~mon/cries.asm	Glum	was wrong, now fixed	
+CRY 045	call	1 2 3 4		5 6 8	103	SFX_CRY_23 pitch 34 length 255	data/p~mon/cries.asm	Vilefume	was wrong, now fixed	
+CRY 046	call	1 2 3 4		5 6 8	85	SFX_CRY_1E pitch 32 length 224	data/p~mon/cries.asm	Parasite	was wrong, now fixed	
+CRY 047	call	1 2 3 4		5 6 8	92	SFX_CRY_1E pitch 66 length 255	data/p~mon/cries.asm	Parasuck	was wrong, now fixed	
+CRY 048	call	1 2 3 4		5 6 8	98	SFX_CRY_1A pitch 68 length 64	data/p~mon/cries.asm	Venognat	was wrong, now fixed	
+CRY 049	call	1 2 3 4		5 6 8	98	SFX_CRY_1A pitch 41 length 128	data/p~mon/cries.asm	Venomouth	was wrong, now fixed	
+CRY 050	call	1 2 3 4		5 6 8	56	SFX_CRY_0B pitch 170 length 1	data/p~mon/cries.asm	Dinglett	was wrong, now fixed	
+CRY 051	call	1 2 3 4		5 6 8	56	SFX_CRY_0B pitch 42 length 16	data/p~mon/cries.asm	Thugtrio	was wrong, now fixed	
+CRY 052	call	1 2 3 4		5 6 8	32	SFX_CRY_19 pitch 119 length 16	data/p~mon/cries.asm	Mehowth	was wrong, now fixed	
+CRY 053	call	1 2 3 4		5 6 8	59	SFX_CRY_19 pitch 153 length 255	data/p~mon/cries.asm	Purrsian	was wrong, now fixed	
+CRY 054	call	1 2 3 4		5 6 8	42	SFX_CRY_21 pitch 32 length 96	data/p~mon/cries.asm	Psyduh	was wrong, now fixed	
+CRY 055	call	1 2 3 4		5 6 8	38	SFX_CRY_21 pitch 255 length 64	data/p~mon/cries.asm	Golduh	was wrong, now fixed	
+CRY 056	call	1 2 3 4		5 6 8	97	SFX_CRY_0A pitch 221 length 96	data/p~mon/cries.asm	Mansplain	was wrong, now fixed	
+CRY 057	call	1 2 3 4		5 6 8	97	SFX_CRY_0A pitch 175 length 64	data/p~mon/cries.asm	Crimeape	was wrong, now fixed	
+CRY 058	call	1 2 3 4		5 6 8	65	SFX_CRY_1F pitch 32 length 64	data/p~mon/cries.asm	Growlite	was wrong, now fixed	
+CRY 059	call	1 2 3 4		5 6 8	90	SFX_CRY_15 pitch 0 length 128	data/p~mon/cries.asm	Narcanine	was wrong, now fixed	
+CRY 060	call	1 2 3 4		5 6 8	33	SFX_CRY_0E pitch 255 length 255	data/p~mon/cries.asm	Poliswag	was wrong, now fixed	
+CRY 061	call	1 2 3 4		5 6 8	25	SFX_CRY_0E pitch 119 length 96	data/p~mon/cries.asm	Polihurl	was wrong, now fixed	
+CRY 062	call	1 2 3 4		5 6 8	33	SFX_CRY_0E pitch 0 length 255	data/p~mon/cries.asm	Poliroid	was wrong, now fixed	
+CRY 063	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 192 length 1	data/p~mon/cries.asm	Abruh	was wrong, now fixed	
+CRY 064	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 168 length 192	data/p~mon/cries.asm	Kadabruh	was wrong, now fixed	
+CRY 065	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 152 length 255	data/p~mon/cries.asm	Alakadamn	was wrong, now fixed	
+CRY 066	call	1 2 3 4		5 6 8	65	SFX_CRY_1F pitch 238 length 1	data/p~mon/cries.asm	Machbro	was wrong, now fixed	
+CRY 067	call	1 2 3 4		5 6 8	65	SFX_CRY_1F pitch 72 length 96	data/p~mon/cries.asm	Machjoke	was wrong, now fixed	
+CRY 068	call	1 2 3 4		5 6 8	65	SFX_CRY_1F pitch 8 length 192	data/p~mon/cries.asm	Machump	was wrong, now fixed	
+CRY 069	call	1 2 3 4		5 6 8	30	SFX_CRY_21 pitch 85 length 1	data/p~mon/cries.asm	Smellsprout	was wrong, now fixed	
+CRY 070	call	1 2 3 4		5 6 8	84	SFX_CRY_25 pitch 68 length 32	data/p~mon/cries.asm	Creepinbell	was wrong, now fixed	
+CRY 071	call	1 2 3 4		5 6 8	84	SFX_CRY_25 pitch 102 length 204	data/p~mon/cries.asm	Victimbell	was wrong, now fixed	
+CRY 072	call	1 2 3 4		5 6 8	98	SFX_CRY_1A pitch 0 length 128	data/p~mon/cries.asm	Tentafool	was wrong, now fixed	
+CRY 073	call	1 2 3 4		5 6 8	98	SFX_CRY_1A pitch 238 length 255	data/p~mon/cries.asm	Tentatool	was wrong, now fixed	
+CRY 074	call	1 2 3 4		5 6 8	110	SFX_CRY_24 pitch 240 length 16	data/p~mon/cries.asm	Geohomie	was wrong, now fixed	
+CRY 075	call	1 2 3 4		5 6 8	110	SFX_CRY_24 pitch 0 length 128	data/p~mon/cries.asm	Geobro	was wrong, now fixed	
+CRY 076	call	1 2 3 4		5 6 8	79	SFX_CRY_12 pitch 224 length 64	data/p~mon/cries.asm	Geodaddy	was wrong, now fixed	
+CRY 077	call	1 2 3 4		5 6 8	84	SFX_CRY_25 pitch 0 length 128	data/p~mon/cries.asm	Phonyta	was wrong, now fixed	
+CRY 078	call	1 2 3 4		5 6 8	84	SFX_CRY_25 pitch 32 length 192	data/p~mon/cries.asm	Rapidrash	was wrong, now fixed	
+CRY 079	call	1 2 3 4		5 6 8	25	SFX_CRY_02 pitch 0 length 128	data/p~mon/cries.asm	Slowjoke	was wrong, now fixed	
+CRY 080	call	1 2 3 4		5 6 8	65	SFX_CRY_1F pitch 0 length 128	data/p~mon/cries.asm	Slowbruh	was wrong, now fixed	
+CRY 081	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 128 length 96	data/p~mon/cries.asm	Magnemeh	was wrong, now fixed	
+CRY 082	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 32 length 192	data/p~mon/cries.asm	Magnemoron	was wrong, now fixed	
+CRY 083	call	1 2 3 4		5 6 8	37	SFX_CRY_10 pitch 221 length 1	data/p~mon/cries.asm	Farfart'd	was wrong, now fixed	
+CRY 084	call	1 2 3 4		5 6 8	56	SFX_CRY_0B pitch 187 length 1	data/p~mon/cries.asm	Dumduo	was wrong, now fixed	
+CRY 085	call	1 2 3 4		5 6 8	56	SFX_CRY_0B pitch 153 length 32	data/p~mon/cries.asm	Dumtrio	was wrong, now fixed	
+CRY 086	call	1 2 3 4		5 6 8	55	SFX_CRY_0C pitch 136 length 192	data/p~mon/cries.asm	Seal	was wrong, now fixed	
+CRY 087	call	1 2 3 4		5 6 8	65	SFX_CRY_0C pitch 35 length 255	data/p~mon/cries.asm	Dewbong	was wrong, now fixed	
+CRY 088	call	1 2 3 4		5 6 8	31	SFX_CRY_05 pitch 0 length 128	data/p~mon/cries.asm	Grimy	was wrong, now fixed	
+CRY 089	call	1 2 3 4		5 6 8	84	SFX_CRY_07 pitch 239 length 255	data/p~mon/cries.asm	Yuk	was wrong, now fixed	
+CRY 090	call	1 2 3 4		5 6 8	65	SFX_CRY_18 pitch 0 length 128	data/p~mon/cries.asm	Shelldon	was wrong, now fixed	
+CRY 091	call	1 2 3 4		5 6 8	65	SFX_CRY_18 pitch 111 length 224	data/p~mon/cries.asm	Moyster	was wrong, now fixed	
+CRY 092	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 0 length 128	data/p~mon/cries.asm	Gassy	was wrong, now fixed	
+CRY 093	call	1 2 3 4		5 6 8	112	SFX_CRY_1C pitch 48 length 64	data/p~mon/cries.asm	Taunter	was wrong, now fixed	
+CRY 094	call	1 2 3 4		5 6 8	84	SFX_CRY_07 pitch 0 length 255	data/p~mon/cries.asm	Gengsta	was wrong, now fixed	
+CRY 095	call	1 2 3 4		5 6 8	99	SFX_CRY_17 pitch 255 length 192	data/p~mon/cries.asm	Schlonix	was wrong, now fixed	
+CRY 096	call	1 2 3 4		5 6 8	90	SFX_CRY_0D pitch 136 length 32	data/p~mon/cries.asm	Boozee	was wrong, now fixed	
+CRY 097	call	1 2 3 4		5 6 8	90	SFX_CRY_0D pitch 238 length 64	data/p~mon/cries.asm	Creepno	was wrong, now fixed	
+CRY 098	call	1 2 3 4		5 6 8	70	SFX_CRY_20 pitch 32 length 224	data/p~mon/cries.asm	Crabs	was wrong, now fixed	
+CRY 099	call	1 2 3 4		5 6 8	70	SFX_CRY_20 pitch 238 length 224	data/p~mon/cries.asm	Dingler	was wrong, now fixed	
+CRY 100	call	1 2 3 4		5 6 8	124	SFX_CRY_06 pitch 237 length 128	data/p~mon/cries.asm	Doltorb	was wrong, now fixed	
+CRY 101	call	1 2 3 4		5 6 8	124	SFX_CRY_06 pitch 168 length 144	data/p~mon/cries.asm	Electrude	was wrong, now fixed	
+CRY 102	call	1 2 3 4		5 6 8	56	SFX_CRY_0B pitch 0 length 128	data/p~mon/cries.asm	Eggscuse	was wrong, now fixed	
+CRY 103	call	1 2 3 4		5 6 8	96	SFX_CRY_0D pitch 0 length 128	data/p~mon/cries.asm	Eggsecutor	was wrong, now fixed	
+CRY 104	call	1 2 3 4		5 6 8	43	SFX_CRY_19 pitch 0 length 128	data/p~mon/cries.asm	Cuboner	was wrong, now fixed	
+CRY 105	call	1 2 3 4		5 6 8	98	SFX_CRY_08 pitch 79 length 96	data/p~mon/cries.asm	Marowhack	was wrong, now fixed	
+CRY 106	call	1 2 3 4		5 6 8	79	SFX_CRY_12 pitch 128 length 192	data/p~mon/cries.asm	Hitmonknee	was wrong, now fixed	
+CRY 107	call	1 2 3 4		5 6 8	55	SFX_CRY_0C pitch 238 length 192	data/p~mon/cries.asm	Hitmonchump	was wrong, now fixed	
+CRY 108	call	1 2 3 4		5 6 8	44	SFX_CRY_0C pitch 0 length 128	data/p~mon/cries.asm	Lickmytung	was wrong, now fixed	
+CRY 109	call	1 2 3 4		5 6 8	79	SFX_CRY_12 pitch 230 length 221	data/p~mon/cries.asm	Hacking	was wrong, now fixed	
+CRY 110	call	1 2 3 4		5 6 8	79	SFX_CRY_12 pitch 255 length 255	data/p~mon/cries.asm	Wheezin’	was wrong, now fixed	
+CRY 111	call	1 2 3 4		5 6 8	87	SFX_CRY_04 pitch 0 length 128	data/p~mon/cries.asm	Rhyhorny	was wrong, now fixed	
+CRY 112	call	1 2 3 4		5 6 8	95	SFX_CRY_11 pitch 0 length 128	data/p~mon/cries.asm	Rhydon’t	was wrong, now fixed	
+CRY 113	call	1 2 3 4		5 6 8	54	SFX_CRY_14 pitch 10 length 192	data/p~mon/cries.asm	Fat Chancey	was wrong, now fixed	
+CRY 114	call	1 2 3 4		5 6 8	79	SFX_CRY_12 pitch 0 length 128	data/p~mon/cries.asm	Spaghettela	was wrong, now fixed	
+CRY 115	call	1 2 3 4		5 6 8	92	SFX_CRY_03 pitch 0 length 128	data/p~mon/cries.asm	Kangaskan’t	was wrong, now fixed	
+CRY 116	call	1 2 3 4		5 6 8	32	SFX_CRY_19 pitch 153 length 16	data/p~mon/cries.asm	Horsey	was wrong, now fixed	
+CRY 117	call	1 2 3 4		5 6 8	31	SFX_CRY_19 pitch 60 length 1	data/p~mon/cries.asm	Seadrama	was wrong, now fixed	
+CRY 118	call	1 2 3 4		5 6 8	93	SFX_CRY_16 pitch 128 length 64	data/p~mon/cries.asm	Moldeen	was wrong, now fixed	
+CRY 119	call	1 2 3 4		5 6 8	93	SFX_CRY_16 pitch 16 length 255	data/p~mon/cries.asm	Leaking	was wrong, now fixed	
+CRY 120	call	1 2 3 4		5 6 8	60	SFX_CRY_1E pitch 2 length 32	data/p~mon/cries.asm	Stareatu	was wrong, now fixed	
+CRY 121	call	1 2 3 4		5 6 8	62	SFX_CRY_1E pitch 0 length 128	data/p~mon/cries.asm	Stareatme	was wrong, now fixed	
+CRY 122	call	1 2 3 4		5 6 8	57	SFX_CRY_20 pitch 8 length 64	data/p~mon/cries.asm	Mr. Meme	was wrong, now fixed	
+CRY 123	call	1 2 3 4		5 6 8	93	SFX_CRY_16 pitch 0 length 128	data/p~mon/cries.asm	Stabby	was wrong, now fixed	
+CRY 124	call	1 2 3 4		5 6 8	137	SFX_CRY_0D pitch 255 length 255	data/p~mon/cries.asm	Jinxy	was wrong, now fixed	
+CRY 125	call	1 2 3 4		5 6 8	124	SFX_CRY_06 pitch 143 length 255	data/p~mon/cries.asm	Electabuzzed	was wrong, now fixed	
+CRY 126	call	1 2 3 4		5 6 8	87	SFX_CRY_04 pitch 255 length 48	data/p~mon/cries.asm	Magmad	was wrong, now fixed	
+CRY 127	call	1 2 3 4		5 6 8	54	SFX_CRY_14 pitch 0 length 128	data/p~mon/cries.asm	Pinchy	was wrong, now fixed	
+CRY 128	call	1 2 3 4		5 6 8	80	SFX_CRY_1D pitch 17 length 64	data/p~mon/cries.asm	Taurass	was wrong, now fixed	
+CRY 129	call	1 2 3 4		5 6 8	99	SFX_CRY_17 pitch 128 length 0	data/p~mon/cries.asm	Tragikarp	was wrong, now fixed	
+CRY 130	call	1 2 3 4		5 6 8	99	SFX_CRY_17 pitch 0 length 128	data/p~mon/cries.asm	Gyaradouche	was wrong, now fixed	
+CRY 131	call	1 2 3 4		5 6 8	56	SFX_CRY_1B pitch 0 length 128	data/p~mon/cries.asm	Lapdance	was wrong, now fixed	
+CRY 132	call	1 2 3 4		5 6 8	33	SFX_CRY_0E pitch 255 length 255	data/p~mon/cries.asm	Samesies	was wrong, now fixed	
+CRY 133	call	1 2 3 4		5 6 8	98	SFX_CRY_1A pitch 136 length 96	data/p~mon/cries.asm	Eewee	was wrong, now fixed	
+CRY 134	call	1 2 3 4		5 6 8	98	SFX_CRY_1A pitch 170 length 255	data/p~mon/cries.asm	Vapeoreon	was wrong, now fixed	
+CRY 135	call	1 2 3 4		5 6 8	98	SFX_CRY_1A pitch 61 length 128	data/p~mon/cries.asm	Dolteon	was wrong, now fixed	
+CRY 136	call	1 2 3 4		5 6 8	98	SFX_CRY_1A pitch 16 length 32	data/p~mon/cries.asm	Flakeon	was wrong, now fixed	
+CRY 137	call	1 2 3 4		5 6 8	84	SFX_CRY_25 pitch 170 length 255	data/p~mon/cries.asm	Pornygon	was wrong, now fixed	
+CRY 138	call	1 2 3 4		5 6 8	65	SFX_CRY_1F pitch 240 length 1	data/p~mon/cries.asm	Ohmanyte	was wrong, now fixed	
+CRY 139	call	1 2 3 4		5 6 8	65	SFX_CRY_1F pitch 255 length 64	data/p~mon/cries.asm	Ohmastar	was wrong, now fixed	
+CRY 140	call	1 2 3 4		5 6 8	93	SFX_CRY_16 pitch 187 length 64	data/p~mon/cries.asm	Kabooty	was wrong, now fixed	
+CRY 141	call	1 2 3 4		5 6 8	65	SFX_CRY_18 pitch 238 length 1	data/p~mon/cries.asm	Kabootops	was wrong, now fixed	
+CRY 142	call	1 2 3 4		5 6 8	103	SFX_CRY_23 pitch 32 length 240	data/p~mon/cries.asm	Aerodorktyl	was wrong, now fixed	
+CRY 143	call	1 2 3 4		5 6 8	20	SFX_CRY_05 pitch 85 length 1	data/p~mon/cries.asm	Sloblax	was wrong, now fixed	
+CRY 144	call	1 2 3 4		5 6 8	104	SFX_CRY_09 pitch 128 length 64	data/p~mon/cries.asm	Articunope	was wrong, now fixed	
+CRY 145	call	1 2 3 4		5 6 8	65	SFX_CRY_18 pitch 255 length 128	data/p~mon/cries.asm	Crapdos	was wrong, now fixed	
+CRY 146	call	1 2 3 4		5 6 8	104	SFX_CRY_09 pitch 248 length 64	data/p~mon/cries.asm	Moltrash	was wrong, now fixed	
+CRY 147	call	1 2 3 4		5 6 8	94	SFX_CRY_0F pitch 96 length 64	data/p~mon/cries.asm	Dratweenie	was wrong, now fixed	
+CRY 148	call	1 2 3 4		5 6 8	94	SFX_CRY_0F pitch 64 length 128	data/p~mon/cries.asm	Dragonhair	was wrong, now fixed	
+CRY 149	call	1 2 3 4		5 6 8	94	SFX_CRY_0F pitch 60 length 192	data/p~mon/cries.asm	Dragginite	was wrong, now fixed	
+CRY 150	call	1 2 3 4		5 6 8	92	SFX_CRY_1E pitch 153 length 255	data/p~mon/cries.asm	Meh Two	was wrong, now fixed	
+CRY 151	call	1 2 3 4		5 6 8	92	SFX_CRY_1E pitch 238 length 255	data/p~mon/cries.asm	Meh	was wrong, now fixed	
+MOVE 001	move sound	2				SFX_POUND pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_POUND@0	Pound Town	was wrong, now fixed	
+MOVE 002	move sound	2				SFX_BATTLE_0C pitch 16 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0C@0	Pork Chop	was wrong, now fixed	
+MOVE 003	move sound	2				SFX_DOUBLESLAP pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_DOUBLESLAP@0 SFX_DOUBLESLAP@10	Double Smack	was wrong, now fixed	
+MOVE 004	move sound	2				SFX_BATTLE_0B pitch 1 tempo 128	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_0B@0 SFX_BATTLE_0B@12	Sucker Punch	was wrong, now fixed	
+MOVE 005	move sound	2				SFX_BATTLE_0D pitch 0 tempo 64	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0D@0	Falcon Paunch	was wrong, now fixed	
+MOVE 006	move sound	2				SFX_TRAINER_APPEARED pitch 0 tempo 255	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_POUND@0 SFX_TRAINER_APPEARED@16	Payday Loan	was wrong, now fixed	
+MOVE 007	move sound	2				SFX_BATTLE_0D pitch 16 tempo 96	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0D@0	Hot Fist	was wrong, now fixed	
+MOVE 008	move sound	2				SFX_BATTLE_0D pitch 32 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0D@0	Cold Fist	was wrong, now fixed	
+MOVE 009	move sound	2				SFX_BATTLE_0D pitch 0 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0D@0	Thunder Fist	was wrong, now fixed	
+MOVE 010	move sound	2				SFX_DAMAGE pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_DAMAGE@0	Scratch ’n’ Sniff	was wrong, now fixed	
+MOVE 011	move sound	2				SFX_BATTLE_0F pitch 32 tempo 64	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0F@0	Wedgie	was wrong, now fixed	
+MOVE 012	move sound	2				SFX_BATTLE_0F pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0F@0	Paper Cut	was wrong, now fixed	
+MOVE 013	move sound	2				SFX_BATTLE_0E pitch 0 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0E@0	Razor Burn	was wrong, now fixed	
+MOVE 014	move sound	2				SFX_NOT_VERY_EFFECTIVE pitch 16 tempo 192	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_NOT_VERY_EFFECTIVE@0 SFX_NOT_VERY_EFFECTIVE@24 SFX_NOT_VERY_EFFECTIVE@48	Sword Fight	was wrong, now fixed	
+MOVE 015	move sound	2				SFX_NOT_VERY_EFFECTIVE pitch 0 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_NOT_VERY_EFFECTIVE@0	Shank	was wrong, now fixed	
+MOVE 016	move sound	2				SFX_BATTLE_12 pitch 0 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_12@0	Guff	was wrong, now fixed	
+MOVE 017	move sound	2				SFX_BATTLE_12 pitch 16 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_12@0	Hot Wing Attack	was wrong, now fixed	
+MOVE 018	move sound	2				SFX_BATTLE_13 pitch 0 tempo 224	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_13@0	Swirly	was wrong, now fixed	
+MOVE 019	move sound	2				SFX_NOT_VERY_EFFECTIVE pitch 32 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_NOT_VERY_EFFECTIVE@0	Yeet	was wrong, now fixed	
+MOVE 020	move sound	2				SFX_BATTLE_14 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_14@0 SFX_BATTLE_14@8	Bear Hug	was wrong, now fixed	
+MOVE 021	move sound	2				SFX_BATTLE_22 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_22@0	Slam Dunk	was wrong, now fixed	
+MOVE 022	move sound	2				SFX_VINE_WHIP pitch 1 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_VINE_WHIP@0	Towel Whip	was wrong, now fixed	
+MOVE 023	move sound	2				SFX_BATTLE_20 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_20@0	Curb Stomp	was wrong, now fixed	
+MOVE 024	move sound	2				SFX_BATTLE_17 pitch 240 tempo 64	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_17@0 SFX_BATTLE_17@16	Nut Kick	was wrong, now fixed	
+MOVE 025	move sound	2				SFX_SUPER_EFFECTIVE pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_SUPER_EFFECTIVE@0	Mega Nut Kick	was wrong, now fixed	
+MOVE 026	move sound	2				SFX_BATTLE_17 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_17@0	Jump Scare	was wrong, now fixed	
+MOVE 027	move sound	2				SFX_BATTLE_21 pitch 16 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_21@0	Rolling Blackout	was wrong, now fixed	
+MOVE 028	move sound	2				SFX_BATTLE_1B pitch 1 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1B@0	Pocket Sand	was wrong, now fixed	
+MOVE 029	move sound	2				SFX_BATTLE_18 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_18@0	Buttheadbutt	was wrong, now fixed	
+MOVE 030	move sound	2				SFX_BATTLE_1E pitch 0 tempo 96	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1E@0	Horny Attack	was wrong, now fixed	
+MOVE 031	move sound	2				SFX_BATTLE_1E pitch 1 tempo 64	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1E@0	Hissy Fit	was wrong, now fixed	
+MOVE 032	move sound	2				SFX_HORN_DRILL pitch 0 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_HORN_DRILL@0	Horny Drill	was wrong, now fixed	
+MOVE 033	move sound	2				SFX_SUPER_EFFECTIVE pitch 16 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1B@0	Tickle	was wrong, now fixed	
+MOVE 034	move sound	2				SFX_BATTLE_20 pitch 0 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1B@0	Dad Bod Slam	was wrong, now fixed	
+MOVE 035	move sound	2				SFX_BATTLE_14 pitch 16 tempo 96	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_14@0 SFX_BATTLE_14@8 SFX_BATTLE_14@16	Burrito Wrap	was wrong, now fixed	
+MOVE 036	move sound	2				SFX_SUPER_EFFECTIVE pitch 0 tempo 160	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_SUPER_EFFECTIVE@3	Takedown Notice	was wrong, now fixed	
+MOVE 037	move sound	2				SFX_BATTLE_22 pitch 17 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_22@0	Trash	was wrong, now fixed	
+MOVE 038	move sound	2				SFX_SUPER_EFFECTIVE pitch 32 tempo 192	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_SUPER_EFFECTIVE@39	Double-Wedgie	was wrong, now fixed	
+MOVE 039	move sound	2				SFX_BATTLE_21 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 4 sounds: SFX_BATTLE_09@0 SFX_BATTLE_09@13 SFX_BATTLE_09@26 SFX_BATTLE_09@39	Twerk	was wrong, now fixed	
+MOVE 040	move sound	2				SFX_BATTLE_1B pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1B@0	Bee Sting	was wrong, now fixed	
+MOVE 041	move sound	2				SFX_BATTLE_1B pitch 32 tempo 192	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_1B@10	Twinkie	was wrong, now fixed	
+MOVE 042	move sound	2				SFX_BATTLE_19 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_19@0	Pinprick	was wrong, now fixed	
+MOVE 043	move sound	2				SFX_BATTLE_31 pitch 255 tempo 64	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_31@0 SFX_BATTLE_31@4	Side-Eye	was wrong, now fixed	
+MOVE 044	move sound	2				SFX_BATTLE_1E pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1E@0	Nibble	was wrong, now fixed	
+MOVE 045	move sound	2				SFX_BATTLE_0B pitch 0 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0B@0	Grumble	was wrong, now fixed	
+MOVE 046	move sound	2				SFX_BATTLE_0B pitch 0 tempo 64	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_0B@0 SFX_BATTLE_0B@12 SFX_BATTLE_0B@24	Yell	was wrong, now fixed	
+MOVE 047	move sound	2				SFX_BATTLE_35 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_35@0	Karaoke	was wrong, now fixed	
+MOVE 048	move sound	2				SFX_BATTLE_27 pitch 64 tempo 96	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_27@0	Dog Whistle	was wrong, now fixed	
+MOVE 049	move sound	2				SFX_BATTLE_27 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_0B@0 SFX_BATTLE_0B@12 SFX_BATTLE_12@24	Sonic Boomer	was wrong, now fixed	
+MOVE 050	move sound	2				SFX_BATTLE_27 pitch 255 tempo 64	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_31@0 SFX_BATTLE_31@4	Unplug	was wrong, now fixed	
+MOVE 051	move sound	2				SFX_BATTLE_2A pitch 128 tempo 192	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_2A@0 SFX_BATTLE_2A@36	Acid Reflux	was wrong, now fixed	
+MOVE 052	move sound	2				SFX_BATTLE_19 pitch 16 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_19@0	Lighter	was wrong, now fixed	
+MOVE 053	move sound	2				SFX_BATTLE_19 pitch 33 tempo 224	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_19@0 SFX_BATTLE_19@30 SFX_BATTLE_19@48	Hairspray Torch	was wrong, now fixed	
+MOVE 054	move sound	2				SFX_BATTLE_29 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2C@0	Body Mist	was wrong, now fixed	
+MOVE 055	move sound	2				SFX_BATTLE_24 pitch 32 tempo 96	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_24@0	Squirt Gun	was wrong, now fixed	
+MOVE 056	move sound	2				SFX_BATTLE_2A pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_2A@0 SFX_BATTLE_2A@96	Hydro Dump	was wrong, now fixed	
+MOVE 057	move sound	2				SFX_BATTLE_2C pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_2C@0 SFX_BATTLE_2A@32	Couch Surf	was wrong, now fixed	
+MOVE 058	move sound	2				SFX_BATTLE_28 pitch 64 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_28@0	Brain Freeze	was wrong, now fixed	
+MOVE 059	move sound	2				SFX_BATTLE_29 pitch 240 tempo 224	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_29@0 SFX_BATTLE_2A@64	Dandruff	was wrong, now fixed	
+MOVE 060	move sound	2				SFX_PSYBEAM pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_PSYBEAM@0	Sigh Beam	was wrong, now fixed	
+MOVE 061	move sound	2				SFX_BATTLE_2A pitch 240 tempo 96	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2A@0	Bubble Bath	was wrong, now fixed	
+MOVE 062	move sound	2				SFX_BATTLE_28 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_28@0	Disco Beam	was wrong, now fixed	
+MOVE 063	move sound	2				SFX_BATTLE_36 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_36@44 SFX_BATTLE_0D@66	Hyperactive Beam	was wrong, now fixed	
+MOVE 064	move sound	2				SFX_PECK pitch 1 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_PECK@0	Pecker	was wrong, now fixed	
+MOVE 065	move sound	2				SFX_BATTLE_13 pitch 240 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_13@0	Drill Pecker	was wrong, now fixed	
+MOVE 066	move sound	2				SFX_BATTLE_23 pitch 1 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_23@0	Tap Out	was wrong, now fixed	
+MOVE 067	move sound	2				SFX_BATTLE_23 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_23@0	Low Blow	was wrong, now fixed	
+MOVE 068	move sound	2				SFX_SUPER_EFFECTIVE pitch 0 tempo 224	data/moves/sfx.asm; its animation asks for 1 sound: SFX_SUPER_EFFECTIVE@0	No U	was wrong, now fixed	
+MOVE 069	move sound	2				SFX_BATTLE_26 pitch 1 tempo 96	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_32@60 SFX_BATTLE_26@88 SFX_BATTLE_26@125	Seismic Tosser	was wrong, now fixed	
+MOVE 070	move sound	2				SFX_BATTLE_26 pitch 32 tempo 64	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_0D@6	Roid Rage	was wrong, now fixed	
+MOVE 071	move sound	2				SFX_BATTLE_24 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_24@0	Mooch	was wrong, now fixed	
+MOVE 072	move sound	2				SFX_BATTLE_24 pitch 64 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_24@0	Mega Mooch	was wrong, now fixed	
+MOVE 073	move sound	2				SFX_BATTLE_1B pitch 3 tempo 96	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_1C@24	Leech Weed	was wrong, now fixed	
+MOVE 074	move sound	2				SFX_BATTLE_25 pitch 17 tempo 224	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_25@0	Growth Spurt	was wrong, now fixed	
+MOVE 075	move sound	2				SFX_BATTLE_12 pitch 32 tempo 224	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_12@0 SFX_BATTLE_2B@96 SFX_BATTLE_0E@108	Lettuce Slap	was wrong, now fixed	
+MOVE 076	move sound	2				SFX_BATTLE_2E pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2E@0	Sunburn	was wrong, now fixed	
+MOVE 077	move sound	2				SFX_BATTLE_1C pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1C@0	Itching Powder	was wrong, now fixed	
+MOVE 078	move sound	2				SFX_BATTLE_1C pitch 17 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1C@0	Pepper Spray	was wrong, now fixed	
+MOVE 079	move sound	2				SFX_BATTLE_1C pitch 1 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1C@0	Melatonin	was wrong, now fixed	
+MOVE 080	move sound	2				SFX_BATTLE_13 pitch 20 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_13@0	Flower Power	was wrong, now fixed	
+MOVE 081	move sound	2				SFX_BATTLE_1B pitch 2 tempo 160	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1B@0	Silly String	was wrong, now fixed	
+MOVE 082	move sound	2				SFX_BATTLE_29 pitch 240 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_29@0	Road Rage	was wrong, now fixed	
+MOVE 083	move sound	2				SFX_BATTLE_29 pitch 32 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_29@0	Fidget Spin	was wrong, now fixed	
+MOVE 084	move sound	2				SFX_BATTLE_2F pitch 0 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2F@0	Static Shock	was wrong, now fixed	
+MOVE 085	move sound	2				SFX_BATTLE_2F pitch 32 tempo 128	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_2F@0 SFX_BATTLE_2F@29	Thunderbutt	was wrong, now fixed	
+MOVE 086	move sound	2				SFX_BATTLE_2E pitch 18 tempo 96	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2E@0	Tingle	was wrong, now fixed	
+MOVE 087	move sound	2				SFX_BATTLE_26 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_26@0 SFX_BATTLE_2F@74	Big Thunder	was wrong, now fixed	
+MOVE 088	move sound	2				SFX_BATTLE_14 pitch 1 tempo 224	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_14@0	Chuck a Rock	was wrong, now fixed	
+MOVE 089	move sound	2				SFX_BATTLE_29 pitch 15 tempo 224	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_29@0 SFX_BATTLE_29@32	Earthquack	was wrong, now fixed	
+MOVE 090	move sound	2				SFX_BATTLE_29 pitch 17 tempo 32	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_29@0 SFX_BATTLE_29@36	Butt Crack	was wrong, now fixed	
+MOVE 091	move sound	2				SFX_DAMAGE pitch 16 tempo 64	data/moves/sfx.asm; its animation asks for 1 sound: SFX_DAMAGE@0	Dig a Hole	was wrong, now fixed	
+MOVE 092	move sound	2				SFX_BATTLE_0F pitch 16 tempo 192	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_2C@0 SFX_BATTLE_0F@32	Toxic Ex	was wrong, now fixed	
+MOVE 093	move sound	2				SFX_BATTLE_14 pitch 0 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_14@0	Brain Fart	was wrong, now fixed	
+MOVE 094	move sound	2				SFX_PSYCHIC_M pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_PSYCHIC_M@0	Psycho	was wrong, now fixed	
+MOVE 095	move sound	2				SFX_BATTLE_35 pitch 17 tempo 24	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_35@0	Hypno-nap	was wrong, now fixed	
+MOVE 096	move sound	2				SFX_BATTLE_09 pitch 32 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_09@0	Medicate	was wrong, now fixed	
+MOVE 097	move sound	2				SFX_FAINT_FALL pitch 32 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_FAINT_FALL@0	Zoomies	was wrong, now fixed	
+MOVE 098	move sound	2				SFX_BATTLE_25 pitch 0 tempo 16	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_25@0	Quickie	was wrong, now fixed	
+MOVE 099	move sound	2				SFX_BATTLE_26 pitch 240 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_26@0	Rage Quit	was wrong, now fixed	
+MOVE 100	move sound	2				SFX_BATTLE_33 pitch 240 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_33@0	Irish Goodbye	was wrong, now fixed	
+MOVE 101	move sound	2				SFX_NOT_VERY_EFFECTIVE pitch 240 tempo 224	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_14@0	Throw Shade	was wrong, now fixed	
+MOVE 102	move sound	2				SFX_BATTLE_09 pitch 240 tempo 64	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_09@0 SFX_BATTLE_09@12	Mock	was wrong, now fixed	
+MOVE 103	move sound	2				SFX_BATTLE_31 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_31@0	Karen Screech	was wrong, now fixed	
+MOVE 104	move sound	2				SFX_BATTLE_33 pitch 128 tempo 64	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_33@28 SFX_BATTLE_0E@127	Tag Team	was wrong, now fixed	
+MOVE 105	move sound	2				SFX_BATTLE_33 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_33@0	Nap	was wrong, now fixed	
+MOVE 106	move sound	2				SFX_BATTLE_14 pitch 17 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_14@0	Get Hard	was wrong, now fixed	
+MOVE 107	move sound	2				SFX_BATTLE_14 pitch 34 tempo 16	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_14@0	Shrinkage	was wrong, now fixed	
+MOVE 108	move sound	2				SFX_BATTLE_1B pitch 241 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1B@0	Hotbox	was wrong, now fixed	
+MOVE 109	move sound	2				SFX_BATTLE_13 pitch 241 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_13@0	Gaslight	was wrong, now fixed	
+MOVE 110	move sound	2				SFX_BATTLE_14 pitch 51 tempo 48	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_32@0	Pull Out	was wrong, now fixed	
+MOVE 111	move sound	2				SFX_BATTLE_32 pitch 64 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_32@0	Fetal Position	was wrong, now fixed	
+MOVE 112	move sound	2				SFX_BATTLE_0E pitch 32 tempo 32	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_0E@0 SFX_BATTLE_0E@36	Roadblock	was wrong, now fixed	
+MOVE 113	move sound	2				SFX_BATTLE_0E pitch 240 tempo 16	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_0E@0 SFX_BATTLE_0E@36	Sunscreen	was wrong, now fixed	
+MOVE 114	move sound	2				SFX_BATTLE_0F pitch 248 tempo 16	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2C@0	Vape Cloud	was wrong, now fixed	
+MOVE 115	move sound	2				SFX_NOT_VERY_EFFECTIVE pitch 240 tempo 16	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_NOT_VERY_EFFECTIVE@0 SFX_NOT_VERY_EFFECTIVE@36	Deflect	was wrong, now fixed	
+MOVE 116	move sound	2				SFX_BATTLE_25 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_25@0	Energy Drink	was wrong, now fixed	
+MOVE 117	move sound	2				SFX_BATTLE_18 pitch 0 tempo 192	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_18@0	Sulk	was wrong, now fixed	
+MOVE 118	move sound	2				SFX_BATTLE_32 pitch 192 tempo 255	data/moves/sfx.asm; its animation asks for 4 sounds: SFX_BATTLE_09@0 SFX_BATTLE_09@13 SFX_BATTLE_09@26 SFX_BATTLE_09@39	Button Mash	was wrong, now fixed	
+MOVE 119	move sound	2				SFX_BATTLE_09 pitch 242 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_09@0	Monkey See	was wrong, now fixed	
+MOVE 120	move sound	2				SFX_BATTLE_34 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_34@0	Self-Sabotage	was wrong, now fixed	
+MOVE 121	move sound	2				SFX_BATTLE_34 pitch 0 tempo 64	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_34@0 SFX_BATTLE_34@20	Egging	was wrong, now fixed	
+MOVE 122	move sound	2				SFX_BATTLE_09 pitch 0 tempo 64	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2A@0	Wet Willy	was wrong, now fixed	
+MOVE 123	move sound	2				SFX_NOT_VERY_EFFECTIVE pitch 16 tempo 255	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_NOT_VERY_EFFECTIVE@0	Fart Cloud	was wrong, now fixed	
+MOVE 124	move sound	2				SFX_BATTLE_2A pitch 32 tempo 32	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_2A@0 SFX_BATTLE_2A@36	Sloppy Joe	was wrong, now fixed	
+MOVE 125	move sound	2				SFX_BATTLE_32 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_32@0	Boner Club	was wrong, now fixed	
+MOVE 126	move sound	2				SFX_BATTLE_29 pitch 31 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_29@0	Hot Take	was wrong, now fixed	
+MOVE 127	move sound	2				SFX_BATTLE_25 pitch 47 tempo 128	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_2A@21	Waterfail	was wrong, now fixed	
+MOVE 128	move sound	2				SFX_BATTLE_0F pitch 31 tempo 255	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_0F@0 SFX_BATTLE_14@32 SFX_BATTLE_14@44	Clam Slam	was wrong, now fixed	
+MOVE 129	move sound	2				SFX_BATTLE_2B pitch 31 tempo 96	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2B@0	Glitter Bomb	was wrong, now fixed	
+MOVE 130	move sound	2				SFX_BATTLE_26 pitch 30 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_26@0	Numbskull Bash	was wrong, now fixed	
+MOVE 131	move sound	2				SFX_BATTLE_26 pitch 31 tempo 24	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_26@0	T-Shirt Cannon	was wrong, now fixed	
+MOVE 132	move sound	2				SFX_BATTLE_14 pitch 15 tempo 128	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_14@0 SFX_BATTLE_14@12 SFX_BATTLE_14@24	Skinny Jeans	was wrong, now fixed	
+MOVE 133	move sound	2				SFX_BATTLE_09 pitch 248 tempo 16	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_09@0 SFX_BATTLE_09@16	Blackout	was wrong, now fixed	
+MOVE 134	move sound	2				SFX_FAINT_FALL pitch 24 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_FAINT_FALL@0	Spoon Bend	was wrong, now fixed	
+MOVE 135	move sound	2				SFX_BATTLE_32 pitch 8 tempo 64	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_32@15	Hard-Boiled	was wrong, now fixed	
+MOVE 136	move sound	2				SFX_BATTLE_17 pitch 1 tempo 224	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_17@0	Faceplant	was wrong, now fixed	
+MOVE 137	move sound	2				SFX_NOT_VERY_EFFECTIVE pitch 9 tempo 255	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_NOT_VERY_EFFECTIVE@0	Stink Eye	was wrong, now fixed	
+MOVE 138	move sound	2				SFX_BATTLE_35 pitch 66 tempo 1	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_35@0 SFX_BATTLE_35@48 SFX_BATTLE_35@48	Dream Crusher	was wrong, now fixed	
+MOVE 139	move sound	2				SFX_BATTLE_1C pitch 0 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1C@0	Dutch Oven	was wrong, now fixed	
+MOVE 140	move sound	2				SFX_BATTLE_32 pitch 8 tempo 224	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_32@0	Spam	was wrong, now fixed	
+MOVE 141	move sound	2				SFX_BATTLE_24 pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_24@0	Leech Wi-Fi	was wrong, now fixed	
+MOVE 142	move sound	2				SFX_BATTLE_09 pitch 136 tempo 16	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_09@0	Sloppy Kiss	was wrong, now fixed	
+MOVE 143	move sound	2				SFX_BATTLE_25 pitch 72 tempo 255	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_25@0 SFX_BATTLE_17@66	Bird Poop	was wrong, now fixed	
+MOVE 144	move sound	2				SFX_FAINT_FALL pitch 255 tempo 255	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_FAINT_FALL@0 SFX_FAINT_FALL@12	Catfish	was wrong, now fixed	
+MOVE 145	move sound	2				SFX_BATTLE_24 pitch 255 tempo 16	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_24@0	Spit Bubble	was wrong, now fixed	
+MOVE 146	move sound	2				SFX_FAINT_FALL pitch 255 tempo 4	data/moves/sfx.asm; its animation asks for 4 sounds: SFX_FAINT_FALL@0 SFX_FAINT_FALL@24 SFX_FAINT_FALL@48 SFX_DOUBLESLAP@72	Drunk Punch	was wrong, now fixed	
+MOVE 147	move sound	2				SFX_BATTLE_1C pitch 1 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1C@0	Athlete’s Foot	was wrong, now fixed	
+MOVE 148	move sound	2				SFX_BATTLE_13 pitch 248 tempo 255	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_NOT_VERY_EFFECTIVE@0	Flasher	was wrong, now fixed	
+MOVE 149	move sound	2				SFX_BATTLE_0C pitch 240 tempo 240	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_27@0 SFX_BATTLE_14@60	Bad Vibes	was wrong, now fixed	
+MOVE 150	move sound	2				SFX_BATTLE_0F pitch 8 tempo 16	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0F@0	Splish Splash	was wrong, now fixed	
+MOVE 151	move sound	2				SFX_BATTLE_0D pitch 240 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0D@0	Acid Wash Jeans	was wrong, now fixed	
+MOVE 152	move sound	2				SFX_SUPER_EFFECTIVE pitch 240 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_SUPER_EFFECTIVE@0	Crabhammered	was wrong, now fixed	
+MOVE 153	move sound	2				SFX_BATTLE_34 pitch 16 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_34@0	Blowout	was wrong, now fixed	
+MOVE 154	move sound	2				SFX_BATTLE_0E pitch 240 tempo 32	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_0E@0	Fury Wipes	was wrong, now fixed	
+MOVE 155	move sound	2				SFX_BATTLE_2B pitch 240 tempo 96	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2B@0	Bonerang	was wrong, now fixed	
+MOVE 156	move sound	2				SFX_BATTLE_21 pitch 18 tempo 16	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_21@0 SFX_BATTLE_21@48	Sleep It Off	was wrong, now fixed	
+MOVE 157	move sound	2				SFX_BATTLE_36 pitch 240 tempo 32	data/moves/sfx.asm; its animation asks for 3 sounds: SFX_BATTLE_36@0 SFX_BATTLE_36@48 SFX_BATTLE_1E@51	Landslide	was wrong, now fixed	
+MOVE 158	move sound	2				SFX_BATTLE_1E pitch 18 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_1E@0	Overbite	was wrong, now fixed	
+MOVE 159	move sound	2				SFX_BATTLE_31 pitch 128 tempo 4	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_31@0	Sharpie	was wrong, now fixed	
+MOVE 160	move sound	2				SFX_BATTLE_33 pitch 240 tempo 16	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_33@0	Conversion Van	was wrong, now fixed	
+MOVE 161	move sound	2				SFX_BATTLE_29 pitch 248 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_29@0	Try Attack	was wrong, now fixed	
+MOVE 162	move sound	2				SFX_BATTLE_26 pitch 240 tempo 255	data/moves/sfx.asm; its animation asks for 2 sounds: SFX_BATTLE_1B@0 SFX_BATTLE_26@0	Snaggletooth	was wrong, now fixed	
+MOVE 163	move sound	2				SFX_NOT_VERY_EFFECTIVE pitch 1 tempo 255	data/moves/sfx.asm; its animation asks for 1 sound: SFX_NOT_VERY_EFFECTIVE@0	Backslash	was wrong, now fixed	
+MOVE 164	move sound	2				SFX_BATTLE_2C pitch 216 tempo 4	data/moves/sfx.asm; its animation asks for 1 sound: SFX_BATTLE_2C@0	Substitute Teacher	was wrong, now fixed	
+MOVE 165	move sound	2				SFX_BATTLE_0B pitch 0 tempo 128	data/moves/sfx.asm; its animation asks for 1 sound: SFX_POUND@0	Struggle Bus	was wrong, now fixed	
+LOW_HEALTH_ALARM	alarm	2		5	31	a high beep and a low beep, over and over	audio/low_health_alarm.asm Music_DoLowHealthAlarm; engine/battle/core.asm DrawPlayerHUDAndHPBar	on while the health bar of the player's SloppyMon in a fight is red	was missing, now plays	
+VOICE 01	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionJump; engine/movie/title.asm DisplayTitleScreen		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 02	sampled voice					the starter's recorded voice	scripts/OaksLab.asm OaksLabPikachuDislikesP~ballsText1		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 03	sampled voice					the starter's recorded voice	data/pikachu/pikachu_pic_animation.asm PikaPicAnimScript_Blink3		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 04	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionScared; engine/battle/core.asm RemoveFaintedPlayerMon; engine/events/poison.asm ApplyOutOfBattlePoisonDamage		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 05	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionJoy; data/pikachu/pikachu_emotions.asm PikachuEmotionLove; data/pikachu/pikachu_emotions.asm PikachuEmotionJoy2; data/pikachu/pikachu_emotions.asm PikachuEmotionLove2		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 06	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionBackTurn		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 07	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 08	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 09	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionSurprised		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 10	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionAngryBolt		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 11	sampled voice					the starter's recorded voice	engine/battle/common_text.asm PrintBeginningBattleText; engine/battle/core.asm SendOutMon; engine/movie/title.asm DisplayTitleScreen		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 12	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 13	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionMad		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 14	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 15	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionCry		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 16	sampled voice					the starter's recorded voice	engine/movie/title.asm DisplayTitleScreen; engine/movie/title.asm DisplayTitleScreen		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 17	sampled voice					the starter's recorded voice	engine/p~mon/status_screen.asm StatusScreen		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 18	sampled voice					the starter's recorded voice	data/pikachu/pikachu_pic_animation.asm PikaPicAnimScript_Wink		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 19	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionConfused; data/pikachu/pikachu_emotions.asm PikachuEmotionConfused2		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 20	sampled voice					the starter's recorded voice	data/pikachu/pikachu_pic_animation.asm PikaPicAnimScript_Bucket		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 21	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 22	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 23	sampled voice					the starter's recorded voice	scripts/CeladonMansion1F.asm CeladonMansion1FGrannyText		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 24	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 25	sampled voice					the starter's recorded voice	data/pikachu/pikachu_pic_animation.asm PikaPicAnimScript_Bored		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 26	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionConfused3		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 27	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 28	sampled voice					the starter's recorded voice	engine/items/item_effects.asm ItemUseEvoStone; engine/minigame/surfing_pikachu.asm DidPlayerGetAHighScore; engine/p~mon/bills_pc.asm BillsPCDeposit; scripts/Daycare.asm DaycareGentlemanText		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 29	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionHappy		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 30	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 31	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionSad		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 32	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 33	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionHeart; data/pikachu/pikachu_emotions.asm PikachuEmotion2Hearts		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 34	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionFistPump; engine/minigame/surfing_pikachu.asm DidPlayerGetAHighScore		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 35	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionExcited; data/pikachu/pikachu_emotions.asm PikachuEmotionLightning; engine/movie/hall_of_fame.asm HoFDisplayAndRecordMonInfo; engine/p~mon/bills_pc.asm BillsPCWithdraw; scripts/Daycare.asm DaycareGentlemanText		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 36	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 37	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionSleep; data/pikachu/pikachu_emotions.asm PikachuEmotionWakeUp; engine/battle/common_text.asm PrintBeginningBattleText; engine/battle/core.asm SendOutMon		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 38	sampled voice					the starter's recorded voice	data/pikachu/pikachu_pic_animation.asm PikaPicAnimScript_SideBlink		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 39	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionSmile		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 40	sampled voice					the starter's recorded voice	data/pikachu/pikachu_emotions.asm PikachuEmotionEarTwitch; engine/p~mon/bills_pc.asm BillsPCRelease		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 41	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md
+VOICE 42	sampled voice					the starter's recorded voice	nowhere		no such moment in SloppyMon	not imported: see docs/SOUND-EFFECTS.md

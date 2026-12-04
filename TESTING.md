@@ -20,7 +20,7 @@ The review pages run on their own port, so they keep a separate save from the ga
 | `/card`   | The approach card for any species, measured against the rest of the field interface.        |
 | `/menus`  | Every surface of the menu system, read back for anything off it (docs/MENU-SYSTEM-AUDIT.md). |
 | `/stream-layout` | The touch pad with and without the P button, measured at three phone shapes (see The stream). |
-| `/levels` | The trickle and the songs rendered into memory through the game's own sound graph, and measured (docs/MUSIC.md). |
+| `/levels` | The trickle, the songs and every sound effect rendered into memory through the game's own sound graph, and measured (docs/MUSIC.md, docs/SOUND-EFFECTS.md). |
 
 `/tour` and `/models` save their sheets to `.playtest/tour/` (ignored by git). Keep the tab in front
 while a page runs: a browser draws about one frame a second for a covered window or locked screen.
@@ -33,6 +33,40 @@ rations frames.
 `kantoStep(seconds)` moves the picture on by that much, a sixtieth at a time, and leaves the last
 frame on the canvas: animation, effects and camera advance, the game itself does not. It is how
 motion is judged where a covered window draws one frame a second: start a move, step 0.1 s, look.
+
+## Sound effects
+
+Every sound effect is the original's, played at the original's moment (docs/SOUND-EFFECTS.md).
+Nobody can hear a test, so each layer says what it asked for:
+
+- `kantoDiagnostics().effects`: the sound bank that is loaded, whether the low-health alarm
+  sounds, whether a text is being held for a sound, what holds each of the four channels, and
+  the last 48 requests (`id`, the second `at`, `why`: the moment of `src/sound/moments.js` that
+  asked; `plays` when the bank made it another effect; `pitch` and `tempo` of a call or a
+  battle effect; `refused` when the engine's rule turned it down; `jingle` for the ones the
+  music player plays). It is the same with the sound off.
+- `bun test tests/sound-import.test.js tests/sound-engine.test.js tests/sound-moments.test.js
+  tests/sound-render.test.js tests/menu-audio.test.js`: the inventory against the imported
+  data, the engine's rules, every moment's effect, what each beat of a fight asks for, every
+  effect, call and move sound rendered.
+- `/levels` on the QA server, in its console: `await review.effects()` renders all of them
+  through the game's own output (main gain, compressor) and lists any that is silent or clips;
+  `await review.effect('SFX_PURCHASE')` or `review.effect(25)` (a call by register number)
+  renders one. As measured last: 467 renders, none clipped, none silent, peaks at -10.5 dB or
+  lower (the music's are -10.7 dB).
+- `bun tools/sfx-import.js --check` and `bun tools/sfx-doc.js --check` compare the committed
+  data and the inventory with what the tools write (the first needs the pinned sources).
+- In the game on `/replay.html` (frames are stepped there: `kantoQAFrame()`), checked on
+  4 December at 1920x875 and 390x844: Start opens with `SFX_START_MENU` and closes with
+  `SFX_PRESS_AB`, the cursor is silent; a purchase is the press and then `SFX_PURCHASE`; a
+  save is `SFX_SAVE` with the text held until it has ended; a door in is `SFX_GO_INSIDE`, the
+  way out `SFX_GO_OUTSIDE`; walking into the counter is `SFX_COLLISION`, again while pushing;
+  a move is its own sound and modifiers at its start and the sound of its effect when it
+  lands; a ball is the toss, the pop, a tink for each rock and the pop again, or the two
+  jingles of a catch; a trainer's SloppyMon falls with `SFX_FAINT_FALL` and `SFX_FAINT_THUD`
+  and the next one calls; the alarm goes on at 1 of 21 HP and off at the faint, then the
+  player's own calls, the ball pops and the next one calls. Not replayed in a browser: the
+  storage computer, a Center's treatment, an evolution, the Hideout's lift and switch.
 
 ## Auras
 

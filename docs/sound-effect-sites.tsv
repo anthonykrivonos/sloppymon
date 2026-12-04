@@ -1,0 +1,302 @@
+id	file	line	routine	how
+VOICE:35	data/pikachu/pikachu_emotions.asm	7	PikachuEmotionExcited	
+VOICE:5	data/pikachu/pikachu_emotions.asm	15	PikachuEmotionJoy	
+VOICE:1	data/pikachu/pikachu_emotions.asm	23	PikachuEmotionJump	
+VOICE:29	data/pikachu/pikachu_emotions.asm	32	PikachuEmotionHappy	
+VOICE:39	data/pikachu/pikachu_emotions.asm	44	PikachuEmotionSmile	
+VOICE:31	data/pikachu/pikachu_emotions.asm	50	PikachuEmotionSad	
+VOICE:40	data/pikachu/pikachu_emotions.asm	65	PikachuEmotionEarTwitch	
+VOICE:6	data/pikachu/pikachu_emotions.asm	72	PikachuEmotionBackTurn	
+VOICE:37	data/pikachu/pikachu_emotions.asm	80	PikachuEmotionSleep	
+VOICE:10	data/pikachu/pikachu_emotions.asm	100	PikachuEmotionAngryBolt	
+VOICE:34	data/pikachu/pikachu_emotions.asm	106	PikachuEmotionFistPump	
+VOICE:33	data/pikachu/pikachu_emotions.asm	112	PikachuEmotionHeart	
+VOICE:13	data/pikachu/pikachu_emotions.asm	118	PikachuEmotionMad	
+VOICE:33	data/pikachu/pikachu_emotions.asm	131	PikachuEmotion2Hearts	
+VOICE:5	data/pikachu/pikachu_emotions.asm	138	PikachuEmotionLove	
+VOICE:4	data/pikachu/pikachu_emotions.asm	151	PikachuEmotionScared	
+VOICE:19	data/pikachu/pikachu_emotions.asm	157	PikachuEmotionConfused	
+VOICE:35	data/pikachu/pikachu_emotions.asm	172	PikachuEmotionLightning	
+VOICE:37	data/pikachu/pikachu_emotions.asm	179	PikachuEmotionWakeUp	
+VOICE:9	data/pikachu/pikachu_emotions.asm	187	PikachuEmotionSurprised	
+VOICE:15	data/pikachu/pikachu_emotions.asm	193	PikachuEmotionCry	
+VOICE:5	data/pikachu/pikachu_emotions.asm	198	PikachuEmotionJoy2	
+VOICE:5	data/pikachu/pikachu_emotions.asm	205	PikachuEmotionLove2	
+VOICE:19	data/pikachu/pikachu_emotions.asm	213	PikachuEmotionConfused2	
+VOICE:26	data/pikachu/pikachu_emotions.asm	220	PikachuEmotionConfused3	
+VOICE:3	data/pikachu/pikachu_pic_animation.asm	44	PikaPicAnimScript_Blink3	
+VOICE:38	data/pikachu/pikachu_pic_animation.asm	94	PikaPicAnimScript_SideBlink	
+VOICE:25	data/pikachu/pikachu_pic_animation.asm	155	PikaPicAnimScript_Bored	
+VOICE:18	data/pikachu/pikachu_pic_animation.asm	215	PikaPicAnimScript_Wink	
+VOICE:20	data/pikachu/pikachu_pic_animation.asm	248	PikaPicAnimScript_Bucket	
+SFX_BALL_TOSS	engine/battle/animations.asm	738	DoBallTossSpecialEffects	
+SFX_TINK	engine/battle/animations.asm	784	DoBallShakeSpecialEffects	
+SFX_BALL_POOF	engine/battle/animations.asm	817	DoPoofSpecialEffects	
+SFX_TRADE_MACHINE	engine/battle/animations.asm	918	TradeShakeP~ball	
+SFX_SWAP	engine/battle/animations.asm	949	TradeJumpP~ball	
+SFX_FAINT_THUD	engine/battle/animations.asm	2828	TossBallAnimation	
+SFX_DAMAGE	engine/battle/animations.asm	2844	PlayApplyingAttackSound	
+SFX_SUPER_EFFECTIVE	engine/battle/animations.asm	2848	PlayApplyingAttackSound	
+SFX_NOT_VERY_EFFECTIVE	engine/battle/animations.asm	2852	PlayApplyingAttackSound	
+VOICE:37	engine/battle/common_text.asm	15	PrintBeginningBattleText	
+VOICE:11	engine/battle/common_text.asm	17	PrintBeginningBattleText	
+CRY	engine/battle/common_text.asm	23	PrintBeginningBattleText	wait
+SFX_TRAINER_APPEARED	engine/battle/common_text.asm	83	PrintBeginningBattleText	wait
+SFX_RUN	engine/battle/core.asm	275	EnemyRan	after
+SFX_FAINT_FALL	engine/battle/core.asm	791	FaintEnemyP~mon	after
+SFX_FAINT_THUD	engine/battle/core.asm	797	FaintEnemyP~mon	wait
+VOICE:4	engine/battle/core.asm	1058	RemoveFaintedPlayerMon	
+CRY	engine/battle/core.asm	1063	RemoveFaintedPlayerMon	wait
+CRY	engine/battle/core.asm	1473	EnemySendOutFirstMon	wait
+SFX_RUN	engine/battle/core.asm	1645	TryRunningFromBattle	after+wait
+VOICE:37	engine/battle/core.asm	1814	SendOutMon	
+VOICE:11	engine/battle/core.asm	1816	SendOutMon	
+CRY	engine/battle/core.asm	1822	SendOutMon	wait
+SFX_LEVEL_UP	engine/battle/experience.asm	381	GrewLevelText	text
+SFX_HEAL_AILMENT	engine/battle/trainer_ai.asm	469	AIPlayRestoringSFX	after
+SFX_SAVE	engine/debug/set_box_debug_menu.asm	635	DebugForceChangeBox	after+wait
+SFX_GO_INSIDE	engine/events/card_key.asm	54	PrintCardKeyText	
+SFX_GET_ITEM_1	engine/events/card_key.asm	65	CardKeySuccessText	text
+SFX_GET_ITEM_1	engine/events/give_p~mon.asm	78	GotMonText	text
+SFX_TINK	engine/events/hidden_events/bills_house_pc.asm	20	BillsHousePC	wait
+SFX_SHRINK	engine/events/hidden_events/bills_house_pc.asm	25	BillsHousePC	wait
+SFX_TINK	engine/events/hidden_events/bills_house_pc.asm	30	BillsHousePC	wait
+SFX_GET_ITEM_1	engine/events/hidden_events/bills_house_pc.asm	35	BillsHousePC	wait
+SFX_SWITCH	engine/events/hidden_events/bills_house_pc.asm	58	BillsHouseInitiatedText	wait
+SFX_DENIED	engine/events/hidden_events/cinnabar_gym_quiz.asm	110	CinnabarGymQuiz_AskQuestion	wait
+SFX_GET_ITEM_1	engine/events/hidden_events/cinnabar_gym_quiz.asm	133	CinnabarGymQuizCorrectText	text
+SFX_GO_INSIDE	engine/events/hidden_events/cinnabar_gym_quiz.asm	147	CinnabarGymQuizCorrectText	wait
+CRY:ARTICUNO	engine/events/hidden_events/route_15_binoculars.asm	9	Route15GateLeftBinoculars	wait
+SFX_SAFARI_ZONE_PA	engine/events/hidden_events/safari_game.asm	36	SafariZoneGameOver	
+SFX_SWITCH	engine/events/hidden_events/vermilion_gym_trash.asm	99	VermilionGymTrashSuccessText1	wait
+SFX_SWITCH	engine/events/hidden_events/vermilion_gym_trash.asm	113	VermilionGymTrashSuccessPlaySfx	wait
+SFX_GO_INSIDE	engine/events/hidden_events/vermilion_gym_trash.asm	122	VermilionGymTrashSuccessText3	wait
+SFX_DENIED	engine/events/hidden_events/vermilion_gym_trash.asm	131	VermilionGymTrashFailText	wait
+SFX_GET_ITEM_2	engine/events/hidden_items.asm	41	FoundHiddenItemText	after+wait
+SFX_GET_ITEM_2	engine/events/hidden_items.asm	136	FoundHiddenCoinsText	text
+SFX_GET_ITEM_2	engine/events/hidden_items.asm	141	DroppedHiddenCoinsText	text
+SFX_GET_KEY_ITEM	engine/events/in_game_trades.asm	305	TradedForText	text
+SFX_GET_ITEM_1	engine/events/oaks_aide.asm	66	OaksAideGotItemText	text
+SFX_GET_ITEM_1	engine/events/pick_up_item.asm	49	FoundItemText	text
+VOICE:4	engine/events/poison.asm	67	ApplyOutOfBattlePoisonDamage	
+SFX_POISONED	engine/events/poison.asm	107	ApplyOutOfBattlePoisonDamage	
+CRY:CHANSEY	engine/events/p~center_chansey.asm	5	P~centerChanseyText	wait
+SFX_PURCHASE	engine/events/p~mart.asm	193	DisplayP~martDialogue_	after+wait
+SFX_PUSH_BOULDER	engine/events/vending_machine.asm	60	VendingMachineMenu	
+SFX_CAUGHT_MON	engine/items/item_effects.asm	636	ItemUseBallText05	text
+SFX_DEX_PAGE_ADDED	engine/items/item_effects.asm	652	ItemUseBallText06	text
+VOICE:28	engine/items/item_effects.asm	814	ItemUseEvoStone	
+SFX_HEAL_AILMENT	engine/items/item_effects.asm	828	ItemUseEvoStone	after+wait
+SFX_HEAL_HP	engine/items/item_effects.asm	1169	ItemUseMedicine	after
+SFX_HEAL_HP	engine/items/item_effects.asm	1324	ItemUseMedicine	after
+SFX_HEAL_AILMENT	engine/items/item_effects.asm	1347	ItemUseMedicine	after
+SFX_HEAL_AILMENT	engine/items/item_effects.asm	1439	ItemUseMedicine	
+SFX_FLUTE	engine/items/item_effects.asm	2004	PlayedFluteHadEffectText	
+SFX_HEAL_AILMENT	engine/items/item_effects.asm	2124	FishingInit	
+SFX_HEALING_MACHINE	engine/items/item_effects.asm	2152	ItemUseItemfinder	after
+SFX_PURCHASE	engine/items/item_effects.asm	2154	ItemUseItemfinder	after
+SFX_HEAL_AILMENT	engine/items/item_effects.asm	2252	ItemUsePPRestore	
+SFX_HEAL_AILMENT	engine/items/item_effects.asm	2276	ItemUsePPRestore	
+SFX_DENIED	engine/items/item_effects.asm	2476	ItemUseTMHM	after
+SFX_HEAL_AILMENT	engine/items/item_effects.asm	2541	PrintItemUseTextAndRemoveItem	
+SFX_TINK	engine/items/town_map.asm	76	DisplayTownMap	
+SFX_TINK	engine/items/town_map.asm	211	LoadTownMap_Fly	
+SFX_HEAL_AILMENT	engine/items/town_map.asm	219	LoadTownMap_Fly	
+SFX_SAVE	engine/link/cable_club_npc.asm	72	CableClubNPC	after
+SFX_PRESS_AB	engine/menus/naming_screen.asm	261	DisplayNamingScreen	
+SFX_GET_ITEM_1	engine/menus/party_menu.asm	299	RareCandyText	text
+SFX_TURN_ON_PC	engine/menus/pc.asm	3	ActivatePC	wait
+SFX_ENTER_PC	engine/menus/pc.asm	54	PCMainMenu	wait
+SFX_ENTER_PC	engine/menus/pc.asm	62	OaksPC	wait
+SFX_ENTER_PC	engine/menus/pc.asm	68	PKMNLeague	wait
+SFX_ENTER_PC	engine/menus/pc.asm	74	BillsPC	wait
+SFX_TURN_OFF_PC	engine/menus/pc.asm	93	LogOff	wait
+SFX_TURN_ON_PC	engine/menus/players_pc.asm	12	PlayerPC	
+SFX_TURN_OFF_PC	engine/menus/players_pc.asm	69	ExitPlayerPC	wait
+SFX_WITHDRAW_DEPOSIT	engine/menus/players_pc.asm	132	PlayerPCDeposit	wait
+SFX_WITHDRAW_DEPOSIT	engine/menus/players_pc.asm	186	PlayerPCWithdraw	wait
+CRY	engine/menus/p~dex.asm	588	DrawDexEntryOnScreen	wait
+SFX_SAVE	engine/menus/save.asm	167	SaveMenu	after+wait
+SFX_SAVE	engine/menus/save.asm	361	ChangeBox	after+wait
+SFX_SWAP	engine/menus/start_sub_menus.asm	732	SwitchPartyMon_ClearGfx	
+SFX_PRESS_AB	engine/menus/unused_input.asm	65	HandleMenuInputP~monSelectionDuplicate	
+SFX_SURFING_JUMP	engine/minigame/surfing_pikachu.asm	713	SurfingMinigame_UpdateRidingPikachu	
+SFX_SURFING_CRASH	engine/minigame/surfing_pikachu.asm	749	SurfingMinigame_UpdateJumpingPikachu	
+SFX_SURFING_FLIP	engine/minigame/surfing_pikachu.asm	911	SurfingMinigame_DPadAction	
+SFX_SURFING_LAND	engine/minigame/surfing_pikachu.asm	1008	SurfingMinigame_TileInteraction	
+SFX_PRESS_AB	engine/minigame/surfing_pikachu.asm	1562	SurfingMinigame_AddRemainingHPToTotal	
+SFX_PRESS_AB	engine/minigame/surfing_pikachu.asm	1625	SurfingMinigame_AddRadnessToTotal	
+VOICE:28	engine/minigame/surfing_pikachu.asm	1708	DidPlayerGetAHighScore	
+VOICE:34	engine/minigame/surfing_pikachu.asm	1719	DidPlayerGetAHighScore	
+SFX_GET_ITEM2_4_2	engine/minigame/surfing_pikachu.asm	1721	DidPlayerGetAHighScore	
+SFX_TINK	engine/movie/evolution.asm	15	EvolveMon	
+CRY	engine/movie/evolution.asm	40	EvolveMon	wait
+CRY	engine/movie/evolution.asm	70	EvolveMon	wait
+VOICE:35	engine/movie/hall_of_fame.asm	161	HoFDisplayAndRecordMonInfo	
+CRY	engine/movie/hall_of_fame.asm	166	HoFDisplayAndRecordMonInfo	wait
+CRY	engine/movie/hall_of_fame.asm	173	FinishLeaguePCShowMon	wait
+SFX_SHRINK	engine/movie/oak_speech/oak_speech.asm	125	OakSpeech	
+CRY:STARTER	engine/movie/oak_speech/oak_speech.asm	179	OakSpeechText2	text
+SFX_SHOOTING_STAR	engine/movie/splash.asm	31	AnimateShootingStar	
+SFX_INTRO_CRASH	engine/movie/title.asm	90	DisplayTitleScreen	
+SFX_INTRO_WHOOSH	engine/movie/title.asm	139	DisplayTitleScreen	
+VOICE:1	engine/movie/title.asm	146	DisplayTitleScreen	
+VOICE:16	engine/movie/title.asm	160	DisplayTitleScreen	
+VOICE:11	engine/movie/title.asm	180	DisplayTitleScreen	
+VOICE:16	engine/movie/title.asm	219	DisplayTitleScreen	
+CRY	engine/movie/trade.asm	264	Trade_ShowPlayerMon	wait
+SFX_HEAL_HP	engine/movie/trade.asm	290	Trade_DrawOpenEndOfLinkCable	
+SFX_TINK	engine/movie/trade.asm	336	Trade_AnimateBallEnteringLinkCable	
+CRY	engine/movie/trade.asm	375	Trade_ShowEnemyMon	wait
+SFX_CUT	engine/overworld/cut.asm	63	UsedCut	
+SFX_COLLISION	engine/overworld/elevator.asm	20	ShakeElevator	
+SFX_SAFARI_ZONE_PA	engine/overworld/elevator.asm	31	ShakeElevator	
+CRY	engine/overworld/field_move_messages.asm	13	UsedStrengthText	wait
+SFX_HEALING_MACHINE	engine/overworld/healing_machine.asm	30	AnimateHealingMachine	
+SFX_LEDGE	engine/overworld/ledges.asm	53	HandleLedges	
+SFX_TELEPORT_ENTER_1	engine/overworld/player_animations.asm	12	EnterMapAnim	
+SFX_TELEPORT_ENTER_2	engine/overworld/player_animations.asm	19	EnterMapAnim	
+SFX_FLY	engine/overworld/player_animations.asm	53	EnterMapAnim	
+SFX_TELEPORT_EXIT_1	engine/overworld/player_animations.asm	105	_LeaveMapAnim	
+SFX_TELEPORT_EXIT_2	engine/overworld/player_animations.asm	139	_LeaveMapAnim	
+SFX_FLY	engine/overworld/player_animations.asm	152	_LeaveMapAnim	
+SFX_PUSH_BOULDER	engine/overworld/push_boulder.asm	67	TryPushingBoulder	
+SFX_CUT	engine/overworld/push_boulder.asm	102	DoBoulderDustAnimation	
+SFX_TURN_ON_PC	engine/p~mon/bills_pc.asm	106	BillsPC_	
+SFX_TURN_OFF_PC	engine/p~mon/bills_pc.asm	193	ExitBillsPC	wait
+VOICE:28	engine/p~mon/bills_pc.asm	240	BillsPCDeposit	
+CRY	engine/p~mon/bills_pc.asm	245	BillsPCDeposit	wait
+VOICE:35	engine/p~mon/bills_pc.asm	303	BillsPCWithdraw	
+CRY	engine/p~mon/bills_pc.asm	308	BillsPCWithdraw	wait
+CRY	engine/p~mon/bills_pc.asm	345	BillsPCRelease	wait
+VOICE:40	engine/p~mon/bills_pc.asm	354	BillsPCRelease	
+SFX_GET_ITEM_2	engine/p~mon/evos_moves.asm	153	Evolution_PartyMonLoop	after+wait
+SFX_GET_ITEM_1	engine/p~mon/learn_move.asm	187	LearnedMove1Text	text
+SFX_SWAP	engine/p~mon/learn_move.asm	226	OneTwoAndText	wait
+VOICE:17	engine/p~mon/status_screen.asm	183	StatusScreen	
+CRY	engine/p~mon/status_screen.asm	188	StatusScreen	wait
+SFX_SLOTS_NEW_SPIN	engine/slots/slot_machine.asm	121	MainSlotMachineLoop	
+SFX_GET_KEY_ITEM	engine/slots/slot_machine.asm	591	SlotReward100Func	
+SFX_GET_ITEM_2	engine/slots/slot_machine.asm	602	SlotReward300Func	
+SFX_SLOTS_REWARD	engine/slots/slot_machine.asm	697	SlotMachine_PayCoinsToPlayer	
+SFX_SLOTS_STOP_WHEEL	engine/slots/slot_machine.asm	846	SlotMachine_HandleInputWhileWheelsSpin	
+SFX_PURCHASE	home/inventory.asm	15	AddAmountSoldToMoney	after+wait
+SFX_PRESS_AB	home/joypad2.asm	96	ManualTextScroll	
+SFX_GO_INSIDE	home/overworld.asm	675	PlayMapChangeSound	
+SFX_GO_OUTSIDE	home/overworld.asm	678	PlayMapChangeSound	
+SFX_COLLISION	home/overworld.asm	1260	CollisionCheckOnLand	
+SFX_COLLISION	home/overworld.asm	1685	CollisionCheckOnWater	
+SFX_START_MENU	home/start_menu.asm	6	DisplayStartMenu	
+CRY	home/text.asm	546	TextCommand_SOUND	wait
+SFX_PRESS_AB	home/window.asm	104	HandleMenuInput_	
+SFX_GET_KEY_ITEM	scripts/BikeShop.asm	108	BikeShopExchangedVoucherText	text
+SFX_GET_KEY_ITEM	scripts/BillsHouse_2.asm	63	BillsHousePrintBillSSTicketText	text
+SFX_GET_KEY_ITEM	scripts/BluesHouse.asm	71	GotMapText	text
+SFX_GET_ITEM_1	scripts/CeladonCity.asm	82	CeladonCityGramps3Text	text
+CRY:POLIWRATH	scripts/CeladonCity.asm	101	CeladonCityPoliwrathText	wait
+SFX_GET_KEY_ITEM	scripts/CeladonDiner_2.asm	29	CeladonDinerPrintGymGuideText	text
+SFX_GET_ITEM_1	scripts/CeladonGym.asm	158	CeladonGymReceivedTM21Text	text
+CRY:MEOWTH	scripts/CeladonMansion1F.asm	17	CeladonMansion1FMeowthText	wait
+VOICE:23	scripts/CeladonMansion1F.asm	28	CeladonMansion1FGrannyText	
+CRY:CLEFAIRY	scripts/CeladonMansion1F.asm	37	CeladonMansion1FClefairyText	wait
+CRY:NIDORAN_F	scripts/CeladonMansion1F.asm	44	CeladonMansion1FNidoranFText	wait
+SFX_GET_ITEM_1	scripts/CeladonMart3F_2.asm	27	CeladonMart3FPrintClerkText	text
+SFX_GET_ITEM_1	scripts/CeladonMartRoof.asm	152	CeladonMartRoofLittleGirlReceivedTM13Text	text
+SFX_GET_ITEM_1	scripts/CeladonMartRoof.asm	164	CeladonMartRoofLittleGirlReceivedTM48Text	text
+SFX_GET_ITEM_1	scripts/CeladonMartRoof.asm	176	CeladonMartRoofLittleGirlReceivedTM49Text	text
+CRY:MEWTWO	scripts/CeruleanCaveB1F.asm	40	MewtwoBattleText	wait
+SFX_GET_ITEM_1	scripts/CeruleanCity.asm	310	CeruleanCityRocketText	text
+SFX_GET_ITEM_1	scripts/CeruleanGym.asm	141	CeruleanGymMistyReceivedTM11Text	text
+CRY:BULBASAUR	scripts/CeruleanMelaniesHouse.asm	92	CeruleanMelaniesHouseBulbasaurText	wait
+CRY:ODDISH	scripts/CeruleanMelaniesHouse.asm	99	CeruleanMelaniesHouseOddishText	wait
+CRY:SANDSHREW	scripts/CeruleanMelaniesHouse.asm	106	CeruleanMelaniesHouseSandshrewText	wait
+SFX_GO_INSIDE	scripts/CinnabarGym.asm	154	CinnabarGymOpenGateScript	wait
+SFX_GET_KEY_ITEM	scripts/CinnabarGym.asm	301	CinnabarGymBlaineText	text
+SFX_GET_ITEM_1	scripts/CinnabarGym.asm	315	CinnabarGymBlaineReceivedTM38Text	text
+SFX_GET_ITEM_1	scripts/CinnabarLabMetronomeRoom.asm	41	CinnabarLabMetronomeRoomScientist1Text	text
+CRY:CHANSEY	scripts/CopycatsHouse1F.asm	22	CopycatsHouse1FChanseyText	wait
+SFX_GET_ITEM_1	scripts/CopycatsHouse2F.asm	57	CopycatsHouse2FCopycatText	text
+CRY	scripts/Daycare.asm	62	DaycareGentlemanText	wait
+VOICE:28	scripts/Daycare.asm	66	DaycareGentlemanText	
+SFX_PURCHASE	scripts/Daycare.asm	171	DaycareGentlemanText	after
+CRY	scripts/Daycare.asm	217	DaycareGentlemanText	wait
+VOICE:35	scripts/Daycare.asm	229	DaycareGentlemanText	
+SFX_GET_ITEM_1	scripts/FuchsiaGoodRodHouse.asm	44	FuchsiaGoodRodHouseFishingGuruText	text
+SFX_GET_KEY_ITEM	scripts/FuchsiaGym.asm	159	FuchsiaGymKogaReceivedTM06Text	text
+SFX_GET_ITEM_1	scripts/GameCorner.asm	284	GameCornerFishingGuru1Text	text
+SFX_GET_ITEM_1	scripts/GameCorner.asm	362	GameCornerMiddleAgedMan2Text	text
+SFX_GET_ITEM_1	scripts/GameCorner.asm	414	GameCornerFishingGuru2Text	text
+SFX_GO_INSIDE	scripts/GameCorner.asm	466	GameCornerPosterText	wait
+SFX_SWITCH	scripts/GameCorner.asm	479	GameCornerPosterText	wait
+SFX_GO_INSIDE	scripts/LancesRoom.asm	75	LancesRoomDefaultScript	
+CRY:CUBONE	scripts/LavenderCuboneHouse.asm	14	LavenderCuboneHouseCuboneText	wait
+CRY:PSYDUCK	scripts/MrFujisHouse.asm	60	MrFujisHousePsyduckText	wait
+CRY:NIDORINO	scripts/MrFujisHouse.asm	67	MrFujisHouseNidorinoText	wait
+SFX_GET_KEY_ITEM	scripts/MrFujisHouse.asm	99	MrFujisHouseMrFujiText	text
+SFX_GET_ITEM_1	scripts/MrPsychicsHouse.asm	37	MrPsychicsHouseMrPsychicText	text
+SFX_GET_KEY_ITEM	scripts/MtMoonB2F.asm	585	MtMoonB2FReceivedFossilText	text
+SFX_GET_KEY_ITEM	scripts/MtMoonB2F.asm	617	MtMoonB2FSuperNerdThenThisIsMineText	text
+SFX_PURCHASE	scripts/Museum1F_2.asm	66	Museum1FPrintScientist1Text	after+wait
+SFX_GET_ITEM_1	scripts/Museum1F_2.asm	175	Museum1FPrintScientist2Text	text
+SFX_GET_KEY_ITEM	scripts/OaksLab.asm	898	OaksLabOak1Text	text
+SFX_GET_KEY_ITEM	scripts/OaksLab.asm	908	OaksLabOak1Text	text
+SFX_GET_KEY_ITEM	scripts/OaksLab.asm	1004	OaksLabRivalTakesText2	text
+SFX_GET_KEY_ITEM	scripts/OaksLab.asm	1053	OaksLabReceivedText	text
+VOICE:2	scripts/OaksLab.asm	1096	OaksLabPikachuDislikesP~ballsText1	
+SFX_GET_KEY_ITEM	scripts/OaksLab.asm	1134	OaksLabOakGotP~dexText	text
+SFX_GET_ITEM_1	scripts/PewterGym.asm	149	PewterGymReceivedTM34Text	text
+SFX_GET_ITEM_1	scripts/PewterGym.asm	159	PewterGymBrockReceivedBoulderBadgeText	text
+CRY:NIDORAN_M	scripts/PewterNidoranHouse.asm	15	PewterNidoranHouseNidoranText	wait
+CRY:CLEFAIRY	scripts/P~monFanClub.asm	155	P~monFanClubClefairyText	wait
+CRY:SEEL	scripts/P~monFanClub.asm	168	P~monFanClubSeelText	wait
+SFX_GET_KEY_ITEM	scripts/P~monFanClub.asm	270	P~monFanClubChairmanText	text
+SFX_GO_INSIDE	scripts/P~monMansion1F.asm	109	P~monMansion1FSwitchText	
+SFX_GO_INSIDE	scripts/P~monMansion2F.asm	114	P~monMansion2FSwitchText	
+CRY:RESTLESS_SOUL	scripts/P~monTower6F.asm	142	P~monTower6FMarowakDepartedText	wait
+CRY:ZAPDOS	scripts/PowerPlant.asm	114	PowerPlantZapdosBattleText	wait
+SFX_GO_INSIDE	scripts/RocketHideoutB1F.asm	23	RocketHideoutB1FDoorCallbackScript	
+SFX_ARROW_TILES	scripts/RocketHideoutB2F.asm	29	RocketHideoutB2FDefaultScript	
+SFX_ARROW_TILES	scripts/RocketHideoutB3F.asm	29	RocketHideoutB3FDefaultScript	
+SFX_GET_ITEM_1	scripts/Route12Gate2F.asm	39	Route12Gate2FBrunetteGirlText	text
+SFX_GET_ITEM_1	scripts/Route12SuperRodHouse.asm	44	Route12SuperRodHouseFishingGuruText	text
+SFX_GET_KEY_ITEM	scripts/Route16FlyHouse.asm	34	Route16FlyHouseBrunetteGirlText	text
+CRY:FEAROW	scripts/Route16FlyHouse.asm	50	Route16FlyHouseFearowText	wait
+SFX_GET_ITEM_1	scripts/Route1_2.asm	26	Route1PrintYoungster1Text	text
+SFX_DENIED	scripts/Route22Gate.asm	85	Route22GateGuardNoBoulderbadgeText	after+wait
+SFX_GET_ITEM_1	scripts/Route22Gate.asm	97	Route22GateGuardGoRightAheadText	text
+SFX_DENIED	scripts/Route23.asm	232	Route23YouDontHaveTheBadgeYetText	after+wait
+SFX_GET_ITEM_1	scripts/Route23.asm	239	Route23OhThatIsTheBadgeText	text
+SFX_GET_ITEM_1	scripts/Route24.asm	151	Route24CooltrainerM1Text	text
+SFX_GET_KEY_ITEM	scripts/Route24.asm	157	Route24CooltrainerM1Text	text
+SFX_GET_KEY_ITEM	scripts/Route5Gate.asm	104	SaffronGateGuardGiveDrinkText	text
+CRY:WIGGLYTUFF	scripts/SSAnne1FRooms.asm	70	SSAnne1FRoomsWigglytuffText	wait
+CRY:MACHOKE	scripts/SSAnneB1FRooms.asm	86	SSAnneB1FRoomsMachokeText	wait
+SFX_GET_KEY_ITEM	scripts/SSAnneCaptainsRoom.asm	75	SSAnneCaptainsRoomCaptainReceivedHM01Text	text
+SFX_PURCHASE	scripts/SafariZoneGate_2.asm	47	SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText	after+wait
+SFX_GET_ITEM_1	scripts/SafariZoneGate_2.asm	90	SafariZoneGatePrintSafariZoneWorker1WouldYouLikeToJoinText	text
+SFX_GET_ITEM_1	scripts/SafariZoneGate_2.asm	212	SafariZoneEntranceGiveOneBallText	text
+SFX_GET_ITEM_1	scripts/SafariZoneSecretHouse.asm	37	SafariZoneSecretHouseFishingGuruText	text
+CRY:PIDGEOT	scripts/SaffronCity.asm	78	SaffronCityPidgeotText	text
+SFX_GET_KEY_ITEM	scripts/SaffronGym.asm	146	SaffronGymSabrinaText	text
+SFX_GET_ITEM_1	scripts/SaffronGym.asm	160	SaffronGymSabrinaReceivedTM46Text	text
+CRY:PIDGEY	scripts/SaffronPidgeyHouse.asm	19	SaffronPidgeyHousePidgeyText	wait
+CRY:ARTICUNO	scripts/SeafoamIslandsB4F.asm	164	SeafoamIslandsB4FArticunoBattleText	wait
+SFX_GET_KEY_ITEM	scripts/SilphCo11F.asm	551	SilphCo11FSilphPresidentText	text
+SFX_GET_ITEM_1	scripts/SilphCo2F.asm	140	SilphCo2FSilphWorkerFText	text
+CRY:PIKACHU	scripts/SummerBeachHouse.asm	73	SummerBeachHousePikachuText	wait
+CRY:MACHOP	scripts/VermilionCity.asm	247	VermilionCityMachopText	wait
+SFX_SS_ANNE_HORN	scripts/VermilionDock.asm	74	VermilionDockSSAnneLeavesScript	after
+SFX_SS_ANNE_HORN	scripts/VermilionDock.asm	205	VermilionDock_EraseSSAnne	
+SFX_GO_INSIDE	scripts/VermilionGym.asm	36	VermilionGymSetDoorTile	
+SFX_GET_KEY_ITEM	scripts/VermilionGym.asm	164	VermilionGymLTSurgeReceivedTM24Text	text
+SFX_GET_ITEM_1	scripts/VermilionOldRodHouse.asm	44	VermilionOldRodHouseFishingGuruText	text
+CRY:PIDGEY	scripts/VermilionPidgeyHouse.asm	19	VermilionPidgeyHousePidgeyText	wait
+CRY:MOLTRES	scripts/VictoryRoad2F.asm	146	VictoryRoad2FMoltresBattleText	wait
+SFX_GET_ITEM_2	scripts/ViridianCity_2.asm	115	ViridianCityPrintFisherText	text
+SFX_ARROW_TILES	scripts/ViridianGym.asm	46	ViridianGymDefaultScript	
+SFX_LEVEL_UP	scripts/ViridianGym.asm	255	ViridianGymGiovanniText	text
+SFX_GET_ITEM_1	scripts/ViridianGym.asm	269	ViridianGymGiovanniReceivedTM27Text	text
+SFX_GET_KEY_ITEM	scripts/ViridianMart.asm	102	ViridianMartClerkParcelQuestText	text
+CRY:SPEAROW	scripts/ViridianNicknameHouse.asm	24	ViridianNicknameHouseSpearowText	wait
+SFX_GET_ITEM_1	scripts/WardensHouse.asm	73	WardensHouseWardenText	text
+SFX_GET_ITEM_1	scripts/WardensHouse.asm	85	WardensHouseWardenText	text

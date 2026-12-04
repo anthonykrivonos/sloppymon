@@ -51,7 +51,10 @@ Source: the map song table of the reference (`data/maps/songs.asm`). Prefix each
 | Parcel, register, ticket, fossil, flute; gifts and found items | `SFX_GET_KEY_ITEM`; `SFX_GET_ITEM_1` | Decided by the actual reward, not by the kind of item. |
 | The captain's gift; waking the sleeper | `MUSIC_PKMN_HEALED` then `SFX_GET_KEY_ITEM`; `SFX_FLUTE`, then the wild song | |
 | Champion beaten | `DEFEATED_GYM_LEADER`, then `HALL_OF_FAME` for the record | |
-| Evolution | `SAFARI_ZONE` | As in the original evolution scene. |
+| Evolution | silence, `SAFARI_ZONE` while it changes, silence | As in the original scene: the music stops for the tink and the old form's call, plays during the change, and stops for the new form's call and its jingle (`SFX_GET_ITEM_2`). |
+| A move learned for one forgotten | `SFX_SWAP` with the bed silent, then `SFX_LEVEL_UP` | The text asks for the item jingle; in the bank of a fight that number is the level-up jingle. |
+
+Every other sound effect, and where it plays, is in [SOUND-EFFECTS.md](SOUND-EFFECTS.md).
 
 How a fanfare meets the bed: a cue marked exclusive in `cues.js` (the machine, the healed jingle,
 the flute) stops the bed, which restarts afterwards. Any other fanfare takes the pulse and wave
@@ -74,5 +77,5 @@ place or tempo, as the original does by overwriting its channel pointers:
   trainer or habitat. The gangway's footprint is this game's own.
 - The League's rooms are battle backdrops here, so the lobby song stays until the encounter.
 - Trainers added by this game have no original class; they get the standard encounter.
-- The timing of fanfares against text, the low-health alarm, menu sounds, calls and footsteps are
-  SloppyMon's own.
+- Sound effects, calls, the low-health alarm and the holding of a text for a jingle follow the
+  original: [SOUND-EFFECTS.md](SOUND-EFFECTS.md). Footsteps are SloppyMon's own.

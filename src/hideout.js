@@ -25,6 +25,7 @@ export function bindHideout({
   save,
   sync,
   keyItem,
+  switched,
 }) {
   const prior = building.present,
     priorView = building.roomView;
@@ -57,7 +58,8 @@ export function bindHideout({
     }
     refresh();
     sync();
-    if (cue) keyItem?.();
+    if (cue === 'switch') switched?.();
+    else if (cue) keyItem?.();
     say(label, text);
   }
   return {
@@ -100,6 +102,7 @@ export function bindHideout({
             'hideoutOpen',
             copy('hideout.posterSpeaker'),
             copy('hideout.switchPressed'),
+            'switch',
           );
       } else if (n === 5 && v.action === 'hideout-key') {
         if (hideoutVisible(g, f, 'key-drop'))
@@ -113,7 +116,7 @@ export function bindHideout({
         const from = f.hideoutLiftFrom,
           stop = Object.hasOwn(liftStops, from) && (from !== 6 || g.flags.liftKey) ? from : 2;
         const [x, z] = liftStops[stop];
-        floorTo({ floor: stop, arrive: { x, z }, announce: true });
+        floorTo({ floor: stop, arrive: { x, z }, announce: true, lift: true });
       } else if (v.action === 'floor') {
         if (n === 7 && !g.flags.liftKey)
           say(copy('hideout.liftPanelSpeaker'), copy('hideout.liftNeedsKey'));

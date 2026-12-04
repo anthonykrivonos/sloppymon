@@ -159,6 +159,7 @@ export class ChipTrack {
     this.dead = false;
     this.noise = null;
     this.mutes = [[], [], [], []];
+    this.opens = [-Infinity, -Infinity, -Infinity, -Infinity]; // when each channel's gain returns
     this.bus = ctx.createGain();
     this.bus.gain.value = LEVEL * gain;
     this.bus.connect(out);
@@ -187,13 +188,32 @@ export class ChipTrack {
   ended(now = this.ctx.currentTime) {
     return this.seq.finished && now >= this.timeOf(this.seq.endFrame);
   }
-  /** Silence hardware channels (0 to 3) between two audio times, as an effect does to the music under it. */
+  /**
+   * Silence hardware channels (0 to 3) between two audio times, as an effect does to the music
+   * under it. `to` may be Infinity (until `open`). Where two effects overlap on a channel it
+   * opens when the later one has ended.
+   */
   duck(channels, from, to) {
+    const now = this.ctx.currentTime;
     for (const c of channels) {
       this.mutes[c].push([from, to]);
-      const g = this.channels[c].gain;
-      g.setValueAtTime(0, Math.max(from, this.ctx.currentTime));
-      g.setValueAtTime(1, Math.max(to, this.ctx.currentTime));
+      const g = this.channels[c].gain,
+        start = Math.max(from, now);
+      if (this.opens[c] > start) {
+        if (to <= this.opens[c]) continue;
+        if (this.opens[c] !== Infinity) g.cancelScheduledValues(this.opens[c] - 1e-4);
+      } else g.setValueAtTime(0, start);
+      if (to !== Infinity) g.setValueAtTime(1, Math.max(to, now));
+      this.opens[c] = to;
+    }
+  }
+  /** Let channels shut with `duck(…, Infinity)` through again from an audio time on. */
+  open(channels, at = this.ctx.currentTime) {
+    for (const c of channels) {
+      if (this.opens[c] !== Infinity) continue;
+      for (const m of this.mutes[c]) if (m[1] === Infinity) m[1] = at;
+      this.channels[c].gain.setValueAtTime(1, Math.max(at, this.ctx.currentTime));
+      this.opens[c] = at;
     }
   }
   stop(at = this.ctx.currentTime) {
@@ -225,7 +245,8 @@ export class ChipTrack {
     // The last note of an effect channel is not cut: it rings until its envelope is done.
     let end = t + (v.ring && fades ? Math.max(seconds, env[env.length - 1][0]) : seconds),
       steps = v.steps;
-    if (v.k === 'sweep') {
+    // The sweep unit belongs to the first pulse channel alone.
+    if (v.k === 'sweep' && hw === 0) {
       steps = [];
       for (const [dt, reg] of sweepSteps(v.reg, v.sweep, end - t)) {
         if (reg < 0) {

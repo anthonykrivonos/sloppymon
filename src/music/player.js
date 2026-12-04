@@ -73,6 +73,8 @@ export class CuePlayer {
     if (!this.event && this.queue.length) {
       const id = this.queue.shift();
       this.event = { id, start: now, end: now + cueSeconds(id) };
+      // The effects know of it: it takes its channels from them and is in their log.
+      this.sound.effects?.jingleStarted(id);
     }
     const music =
       this.event && CUES[this.event.id].exclusive ? null : this.preview?.id || this.base;

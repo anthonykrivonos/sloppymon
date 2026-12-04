@@ -52,8 +52,31 @@ export class Sequencer {
   get endFrame() {
     return this.finished ? Math.max(0, ...this.tracks.map((t) => t.at)) : Infinity;
   }
+  /**
+   * The pitch and tempo a call or a battle effect is played with (`song.mods`, absent for
+   * every other sound). The engine asks before every note whether the sound "is a call": it
+   * looks at what channel 5 is playing. So a call's other channels lose both once its channel
+   * 5 has ended; a battle effect keeps them while its channel 5 or its noise channel runs.
+   */
+  mods(t, frame) {
+    const m = this.song.mods;
+    if (!m) return null;
+    const alive = (chan) => {
+      const x = this.tracks.find((y) => y.channel.chan === chan);
+      return !!x && !x.done && !(x.i >= x.channel.events.length && x.at <= frame);
+    };
+    return alive(5) || (m.battle && alive(8)) ? m : null;
+  }
   delay(t, u) {
-    if (t.c >= 4) return u & 255 || 256; // effect channels always run at tempo $100
+    if (t.c >= 4) {
+      // Effect channels run at tempo $100, the noise channel always; the pulse and wave
+      // channels of a call or a battle effect at $80 plus its tempo modifier.
+      const m = t.c === 7 ? null : this.mods(t, t.at);
+      if (!m) return u & 255 || 256;
+      const total = (t.frac + u * (0x80 + (m.tempo & 255))) & 0xffff;
+      t.frac = total & 255;
+      return total >> 8 || 256;
+    }
     const total = (t.frac + u * this.tempo) & 0xffff;
     t.frac = total & 255;
     return total >> 8 || 256; // a counter of 0 wraps round: 256 frames
@@ -93,8 +116,11 @@ export class Sequencer {
         this.pan = e.value;
         return;
     }
-    const frames = this.delay(t, e.u),
-      frame = t.at,
+    const frame = t.at,
+      // (asked before the delay: a channel 5 that ends with this note is still running)
+      mods = t.c >= 4 ? this.mods(t, frame) : null,
+      shift = mods ? mods.pitch & 255 : 0,
+      frames = this.delay(t, e.u),
       master = ((this.master >> 4) + (this.master & 7) + 2) / 16;
     t.at += frames;
     if (e.vibSet) t.vibCount = e.vib[3];
@@ -117,17 +143,21 @@ export class Sequencer {
       return;
     }
     if (e.k === 'noise') {
-      emit({ k: 'drum', chan: t.channel.chan, frame, segments: [[frames, e.volume, e.fade, e.poly]], master });
+      // The pitch modifier is added to the polynomial byte as it is to a frequency's low byte.
+      emit({ k: 'drum', chan: t.channel.chan, frame, segments: [[frames, e.volume, e.fade, (e.poly + shift) & 255]], master });
       return;
     }
     const ring = last && t.c >= 4;
     if (e.k === 'square') {
-      emit({ k: 'sweep', chan: t.channel.chan, frame, frames, reg: e.reg & 0x7ff, volume: e.volume, fade: e.fade, duty: e.duty, sweep: e.sweep, ring, master });
+      // A rotating duty pattern turns on every frame of a note after its first.
+      const duties = [];
+      this.effects(t, e, frames, 0, null, duties);
+      emit({ k: 'sweep', chan: t.channel.chan, frame, frames, reg: (e.reg + shift) & 0x7ff, volume: e.volume, fade: e.fade, duty: e.duty, duties, sweep: e.sweep, ring, master });
       return;
     }
     const wave = t.c === 2 || t.c === 6,
       base = registerOf(e.key),
-      reg = registerOf(e.key, e.perfect),
+      reg = (registerOf(e.key, e.perfect) + shift) & 0x7ff,
       steps = [],
       duties = [];
     if (e.slide) this.startSlide(t, base, registerOf(e.slide.key), frames, e.slide.modifier);

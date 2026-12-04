@@ -104,7 +104,9 @@ const signature = (n) => (n ? `${n.dataset.fu || n.dataset.fuSelect}:${n.dataset
  * Extension hooks: menu-sound('move'|'confirm'|'back'), save, text-speed('slow'|'normal'|'fast'|'instant'), cry(species),
  * service(id).
  */
-export function createUI(root, dispatch = () => {}, atlas = {}) {
+// `hooks.holding()` is true while a text must wait for a sound, as the original's texts do
+// (src/sound/effects.js): the page is not turned and the window not closed until it has ended.
+export function createUI(root, dispatch = () => {}, atlas = {}, hooks = {}) {
   const doc = root.ownerDocument,
     win = doc.defaultView,
     mapArt = createAtlasArt(atlas),
@@ -230,9 +232,9 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     context: () => ({ state, info, menu, local, fightMode: fight.mode, towns: atlas.towns }),
     enabled: hints.enabled,
   });
-  const sound = (kind) => {
-    if (!info.muted) dispatch('menu-sound', kind);
-  };
+  // What a press sounds like is the game's business (and nothing, while the sound is off).
+  const sound = (kind) => dispatch('menu-sound', kind);
+  const held = () => !!hooks.holding?.();
   const visible = (el) => el && !el.disabled && !el.closest('[hidden],[inert]');
   const items = (host) =>
     host
@@ -488,7 +490,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       return;
     }
     if (talk) {
-      leave();
+      if (!held()) leave();
       return;
     }
     if (menu && local.section) {
@@ -530,13 +532,19 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         return;
       }
       // Continue exists only once the owner offers it, after everything has been played.
-      if (talk.more && talk.ready) answer(talk.more.id);
+      if (talk.more && talk.ready && !held()) {
+        sound('next');
+        answer(talk.more.id);
+      }
       return;
     }
     if (talkPrinter.writing()) {
       talkPrinter.finish();
       return;
     }
+    // A jingle or a call the text waits for is heard out first.
+    if (held()) return;
+    sound('next');
     if (++talk.i >= talk.parts.length) {
       leave();
       return;
@@ -573,7 +581,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
   function fieldOpen() {
     if (mode === 'play' && !battling && !photo) {
       open('start', false);
-      sound('confirm');
+      sound('start');
     }
   }
   function serve(view, scene) {
@@ -999,6 +1007,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
         local.dex = value;
         local.section = 'entry';
         renderPage(true, 'dex-area:');
+        dispatch('cry', value); // an entry that is opened calls, as the original's does
         break;
       case 'dex-area':
         local.section = local.section === 'area' ? 'entry' : 'area';
@@ -1053,7 +1062,8 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
     )
       return;
     e.stopPropagation();
-    if (n.dataset.fu !== 'interact') sound(n.dataset.fu === 'back' ? 'back' : 'confirm');
+    // (a page of text has its own sound, when it is turned)
+    if (!['interact', 'advance', 'start'].includes(n.dataset.fu)) sound(n.dataset.fu === 'back' ? 'back' : 'confirm');
     act(n.dataset.fu, n.dataset.val);
   });
   root.addEventListener('focusin', (e) => {
@@ -1194,7 +1204,7 @@ export function createUI(root, dispatch = () => {}, atlas = {}) {
       if (cancel) {
         consume();
         // Inside a service Cancel is only what the service offers: nothing while it runs.
-        if (!e.repeat && (!talk?.service || (talk.cancel && talk.ready))) {
+        if (!e.repeat && (!talk?.service || (talk.cancel && talk.ready)) && !(talk && held())) {
           sound('back');
           back();
         }

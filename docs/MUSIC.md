@@ -13,6 +13,7 @@ is meant to be funny. There is no other music in the game and no way to load any
 | Reading | `src/music/yellow/sequence.js` | Walks the bytes as the sound engine does and gives each channel a flat list of events with one exact loop point. |
 | Timing | `src/music/yellow/timing.js` | The engine's clock: note length times note speed times tempo, in 256ths of a display frame, with the fraction carried. Also its vibrato, its pitch slide (with the original bug) and its rule that a drum cannot interrupt a longer drum. |
 | Voices | `src/music/chip.js` | Two pulse channels with the four duty cycles and the stepped volume envelope, the wave channel with the game's own waves, the noise channel with the game's own drums. Scheduled a third of a second ahead on the audio clock. |
+| Effects | `src/sound/effects.js`, `src/music/yellow/sfx.json` | Every sound effect of the original on the same voices, with the engine's rules for what cuts what. An effect silences the music on the channels it holds. See [SOUND-EFFECTS.md](SOUND-EFFECTS.md). |
 | Quirks | `src/music/quirks.js` | The table below as data, applied when a song is first played. The import stays untouched. |
 | Player | `src/music/player.js` | One bed and one fanfare at a time. Which cue plays where is decided in `src/music/cues.js` and described in `docs/YELLOW-MUSIC.md`. |
 
@@ -148,4 +149,7 @@ loudness of the wave channel against the pulses, and the swing songs.
 - Stereo panning commands are read but not used: no imported song contains one.
 - The healed jingle starts one voice in whatever octave the song before it left behind. Here that
   is always octave 3, the octave that voice has in the Center's song.
-- Menu sounds, footsteps, calls and battle effects are SloppyMon's own and are not part of this.
+- The sound effects (menu presses, calls, battle sounds, doors) are the original's too, imported
+  and played by the same voices: see [SOUND-EFFECTS.md](SOUND-EFFECTS.md). They are not bent; the
+  eight jingles in the table above keep their twist. Footsteps, birdsong, the sea and the
+  trickle are SloppyMon's own.

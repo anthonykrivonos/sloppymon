@@ -74,6 +74,7 @@ import { earlyRecord, noteWarning, wardenFor, warningDue } from './story/early.j
 import { shownSize } from './scale.js';
 import { padAt, roomSpeechClear } from './roomwalk.js';
 import { BALL, beatSeconds, closingSeconds, impact, lead, moveStarts, script, showBeat } from './turn.js';
+import { fightSounds } from './sound/fight.js';
 import * as rooms from './interiors.js';
 import {
   atlas,
@@ -154,7 +155,10 @@ const sound = new FieldSound(),
   observer = createObserver();
 // Presentation-only state: never serialize a transient sound or use one to advance a battle.
 let stagedBattleMusic = null,
-  reportMusic = null;
+  reportMusic = null,
+  pcOpen = false, // the storage computer of a Center is on
+  alarmOff = false, // the fight is won: the alarm of a red bar stays off until the next one
+  sceneMusic = undefined; // what an evolution asks of the music: undefined (not its business), null (silence) or a cue
 const berth = sites.find((s) => s.id === 'ss-anne-berth'),
   helm = sites.find((s) => s.id === 'ss-anne-captain');
 const inNotebookView = (e) => studySight(world, game.player, e);
@@ -194,7 +198,7 @@ let game = createGame(),
 const pallet = palletPlay({ game: () => game, room: () => room, openRoom: enterRoom,
   redraw: () => { world.roomSet(room, roomFloor); setPrompt(null); },
   capture: done => opening.open(done), battle: enterBattle, say: dialog,
-  receiveCue: () => sound.music.events(['SFX_GET_KEY_ITEM']),
+  receiveCue: () => sound.play('item.key', { append: false }),
   toast: s => ui.toast(s), persist: () => { save(); sync(); } });
 const keys = new Set(),
   snap = {};
@@ -222,7 +226,13 @@ const learn = learnPrompt({
   ui: () => ui,
   game: () => game,
   saved() { sync(); save(); },
-  sound(kind) { if (kind === 'learned') sound.music.events(['SFX_GET_ITEM_1'], true); },
+  // A move forgotten for a new one: "1, 2 and... Poof!" with the music paused, then the jingle
+  // of a move learned on gaining a level (docs/SOUND-EFFECTS.md).
+  sound(kind) {
+    if (kind !== 'learned') return;
+    sound.play('battle.forgot', { quiet: true });
+    sound.play('battle.learned', { after: true });
+  },
 });
 /** True when nothing else has the screen and the player could be asked a question. */
 const idle = () =>
@@ -486,7 +496,7 @@ function updatePlace(force = false) {
     sync();
   }
 }
-function enterRoom(b, quiet = false, floor = 1, at = { x: 0, z: 3 }) {
+function enterRoom(b, quiet = false, floor = 1, at = { x: 0, z: 3 }, via = 'door') {
   spinner.reset();
   room = b;
   roomFloor = floor;
@@ -496,7 +506,8 @@ function enterRoom(b, quiet = false, floor = 1, at = { x: 0, z: 3 }) {
   setPrompt(null);
   if (!quiet) {
     facing = Math.PI; // A freshly entered door faces inward; Continue keeps the saved heading.
-    sound.fx('enter');
+    // A door of the open world has the sound of going in; a hatch or a cave mouth has the other.
+    sound.play(via === 'door' ? 'field.inside' : 'field.outside');
     ui.area(placeName(b.label), placeName(townById[b.town].name), aheadNote(b.id));
     save();
     sync();
@@ -523,7 +534,11 @@ function changeFloor(spot) {
   roomPos = { x: at.x, z: at.z };
   onPad = true;
   setPrompt(null);
-  sound.fx('enter');
+  if (spot.lift) {
+    // The Hideout's lift: it rattles for as long as the original's does, then its bell.
+    sound.play('lift.rattle', { repeat: { every: 2, count: 100 }, quiet: true });
+    sound.play('lift.arrive', { after: true, quiet: true });
+  } else sound.play('field.outside');
   save();
   sync();
   hideout.arrived(); // Tower encounters respond to footsteps or an explicit interaction.
@@ -541,6 +556,7 @@ function leaveRoom(blackout = false) {
     facing = 0;
   }
   setPrompt(null);
+  if (!blackout) sound.play('field.outside');
   updatePlace(true);
   save();
 }
@@ -686,6 +702,8 @@ function enterBattle(text, toward, fresh = true) {
   reportMusic = null;
   stagedBattleMusic = battleCue(game.battle);
   sound.music.clearEvents();
+  sound.effects.stop();
+  alarmOff = false;
   if (fresh) {
     const meet = encounterCue(game.battle, trainerFor(game.battle.opponentId)?.role);
     if (meet) sound.music.previewUntilInput(meet);
@@ -712,7 +730,8 @@ function enterBattle(text, toward, fresh = true) {
     battleField,
   );
   ui.battle(game, text);
-  if (fresh && !waking) sound.fx('battle');
+  if (fresh) battleOpening(game.battle, game.party[game.battle.active]);
+  lowHealth(game.party[game.battle.active]);
   save();
   sync();
   battleEntry.show(game.battle, {
@@ -736,7 +755,12 @@ const hideout = bindHideout({
   game: () => game, field: () => field, battle: enterBattle, dialog, floorTo: changeFloor,
   refresh: () => { world.roomSet(room, roomFloor); setPrompt(null); }, save, sync,
   // Both are ground pickups; Yellow uses its ordinary found-item cue, not Fuji’s gift cue.
-  keyItem: () => sound.music?.events(['SFX_GET_ITEM_1'], true),
+  keyItem: () => sound.play('item.found'),
+  // The switch behind the poster, then the way down opening.
+  switched() {
+    sound.play('field.switch');
+    sound.play('field.unlock', { after: true, wait: true });
+  },
 });
 // Ordinary trainers: the people of the trails and towns who carry a team, and those the rooms
 // name for their buildings. Each can be challenged once; the game's rules keep the score.
@@ -798,7 +822,7 @@ const spot = createSpot({
     ui.spot(scene, at);
   },
   cue(scene) {
-    if (scene.kind !== 'challenge') return sound.fx('talk');
+    if (scene.kind !== 'challenge') return;
     const meet = encounterCue({ trainer: scene.who.name, opponentId: scene.who.id }, scene.who.role);
     if (meet) sound.music.previewUntilInput(meet, 120);
   },
@@ -913,7 +937,8 @@ function service(id, name, fallback, toward, actor) {
   } else {
     const cues = rewardCues(id, r, game.party.length);
     if (cues.length) sound.music.events(cues);
-    else sound.fx('talk');
+    // Somebody handed over is shown and heard, after the jingle of the gift.
+    if (r.gift) sound.cry(recordFor(r.gift), 'cry.gift', { after: true });
     dialog(name, r.text, actor);
   }
   save();
@@ -938,6 +963,7 @@ function talk() {
   if (kind === 'building') return enterRoom(v);
   if (kind === 'exit') return leaveRoom();
   if (hideout.act(kind, v)) return;
+  if (kind === 'person' && v.species && !v.team) sound.cry(recordFor(v.species), 'cry.field');
   if (kind === 'person')
     return service(
       v.id,
@@ -948,6 +974,8 @@ function talk() {
     );
   if (kind === 'company') {
     if (v.encounter) return service(v.encounter, personName(v.name), null, v);
+    // A SloppyMon that is somebody's company answers with its call, as in the original's houses.
+    if (v.species && !v.team) sound.cry(recordFor(v.species), 'cry.field');
     return v.team ? challenge(v, v.obj) : dialog(personName(v.name), v.text, !v.species && v.obj);
   }
   if (kind === 'spot') {
@@ -975,10 +1003,12 @@ function talk() {
   }
   if (kind === 'site') {
     const r = useSite(game, field, v);
-    if (r.room) return enterRoom(r.room);
+    if (r.room) return enterRoom(r.room, false, 1, undefined, 'hatch');
     if (r.encounter) {
       const start = interact(game, r.interactionId || v.id);
       if (game.battle) {
+        // It calls out before the fight, and again as the fight opens, as in the original.
+        if (v.species) sound.cry(recordFor(v.species), 'cry.legend');
         enterBattle(`${r.text} ${start.text}`, v);
         return;
       }
@@ -986,7 +1016,6 @@ function talk() {
     } else {
       const cues = rewardCues(v.id, r);
       if (cues.length) sound.music.events(cues);
-      else sound.fx('talk');
       dialog(displayName(r.speaker || v.name), r.text); // names: mixed
     }
     setPrompt(null);
@@ -1019,7 +1048,7 @@ function talk() {
     );
   }
   if (kind === 'buddy') {
-    sound.fx('buddy');
+    sound.cry(recordFor('Pikachu'), 'cry.starter');
     if (clock > (snap.petted || 0)) {
       field.bond = Math.min(255, field.bond + 2);
       snap.petted = clock + 24;
@@ -1045,7 +1074,12 @@ function travel(id, byFerry = false) {
   game.player.z = t.z + 3;
   facing = Math.PI;
   world.resetCamera();
-  sound.fx('travel');
+  // By the map it is a flight; a ferry sounds its horn.
+  if (byFerry) sound.play('field.horn');
+  else {
+    sound.play('field.fly');
+    sound.play('field.land', { after: true });
+  }
   travelSteps = 0;
   updatePlace(true);
   save();
@@ -1056,7 +1090,21 @@ function travel(id, byFerry = false) {
 // The rules have already finished the turn and the game is saved; this is only the telling.
 // Both are drawn by the interface itself: the evolution in its text window, the entrance as a
 // slate over it (docs/MENU-SYSTEM-AUDIT.md). `ui` exists by the time either is shown.
-const evolutionView = createEvolutionView(root, () => ui),
+// An evolution sounds as the original's does: the music stops, a tink, the call of the old
+// form; the scene's song while it changes; silence, the call of the new form, and the jingle.
+const evolutionView = createEvolutionView(root, () => ui, (phase, change) => {
+    if (phase === 'before') {
+      sceneMusic = null;
+      sound.effects.alarm(false, 'evolution');
+      sound.play('evolve.begin');
+      sound.cry(dexOf(change.from), 'cry.evolve.old', { after: true });
+    } else if (phase === 'change') sceneMusic = SCENE_CUES.evolution;
+    else if (phase === 'after') {
+      sceneMusic = null;
+      sound.cry(dexOf(change.to), 'cry.evolve.new', { force: true });
+      sound.play('evolve.done', { after: true });
+    } else sceneMusic = undefined; // the scene is over
+  }),
   battleEntry = createBattleEntry(root, () => ui);
 let turnTimers = [];
 const later = (seconds, fn) => turnTimers.push(setTimeout(fn, seconds * 1000));
@@ -1071,22 +1119,13 @@ function stopTurn() {
   firstCommand.clear();
   locked = false;
 }
-const voice = (beat) =>
-  beat.kind === 'move'
-    ? beat.result === 'fail'
-      ? null
-      : beat.result === 'heal'
-        ? 'heal'
-        : beat.type
-    : {
-        faint: 'hit',
-        hurt: 'hit',
-        send: 'enter',
-        switch: 'enter',
-        ball: 'ball',
-        item: 'heal',
-        heal: 'heal',
-      }[beat.kind] || null;
+// The sounds of a fight are the original's (src/sound/fight.js, docs/SOUND-EFFECTS.md).
+const dexOf = (species) => recordFor(species)?.id;
+const fightSound = fightSounds({ sound, later: (seconds, fn) => later(seconds, fn), dexOf });
+/** The alarm of a red health bar: on while the one in the fight is in the red and standing. */
+const lowHealth = (mon) => fightSound.lowHealth(mon, !alarmOff && !!game.battle);
+const battleOpening = fightSound.opening,
+  beatSounds = fightSound.beat;
 function fight(cmd) {
   if (!playing || !game.battle || locked || battleEntry.active || !cmd) return;
   if (firstCommand.hold(cmd, game.battle)) return;
@@ -1094,6 +1133,7 @@ function fight(cmd) {
     beforeBadges = game.badges.length,
     wasChampion = game.flags.champion,
     newDexPage = !game.dex.caught.includes(game.battle.enemy.species),
+    ownBefore = game.party[game.battle.active]?.species,
     // What the status plates show while the turn is told: the fight as it stood before it.
     shown = { party: structuredClone(game.party), battle: structuredClone(game.battle) };
   const result = battleAction(game, cmd, Math.random, { expShare: expShare.enabled });
@@ -1102,6 +1142,7 @@ function fight(cmd) {
     return;
   }
   sound.music.endPreview();
+  if (result.outcome === 'fled') sound.play('battle.run');
   returningFromBlackout = result.outcome === 'blackout';
   if (returningFromBlackout) centerReturn = registeredCenter(game, buildings)?.id ?? null;
   if (result.outcome === 'won') registerInduction(field, game, wasChampion, playTime);
@@ -1115,39 +1156,41 @@ function fight(cmd) {
     finalFaint = acted.findLast((b) => b.kind === 'faint' && b.side === 'foe'),
     plates = (text) =>
       ui.battle({ ...game, party: shown.party, battle: shown.battle }, text, { busy: true });
-  let at = 0;
+  let at = 0,
+    standing = ownBefore,
+    last = null;
   for (const beat of acted) {
     beat.trainer = !!shown.battle.trainer;
     later(at, () => {
       world.battle.play(beat, () => performance.now() / 1000);
       plates(lead(beat) || beat.text);
     });
-    const sounds = voice(beat);
-    if (sounds)
-      later(
-        at +
-          (beat.kind === 'move'
-            ? moveStarts(beat)
-            : beat.kind === 'ball'
-              ? BALL.release
-              : 0),
-        () => sound.fx(sounds),
-      );
+    beatSounds(
+      beat,
+      at,
+      { own: standing, rampage: last?.kind === 'move' && last.side === beat.side },
+      beat.trainer,
+    );
+    if (beat.own?.species) standing = beat.own.species;
+    last = beat;
     // The bars move when the blow lands; a ball gives its answer when it has settled.
     later(at + impact(beat), () => {
       showBeat(shown, beat);
       plates(beat.text);
+      // The fight is won: the alarm stops and stays off (the original's EndLowHealthAlarm).
+      if (beat === finalFaint || (beat.kind === 'ball' && beat.caught)) alarmOff = won;
+      lowHealth(shown.party[shown.battle.active]);
       if (beat === finalFaint) {
         if (result.outcome === 'won') {
           stagedBattleMusic = victoryCue(shown.battle);
           sound.music.select(stagedBattleMusic);
         }
-        if (levelGain) sound.music.events(['SFX_LEVEL_UP']);
+        if (levelGain) sound.play('battle.level', { after: true });
       }
-      if (beat.kind === 'ball' && beat.caught)
-        sound.music.events(
-          newDexPage ? ['SFX_CAUGHT_MON', 'SFX_DEX_PAGE_ADDED'] : ['SFX_CAUGHT_MON'],
-        );
+      if (beat.kind === 'ball' && beat.caught) {
+        sound.play('battle.caught', { after: true });
+        if (newDexPage) sound.play('battle.dex');
+      }
     });
     at += beatSeconds(beat);
   }
@@ -1167,6 +1210,7 @@ function fight(cmd) {
       );
       ui.battle(game, told);
     } else {
+      sound.effects.alarm(false, 'fight-over');
       stagedBattleMusic = null;
       const labExit = room?.id === 'oak-lab' && shown.battle.opponentId === 'blue' && game.flags.pallet === 'walking';
       reportMusic =
@@ -1177,7 +1221,7 @@ function fight(cmd) {
             : victoryCue(shown.battle);
       if (reportMusic) sound.music.select(reportMusic);
       if (result.outcome === 'won' && trainerFor(shown.battle.opponentId)?.gift)
-        sound.music.events(['SFX_GET_ITEM_1'], true);
+        sound.play('item.found');
       world.battle.leave();
       if ((won && room?.present) || labExit) world.roomSet(room, roomFloor);
       if (labExit) sound.music.previewUntilInput(SCENE_CUES['rival-exit']);
@@ -1222,10 +1266,8 @@ function fight(cmd) {
 function dispatch(action, payload) {
   if (interrupted) return;
   if (action === 'menu-sound') {
-    if (!mute) {
-      if (sound.ctx?.state !== 'running') sound.unlock();
-      sound.menu(payload);
-    }
+    if (!mute && sound.ctx?.state !== 'running') sound.unlock();
+    sound.menu(payload);
     return;
   }
   // The counter owns the screen until its treatment has been played. Its choices arrive from
@@ -1281,6 +1323,10 @@ function dispatch(action, payload) {
       currentModal = '';
       lavender.finishEscort();
     }
+    if (pcOpen) {
+      pcOpen = false;
+      sound.play('pc.off');
+    }
     sync();
     return;
   }
@@ -1289,7 +1335,7 @@ function dispatch(action, payload) {
   if (game.battle || locked) return;
   if (action === 'save') {
     const written = save(true);
-    if (written) sound.fx('save');
+    if (written) sound.play('menu.save');
     dialog(systemCopy('save.heading'), written ? (spinner.active?systemCopy('save.savedAtArrow'):systemCopy('save.saved')) : saveWarning());
     return;
   }
@@ -1299,7 +1345,7 @@ function dispatch(action, payload) {
   }
   if (action === 'play-flute') return lavender.play();
   if (action === 'cry') {
-    sound.cry(recordFor(payload));
+    sound.cry(recordFor(payload), 'cry.dex');
     return;
   }
   if (action === 'inspect') {
@@ -1323,17 +1369,24 @@ function dispatch(action, payload) {
     // A receipt transfers ownership. If browser storage refuses it, put every party slot
     // and every coin back where it was; never report a successful handover without a save.
     const before = { party: [...game.party], dayCare: game.dayCare, money: game.money };
+    const boarder = action === 'care-board' ? game.party[payload]?.species : game.dayCare?.mon.species;
     const result = action === 'care-board' ? boardPartner(game, payload) : collectPartner(game);
     let text = result.text;
     if (result.ok && !save()) {
       Object.assign(game, before);
       text = systemCopy('save.receiptNotSaved', { warning: saveWarning() });
+    } else if (result.ok) {
+      // Collecting is paid for first; either way the one handed over calls.
+      if (action === 'care-collect') sound.play('daycare.pay');
+      sound.cry(recordFor(boarder), 'cry.daycare', { after: true });
     }
     sync();
     dialog(sourceLabel(room), text, world.room.patron);
     return;
   }
   if (action === 'storage-pc') {
+    sound.play('pc.on');
+    pcOpen = true;
     ui.panel('box', game);
     currentModal = 'party';
     sync();
@@ -1351,6 +1404,7 @@ function dispatch(action, payload) {
     return;
   }
   if (action === 'buy' || action === 'lead' || action === 'storage' || action === 'potion') {
+    const moved = action !== 'storage' ? null : payload?.box === -1 ? game.party[payload.party]?.species : game.box[payload?.box]?.species;
     const r =
       action === 'buy'
         ? buy(game, typeof payload === 'string' ? payload : payload?.item, payload?.quantity)
@@ -1361,7 +1415,14 @@ function dispatch(action, payload) {
             : payload?.box === -1
               ? deposit(game, payload.party)
               : swapBox(game, payload?.box, payload?.party);
-    sound.fx(r.ok ? 'save' : 'talk');
+    // What the original plays at each: a purchase, a swap of the party's order, the potion's
+    // sound, the call of the one put into or taken out of storage. A refusal has no sound.
+    if (r.ok) {
+      if (action === 'buy') sound.play('mart.purchase');
+      else if (action === 'lead') sound.play('menu.swap');
+      else if (action === 'potion') sound.play('item.heal');
+      else if (moved) sound.cry(recordFor(moved), 'cry.deposit');
+    }
     save();
     sync();
     ui.panel(action === 'buy' ? 'shop' : action === 'storage' ? 'box' : 'party', game);
@@ -1450,6 +1511,7 @@ function movement(dt) {
     prevZ = surface.z;
   if (board) {
     if (manualSpinnerStep(board, spinner, surface, dx, dz, (x, z) => world.canMove(x, z), facing)) {
+      sound.play('field.arrow');
       setPrompt(null);
       save(); // Last player-controlled footing, not the destination or a half-completed gate.
       return;
@@ -1460,6 +1522,9 @@ function movement(dt) {
     if (world.canMove(surface.x, surface.z + dz, surf)) surface.z += dz;
   }
   const dist = Math.hypot(surface.x - prevX, surface.z - prevZ);
+  // Walking into something solid: the bump of the original, again for as long as the player
+  // keeps pushing (it is never started while it still sounds). Sliding along a wall is not one.
+  if (len >= 0.5 && dist < 0.15 * dt * spd && !sound.effects.playing('SFX_COLLISION')) sound.play('field.collision');
   if (dist > 1e-4) {
     if (pallet.step(surface, prevX, prevZ)) return; // PALLET: grass boundary / lab exit.
     walkDayCare(game, dist);
@@ -1481,7 +1546,7 @@ function movement(dt) {
       if (pad && !onPad && world.canMove(pad.to.x, pad.to.z)) {
         surface.x = pad.to.x;
         surface.z = pad.to.z;
-        sound.fx('travel');
+        sound.play('field.warp');
         spot.arrive(); // nobody sees the player where a pad has just set them down
       }
       onPad = !!pad;
@@ -1769,8 +1834,11 @@ function loop(ms) {
     } else observer.reset();
     if (playing) {
       const place = placeAt(game.player.x, game.player.z);
+      // A fight's sounds come from the bank of the battle songs, also under an encounter tune.
+      sound.effects.forcedBank = game.battle || world.battle.active ? 2 : null;
       const cue =
-        (evolutionView.active && SCENE_CUES.evolution) || stagedBattleMusic ||
+        evolutionView.active && sceneMusic !== undefined ? sceneMusic :
+        stagedBattleMusic ||
         reportMusic ||
         mapCue(
           place,
@@ -1809,6 +1877,8 @@ function diagnostics() {
     centerCare: centerCare.inspect(),
     playing,
     music: sound.music.status(),
+    // The original's sound effects (src/sound/effects.js): the last requests, with why.
+    effects: sound.effects.status(),
     frames: world?.frames || 0,
     mode: world?.battle.active ? 'battle' : !playing ? 'title' : room ? 'interior' : 'field',
     x: +game.player.x.toFixed(2),
@@ -1902,7 +1972,7 @@ function diagnostics() {
     bootStage('world');
     // One frame for the loading screen to show it, as before the build.
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
-    ui = createUI(root, dispatch, atlas);
+    ui = createUI(root, dispatch, atlas, { holding: () => sound.holding() });
     specimens = new Specimens(root);
     bearing = navigatorHUD($('#game'));
     opening = new Opening(world, root, sound, () => {

@@ -27,7 +27,9 @@ const size = (name) => copy('evolutionView.metres', { metres: dexHeight(name).to
 // pad, tap or preference ends a scene early or passes over one that has not been shown.
 //
 // `ui` returns the interface (src/interface.js): scene(view | null) and confirm().
-export function createEvolutionView(root, ui = () => null) {
+// `cue(phase, change)` is told of each part as it begins ('before', 'change', 'after') and
+// when the scene is over ('end'): the sounds of the scene are the caller's.
+export function createEvolutionView(root, ui = () => null, cue = () => {}) {
   const doc = root.ownerDocument,
     win = doc.defaultView,
     queue = evolutionQueue(),
@@ -85,6 +87,7 @@ export function createEvolutionView(root, ui = () => null) {
       finished = true;
       cancelTimers();
       active = null;
+      cue('end');
       if (lost !== true) screen.scene(null); // hands the text window back to the report
       stage.remove();
     };
@@ -142,6 +145,7 @@ export function createEvolutionView(root, ui = () => null) {
       const plates = await prepared.get(change);
       if (finished || take !== current || hidden) return; // reset, replayed or hidden meanwhile
       const timing = evolutionTiming();
+      cue('before', change);
       // Detail only: a low device sends fewer flecks across. `art` says whether the two
       // photographs could be made; without them the same timing shows the written receipt.
       film.dataset.detail = low ? 'low' : 'full';
@@ -163,12 +167,14 @@ export function createEvolutionView(root, ui = () => null) {
         dust.replaceChildren();
         settled = true;
         film.dataset.phase = 'after';
+        cue('after', change);
         screen.scene(view(true));
       };
       timers.push(
         win.setTimeout(() => {
           if (finished) return;
           film.dataset.phase = 'change';
+          cue('change', change);
           if (!plates) return; // nothing to dissolve between: the receipt holds its place
           // A single release from the *old body's projected centre* to the new outline.
           const [a, b] = plates.centers,

@@ -20,12 +20,12 @@ binding/fieldbook/studyList	system	binding	Router	studyList · code governing de
 binding/interiors/floorsOf	system	binding	Router	floorsOf · code governing delivery	src/interiors.js:135	b6ca9ca326b5b1c98845980549069a8b8a5079e92d2a6b8a4093e3579737e6c8
 binding/interiors/interiorFor	system	binding	Router	interiorFor · code governing delivery	src/interiors.js:186	2387da9911947672cf01f73850d82fa96d6d4567aa79072cd9816830079d3e2e
 binding/interiors/trainersIn	system	binding	Router	trainersIn · code governing delivery	src/interiors.js:146	a95b7cbd98a760df7189201bc0256eabfd9e202649e4bd2dcbfb47e9de2dbb70
-binding/main/challenge	system	binding	Router	challenge · code governing delivery	src/main.js:878	348d850689d6e14edc108d8717c2705de44b89654b2812dd8f2e876ba433285b
-binding/main/register-buildings	system	binding	Router	registration sweep	src/main.js:746	ebbca7c1a1cf030498f48433918d49dd5f76412e5dec46eea076b831fc922486
-binding/main/register-people	system	binding	Router	registration sweep	src/main.js:743	f95473ffffc3f5f24a58646a3d315c0a77def3ed858175283ba5f36c16aac088
-binding/main/service	system	binding	Router	service · code governing delivery	src/main.js:884	5a28e9ef78c85fd56297e3820505a0b923bf34f3008d21f44dd08f2d989026d1
-binding/main/sourceName	system	binding	Router	sourceName · code governing delivery	src/main.js:383	17be52304b9e9d7af7e95fa2a8ded2b8526cf564197a1bbb9f2127344748de06
-binding/main/talk	system	binding	Router	talk · code governing delivery	src/main.js:922	fd428f626c392e6ce638d122e1150fce05fe2854b231669ac10871d6676b6a30
+binding/main/challenge	system	binding	Router	challenge · code governing delivery	src/main.js:905	348d850689d6e14edc108d8717c2705de44b89654b2812dd8f2e876ba433285b
+binding/main/register-buildings	system	binding	Router	registration sweep	src/main.js:773	ebbca7c1a1cf030498f48433918d49dd5f76412e5dec46eea076b831fc922486
+binding/main/register-people	system	binding	Router	registration sweep	src/main.js:770	f95473ffffc3f5f24a58646a3d315c0a77def3ed858175283ba5f36c16aac088
+binding/main/service	system	binding	Router	service · code governing delivery	src/main.js:911	0f84893c2aa694dc1a474848af1e6dd7328c9fee3d991365a70efc3adb3e8256
+binding/main/sourceName	system	binding	Router	sourceName · code governing delivery	src/main.js:396	17be52304b9e9d7af7e95fa2a8ded2b8526cf564197a1bbb9f2127344748de06
+binding/main/talk	system	binding	Router	talk · code governing delivery	src/main.js:950	41eeb8b5a823a5d8e31ad56c243a73837675dd915dde972c4d7497ddb866463e
 binding/story/pallet-play/palletPlay	system	binding	Router	palletPlay · code governing delivery	src/story/pallet-play.js:9	724261208a1d5d446cf7a0d880cc1b18ac2e7783fbbd4606d0012a88e70e7fb1
 binding/turn/script	system	binding	Router	script · code governing delivery	src/turn.js:92	75e78509be519925ffdf96905c57bb6d38d61617646b715e3b979038a6dad867
 binding/ui/daycare/dayCarePage	system	binding	Router	dayCarePage · code governing delivery	src/ui/daycare.js:23	f8f06d1d10028a63a57018e90e773b853fa3ad3bfeed66f44e3009f4e8d0ac12
@@ -43,11 +43,11 @@ buddy/forest	fan	sample	Pikachu	Inspect partner · forest · observational prose
 buddy/friendly	fan	sample	Pikachu	Inspect partner · friendly · observational prose, not spoken words	src/fieldbook.js:107	f48843ca0c53b7b6fcaedbcbb6bb8de959ac4f411e97a323f219ed4e6a72a18f
 buddy/high-bond	fan	sample	Pikachu	Inspect partner · high-bond · observational prose, not spoken words	src/fieldbook.js:100	2711d72b4e855c6e6000bc12b64eb5b60bd00624ed52a3084b34765375153315
 buddy/low-hp	fan	sample	Pikachu	Inspect partner · low-hp · observational prose, not spoken words	src/fieldbook.js:98	75dbfa8adad0f1dc3a8532c24995e937366de4e13d0ac91e2dd5ffe5678032b8
-celadon/key/pickup	system	line	‹items.liftKey›	Game Corner / Hideout · key/pickup	src/hideout.js:106	39a8ec8a91b324bfb2bf50a2d75f765255fe109b87f92204246f1f1ae04e2fb8
-celadon/lift/locked	system	line	Lift panel	Game Corner / Hideout · lift/locked	src/hideout.js:119	4f8b41fab80aabdbea4c76ba31aec4948a6e356e64ce9029cf87823b9a294644
-celadon/poster/guarded	system	line	‹places.gameCorner› poster	Game Corner / Hideout · poster/guarded	src/hideout.js:94	28ec3b9b452122a987f7a6e0df5a9c6b97eaa7bc8bedebc0d9d4410315c5a925
-celadon/poster/switch	system	line	‹places.gameCorner› poster	Game Corner / Hideout · poster/switch	src/hideout.js:102	d29685101a9a5e7873caedab93c0e45b7a09aa5a4130e90b4d59ca6294f93cfe
-celadon/scope/pickup	system	line	‹items.silphScope›	Game Corner / Hideout · scope/pickup	src/hideout.js:110	6f3cfada76c3179e4a25ffa50a5c459617d7fd7d51976ad5e42cd485cdd5308b
+celadon/key/pickup	system	line	‹items.liftKey›	Game Corner / Hideout · key/pickup	src/hideout.js:109	39a8ec8a91b324bfb2bf50a2d75f765255fe109b87f92204246f1f1ae04e2fb8
+celadon/lift/locked	system	line	Lift panel	Game Corner / Hideout · lift/locked	src/hideout.js:122	4f8b41fab80aabdbea4c76ba31aec4948a6e356e64ce9029cf87823b9a294644
+celadon/poster/guarded	system	line	‹places.gameCorner› poster	Game Corner / Hideout · poster/guarded	src/hideout.js:96	28ec3b9b452122a987f7a6e0df5a9c6b97eaa7bc8bedebc0d9d4410315c5a925
+celadon/poster/switch	system	line	‹places.gameCorner› poster	Game Corner / Hideout · poster/switch	src/hideout.js:104	d29685101a9a5e7873caedab93c0e45b7a09aa5a4130e90b4d59ca6294f93cfe
+celadon/scope/pickup	system	line	‹items.silphScope›	Game Corner / Hideout · scope/pickup	src/hideout.js:113	6f3cfada76c3179e4a25ffa50a5c459617d7fd7d51976ad5e42cd485cdd5308b
 center/status/done-0	system	line	Center treatment	Treatment status · done	src/center/visit.js:61	8b1c0926f99d305f3f07a3b22e5b989ff162eb7711e4afc0653d593547e3f927
 center/status/done-1	system	line	Center treatment	Treatment status · done	src/center/visit.js:61	992ba0edd067fd4a55488b334d37730080ee532dab099ab319ab5e7715456bce
 center/status/handoff	system	line	Center treatment	Treatment status · handoff	src/center/visit.js:56	dc47ae7b1ee274a0a2017ea84641aa427b753e209eeeb069cce0ecfa6d24fbbd
@@ -210,8 +210,8 @@ dex/148	fan	line	Sloppydex	Dragonair · newly authored species observation	src/u
 dex/149	fan	line	Sloppydex	Dragonite · newly authored species observation	src/ui/register.js#rows	fdc3da3f2cad6d56e9cb5815ff9bbb45e229f3e7665dcb4ad070c4989200c7e7
 dex/150	fan	line	Sloppydex	Mewtwo · newly authored species observation	src/ui/register.js#rows	6d80b36d9762d44c1cf929547cd53027d2dda56eb412d83a6ee5e344d7caa625
 dex/151	fan	line	Sloppydex	Mew · newly authored species observation	src/ui/register.js#rows	251c7c6099170696952c176eb190b6936eab6cfa9392cccec21140bd78c44e24
-direct/ferry/refused	fan	line	‹people.ferryCaptain›	Board a southern ferry without its required badge	src/main.js:1001	39f2ba3bd55effb01f1ee8f21e0016f0c6cc7dedd4ba258741439583844bc4e8
-direct/oak/survey-filed	fan	line	Professor Oak	Speak to Oak after four notebook pages; filing the survey succeeds	src/main.js:904	17784bb57a7c84cc0c8c0af4af8ea4f65afdfaf92c2d62876df1994661df4d50
+direct/ferry/refused	fan	line	‹people.ferryCaptain›	Board a southern ferry without its required badge	src/main.js:1033	39f2ba3bd55effb01f1ee8f21e0016f0c6cc7dedd4ba258741439583844bc4e8
+direct/oak/survey-filed	fan	line	Professor Oak	Speak to Oak after four notebook pages; filing the survey succeeds	src/main.js:931	17784bb57a7c84cc0c8c0af4af8ea4f65afdfaf92c2d62876df1994661df4d50
 emit/art/relics/amberCase/lettering/01	system	source	World lettering	amberCase · drawn label; not a dialogue box	src/art/relics.js:246	9bd96b5577f91ecc2acab57e7ae0830f536c535fb9218a2a511e10bbecfdf065
 emit/art/relics/caveSeal/lettering/01	system	source	World lettering	caveSeal · drawn label; not a dialogue box	src/art/relics.js:770	ab2afc176ed3819ceed17f655b63e53da609f0e86713f48edb9911b5456a9551
 emit/art/relics/conductor/lettering/01	system	source	World lettering	conductor · drawn label; not a dialogue box	src/art/relics.js:609	21e6d8991b87c0d4cff78433d6beac906d70c9398675133458698ac24bcdb2ac
@@ -544,20 +544,20 @@ emit/fieldbook/pikaNote/return/05	fan	source	Pikachu (observed)	pikaNote · loca
 emit/fieldbook/pikaNote/return/06	fan	source	Pikachu (observed)	pikaNote · /Cinnabar|Seafoam|coast|Route 2[01]/i.test(location)	src/fieldbook.js:105	4a84f1f699fdf3716c21954b6d18fd86671d0d0364eb19ca6e4f2ae4b34ccefd
 emit/fieldbook/pikaNote/return/07	fan	source	Pikachu (observed)	pikaNote · f.bond > 111	src/fieldbook.js:107	13139d7bc98d578a728af7b6a6e348959cd6e9dbad5f1dc2e3dd73d03f860052
 emit/fieldbook/pikaNote/return/08	fan	source	Pikachu (observed)	pikaNote	src/fieldbook.js:108	204c905d2e34290752caf37da3b75d7cf59f4d447ed8d024e58c0434977a4919
-emit/hideout/act/say/01N	narrative	source	Unbound speaker	act · kind === 'company' · not n === 1 && v.id === 'hideout:guard' · n === 5 && v.hideoutFight === 'hideout-key-rocket' · g.flags.keyGuard · not g.flags.liftKey	src/hideout.js:85	09b31ab56c548bb795ec797554084e0d1e93510c364e55e003e486bee225fbdc
-emit/hideout/act/say/01Y	narrative	source	Unbound speaker	act · kind === 'company' · not n === 1 && v.id === 'hideout:guard' · n === 5 && v.hideoutFight === 'hideout-key-rocket' · g.flags.keyGuard · g.flags.liftKey	src/hideout.js:85	daad143328b1cd9fab0627edc97caf6f021d9bd97af13929e692ba9d10a8d49d
-emit/hideout/act/say/02	narrative	source	Unbound speaker	act · n === 1 && v.action === 'hideout-switch' · !posterClear(g)	src/hideout.js:94	cb2a3a6761e6a1466b92c994e330e08f10258e10d6db992db74a544f70ae9028
-emit/hideout/act/say/03	narrative	source	Unbound speaker	act · n === 1 && v.action === 'hideout-switch' · not !posterClear(g) · hideoutOpen(g)	src/hideout.js:96	7818e28aca6b06cf2b1508ab0519f279c6f3caded20da3fc465bed5ea52e797f
-emit/hideout/act/say/04	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · n === 5 && v.action === 'hideout-key' · not hideoutVisible(g, f, 'key-drop')	src/hideout.js:107	36b4fdc2ca01d9faaeb5e77ef54c6f99badf689e41c3e471afe922655299c034
-emit/hideout/act/say/05	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · not n === 5 && v.action === 'hideout-key' · n === 6 && v.action === 'hideout-scope' · not hideoutVisible(g, f, 'scope-drop')	src/hideout.js:111	a7bac5190f1e7b97813599b2c18a2e22215c237453541e26b8152c7312994651
-emit/hideout/act/say/06	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · not n === 5 && v.action === 'hideout-key' · not n === 6 && v.action === 'hideout-scope' · not n === 7 && v.action === 'lift-back' · v.action === 'floor' · n === 7 && !g.flags.liftKey	src/hideout.js:119	958e2b9772b81294a48f9f074493239250ed3b1cd1ccf8f5e0a1c61c189b3972
-emit/hideout/act/say/07	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · not n === 5 && v.action === 'hideout-key' · not n === 6 && v.action === 'hideout-scope' · not n === 7 && v.action === 'lift-back' · v.action === 'floor' · not n === 7 && !g.flags.liftKey · n === 7 && v.floor === 6 && !hideoutOpen(g)	src/hideout.js:121	8990484478fb61aee87fe56f548edb9877bfc4880b7ddc18bec9460f65ffb2c7
-emit/hideout/act/say/08	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · not n === 5 && v.action === 'hideout-key' · not n === 6 && v.action === 'hideout-scope' · not n === 7 && v.action === 'lift-back' · v.action === 'floor' · not n === 7 && !g.flags.liftKey · not n === 7 && v.floor === 6 && !hideoutOpen(g) · !hideoutOpen(g) && n !== 7 && v.floor !== n-1 && !(n===6 && v.floor===7)	src/hideout.js:125	0102d21c3555cb6082cbe8cac7459832e87ef775fe8362abfd2ce04459e3321e
-emit/hideout/engage/say/01	narrative	source	Unbound speaker	engage · not r.started	src/hideout.js:44	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
-emit/hideout/say/dialog/01	narrative	source	name	say	src/hideout.js:40	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
-emit/hideout/take/say/01	narrative	source	Unbound speaker	take · !save()	src/hideout.js:55	a5e5a85b0b5e82c7b3c3f938673a9aa7d37b9c2c7b1254a920012dfcd77a1f1d
-emit/hideout/take/say/02	narrative	source	Unbound speaker	take	src/hideout.js:61	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
-emit/interface/act/toast/01	system	source	Status notice	act · case entry · ![ ...(state.dex?.seen || []), ...(state.dex?.caught || []), ...(state.party || []).map((m) => m.species), ].includes(value)	src/interface.js:996	a8c25782f5023d564d5765a9cc70d376e7368b1d548f8b9c1db71ea942ce71a2
+emit/hideout/act/say/01N	narrative	source	Unbound speaker	act · kind === 'company' · not n === 1 && v.id === 'hideout:guard' · n === 5 && v.hideoutFight === 'hideout-key-rocket' · g.flags.keyGuard · not g.flags.liftKey	src/hideout.js:87	09b31ab56c548bb795ec797554084e0d1e93510c364e55e003e486bee225fbdc
+emit/hideout/act/say/01Y	narrative	source	Unbound speaker	act · kind === 'company' · not n === 1 && v.id === 'hideout:guard' · n === 5 && v.hideoutFight === 'hideout-key-rocket' · g.flags.keyGuard · g.flags.liftKey	src/hideout.js:87	daad143328b1cd9fab0627edc97caf6f021d9bd97af13929e692ba9d10a8d49d
+emit/hideout/act/say/02	narrative	source	Unbound speaker	act · n === 1 && v.action === 'hideout-switch' · !posterClear(g)	src/hideout.js:96	cb2a3a6761e6a1466b92c994e330e08f10258e10d6db992db74a544f70ae9028
+emit/hideout/act/say/03	narrative	source	Unbound speaker	act · n === 1 && v.action === 'hideout-switch' · not !posterClear(g) · hideoutOpen(g)	src/hideout.js:98	7818e28aca6b06cf2b1508ab0519f279c6f3caded20da3fc465bed5ea52e797f
+emit/hideout/act/say/04	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · n === 5 && v.action === 'hideout-key' · not hideoutVisible(g, f, 'key-drop')	src/hideout.js:110	36b4fdc2ca01d9faaeb5e77ef54c6f99badf689e41c3e471afe922655299c034
+emit/hideout/act/say/05	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · not n === 5 && v.action === 'hideout-key' · n === 6 && v.action === 'hideout-scope' · not hideoutVisible(g, f, 'scope-drop')	src/hideout.js:114	a7bac5190f1e7b97813599b2c18a2e22215c237453541e26b8152c7312994651
+emit/hideout/act/say/06	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · not n === 5 && v.action === 'hideout-key' · not n === 6 && v.action === 'hideout-scope' · not n === 7 && v.action === 'lift-back' · v.action === 'floor' · n === 7 && !g.flags.liftKey	src/hideout.js:122	958e2b9772b81294a48f9f074493239250ed3b1cd1ccf8f5e0a1c61c189b3972
+emit/hideout/act/say/07	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · not n === 5 && v.action === 'hideout-key' · not n === 6 && v.action === 'hideout-scope' · not n === 7 && v.action === 'lift-back' · v.action === 'floor' · not n === 7 && !g.flags.liftKey · n === 7 && v.floor === 6 && !hideoutOpen(g)	src/hideout.js:124	8990484478fb61aee87fe56f548edb9877bfc4880b7ddc18bec9460f65ffb2c7
+emit/hideout/act/say/08	narrative	source	Unbound speaker	act · not n === 1 && v.action === 'hideout-switch' · not n === 5 && v.action === 'hideout-key' · not n === 6 && v.action === 'hideout-scope' · not n === 7 && v.action === 'lift-back' · v.action === 'floor' · not n === 7 && !g.flags.liftKey · not n === 7 && v.floor === 6 && !hideoutOpen(g) · !hideoutOpen(g) && n !== 7 && v.floor !== n-1 && !(n===6 && v.floor===7)	src/hideout.js:128	0102d21c3555cb6082cbe8cac7459832e87ef775fe8362abfd2ce04459e3321e
+emit/hideout/engage/say/01	narrative	source	Unbound speaker	engage · not r.started	src/hideout.js:45	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
+emit/hideout/say/dialog/01	narrative	source	name	say	src/hideout.js:41	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/hideout/take/say/01	narrative	source	Unbound speaker	take · !save()	src/hideout.js:56	a5e5a85b0b5e82c7b3c3f938673a9aa7d37b9c2c7b1254a920012dfcd77a1f1d
+emit/hideout/take/say/02	narrative	source	Unbound speaker	take	src/hideout.js:63	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/interface/act/toast/01	system	source	Status notice	act · case entry · ![ ...(state.dex?.seen || []), ...(state.dex?.caught || []), ...(state.party || []).map((m) => m.species), ].includes(value)	src/interface.js:1004	a8c25782f5023d564d5765a9cc70d376e7368b1d548f8b9c1db71ea942ce71a2
 emit/interiors/center/center/declared-line/01	narrative	source	Unbound source	center · declaration; not proof of delivery	src/interiors/center.js:187	5cd36dc3e48945bbd04bc6c2a62b2a5a9de0512675a7b09c04e64e1ce96c3333
 emit/interiors/center/center/declared-line/02	narrative	source	Unbound source	center · declaration; not proof of delivery	src/interiors/center.js:228	e999d15c8f44e6469247402b69410122c27fa5ff13813fb65feeab88d3d50261
 emit/interiors/center/center/lettering/01	system	source	World lettering	center · drawn label; not a dialogue box	src/interiors/center.js:230	c5304e6be58205b214e8759bbdd9077cc5629876cdca5d70bb91a848be072df9
@@ -978,57 +978,57 @@ emit/lavender/show/dialog/01	narrative	source	who	show · not r.started	src/lave
 emit/lavender/step/dialog/01N	narrative	source	Purified zone	step · e.kind === 'heal' · not stored	src/lavender.js:111	65c3749c6f4a0441b2db6494fb6e86a4efa97050fcd744c1f0af152a84c8671c
 emit/lavender/step/dialog/01Y	narrative	source	Purified zone	step · e.kind === 'heal' · stored	src/lavender.js:110	7897a28a20b8e6813fa6ab3bf82b1570edf1a17ef88e01d5d46033bfbcb6c646
 emit/lavender/towerStair/message/01	system	source	Game system	towerStair · !field.silphScope	src/lavender.js:27	a7b88f94f6f13cf4bd83fbdaf6219de132f951aca5a1a2970e7cd36bd271b24e
-emit/main/challenge/dialog/01	narrative	source	personName(who.name)	challenge · game.beaten.includes(who.id)	src/main.js:879	7dc55aea9c1cfd09b0a0da85e3b3dcea745b5d93d53fcff9de5919d2646f26e6
-emit/main/challenge/dialog/02	narrative	source	personName(who.name)	challenge	src/main.js:882	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
-emit/main/changeFloor/toast/01	system	source	Status notice	changeFloor · spot.destination · !end	src/main.js:512	504fc9917a76299f456b9d790d3d91e242f0fd3e586f46016148e593a8dbb451
-emit/main/dialog/dialog/01	narrative	source	name	dialog	src/main.js:370	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
-emit/main/dispatch/composed/01	system	source	Day Care keeper	dispatch · action === 'care-board' || action === 'care-collect' · result.ok && !save()	src/main.js:1330	72331cf696f0201bcccaced14a9a2c9f6d6635172c8a31a43dc4022edbf6ac13
-emit/main/dispatch/dialog/01N	system	source	Save	dispatch · action === 'save' · not written	src/main.js:1293	f19ee938f4037fcbba2665738f76d671d86087f647ddafcf123db27067a504fe
-emit/main/dispatch/dialog/01YN	system	source	Save	dispatch · action === 'save' · written · not spinner.active	src/main.js:1293	edd4d050f9dcb10c8ac7ff5978aa50a275946e98715301c6d213c584559b23c3
-emit/main/dispatch/dialog/01YY	system	source	Save	dispatch · action === 'save' · written · spinner.active	src/main.js:1293	8ef50332b06873e8d4f3b3429123443ffe6aad216ec3f4127aec6b09b60b7d0b
-emit/main/dispatch/dialog/02	narrative	source	sourceLabel(room)	dispatch · action === 'care-board' || action === 'care-collect'	src/main.js:1333	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
-emit/main/dispatch/receipt/01	system	source	Day Care keeper	dispatch · action === 'care-board' || action === 'care-collect'	src/main.js:1327	98cd7b1c4e561b95f736f0411349ef2e86e17caf12d48ddd5e2d64c60fb78220
-emit/main/dispatch/toast/01	system	source	Status notice	dispatch · spinner.active && blockedRideAction(true,action,ui.isModal()) · action==='travel'	src/main.js:1297	6d1e2d99a363c3d5a7f168f433da0735bf085251a5ca70118f7b5ae686c46aaa
-emit/main/dispatch/toast/02	system	source	Status notice	dispatch · action === 'inspect' · !specimens.open(payload)	src/main.js:1307	eaa6f1afc197b0ea75d6457c8f2110db1670068d7447cda8566a71885a51ef9c
-emit/main/dispatch/toast/03	system	source	Status notice	dispatch · action === 'buy' || action === 'lead' || action === 'storage' || action === 'potion'	src/main.js:1368	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
-emit/main/fight/dialog/01	system	source	!wasChampion && game.flags.champion && result.outcome === 'won' ? term('hallOfFame') : game.badges.length > beforeBadges ? copy('report.badgeEarned') : result.outcome === 'caught' ? copy('report.dexUpdated') : copy('report.battleReport')	fight · not game.battle	src/main.js:1214	1fcc08c7733965bce66a034f70cc3e226eeaa3ccd3a960cff226d786d055873a
-emit/main/loop/toast/01	system	source	Status notice	loop · playing · wildActive · chaser	src/main.js:1720	5ba47425295db778edb571a2f5caffcd768a3c3c7c580981c6235022a588cdf4
-emit/main/loop/toast/02	system	source	Status notice	loop · wildActive · type · save()	src/main.js:1766	8cd3c24fd9e8616688d8da3f61595bd9d3e3ab2002b078b421f80759145a2973
-emit/main/movement/toast/01N	system	source	Status notice	movement · board && spinner.active · moved.done · not moved.blocked	src/main.js:1430	aa5c29461f76d00a126a9c1f3854a51ea922de27719122c8468c0d99986a730d
-emit/main/movement/toast/01Y	system	source	Status notice	movement · board && spinner.active · moved.done · moved.blocked	src/main.js:1430	d0d804a2f8a0d4e5497b754d21d7d81aee4ffc1307281977b22127c95cf72baa
-emit/main/movement/toast/02	system	source	Status notice	movement · not dist > 1e-4 · !room && !surf && shore(surface.x + dx, surface.z + dz) < -0.65 && clock > (snap.water || 0)	src/main.js:1512	d67a0351d8ba97bdf4e1cb5a1205d4dbd39083743e87a1ab334d9a06d8798f0c
-emit/main/save/toast/01	system	source	Status notice	save · notify	src/main.js:326	f19ee938f4037fcbba2665738f76d671d86087f647ddafcf123db27067a504fe
-emit/main/saveWarning/return/01N	system	source	Game system	saveWarning · not failedSave === 'conflict'	src/main.js:291	1f091bf21ad12d51608352100d3a3e65d8fa1fdb34b7f30a1b589899a841bedd
-emit/main/saveWarning/return/01Y	system	source	Game system	saveWarning · failedSave === 'conflict'	src/main.js:290	7fb1b1fa26ab3f13842fe0d3c7b364b75b15063699d4a1f057fda1769d1f3ea2
-emit/main/say/dialog/01	narrative	source	personName(scene.who.name)	say	src/main.js:808	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
-emit/main/service/dialog/01	narrative	source	name	service · fallback	src/main.js:888	5c7ee2074b65853f71fc5a01ce194ff26deedf6daacdb715c6beefdfd3f31b35
-emit/main/service/dialog/02N	fan	source	name	service · id === 'oak' && !r.quest && !r.gift · filed !== null · not filed	src/main.js:905	e48a5365d3c365fba5494310c110bab0376a3108d6848839d4188db1f19e593e
-emit/main/service/dialog/02Y	fan	source	name	service · id === 'oak' && !r.quest && !r.gift · filed !== null · filed	src/main.js:904	528b8a191eec2b387f6579dd29b2f9c914007457dbdaf997f94fecd1da2b76f3
-emit/main/service/dialog/03	narrative	source	name	service · not r.shop || r.dayCare	src/main.js:917	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
-emit/main/showTitle/toast/01	system	source	Status notice	showTitle · slot.status === 'damaged'	src/main.js:282	2d7e3f8631ffc164762b929ad23c0aa464be70201e8d55951b2e828f3923325d
-emit/main/showTitle/toast/02	system	source	Status notice	showTitle · slot.status === 'newer'	src/main.js:284	df2226b1766f1122030cfdc5402ad42555aa05845c0b7b9ee1f1af9856e818b5
-emit/main/showTitle/toast/03	system	source	Status notice	showTitle · slot.status === 'unavailable'	src/main.js:286	dca7412ef784ed6be89d59517aa50ec437778628fd50404503e3c20e0251a02d
-emit/main/spotDuel/dialog/01	narrative	source	personName(who.name)	spotDuel · not game.battle · r.text	src/main.js:820	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
-emit/main/start/toast/01	system	source	Status notice	start · mode === 'continue' && !s	src/main.js:405	525240037b5bbc151ec416d42592cd9ba6869e29f6fc83b6818be62f7e219e62
-emit/main/start/toast/02	system	source	Status notice	start · s?.spinnerRetry && !game.battle	src/main.js:464	d7dae1b110c563345d9aee1b2d4473974b50a4b8af323fd6be77892a54982cb6
-emit/main/start/toast/03	system	source	Status notice	start · slot?.status === 'recovered' && stored	src/main.js:466	4205bf125b900751df92cb4c16741ba6d1dc69580778531ea76f63945f3447b1
-emit/main/talk/dialog/01	narrative	source	personName(v.name)	talk · kind === 'company' · not v.team	src/main.js:951	a133d085e638c57155b1ece2254e8df1f248ae5e5a6daa56948d877ab07eab0e
-emit/main/talk/dialog/02	narrative	source	v.name ? displayName(v.name) : placeName(room.label)	talk · kind === 'spot'	src/main.js:957	a133d085e638c57155b1ece2254e8df1f248ae5e5a6daa56948d877ab07eab0e
-emit/main/talk/dialog/03	narrative	source	displayName(v.name)	talk · kind === 'site' · r.encounter	src/main.js:985	5cd585901add03f62087564a3bb4e9e7a9b0b149c5e1d150d1bc6411acd5fabb
-emit/main/talk/dialog/04	narrative	source	displayName(r.speaker || v.name)	talk · kind === 'site' · not r.encounter	src/main.js:990	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
-emit/main/talk/dialog/05	fan	source	‹people.ferryCaptain›	talk · kind === 'ferry' · !game.badges.includes('Soul Badge')	src/main.js:1001	4b260a5257857c28e255641075c9034dad31dc16ddef623d9a659271e0d161a0
-emit/main/talk/dialog/06NNNN	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · not v.text · not t · not v.label === 'ROUTE 1' · not v.label === 'MT. MOON'	src/main.js:1018	c5421cd22414d90812d187b54400598fb15ef2a18205ff20df0b112fe855a974
-emit/main/talk/dialog/06NNNY	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · not v.text · not t · not v.label === 'ROUTE 1' · v.label === 'MT. MOON'	src/main.js:1017	16cb8a0fa6ad02a25d1ed87d20b2419aeb5f314fcee35500434eb37c25c81a85
-emit/main/talk/dialog/06NNY	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · not v.text · not t · v.label === 'ROUTE 1'	src/main.js:1015	33d2229bdd27a51f3e37b3b8f132e3d85aca97b2e01bb4da5ef762c6179341ab
-emit/main/talk/dialog/06NY	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · not v.text · t	src/main.js:1013	07de5e7bbfb307d170e85ff6e98dd00d816d5df1f5667fa163fc7d208baba371
-emit/main/talk/dialog/06Y	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · v.text	src/main.js:1011	a133d085e638c57155b1ece2254e8df1f248ae5e5a6daa56948d877ab07eab0e
-emit/main/talk/dialog/07	narrative	source	‹species.pikachu›	talk · kind === 'buddy'	src/main.js:1029	9866ca8a35e53b26bf54a26907c6e4166839d097982517bf9abfe0d4d3e8ad28
-emit/main/talk/toast/01	system	source	Status notice	talk · !requested · !near	src/main.js:932	33c2b0af14094beb8396f6b343daf9f8f575a42d6eaeaadeb1c44c9658ef8167
-emit/main/toast/toast/01	system	source	Status notice	toast	src/main.js:198	043a718774c572bd8a25adbeb1bfcd5c0256ae11cecf9f9c3f925d0e52beaf89
-emit/main/travel/toast/01	system	source	Status notice	travel · spinner.active	src/main.js:1034	1156db427594c9e1c6a99eb66b56245f8ce05a2a67b05cc22bd893b76a9b13dd
-emit/main/travel/toast/02	system	source	Status notice	travel · palletPending(game.flags)	src/main.js:1035	1a53e6acfca57d7aea44cf9284b074030dafe2881ed56049e9dea09314a89443
-emit/main/travel/toast/03	system	source	Status notice	travel · !Object.hasOwn(townById, id) || (!byFerry && !visited.has(id))	src/main.js:1037	b11a8c8b02fa1bc1f094f3a156c57df987b04b0fe36d862fb887f930c8ed7308
-emit/main/updatePlace/toast/01	system	source	Status notice	updatePlace · lastPlace !== p.id || force · p.town && !visited.has(p.id)	src/main.js:482	f806e1754f09591736c8d0ccdadc959b2de7c1a7fe0a407afa3e5c4339fb8be7
+emit/main/challenge/dialog/01	narrative	source	personName(who.name)	challenge · game.beaten.includes(who.id)	src/main.js:906	7dc55aea9c1cfd09b0a0da85e3b3dcea745b5d93d53fcff9de5919d2646f26e6
+emit/main/challenge/dialog/02	narrative	source	personName(who.name)	challenge	src/main.js:909	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
+emit/main/changeFloor/toast/01	system	source	Status notice	changeFloor · spot.destination · !end	src/main.js:526	504fc9917a76299f456b9d790d3d91e242f0fd3e586f46016148e593a8dbb451
+emit/main/dialog/dialog/01	narrative	source	name	dialog	src/main.js:383	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/main/dispatch/composed/01	system	source	Day Care keeper	dispatch · action === 'care-board' || action === 'care-collect' · result.ok && !save()	src/main.js:1453	72331cf696f0201bcccaced14a9a2c9f6d6635172c8a31a43dc4022edbf6ac13
+emit/main/dispatch/dialog/01N	system	source	Save	dispatch · action === 'save' · not written	src/main.js:1415	f19ee938f4037fcbba2665738f76d671d86087f647ddafcf123db27067a504fe
+emit/main/dispatch/dialog/01YN	system	source	Save	dispatch · action === 'save' · written · not spinner.active	src/main.js:1415	edd4d050f9dcb10c8ac7ff5978aa50a275946e98715301c6d213c584559b23c3
+emit/main/dispatch/dialog/01YY	system	source	Save	dispatch · action === 'save' · written · spinner.active	src/main.js:1415	8ef50332b06873e8d4f3b3429123443ffe6aad216ec3f4127aec6b09b60b7d0b
+emit/main/dispatch/dialog/02	narrative	source	sourceLabel(room)	dispatch · action === 'care-board' || action === 'care-collect'	src/main.js:1460	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/main/dispatch/receipt/01	system	source	Day Care keeper	dispatch · action === 'care-board' || action === 'care-collect'	src/main.js:1450	98cd7b1c4e561b95f736f0411349ef2e86e17caf12d48ddd5e2d64c60fb78220
+emit/main/dispatch/toast/01	system	source	Status notice	dispatch · spinner.active && blockedRideAction(true,action,ui.isModal()) · action==='travel'	src/main.js:1419	6d1e2d99a363c3d5a7f168f433da0735bf085251a5ca70118f7b5ae686c46aaa
+emit/main/dispatch/toast/02	system	source	Status notice	dispatch · action === 'inspect' · !specimens.open(payload)	src/main.js:1429	eaa6f1afc197b0ea75d6457c8f2110db1670068d7447cda8566a71885a51ef9c
+emit/main/dispatch/toast/03	system	source	Status notice	dispatch · action === 'buy' || action === 'lead' || action === 'storage' || action === 'potion'	src/main.js:1505	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
+emit/main/fight/dialog/01	system	source	!wasChampion && game.flags.champion && result.outcome === 'won' ? term('hallOfFame') : game.badges.length > beforeBadges ? copy('report.badgeEarned') : result.outcome === 'caught' ? copy('report.dexUpdated') : copy('report.battleReport')	fight · not game.battle	src/main.js:1334	1fcc08c7733965bce66a034f70cc3e226eeaa3ccd3a960cff226d786d055873a
+emit/main/loop/toast/01	system	source	Status notice	loop · playing · wildActive · chaser	src/main.js:1861	5ba47425295db778edb571a2f5caffcd768a3c3c7c580981c6235022a588cdf4
+emit/main/loop/toast/02	system	source	Status notice	loop · wildActive · type · save()	src/main.js:1907	8cd3c24fd9e8616688d8da3f61595bd9d3e3ab2002b078b421f80759145a2973
+emit/main/movement/toast/01N	system	source	Status notice	movement · board && spinner.active · moved.done · not moved.blocked	src/main.js:1567	aa5c29461f76d00a126a9c1f3854a51ea922de27719122c8468c0d99986a730d
+emit/main/movement/toast/01Y	system	source	Status notice	movement · board && spinner.active · moved.done · moved.blocked	src/main.js:1567	d0d804a2f8a0d4e5497b754d21d7d81aee4ffc1307281977b22127c95cf72baa
+emit/main/movement/toast/02	system	source	Status notice	movement · not dist > 1e-4 · !room && !surf && shore(surface.x + dx, surface.z + dz) < -0.65 && clock > (snap.water || 0)	src/main.js:1653	d67a0351d8ba97bdf4e1cb5a1205d4dbd39083743e87a1ab334d9a06d8798f0c
+emit/main/save/toast/01	system	source	Status notice	save · notify	src/main.js:339	f19ee938f4037fcbba2665738f76d671d86087f647ddafcf123db27067a504fe
+emit/main/saveWarning/return/01N	system	source	Game system	saveWarning · not failedSave === 'conflict'	src/main.js:304	1f091bf21ad12d51608352100d3a3e65d8fa1fdb34b7f30a1b589899a841bedd
+emit/main/saveWarning/return/01Y	system	source	Game system	saveWarning · failedSave === 'conflict'	src/main.js:303	7fb1b1fa26ab3f13842fe0d3c7b364b75b15063699d4a1f057fda1769d1f3ea2
+emit/main/say/dialog/01	narrative	source	personName(scene.who.name)	say	src/main.js:835	982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+emit/main/service/dialog/01	narrative	source	name	service · fallback	src/main.js:915	5c7ee2074b65853f71fc5a01ce194ff26deedf6daacdb715c6beefdfd3f31b35
+emit/main/service/dialog/02N	fan	source	name	service · id === 'oak' && !r.quest && !r.gift · filed !== null · not filed	src/main.js:932	e48a5365d3c365fba5494310c110bab0376a3108d6848839d4188db1f19e593e
+emit/main/service/dialog/02Y	fan	source	name	service · id === 'oak' && !r.quest && !r.gift · filed !== null · filed	src/main.js:931	528b8a191eec2b387f6579dd29b2f9c914007457dbdaf997f94fecd1da2b76f3
+emit/main/service/dialog/03	narrative	source	name	service · not r.shop || r.dayCare	src/main.js:945	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
+emit/main/showTitle/toast/01	system	source	Status notice	showTitle · slot.status === 'damaged'	src/main.js:295	2d7e3f8631ffc164762b929ad23c0aa464be70201e8d55951b2e828f3923325d
+emit/main/showTitle/toast/02	system	source	Status notice	showTitle · slot.status === 'newer'	src/main.js:297	df2226b1766f1122030cfdc5402ad42555aa05845c0b7b9ee1f1af9856e818b5
+emit/main/showTitle/toast/03	system	source	Status notice	showTitle · slot.status === 'unavailable'	src/main.js:299	dca7412ef784ed6be89d59517aa50ec437778628fd50404503e3c20e0251a02d
+emit/main/spotDuel/dialog/01	narrative	source	personName(who.name)	spotDuel · not game.battle · r.text	src/main.js:847	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
+emit/main/start/toast/01	system	source	Status notice	start · mode === 'continue' && !s	src/main.js:418	525240037b5bbc151ec416d42592cd9ba6869e29f6fc83b6818be62f7e219e62
+emit/main/start/toast/02	system	source	Status notice	start · s?.spinnerRetry && !game.battle	src/main.js:477	d7dae1b110c563345d9aee1b2d4473974b50a4b8af323fd6be77892a54982cb6
+emit/main/start/toast/03	system	source	Status notice	start · slot?.status === 'recovered' && stored	src/main.js:479	4205bf125b900751df92cb4c16741ba6d1dc69580778531ea76f63945f3447b1
+emit/main/talk/dialog/01	narrative	source	personName(v.name)	talk · kind === 'company' · not v.team	src/main.js:982	a133d085e638c57155b1ece2254e8df1f248ae5e5a6daa56948d877ab07eab0e
+emit/main/talk/dialog/02	narrative	source	v.name ? displayName(v.name) : placeName(room.label)	talk · kind === 'spot'	src/main.js:988	a133d085e638c57155b1ece2254e8df1f248ae5e5a6daa56948d877ab07eab0e
+emit/main/talk/dialog/03	narrative	source	displayName(v.name)	talk · kind === 'site' · r.encounter	src/main.js:1018	5cd585901add03f62087564a3bb4e9e7a9b0b149c5e1d150d1bc6411acd5fabb
+emit/main/talk/dialog/04	narrative	source	displayName(r.speaker || v.name)	talk · kind === 'site' · not r.encounter	src/main.js:1022	79436b3f77f7226dff73766931cae06fcf9612be824bf3dee1f0fa796af1d146
+emit/main/talk/dialog/05	fan	source	‹people.ferryCaptain›	talk · kind === 'ferry' · !game.badges.includes('Soul Badge')	src/main.js:1033	4b260a5257857c28e255641075c9034dad31dc16ddef623d9a659271e0d161a0
+emit/main/talk/dialog/06NNNN	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · not v.text · not t · not v.label === 'ROUTE 1' · not v.label === 'MT. MOON'	src/main.js:1050	c5421cd22414d90812d187b54400598fb15ef2a18205ff20df0b112fe855a974
+emit/main/talk/dialog/06NNNY	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · not v.text · not t · not v.label === 'ROUTE 1' · v.label === 'MT. MOON'	src/main.js:1049	16cb8a0fa6ad02a25d1ed87d20b2419aeb5f314fcee35500434eb37c25c81a85
+emit/main/talk/dialog/06NNY	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · not v.text · not t · v.label === 'ROUTE 1'	src/main.js:1047	33d2229bdd27a51f3e37b3b8f132e3d85aca97b2e01bb4da5ef762c6179341ab
+emit/main/talk/dialog/06NY	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · not v.text · t	src/main.js:1045	07de5e7bbfb307d170e85ff6e98dd00d816d5df1f5667fa163fc7d208baba371
+emit/main/talk/dialog/06Y	narrative	source	v.label ? displayName(v.label) : /* Trail sign */ copy('field.trailSign')	talk · kind === 'sign' · v.text	src/main.js:1043	a133d085e638c57155b1ece2254e8df1f248ae5e5a6daa56948d877ab07eab0e
+emit/main/talk/dialog/07	narrative	source	‹species.pikachu›	talk · kind === 'buddy'	src/main.js:1061	9866ca8a35e53b26bf54a26907c6e4166839d097982517bf9abfe0d4d3e8ad28
+emit/main/talk/toast/01	system	source	Status notice	talk · !requested · !near	src/main.js:960	33c2b0af14094beb8396f6b343daf9f8f575a42d6eaeaadeb1c44c9658ef8167
+emit/main/toast/toast/01	system	source	Status notice	toast	src/main.js:205	043a718774c572bd8a25adbeb1bfcd5c0256ae11cecf9f9c3f925d0e52beaf89
+emit/main/travel/toast/01	system	source	Status notice	travel · spinner.active	src/main.js:1066	1156db427594c9e1c6a99eb66b56245f8ce05a2a67b05cc22bd893b76a9b13dd
+emit/main/travel/toast/02	system	source	Status notice	travel · palletPending(game.flags)	src/main.js:1067	1a53e6acfca57d7aea44cf9284b074030dafe2881ed56049e9dea09314a89443
+emit/main/travel/toast/03	system	source	Status notice	travel · !Object.hasOwn(townById, id) || (!byFerry && !visited.has(id))	src/main.js:1069	b11a8c8b02fa1bc1f094f3a156c57df987b04b0fe36d862fb887f930c8ed7308
+emit/main/updatePlace/toast/01	system	source	Status notice	updatePlace · lastPlace !== p.id || force · p.town && !visited.has(p.id)	src/main.js:495	f806e1754f09591736c8d0ccdadc959b2de7c1a7fe0a407afa3e5c4339fb8be7
 emit/spot/advance/say/01	narrative	source	Unbound speaker	advance · scene.phase === 'turn'	src/spot.js:177	4f48f7207cebf92638debb5694e4a8677350cf88a9e98e73c6c466b6b1d43890
 emit/story/pallet-play/act/say/01	narrative	source	‹people.red›’s ‹terms.pc›	act · b?.id === house.id && kind === 'spot' && v.action === 'storage' && !g.flags.palletPotion · live Pallet story interaction	src/story/pallet-play.js:80	58072addd94447b52a87faf65546152160781118f0ead89832671675ddb46e0b
 emit/story/pallet-play/act/say/02	narrative	source	‹people.mom›	act · b?.id === house.id && p === 'grass' && kind === 'service' · live Pallet story interaction	src/story/pallet-play.js:84	a150b2fd4fc35c7e93c9315acf0c158735b99a119242cdbbf8a9fad7c750af8a
@@ -2556,7 +2556,7 @@ sign/lavender/lavender-town	narrative	line	Lavender Town	Lavender Town (212.5, -
 sign/lavender/route-8	narrative	line	Route 8	Lavender Town (196.6, -18.4) · read sign	src/towns.js:1905	07a66b1e2479e3ca701a071fb6827e5b4e8518bbc370d55bd2aa27504d7682b3
 sign/lavender/sloppymon-tower	narrative	line	SloppyMon Tower	Lavender Town (221.6, -17.6) · read sign	src/towns.js:1897	6cc519e6552703bb5188105a033b81f1024e044cb5415feaa2bed995540c3c6d
 sign/pallet/pallet-town	narrative	line	Pallet Town	Pallet Town (-2.9, 108) · read sign	src/atlas.js:909	30aac322dee87bf8a72d2a826dd12c1747fb54410551b7cc0bc3d4b576fe1847
-sign/pallet/route-1	narrative	line	ROUTE 1	Pallet Town (-2.2, 80.5) · read sign · fallback	src/main.js:1015	049167743d736214ff74a46bdcad61f34b015965425f8ea172af6825ae981d58
+sign/pallet/route-1	narrative	line	ROUTE 1	Pallet Town (-2.2, 80.5) · read sign · fallback	src/main.js:1047	049167743d736214ff74a46bdcad61f34b015965425f8ea172af6825ae981d58
 sign/pallet/route-21	narrative	line	Route 21	Pallet Town (3.6, 113.6) · read sign	src/towns.js:208	707fe447407c1d386acb96150205c2c5d669b52bfc024083f940a9d705197a4a
 sign/pewter/museum-of-science	narrative	line	Museum of Science	Pewter City (-16.8, -81.45) · read sign	src/towns.js:496	9230b1128053ce9012e411fc58917db4756d056871972f53a649c47ca910414a
 sign/pewter/pewter-city	narrative	line	Pewter City	Pewter City (3.6, -57.6) · read sign	src/atlas.js:911	e2ccb76309104449f5eb7cb1d8a416e7f433dc9ee76af06927f85654e9ac0160
@@ -2574,7 +2574,7 @@ sign/route-19/route-19	narrative	line	Route 19	Route 19 (72.7, 138.4) · read si
 sign/route-20-seafoam/route-20	narrative	line	Route 20	Route 20 · Seafoam (11.4, 190.8) · read sign	src/towns.js:2055	0d74be4f0f461520cfe4c55b845c61f0f10e9466d0d8155c437e1823583b02cf
 sign/route-21/route-21	narrative	line	Route 21	Route 21 (-2.1, 189.4) · read sign	src/towns.js:2048	86b7568622a39860d04ccc45383a379e289e5d56056ad7a6f821b0b076480a66
 sign/route-24-nugget-bridge/route-24	narrative	line	Route 24	Route 24 · Nugget Bridge (135.3, -88.3) · read sign	src/towns.js:692	2ca9db5417212fa0233604ba8a123d647ce4be7babf97dfd0a7fd0b8dd5aa670
-sign/route-3/mt-moon	narrative	line	MT. MOON	Route 3 (39, -66.4) · read sign · fallback	src/main.js:1017	1ae44220f24498944f8ef4ab2c9642095236ea65acf2295d03fc1a96246d1b51
+sign/route-3/mt-moon	narrative	line	MT. MOON	Route 3 (39, -66.4) · read sign · fallback	src/main.js:1049	1ae44220f24498944f8ef4ab2c9642095236ea65acf2295d03fc1a96246d1b51
 sign/route-4/route-4	narrative	line	Route 4	Route 4 (107.4, -81.6) · read sign	src/towns.js:693	accf2168364fbf7a8e74faf4af675f172159fce4ea6d36a8707561e4df62ebc4
 sign/route-5/route-5	narrative	line	Route 5	Route 5 (136.8, -51.2) · read sign	src/towns.js:699	8813bef3bc68d5436ea9537678ac8dc06482480ab7c2bd366b50a710342b0c6d
 sign/route-5/route-5~2	narrative	line	Route 5	Route 5 (136.1, -30.3) · read sign	src/towns.js:1649	dbb2e7d700482f34a146f170543367ecb2a6f0562247ee3f2811c85ebf9ba78e
@@ -2598,7 +2598,7 @@ sign/viridian/route-22	narrative	line	Route 22	Viridian City (-23.6, 30.4) · re
 sign/viridian/terms-leader	narrative	line	‹terms.leader›: ?	Viridian City (10.9, 20.7) · read sign	src/towns.js:319	ec2b4fb1e1641c44b9f55cfd0959c9bc72be60bc7090b44fef21544f7303ab14
 sign/viridian/trainer-school	narrative	line	Trainer School	Viridian City (-0.75, 33.95) · read sign	src/towns.js:312	e4f68d73096a72b7f1b0c4ad8d071daed3d1ba480f6698b3ba8c4134288f1e85
 sign/viridian/viridian-city	narrative	line	Viridian City	Viridian City (-7.6, 29.5) · read sign	src/atlas.js:910	156cb84b24b27f0410b7309f436b70ec2a790a2d15094a4af31d3e6dd89820e4
-sign/viridian/viridian-forest	narrative	line	VIRIDIAN FOREST	Viridian City (-5.8, 14.5) · read sign · fallback	src/main.js:1018	018baae9b95d473014320220241a5a5a4d93ca0942a3f1e8bb2a9d2bb5f46085
+sign/viridian/viridian-forest	narrative	line	VIRIDIAN FOREST	Viridian City (-5.8, 14.5) · read sign · fallback	src/main.js:1050	018baae9b95d473014320220241a5a5a4d93ca0942a3f1e8bb2a9d2bb5f46085
 site/cinnabar-lab/hint	fan	fragment	‹places.cinnabar› Lab revival station	Cinnabar Island · hint	src/expeditions.js:65	20822add0d4b069bc81d8bb9d4a623674f24c2d309e7033d8ad0e57c951242d8
 site/fossil-dome/hint	fan	fragment	Dome Fossil	Mt. Moon · hint	src/expeditions.js:35	916694a535152f771baa5d7ef750d8e3412395b62cf6540d042650a960658e3b
 site/fossil-helix/hint	fan	fragment	Helix Fossil	Mt. Moon · hint	src/expeditions.js:25	2519cdf27507da98fc334bf6a4469352f1e0ded0c593354e0319054a83791a02

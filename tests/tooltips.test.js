@@ -467,7 +467,8 @@ test('touch: press and hold shows the stack and does not activate; a tap activat
   row().dispatchEvent(click);
   expect(start.hidden).toBe(false);
   expect(sheet.hidden).toBe(true);
-  expect(sent.filter(([a, v]) => a === 'menu-sound' && v === 'confirm').length).toBe(1); // only the one that opened Start
+  expect(sent.filter(([a, v]) => a === 'menu-sound' && v === 'start').length).toBe(1); // only the one that opened Start
+  expect(sent.filter(([a, v]) => a === 'menu-sound' && v === 'confirm').length).toBe(0);
   // The very next tap is a tap.
   pointer('pointerdown', row(), { pointerType: 'touch', pointerId: 8 });
   page.win.dispatchEvent(makeEvent('pointerup', { pointerType: 'touch', pointerId: 8 }));

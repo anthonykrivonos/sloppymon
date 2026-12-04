@@ -7,6 +7,8 @@
 //   await review.song('MUSIC_GYM')          one song, through its first loop point
 //   await review.stream({ soft: 1 })        three seconds of the trickle
 //   await review.all()                      every looping song; all({ ends: true }) the jingles
+//   await review.effects()                  every sound effect, call and move sound (docs/SOUND-EFFECTS.md)
+//   await review.effect('SFX_PURCHASE')     one effect; effect(25) the call of number 25
 // Each result: peak and RMS in dB below full scale, samples at full scale (clipping), the mean
 // (DC offset), and for a song the longest silence within a second of its loop point and the
 // longest anywhere else (a rest in the tune is silence too).
@@ -14,6 +16,7 @@ import { FieldSound } from '../src/sound.js';
 import { CUES, cueId } from '../src/music/cues.js';
 import { quirkedSong } from '../src/music/quirks.js';
 import { FRAME_RATE, measure } from '../src/music/yellow/timing.js';
+import { EFFECT_IDS, cryOf, effectSong, homeBank, moveSound } from '../src/music/yellow/effects.js';
 
 const RATE = 44100,
   FRAME = 1 / 60,
@@ -143,7 +146,47 @@ async function all({ ends = false } = {}) {
   for (const id of Object.keys(CUES)) if (!CUES[id].loop === ends) out.push(await song(id));
   return out;
 }
-window.review = { run, all, song, stream, footstep, FIVE };
+/**
+ * One sound effect alone through the game's output: `id` as in docs/SOUND-EFFECTS.md, or a
+ * species' number in the register for its call. `options` are those of EffectPlayer.play.
+ */
+async function effect(id, options = {}) {
+  const call = typeof id === 'number' ? cryOf(id) : null,
+    mods = call ? { pitch: call.pitch, tempo: call.tempo } : options.pitch !== undefined ? { pitch: options.pitch, tempo: options.tempo, battle: true } : null,
+    seconds = measure(effectSong(call ? call.key : id, { mods })).lastSound / FRAME_RATE + 0.4;
+  let now = 0;
+  const buffer = await render(seconds, (sound, t) => {
+    now = t;
+    sound.effects.clock = () => now;
+    if (t === 0) call ? sound.effects.cry(id, { force: true }) : sound.effects.play(id, { ...options, bank: options.bank || homeBank(id.replace(/@\d$/, '')), direct: true, force: true });
+    else sound.effects.tick();
+  });
+  return { id: call ? `call ${id}` : id, seconds: +seconds.toFixed(2), ...levels(buffer, 0) };
+}
+/** Every effect, every call and every move sound: a summary, and the rows that are silent or clip. */
+async function effects() {
+  const rows = [];
+  // (the flute as a fight plays it has no number of its own: nothing can ask for it)
+  for (const id of EFFECT_IDS.filter((id) => homeBank(id.replace(/@\d$/, '')) !== null)) rows.push(await effect(id.replace(/@\d$/, ''), /@(\d)$/.test(id) ? { bank: Number(id.slice(-1)) } : {}));
+  for (let dex = 1; dex <= 151; dex++) rows.push(await effect(dex));
+  for (let move = 1; move <= 165; move++) {
+    const m = moveSound(move);
+    rows.push({ ...(await effect(m.id, { pitch: m.pitch, tempo: m.tempo, bank: 2 })), id: `move ${move} ${m.id}` });
+  }
+  const sounding = rows.filter((r) => r.peakDb > -60),
+    by = (key) => [...sounding].sort((a, b) => a[key] - b[key]);
+  return {
+    count: rows.length,
+    silent: rows.filter((r) => !(r.peakDb > -60)).map((r) => r.id),
+    rmsDb: [by('rmsDb')[0].rmsDb, by('rmsDb').at(-1).rmsDb],
+    clipped: rows.filter((r) => r.clipped).map((r) => r.id),
+    peakDb: [by('peakDb')[0].peakDb, by('peakDb').at(-1).peakDb],
+    loudestPeak: by('peakDb').at(-1).id,
+    quietestPeak: by('peakDb')[0].id,
+    rows,
+  };
+}
+window.review = { run, all, song, stream, footstep, effect, effects, FIVE };
 const log = document.querySelector('#log');
 document.querySelector('#run')?.addEventListener('click', async () => {
   log.textContent = 'Rendering…';

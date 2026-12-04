@@ -1,12 +1,17 @@
 // The sound of the game: the music player (the original Yellow soundtrack on chip voices, each
-// song with its quirks; see docs/MUSIC.md) and this edition's own effects, calls and footsteps.
+// song with its quirks; see docs/MUSIC.md), the original's sound effects on the same voices
+// (src/sound/effects.js, docs/SOUND-EFFECTS.md), and SloppyMon's own footsteps, birdsong,
+// surf and trickle, which the original has nothing for.
 import { CuePlayer } from './music/player.js';
+import { EffectPlayer } from './sound/effects.js';
+import { CRY_MOMENTS, MOMENTS } from './sound/moments.js';
 const mtof = (n) => 440 * 2 ** ((n - 69) / 12);
 export class FieldSound {
   constructor() {
     this.muted = false;
     this.ctx = null;
     this.music = new CuePlayer(this);
+    this.effects = new EffectPlayer(this);
     this.lastFoot = 0;
     this.lastBird = 0;
   }
@@ -96,6 +101,7 @@ export class FieldSound {
   }
   tick(cue, mode, walk, time, indoors) {
     this.music.select(cue);
+    this.effects.tick();
     if (!this.ctx || this.muted || this.ctx.state !== 'running' || !mode) return;
     const now = this.ctx.currentTime,
       combat = mode === 'battle',
@@ -184,74 +190,37 @@ export class FieldSound {
     }
     v.out.gain.setTargetAtTime(0.5 * Math.min(1, level), now, 0.045);
   }
-  // Brief cursor, selection and cancel sounds must not cover dialogue or a creature's call.
+  /**
+   * One of the original's effects, by the moment it belongs to (src/sound/moments.js). `more`
+   * adds to what the moment says (see EffectPlayer.play). Returns its answer.
+   */
+  play(moment, more = {}) {
+    const m = MOMENTS[moment];
+    if (!m) throw new Error(`No sound moment "${moment}"`);
+    const { id, ...how } = m;
+    return this.effects.play(id, { ...how, ...more, why: more.why || moment });
+  }
+  /**
+   * A species' call at one of the moments a call is heard (CRY_MOMENTS). `who` is its number
+   * in the register (1 to 151) or its register entry.
+   */
+  cry(who, moment = 'cry.dex', more = {}) {
+    const m = CRY_MOMENTS[moment];
+    if (!m) throw new Error(`No call moment "${moment}"`);
+    const dex = typeof who === 'number' ? who : who?.id;
+    if (!(dex >= 1 && dex <= 151)) return { ok: false, why: 'unknown' };
+    return this.effects.cry(dex, { ...m, ...more, why: `${moment}:${dex}` });
+  }
+  // What the menus ask for. Moving the cursor is silent, as in the original; choosing and
+  // going back are the same press.
   menu(kind) {
-    if (!this.ctx || this.muted) return;
-    const t = this.ctx.currentTime + 0.008;
-    if (kind === 'move') this.note(82, t, 0.038, 0.035, 'sine');
-    if (kind === 'confirm') {
-      this.note(75, t, 0.058, 0.047);
-      this.note(82, t + 0.048, 0.085, 0.047);
-    }
-    if (kind === 'back') this.note(74, t, 0.095, 0.046, 'triangle', -5);
+    if (kind === 'confirm' || kind === 'back') return this.play('menu.press');
+    if (kind === 'start') return this.play('menu.start');
+    if (kind === 'next') return this.play('text.next');
+    return null;
   }
-  // Original calls, not sampled game audio. Mass supplies the vocal register, the category
-  // its timbre, and the species number the spacing and pitch sweep of its syllables.
-  cry(record) {
-    if (!this.ctx || this.muted || !record) return;
-    const { id, kg, category } = record,
-      t = this.ctx.currentTime + 0.09;
-    if (t < (this.cryUntil || 0)) return;
-    const bird = /bird|beak|duck/i.test(category),
-      bright = /magnet|virtual|ball/i.test(category),
-      heavy = kg >= 80,
-      weight = Math.log2(1 + kg),
-      base = 80 - 3.8 * weight + (id % 7) + (bird ? 8 : 0),
-      voice = bright ? 'square' : heavy ? 'sawtooth' : bird ? 'sine' : 'triangle',
-      span = 0.095 + weight * 0.013 + (id % 5) * 0.008,
-      gap = span + 0.025 + (id % 4) * 0.012;
-    this.note(base, t, span, bright ? 0.042 : 0.095, voice, 3 + (id % 9));
-    this.note(
-      base + 5 + (id % 5),
-      t + gap,
-      span * 1.4,
-      bright ? 0.038 : 0.082,
-      voice,
-      -4 - (id % 8),
-    );
-    if (heavy) this.rustle(t, span * 1.8, 330 + (id % 5) * 120, 0.17);
-    this.cryUntil = t + gap + span * 1.4;
-  }
-  fx(type) {
-    if (!this.ctx || this.muted) return;
-    let q = this.ctx.currentTime + 0.013;
-    const seq = {
-      talk: [67, 71],
-      enter: [55, 62, 67],
-      heal: [62, 66, 69, 74],
-      badge: [55, 59, 62, 67, 71, 74],
-      catch: [69, 65, 62, 74],
-      ball: [76, 71, 67],
-      battle: [52, 55, 61],
-      electric: [82, 77, 85],
-      fire: [51, 55, 62],
-      water: [73, 69, 76],
-      hit: [52, 46],
-      save: [72, 79],
-      buddy: [83, 89, 86],
-      step: [65],
-      travel: [62, 69, 78],
-    };
-    const a = seq[type] || seq.hit;
-    a.forEach((n, i) =>
-      this.note(
-        n,
-        q + i * 0.085,
-        type === 'badge' ? 0.45 : 0.18,
-        type === 'hit' ? 0.075 : 0.09,
-        type === 'electric' ? 'sawtooth' : 'triangle',
-        type === 'buddy' ? 2 : 0,
-      ),
-    );
+  /** True while a text must wait for a sound, as the original's texts do. */
+  holding() {
+    return this.effects.holding();
   }
 }

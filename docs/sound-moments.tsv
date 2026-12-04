@@ -1,0 +1,59 @@
+moment	effect	where in SloppyMon	source	before
+menu.press	SFX_PRESS_AB	A or B in any menu	home/window.asm HandleMenuInput_	wrong: its own two blips, one for choosing and one for going back; and a third on every cursor move, where the original is silent
+text.next	SFX_PRESS_AB	a page of text is turned or closed	home/joypad2.asm ManualTextScroll	missing
+menu.start	SFX_START_MENU	the Start menu opens	home/start_menu.asm DisplayStartMenu	wrong: the blip of a choice
+menu.swap	SFX_SWAP	a party member is made the leader	engine/menus/start_sub_menus.asm SwitchPartyMon_ClearGfx	wrong: its own two-note chime
+menu.save	SFX_SAVE	the journey has been saved from the menu	engine/menus/save.asm SaveGameData	wrong: its own two-note chime
+pc.on	SFX_TURN_ON_PC	the storage computer of a Center is switched on	engine/menus/pc.asm ActivatePC	missing
+pc.off	SFX_TURN_OFF_PC	the storage computer is left	engine/menus/pc.asm LogOff	missing
+item.heal	SFX_HEAL_HP	a potion is used from the party menu	engine/items/item_effects.asm ItemUseMedicine	wrong: its own two-note chime
+mart.purchase	SFX_PURCHASE	a purchase at a Mart	engine/events/p~mart.asm DisplayP~martDialogue_	wrong: its own two-note chime
+daycare.pay	SFX_PURCHASE	the Day Care is paid on collecting	scripts/Daycare.asm DaycareGentlemanText	missing
+field.inside	SFX_GO_INSIDE	a door from the open world is gone through	home/overworld.asm PlayMapChangeSound	wrong: its own three rising notes
+field.outside	SFX_GO_OUTSIDE	a building is left, a stair or a ladder is taken, a cave mouth is entered	home/overworld.asm PlayMapChangeSound	wrong: its own three rising notes on a stair, nothing on the way out
+field.collision	SFX_COLLISION	the player walks into something solid	home/overworld.asm CollisionCheckOnLand	missing
+field.warp	SFX_GO_OUTSIDE	a warp pad is stepped on	home/overworld.asm PlayMapChangeSound	wrong: its own three notes
+field.arrow	SFX_ARROW_TILES	a spinner tile of the Hideout takes the player	scripts/RocketHideoutB2F.asm RocketHideoutB2FArrowMovementScript	missing
+field.fly	SFX_FLY	flying to a town from the map	engine/overworld/player_animations.asm LeaveMapAnim	wrong: its own three notes
+field.land	SFX_FLY	landing in the town flown to	engine/overworld/player_animations.asm EnterMapAnim	missing
+field.horn	SFX_SS_ANNE_HORN	a ferry sails	scripts/VermilionDock.asm VermilionDockSSAnneLeavesScript	wrong: its own three notes
+field.switch	SFX_SWITCH	a switch is thrown	engine/events/hidden_events/vermilion_gym_trash.asm GymTrashScript	missing
+field.unlock	SFX_GO_INSIDE	a locked door or gate opens	engine/events/card_key.asm PrintCardKeyText	missing
+lift.rattle	SFX_COLLISION	the Hideout lift travels (the sound is restarted every two frames)	engine/overworld/elevator.asm ShakeElevator	wrong: its own three rising notes
+lift.arrive	SFX_SAFARI_ZONE_PA	the Hideout lift arrives	engine/overworld/elevator.asm ShakeElevator	missing
+item.found	SFX_GET_ITEM_1	an item is picked up or given	home/text.asm TextCommand_SOUND	right
+item.key	SFX_GET_KEY_ITEM	a key item is given	home/text.asm TextCommand_SOUND	right
+battle.trainer	SFX_TRAINER_APPEARED	a trainer battle begins	engine/battle/common_text.asm PrintBeginningBattleText	wrong: its own three-note sting, for wild fights too
+battle.hit	SFX_DAMAGE	a blow of ordinary effect lands	engine/battle/animations.asm PlayApplyingAttackSound	wrong: one thud for every blow, at the start of the move
+battle.hit.super	SFX_SUPER_EFFECTIVE	a super effective blow lands	engine/battle/animations.asm PlayApplyingAttackSound	wrong: the same thud
+battle.hit.weak	SFX_NOT_VERY_EFFECTIVE	a not very effective blow lands	engine/battle/animations.asm PlayApplyingAttackSound	wrong: the same thud
+battle.toss	SFX_BALL_TOSS	a ball leaves the hand	engine/battle/animations.asm DoBallTossSpecialEffects	wrong: its own three falling notes
+battle.poof	SFX_BALL_POOF	a ball opens: a send-out, a ball closing on a wild one, a breakout	engine/battle/animations.asm DoPoofSpecialEffects	missing
+battle.shake	SFX_TINK	each rock of a ball that has closed	engine/battle/animations.asm DoBallShakeSpecialEffects	missing
+battle.caught	SFX_CAUGHT_MON	the ball holds	engine/items/item_effects.asm ItemUseBallText05	right
+battle.dex	SFX_DEX_PAGE_ADDED	a new species is registered after a catch	engine/items/item_effects.asm ItemUseBallText06	right
+battle.fall	SFX_FAINT_FALL	a trainer's SloppyMon faints: it drops	engine/battle/core.asm FaintEnemyP~mon	wrong: its own thud, for wild ones too
+battle.thud	SFX_FAINT_THUD	a trainer's SloppyMon faints: it lands	engine/battle/core.asm FaintEnemyP~mon	missing
+battle.run	SFX_RUN	the player gets away, or a wild one flees	engine/battle/core.asm TryRunningFromBattle	missing
+battle.heal	SFX_HEAL_HP	a potion is used in battle	engine/items/item_effects.asm ItemUseMedicine	wrong: its own four rising notes
+battle.level	SFX_LEVEL_UP	a level is gained	engine/battle/experience.asm GrewLevelText	right
+battle.learned	SFX_GET_ITEM_1	a move is learned on gaining a level	engine/p~mon/learn_move.asm LearnedMove1Text	wrong: the item jingle, which the original plays only outside a fight
+battle.forgot	SFX_SWAP	a move is forgotten ("1, 2 and... Poof!"), the music paused	engine/p~mon/learn_move.asm OneTwoAndText	missing
+evolve.begin	SFX_TINK	an evolution begins, the music stopped	engine/movie/evolution.asm EvolveMon	missing
+evolve.done	SFX_GET_ITEM_2	the evolution is complete	engine/p~mon/evos_moves.asm Evolution_PartyMonLoop	missing
+oak.ball	SFX_BALL_TOSS	the Professor's ball leaves his hand in the demonstration	engine/battle/animations.asm DoBallTossSpecialEffects	wrong: its own three falling notes
+oak.poof	SFX_BALL_POOF	the Professor's ball closes	engine/battle/animations.asm DoPoofSpecialEffects	missing
+cry.wild	CRY	a wild SloppyMon appears, before the text	engine/battle/common_text.asm PrintBeginningBattleText	missing
+cry.foe	CRY	a trainer's SloppyMon comes out	engine/battle/core.asm EnemySendOutFirstMon	wrong: its own three rising notes
+cry.own	CRY	the player's SloppyMon comes out	engine/battle/core.asm SendOutMon	wrong: its own three rising notes
+cry.faint	CRY	the player's SloppyMon faints (at its ordinary pitch)	engine/battle/core.asm RemoveFaintedPlayerMon	wrong: its own thud
+cry.move	CRY	Growl and Roar: the call of the user, with the pitch and tempo of the move added	engine/battle/animations.asm GetMoveSound	wrong: one of three sounds chosen by the type of the move
+cry.dex	CRY	an entry of the Sloppydex is opened, or its call is asked for	engine/menus/p~dex.asm ShowP~dexDataInternal	wrong: a call made up from the weight and the category of the species
+cry.deposit	CRY	a SloppyMon is put into or taken out of storage	engine/p~mon/bills_pc.asm BillsPCDeposit	wrong: its own two-note chime
+cry.evolve.old	CRY	the evolving SloppyMon, before the music of the scene	engine/movie/evolution.asm EvolveMon	missing
+cry.evolve.new	CRY	what it has become, the music stopped	engine/movie/evolution.asm EvolveMon	missing
+cry.field	CRY	a SloppyMon in the field or in a house is talked to	scripts/PewterNidoranHouse.asm PewterNidoranHouseNidoranText	wrong: its own two notes of talking
+cry.starter	CRY	the starter that follows is talked to	engine/pikachu/pikachu_emotions.asm TalkToPikachu	wrong: its own three high notes
+cry.legend	CRY	a legendary bird, the sleeper or the last resident of the cave, before the fight	scripts/PowerPlant.asm ZapdosBattleText	missing
+cry.daycare	CRY	the Day Care takes a SloppyMon in or gives it back	scripts/Daycare.asm DaycareGentlemanText	missing
+cry.gift	CRY	a SloppyMon revived from a fossil or given is shown	home/p~mon.asm PlayCry	missing

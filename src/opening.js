@@ -147,7 +147,9 @@ export class Opening {
     this.release = null;
     this.beat = requiredBeat(openingBeatSeconds(this.phase));
     this.present();
-    if (!this.phase) this.sound.fx('talk');
+    // The demonstration is a fight in the original: it opens with the call of the wild one
+    // (number 25 in the register).
+    if (this.phase === 1) this.sound.cry?.(25, 'cry.wild');
   }
   frame(dt) {
     // The scene has its own Red, Oak and Pikachu. On a new journey it opens in the middle of a
@@ -207,7 +209,7 @@ export class Opening {
       else {
         if (!this.release) {
           this.release = ballHand(this.actors.oak.g);
-          this.sound.fx('ball');
+          this.sound.play?.('oak.ball');
         }
         const u = Math.min(1, (t - start) / duration);
         if (u === 1 && !this.caughtCue) {
@@ -227,7 +229,11 @@ export class Opening {
   }
   playCatchCue() {
     this.caughtCue = true;
-    this.sound.music.events(['SFX_CAUGHT_MON']); // Oak's catch does not register in the player's Dex.
+    // The ball closes, then the jingle. Oak's catch does not register in the player's Dex.
+    if (this.sound.play) {
+      this.sound.play('oak.poof');
+      this.sound.play('battle.caught', { after: true });
+    } else this.sound.music.events(['SFX_CAUGHT_MON']);
   }
   // Reached only from next(), after the last cut has played, so the catch has been shown and
   // its cue has sounded exactly once.

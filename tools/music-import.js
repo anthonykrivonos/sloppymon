@@ -127,7 +127,8 @@ const OPS = {
   sound_call: (a) => [0xfd, { ref: a[0] }, 0],
   sound_loop: (a, w) => [0xfe, ranged(a[0], 0, 255, w), { ref: a[1] }, 0],
   sound_ret: () => [0xff],
-  pitch_sweep: (a, w) => [0x10, dn(ranged(a[0], 0, 7, w), fade(a[1], w))],
+  // The length is sometimes written above 7: the hardware ignores its top bit, the byte keeps it.
+  pitch_sweep: (a, w) => [0x10, dn(ranged(a[0], 0, 15, w), fade(a[1], w))],
   square_note: (a, w) => {
     const f = ranged(a[3], 0, 0xffff, w);
     return [0x20 | ranged(a[0], 0, 15, w), dn(ranged(a[1], 0, 15, w), fade(a[2], w)), f & 255, f >> 8];
@@ -302,11 +303,10 @@ export const serialize = (data) => {
   return `{\n${head},\n  "songs": {\n${songs}\n  }\n}\n`;
 };
 
-if (import.meta.main) {
-  const args = process.argv.slice(2),
-    from = args.includes('--from') ? args[args.indexOf('--from') + 1] : null,
-    cache = path.join(tmpdir(), `yellow-music-${SOURCE_COMMIT.slice(0, 12)}`);
-  const read = async (file) => {
+/** Reads a file of the pinned commit: from a local checkout, or fetched once and kept in the temp folder. */
+export function sourceReader(from = null) {
+  const cache = path.join(tmpdir(), `yellow-music-${SOURCE_COMMIT.slice(0, 12)}`);
+  return async (file) => {
     if (from) return readFile(path.join(from, file), 'utf8');
     const kept = path.join(cache, file);
     try {
@@ -319,6 +319,11 @@ if (import.meta.main) {
     await writeFile(kept, text);
     return text;
   };
+}
+
+if (import.meta.main) {
+  const args = process.argv.slice(2),
+    read = sourceReader(args.includes('--from') ? args[args.indexOf('--from') + 1] : null);
   const text = serialize(await build(read));
   if (args.includes('--check')) {
     const same = (await readFile(DATA_PATH, 'utf8').catch(() => '')) === text;
