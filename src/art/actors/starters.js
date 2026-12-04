@@ -61,6 +61,7 @@ import {
   aside,
   paint,
   toned,
+  mouthTrace,
 } from './kit.js';
 function flower(g, x, y, z, rad, c, light, mottled = false) {
   const p = frame(g, x, y, z);
@@ -459,7 +460,9 @@ function char(g, n) {
       fill: 0.62,
       angle: 0.03,
     });
-  trace(
+  // A mouth that is a seam between two lips, the lower set back under the upper (it was a
+  // line drawn on the ball of the head): it opens along it, with a lining behind.
+  mouthTrace(
     h,
     O,
     r,
@@ -479,7 +482,9 @@ function char(g, n) {
           [0.5, -0.36],
         ],
     0.0055,
-    mel ? '#7a3630' : '#a2572c',
+    paint(mel ? '#7a3630' : '#a2572c', 'scales', { size: 0.002, finish: 0.6 }),
+    0.002,
+    0.065,
   );
   for (const s of sides) {
     const nz = surf(h, O, r, s * 0.11, mel ? -0.06 : -0.1, 0.001);
@@ -683,7 +688,7 @@ function turtle(g, n) {
     fill: 0.67,
     angle: war ? 0.12 : 0.02,
   });
-  trace(
+  mouthTrace(
     h,
     O,
     r,
@@ -695,7 +700,9 @@ function turtle(g, n) {
       [0.55, -0.3],
     ],
     0.0055,
-    '#3f86a8',
+    paint('#3f86a8', 'scales', { size: 0.002, finish: 0.6 }),
+    0.002,
+    0.065,
   );
   for (const s of sides) {
     const nz = surf(h, O, r, s * 0.1, -0.12, 0.001);

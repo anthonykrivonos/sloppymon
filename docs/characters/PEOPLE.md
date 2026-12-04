@@ -39,4 +39,14 @@ drawn as a line: a good mannequin, not a person. Hair is a few dozen modelled lo
 are better than the bodies in them. Each needs a face of its own, as Rick has
 ([RED.md](RED.md)); nothing here reuses his.
 
+What stands in the way of that is not the game's code. Rick's head is a fitted anatomical
+mesh with a photographic skin map, baked offline by `tools/characters/bake-red.py` from the
+MakeHuman CC0 assets, and it is 1.2 MB of the bundle (`red-face.json`, `red-hair.json`). The
+source assets are not on the machine the game is built on, the bake needs NumPy and Pillow,
+which are not installed there, and nine more heads of that kind are about 10 MB more to
+download before the title screen. The faces here come from one parametric function
+(`portrait` in `people.js`, eight numbers a person): it can be tuned, and it cannot be made
+to read as a photographed person. Strands over a head of hair were tried with the guard hairs
+of the coats and taken out again: the modelled locks underneath still decide the outline.
+
 `bun tools/character-review.js oak blue brock misty bugcatcher youngster lass hiker`

@@ -228,7 +228,7 @@ export function oralLining(samples, drop) {
  * the top stays on the cranium, the lower half descends over the lining. It tapers into the
  * cheeks and chin so there is no rectangular sliding patch and no exposed hollow shell. */
 export function carveJaw(geo, mouths, protectedRanges) {
-  for (const { path, drop } of mouths) {
+  for (const { path, drop, crease } of mouths) {
     const pos = geo.attributes.position,
       count = pos.count,
       mask = new Uint8Array(count);
@@ -261,7 +261,8 @@ export function carveJaw(geo, mouths, protectedRanges) {
       channels = [...Object.entries(geo.attributes), ...morphs.map((a) => ['@' + a.name, a])],
       data = channels.map(([, a]) => Array.from(a.array)),
       jch = channels.findIndex(([key]) => key === '@jaw'),
-      cuts = new Map();
+      cuts = new Map(),
+      under = new Set();
     for (let i = 0; i < count; i++) {
       const [d, w] = labels[i];
       if (!mask[i] && d < 0) data[jch][3 * i + 1] = -drop * w;
@@ -288,6 +289,7 @@ export function carveJaw(geo, mouths, protectedRanges) {
         w = classify(x, y, z)[1];
       data[jch][3 * id + 1] = lower ? -drop * w : 0;
       cuts.set(key, id);
+      if (lower) under.add(id);
       return id;
     }
     for (let i = 0; i < original.length; i += 3) {
@@ -310,6 +312,116 @@ export function carveJaw(geo, mouths, protectedRanges) {
         }
         for (let j = 1; j < polygon.length - 1; j++)
           next.push(polygon[0], polygon[j], polygon[j + 1]);
+      }
+    }
+    // A closed mouth is a form, not a line drawn on a ball: the lower lip is set back under
+    // the upper and rises to meet it, and the skin in the crease is in shade. The seam was cut
+    // into the mesh above; two more cuts beside it, one in each lip, give the crease faces of
+    // its own however coarse the head is. `crease` is how deep, as a share of the mouth's width.
+    if (crease > 0) {
+      const P = data[0],
+        nch = channels.findIndex(([key]) => key === 'normal'),
+        cch = channels.findIndex(([key]) => key === 'color'),
+        N = data[nch],
+        deep = crease * width,
+        band = 1.15 * deep,
+        lab = [];
+      for (let i = 0; i < P.length / 3; i++) {
+        const [d, w] = classify(P[3 * i], P[3 * i + 1], P[3 * i + 2]);
+        // a point of the seam itself belongs to the lip it was cut for
+        lab.push([i < count ? d : under.has(i) ? -1e-7 : 1e-7, w]);
+      }
+      let tris = next.slice();
+      for (const level of [-band, band]) {
+        const out = [],
+          made = new Map();
+        const between = (a, c) => {
+          const key = Math.min(a, c) + ':' + Math.max(a, c);
+          if (made.has(key)) return made.get(key);
+          const id = P.length / 3,
+            t = (level - lab[a][0]) / (lab[c][0] - lab[a][0]);
+          for (let k = 0; k < channels.length; k++) {
+            const [name, attr] = channels[k],
+              n = attr.itemSize,
+              store = data[k],
+              at = store.length;
+            for (let j = 0; j < n; j++) store.push(lerp(store[a * n + j], store[c * n + j], t));
+            if (name === 'flow' || name === 'normal') {
+              const len = Math.hypot(store[at], store[at + 1], store[at + 2]);
+              if (len > 1e-7) for (let j = 0; j < 3; j++) store[at + j] /= len;
+            }
+          }
+          lab.push([level, lerp(lab[a][1], lab[c][1], t)]);
+          made.set(key, id);
+          return id;
+        };
+        for (let i = 0; i < tris.length; i += 3) {
+          const tri = [tris[i], tris[i + 1], tris[i + 2]],
+            side = tri.map((k) => lab[k][0] < level);
+          if (
+            side.every((v) => v === side[0]) ||
+            tri.some((k) => k < count && mask[k]) ||
+            tri.every((k) => lab[k][1] < 0.001)
+          ) {
+            out.push(...tri);
+            continue;
+          }
+          for (const below of [false, true]) {
+            const polygon = [];
+            for (let k = 0; k < 3; k++) {
+              const q = (k + 1) % 3;
+              if (side[k] === below) polygon.push(tri[k]);
+              if (side[k] !== side[q]) polygon.push(between(tri[k], tri[q]));
+            }
+            for (let j = 1; j < polygon.length - 1; j++) out.push(polygon[0], polygon[j], polygon[j + 1]);
+          }
+        }
+        tris = out;
+      }
+      next.length = 0;
+      for (const k of tris) next.push(k);
+      const touched = new Uint8Array(P.length / 3);
+      for (let i = 0; i < P.length / 3; i++) {
+        if (i < count && mask[i]) continue;
+        const [d, w] = lab[i];
+        if (w < 0.004 || Math.abs(d) > band * 1.0001) continue;
+        const lower = d < 0,
+          // as much mouth as there is jaw here: none at the corners, where the lips meet
+          k = Math.min(1, w * 1.6),
+          t = 1 - Math.abs(d) / band,
+          move = lower ? -deep * t * t : 0.22 * deep * t;
+        for (let c = 0; c < 3; c++) P[3 * i + c] += N[3 * i + c] * move * k;
+        touched[i] = 1;
+        if (cch >= 0) {
+          const shade = 1 - (lower ? 0.55 : 0.12) * k * t;
+          for (let c = 0; c < 3; c++) data[cch][3 * i + c] *= shade;
+        }
+      }
+      // the faces of the crease face where they now lie
+      const sum = new Float32Array(P.length),
+        e1 = new Vector3(),
+        e2 = new Vector3(),
+        at = (i) => new Vector3(P[3 * i], P[3 * i + 1], P[3 * i + 2]);
+      for (let i = 0; i < next.length; i += 3) {
+        const tri = [next[i], next[i + 1], next[i + 2]];
+        if (!tri.some((k) => touched[k])) continue;
+        const a = at(tri[0]);
+        e1.copy(at(tri[1])).sub(a);
+        e2.copy(at(tri[2])).sub(a);
+        e1.cross(e2);
+        for (const k of tri)
+          if (touched[k]) {
+            sum[3 * k] += e1.x;
+            sum[3 * k + 1] += e1.y;
+            sum[3 * k + 2] += e1.z;
+          }
+      }
+      for (let i = 0; i < touched.length; i++) {
+        if (!touched[i]) continue;
+        const len = Math.hypot(sum[3 * i], sum[3 * i + 1], sum[3 * i + 2]);
+        // (keep to the side the skin faced: a lining behind the lips winds the other way)
+        if (len > 1e-12 && sum[3 * i] * N[3 * i] + sum[3 * i + 1] * N[3 * i + 1] + sum[3 * i + 2] * N[3 * i + 2] > 0)
+          for (let c = 0; c < 3; c++) N[3 * i + c] = sum[3 * i + c] / len;
       }
     }
     geo.morphAttributes.position = [];

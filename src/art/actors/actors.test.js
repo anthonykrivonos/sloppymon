@@ -1278,3 +1278,39 @@ test('the partner close up: guard hairs over the shells, a cheek with an edge, l
   // a phone and the smaller meshes grow no strands
   expect(makeCreature('Pikachu', { detail: 0.35 }).getObjectByName('head paint').children).toHaveLength(0);
 });
+test('a mouth with a crease: the seam is cut into the head, the lower lip set back under the upper, and it opens there', () => {
+  for (const name of ['Charmander', 'Squirtle', 'Geodude'])
+    for (const detail of [1, 0.6, 0.35]) {
+      const head = makeCreature(name, { detail }).getObjectByName('head paint'),
+        geo = head.geometry,
+        jaw = geo.morphAttributes.position[head.morphTargetDictionary.jaw],
+        { position, normal } = geo.attributes;
+      expect(jaw).toBeDefined();
+      // points of the seam come in pairs, one for each lip: the lower one opens with the jaw
+      // and at rest lies behind the upper (inwards along the skin's own facing) and in shade
+      const at = new Map();
+      for (let i = 0; i < position.count; i++) {
+        const key = [position.getX(i), position.getY(i)].map((v) => Math.round(v * 30)).join();
+        (at.get(key) || at.set(key, []).get(key)).push(i);
+      }
+      let pairs = 0;
+      const a = new THREE.Vector3(),
+        b = new THREE.Vector3(),
+        n = new THREE.Vector3();
+      for (let i = 0; i < position.count; i++) {
+        if (jaw.getY(i) > -1e-4) continue;
+        a.fromBufferAttribute(position, i);
+        for (const j of at.get([a.x, a.y].map((v) => Math.round(v * 30)).join()) || []) {
+          if (j === i || Math.abs(jaw.getY(j)) > 1e-6) continue;
+          b.fromBufferAttribute(position, j);
+          n.fromBufferAttribute(normal, j);
+          const gap = b.clone().sub(a);
+          // the same place on the seam, the upper one standing out from the lower
+          if (gap.length() < 0.07 && gap.length() > 0.004 && gap.dot(n) > 0.6 * gap.length()) pairs++;
+        }
+      }
+      expect(pairs).toBeGreaterThanOrEqual(detail < 0.5 ? 2 : 7);
+      for (let i = 0; i < normal.count; i++)
+        expect(Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i))).toBeCloseTo(1, 3);
+    }
+});

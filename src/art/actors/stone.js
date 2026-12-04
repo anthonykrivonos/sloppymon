@@ -56,6 +56,8 @@ import {
   aim,
   rounded,
   aside,
+  mouthTrace,
+  paint,
 } from './kit.js';
 // Eroded beds and two oblique cleavage planes interrupt the silhouette, not just the pigment.
 const roughRock = lumpy(0.074);
@@ -173,7 +175,9 @@ function stone(g, n) {
       ell(l, s * 0.01, -0.2, 0.05, 0.12, 0.06, 0.16, c);
     }
   }
-  trace(
+  // A mouth of stone is a crack: one lip of rock over another, dark between them. (It was a
+  // rope laid across the boulder.)
+  mouthTrace(
     h,
     O,
     r,
@@ -184,8 +188,10 @@ function stone(g, n) {
       [0.35, -0.36],
       [0.7, -0.28],
     ],
-    0.008,
-    '#5c594e',
+    0.006,
+    paint('#3b3933', 'rock', { size: 0.02 }),
+    0.002,
+    0.075,
   );
   return { h: gra ? 1.25 : 0.87, gait: gra ? 'walk' : 'hover' };
 }

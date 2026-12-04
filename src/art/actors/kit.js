@@ -1400,7 +1400,9 @@ const mouthPigments = new Set(
     .map((c) => '#' + c),
 );
 /** Lip seam with a folded oral cavity; endpoints stay at the corners of the mouth. */
-export function mouthTrace(g, o, r, pts, rad, col = ink, lift = 0.004) {
+// (`crease`: how far the lower lip is set back under the upper at rest, as a share of the mouth's
+// width; 0 for a skull that has its lips sculpted already)
+export function mouthTrace(g, o, r, pts, rad, col = ink, lift = 0.004, crease = 0) {
   const samples = [];
   for (let i = 0; i < pts.length - 1; i++) {
     for (let k = 0; k < 4; k++) {
@@ -1417,7 +1419,7 @@ export function mouthTrace(g, o, r, pts, rad, col = ink, lift = 0.004) {
     }
   }
   samples.push(spot(o, r, ...pts[pts.length - 1], lift));
-  return mouthLine(g, samples, rad, col);
+  return mouthLine(g, samples, rad, col, crease);
 }
 export function mouthStroke(g, pts, rad, col = ink) {
   const curve = new THREE.CatmullRomCurve3(pts.map(vec), false, 'catmullrom', 0.36);
@@ -1430,7 +1432,7 @@ export function mouthStroke(g, pts, rad, col = ink) {
   );
 }
 const jawPaths = new WeakMap();
-function mouthLine(g, samples, rad, col) {
+function mouthLine(g, samples, rad, col, crease = 0) {
   if (samples[0][0].x > samples.at(-1)[0].x) samples.reverse();
   const drop = (samples.at(-1)[0].x - samples[0][0].x) * 0.25;
   if (!(drop > 0.0005)) return;
@@ -1449,13 +1451,14 @@ function mouthLine(g, samples, rad, col) {
   line(
     upper,
     samples.map(([a]) => a.toArray()),
-    rad * 0.56,
+    // (with a crease the seam is a shadow between two lips; the line is only its edge)
+    rad * (crease > 0 ? 0.3 : 0.56),
     col,
   );
   const m = g.m || ident,
     path = samples.map(([a]) => a.clone().applyMatrix4(m));
   if (!jawPaths.has(g.base || g)) jawPaths.set(g.base || g, []);
-  jawPaths.get(g.base || g).push({ path, drop });
+  jawPaths.get(g.base || g).push({ path, drop, crease });
 }
 export function nose(g, x, y, z, w, col = ink) {
   g = part(g, 'nose');
