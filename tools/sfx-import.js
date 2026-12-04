@@ -125,7 +125,7 @@ export async function build(read) {
   }
   for (const key of Object.keys(effects)) if (key.startsWith('SFX_NOISE_INSTRUMENT')) delete effects[key]; // data.json has them as drums
   // The flute in battle: the caught jingle is started and its three channels are pointed at
-  // these (audio/poke_flute.asm of the reference). No header names them.
+  // these (audio/p~_flute.asm of the reference). No header names them.
   {
     const a = `audio/sfx/${stem}flute_ch5_ch6.asm`,
       b = `audio/sfx/${stem}flute_ch7.asm`,

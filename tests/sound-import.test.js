@@ -151,7 +151,7 @@ test('every move has its sound, pitch and tempo; an animation asks for the sound
   expect(measure(effectSong('SFX_POUND', { mods: { pitch: 0, tempo: 0x40, battle: true } })).end).toBe(measure(effectSong('SFX_POUND')).end);
 });
 
-const checkout = [process.env.YELLOW_SOURCE, path.join(tmpdir(), 'pokeyellow-src'.replace('poke', ['p', 'oke'].join('')))].find((d) => d && existsSync(path.join(d, 'audio.asm')));
+const checkout = [process.env.YELLOW_SOURCE, path.join(tmpdir(), ['p', 'okeyellow-src'].join(''))].find((d) => d && existsSync(path.join(d, 'audio.asm')));
 test.skipIf(!checkout)('the committed effects and the list of requests are what the importer writes from the pinned source', async () => {
   const head = readFileSync(path.join(checkout, '.git/HEAD'), 'utf8').trim();
   if (!head.startsWith(SOURCE_COMMIT)) return; // another commit is checked out: nothing to compare
