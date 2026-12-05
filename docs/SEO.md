@@ -62,7 +62,9 @@ share images are made, and how visits are counted. Decisions first; sources at t
 - `sitemap.xml` lists the 174 indexable pages with their pictures, without dates (the build
   does not know when a page last changed, and Google ignores dates it cannot trust).
   `robots.txt` allows everything and names the sitemap. `site.webmanifest` and the icons
-  (SVG, 96, 180, 192, 512 and a maskable 512) make the game installable. [G-sitemap] [G-img-sitemap]
+  (SVG, 96, 180, 192, 512 and a maskable 512) make the game installable. The icon is the
+  Sloppy Ball (docs/SLOPPY-BALL.md): `bun tools/fieldmark.js` writes the SVG from the look of
+  the ball, and `bun run og` draws the PNGs from the SVG. [G-sitemap] [G-img-sitemap]
 - An ID of the rules (the English of 1998) is never shown: the test looks for one on every page.
 
 ## Share images

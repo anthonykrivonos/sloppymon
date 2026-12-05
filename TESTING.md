@@ -88,6 +88,33 @@ Nobody can hear a test, so each layer says what it asked for:
   browser drew one to six frames a second for part of it: a sound that waits its turn then
   starts up to a frame late, in its place in the order.
 
+## The Sloppy Ball
+
+The ball is a striped prison uniform with a number plate (docs/SLOPPY-BALL.md).
+`tests/sloppy-ball.test.js` holds the look for every maker of one. To look at it on the QA
+server, on `/replay.html`:
+
+- a fight: `/fixtures/at?x=2&z=70&level=5&party=Pikachu&day=0&battle=wild:route1:Pidgey`, then
+  Bag and Sloppy Ball. The ball flies, opens (the plate stays on the base), shuts, falls and
+  rocks. The plate faces the camera; the stripes are level when it rests.
+- the machine of a Center with six balls:
+  `/fixtures/at?x=6&z=49.65&level=12&party=Pikachu,Eevee,Pidgey,Mankey,Butterfree,Spearow&room=center-viridian&rx=0&rz=-1.4`,
+  then E at the counter and the first row.
+- rooms: `room=mart-viridian` (shelves, the counter, the poster), `room=oak-lab`,
+  `room=silph&floor=3&badges=8` (the gold ball under glass), `room=viridian-school` (chalk),
+  `room=tower&badges=8` (stone).
+- signs from the street: `/fixtures/at?x=5.2&z=62.5&level=5&party=Pikachu` (a Center) and
+  `x=12.3&z=49` (a Mart).
+- the menus: `/menus` (the Start menu's heading, the Bag, the shop, the Hall of Shame).
+
+Read the number in each: it is 0151, not mirrored and not upside down. As measured on
+4 December at 1440x900 and 390x844, a fight with the ball in the air costs what it did (108 draw
+calls at the desk, 69 on the phone) and 470 triangles fewer; the machine of a Center with six
+balls costs 46 draw calls where it cost 58, and 40 where it cost 52 on the phone (a ball is one
+mesh, where it was three), and 390 triangles fewer. The rooms keep their draw calls. A Mart
+draws 7,000 triangles more of its 262,000: a ball on a shelf is 164 triangles where it was 58,
+because each stripe is a band of the shell.
+
 ## Auras
 
 A SloppyMon that is not the player's wears an aura when its level is more than 10 (blue), 20
