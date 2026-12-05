@@ -265,7 +265,7 @@ export function service(g, kind, o) {
     d = 6.38,
     h = center ? 3.58 : 3.88;
   // The two signs every trainer knows: a red roof with a Sloppy Ball, and a blue roof with the
-  // pierced tan one.
+  // ball whose plate is blue.
   const color = o.override ? o.roof : center ? CENTER_RED : MART_BLUE,
     dark = tint(color, ink, 0.45),
     wall = white,
@@ -330,8 +330,8 @@ export function service(g, kind, o) {
     door(f, 0, 1.48, 2.59, { frame: color, wood: '#eef3f5', sash: white, glazed: true });
     steps(f, 0, 1.89, stone, 2, 0.31);
     awning(f, 0, 3.36, w - 0.22, 0.74, color, white, 9);
-    // A white sign board with the Sloppy Mart's own ball: the tan one, with the piercing. The
-    // ball is a medallion taller than the blue panel, so its two beads show from the street.
+    // A white sign board with the Sloppy Mart's own ball, the one with the blue plate. The
+    // ball is a medallion taller than the blue panel, so its stripes show from the street.
     const sign = f.children.length;
     slab(group(f, 0, 0, 0.3), white, 0, h - 0.34, 0, 3.3, 1.02, 0.3, 0.14);
     box(f, color, 0.14, h + 0.17, 0.46, 2.72, 0.72, 0.04);

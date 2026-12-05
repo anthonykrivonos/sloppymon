@@ -93,11 +93,6 @@ export function silphHall(r) {
   r.slab(ink('#33415a'), 0, 0.4, north + 0.45, 1.1, 1.25, 0.2, { cr: 0.08, r: 0.06 });
   r.puck(ink('#f2c14e'), 0.9, 0.87, dz, 0.16, 0.05, { r: 0.015, seg: 14 });
   captureBall(r, 0.9, 1.1, dz, 0.2, { top: '#7b4fc9', seg: 14 });
-  for (const s of [-1, 1])
-    r.ball(ink('#f6d463'), 0.9 + s * 0.105, 1.225, dz + 0.105, 0.055, 0.055, 0.055, {
-      seg: 8,
-      rings: 5,
-    });
   r.slab(ink('#e9eef4'), -0.8, 0.9, dz - 0.1, 0.8, 0.5, 0.08, { cr: 0.04, r: 0.03 });
   r.panel(ink('#7df2e6', 'raw', 1.2), -0.8, 1.16, 0.66, 0.36, dz - 0.058, { m: 'glow' });
   r.shadow(0, dz, 3.5, 1.0, { a: 0.3 });

@@ -21,6 +21,7 @@ import {
   statusName,
 } from '../locales/names/index.js';
 import { copy } from '../locales/ui/index.js';
+import { SHELL, STRIPE, EDGE, PLATES, ballDrawing } from '../art/ball-look.js';
 export { esc, icon, num, clamp, speciesName, speciesOf, typeOf, typeBadge, partnerArt, slug };
 export const btn = (op, label, value, opts = {}) => action(op, label, null, { value, ...opts });
 export const menuRow = (op, label, value, opts = {}) =>
@@ -29,8 +30,11 @@ export const menuRow = (op, label, value, opts = {}) =>
     cls: `pk-row ${opts.cls || ''}`,
   });
 export const dexNo = (n) => String(n).padStart(3, '0');
+// The ball as a mark: the shell in its outline, the four stripes, the plate and its number.
+// The stripes stop inside the outline. A sheet that shows the mark small hides `.pk-ball-no`.
+const mark = ballDrawing(14, 14, 11.3, 10.1);
 export const ball = (style = '') =>
-  `<svg class="pk-ball ${style}" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="11.3" fill="var(--ball-base,#f6c9a8)" stroke="var(--ball-ink,#30393e)" stroke-width="2.4"/><circle cx="14" cy="14" r="5.9" fill="var(--ball-disc,#ee9a92)"/><circle cx="14" cy="14" r="2.3" fill="var(--ball-top,#cf5f66)"/></svg>`;
+  `<svg class="pk-ball ${style}" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="11.3" fill="var(--ball-base,${SHELL})" stroke="var(--ball-ink,${EDGE})" stroke-width="2.4"/><path d="${mark.stripes}" fill="var(--ball-stripe,${STRIPE})"/><rect ${mark.edge} fill="var(--ball-stripe,${EDGE})"/><rect ${mark.ground} fill="var(--ball-plate,${PLATES.ordinary})"/><path class="pk-ball-no" d="${mark.number}" fill="var(--ball-no,#fff)"/></svg>`;
 const statusColors = {
   sleep: '#575d94',
   paralysis: '#92640d',

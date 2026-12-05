@@ -3,7 +3,7 @@ import { courses, halfRound } from './roofing.js';
 import { washWall } from './limewash.js';
 import { stock, recipe, paintedMesh, luminous, madeOf } from './stock.js';
 import { tint } from './pigment.js';
-import { STUD, BAR, BEAD, DISC_R, NUB_R, ballTint } from '../ball-look.js';
+import { STRIPES, BARS, LINE, ballTint, stripeSlice, plateOutline } from '../ball-look.js';
 export { stock, madeOf } from './stock.js';
 export { tint };
 
@@ -906,20 +906,42 @@ export function emblem(f, id, x, y, r, ground = ink, mark = cream) {
   if (id === 'flame') icon(f, 'drop', ground, x + 0.025 * r, y - r * 0.22, 0.28, r * 0.54);
 }
 const BALL_INK = '#30393e';
+/** How much of the medallion is the ball: the rest, out to 1, is its dark rim. */
+const BALL_FACE = 0.9;
+/** A medallion smaller than this, in metres, is too small on the street for its digits. */
+const BALL_SMALL = 0.4;
 /**
- * The Sloppy Ball as a sign: an off-white disc in a dark `rim`, a soft disc in the middle with
- * no ring about it, and a small darker nub standing out of that. `top` picks their tone.
+ * The Sloppy Ball as a sign: a medallion in a dark `rim` with the shell for its face, the four
+ * stripes painted across it, and in the middle the plate of its kind, a little proud of the
+ * face as an enamel plate is, with the number. `top` is the mark of a kind of ball.
  */
 export function fieldBall(f, x, y, z, r, rim = BALL_INK, top) {
   const look = ballTint(top),
-    face = z + 0.117;
+    face = z + 0.117,
+    enamel = (c) => stock('paint', c, { finish: 0.6 });
   disc(f, rim, x, y, z, r, 0.16, 24);
-  disc(f, look.skin, x, y, z + 0.092, r * 0.9, 0.05, 24);
-  disc(f, look.disc, x, y, face - 0.003, r * DISC_R, 0.03);
-  disc(f, look.nub, x, y, face + r * 0.06, r * NUB_R, r * 0.16);
-  if (look.pierced)
-    for (const s of [-1, 1])
-      disc(f, STUD, x + s * r * BAR, y, face + r * 0.07, r * BEAD, r * 0.1, 8);
+  disc(f, enamel(look.shell), x, y, z + 0.092, r * BALL_FACE, 0.05, 24);
+  STRIPES.forEach(([lo, hi], i) =>
+    stamp(
+      f,
+      'ball-stripe:' + i,
+      stripeSlice(lo, hi, BALL_FACE, 4),
+      enamel(look.stripe),
+      x,
+      y,
+      face + 0.006,
+      r,
+    ),
+  );
+  stamp(f, 'ball-edge', plateOutline(LINE, 2), enamel(look.edge), x, y, face + 0.014, r);
+  stamp(f, 'ball-plate', plateOutline(-LINE, 1), enamel(look.plate), x, y, face + 0.022, r);
+  if (r < BALL_SMALL) return;
+  const number = cache('ball-number', () => {
+    const o = forge();
+    for (const [x0, y0, x1, y1] of BARS) o.quad([x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]);
+    return o.done();
+  });
+  mesh(f, number, enamel(look.digits), x, y, face + 0.028, r, r, 1);
 }
 // Fired clay, coloured glaze or slate; lime render; painted joinery. Town colours stay distinct.
 const tones = {

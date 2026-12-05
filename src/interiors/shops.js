@@ -539,7 +539,7 @@ export function prizeCorner() {
     for (let i = 0; i < 16; i++) {
       const x = -3.9 + i * 0.52;
       // Reserves sit against the back wall, behind the counter. Keep the three display
-      // pieces fully assembled, not eleven extra sets of hinges and bezels on this rack.
+      // pieces fully assembled, not eleven extra sets of hinges and number plates on this rack.
       if ((i + j) % 3 === 0) shelfBall(r, x, 0.951 + j * 0.55, north + 0.2, 0.1, '#b22b2e');
       else
         r.cyl(

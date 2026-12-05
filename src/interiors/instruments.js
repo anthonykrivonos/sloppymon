@@ -1,83 +1,71 @@
 // Field equipment as objects that could be used, opened and repaired. Canon shell colours and
 // the six-ball layout are kept; reflections come from the real room probe, not a painted glint.
 import * as T from 'three';
-import { PI, TAU, arc, sheer, roundRect } from './kit.js';
+import { PI, TAU, arc, sheer, roundRect, tone } from './kit.js';
 import { dye } from './shell.js';
 import { etch } from './inscription.js';
 import { sockets } from '../center/treatment.js';
 import { copy } from '../locales/world/index.js';
 import { term } from '../locales/names/index.js';
-import { STUD, BAR, BEAD, GOLD_STOCK, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
+import { GOLD_STOCK, BALL_STOCK, ballTint } from '../art/ball-look.js';
+import { ballSolid, paints } from '../art/ball-solid.js';
 const graphite = () => dye('rubber', '#272c2b'),
   steel = () => dye('brushed', '#b3b6ad'),
   light = () => dye('enamel', '#e5e3d8');
 const front = { rx: PI / 2, b: 0 };
+const _size = new T.Vector3();
+/** A ball of radius R in the colours of `look`, as one packet of painted triangles. */
+function solidBall(r, x, y, z, R, look, o) {
+  const solid = ballSolid(o),
+    tones = paints(look).map(tone),
+    C = [];
+  for (const p of solid.part) C.push(tones[p][0], tones[p][1], tones[p][2]);
+  r.put(
+    null,
+    solid.position,
+    solid.normal,
+    C,
+    solid.index,
+    new T.Matrix4().makeTranslation(x, y, z).scale(_size.setScalar(R)),
+    { stock: look.gold ? GOLD_STOCK : BALL_STOCK },
+  );
+}
 /**
- * The Sloppy Ball: one plain off-white shell, a soft disc that swells a little out of the middle of
- * its front (+z) with no ring about it, and a small nub proud of the disc. `o.top` is the mark of
- * a kind of ball and picks the tone of its disc and nub (art/ball-look.js); `o.bottom` names the shell outright.
+ * The Sloppy Ball: the striped shell, and on its front (+z) the number plate in the colour of
+ * its kind. `o.top` is the mark of a kind of ball (art/ball-look.js); `o.turn` turns it about
+ * its upright axis, so its stripes stay level.
  */
 export function captureBall(r, x, y, z, R = 0.12, o = {}) {
   const close = o.assembled || R >= 0.125,
-    seg = close ? 26 : 16,
-    rings = close ? 7 : 4,
-    lip = close ? 0.02 : 0,
-    tint = ballTint(o.top),
-    stock = tint.metal ? GOLD_STOCK : 'skin',
-    disc = dye(stock, tint.disc),
-    nub = dye(stock, tint.nub),
-    shell = dye(stock, o.bottom || tint.skin),
-    metal = steel();
+    look = ballTint(o.top),
+    metal = steel(),
+    seam = close ? 0.012 : 0;
   r.at(x, y, z, o.turn || 0, () => {
-    // One shell, pole to pole. Seen close, its two cups meet in a hairline groove of their own
-    // colour, which only catches the light: no belt and no second colour.
-    const profile = [];
-    for (const s of [-1, 1]) {
-      const cup = [];
-      for (let j = close ? 0 : 1; j <= rings; j++) {
-        const a = lip + (j * (PI / 2 - lip)) / rings;
-        cup.push([j === rings ? 0 : Math.cos(a), s * Math.sin(a), 's']);
-      }
-      if (close) cup.unshift([0.984, s * 0.006]);
-      profile.push(...(s < 0 ? cup.reverse() : cup));
-    }
-    if (!close) profile.splice(rings, 0, [1, 0, 's']);
-    r.lathe(shell, 0, 0, 0, profile, { seg, sx: R, sy: R, sz: R });
-    // The disc lies on the shell and swells towards its middle; its edge meets the shell with
-    // no step. The nub is a rounded bump in the middle of it.
-    const round = close ? 24 : 14,
-      forward = { seg: round, rx: PI / 2, sx: R, sy: R, sz: R },
-      edge = Math.asin(DISC_R),
-      cap = [];
-    for (let j = 3; j >= 0; j--) {
-      const a = (edge * j) / 3,
-        k = swell(a);
-      cap.push([j ? Math.sin(a) * k : 0, Math.cos(a) * k, 's']);
-    }
-    r.lathe(disc, 0, 0, 0, cap, forward);
-    const foot = swell(0) - 0.02,
-      rise = PROUD + 0.02;
-    r.lathe(
-      nub,
+    solidBall(
+      r,
       0,
       0,
       0,
-      [
-        [NUB_R, foot],
-        [NUB_R * 0.97, foot + rise * 0.45, 's'],
-        [NUB_R * 0.68, foot + rise * 0.85, 's'],
-        [0, foot + rise],
-      ],
-      { ...forward, seg: close ? 14 : 8 },
+      R,
+      look,
+      close
+        ? { seg: 26, cap: 1, cols: 6, corner: 3, seam }
+        : { seg: 16, cols: 4, corner: 1, skirt: false },
     );
-    if (tint.pierced) {
-      // A bar through the nub: all that shows of it is the bead on each end.
-      const stud = dye(GOLD_STOCK, STUD),
-        at = foot + rise * 0.55;
-      for (const s of [-1, 1])
-        r.ball(stud, s * BAR * R, 0, at * R, BEAD * R, BEAD * R, BEAD * R, { seg: 6, rings: 3 });
-    }
     if (close) {
+      // Seen close, its two cups meet in a hairline groove of the white band's own colour,
+      // which only catches the light, and a small steel hinge sits at the back of it.
+      r.lathe(
+        dye(look.gold ? GOLD_STOCK : BALL_STOCK, look.shell),
+        0,
+        0,
+        0,
+        [
+          [0.984, -seam],
+          [0.984, seam],
+        ],
+        { seg: 26, sx: R, sy: R, sz: R },
+      );
       for (const s of [-1, 1])
         r.rod(metal, [s * 0.055 * R, 0, -0.992 * R], [s * 0.257 * R, 0, -0.977 * R], 0.064 * R, {
           seg: 10,
@@ -93,6 +81,14 @@ export function captureBall(r, x, y, z, R = 0.12, o = {}) {
       }
     }
   });
+}
+/**
+ * A Sloppy Ball for a shelf, where many stand together: the same ball in few triangles, its
+ * plate to the front. `top` is the mark of a kind of ball. Small as it is seen there, it has
+ * its stripes and its coloured plate and no digits.
+ */
+export function shelfBall(r, x, y, z, R = 0.07, top) {
+  solidBall(r, x, y + R, z, R, ballTint(top), { seg: 8, cols: 2, corner: 1, digits: false });
 }
 function deck(r, c, x, y, z) {
   const shape = new T.Shape(),

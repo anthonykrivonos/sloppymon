@@ -5,17 +5,17 @@ export { towerFloor } from './tower-upper.js';
 import { fireVolume } from './plume.js';
 import { Room, PI, TAU, arc, ring, dice } from './kit.js';
 import { shell, tiles, ink, dye, FLOOR } from './shell.js';
-import { doormat, captureBall } from './props.js';
+import { doormat, captureBall, ballMark } from './props.js';
 import { masonry } from './gymkit.js';
 import { stairwell } from './homes.js';
-import { DISC_R, NUB_R } from '../art/ball-look.js';
 import { floorTablet } from './tower-signs.js';
 import { copy } from '../locales/world/index.js';
 
 const STONE = '#bdb6d2',
   DEEP = '#54428a',
   VIOLET = '#8f79c9',
-  GOLD = '#e8c56a';
+  GOLD = '#e8c56a',
+  MEMORIAL = '#cbc5dc';
 const WALL = { upper: '#d3c8ea', dado: '#a08cca', rail: '#6f5aa3', base: DEEP, cap: '#d3c8ea' };
 
 // A headstone with a rounded top on a base; some have flowers or a candle left at them.
@@ -26,12 +26,16 @@ export function grave(r, x, z, i) {
   r.slab(dye('granite', '#918b9b'), x, 0, z, 0.9, 0.14, 0.52, { cr: 0.06, r: 0.03 });
   r.box(k, x, 0.12, z, w, h - w / 2, 0.2, { r: 0.03 });
   r.cyl(k, x, 0.12 + h - w / 2, z - 0.1, w / 2, 0.2, { rx: PI / 2, seg: 16, b: 0.03 });
-  // the mark of a ball, cut in the stone
-  // an outline, a shallow disc and a deeper nub
-  r.wall(ink('#948cb0', 'south'), arc(x, 0.12 + h - w / 2, 0.14, 0, TAU, 10), z + 0.102);
-  r.wall(k, arc(x, 0.12 + h - w / 2, 0.118, 0, TAU, 10), z + 0.104);
-  r.wall(ink('#aaa3c2', 'south'), arc(x, 0.12 + h - w / 2, 0.14 * DISC_R, 0, TAU, 8), z + 0.106);
-  r.wall(ink('#857ca6', 'south'), arc(x, 0.12 + h - w / 2, 0.14 * NUB_R, 0, TAU, 6), z + 0.108);
+  const cut = '#948cb0';
+  // the mark of a ball, cut in the stone: its outline, its stripes and a deeper plate, and no
+  // number, which a chisel this size cannot cut
+  ballMark(
+    (c, pts, l) => r.wall(ink(c, 'south'), pts, z + 0.102 + l * 0.002),
+    x,
+    0.12 + h - w / 2,
+    0.14,
+    { line: cut, bottom: k, stripe: '#9f97ba', edge: cut, plate: '#857ca6', digits: false },
+  );
   for (let j = 0; j < 2; j++)
     r.wall(
       ink('#948cb0', 'south'),
@@ -172,20 +176,15 @@ export function tower() {
   r.slab(ink('#b0a8c8'), 0, 0.16, north + 0.6, 3.0, 0.16, 1.2, { cr: 0.1, r: 0.03 });
   r.slab(ink('#cbc5dc'), 0, 0.32, north + 0.45, 1.5, 1.5, 0.5, { cr: 0.08, r: 0.05 });
   r.cyl(ink('#cbc5dc'), 0, 1.82, north + 0.2, 0.75, 0.5, { rx: PI / 2, seg: 24, b: 0.05 });
-  r.wall(ink(GOLD, 'south'), arc(0, 1.82, 0.42, 0, TAU, 24), north + 0.704, { m: 'gloss' });
-  r.wall(ink('#cbc5dc', 'south'), arc(0, 1.82, 0.34, 0, TAU, 24), north + 0.706);
-  r.wall(
-    ink(GOLD, 'south'),
-    [
-      [-0.42, 1.8],
-      [0.42, 1.8],
-      [0.42, 1.84],
-      [-0.42, 1.84],
-    ],
-    north + 0.708,
-    { m: 'gloss' },
+  // the ball in gold on the stone: its outline, its stripes and its plate, and the number in
+  // the stone's own colour
+  ballMark(
+    (c, pts, l) => r.wall(ink(c, 'south'), pts, north + 0.704 + l * 0.0015, { m: 'gloss' }),
+    0,
+    1.82,
+    0.42,
+    { line: GOLD, bottom: MEMORIAL, stripe: GOLD, edge: MEMORIAL, plate: GOLD, number: MEMORIAL },
   );
-  r.wall(ink(GOLD, 'south'), arc(0, 1.82, 0.11, 0, TAU, 14), north + 0.71, { m: 'gloss' });
   for (let j = 0; j < 3; j++)
     r.wall(
       ink('#948cb0', 'south'),

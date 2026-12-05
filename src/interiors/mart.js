@@ -8,6 +8,7 @@ import {
   bookcase,
   doormat,
   wallBall,
+  ballMark,
   captureBall,
   picture,
   pool,
@@ -208,7 +209,7 @@ function register(r, x, y, z) {
   r.panel(ink('#8dffb5', 'raw', 1.5), x + 0.08, y + 0.29, 0.18, 0.09, z - 0.122, { m: 'glow' });
   r.panel(ink('#c9d1dc', 'south'), x, y + 0.07, 0.38, 0.07, z + 0.202);
 }
-// The mark of the Marts: a blue disc with a white ball, its dot in the Mart's blue.
+// The mark of the Marts: a blue disc with the ball whose plate is the Mart's blue.
 function sign(r, x, y, z, R) {
   r.cyl(ink(WHITE, 'south'), x, y, z, R * 1.12, 0.07, {
     rx: PI / 2,
@@ -296,8 +297,7 @@ export function mart() {
   cooler(r, 4.55, north + 0.33);
   sign(r, -4.15, 3.1, north, 0.52);
   picture(r, 0.55, 3.05, 2.6, 1.0, { z: north, frame: WHITE, paper: '#ffe27a' }, (put) => {
-    put(RED, arc(-0.75, 0, 0.3, 0, TAU, 20));
-    put(WHITE, arc(-0.75, 0, 0.12, 0, TAU, 14));
+    ballMark((c, pts) => put(c, pts), -0.75, 0, 0.3);
     for (let i = 0; i < 3; i++)
       put(BLUE, [
         [-0.2, 0.2 - i * 0.2],

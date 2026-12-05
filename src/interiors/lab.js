@@ -3,12 +3,12 @@
 import { Room, PI, TAU, arc, sheer } from './kit.js';
 import { shell, tiles, ink, dye } from './shell.js';
 import { vent } from './joinery.js';
-import { SKIN, DISC, NUB, DISC_R, NUB_R } from '../art/ball-look.js';
 import {
   plant,
   bookcase,
   doormat,
   captureBall,
+  ballMark,
   picture,
   pool,
   windowN,
@@ -62,13 +62,13 @@ export function desk(r, x, z, o = {}) {
       { m: 'glow', cols: [a, a, b, b] },
     );
     const ui = ink('#ffffff', 'raw', 1.6);
-    r.wall(ink(SKIN, 'raw', 1.5), arc(-0.03, 1.27, 0.15, 0, TAU, 16), -0.084, { m: 'glow' });
-    r.wall(ink(DISC, 'raw', 1.3), arc(-0.03, 1.27, 0.15 * DISC_R, 0, TAU, 10), -0.083, {
-      m: 'glow',
-    });
-    r.wall(ink(NUB, 'raw', 1.2), arc(-0.03, 1.27, 0.15 * NUB_R, 0, TAU, 10), -0.082, {
-      m: 'glow',
-    });
+    // the ball on the screen, in the screen's own light
+    ballMark(
+      (c, pts, l) => r.wall(ink(c, 'raw', 1.3), pts, -0.084 + l * 0.0004, { m: 'glow' }),
+      -0.03,
+      1.27,
+      0.15,
+    );
     for (let i = 0; i < 4; i++)
       r.panel(ui, 0.36, 1.42 - i * 0.1, 0.3 - (i % 2) * 0.08, 0.04, -0.084, { m: 'glow' });
     r.glow(ink('#7ff0e0', 'raw'), 0.15, 1.25, -0.04, 0.9, { k: 0.16 });

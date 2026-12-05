@@ -100,7 +100,7 @@
     "fuchsiaSignRoute15": "East: $t(names:places.route15) and the coast road, to $t(names:places.lavenderTown) and $t(names:places.vermilionCity).",
     "fuchsiaSignRoute19": "South across the water: $t(names:places.route19) to the $t(names:places.seafoamIslands) and $t(names:places.cinnabarIsland).",
     "fuchsiaSignKangaskhan": "$t(names:species.kangaskhan) · Parent $t(names:terms.sloppymon). The adult carries its young in a belly pouch until the youngster can travel on its own.",
-    "fuchsiaSignVoltorb": "$t(names:species.voltorb) · Ball $t(names:terms.sloppymon). The smooth red and white shell is easily mistaken for a lost $t(names:terms.ball). Please leave it where it is.",
+    "fuchsiaSignVoltorb": "$t(names:species.voltorb) · Ball $t(names:terms.sloppymon). Often mistaken for a lost $t(names:terms.ball), though it wears no stripes and was never given an inmate number. Please leave it where it is.",
     "fuchsiaSignChansey": "$t(names:species.chansey) · Egg $t(names:terms.sloppymon). The soft egg it carries is remarkably nutritious. $t(names:species.chansey) chooses whom to share it with.",
     "fuchsiaSignSlowpoke": "$t(names:species.slowpoke) · Dopey $t(names:terms.sloppymon). A fisher patient enough to let its sweet-tipped tail serve as bait.",
     "fuchsiaSignKabuto": "$t(names:species.kabuto) · Shellfish $t(names:terms.sloppymon). Restored from a $t(names:items.domeFossil). The eyes beneath its shell once watched the floor of an ancient sea.",

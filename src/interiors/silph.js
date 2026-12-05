@@ -206,12 +206,6 @@ function office() {
   r.slab(ink('#33415a'), 0, 0.4, north + 0.45, 1.1, 1.6, 0.2, { cr: 0.08, r: 0.06 });
   r.puck(ink('#f2c14e'), 0.9, 0.87, dz, 0.14, 0.05, { r: 0.015, seg: 14, m: 'gloss' });
   captureBall(r, 0.9, 1.07, dz, 0.16, { top: '#7b4fc9', seg: 14 });
-  for (const s of [-1, 1])
-    r.ball(ink('#f6d463'), 0.9 + s * 0.085, 1.17, dz + 0.085, 0.045, 0.045, 0.045, {
-      seg: 8,
-      rings: 5,
-      m: 'gloss',
-    });
   r.glow(ink('#ffd97a', 'raw'), 0.9, 1.1, dz + 0.2, 0.55, { k: 0.24 });
   r.slab(ink('#e9eef4'), -0.8, 0.9, dz - 0.1, 0.8, 0.5, 0.08, { cr: 0.04, r: 0.03, m: 'gloss' });
   r.panel(ink('#7df2e6', 'raw', 1.2), -0.8, 1.16, 0.66, 0.36, dz - 0.058, { m: 'glow' });

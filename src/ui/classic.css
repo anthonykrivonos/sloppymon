@@ -49,16 +49,22 @@
   ) {
   filter: url(#sloppy-lcd);
 }
-/* The ball in the four shades: a paper shell in an ink outline, its disc in the second-lightest
-   shade with no line about it, and the nub in the darkest shade. */
+/* The ball in the four shades: a paper shell in an ink outline, its four stripes in the ink,
+   and the plate in the second-lightest shade with its number in the ink. */
 .gb-ui .pk-ball:not(.empty, .spent) {
   --ball-base: var(--paper);
   --ball-ink: var(--ink);
-  --ball-disc: var(--mist);
-  --ball-top: var(--ink);
+  --ball-stripe: var(--ink);
+  --ball-plate: var(--mist);
+  --ball-no: var(--ink);
+}
+/* On a bar of ink the outline of the ball is paper, or only the white between its stripes
+   would show. */
+.gb-ui :is(.pk-start header, .pk-hall-head, .pk-pass-top) .pk-ball:not(.empty, .spent) {
+  --ball-ink: var(--paper);
 }
 /* The ball in the Start menu's heading: a whole number of pixels and taller than its line, so
-   that the disc and the nub are told apart at a glance. The margin keeps the bar its height. */
+   that its stripes are told apart at a glance. The margin keeps the bar its height. */
 .gb-ui .pk-start header .pk-ball {
   width: 20px;
   height: 20px;

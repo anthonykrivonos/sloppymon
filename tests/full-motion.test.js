@@ -270,6 +270,8 @@ test('no file asks a system for reduced motion, in script or in a style sheet', 
     'max-width',
     'min-aspect-ratio',
     'min-height',
+    // how fine the screen is: the number on a small ball mark (tests/sloppy-ball.test.js)
+    'min-resolution',
     'min-width',
     'orientation',
   ]);

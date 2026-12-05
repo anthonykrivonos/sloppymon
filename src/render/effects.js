@@ -37,8 +37,9 @@ import { recipes, effectKinds } from './effect-recipes.js';
 import { drawMove, drawCondition, MOVE_BUDGET } from '../moves/draw.js';
 import { COLS, ROWS, leaseMarks, releaseMarks } from '../moves/marks.js';
 import { LID_TIME, EGRESS_LEAD, escapeLid } from '../presentation/ball-release.js';
-import { SKIN, DISC, NUB } from '../art/ball-look.js';
-import { discCap, nubDome } from '../art/loose-ball.js';
+import { SHELL, ballTint } from '../art/ball-look.js';
+import { PART } from '../art/ball-solid.js';
+import { ballGeometry, ENAMEL } from '../art/loose-ball.js';
 import { getSurfaceQuality } from './surfaces/quality.js';
 import { FOCUS_MARK_LAYER, pictureTags } from './optics.js';
 
@@ -372,35 +373,38 @@ function ballMesh(uniforms) {
     lid = [],
     index = [],
     tint = new T.Color(),
-    add = (g, hex, isLid, matrix) => {
-      if (matrix) g.applyMatrix4(matrix);
-      const base = position.length / 3;
-      tint.set(hex);
-      position.push(...g.attributes.position.array);
-      normal.push(...g.attributes.normal.array);
-      for (let i = 0; i < g.attributes.position.count; i++) {
-        color.push(tint.r, tint.g, tint.b);
-        lid.push(isLid ? 1 : 0);
+    add = (g, isLid, hex) => {
+      const base = position.length / 3,
+        at = g.attributes;
+      if (hex) tint.set(hex);
+      position.push(...at.position.array);
+      normal.push(...at.normal.array);
+      for (let i = 0; i < at.position.count; i++) {
+        if (hex) color.push(tint.r, tint.g, tint.b);
+        else color.push(at.color.getX(i), at.color.getY(i), at.color.getZ(i));
+        lid.push(isLid(i) ? 1 : 0);
       }
       for (const i of g.index.array) index.push(base + i);
     },
-    // The shell is one skin tone all over. The lid meets the base in a hairline groove of the
-    // same colour, so the ball can open without a belt drawn round it.
-    shell = SKIN,
     inside = '#22262d',
-    gap = 0.02;
-  add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, 0, Math.PI / 2 - gap), shell, true);
-  add(new T.SphereGeometry(1, 28, 9, 0, Math.PI * 2, Math.PI / 2 + gap, Math.PI / 2 - gap), shell);
-  // the groove, and the dark inside that shows only when the ball is open
-  add(new T.CylinderGeometry(0.985, 0.985, Math.sin(gap) * 2, 28, 1, true), shell, false);
-  const rim = Math.sin(gap);
-  add(new T.CircleGeometry(0.985, 28).rotateX(-Math.PI / 2).translate(0, rim, 0), inside, false);
-  add(new T.CircleGeometry(0.985, 28).rotateX(Math.PI / 2).translate(0, rim, 0), inside, true);
-  // On the front (+z): a soft disc that swells a little out of the shell with no ring about it,
-  // in two parts so that the one above the seam opens with the lid, and a small nub on the base.
-  add(discCap(10, 2, Math.PI, Math.PI), DISC, true);
-  add(discCap(10, 2, 0, Math.PI), DISC, false);
-  add(nubDome(12), NUB, false);
+    rim = Math.sin(0.02);
+  // The striped shell in two halves with a hairline between them at the middle, where the white
+  // band is: the half above it is the lid. The number plate is riveted to the base and stands
+  // up past its rim, so the number stays whole and readable while the ball is open.
+  const shell = ballGeometry(ballTint(), {
+      seg: 28,
+      cap: 1,
+      cols: 8,
+      corner: 3,
+      back: true,
+      seam: rim,
+    }),
+    part = shell.attributes.part;
+  add(shell, (i) => part.getX(i) <= PART.stripe && shell.attributes.position.getY(i) > 0);
+  // the groove, in the shell's own colour, and the dark inside that shows only when it is open
+  add(new T.CylinderGeometry(0.985, 0.985, rim * 2, 28, 1, true), () => false, SHELL);
+  add(new T.CircleGeometry(0.985, 28).rotateX(-Math.PI / 2).translate(0, rim, 0), () => false, inside);
+  add(new T.CircleGeometry(0.985, 28).rotateX(Math.PI / 2).translate(0, rim, 0), () => true, inside);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(position, 3));
   g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
@@ -425,11 +429,7 @@ function ballMesh(uniforms) {
   };
   const material = new T.MeshStandardMaterial({
     vertexColors: true,
-    // soft and dry like skin, with a little warmth left in its shade
-    roughness: 0.62,
-    metalness: 0,
-    emissive: '#7a2a1a',
-    emissiveIntensity: 0.05,
+    ...ENAMEL,
   });
   material.onBeforeCompile = (shader) => hinge(shader, true);
   material.customProgramCacheKey = () => 'kanto-ball';
@@ -440,6 +440,8 @@ function ballMesh(uniforms) {
   mesh.castShadow = true;
   mesh.visible = false;
   mesh.scale.setScalar(BALL);
+  // It is turned to face whoever looks first, and tumbles and rocks as it faces.
+  mesh.rotation.order = 'YXZ';
   return mesh;
 }
 
@@ -683,7 +685,9 @@ export function createEffects(parent) {
    * Optional: fromSize, the user's height (taken as the target's when left out); ground, the
    * height of the ground under the target (else 0.55 × size below its middle). For 'catch':
    * shakes, how many times the ball rocks (0 to 3, else 3), and held: false when the SloppyMon
-   * breaks out after them, so the ball bursts open instead of clicking shut.
+   * breaks out after them, so the ball bursts open instead of clicking shut. For 'ball' and
+   * 'catch': face, the turn about the upright axis that brings the ball's number plate (its
+   * +z) round to whoever looks (else none).
    */
   function play(kind, o = {}) {
     const named = kind === 'move-score' || kind === 'move-condition',
@@ -768,6 +772,7 @@ export function createEffects(parent) {
         shakes: e.shakes,
         held: e.held,
         drawRelease: e.enhanced,
+        face: Number.isFinite(o.face) ? o.face : 0,
       };
       thrownBall.visible = true;
     }
@@ -813,7 +818,7 @@ export function createEffects(parent) {
       const u = clamp(t / D);
       p.set(...mid(a.A, a.B, u));
       p.y += 4 * u * (1 - u) * ballRise(len(sub(a.B, a.A)));
-      rot.set(-u * 15, 0, 0);
+      rot.set(-u * 15, a.face, 0);
       uniforms.uOpen.value = 0;
       if (t > D + 0.1) act = null;
       return;
@@ -839,8 +844,9 @@ export function createEffects(parent) {
         roll =
           Math.sin(((r % 1) / 0.78) * TAU) * 0.46 * (1 - 0.12 * Math.floor(r));
     }
-    p.set(a.B[0] + roll * BALL, y, a.B[2]);
-    rot.set(0, 0, -roll);
+    // It rocks from side to side as the one who looks at its number plate sees it.
+    p.set(a.B[0] + roll * BALL * Math.cos(a.face), y, a.B[2] - roll * BALL * Math.sin(a.face));
+    rot.set(0, a.face, -roll);
     uniforms.uOpen.value = open * 1.15;
     // It lies shut a moment longer; or, when the SloppyMon breaks out, it is gone in the burst.
     const afterRelease = t - D * (ROCK_FROM + ROCK_EACH * a.shakes);

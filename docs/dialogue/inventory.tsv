@@ -2551,7 +2551,7 @@ sign/fuchsia/chansey	narrative	line	Chansey	Fuchsia City (74.05, 114.45) · read
 sign/fuchsia/kabuto	narrative	line	Kabuto	Fuchsia City (40.22, 111.02) · read sign	src/towns.js:1407	f5b76c10b45352e376ef8761da5f93d8489bf89f18856b3d558a902b4eb2194e
 sign/fuchsia/lapras	narrative	line	Lapras	Fuchsia City (41.35, 116.65) · read sign	src/towns.js:1414	d468b88e93798ed8ea7fb8545d4365d588d84e01d750a9eb67f0df8111f872fa
 sign/fuchsia/safari-zone	narrative	line	Safari Zone	Fuchsia City (65.6, 100.1) · read sign	src/towns.js:1355	510d0874c2e02419b88d18805a3bb5a43f176c854467309c6f2f446b904e51be
-sign/fuchsia/voltorb	narrative	line	Voltorb	Fuchsia City (82.7, 114.45) · read sign	src/towns.js:1386	c3012c79dc836af2b8bdd85b07200f96b9916b5032c4d4a6c7edf364cecdcc9b
+sign/fuchsia/voltorb	narrative	line	Voltorb	Fuchsia City (82.7, 114.45) · read sign	src/towns.js:1386	5a0ffe6fb396c5b7e34360c408ee1394818a787c84e9079b9f5f0cc5fcb29708
 sign/lavender/lavender-town	narrative	line	Lavender Town	Lavender Town (212.5, -11.8) · read sign	src/atlas.js:917	4d43f1ae0c621ca3da10e132b4cd2e237849d6b5ec0b408aa443735e4bdd24c0
 sign/lavender/route-8	narrative	line	Route 8	Lavender Town (196.6, -18.4) · read sign	src/towns.js:1905	07a66b1e2479e3ca701a071fb6827e5b4e8518bbc370d55bd2aa27504d7682b3
 sign/lavender/sloppymon-tower	narrative	line	SloppyMon Tower	Lavender Town (221.6, -17.6) · read sign	src/towns.js:1897	6cc519e6552703bb5188105a033b81f1024e044cb5415feaa2bed995540c3c6d

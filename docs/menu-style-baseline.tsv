@@ -2,14 +2,6 @@ file	kind	selector	declaration
 src/interface.css	colour	.ally .pk-plate-lid > i	background: #3d88aa
 src/interface.css	colour	.fu-stick i	background: #445064
 src/interface.css	colour	.fu-stick i	border: 2px solid white
-src/interface.css	colour	.pk-ball.empty	--ball-base: #e9eef0
-src/interface.css	colour	.pk-ball.empty	--ball-disc: #d6dcdf
-src/interface.css	colour	.pk-ball.empty	--ball-ink: #a5adb2
-src/interface.css	colour	.pk-ball.empty	--ball-top: #c3cbd0
-src/interface.css	colour	.pk-ball.spent	--ball-base: #b6bec3
-src/interface.css	colour	.pk-ball.spent	--ball-disc: #8f989f
-src/interface.css	colour	.pk-ball.spent	--ball-ink: #505864
-src/interface.css	colour	.pk-ball.spent	--ball-top: #5f6871
 src/interface.css	colour	.pk-bcaption	color: #717d87
 src/interface.css	colour	.pk-body	scrollbar-color: #a7b2b9 transparent
 src/interface.css	colour	.pk-command.tone0 .fu-icon	color: #c9434b

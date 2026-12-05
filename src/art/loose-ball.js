@@ -1,65 +1,50 @@
-// The Sloppy Ball as a loose object that is carried, set down or thrown outside a fight: one
-// off-white shell, a soft disc that swells a little out of the middle of its front (+z) with
-// no ring about it, and a small nub proud of the disc. There is no belt and no second half.
+// The Sloppy Ball as a loose object that is carried, set down or thrown outside a fight: the
+// striped shell and its number plate (art/ball-look.js, art/ball-solid.js) as one mesh in one
+// material, its paint in its vertices.
 import * as T from 'three';
-import { DISC_R, NUB_R, PROUD, ballTint, swell } from './ball-look.js';
+import { ballTint } from './ball-look.js';
+import { ballSolid, paints } from './ball-solid.js';
 
 /**
- * The disc of a ball of radius 1: a cap of the sphere about +z that swells towards its middle
- * and keeps the sphere's own normals, so it meets the shell with no step. `from` and `sweep`
- * cut a part of the turn about +z; a sweep of half a turn from PI is the part above the middle.
+ * The geometry of a ball of radius 1 in the colours of `look`: position, normal and color, and
+ * `part` (art/ball-solid.js: PART) for a maker that treats the parts apart. `o` is what
+ * `ballSolid` takes.
  */
-export function discCap(seg, rings = 3, from = 0, sweep = Math.PI * 2) {
-  const g = new T.SphereGeometry(1, seg, rings, from, sweep, 0, Math.asin(DISC_R)).rotateX(
-      Math.PI / 2,
-    ),
-    at = g.attributes.position,
-    v = new T.Vector3();
-  for (let i = 0; i < at.count; i++) {
-    v.fromBufferAttribute(at, i);
-    v.setLength(swell(Math.acos(Math.min(1, v.z / v.length()))));
-    at.setXYZ(i, v.x, v.y, v.z);
-  }
+export function ballGeometry(look, o) {
+  const solid = ballSolid(o),
+    tones = paints(look).map((hex) => new T.Color(hex)),
+    color = [];
+  for (const p of solid.part) color.push(tones[p].r, tones[p].g, tones[p].b);
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(solid.position, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(solid.normal, 3));
+  g.setAttribute('color', new T.Float32BufferAttribute(color, 3));
+  g.setAttribute('part', new T.Float32BufferAttribute(solid.part, 1));
+  g.setIndex(solid.index);
   return g;
 }
-/** The nub of a ball of radius 1: a small rounded bump in the middle of the disc. */
-export function nubDome(seg) {
-  const foot = swell(0) - 0.02;
-  return new T.SphereGeometry(1, seg, 3, 0, Math.PI * 2, 0, Math.PI / 2)
-    .scale(NUB_R, PROUD + 0.02, NUB_R)
-    .rotateX(Math.PI / 2)
-    .translate(0, 0, foot);
-}
+/** Painted enamel, a little glossy: the finish of a ball that is a mesh of its own. */
+export const ENAMEL = Object.freeze({ roughness: 0.36, metalness: 0 });
 /**
- * The shared pieces of loose balls of radius R: [geometry, material] for the shell, the disc
- * and the nub. o: seg, top (the mark of a kind of ball: it picks their tone), rough ([shell, disc,
- * nub] roughness).
+ * The shared pieces of loose balls of radius R: [geometry, material]. o: seg, top (the mark of
+ * a kind of ball: it picks the colour of the plate), digits (false leaves the number out).
  */
 export function ballParts(R, o = {}) {
-  const seg = o.seg || 20,
-    rough = o.rough || [0.62, 0.66, 0.56],
-    tint = ballTint(o.top),
-    // Soft and dry like skin, with a little warmth left in its shade.
-    mat = (color, roughness) =>
-      new T.MeshStandardMaterial({
-        color,
-        roughness,
-        emissive: '#7a2a1a',
-        emissiveIntensity: 0.05,
-      });
+  const seg = o.seg || 20;
   return [
-    [new T.SphereGeometry(R, seg, Math.round(seg * 0.6)), mat(tint.skin, rough[0])],
-    [discCap(seg).scale(R, R, R), mat(tint.disc, rough[1])],
-    [nubDome(Math.round(seg * 0.6)).scale(R, R, R), mat(tint.nub, rough[2])],
+    ballGeometry(ballTint(o.top), {
+      seg,
+      cap: seg >= 20 ? 1 : 0,
+      cols: seg >= 20 ? 6 : 4,
+      corner: 2,
+      digits: o.digits ?? true,
+    }).scale(R, R, R),
+    new T.MeshStandardMaterial({ vertexColors: true, ...ENAMEL }),
   ];
 }
-/** One ball from those pieces: a group of three meshes named shell, disc and nub. */
-export function looseBall(parts) {
-  const g = new T.Group();
-  parts.forEach(([geometry, material], i) => {
-    const mesh = new T.Mesh(geometry, material);
-    mesh.name = ['shell', 'disc', 'nub'][i];
-    g.add(mesh);
-  });
-  return g;
+/** One ball from those pieces: a single mesh named ball. */
+export function looseBall([geometry, material]) {
+  const mesh = new T.Mesh(geometry, material);
+  mesh.name = 'ball';
+  return mesh;
 }

@@ -180,10 +180,13 @@ export function center(b) {
     grout: '#abae9f',
     gap: 0.009,
   });
+  // an inlay of the floor's own stone, muted so that it lies under the room
   floorBall(r, 0, 1.15, 2.1, {
-    nub: '#bd8178',
-    disc: '#dbbbb0',
     bottom: '#e6d6c7',
+    stripe: '#a9a79b',
+    edge: '#a39a8c',
+    plate: '#b9503f',
+    number: '#e6d6c7',
     line: '#b7afa0',
   });
   doormat(r, RED);

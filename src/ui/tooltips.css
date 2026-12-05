@@ -93,9 +93,10 @@
 }
 .gb-ui .pk-tip-mark .pk-ball {
   --ball-ink: var(--paper);
-  --ball-base: var(--ink);
-  --ball-disc: var(--mist);
-  --ball-top: var(--paper);
+  --ball-base: var(--paper);
+  --ball-stripe: var(--ink);
+  --ball-plate: var(--mist);
+  --ball-no: var(--ink);
 }
 .pk-tip > p {
   margin: 0;

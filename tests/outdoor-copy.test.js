@@ -220,7 +220,7 @@ describe('the scripted scenes read from the catalog', () => {
     try {
       expect(worldCopy('towns.gameCornerKeeper')).toBe(`Welcome to the ${N.placeName('Rocket Game Corner')}! A thousand Sloppy Dollars buys fifty coins. The machines are honest. Mostly.`);
       expect(worldCopy('towns.celadonShopper')).toContain('I came in for one Sloppy Ball and');
-      expect(worldCopy('towns.fuchsiaSignVoltorb')).toContain('mistaken for a lost Sloppy Ball.');
+      expect(worldCopy('towns.fuchsiaSignVoltorb')).toContain('mistaken for a lost Sloppy Ball, though it wears no stripes');
       expect(storyCopy('pallet.tableGoal')).toBe(`In ${N.personName('Oak')}’s laboratory, examine the Sloppy Ball on the table to his right.`);
       expect(storyCopy('expeditions.labNeedsDex')).toStartWith('I need your Sloppydex to register a restored partner.');
       // The shop's label and the board lettered over its door are the place ID, shown by lookup.

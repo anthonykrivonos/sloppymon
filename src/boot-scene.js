@@ -26,19 +26,20 @@ const overlay = (rows, x, y, patch) =>
     return cells.join('');
   });
 
-/** The ball as the four-shade menus draw it: a paper shell in an ink outline, a soft disc in the
-    middle with no line about it, and a dark nub in the middle of that. No ring and no band. */
+/** The ball as the four-shade menus draw it, twelve dots across: a paper shell in an ink
+    outline, four ink stripes across it, and the plate in the second-lightest shade in the
+    middle. It is too small for the number. */
 const BALL = [
   '....1111....',
   '..11444411..',
+  '.1111111111.',
   '.1444444441.',
-  '.1443333441.',
-  '144333333441',
-  '144331133441',
-  '144331133441',
-  '144333333441',
-  '.1443333441.',
+  '111111111111',
+  '144133331441',
+  '144133331441',
+  '111111111111',
   '.1444444441.',
+  '.1111111111.',
   '..11444411..',
   '....1111....',
 ];

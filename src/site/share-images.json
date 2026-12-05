@@ -1548,23 +1548,23 @@
  },
  "icons": {
   "icons/apple-touch-icon.png": {
-   "fp": "ed9c1bbc3ab40281",
+   "fp": "951a2b58756b81da",
    "file": "icons/apple-touch-icon.png"
   },
   "icons/favicon-96.png": {
-   "fp": "ed9c1bbc3ab40281",
+   "fp": "951a2b58756b81da",
    "file": "icons/favicon-96.png"
   },
   "icons/icon-192.png": {
-   "fp": "ed9c1bbc3ab40281",
+   "fp": "951a2b58756b81da",
    "file": "icons/icon-192.png"
   },
   "icons/icon-512.png": {
-   "fp": "ed9c1bbc3ab40281",
+   "fp": "951a2b58756b81da",
    "file": "icons/icon-512.png"
   },
   "icons/icon-maskable-512.png": {
-   "fp": "ed9c1bbc3ab40281",
+   "fp": "951a2b58756b81da",
    "file": "icons/icon-maskable-512.png"
   }
  }

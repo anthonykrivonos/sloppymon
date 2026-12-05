@@ -5,34 +5,58 @@ import { FLOOR, ink, dye } from './shell.js';
 import { curtain, seatPad, doorFront, vent, blade } from './joinery.js';
 import { fluted, counterpane } from './fittings.js';
 import { towns, routes, bounds as kanto } from '../atlas.js';
-import { STUD, BAR, BEAD, GOLD_STOCK, DISC_R, NUB_R, PROUD, ballTint, swell } from '../art/ball-look.js';
+import { STRIPES, BARS, LINE, ballTint, stripeSlice, plateOutline } from '../art/ball-look.js';
 
 const WHITE = '#fffaf0',
   DARK = '#3a3f4c';
 
+/** How much of a flat mark is the ball: the rest, out to 1, is its outline. */
+const RIM = 0.93;
+/** A wall mark smaller than this, in metres, is seen too small for digits. */
+const SMALL = 0.14;
 /**
- * The Sloppy Ball as a flat mark: an off-white disc inside its outline, a soft disc in the
- * middle with no ring about it, and a small darker nub in the middle of that.
- * put(colour, points, level) draws one convex shape. o: line (the outline), bottom (the shell),
- * top (the mark of a kind of ball: it picks their tone), or disc and nub named outright.
+ * The Sloppy Ball as a flat mark: a disc of the shell inside its outline, the four stripes
+ * across it, and in the middle the plate with its number.
+ * put(colour, points, level) draws one convex shape; the points are [x, y], y up as the mark
+ * is read. o: line (the outline), top (the mark of a kind of ball: it picks the colour of the
+ * plate), digits (false leaves the number out, on a mark that is seen small), or bottom (the
+ * shell), stripe, edge, plate and number named outright for a mark in another medium.
  */
 export function ballMark(put, cx, cy, R, o = {}) {
-  const tint = ballTint(o.top);
+  const look = ballTint(o.top),
+    at = ([x, y]) => [cx + x * R, cy + y * R];
   put(o.line || DARK, arc(cx, cy, R, 0, TAU, 40), 0);
-  put(o.bottom || tint.skin, arc(cx, cy, R * 0.93, 0, TAU, 40), 1);
-  put(o.disc || tint.disc, arc(cx, cy, R * DISC_R, 0, TAU, 20), 2);
-  put(o.nub || tint.nub, arc(cx, cy, R * NUB_R, 0, TAU, 20), 3);
-  if (tint.pierced && !o.nub)
-    for (const s of [-1, 1]) put(STUD, arc(cx + s * R * BAR, cy, R * BEAD, 0, TAU, 8), 4);
+  put(o.bottom || look.shell, arc(cx, cy, R * RIM, 0, TAU, 40), 1);
+  for (const [lo, hi] of STRIPES)
+    put(o.stripe || look.stripe, stripeSlice(lo, hi, RIM, 4).map(at), 2);
+  put(o.edge || look.edge, plateOutline(LINE, 2).map(at), 3);
+  put(o.plate || look.plate, plateOutline(-LINE, 1).map(at), 4);
+  if (o.digits !== false)
+    for (const [x0, y0, x1, y1] of BARS)
+      put(
+        o.number || look.digits,
+        [
+          [x0, y0],
+          [x1, y0],
+          [x1, y1],
+          [x0, y1],
+        ].map(at),
+        5,
+      );
 }
-/** A Sloppy Ball mark inlaid in the floor. */
+/** A Sloppy Ball mark inlaid in the floor, to be read from the south, where the camera is. */
 export function floorBall(r, x, z, R, o = {}) {
   ballMark(
     (c, pts, l) =>
-      r.floor(ink(c, 'up'), pts, (o.y ?? FLOOR + 0.002) + l * 0.0015, {
-        stock: o.stock || 'tile',
-        feature: o.feature ?? 0.32,
-      }),
+      r.floor(
+        ink(c, 'up'),
+        pts.map(([px, pz]) => [px, 2 * z - pz]),
+        (o.y ?? FLOOR + 0.002) + l * 0.0015,
+        {
+          stock: o.stock || 'tile',
+          feature: o.feature ?? 0.32,
+        },
+      ),
     x,
     z,
     R,
@@ -41,9 +65,12 @@ export function floorBall(r, x, z, R, o = {}) {
 }
 /** A Sloppy Ball mark on a wall that faces south. */
 export function wallBall(r, x, y, z, R, o = {}) {
-  ballMark((c, pts, l) => r.wall(ink(c, 'south'), pts, z + l * 0.002, { m: o.m }), x, y, R, o);
+  ballMark((c, pts, l) => r.wall(ink(c, 'south'), pts, z + l * 0.002, { m: o.m }), x, y, R, {
+    digits: R >= SMALL,
+    ...o,
+  });
 }
-export { captureBall } from './instruments.js';
+export { captureBall, shelfBall } from './instruments.js';
 
 /** A pot. Returns the height of its rim. */
 export function pot(r, x, z, s = 1, col = WHITE, o = {}) {
@@ -993,64 +1020,6 @@ export function carton(r, x, y, z, col, w = 0.16, h = 0.2, d = 0.1) {
   r.panel(paper, x, y + h * 0.56, w * 0.76, h * 0.33, front);
   r.panel(dye('paper', col), x - w * 0.115, y + h * 0.575, w * 0.36, h * 0.045, front + 0.0005);
   r.rect(paper, x, z - d * 0.14, w * 0.93, d * 0.019, y + h + 0.0005);
-}
-/**
- * A Sloppy Ball for a shelf: an off-white shell with its disc and nub to the front. `top` is
- * the mark of a kind of ball and picks its tone.
- */
-export function shelfBall(r, x, y, z, R = 0.07, top) {
-  const tint = ballTint(top),
-    cy = y + R;
-  r.lathe(
-    dye(tint.metal ? GOLD_STOCK : 'skin', tint.skin),
-    x,
-    cy,
-    z,
-    [
-      [0, -1],
-      [0.75, -0.66, 's'],
-      [1, 0, 's'],
-      [0.75, 0.66, 's'],
-      [0, 1],
-    ],
-    { seg: 8, sx: R, sy: R, sz: R },
-  );
-  // A low cone for the disc, its rim on the shell, and a small point for the nub.
-  const cone = (colour, sides, rim, foot, tip) => {
-    const P = [x, cy, z + tip * R],
-      N = [0, 0, 1],
-      I = [],
-      slope = Math.hypot(rim, foot);
-    for (let i = 0; i < sides; i++) {
-      const a = (i / sides) * TAU,
-        c = Math.cos(a),
-        s = Math.sin(a);
-      P.push(x + c * rim * R, cy + s * rim * R, z + foot * R);
-      N.push((c * rim) / slope, (s * rim) / slope, foot / slope);
-      I.push(0, 1 + i, 1 + ((i + 1) % sides));
-    }
-    r.put(null, P, N, colour, I);
-  };
-  const stock = tint.metal ? GOLD_STOCK : 'skin';
-  cone(dye(stock, tint.disc), 6, DISC_R, 0.9, swell(0));
-  cone(dye(stock, tint.nub), 4, NUB_R, swell(0) - 0.02, swell(0) + PROUD);
-  if (tint.pierced) {
-    const stud = dye(GOLD_STOCK, STUD);
-    for (const s of [-1, 1])
-      r.ball(
-        stud,
-        x + s * BAR * R,
-        cy,
-        z + (swell(0) + PROUD * 0.5) * R,
-        BEAD * R,
-        BEAD * R,
-        BEAD * R,
-        {
-          seg: 5,
-          rings: 2,
-        },
-      );
-  }
 }
 /** A vase with flowers, for a table top at height y. */
 export function vase(r, x, y, z, o = {}) {

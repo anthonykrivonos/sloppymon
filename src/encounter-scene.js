@@ -433,13 +433,20 @@ export class BattleView {
         }
       } else if (beat.kind === 'ball') {
         const lands = ballLands(),
-          opens = lands + breakout(beat.shakes);
+          opens = lands + breakout(beat.shakes),
+          // The ball turns its number plate to the camera, wherever the camera stands.
+          face = () => {
+            const eye = this.cast.worldToLocal(this.cam.position.clone()),
+              at = mid('b');
+            return Math.atan2(eye.x - at.x, eye.z - at.z);
+          };
         once('throw', BALL.release, () =>
           this.effects.play('ball', {
             from: this.cast.worldToLocal(ballHand(red)),
             to: mid('b'),
             size: tall('b'),
             duration: BALL.fly,
+            face: face(),
           }),
         );
         once('shut', lands, () => {
@@ -450,6 +457,7 @@ export class BattleView {
             duration: BALL.shut,
             shakes: beat.shakes,
             held: beat.caught,
+            face: face(),
           });
         });
         // The red light takes it into the ball; if the ball does not hold, it bursts out again.
